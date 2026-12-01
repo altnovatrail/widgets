@@ -17,6 +17,6 @@ A kind is chosen by its state, its move and its verdict, not by a skill, so one 
 
 A component of [NovaTrail](https://github.com/altnovatrail/spec), a universal open platform for adaptive learning, interactive lessons and AI tutoring.
 
-Its widgets run in `app` through the widget host of `canvas`, in an iframe sandbox with no network; their scenes are scenes of `picture-kit`'s kinds, which it takes as a library; `modules` takes its bundles at a tag and pins each by its hash.
+Its widgets run in `app` through the widget host of `canvas`, in an iframe sandbox with no network; each kind has a scene schema and a solver of its own; `modules` takes its bundles at a tag and pins each by its hash.
 
 Its card is in the architecture of [spec](https://github.com/altnovatrail/spec); its own documents, its decisions and its plan are in [docs/](docs/README.md).
