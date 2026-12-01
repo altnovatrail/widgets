@@ -1,6 +1,6 @@
 # widgets — architecture
 
-> Status: the widget's side of the protocol, its test host, and a kind's solver with its scene vectors are designed; the other points are still to decide.
+> Status: the widget's side of the protocol, its test host, a kind's solver with its scene vectors, and the state the module's check reads are designed; the other points are still to decide.
 >
 > What the component does, what it does not do, and what is still to decide about it. This is the detail of its card in `spec/docs/architecture.md`, the one its heading names `widgets`. The card stays the summary: if the detail changes what the card says, the card is changed in `spec` the same way as a question for its registers, by a row «В реестр spec».
 >
@@ -17,12 +17,6 @@
 ## 2. To decide when detailed
 
 The points of the card's *To decide when detailed* — a subsection for each. Each is decided by a task of its own in epic E1 of [RUN.md](../RUN.md). A decided point leaves for the design below, and its why goes into the log. A question that goes beyond this repository goes «в реестр spec».
-
-### 2.2. Whether the reported state can be trusted
-
-- **Gist:** whether the module's check reads the state the widget reported, or a state repeated on the server from the widget's seed and the learner's events.
-- **What is known:** spec's open question Т-24. A check is a Starlark predicate of the module on a state; repeating a state on the server needs the kind's rules where the server can run them. The rules are TypeScript here, in the same npm package as the solver, which runs in Node, so a repeat by `api` in Go needs Node beside it or a second code of the rules, held to the first by the kind's scene vectors. The widget reports its whole state at each version with the events since the one before — the moves on the widget alone, with no clock —, and its seed comes from the server, which keeps it with the attempt: what a repeat would read is there either way.
-- **Options:** empty for now — the task brings them.
 
 ### 2.3. The withdrawal of a harmful version
 
@@ -44,7 +38,7 @@ The points of the card's *To decide when detailed* — a subsection for each. Ea
 
 ## 3. Design
 
-What is decided of the points above: what parts the component is made of, its types and data, how it is linked with other repositories. The protocol, the module format and how `modules` builds are spec's: until spec writes them, what follows is this repository's side of them as it builds it, and what spec has still to settle is the rows В1 and В2 of [run/QUESTIONS.md](../run/QUESTIONS.md) for the protocol, and В3, В4 and В5 for a kind's solver and its scene vectors.
+What is decided of the points above: what parts the component is made of, its types and data, how it is linked with other repositories. The protocol, the module format and how `modules` builds are spec's: until spec writes them, what follows is this repository's side of them as it builds it, and what spec has still to settle is the rows В1 and В2 of [run/QUESTIONS.md](../run/QUESTIONS.md) for the protocol, В3, В4 and В5 for a kind's solver and its scene vectors, and В6 for the state the check reads.
 
 ### 3.1. The widget's side of the protocol
 
@@ -104,3 +98,12 @@ A kind's solver gives the hints, the state graph and the walkthrough on the devi
 - **On the device.** Each bundle holds its kind's layer, and the shell calls it in the widget's own document for the hints, the state graph and the walkthrough.
 - **The kind's scene vectors** live with the kind, in `kinds/<kind>/vectors/`, written by hand as JSON by a schema of this repository, and ship in the npm package. A vector is a scene and a seed; sequences of moves from it, each with the states it passes; whether each state meets the goal; and the proof the solver must give — its key, or that the scene does not decide and why. This repository's CI passes each: the rules give the states, the goal their verdicts, the solver its proof. A kind's vectors hold every case of its rules that a predicate of a task of the kind has to treat alike — for `cells`, a hole, a goal of some cells only, a fold that lays nothing on the sheet —, a scene whose goal cannot be met, and scenes that do not decide.
 - **A task's scene vectors** are the module's: `modules`' gate writes them beside the task from the solver over the task's own scene — the states the witness ends in, which meet the goal, the states before them, and states of each layer of the graph up to a count the gate sets, each with whether it meets the goal. `module-kit check` runs the task's predicate on each and refuses the module where the two disagree, in Go and without Node, as it checks the key of every instance of a template. `modules`' CI runs the gate again and refuses a module whose stored vectors differ from the ones it writes, so a scene edited, or a vector flipped, by hand is caught. So the predicate is held equal to the solver on the very scene it checks. Their form, and their schema beside the format, are spec's (В3).
+
+### 3.4. The state the check reads
+
+The widget gives no verdict; the module's check gives it, by the task's Starlark predicate, on the state the widget reports.
+
+- **The verdict.** Once the module format binds a task's slot to a widget's state, the device sends that state with the submission, and `module-kit` runs the task's predicate on the scene and the state. `api` runs none of a kind's rules and needs no Node; a state the predicate cannot read gets no correct verdict. In the first interactive lessons the verdict comes from the handwriting sheet, and no check reads a widget's state.
+- **No repeat on the server.** The device holds everything a repeat would take — the widget's seed, to draw its randomness, and the kind's solver, in the bundle —, so a repeat would not stop a learner who forges the messages: the solver hands them a legal path of moves. It would only catch a device whose code reaches another state than the server's, and for the official kinds their scene vectors and the conformance tests on Chromium, WebKit and Firefox catch that before a release. A forged state misleads the learner's model, its ratings and the progress the adult sees, as an answer copied onto the sheet does, and a repeat would not stop it.
+- **A repeat stays possible.** The seed comes from the server and stays with the attempt, the events are the moves alone with no clock, a kind's rules give the same state for the same scene, seed and moves, and the kind's scene vectors hold sequences of moves with the states they pass. So a repeat could be added on the server later without a change of a kind's rules. It would need besides the moves since version 0 kept with the attempt: the host gets them in the events version by version, but a widget resumed from a whole state at version k carries none of the moves before k, so who keeps them, and until when, is decided with the repeat. Whether it ever comes, spec decides with its open question Т-24 (В6).
+- **Exact rules.** An official kind keeps its state and every step of its rules in integers and exact fractions, with no floating-point number, so that any engine and any second code of the rules reach the same bits: functions such as `Math.exp` are implementation-approximated in JavaScript ([ECMA-262 2025](https://tc39.es/ecma262/2025/#sec-hosts-and-implementations)), and Go may fuse floating-point operations ([Go spec, go1.27.4](https://github.com/golang/go/blob/go1.27.4/doc/go_spec.html#L5091-L5096)). A kind that cannot — one with physics, say — is decided apart, before its publication. Whether `api` keeps the state a verdict was given on — the kind's JSON at that version —, as it keeps a tapped choice, so that the verdict is repeated without the device, is spec's, with its rules for learners' data, which today keep a widget's state on the device and on the server only in the memory of the request (В6).
