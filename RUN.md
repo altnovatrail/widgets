@@ -1,6 +1,6 @@
 # RUN.md — work plan of widgets
 
-What widgets does, does not do and has still to decide — [docs/architecture.md](docs/architecture.md); why — [docs/decisions.md](docs/decisions.md). The platform is in `spec/`, a submodule at tag v0.23.5: the component's card — the one in `spec/docs/architecture.md` whose heading names `widgets`; the order of repositories — `spec/docs/repositories.md`; learners' data and law — `spec/docs/privacy.md`; the platform's decisions — `spec/docs/decisions.md`. Small tasks, one at a time, each reviewed by the author; only the current epic is in detail. The first epic details the component by its card: no code, it decides what to build. Other tables, each a file opening with its rules: 2, epics for later — [run/EPICS.md](run/EPICS.md); 3, questions to the author — [run/QUESTIONS.md](run/QUESTIONS.md); 4, debt — [run/DEBT.md](run/DEBT.md). Open tasks outside an epic — [run/TASKS.md](run/TASKS.md).
+What widgets does, does not do and has still to decide — [docs/architecture.md](docs/architecture.md); why — [docs/decisions.md](docs/decisions.md). The platform is in `spec/`, a submodule at tag v0.24.1: the component's card — the one in `spec/docs/architecture.md` whose heading names `widgets`; the order of repositories — `spec/docs/repositories.md`; learners' data and law — `spec/docs/privacy.md`; the platform's decisions — `spec/docs/decisions.md`. Small tasks, one at a time, each reviewed by the author; only the current epic is in detail. The first epic details the component by its card: no code, it decides what to build. Other tables, each a file opening with its rules: 2, epics for later — [run/EPICS.md](run/EPICS.md); 3, questions to the author — [run/QUESTIONS.md](run/QUESTIONS.md); 4, debt — [run/DEBT.md](run/DEBT.md). Open tasks outside an epic — [run/TASKS.md](run/TASKS.md).
 
 Language: rules and tables in English, terse, for the session; the bodies of tasks in table 1 and in `run/TASKS.md` in Russian — the author writes and reviews them.
 
@@ -60,15 +60,15 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [ ] | T01 | Протокол виджета: сторона виджета | Claude, проверяю я | да | — |
 | [ ] | T02 | Можно ли верить состоянию виджета (Т-24) | Claude, проверяю я | да | T01, T04 |
 | [ ] | T03 | Отзыв вредной версии виджета | Claude, проверяю я | да | T01 |
-| [ ] | T04 | Где живёт решатель вида (Т-44) | Claude, проверяю я | да | — |
-| [ ] | T05 | Интерактивный сегмент урока и каталог классов (Т-45) | Claude, проверяю я | да | T04 |
+| [ ] | T04 | Решатель вида: интерфейс и векторы сцен | Claude, проверяю я | да | — |
+| [ ] | T05 | Что виджет берёт из сегмента `interactive` | Claude, проверяю я | да | T04 |
 | [ ] | T06 | Ручки и их права | Claude, проверяю я | да | T01 |
 | [ ] | T07 | Итог детализации | Claude, проверяю я | нет | T01–T06 |
 
 | Статус | ID | Задача | Кто | План | Зависит от |
 |---|---|---|---|---|---|
 
-**Почему такой порядок.** T01 и T04 ни от чего не зависят и задают остальное. От T01 — что виджет шлёт и принимает — зависят отзыв версии (T03) и то, где описаны ручки (T06). От T04 — где живёт решатель — зависит урок с разбором (T05): разбор читает граф состояний решателя. T02 стоит после обоих: повторить состояние на сервере можно только там, где сервер может выполнить правила вида. T07 сводит всё.
+**Почему такой порядок.** T01 и T04 ни от чего не зависят и задают остальное. От T01 — что виджет шлёт и принимает — зависят отзыв версии (T03) и то, где описаны ручки (T06). От T04 — как вызывается решатель — зависит урок с разбором (T05): разбор читает граф состояний решателя. T02 стоит после обоих: повторить состояние на сервере можно только там, где сервер может выполнить правила вида, а решатель живёт здесь, на TypeScript. T07 сводит всё.
 
 ## Epic E1. Детализация
 
@@ -112,30 +112,32 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Как проверить:** в docs/architecture.md описан путь отзыва от выпуска до устройства.
 - **Разделы:** карточка widgets в spec; 2.3.
 
-#### T04. Где живёт решатель вида (Т-44)
+#### T04. Решатель вида: интерфейс и векторы сцен
 
-- **Цель:** решено, где выполняется решатель вида, чтобы сборка модуля, устройство и проверка не расходились.
+- **Цель:** решено, как сборка модуля и устройство вызывают решатель вида и какие векторы сцен держат его равным предикату проверки модуля.
+- **Решено в spec (R184 spec):** решатель — на TypeScript здесь, один код при сборке и на устройстве, он же доказывает ответ сцены при сборке; проверка — предикат Starlark модуля; сцена вида — своя схема, `picture-kit` не используется.
 - **Сделать:**
-  - варианты из Т-44 — с решателями тем `picture-kit` и с прототипами автора (сгибы, кубик, весы): что каждый требует от `api`, формата и `modules`;
-  - векторы сцен вида: как они держат решатель и предикат модуля равными;
+  - варианты вызова при сборке модуля — пакет, команда — с прототипами автора (сгибы, кубик, весы): что каждый требует от `modules`;
+  - векторы сцен вида: их форма и как их проходят и решатель, и предикат модуля;
   - рекомендация; решение автора — запись в docs/decisions.md;
-  - ответ общий — строкой «В реестр spec» к Т-44;
+  - что меняет `modules` или формат — строкой «В реестр spec»;
   - пункт 2.4 — решённым в устройство.
-- **Решить при планировании:** язык и место решателя; один ли он с решателем темы `picture-kit`.
-- **Как проверить:** в docs/architecture.md названо место решателя и его векторы; в run/QUESTIONS.md — строка к Т-44.
-- **Разделы:** карточка widgets в spec; Т-44, Т-24; 2.4.
+- **Решить при планировании:** где лежат векторы сцен — здесь или в модуле.
+- **Как проверить:** в docs/architecture.md описаны вызов решателя и векторы сцен.
+- **Разделы:** карточка widgets в spec; R184 spec; Т-24; 2.4.
 
-#### T05. Интерактивный сегмент урока и каталог классов (Т-45)
+#### T05. Что виджет берёт из сегмента `interactive`
 
-- **Цель:** решено, что виджет получает от урока — вид, версию, сцену, разбор с развилками — и где живут классы задач, которым учит разбор.
+- **Цель:** решено, что виджет получает из сегмента урока — вид, версию, сцену, разбор с развилками, класс задачи — и что разбор хранит в уроке, а что виджет считает сам.
+- **Решено в spec (R185 spec):** сегмент `interactive`, каталог классов `classes.yaml` и поле задачи `class` — в младшей версии формата вместе с первым интерактивным уроком; уроки своих модулей — после первого среза и до беты.
 - **Сделать:**
-  - варианты из Т-45 — с прототипом разбора «Сгибы и краска» (класс → инструменты → решение) и с обзором 19 навыков олимпиадного модуля;
+  - варианты — с прототипом разбора «Сгибы и краска» (класс → инструменты → решение) и с обзором 19 навыков олимпиадного модуля;
   - рекомендация; решение автора — запись в docs/decisions.md;
-  - формат — строкой «В реестр spec» к Т-45;
+  - поля сегмента и каталога, нужные виджету, — строкой «В реестр spec»: формат живёт в spec;
   - пункт 2.5 — решённым в устройство.
 - **Решить при планировании:** что разбор хранит в уроке, а что виджет считает сам по графу решателя.
-- **Как проверить:** в docs/architecture.md описано, что виджет берёт из урока; в run/QUESTIONS.md — строка к Т-45.
-- **Разделы:** карточка widgets в spec; Т-45, Т-42; 2.5.
+- **Как проверить:** в docs/architecture.md описано, что виджет берёт из урока; в run/QUESTIONS.md — строка «В реестр spec» с полями.
+- **Разделы:** карточка widgets в spec; R185 spec; Т-42; 2.5.
 
 #### T06. Ручки и их права
 
