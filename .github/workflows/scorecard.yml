@@ -1,0 +1,22 @@
+# OpenSSF Scorecard, pinned to a release of .github. Like the shared file, it has no
+# env or defaults and only read permission at the top, as the Scorecard server asks of a workflow
+# that publishes.
+name: Scorecard
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  scorecard:
+    name: Scorecard
+    permissions:
+      contents: read
+      security-events: write
+      id-token: write
+    uses: altnovatrail/.github/.github/workflows/scorecard.yml@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
