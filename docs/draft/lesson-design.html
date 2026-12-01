@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<title>Как строить урок</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Onest:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column; the lesson is a vertical track of stages; the "Что тяжелее" walkthrough holds live widgets. */
+:root{
+  --bg:#f3f4f7; --surface:#ffffff; --sunk:#eceef2; --fg:#1c2230; --muted:#5d6575; --line:#dde1e8;
+  --green:#1f7a3a; --green-soft:#e6f3ea; --blue:#1665d8; --blue-soft:#e5eefc; --orange:#f39a1e; --orange-soft:#fdf0dc;
+  --violet:#6a3fd1; --violet-soft:#efe9fc; --red:#c2402f; --red-soft:#fbe7e3;
+  --display:"Nunito", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Onest", "Segoe UI", system-ui, sans-serif;
+  --r:18px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14171d; --surface:#1d212a; --sunk:#262b35; --fg:#e9ecf2; --muted:#a3abba; --line:#323846;
+  --green:#5cc47c; --green-soft:#1e3326; --blue:#6ea6ff; --blue-soft:#1d2a42; --orange:#ffb54d; --orange-soft:#3a2c17;
+  --violet:#ac8dff; --violet-soft:#2b2342; --red:#ff8a78; --red-soft:#3d221e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171d; --surface:#1d212a; --sunk:#262b35; --fg:#e9ecf2; --muted:#a3abba; --line:#323846;
+  --green:#5cc47c; --green-soft:#1e3326; --blue:#6ea6ff; --blue-soft:#1d2a42; --orange:#ffb54d; --orange-soft:#3a2c17;
+  --violet:#ac8dff; --violet-soft:#2b2342; --red:#ff8a78; --red-soft:#3d221e; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,1.4rem + 2.6vw,2.9rem);font-weight:900}
+h2{font-size:clamp(1.45rem,1.2rem + 1vw,1.85rem);font-weight:800}
+h3{font-size:1.15rem;font-weight:800}
+p{margin:0}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.eyebrow{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.lead{font-size:1.1rem;color:var(--muted);max-width:65ch}
+section{display:flex;flex-direction:column;gap:20px}
+.prose{display:flex;flex-direction:column;gap:12px;max-width:68ch}
+
+/* header */
+header{display:flex;flex-direction:column;gap:16px}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;color:var(--fg);font-size:.9rem}
+.toc a:hover{border-color:var(--blue)}
+
+/* key points */
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;counter-reset:k}
+.key{background:var(--surface);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.key b{font-family:var(--display);font-size:1.05rem}
+.key span{color:var(--muted);font-size:.95rem}
+
+/* approaches */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}
+.card{background:var(--surface);border-radius:var(--r);padding:20px 22px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card .how{background:var(--sunk);border-radius:12px;padding:10px 14px;font-size:.93rem}
+.card .how b{font-weight:600}
+.tag{align-self:flex-start;font-size:.75rem;font-weight:600;border-radius:999px;padding:3px 10px;letter-spacing:.02em}
+.t-strong{background:var(--green-soft);color:var(--green)}
+.t-mixed{background:var(--orange-soft);color:var(--orange)}
+.t-practice{background:var(--blue-soft);color:var(--blue)}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--muted)}
+
+/* comparison table */
+.tbl{overflow-x:auto;background:var(--surface);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font-family:var(--display);font-weight:800;font-size:.95rem;background:var(--sunk)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;white-space:nowrap;color:var(--muted)}
+
+/* lesson track */
+.track{display:flex;flex-direction:column;gap:0;position:relative}
+.stage{display:grid;grid-template-columns:56px 1fr;gap:16px;position:relative;padding-bottom:22px}
+.stage:not(:last-child)::before{content:"";position:absolute;left:27px;top:52px;bottom:0;width:2px;background:var(--line)}
+.dot{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:1.3rem;background:var(--surface);border:2px solid var(--line)}
+.stage[data-c="g"] .dot{border-color:var(--green);color:var(--green)}
+.stage[data-c="b"] .dot{border-color:var(--blue);color:var(--blue)}
+.stage[data-c="o"] .dot{border-color:var(--orange);color:var(--orange)}
+.stage[data-c="v"] .dot{border-color:var(--violet);color:var(--violet)}
+.sbody{background:var(--surface);border-radius:var(--r);padding:16px 20px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.shead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.time{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ex{border-left:3px solid var(--orange);padding:4px 0 4px 12px;font-size:.94rem}
+.ex i{color:var(--muted);font-style:normal}
+.why{font-size:.86rem;color:var(--muted)}
+
+/* widgets */
+.demo{background:var(--surface);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:16px;border:2px solid var(--line)}
+.demo-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.pill{font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
+.pip{display:flex;gap:12px;align-items:flex-start}
+.pip .av{flex:none;width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:900}
+.bubble{background:var(--sunk);border-radius:4px 16px 16px 16px;padding:10px 14px;min-width:0}
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+button{font:inherit;cursor:pointer}
+.ch{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:500;color:var(--fg);min-height:48px}
+.ch:hover{border-color:var(--blue)}
+.ch.ok{border-color:var(--green);background:var(--green-soft)}
+.ch.bad{border-color:var(--red);background:var(--red-soft)}
+.ch[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft)}
+.fb{border-radius:14px;padding:10px 14px;font-size:.95rem}
+.fb.ok{background:var(--green-soft)}
+.fb.bad{background:var(--red-soft)}
+.fb.hint{background:var(--violet-soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--fg);font-size:.9rem}
+.ghost:hover{border-color:var(--violet)}
+.ghost:disabled{opacity:.45;cursor:default}
+.scale-box{overflow-x:auto}
+svg.scale{display:block;width:100%;max-width:520px;margin:0 auto;height:auto}
+.objs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.obj{display:flex;align-items:center;gap:8px;background:var(--sunk);border:2px solid transparent;border-radius:14px;padding:8px 12px;color:var(--fg);min-height:52px;text-align:left}
+.obj .e{font-size:var(--s,1.4rem);line-height:1}
+.obj small{display:block;color:var(--muted);font-size:.75rem}
+.obj[data-side="L"]{border-color:var(--blue)}
+.obj[data-side="R"]{border-color:var(--orange)}
+.legend{font-size:.85rem;color:var(--muted)}
+.ladder{display:grid;gap:10px}
+.lvl{display:grid;grid-template-columns:88px 1fr;gap:14px;background:var(--surface);border-radius:14px;padding:14px 16px;align-items:start}
+.lvl .n{font-family:var(--display);font-weight:800;color:var(--muted);font-size:.9rem}
+.lvl .n b{display:block;font-size:1.4rem;color:var(--fg)}
+.lvl p+p{margin-top:4px}
+.trap{font-size:.86rem;color:var(--red)}
+
+/* fit */
+.fit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.fit .card h3{display:flex;gap:8px;align-items:center}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.sources ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.sources li{overflow-wrap:anywhere}
+.note{background:var(--orange-soft);border-radius:var(--r);padding:14px 18px;font-size:.93rem}
+@media (max-width:520px){
+  .stage{grid-template-columns:40px 1fr;gap:10px}
+  .dot{width:40px;height:40px;font-size:1rem}
+  .stage:not(:last-child)::before{left:19px;top:40px}
+  .lvl{grid-template-columns:1fr;gap:4px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Исследование для NovaTrail · 1 декабря 2026</span>
+  <h1>Как строить урок и закреплять материал</h1>
+  <p class="lead">Что говорят исследования и школы-методики о структуре урока, какие приёмы работают в цифровой форме и как это выглядит на уроке «Что тяжелее» для первоклассника математического класса.</p>
+  <nav class="toc" aria-label="Разделы">
+    <a href="#keys">Главное</a><a href="#approaches">Подходы</a><a href="#schools">Школы урока</a><a href="#track">Схема урока</a><a href="#heavier">Урок «Что тяжелее»</a><a href="#consolidate">Закрепление</a><a href="#fit">Формат NovaTrail</a><a href="#sources">Источники</a>
+  </nav>
+</header>
+
+<section id="keys">
+  <h2>Главное в шести пунктах</h2>
+  <div class="keys">
+    <div class="key"><b>Сначала задача, потом правило</b><span>Короткая проба или прогноз до объяснения даёт ребёнку вопрос, на который объяснение отвечает. Японский урок, технология Петерсон и подход «you do, we do, I do» сходятся в этом.</span></div>
+    <div class="key"><b>Предмет → картинка → знак</b><span>Весы, которые можно «потрогать» на экране, потом стрелка между картинками, и только потом запись. Сингапурский подход CPA.</span></div>
+    <div class="key"><b>Разобранный пример с угасанием</b><span>Первый пример раскрывается по шагу, во втором один шаг пропущен, третий ребёнок решает сам.</span></div>
+    <div class="key"><b>Около 80% верных ответов</b><span>Задачи урока подбираются так, чтобы ребёнок чаще справлялся, чем нет. Ошибка разбирается по её причине, а не словом «неверно».</span></div>
+    <div class="key"><b>Подсказка по запросу и лесенкой</b><span>От наводящего вопроса к более простому случаю и только в конце к ответу. Подсказки по запросу работали лучше навязанных.</span></div>
+    <div class="key"><b>Закрепление разнесено во времени</b><span>Одна-две задачи через день, через три дня и через неделю, вперемешку с другими навыками. Это самый надёжный эффект из всех.</span></div>
+  </div>
+</section>
+
+<section id="approaches">
+  <h2>Подходы и что о них известно</h2>
+  <p class="prose lead">Метка над каждой карточкой говорит о силе доказательств: <b>сильные данные</b> — мета-анализы и согласие обзоров; <b>смешанные</b> — эффект есть не везде; <b>практика</b> — описание методики, без строгих сравнений.</p>
+  <div class="cards">
+    <article class="card">
+      <span class="tag t-strong">сильные данные</span>
+      <h3>Явное обучение по Розеншайну</h3>
+      <p>Десять принципов: ежедневное повторение, новое малыми шагами с практикой после каждого, много вопросов на понимание, модели и разобранные примеры, направляемая практика, высокий процент успеха, затем самостоятельная работа и регулярное повторение.</p>
+      <div class="how"><b>В приложении:</b> урок режется на шаги по одной мысли; после каждого шага короткий вопрос; задача урока подобрана так, чтобы ребёнок отвечал верно примерно в 80% случаев.</div>
+      <p class="src"><a href="https://www.stmarys.ac.uk/partnerships/docs/research-and-literature-summaries/rl-summary-rosenshines-principles-of-instruction.pdf">St Mary's: обзор принципов</a> · <a href="https://www.innerdrive.co.uk/blog/guide-rosenshine-10-principles/">InnerDrive</a></p>
+    </article>
+    <article class="card">
+      <span class="tag t-practice">практика</span>
+      <h3>«Я показываю → делаем вместе → ты сам»</h3>
+      <p>Модель постепенной передачи ответственности (Pearson и Gallagher, 1983). Учитель показывает, потом ученики делают с поддержкой, потом сами. Для математики её часто разворачивают: «ты пробуешь → обсуждаем → я обобщаю», чтобы ребёнок сначала столкнулся с задачей.</p>
+      <div class="how"><b>В приложении:</b> разобранный пример — это «я показываю», пример с пропущенным шагом — «вместе», задачи урока — «сам».</div>
+      <p class="src"><a href="https://thirdspacelearning.com/us/blog/i-do-we-do-you-do/">Third Space Learning</a> · <a href="https://ascd.org/el/articles/you-do-we-do-i-do-a-strategy-for-productive-struggle">ASCD: обратный порядок</a> · <a href="https://nctm.org/News-and-Calendar/Messages-from-the-President/Archive/Robert-Q_-Berry-III/Thinking-about-Instructional-Routines-in-Mathematics-Teaching-and-Learning">NCTM</a></p>
+    </article>
+    <article class="card">
+      <span class="tag t-mixed">смешанные данные</span>
+      <h3>Задача до объяснения</h3>
+      <p>Мета-анализ Синхи и Капура (53 исследования) нашёл выигрыш, когда ученики сначала пробуют решить задачу, а объяснение идёт после. Более поздний мета-анализ ETH Zürich не нашёл разницы с решением задачи при поддержке. Вывод для нас: проба нужна короткая и посильная, а объяснение обязательно идёт за ней.</p>
+      <div class="how"><b>В приложении:</b> 1–2 минуты пробы с весами в начале урока, без оценки и без потери прогресса.</div>
+      <p class="src"><a href="https://www.weforum.org/stories/2021/09/students-who-productively-fail-learn-more/">WEF: Капур о productive failure</a> · <a href="https://research-collection.ethz.ch/handle/20.500.11850/492056">ETH: сравнительный мета-анализ</a></p>
+    </article>
+    <article class="card">
+      <span class="tag t-strong">сильные данные</span>
+      <h3>Предмет → картинка → знак (CPA)</h3>
+      <p>Основа сингапурской математики с 1980-х: сначала действие с предметами, потом рисунок, потом символы. «Угасание конкретности» (Fyfe и др., 2014) — постепенно убирать подробности картинки, пока не останется структура. Важно, чтобы предмет воплощал отношение, а не был просто игрушкой.</p>
+      <div class="how"><b>В приложении:</b> весы, на которые кладут предметы → две картинки со стрелкой «тяжелее» → запись <code>🍉 &gt; 🍎</code> или цепочка стрелок.</div>
+      <p class="src"><a href="https://math.nie.edu.sg/ame/matheduc/tme/tmeV16_1/TME16_1.pdf">NIE Singapore, The Mathematics Educator</a> · <a href="https://www.structural-learning.com/post/concrete-pictorial-abstract-approaches-in-the-classroom">Structural Learning</a></p>
+    </article>
+    <article class="card">
+      <span class="tag t-strong">сильные данные</span>
+      <h3>Разобранные примеры с угасанием</h3>
+      <p>Новичку разобранный пример даёт больше, чем самостоятельный поиск, потому что не перегружает рабочую память. Лучше всего работает, когда шаги примера убирают по одному, а ребёнка спрашивают «почему этот шаг?». Слишком раннее или слишком позднее снятие опоры вредит.</p>
+      <div class="how"><b>В приложении:</b> пример открывается по шагу; после шага короткий выбор «почему так?»; следующий пример с одним пустым шагом.</div>
+      <p class="src"><a href="https://educationendowmentfoundation.org.uk/news/eef-blog-working-with-worked-examples-simple-techniques-to-enhance-their-effectiveness">EEF: FAME</a> · <a href="https://escholarship.org/uc/item/2854h4v0">Исследование угасания, 114 шестиклассников</a></p>
+    </article>
+    <article class="card">
+      <span class="tag t-mixed">смешанные данные</span>
+      <h3>Лесенка подсказок</h3>
+      <p>В тренажёрах вроде ASSISTments подсказка идёт от общей к конкретной и в конце даёт ответ. Подсказки по запросу дали больше, чем показанные без запроса. Злоупотребление (пролистать до ответа) связано с худшими результатами.</p>
+      <div class="how"><b>В приложении:</b> наводящий вопрос → более простой случай → разобранное решение. Ответ, полученный подсказкой, засчитывается иначе.</div>
+      <p class="src"><a href="https://web.cs.wpi.edu/~nth/pubs_and_grants/papers/2010/ITS/Razzaq%20Hints%20Is%20It%20Better%20to%20Give%20or%20Wait.pdf">Razzaq, Heffernan</a> · <a href="https://www.cs.cmu.edu/afs/cs.cmu.edu/Web/People/bmclaren/pubs/AnEtAl-RevisitingTheHintButton-LAK2026.pdf">An и др., LAK 2026</a></p>
+    </article>
+    <article class="card">
+      <span class="tag t-practice">практика</span>
+      <h3>Разминки: «Замечаю и удивляюсь», «Что лишнее?»</h3>
+      <p>Короткие рутины в начале урока в программе Amplify Desmos Math. «Что лишнее?»: четыре картинки, и у каждой есть причина быть лишней, поэтому верных ответов несколько. «Оценка на глаз»: сначала прикинуть, потом проверить.</p>
+      <div class="how"><b>В приложении:</b> разминка без правильного ответа — снимает страх ошибки и готовит словарь урока («тяжелее», «легче», «поровну»).</div>
+      <p class="src"><a href="https://amplify.com/pdf/uploads/2024/06/New-instructional-routines-amplify-desmos-math-with-K-5-routines-added-June-2024.pdf">Amplify: рутины K–5</a> · <a href="https://learn.desmos.com/instructional-routines">Desmos</a></p>
+    </article>
+    <article class="card">
+      <span class="tag t-practice">практика</span>
+      <h3>Симуляция: предскажи, проверь, объясни</h3>
+      <p>PhET «Balancing Act»: сначала опоры держат доску и ученик делает прогноз, потом опоры убирают и доска наклоняется. Brilliant строит уроки без видео: последовательность вопросов, визуальные модели, подсказка тьютора при затруднении. Эффективность приложений Brilliant подтверждена только самой компанией.</p>
+      <div class="how"><b>В приложении:</b> весы с «замком»: ребёнок кладёт предметы, выбирает прогноз, и только тогда весы отпускают.</div>
+      <p class="src"><a href="https://phet.colorado.edu/files/teachers-guide/balancing-act-guide.pdf">PhET: руководство</a> · <a href="https://brilliant.org/resources/choosing-brilliant/how-brilliant-teaches-math/">Brilliant</a></p>
+    </article>
+    <article class="card">
+      <span class="tag t-strong">сильные данные</span>
+      <h3>Работа с неверным представлением</h3>
+      <p>«Чем больше, тем тяжелее» — одно из самых устойчивых детских представлений о массе. В австралийском исследовании так считали 27% из 8 433 школьников. Помогают контрастные пары: одинаковые по размеру предметы разного веса и большой лёгкий против маленького тяжёлого.</p>
+      <div class="how"><b>В приложении:</b> большой воздушный шар против маленького камня. Прогноз «шар тяжелее» — ожидаемая ловушка, а не ошибка ребёнка.</div>
+      <p class="src"><a href="https://www.acer.org/au/news/article/three-science-concepts-primary-students-struggle-to-grasp">ACER</a> · <a href="https://inquiryproject.terc.edu/research/inquiry_project/density/explaining-weight-objects.cfm.html">Inquiry Project, TERC</a></p>
+    </article>
+  </div>
+</section>
+
+<section id="schools">
+  <h2>Как разные школы делят урок на этапы</h2>
+  <p class="prose">Четыре традиции, если поставить их рядом, повторяют один каркас: <b>вызов → попытка → обсуждение и правило → практика → итог</b>. Отличаются они тем, где стоит объяснение.</p>
+  <div class="tbl" role="region" aria-label="Сравнение этапов урока" tabindex="0">
+  <table>
+    <thead><tr><th>Шаг</th><th>Японский урок (structured problem solving)</th><th>Петерсон, урок открытия знания</th><th>Розеншайн, явное обучение</th><th>Brilliant (цифровой урок)</th></tr></thead>
+    <tbody>
+      <tr><td>Вход</td><td>—</td><td>Мотивация «надо — хочу — могу»</td><td>Повторение прошлого урока</td><td>Вопрос-загадка на первом экране</td></tr>
+      <tr><td>Вызов</td><td>Хацумон: задача дня и прогноз ответа</td><td>Актуализация и пробное действие, фиксация затруднения</td><td>—</td><td>Интерактивная модель: «покрути и посмотри»</td></tr>
+      <tr><td>Попытка</td><td>Кикан-сидо: решают сами, учитель ходит между партами</td><td>Где и почему затруднение; план выхода</td><td>Модель и разобранный пример</td><td>Серия коротких вопросов</td></tr>
+      <tr><td>Правило</td><td>Нериаге: сравнение решений на доске</td><td>Реализация плана, новое знание</td><td>Малые шаги, вопросы на понимание</td><td>Объяснение после попытки</td></tr>
+      <tr><td>Практика</td><td>Продолжение задачи</td><td>Закрепление с проговариванием, самостоятельная работа с проверкой по эталону</td><td>Направляемая, потом самостоятельная, около 80% успеха</td><td>Практика с убранными опорами, подсказки тьютора</td></tr>
+      <tr><td>Итог</td><td>Матомэ: учитель обобщает</td><td>Включение в систему знаний, рефлексия</td><td>Еженедельное и ежемесячное повторение</td><td>Повторение в следующих уроках</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="src">Источники: <a href="https://lessonresearch.net/wp-content/uploads/2020/07/Characteristics-of-Japanese-Mathematics-Lessons-2.pdf">Lesson Research: характеристики японских уроков</a> · <a href="https://www.mathunion.org/fileadmin/ICMI/files/Digital_Library/Studies/Fujii_Japan_ICMI_Study_FINAL_200130822.pdf">Fujii, ICMI</a> · <a href="https://sh7-vgorskij-r04.gosweb.gosuslugi.ru/netcat_files/32/50/struktura_uroka_v_sistemno_deyatelnostnom_podhode.pdf">Структура урока в системно-деятельностном подходе</a> · <a href="https://brilliant.org/resources/choosing-brilliant/how-brilliant-teaches-math/">Brilliant</a></p>
+</section>
+
+<section id="track">
+  <h2>Предлагаемая схема урока на 12–15 минут</h2>
+  <p class="prose">Первокласснику хватает 10–15 минут сосредоточенной работы. Читает он медленно, поэтому каждая реплика короткая и озвучена, а ответ выбирается касанием или пишется одной цифрой. Цвет этапа: <span style="color:var(--orange)">оранжевый</span> — вызов, <span style="color:var(--blue)">синий</span> — объяснение, <span style="color:var(--green)">зелёный</span> — практика, <span style="color:var(--violet)">фиолетовый</span> — итог.</p>
+  <div class="track">
+    <div class="stage" data-c="o"><div class="dot">1</div><div class="sbody">
+      <div class="shead"><h3>Разминка и прогноз</h3><span class="time">1 мин</span></div>
+      <p>Вопрос без правильного ответа или с прогнозом. Он поднимает словарь урока и даёт ребёнку собственную ставку.</p>
+      <p class="ex"><i>Пример:</i> «Как думаешь, что тяжелее: большой воздушный шарик или маленький камешек?» — два варианта касанием.</p>
+      <p class="why">Откуда: «Замечаю и удивляюсь», хацумон, прогноз в PhET.</p>
+    </div></div>
+    <div class="stage" data-c="o"><div class="dot">2</div><div class="sbody">
+      <div class="shead"><h3>Проба руками</h3><span class="time">2 мин</span></div>
+      <p>Ребёнок сам кладёт предметы на весы и видит результат. Ничего не оценивается. Если прогноз не сбылся, это и есть затруднение, ради которого будет объяснение.</p>
+      <p class="ex"><i>Пример:</i> весы ниже, в разделе «Что тяжелее».</p>
+      <p class="why">Откуда: пробное действие у Петерсон, задача до объяснения, конкретный этап CPA.</p>
+    </div></div>
+    <div class="stage" data-c="b"><div class="dot">3</div><div class="sbody">
+      <div class="shead"><h3>Правило одной фразой</h3><span class="time">1 мин</span></div>
+      <p>Одна мысль на экран, с картинкой. Переход от весов к рисунку со стрелкой.</p>
+      <p class="ex"><i>Пример:</i> «Какая чаша опустилась — там тяжелее. Рисуем стрелку от тяжёлого к лёгкому: 🍉 → 🍎».</p>
+      <p class="why">Откуда: малые шаги у Розеншайна, изобразительный этап CPA.</p>
+    </div></div>
+    <div class="stage" data-c="b"><div class="dot">4</div><div class="sbody">
+      <div class="shead"><h3>Разобранный пример по шагам</h3><span class="time">2 мин</span></div>
+      <p>Пример открывается шаг за шагом. После одного из шагов вопрос «почему так?» с выбором из двух.</p>
+      <p class="ex"><i>Пример:</i> «Арбуз тяжелее дыни. Дыня тяжелее яблока. Что самое тяжёлое?» Шаги: стрелка арбуз → дыня, стрелка дыня → яблоко, цепочка, ответ.</p>
+      <p class="why">Откуда: эффект разобранного примера, самообъяснение.</p>
+    </div></div>
+    <div class="stage" data-c="g"><div class="dot">5</div><div class="sbody">
+      <div class="shead"><h3>Пример вместе, с пропуском</h3><span class="time">2 мин</span></div>
+      <p>Такой же пример, но один шаг пустой: ребёнок дорисовывает стрелку или выбирает её.</p>
+      <p class="ex"><i>Пример:</i> «Кот тяжелее зайца. Заяц тяжелее мыши.» Первая стрелка нарисована, вторую ставит ребёнок.</p>
+      <p class="why">Откуда: угасание примеров, «делаем вместе».</p>
+    </div></div>
+    <div class="stage" data-c="g"><div class="dot">6</div><div class="sbody">
+      <div class="shead"><h3>Сам: 3–5 задач по нарастающей</h3><span class="time">4–5 мин</span></div>
+      <p>Каждая следующая чуть сложнее. Неверные варианты — это ловушки с объяснением причины. Подсказки по запросу, лесенкой. Если ребёнок ошибается дважды подряд, следующая задача проще.</p>
+      <p class="ex"><i>Пример:</i> лесенка задач и живая задача ниже.</p>
+      <p class="why">Откуда: направляемая и самостоятельная практика, около 80% успеха.</p>
+    </div></div>
+    <div class="stage" data-c="v"><div class="dot">7</div><div class="sbody">
+      <div class="shead"><h3>Итог словами ребёнка</h3><span class="time">1 мин</span></div>
+      <p>Ребёнок выбирает правило из трёх формулировок (одна верная, две — частые ошибки) и отмечает, как ему было: легко, нормально или трудно.</p>
+      <p class="ex"><i>Пример:</i> «Что верно? — Больше значит тяжелее. — Где чаша ниже, там тяжелее. — Где чаша выше, там тяжелее.»</p>
+      <p class="why">Откуда: матомэ, рефлексия у Петерсон.</p>
+    </div></div>
+  </div>
+</section>
+
+<section id="heavier">
+  <h2>Урок «Что тяжелее» вживую</h2>
+  <p class="prose">Ниже два этапа урока, собранные как действующие макеты: проба с весами (этапы 1–2) и задача с ловушками и лесенкой подсказок (этап 6). Это образец взаимодействия, а не готовый экран <code>app</code>.</p>
+
+  <div class="demo" id="demo-scale">
+    <div class="demo-h"><span class="pill">Этапы 1–2 · прогноз и проба</span><button class="ghost" id="sc-reset" type="button">Начать заново</button></div>
+    <div class="pip"><div class="av">П</div><div class="bubble" id="sc-say">Как думаешь, что тяжелее: большой воздушный шарик или маленький камешек?</div></div>
+    <div class="choices" id="sc-predict">
+      <button class="ch" type="button" data-p="balloon">🎈 Шарик</button>
+      <button class="ch" type="button" data-p="rock">🪨 Камешек</button>
+    </div>
+    <div class="scale-box">
+      <svg class="scale" id="sc-svg" viewBox="0 0 400 230" role="img" aria-label="Чашечные весы">
+        <rect x="190" y="70" width="20" height="130" rx="4" fill="var(--muted)"/>
+        <rect x="140" y="196" width="120" height="14" rx="7" fill="var(--muted)"/>
+        <g id="sc-beam-g"><rect id="sc-beam" x="70" y="62" width="260" height="10" rx="5" fill="var(--fg)"/></g>
+        <circle cx="200" cy="67" r="9" fill="var(--orange)"/>
+        <g id="sc-pan-L"><line id="sc-sL1" stroke="var(--muted)" stroke-width="2"/><line id="sc-sL2" stroke="var(--muted)" stroke-width="2"/><path id="sc-panL" fill="var(--blue)" opacity=".85"/><text id="sc-tL" text-anchor="middle" font-size="26"></text></g>
+        <g id="sc-pan-R"><line id="sc-sR1" stroke="var(--muted)" stroke-width="2"/><line id="sc-sR2" stroke="var(--muted)" stroke-width="2"/><path id="sc-panR" fill="var(--orange)" opacity=".85"/><text id="sc-tR" text-anchor="middle" font-size="26"></text></g>
+      </svg>
+    </div>
+    <div class="objs" id="sc-objs"></div>
+    <p class="legend">Касание кладёт предмет на <span style="color:var(--blue)">левую</span> чашу, второе — на <span style="color:var(--orange)">правую</span>, третье убирает. Размер значка — размер предмета, а не его вес.</p>
+  </div>
+
+  <h3>Лесенка задач урока</h3>
+  <p class="prose">Семь ступеней от одного взвешивания до олимпиадной. Под каждой — ловушка, которую ловит неверный вариант ответа.</p>
+  <div class="ladder">
+    <div class="lvl"><div class="n">ступень<b>1</b></div><div><p>На весах арбуз и яблоко, чаша с арбузом внизу. Что тяжелее?</p><p class="trap">Ловушка: «внизу — значит легче» (перепутана сторона).</p></div></div>
+    <div class="lvl"><div class="n">ступень<b>2</b></div><div><p>Весы стоят ровно: мишка и мяч. Что тяжелее? Верный ответ: «одинаково».</p><p class="trap">Ловушка: выбрать больший по размеру.</p></div></div>
+    <div class="lvl"><div class="n">ступень<b>3</b></div><div><p>Большой шарик и маленький камешек, чаша с камешком внизу.</p><p class="trap">Ловушка: «больше значит тяжелее».</p></div></div>
+    <div class="lvl"><div class="n">ступень<b>4</b></div><div><p>Двое весов: кот тяжелее зайца, заяц тяжелее мыши. Кто самый тяжёлый?</p><p class="trap">Ловушка: остановиться на первых весах.</p></div></div>
+    <div class="lvl"><div class="n">ступень<b>5</b></div><div><p>То же, но одна фраза перевёрнута: «мышь легче зайца». Кто самый лёгкий? (Живая задача ниже.)</p><p class="trap">Ловушка: не перевернуть фразу, ответ «кот».</p></div></div>
+    <div class="lvl"><div class="n">ступень<b>6</b></div><div><p>Груша уравновешивает два яблока. На весах груша и одно яблоко — какая чаша опустится?</p><p class="trap">Ловушка: «поровну, ведь там по одному фрукту».</p></div></div>
+    <div class="lvl"><div class="n">ступень<b>7</b></div><div><p>Олимпиадная. Кот тяжелее зайца, кот тяжелее мыши. Кто легче: заяц или мышь? Верный ответ: «нельзя сказать».</p><p class="trap">Ловушка: выдумать недостающее сравнение.</p></div></div>
+  </div>
+
+  <div class="demo" id="demo-task">
+    <div class="demo-h"><span class="pill">Этап 6 · задача с ловушками и подсказками</span><button class="ghost" id="tk-reset" type="button">Заново</button></div>
+    <div class="pip"><div class="av">П</div><div class="bubble">Кот тяжелее зайца. Мышь легче зайца. Кто самый лёгкий?</div></div>
+    <div class="choices" id="tk-opts">
+      <button class="ch" type="button" data-a="cat">🐱 Кот</button>
+      <button class="ch" type="button" data-a="hare">🐰 Заяц</button>
+      <button class="ch" type="button" data-a="mouse">🐭 Мышь</button>
+      <button class="ch" type="button" data-a="none">Нельзя сказать</button>
+    </div>
+    <div id="tk-fb" class="fb" hidden></div>
+    <div class="row"><button class="ghost" id="tk-hint" type="button">Подсказка 1 из 3</button><span class="legend" id="tk-hint-note">Каждая подсказка ближе к ответу. Последняя показывает решение.</span></div>
+    <div id="tk-hints" class="ladder"></div>
+  </div>
+</section>
+
+<section id="consolidate">
+  <h2>Закрепление после урока</h2>
+  <div class="cards">
+    <article class="card">
+      <span class="tag t-strong">сильные данные</span>
+      <h3>Разнести повторение во времени</h3>
+      <p>Мета-анализ по математике: разнесённая практика лучше сплошной, эффект от малого до среднего (g = 0,28, 27 исследований). Для урока «Что тяжелее»: одна задача на следующий день, одна через три дня, одна через неделю.</p>
+      <p class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10950551">Мета-анализ, PMC</a></p>
+    </article>
+    <article class="card">
+      <span class="tag t-mixed">смешанные данные</span>
+      <h3>Смешивать с другими навыками, но не сразу</h3>
+      <p>Перемешанная практика (весы, затем счёт фигур, затем снова весы) помогает различать типы задач, но эффект не всегда воспроизводится. Розеншайн советует смешивать после того, как ребёнок уже уверенно решает один тип.</p>
+      <p class="src"><a href="https://support-for-early-career-teachers.education.gov.uk/assets/materials/edt-Block-10-mentor-handout-10.1.pdf">DfE: материалы для учителей</a></p>
+    </article>
+    <article class="card">
+      <span class="tag t-mixed">смешанные данные</span>
+      <h3>Вспомнить, а не перечитать</h3>
+      <p>Вопрос «вспомни» перед новой задачей хорошо работает в других предметах. В математике однозначных данных пока нет, но вред не найден, и это дёшево: короткий вопрос в начале следующего урока.</p>
+      <p class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10950551">Тот же мета-анализ</a></p>
+    </article>
+    <article class="card">
+      <span class="tag t-practice">практика</span>
+      <h3>Перенос в жизнь и на бумагу</h3>
+      <p>В классных уроках первоклассники после весов берут предметы в руки и сравнивают на ощупь. Задание для дома: «найди дома что-то большое, но лёгкое» или задача из тетради, которую ребёнок решает на бумаге.</p>
+      <p class="src"><a href="https://tasks.illustrativemathematics.org/content-standards/tasks/1605">Illustrative Mathematics</a> · <a href="https://doe.virginia.gov/home/showpublisheddocument/16570/638037078530600000">Virginia DOE, 1 класс</a></p>
+    </article>
+  </div>
+</section>
+
+<section id="fit">
+  <h2>Что из этого уже есть в формате NovaTrail</h2>
+  <p class="prose">Сверено с описанием урока в словаре <code>docs/concepts.md</code> и с уроком «Ordering: first steps» модуля <code>olympiad-math</code>. Справа — идеи для обсуждения, а не решения: формат и движок меняются только задачами в <code>spec</code>.</p>
+  <div class="fit">
+    <article class="card">
+      <span class="tag t-strong">уже есть</span>
+      <ul>
+        <li>Сегменты урока в порядке автора: объяснение, разобранный пример, задача.</li>
+        <li>Пример раскрывается по шагу (демо), в том числе построчно в тетради.</li>
+        <li>Ловушки с текстом причины у неверных вариантов, как «reversed-relation» и «stopped-early» в задаче про коробки.</li>
+        <li>«Более простой случай» у пункта задачи — готовая средняя ступень лесенки подсказок.</li>
+        <li>Движок выбирает повторение и пробу по модели ученика.</li>
+        <li>Озвучка включена по умолчанию для детей до 13 лет.</li>
+      </ul>
+    </article>
+    <article class="card">
+      <span class="tag t-mixed">для обсуждения</span>
+      <ul>
+        <li><b>Прогноз без оценки</b> в начале урока: сегмент-вопрос, который не даёт свидетельства в модель.</li>
+        <li><b>Интерактивная модель</b> (весы) как виджет модуля в сегменте объяснения, а не только в задаче.</li>
+        <li><b>Пример с пропуском</b>: разобранный пример, где один шаг заполняет ребёнок.</li>
+        <li><b>Вопрос «почему?»</b> после шага демо.</li>
+        <li><b>Итог урока</b> как выбор правила из трёх формулировок.</li>
+        <li><b>Расписание повторения</b> после урока: день, три дня, неделя — сейчас это правило движка.</li>
+      </ul>
+    </article>
+  </div>
+  <p class="note">Уроки модулей сейчас переделываются, и плитка урока на главной закрыта («Урок · скоро» на скриншоте). Удобный момент встроить схему из семи этапов в переделку, начиная с одного урока — «Что тяжелее» — и проверить её на своём ребёнке.</p>
+</section>
+
+<section id="sources" class="sources">
+  <h2>Источники</h2>
+  <ol>
+    <li><a href="https://www.stmarys.ac.uk/partnerships/docs/research-and-literature-summaries/rl-summary-rosenshines-principles-of-instruction.pdf">St Mary's University — обзор принципов Розеншайна</a></li>
+    <li><a href="https://www.innerdrive.co.uk/blog/guide-rosenshine-10-principles/">InnerDrive — 10 принципов Розеншайна</a></li>
+    <li><a href="https://thirdspacelearning.com/us/blog/i-do-we-do-you-do/">Third Space Learning — I do, we do, you do</a></li>
+    <li><a href="https://ascd.org/el/articles/you-do-we-do-i-do-a-strategy-for-productive-struggle">ASCD — You do, we do, I do</a></li>
+    <li><a href="https://nctm.org/News-and-Calendar/Messages-from-the-President/Archive/Robert-Q_-Berry-III/Thinking-about-Instructional-Routines-in-Mathematics-Teaching-and-Learning">NCTM — Berry об учебных рутинах</a></li>
+    <li><a href="https://www.weforum.org/stories/2021/09/students-who-productively-fail-learn-more/">WEF — Капур о productive failure</a></li>
+    <li><a href="https://research-collection.ethz.ch/handle/20.500.11850/492056">ETH Zürich — сравнительный мета-анализ подготовительных подходов</a></li>
+    <li><a href="https://math.nie.edu.sg/ame/matheduc/tme/tmeV16_1/TME16_1.pdf">NIE Singapore — The Mathematics Educator 16(1), CPA</a></li>
+    <li><a href="https://www.structural-learning.com/post/concrete-pictorial-abstract-approaches-in-the-classroom">Structural Learning — CPA</a></li>
+    <li><a href="https://educationendowmentfoundation.org.uk/news/eef-blog-working-with-worked-examples-simple-techniques-to-enhance-their-effectiveness">EEF — разобранные примеры, FAME</a></li>
+    <li><a href="https://escholarship.org/uc/item/2854h4v0">eScholarship — угасание и рабочая память</a></li>
+    <li><a href="https://web.cs.wpi.edu/~nth/pubs_and_grants/papers/2010/ITS/Razzaq%20Hints%20Is%20It%20Better%20to%20Give%20or%20Wait.pdf">Razzaq, Heffernan — подсказки по запросу и навязанные</a></li>
+    <li><a href="https://www.cs.cmu.edu/afs/cs.cmu.edu/Web/People/bmclaren/pubs/AnEtAl-RevisitingTheHintButton-LAK2026.pdf">An и др. — Revisiting the Hint Button, LAK 2026</a></li>
+    <li><a href="https://amplify.com/pdf/uploads/2024/06/New-instructional-routines-amplify-desmos-math-with-K-5-routines-added-June-2024.pdf">Amplify Desmos Math — рутины K–5</a></li>
+    <li><a href="https://phet.colorado.edu/files/teachers-guide/balancing-act-guide.pdf">PhET — Balancing Act, руководство учителя</a></li>
+    <li><a href="https://brilliant.org/resources/choosing-brilliant/how-brilliant-teaches-math/">Brilliant — как устроены уроки</a></li>
+    <li><a href="https://www.acer.org/au/news/article/three-science-concepts-primary-students-struggle-to-grasp">ACER — трудные понятия начальной школы</a></li>
+    <li><a href="https://inquiryproject.terc.edu/research/inquiry_project/density/explaining-weight-objects.cfm.html">TERC Inquiry Project — почему меньшие предметы не всегда легче</a></li>
+    <li><a href="https://lessonresearch.net/wp-content/uploads/2020/07/Characteristics-of-Japanese-Mathematics-Lessons-2.pdf">Lesson Research — характеристики японских уроков математики</a></li>
+    <li><a href="https://www.mathunion.org/fileadmin/ICMI/files/Digital_Library/Studies/Fujii_Japan_ICMI_Study_FINAL_200130822.pdf">Fujii — ICMI Study, Япония</a></li>
+    <li><a href="https://sh7-vgorskij-r04.gosweb.gosuslugi.ru/netcat_files/32/50/struktura_uroka_v_sistemno_deyatelnostnom_podhode.pdf">Структура урока в системно-деятельностном подходе (Петерсон)</a></li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10950551">PMC — мета-анализ разнесённой практики и извлечения в математике</a></li>
+    <li><a href="https://support-for-early-career-teachers.education.gov.uk/assets/materials/edt-Block-10-mentor-handout-10.1.pdf">DfE — материалы для начинающих учителей, блок 10</a></li>
+    <li><a href="https://tasks.illustrativemathematics.org/content-standards/tasks/1605">Illustrative Mathematics — Which is Heavier?</a></li>
+    <li><a href="https://doe.virginia.gov/home/showpublisheddocument/16570/638037078530600000">Virginia DOE — план урока для 1 класса</a></li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6366442">PMC — РКИ интерактивных математических приложений, 4–5 лет</a></li>
+  </ol>
+  <p class="src">Цифры из вторичных источников (27% из 8 433, g = 0,28, результаты мета-анализа Капура) взяты из пересказов и стоят перепроверки по оригиналам, если на них будет опираться решение.</p>
+</section>
+
+</div>
+
+<script>
+(function(){
+  /* ---------- scale widget ---------- */
+  var OBJS=[
+    {id:"balloon",e:"🎈",name:"Воздушный шарик",note:"большой",w:0.05,s:"2.2rem"},
+    {id:"rock",e:"🪨",name:"Камешек",note:"маленький",w:3,s:"1.1rem"},
+    {id:"melon",e:"🍉",name:"Арбуз",note:"большой",w:5,s:"1.9rem"},
+    {id:"apple",e:"🍎",name:"Яблоко",note:"средний",w:1,s:"1.4rem"},
+    {id:"bear",e:"🧸",name:"Мишка",note:"средний",w:1,s:"1.6rem"}
+  ];
+  var side={}; var predicted=null; var announced=false;
+  var objsEl=document.getElementById("sc-objs"), say=document.getElementById("sc-say");
+  OBJS.forEach(function(o){
+    var b=document.createElement("button");b.type="button";b.className="obj";b.dataset.id=o.id;
+    b.innerHTML='<span class="e" style="--s:'+o.s+'">'+o.e+'</span><span>'+o.name+'<small>'+o.note+'</small></span>';
+    b.addEventListener("click",function(){
+      var cur=side[o.id]; side[o.id]= !cur ? "L" : cur==="L" ? "R" : undefined;
+      if(!side[o.id]) delete side[o.id];
+      render();
+    });
+    objsEl.appendChild(b);
+  });
+  function sum(s){var t=0;for(var k in side){if(side[k]===s)t+=OBJS.find(function(o){return o.id===k}).w}return t}
+  function list(s){return OBJS.filter(function(o){return side[o.id]===s}).map(function(o){return o.e}).join("")}
+  function pan(prefix,x,y){
+    var w=62;
+    document.getElementById("sc-s"+prefix+"1").setAttribute("x1",x);document.getElementById("sc-s"+prefix+"1").setAttribute("y1",y);
+    document.getElementById("sc-s"+prefix+"1").setAttribute("x2",x-w/2);document.getElementById("sc-s"+prefix+"1").setAttribute("y2",y+70);
+    document.getElementById("sc-s"+prefix+"2").setAttribute("x1",x);document.getElementById("sc-s"+prefix+"2").setAttribute("y1",y);
+    document.getElementById("sc-s"+prefix+"2").setAttribute("x2",x+w/2);document.getElementById("sc-s"+prefix+"2").setAttribute("y2",y+70);
+    document.getElementById("sc-pan"+prefix).setAttribute("d","M"+(x-w/2-6)+" "+(y+70)+" Q"+x+" "+(y+96)+" "+(x+w/2+6)+" "+(y+70)+" Z");
+    var t=document.getElementById("sc-t"+prefix);t.setAttribute("x",x);t.setAttribute("y",y+64);t.textContent=list(prefix);
+  }
+  function render(){
+    var L=sum("L"),R=sum("R"); var d=R-L;
+    var ang=Math.max(-14,Math.min(14,d===0?0:Math.sign(d)*Math.min(14,4+Math.abs(d)*2.5)));
+    var cx=200,cy=67,half=125,rad=ang*Math.PI/180;
+    document.getElementById("sc-beam-g").setAttribute("transform","rotate("+ang+" "+cx+" "+cy+")");
+    pan("L",cx-half*Math.cos(rad),cy-half*Math.sin(rad));
+    pan("R",cx+half*Math.cos(rad),cy+half*Math.sin(rad));
+    objsEl.querySelectorAll(".obj").forEach(function(b){var s=side[b.dataset.id];if(s)b.dataset.side=s;else b.removeAttribute("data-side")});
+    var both=side.balloon&&side.rock&&side.balloon!==side.rock&&Object.keys(side).length===2;
+    if(predicted&&both&&!announced){
+      announced=true;
+      say.textContent= predicted==="rock"
+        ? "Верно! Чаша с камешком опустилась. Камешек маленький, но тяжёлый. Какая чаша ниже — там тяжелее."
+        : "Смотри: опустилась чаша с камешком. Шарик большой, но лёгкий. Большой — не всегда тяжёлый! Какая чаша ниже — там тяжелее.";
+    } else if(!both && Object.keys(side).length && announced){
+      var l=list("L")||"пусто", r=list("R")||"пусто";
+      say.textContent= L===R ? "Весы стоят ровно: "+l+" и "+r+" весят одинаково." : "Ниже та чаша, где "+(L>R?l:r)+". Там тяжелее.";
+    }
+  }
+  document.querySelectorAll("#sc-predict .ch").forEach(function(b){
+    b.addEventListener("click",function(){
+      predicted=b.dataset.p;
+      document.querySelectorAll("#sc-predict .ch").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+      say.textContent="Записал твой прогноз. Теперь проверь: положи шарик на одну чашу, а камешек на другую.";
+    });
+  });
+  document.getElementById("sc-reset").addEventListener("click",function(){
+    side={};predicted=null;announced=false;
+    document.querySelectorAll("#sc-predict .ch").forEach(function(x){x.removeAttribute("aria-pressed")});
+    say.textContent="Как думаешь, что тяжелее: большой воздушный шарик или маленький камешек?";render();
+  });
+  render();
+
+  /* ---------- task with traps and hint ladder ---------- */
+  var FB={
+    cat:{ok:false,t:"Кот тяжелее зайца, значит кот — самый тяжёлый, а не лёгкий. Ловушка: перепутана сторона."},
+    hare:{ok:false,t:"Заяц легче кота, но мышь ещё легче зайца. Ловушка: остановился на первом сравнении."},
+    none:{ok:false,t:"Сказать можно! Переверни вторую фразу: «мышь легче зайца» — то же, что «заяц тяжелее мыши»."},
+    mouse:{ok:true,t:"Верно! Кот → заяц → мышь: мышь в самом конце цепочки, она самая лёгкая."}
+  };
+  var HINTS=[
+    "Переверни вторую фразу, чтобы обе говорили «тяжелее». Как сказать «мышь легче зайца» по-другому?",
+    "Попробуй проще: «Кот тяжелее зайца». Кто из двоих легче? А теперь добавь мышь.",
+    "Решение: «мышь легче зайца» значит «заяц тяжелее мыши». Цепочка: кот → заяц → мышь. Самая лёгкая — мышь."
+  ];
+  var shown=0, done=false;
+  var fb=document.getElementById("tk-fb"), hb=document.getElementById("tk-hint"), hl=document.getElementById("tk-hints"), note=document.getElementById("tk-hint-note");
+  document.querySelectorAll("#tk-opts .ch").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(done)return; var f=FB[b.dataset.a];
+      b.classList.add(f.ok?"ok":"bad");
+      fb.hidden=false; fb.className="fb "+(f.ok?"ok":"bad");
+      fb.textContent=f.t+(f.ok&&shown===3?" (С полной подсказкой ответ засчитывается как разобранный пример, а не как решённая задача.)":"");
+      if(f.ok){done=true;hb.disabled=true}
+    });
+  });
+  hb.addEventListener("click",function(){
+    if(shown>=HINTS.length)return;
+    var d=document.createElement("div");d.className="fb hint";d.textContent=(shown+1)+". "+HINTS[shown];hl.appendChild(d);shown++;
+    if(shown<HINTS.length){hb.textContent="Подсказка "+(shown+1)+" из 3"}else{hb.disabled=true;hb.textContent="Подсказки закончились"}
+    if(shown===2)note.textContent="Следующая подсказка покажет решение.";
+  });
+  document.getElementById("tk-reset").addEventListener("click",function(){
+    shown=0;done=false;fb.hidden=true;hl.innerHTML="";hb.disabled=false;hb.textContent="Подсказка 1 из 3";
+    note.textContent="Каждая подсказка ближе к ответу. Последняя показывает решение.";
+    document.querySelectorAll("#tk-opts .ch").forEach(function(x){x.classList.remove("ok","bad")});
+  });
+})();
+</script>
+
+</body>
+</html>

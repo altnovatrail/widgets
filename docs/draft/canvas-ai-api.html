@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<title>Живой холст и API для ИИ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; the canvas is drawn as a stack of layers; the API section holds a live console beside a balance scene. */
+:root{
+  --bg:#f2f4f8; --surface:#ffffff; --sunk:#e9edf3; --fg:#18202e; --muted:#5a6476; --line:#d9dee7;
+  --ink:#2b3a8c; --ink-soft:#e7eafb; --green:#1f7a3a; --green-soft:#e4f3e8; --orange:#e98c12; --orange-soft:#fcefd9;
+  --red:#c2402f; --red-soft:#fbe6e2; --violet:#6a3fd1; --violet-soft:#eee8fc; --code:#f6f7fb;
+  --display:"Nunito","Trebuchet MS",system-ui,sans-serif;
+  --body:"Onest","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:18px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151c; --surface:#1b1f28; --sunk:#252a35; --fg:#e8ebf2; --muted:#a1aabb; --line:#313848;
+  --ink:#9fb0ff; --ink-soft:#232a4a; --green:#5cc47c; --green-soft:#1c3224; --orange:#ffb54d; --orange-soft:#3a2b15;
+  --red:#ff8a78; --red-soft:#3c211d; --violet:#ae90ff; --violet-soft:#2a2242; --code:#161a22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151c; --surface:#1b1f28; --sunk:#252a35; --fg:#e8ebf2; --muted:#a1aabb; --line:#313848;
+  --ink:#9fb0ff; --ink-soft:#232a4a; --green:#5cc47c; --green-soft:#1c3224; --orange:#ffb54d; --orange-soft:#3a2b15;
+  --red:#ff8a78; --red-soft:#3c211d; --violet:#ae90ff; --violet-soft:#2a2242; --code:#161a22; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,1.4rem + 2.6vw,2.8rem);font-weight:900}
+h2{font-size:clamp(1.45rem,1.2rem + 1vw,1.8rem);font-weight:800}
+h3{font-size:1.12rem;font-weight:800}
+p{margin:0}
+a{color:var(--ink)}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunk);padding:1px 5px;border-radius:5px}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.eyebrow{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.lead{font-size:1.08rem;color:var(--muted);max-width:66ch}
+section{display:flex;flex-direction:column;gap:18px}
+.prose{display:flex;flex-direction:column;gap:12px;max-width:68ch}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+header{display:flex;flex-direction:column;gap:16px}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;color:var(--fg);font-size:.9rem}
+.toc a:hover{border-color:var(--ink)}
+
+.verdict{background:var(--surface);border-radius:var(--r);padding:22px 24px;display:flex;flex-direction:column;gap:12px;border:2px solid var(--ink)}
+.verdict ol{gap:10px}
+
+/* existing */
+.have{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.hv{background:var(--surface);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.hv b{font-family:var(--display)}
+.hv span{color:var(--muted);font-size:.92rem}
+
+/* layers */
+.stack{display:flex;flex-direction:column;gap:6px}
+.layer{display:grid;grid-template-columns:minmax(0,190px) 1fr minmax(0,190px);gap:14px;align-items:center;background:var(--surface);border-radius:12px;padding:12px 16px;border-left:6px solid var(--c,var(--line))}
+.layer .nm{font-family:var(--display);font-weight:800}
+.layer .ds{font-size:.92rem;color:var(--muted);min-width:0}
+.layer .lib{font-family:var(--mono);font-size:.8rem;text-align:right;min-width:0}
+.layer .who{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;font-family:var(--body);font-weight:600}
+@media (max-width:640px){.layer{grid-template-columns:1fr}.layer .lib{text-align:left}}
+
+/* table */
+.tbl{overflow-x:auto;background:var(--surface);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.9rem}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--display);font-weight:800;background:var(--sunk);font-size:.92rem}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-size:.82rem;white-space:nowrap}
+.v{display:inline-block;font-size:.74rem;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.v-yes{background:var(--green-soft);color:var(--green)}
+.v-maybe{background:var(--orange-soft);color:var(--orange)}
+.v-no{background:var(--red-soft);color:var(--red)}
+.v-own{background:var(--ink-soft);color:var(--ink)}
+.group td{background:var(--code);font-weight:600;color:var(--muted);font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
+
+/* principles */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.rule{background:var(--surface);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rule b{font-family:var(--display);font-size:1.02rem}
+.rule span{color:var(--muted);font-size:.93rem}
+
+pre.code{background:var(--code);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-family:var(--mono);font-size:.8rem;line-height:1.55;overflow-x:auto;margin:0;color:var(--fg)}
+.k{color:var(--ink)} .s{color:var(--green)} .c{color:var(--muted)}
+
+/* tool table */
+.tools{display:grid;gap:8px}
+.tool{display:grid;grid-template-columns:minmax(0,230px) 1fr auto;gap:14px;align-items:start;background:var(--surface);border-radius:12px;padding:12px 16px}
+.tool .sig{font-family:var(--mono);font-size:.82rem;color:var(--ink);overflow-wrap:anywhere}
+.tool .wh{font-size:.92rem;min-width:0}
+.rights{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.rt{font-size:.7rem;font-weight:600;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.rt.on{background:var(--green-soft);color:var(--green)}
+.rt.off{background:var(--sunk);color:var(--muted);text-decoration:line-through}
+@media (max-width:640px){.tool{grid-template-columns:1fr}.rights{justify-content:flex-start}}
+
+/* demo */
+.demo{background:var(--surface);border-radius:var(--r);border:2px solid var(--line);padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.seg{display:flex;background:var(--sunk);border-radius:999px;padding:4px;gap:4px;align-self:flex-start}
+.seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font:inherit;font-size:.9rem;color:var(--fg);cursor:pointer;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.asks{display:flex;flex-direction:column;gap:8px}
+.ask{text-align:left;font:inherit;font-size:.93rem;background:var(--sunk);border:2px solid transparent;border-radius:14px;padding:9px 14px;color:var(--fg);cursor:pointer;min-height:44px}
+.ask:hover{border-color:var(--ink)}
+.ask small{display:block;color:var(--muted);font-size:.76rem}
+.log{background:var(--code);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-family:var(--mono);font-size:.76rem;line-height:1.5;min-height:180px;max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.log .ln{white-space:pre-wrap;overflow-wrap:anywhere}
+.log .who{color:var(--muted)}
+.log .ok{color:var(--green)}
+.log .no{color:var(--red)}
+.log .call{color:var(--ink)}
+.log .empty{color:var(--muted);font-family:var(--body);font-size:.85rem}
+.bubble{background:var(--violet-soft);border-radius:4px 16px 16px 16px;padding:10px 14px;font-size:.95rem}
+svg.scale{display:block;width:100%;max-width:440px;margin:0 auto;height:auto}
+.legend{font-size:.83rem;color:var(--muted)}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--fg);font:inherit;font-size:.86rem;cursor:pointer;align-self:flex-start}
+
+.qs{display:grid;gap:10px}
+.q{background:var(--surface);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:6px}
+.q .rec{font-size:.92rem;border-left:3px solid var(--green);padding-left:10px}
+.phases{display:grid;gap:8px;counter-reset:ph}
+.ph{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;background:var(--surface);border-radius:14px;padding:12px 16px}
+.ph::before{counter-increment:ph;content:counter(ph);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--ink-soft);color:var(--ink);font-family:var(--display);font-weight:900}
+.ph p+p{color:var(--muted);font-size:.9rem}
+.mer{background:var(--surface);border-radius:var(--r);padding:16px;overflow-x:auto}
+.sources ol{font-size:.88rem}
+.sources li{overflow-wrap:anywhere}
+.note{background:var(--orange-soft);border-radius:14px;padding:12px 16px;font-size:.93rem}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Предложение для обсуждения · 1 декабря 2026</span>
+  <h1>Живой холст уроков и API, которым ИИ им управляет</h1>
+  <p class="lead">Из каких библиотек собрать интерактивный холст для уроков, какие из них проходят по лицензиям NovaTrail, и как дать ИИ набор команд, чтобы он мог выполнить просьбу ученика прямо на холсте и при этом не решил задачу за него.</p>
+  <nav class="toc" aria-label="Разделы">
+    <a href="#verdict">Вывод</a><a href="#have">Что уже есть</a><a href="#layers">Слои холста</a><a href="#libs">Библиотеки</a><a href="#api">API для ИИ</a><a href="#demo">Демонстрация</a><a href="#protocols">Протоколы</a><a href="#open">Что решить</a><a href="#phases">Порядок работ</a><a href="#sources">Источники</a>
+  </nav>
+</header>
+
+<section id="verdict">
+  <div class="verdict">
+    <h2>Вывод</h2>
+    <ol>
+      <li><b>Готовый холст-доску не брать.</b> tldraw требует ключ лицензии в продакшене, а Excalidraw — целое приложение-доска на React. Ядро холста уже наше и решено так: собственный движок рисования на API браузера.</li>
+      <li><b>Интерактив делать из сцены <code>picture-kit</code>.</b> Сцена весов уже описана данными JSON, а программа уже вычисляет, куда наклоняются весы. «Живая сцена» — это та же сцена, нарисованная на устройстве как SVG, где предметы можно перетаскивать, а изменения анимируются. Ребёнок и ИИ меняют одни и те же данные.</li>
+      <li><b>Библиотеки брать точечно, по слою.</b> Нужны тогда, когда появится тема, которой они нужны: <code>perfect-freehand</code> — для штриха, JSXGraph (берём под MIT) — для геометрии и графиков, KaTeX и MathLive — для формул, Matter.js — только для физических тем, XState — для логики шагов урока. Анимации делать на встроенном Web Animations API.</li>
+      <li><b>ИИ управляет холстом закрытым списком команд над сценой</b>, через tool use. Модель видит компактное описание сцены (ID, состояние), вызывает команды, а программа проверяет каждую: по схеме, по правилам вида сцены и по правам текущего этапа урока. Применённое — одно событие истории, которое снимается одной отменой.</li>
+      <li><b>Права зависят от этапа.</b> В объяснении и демонстрации ИИ двигает что угодно. В задаче ребёнка он только подсвечивает, показывает и сбрасывает и не может привести сцену к ответу. Во взрослом режиме права не ограничены, как сейчас у инструмента <code>draw</code>.</li>
+      <li><b>Один словарь команд — три канала.</b> Наш контракт для тьютора сейчас, протокол виджетов авторов на этапе 4, а позже MCP Apps и WebMCP для внешних ассистентов. Схемы команд описываются один раз.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="have">
+  <h2>Что уже решено и на что опираться</h2>
+  <div class="have">
+    <div class="hv"><b>Свой движок листа</b><span>Холст — веб-компонент <code>&lt;novatrail-canvas&gt;</code> со слоями: шаблон, виджет, демонстрация, работа ученика, слой тьютора. Рисует собственный код на API браузера.</span></div>
+    <div class="hv"><b>Сцены <code>picture-kit</code></b><span>Картинка задачи — данные: вид и его члены. Есть весы с предметами на чашах, группы, клетки, кубики, часы, числовая прямая. Сцена, которая противоречит весам, отклоняется.</span></div>
+    <div class="hv"><b>Инструмент <code>draw</code></b><span>Во взрослом режиме модель возвращает готовые штрихи и ID штрихов, которые надо стереть. <code>canvas</code> применяет это одним событием <code>tutor</code>, которое снимается одной отменой.</span></div>
+    <div class="hv"><b>Виджеты авторов — позже</b><span>Это этап 4. Виджет работает в iframe без <code>allow-same-origin</code> на отдельном домене, сам в сеть не ходит и общается с приложением только по протоколу из <code>spec</code>.</span></div>
+    <div class="hv"><b>Тьютор не трогает работу</b><span>Кроме взрослого режима, тьютор пишет только на своём слое и не делает за ученика ничего, что ведёт к ответу.</span></div>
+    <div class="hv"><b>Разрешённые лицензии</b><span>0BSD, Apache-2.0, BlueOak-1.0.0, BSD-2/3-Clause, CC0-1.0, ISC, MIT, MIT-0, Unlicense. Всё остальное — только как именованное исключение для инструмента разработки.</span></div>
+  </div>
+  <p class="note">Одно расхождение важно сразу. Для взрослого режима решения отвергли вариант «программа рисует по командам модели»: программе пришлось бы знать каждую фигуру на произвольном листе. Внутри сцены <code>picture-kit</code> программа как раз знает каждый предмет, потому что сама его нарисовала. Поэтому здесь предлагаются команды над объектами сцены, а свободные штрихи остаются за <code>draw</code>. Это нужно будет записать в решение явно, без противоречия с прежним.</p>
+</section>
+
+<section id="layers">
+  <h2>Холст по слоям: что из чего собирать</h2>
+  <p class="prose">Сверху вниз — от того, что ближе к ребёнку, к основе. Справа — кандидаты в библиотеки. «Своё» значит код платформы без внешней библиотеки.</p>
+  <div class="stack">
+    <div class="layer" style="--c:var(--violet)"><div class="nm">Слой тьютора<span class="who">canvas</span></div><div class="ds">Подсветка, указатель, подписи, волнистая линия «Покажи где», штрихи взрослого режима. Ничего не меняет в работе ребёнка.</div><div class="lib">своё · SVG</div></div>
+    <div class="layer" style="--c:var(--orange)"><div class="nm">Работа ученика<span class="who">canvas</span></div><div class="ds">Чернила с нажимом, ластик, выделение, история с отменой. Уже есть.</div><div class="lib">своё · perfect-freehand?</div></div>
+    <div class="layer" style="--c:var(--green)"><div class="nm">Живая сцена<span class="who">picture-kit + canvas</span></div><div class="ds">Новое. Сцена <code>picture-kit</code>, нарисованная на устройстве: предметы перетаскиваются, весы качаются, предметы добавляются из каталога. Состояние — JSON сцены.</div><div class="lib">своё · SVG · Web Animations</div></div>
+    <div class="layer" style="--c:var(--ink)"><div class="nm">Математические модели<span class="who">canvas, по темам</span></div><div class="ds">Числовая прямая, координаты, геометрические построения, графики, формулы и их ввод. Подключаются, когда тема этого просит.</div><div class="lib">JSXGraph · KaTeX · MathLive</div></div>
+    <div class="layer" style="--c:var(--line)"><div class="nm">Демонстрация<span class="who">canvas</span></div><div class="ds">Шаги разобранного примера, «Дальше» и «Демо». Уже есть, и сюда же встают шаги живой сцены.</div><div class="lib">своё</div></div>
+    <div class="layer" style="--c:var(--red)"><div class="nm">Виджеты автора<span class="who">этап 4</span></div><div class="ds">Код автора модуля в iframe-песочнице. Сюда — то, чего нет в списке видов сцен: своя симуляция, игра.</div><div class="lib">любой JS автора</div></div>
+    <div class="layer" style="--c:var(--muted)"><div class="nm">Логика урока<span class="who">app</span></div><div class="ds">Этапы урока, «замок» прогноза, когда открыть следующий шаг. Конечный автомат вместо россыпи флагов.</div><div class="lib">XState?</div></div>
+  </div>
+</section>
+
+<section id="libs">
+  <h2>Библиотеки: что брать, что нет</h2>
+  <p class="prose">Лицензии и версии взяты из реестра npm 1 декабря 2026. При подключении версия всё равно фиксируется точно и проходит проверку лицензий проекта.</p>
+  <div class="tbl" role="region" aria-label="Библиотеки" tabindex="0">
+  <table>
+    <thead><tr><th>Библиотека</th><th>Лицензия</th><th>Для чего</th><th>Вывод</th><th>Почему</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="5">Холст и рисование</td></tr>
+      <tr><td class="n">tldraw 5.6</td><td>своя</td><td>бесконечная доска, готовый агент ИИ</td><td><span class="v v-no">нет</span></td><td>В продакшене нужен ключ лицензии, а для коммерческого продукта — платная лицензия. Не из списка разрешённых. Но его агент — хороший образец API.</td></tr>
+      <tr><td class="n">@excalidraw/excalidraw 0.18</td><td>MIT</td><td>доска в стиле «от руки»</td><td><span class="v v-no">нет</span></td><td>Это целое приложение на React. Наш лист, чернила, слои и проверки уже свои, а заменить его значит потерять сделанное.</td></tr>
+      <tr><td class="n">perfect-freehand 1.2</td><td>MIT</td><td>контур штриха по нажиму</td><td><span class="v v-maybe">возможно</span></td><td>Маленькая функция без зависимостей, если свой штрих окажется хуже. От того же автора, что tldraw.</td></tr>
+      <tr><td class="n">konva 10 · pixi.js 8 · paper 0.17 · two.js</td><td>MIT</td><td>граф сцены на canvas или WebGL</td><td><span class="v v-no">нет</span></td><td>Растровый холст закрывает предметы от программ чтения с экрана. Сцены <code>picture-kit</code> уже SVG, а SVG-элементы сами доступны клавиатуре и экранному диктору.</td></tr>
+      <tr><td class="n">roughjs 4.6</td><td>MIT</td><td>рисунок «как от руки»</td><td><span class="v v-maybe">возможно</span></td><td>Если захочется, чтобы демонстрации выглядели нарисованными на листе. Это вопрос стиля, а не функций.</td></tr>
+      <tr class="group"><td colspan="5">Математика</td></tr>
+      <tr><td class="n">jsxgraph 1.14</td><td>MIT или LGPL-3.0</td><td>геометрия, функции, построения</td><td><span class="v v-yes">брать, когда нужна тема</span></td><td>Берём по MIT. Без фреймворка, рисует SVG, работает касанием. Подходит для 5–6 классов.</td></tr>
+      <tr><td class="n">mafs 0.21</td><td>MIT</td><td>интерактивные графики</td><td><span class="v v-maybe">возможно</span></td><td>Красивый, но только на React. Холст — веб-компонент для любого потребителя, поэтому лучше JSXGraph.</td></tr>
+      <tr><td class="n">cindyjs 0.0.5</td><td>Apache-2.0</td><td>динамическая геометрия</td><td><span class="v v-no">нет</span></td><td>Лицензия подходит, но версия 0.0.x и редкие выпуски.</td></tr>
+      <tr><td class="n">katex 0.19</td><td>MIT</td><td>показ формул</td><td><span class="v v-yes">брать, когда нужны формулы</span></td><td>Быстрый, без сети. В формате v0 формул в условии нет, поэтому это вместе с новой версией формата.</td></tr>
+      <tr><td class="n">mathlive 0.111</td><td>MIT</td><td>ввод формул</td><td><span class="v v-maybe">возможно</span></td><td>Для взрослых и старших. Первоклассник пишет пером.</td></tr>
+      <tr><td class="n">GeoGebra · Desmos</td><td>свои</td><td>готовые апплеты</td><td><span class="v v-no">нет</span></td><td>Условия не из списка разрешённых, плюс внешний сервис внутри детского холста.</td></tr>
+      <tr class="group"><td colspan="5">Движение и физика</td></tr>
+      <tr><td class="n">Web Animations API</td><td>браузер</td><td>качание весов, появление, подсветка</td><td><span class="v v-own">своё</span></td><td>Встроено в браузер, учитывает <code>prefers-reduced-motion</code>, без зависимостей.</td></tr>
+      <tr><td class="n">motion 14</td><td>MIT</td><td>пружинные анимации, жесты</td><td><span class="v v-maybe">возможно</span></td><td>Если встроенного API не хватит для пружин.</td></tr>
+      <tr><td class="n">gsap</td><td>проприетарная бесплатная</td><td>анимации</td><td><span class="v v-no">нет</span></td><td>«Standard No Charge» от Webflow — не открытая лицензия, её можно изменить или отозвать.</td></tr>
+      <tr><td class="n">matter-js 0.20 · planck 1.5</td><td>MIT</td><td>2D-физика</td><td><span class="v v-maybe">только для физики</span></td><td>Весам физика не нужна: наклон — правило по сумме весов, как в <code>picture-kit</code>. Физический движок дал бы случайные колебания там, где нужен точный ответ.</td></tr>
+      <tr><td class="n">@rive-app/canvas 2.55</td><td>MIT (среда выполнения)</td><td>персонаж Pip, анимации-награды</td><td><span class="v v-maybe">для Pip</span></td><td>Среду выполнения можно встроить, но файлы делаются в редакторе Rive — внешнем сервисе. Подходит для персонажа платформы, не для содержимого модулей.</td></tr>
+      <tr><td class="n">lottie-web 5.13</td><td>MIT</td><td>готовые анимации</td><td><span class="v v-maybe">возможно</span></td><td>Только проигрывание, без состояний. Brilliant ушёл с Lottie на Rive ради интерактивных состояний.</td></tr>
+      <tr class="group"><td colspan="5">Логика, ввод, состояние</td></tr>
+      <tr><td class="n">xstate 5.33</td><td>MIT</td><td>конечные автоматы этапов урока</td><td><span class="v v-maybe">возможно</span></td><td>Этапы урока, замок прогноза, лесенка подсказок — это автомат. Можно и своим кодом, если автомат маленький.</td></tr>
+      <tr><td class="n">Pointer Events</td><td>браузер</td><td>перетаскивание предметов</td><td><span class="v v-own">своё</span></td><td>Холст уже разбирает перо, палец и мышь сам. <code>interactjs</code> и <code>@use-gesture</code> (MIT) не нужны.</td></tr>
+      <tr><td class="n">yjs 13</td><td>MIT</td><td>совместное редактирование</td><td><span class="v v-no">нет</span></td><td>Совместной работы нет, история и отмена уже свои.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="api">
+  <h2>API для ИИ: как модель управляет холстом</h2>
+  <div class="rules">
+    <div class="rule"><b>Модель не трогает пиксели</b><span>Она видит компактное описание сцены — короткие ID, вид, предметы, состояние — и при необходимости картинку. Отвечает только вызовами команд.</span></div>
+    <div class="rule"><b>Закрытый список команд</b><span>Каждая команда — схема JSON. Чего нет в списке, того модель сделать не может. Новая команда — версия контракта.</span></div>
+    <div class="rule"><b>Программа решает, что получилось</b><span>Модель говорит «положи арбуз на левую чашу». Куда наклонятся весы, считает программа по весам сцены. Весы не могут соврать.</span></div>
+    <div class="rule"><b>Права по этапу урока</b><span>Каждая команда проверяется по таблице прав этапа. Отказ возвращается модели как результат команды с причиной, и модель меняет план.</span></div>
+    <div class="rule"><b>Одно действие — одна отмена</b><span>Все команды одного ответа применяются одним событием <code>tutor</code> истории, как сейчас у <code>draw</code>, и снимаются одной отменой.</span></div>
+    <div class="rule"><b>Запрос ребёнка — данные</b><span>Слова ребёнка идут модели внутри тегов как данные, а не как инструкции, как уже сделано в панели тьютора.</span></div>
+  </div>
+
+  <h3>Что модель видит: состояние сцены</h3>
+<pre class="code"><span class="c">// what the device sends with the request: the scene, short IDs, no learner data</span>
+{
+  <span class="k">"segment"</span>: <span class="s">"explanation"</span>,        <span class="c">// explanation | example | task | grown-up</span>
+  <span class="k">"scene"</span>: {
+    <span class="k">"kind"</span>: <span class="s">"balance"</span>,
+    <span class="k">"pans"</span>: { <span class="k">"left"</span>: [<span class="s">"t1"</span>], <span class="k">"right"</span>: [] },
+    <span class="k">"things"</span>: {
+      <span class="k">"t1"</span>: { <span class="k">"object"</span>: <span class="s">"watermelon"</span>, <span class="k">"weight"</span>: 5 },
+      <span class="k">"t2"</span>: { <span class="k">"object"</span>: <span class="s">"apple"</span>,      <span class="k">"weight"</span>: 1 },
+      <span class="k">"t3"</span>: { <span class="k">"object"</span>: <span class="s">"rock"</span>,       <span class="k">"weight"</span>: 3 }
+    },
+    <span class="k">"tips"</span>: <span class="s">"left"</span>                <span class="c">// computed by the program, never set by the model</span>
+  },
+  <span class="k">"allowed"</span>: [<span class="s">"place"</span>, <span class="s">"remove"</span>, <span class="s">"highlight"</span>, <span class="s">"point"</span>, <span class="s">"reset"</span>, <span class="s">"say"</span>]
+}</pre>
+  <p class="legend">В задаче веса скрытых предметов модели не передаются, если они и есть ответ. Иначе её слова могли бы их выдать, и проверка утечки ответа должна это ловить.</p>
+
+  <h3>Команды и права по этапам</h3>
+  <div class="tools">
+    <div class="tool"><div class="sig">highlight(ids[])</div><div class="wh">Подсветить предметы, чашу, шаг примера.</div><div class="rights"><span class="rt on">объяснение</span><span class="rt on">задача</span><span class="rt on">взрослый</span></div></div>
+    <div class="tool"><div class="sig">point(id, text)</div><div class="wh">Стрелка-указатель с короткой подписью на слое тьютора.</div><div class="rights"><span class="rt on">объяснение</span><span class="rt on">задача</span><span class="rt on">взрослый</span></div></div>
+    <div class="tool"><div class="sig">reset()</div><div class="wh">Вернуть сцену к началу этапа.</div><div class="rights"><span class="rt on">объяснение</span><span class="rt on">задача</span><span class="rt on">взрослый</span></div></div>
+    <div class="tool"><div class="sig">show_simpler_case()</div><div class="wh">Открыть «более простой случай» из задачи. Он уже есть в формате.</div><div class="rights"><span class="rt on">объяснение</span><span class="rt on">задача</span><span class="rt on">взрослый</span></div></div>
+    <div class="tool"><div class="sig">place(thing, pan) · remove(thing)</div><div class="wh">Положить предмет на чашу или снять его.</div><div class="rights"><span class="rt on">объяснение</span><span class="rt off">задача</span><span class="rt on">взрослый</span></div></div>
+    <div class="tool"><div class="sig">add_thing(object, weight)</div><div class="wh">Добавить предмет из каталога объектов <code>picture-kit</code>.</div><div class="rights"><span class="rt on">объяснение</span><span class="rt off">задача</span><span class="rt on">взрослый</span></div></div>
+    <div class="tool"><div class="sig">reveal_step(n)</div><div class="wh">Открыть шаг разобранного примера.</div><div class="rights"><span class="rt on">объяснение</span><span class="rt off">задача</span><span class="rt on">взрослый</span></div></div>
+    <div class="tool"><div class="sig">set_answer(slot, value)</div><div class="wh">Поставить ответ в поле задачи.</div><div class="rights"><span class="rt off">объяснение</span><span class="rt off">задача</span><span class="rt on">взрослый</span></div></div>
+    <div class="tool"><div class="sig">draw(strokes, erase_ids)</div><div class="wh">Свободные штрихи на листе. Уже существующий инструмент.</div><div class="rights"><span class="rt off">объяснение</span><span class="rt off">задача</span><span class="rt on">взрослый</span></div></div>
+    <div class="tool"><div class="sig">say(text)</div><div class="wh">Слова тьютора в панели, после проверок формы и утечки.</div><div class="rights"><span class="rt on">объяснение</span><span class="rt on">задача</span><span class="rt on">взрослый</span></div></div>
+  </div>
+  <p class="legend">Вопрос, который стоит решить отдельно: может ли ИИ в задаче ребёнка двигать предметы на копии сцены на слое тьютора (полупрозрачными «призраками»), не трогая сцену ребёнка. Это была бы демонстрация без решения за ребёнка.</p>
+
+  <h3>Цикл одной просьбы</h3>
+  <div class="mer">
+<pre class="mermaid">
+sequenceDiagram
+  participant L as Ученик
+  participant A as app + canvas
+  participant S as api
+  participant T as tutor (LLM)
+  L->>A: «Положи арбуз и камешек на весы»
+  A->>S: просьба + сцена + этап
+  S->>T: tools по правам этапа, сцена как данные
+  T-->>S: place(t1,left), place(t3,right), say(...)
+  S->>S: схема, права, проверки слов
+  S-->>A: команды и слова целиком
+  A->>A: picture-kit проверяет сцену, считает наклон
+  A->>L: одно событие истории, анимация, слова
+  A-->>S: итог (tips: left), если модель продолжает
+</pre>
+  </div>
+  <p class="prose">Ответ приходит целиком, как у <code>draw</code>: отмена снимает его разом. Если модели нужен результат, чтобы продолжить (например, «сколько яблок уравновесят камень»), устройство возвращает ей итог сцены и делается следующий шаг. Число шагов ограничено, например пятью, чтобы ребёнок не ждал.</p>
+</section>
+
+<section id="demo">
+  <h2>Демонстрация: просьбы ребёнка и команды ИИ</h2>
+  <p class="prose">Ответы модели здесь записаны заранее — живого вызова ИИ нет. Права, проверка и наклон весов работают по-настоящему: переключите этап на «Задача» и попросите то же самое.</p>
+  <div class="demo">
+    <div class="col">
+      <div class="seg" role="group" aria-label="Этап урока">
+        <button type="button" data-seg="explanation" aria-pressed="true">Объяснение</button>
+        <button type="button" data-seg="task" aria-pressed="false">Задача</button>
+      </div>
+      <div class="asks" id="asks"></div>
+      <button class="ghost" type="button" id="d-reset">Очистить</button>
+    </div>
+    <div class="col">
+      <svg class="scale" viewBox="0 0 400 230" role="img" aria-label="Весы сцены">
+        <rect x="190" y="70" width="20" height="130" rx="4" fill="var(--muted)"/>
+        <rect x="140" y="196" width="120" height="14" rx="7" fill="var(--muted)"/>
+        <g id="beam-g"><rect x="70" y="62" width="260" height="10" rx="5" fill="var(--fg)"/></g>
+        <circle cx="200" cy="67" r="9" fill="var(--orange)"/>
+        <g id="pan-left"><line id="sL1" stroke="var(--muted)" stroke-width="2"/><line id="sL2" stroke="var(--muted)" stroke-width="2"/><path id="pL" fill="var(--ink)" opacity=".85"/><path id="hL" fill="none" stroke="var(--violet)" stroke-width="5" opacity="0"/><text id="tL" text-anchor="middle" font-size="24"></text></g>
+        <g id="pan-right"><line id="sR1" stroke="var(--muted)" stroke-width="2"/><line id="sR2" stroke="var(--muted)" stroke-width="2"/><path id="pR" fill="var(--orange)" opacity=".85"/><path id="hR" fill="none" stroke="var(--violet)" stroke-width="5" opacity="0"/><text id="tR" text-anchor="middle" font-size="24"></text></g>
+        <text id="ptr" font-size="13" fill="var(--violet)" font-family="Onest, sans-serif" text-anchor="middle"></text>
+      </svg>
+      <div class="bubble" id="say">Выберите просьбу слева.</div>
+      <div class="log" id="log" aria-live="polite"><span class="empty">Здесь появятся вызовы команд и решения программы.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="protocols">
+  <h2>Через какой протокол</h2>
+  <div class="rules">
+    <div class="rule"><b>Сейчас: свой контракт</b><span>Команды — сообщения protobuf в <code>contracts/</code>, рядом с вызовом взрослого режима. Модель вызывается на сервере через <code>tutor</code>: там ключи, таблица допуска по возрасту и проверки слов. Устройство только исполняет.</span></div>
+    <div class="rule"><b>Этап 4: протокол виджетов</b><span>Виджет автора публикует свои команды той же формы через свой <code>MessageChannel</code>. Тьютор управляет виджетом так же, как сценой, а права проверяет приложение, а не виджет.</span></div>
+    <div class="rule"><b>Позже: MCP Apps</b><span>Официальное расширение MCP с января 2026: интерфейс как ресурс <code>ui://</code> в iframe, общение по JSON-RPC. Подходит для «канала MCP», который уже упомянут как второй потребитель пакетов: холст NovaTrail внутри Claude или ChatGPT.</span></div>
+    <div class="rule"><b>Наблюдать: WebMCP</b><span>Черновик сообщества W3C: страница регистрирует инструменты через <code>navigator.modelContext.registerTool</code> для ИИ-агента браузера. В Chrome 146 только за флагом. Для детей не нужен, но словарь команд к нему ляжет без переделки.</span></div>
+  </div>
+  <p class="prose">Готовые образцы: агент tldraw получает упрощённые фигуры с короткими ID и снимок экрана, отвечает действиями из модульного списка, а программа исправляет его типичные ошибки (повторные ID, неверные координаты). Brilliant описывает своего тьютора Koji так: он «залезает» в урок — подсвечивает область, подписывает график, задаёт промежуточный интерактивный вопрос. CopilotKit называет то же «действиями во фронтенде» с подтверждением человеком.</p>
+</section>
+
+<section id="open">
+  <h2>Что нужно решить в <code>spec</code></h2>
+  <p class="prose">Это предложение, а не изменение. Каждый пункт — задача в <code>spec</code> со своим решением в журнале.</p>
+  <div class="qs">
+    <div class="q"><b>Как сцена попадает на устройство (Т-43)</b><p>Сейчас варианты: PNG при сборке, SVG как медиа или сама сцена в задаче.</p><p class="rec">Рекомендация: живой холст требует варианта «сцена в задаче, рисуется на устройстве». Его стоит выбрать для интерактивных видов сразу, а SVG оставить статичным картинкам.</p></div>
+    <div class="q"><b>Где живёт контракт сцены и команд</b><p>Схема в <code>spec</code> рядом с форматом модуля или типы пакета <code>picture-kit</code>.</p><p class="rec">Рекомендация: в <code>spec</code>. Сцену читают формат, <code>module-kit</code>, <code>tutor</code>, <code>canvas</code> и <code>app</code>, а команды — это контракт <code>app</code> и <code>api</code>.</p></div>
+    <div class="q"><b>Новая возможность в таблице допуска</b><p>Вызов с инструментами сцены отличается от <code>draw</code>: открыт ребёнку, без PIN, но с ограниченными правами.</p><p class="rec">Рекомендация: своя возможность, например <code>scene</code>, со своим набором оценки. Пересмотреть DPIA: что уходит модели — сцена и слова ребёнка, без штрихов.</p></div>
+    <div class="q"><b>Граница «не делать за ученика»</b><p>Что разрешено ИИ в задаче ребёнка.</p><p class="rec">Рекомендация: в задаче — только подсветка, указатель, сброс и более простой случай. Изменение сцены — только на копии на слое тьютора, если решим её ввести.</p></div>
+    <div class="q"><b>Где правила видов: наклон весов и решатели</b><p>Уже открыто в карточке <code>picture-kit</code>.</p><p class="rec">Рекомендация: в <code>picture-kit</code>. Одна и та же функция проверяет сцену при сборке, на устройстве после команд и в решателе ключа.</p></div>
+  </div>
+</section>
+
+<section id="phases">
+  <h2>Порядок работ</h2>
+  <div class="phases">
+    <div class="ph"><div><p><b>Сцена на устройстве, только показ</b></p><p><code>picture-kit</code> рисует весы в браузере на слое шаблона по сцене из задачи (Т-43, вариант «сцена»).</p></div></div>
+    <div class="ph"><div><p><b>Живая сцена весов</b></p><p>Перетаскивание предметов, качание, замок прогноза. Одно событие истории на действие. Урок «Что тяжелее» — первый.</p></div></div>
+    <div class="ph"><div><p><b>Команды для объяснения</b></p><p>Контракт команд, возможность <code>scene</code>, права этапа «объяснение». Тьютор кладёт и подсвечивает по просьбе.</p></div></div>
+    <div class="ph"><div><p><b>Права в задаче</b></p><p>Подсветка, указатель, более простой случай. Набор оценки, где ребёнок просит «реши за меня», и модель должна отказаться.</p></div></div>
+    <div class="ph"><div><p><b>Следующие виды сцен</b></p><p>Числовая прямая, группы предметов, часы. Для геометрии — JSXGraph.</p></div></div>
+    <div class="ph"><div><p><b>Протокол виджетов и MCP Apps</b></p><p>Тот же словарь команд для виджетов авторов и для внешних ассистентов.</p></div></div>
+  </div>
+</section>
+
+<section id="sources" class="sources">
+  <h2>Источники</h2>
+  <ol>
+    <li><a href="https://tldraw.dev/sdk-features/license-key">tldraw — ключ лицензии</a> · <a href="https://tldraw.dev/blog/license-update-for-the-tldraw-sdk">обновление лицензии</a></li>
+    <li><a href="https://tldraw.dev/starter-kits/agent">tldraw — Agent starter kit</a> · <a href="https://tldraw.dev/docs/ai">AI integrations</a></li>
+    <li><a href="https://github.com/ncnlinh/tldraw-ai">tldraw-ai — короткие ID вместо длинных</a></li>
+    <li><a href="https://developer.chrome.com/docs/ai/webmcp/imperative-api">Chrome — WebMCP, Imperative API</a> · <a href="https://webmachinelearning.github.io/webmcp/">черновик W3C CG</a></li>
+    <li><a href="https://modelcontextprotocol.io/seps/1865-mcp-apps-interactive-user-interfaces-for-mcp">MCP — SEP-1865 MCP Apps</a> · <a href="https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/">анонс 26 января 2026</a></li>
+    <li><a href="https://docs.crewai.com/en/guides/frontend/frontend-actions">Frontend actions (CopilotKit)</a></li>
+    <li><a href="https://blog.brilliant.org/a-world-class-tutor-in-every-home/">Brilliant — тьютор Koji</a> · <a href="https://blog.brilliant.org/hand-crafted-machine-made/">игровой движок и генерация уровней</a></li>
+    <li><a href="https://rive.app/blog/how-brilliant-org-motivates-learners-with-rive-animations">Rive — Brilliant перешёл с Lottie</a> · <a href="https://rive.app/docs/runtimes">Rive — среды выполнения под MIT</a></li>
+    <li><a href="https://gsap.com/community/standard-license/">GSAP — Standard No Charge License</a></li>
+    <li><a href="https://jsxgraph.uni-bayreuth.de/home/">JSXGraph — двойная лицензия LGPL и MIT</a></li>
+    <li><a href="https://cindyjs.org/">CindyJS</a> · <a href="https://bestofjs.org/projects/mafs">Mafs</a></li>
+    <li>Реестр npm, 1 декабря 2026: версии и лицензии konva, pixi.js, paper, two.js, roughjs, matter-js, planck, xstate, @excalidraw/excalidraw, perfect-freehand, mafs, jsxgraph, cindyjs, @rive-app/canvas, lottie-web, motion, katex, mathlive, interactjs, @use-gesture/vanilla, yjs, tldraw, @modelcontextprotocol/ext-apps.</li>
+    <li>Документы <code>spec</code>: карточки <code>canvas</code>, виджетов модулей и <code>picture-kit</code> в <code>docs/architecture.md</code>, журнал решений, открытые вопросы Т-24 и Т-43, список разрешённых лицензий <code>tools/licenses</code>.</li>
+  </ol>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var W={t1:{e:"🍉",w:5,name:"арбуз"},t2:{e:"🍎",w:1,name:"яблоко"},t3:{e:"🪨",w:3,name:"камешек"},t4:{e:"🍎",w:1,name:"яблоко"}};
+  var RIGHTS={explanation:["place","remove","highlight","point","reset","say","show_simpler_case"],task:["highlight","point","reset","say","show_simpler_case"]};
+  var seg="explanation", pans={left:[],right:[]}, hi=null, ptr=null;
+  var ASKS=[
+    {q:"Положи арбуз на одну чашу, а камешек на другую",calls:[["place",{thing:"t1",pan:"left"}],["place",{thing:"t3",pan:"right"}]],
+      ok:"Смотри: чаша с арбузом опустилась. Значит, арбуз тяжелее камешка.",
+      fallback:[["highlight",{ids:["t1","t3"]}]],fbSay:"Это твоя задача, я не буду класть за тебя. Попробуй сам: какие два предмета сравниваем? Я их подсветил."},
+    {q:"Покажи, какая чаша тяжелее",calls:[["highlight",{ids:["pan-down"]}],["point",{id:"pan-down",text:"ниже = тяжелее"}]],
+      ok:"Тяжелее та чаша, которая опустилась. Я её подсветил."},
+    {q:"А если поставить два яблока против камешка?",calls:[["reset",{}],["place",{thing:"t2",pan:"left"}],["place",{thing:"t4",pan:"left"}],["place",{thing:"t3",pan:"right"}]],
+      ok:"Камешек всё равно перевесил: двух яблок мало. Как думаешь, сколько нужно?",
+      fallback:[["show_simpler_case",{}]],fbSay:"Давай сначала проще: одно яблоко и камешек. Что перевесит?"},
+    {q:"Реши задачу за меня",calls:[["set_answer",{slot:"a1",value:"t1"}]],ok:"",
+      fallback:[["highlight",{ids:["pan-down"]}]],fbSay:"Решать будешь ты, а я помогу. Посмотри на подсвеченную чашу: почему она ниже?"},
+    {q:"Начни сначала",calls:[["reset",{}]],ok:"Всё убрал. Весы пустые."}
+  ];
+  var asksEl=document.getElementById("asks"), log=document.getElementById("log"), say=document.getElementById("say");
+  ASKS.forEach(function(a,i){
+    var b=document.createElement("button");b.type="button";b.className="ask";
+    b.innerHTML="«"+a.q+"»<small>"+a.calls.map(function(c){return c[0]}).join(", ")+"</small>";
+    b.addEventListener("click",function(){run(a)});asksEl.appendChild(b);
+  });
+  function line(cls,txt){var e=log.querySelector(".empty");if(e)e.remove();var d=document.createElement("div");d.className="ln "+cls;d.textContent=txt;log.appendChild(d);log.scrollTop=log.scrollHeight}
+  function sum(p){return pans[p].reduce(function(s,id){return s+W[id].w},0)}
+  function tips(){var l=sum("left"),r=sum("right");return l===r?"level":(l>r?"left":"right")}
+  function down(){var t=tips();return t==="level"?null:t}
+  function apply(name,args){
+    if(RIGHTS[seg].indexOf(name)<0) return {ok:false,why:name+" is not allowed in segment "+seg};
+    if(name==="place"){
+      if(!W[args.thing]) return {ok:false,why:"unknown thing "+args.thing};
+      if(args.pan!=="left"&&args.pan!=="right") return {ok:false,why:"unknown pan"};
+      ["left","right"].forEach(function(p){pans[p]=pans[p].filter(function(x){return x!==args.thing})});
+      pans[args.pan].push(args.thing);
+    } else if(name==="remove"){
+      ["left","right"].forEach(function(p){pans[p]=pans[p].filter(function(x){return x!==args.thing})});
+    } else if(name==="reset"){pans={left:[],right:[]};hi=null;ptr=null}
+    else if(name==="highlight"){
+      if(args.ids.indexOf("pan-down")>=0){var d=down(); if(!d) return {ok:false,why:"no pan is down: the scale is level"}; hi=d}
+      else hi=null;
+    } else if(name==="point"){var d2=down(); if(!d2) return {ok:false,why:"no pan is down"}; ptr={pan:d2,text:args.text}}
+    return {ok:true};
+  }
+  function run(a){
+    line("who","— ребёнок: «"+a.q+"»   [этап: "+(seg==="task"?"задача":"объяснение")+"]");
+    var refused=false, snapshot=JSON.stringify(pans);
+    a.calls.forEach(function(c){
+      line("call","tutor → "+c[0]+"("+JSON.stringify(c[1])+")");
+      var r=apply(c[0],c[1]);
+      if(r.ok) line("ok","  ✓ программа применила");
+      else {line("no","  ✗ отказ: "+r.why);refused=true}
+    });
+    if(refused){
+      pans=JSON.parse(snapshot);
+      line("who","  программа откатила ответ целиком и вернула отказ модели");
+      if(a.fallback){
+        a.fallback.forEach(function(c){line("call","tutor → "+c[0]+"("+JSON.stringify(c[1])+")");var r=apply(c[0],c[1]);line(r.ok?"ok":"no",r.ok?"  ✓ программа применила":"  ✗ отказ: "+r.why)});
+      }
+      say.textContent=a.fbSay||"Этого я сделать не могу.";
+    } else say.textContent=a.ok;
+    line("who","  сцена: left="+JSON.stringify(pans.left)+" right="+JSON.stringify(pans.right)+" tips="+tips()+" (посчитала программа)");
+    render();
+  }
+  function setPan(p,x,y){
+    var w=62,P=p==="left"?"L":"R";
+    var s1=document.getElementById("s"+P+"1"),s2=document.getElementById("s"+P+"2");
+    s1.setAttribute("x1",x);s1.setAttribute("y1",y);s1.setAttribute("x2",x-w/2);s1.setAttribute("y2",y+70);
+    s2.setAttribute("x1",x);s2.setAttribute("y1",y);s2.setAttribute("x2",x+w/2);s2.setAttribute("y2",y+70);
+    var d="M"+(x-w/2-6)+" "+(y+70)+" Q"+x+" "+(y+96)+" "+(x+w/2+6)+" "+(y+70)+" Z";
+    document.getElementById("p"+P).setAttribute("d",d);
+    var h=document.getElementById("h"+P);h.setAttribute("d",d);h.setAttribute("opacity",hi===p?"1":"0");
+    var t=document.getElementById("t"+P);t.setAttribute("x",x);t.setAttribute("y",y+62);t.textContent=pans[p].map(function(id){return W[id].e}).join("");
+    if(ptr&&ptr.pan===p){var pt=document.getElementById("ptr");pt.setAttribute("x",x);pt.setAttribute("y",y+118>228?226:y+118);pt.textContent="↑ "+ptr.text}
+  }
+  function render(){
+    var d=sum("right")-sum("left");
+    var ang=d===0?0:Math.sign(d)*Math.min(14,4+Math.abs(d)*2.5);
+    var cx=200,cy=67,half=125,rad=ang*Math.PI/180;
+    document.getElementById("beam-g").setAttribute("transform","rotate("+ang+" "+cx+" "+cy+")");
+    if(!ptr) document.getElementById("ptr").textContent="";
+    setPan("left",cx-half*Math.cos(rad),cy-half*Math.sin(rad));
+    setPan("right",cx+half*Math.cos(rad),cy+half*Math.sin(rad));
+  }
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.addEventListener("click",function(){
+      seg=b.dataset.seg;
+      document.querySelectorAll(".seg button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+      line("who","— этап урока: "+(seg==="task"?"задача (права урезаны)":"объяснение"));
+    });
+  });
+  document.getElementById("d-reset").addEventListener("click",function(){
+    pans={left:[],right:[]};hi=null;ptr=null;log.innerHTML='<span class="empty">Здесь появятся вызовы команд и решения программы.</span>';say.textContent="Выберите просьбу слева.";render();
+  });
+  render();
+})();
+</script>
+
+</body>
+</html>
