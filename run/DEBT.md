@@ -7,7 +7,8 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д1.
+Numbers are not reused: next — Д2.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
+| Д1 | `docs/draft/` — four research and prototype pages in Russian, the repository's starting material; SonarCloud leaves them out, and so must CodeQL's `paths-ignore` once javascript-typescript is analysed | the setup of the repository | a session reads a draft as the current design, where the documents and spec say otherwise | once every widget kind has its first version: delete the folder, its line in `docs/README.md` and its exclusions |
