@@ -285,6 +285,48 @@ svg:focus-visible {
   stroke-width: 2;
   stroke-dasharray: 2 2;
 }
+/* The tutor's showings of the solver: each move's outcome, and the best path numbered. */
+.outcome,
+.path {
+  fill: none;
+  stroke-width: 3;
+}
+.outcome.closer {
+  stroke: var(--green);
+}
+.outcome.same {
+  stroke: var(--amber);
+  stroke-dasharray: 4 3;
+}
+.outcome.farther {
+  stroke: var(--red);
+  stroke-dasharray: 4 3;
+}
+.outcome.unreachable {
+  stroke: var(--muted);
+  stroke-dasharray: 1 4;
+}
+.path {
+  stroke: var(--violet);
+}
+.step-number {
+  fill: var(--violet);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+.step-number.in-cell {
+  text-anchor: end;
+}
+.cellname {
+  fill: var(--muted);
+  font-size: 10px;
+  dominant-baseline: central;
+}
 .along {
   stroke-dasharray: 6 5;
 }

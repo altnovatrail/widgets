@@ -281,6 +281,63 @@ describe.each(engines)("the bundle of cells in %s", (engine) => {
     },
   );
 
+  test(
+    "lays the tutor's showings, the solver's and the cells' names, and clears them",
+    slow,
+    async () => {
+      await open(vectors.find((v) => v.file === "fold-4x4-a1.json")?.vector.scene);
+      const frame = tab.frames().find((f) => f.url().startsWith(WIDGETS));
+      const count = (selector: string) =>
+        frame?.evaluate(
+          (s) =>
+            (
+              globalThis as unknown as {
+                document: { querySelectorAll(s: string): ArrayLike<unknown> };
+              }
+            ).document.querySelectorAll(s).length,
+          selector,
+        );
+      const call = (handle: string, batch: number) =>
+        tab.evaluate((params) => (globalThis as unknown as Page).host.request("call", params), {
+          handle,
+          arguments: {},
+          version: 0,
+          batch,
+        });
+      for (const handle of ["show_names", "show_best_path", "show_outcomes", "show_distance"]) {
+        expect(await call(handle, 1), handle).toMatchObject({ result: { outcome: "done" } });
+      }
+      expect(await count(".cellname")).toBe(16);
+      expect(await count("circle.path")).toBe(4);
+      // Each number of the path, on a vertical line's tab or a horizontal one's, lies in the drawing.
+      const inside = await frame?.evaluate(() => {
+        type Box = { left: number; right: number; top: number; bottom: number };
+        const doc = (
+          globalThis as unknown as {
+            document: {
+              querySelector(s: string): { getBoundingClientRect(): Box };
+              querySelectorAll(s: string): ArrayLike<{ getBoundingClientRect(): Box }>;
+            };
+          }
+        ).document;
+        const svg = doc.querySelector("svg").getBoundingClientRect();
+        return Array.from(doc.querySelectorAll(".step-number")).map((t) => {
+          const b = t.getBoundingClientRect();
+          return (
+            b.left >= svg.left && b.right <= svg.right && b.top >= svg.top && b.bottom <= svg.bottom
+          );
+        });
+      });
+      expect(inside).toEqual([true, true, true, true]);
+      expect(await count(".outcome")).toBeGreaterThan(0);
+      expect(await frame?.locator(".solver").textContent()).toBe("Moves to the goal: 4");
+      expect(await call("clear", 1)).toMatchObject({ result: { outcome: "done" } });
+      expect(await count(".cellname")).toBe(0);
+      expect(await count(".path")).toBe(0);
+      expect(await frame?.locator(".solver").isHidden()).toBe(true);
+    },
+  );
+
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(vectors[0]?.vector.scene);
     const frame = tab.frames().find((f) => f.url().startsWith(WIDGETS));

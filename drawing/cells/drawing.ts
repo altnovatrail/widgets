@@ -3,11 +3,19 @@
 // follows, the goal as the sheet shows it —, a bar with the learner's undo and reset, and the
 // learner's touches, keys and drags as moves. The logical state is the shell's: the drawing lays
 // each version it is given, and a fold, a piece or paint still moving is the new version already.
-import { canonicalKey } from "../../cores/key.js";
+// The tutor's handles of cells lay their showings here: the cells' names and the solver's answers.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Size } from "../../protocol/messages.js";
-import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../../shell/widget.js";
+import type {
+  Answers,
+  Change,
+  Drawing,
+  DrawnPart,
+  Settings,
+  Surface,
+  View,
+} from "../../shell/widget.js";
 import {
   between,
   cellRect,
@@ -40,6 +48,7 @@ import {
 } from "./gesture.js";
 import { DURATION, ease, flap, foldAngle, foldLength, showsBack } from "./motion.js";
 import { type Picture, type Place, picture, placeLook } from "./picture.js";
+import { barLines, layerOf, moveParts, type Showings, type Shown, solverMarks } from "./showing.js";
 import {
   type Language,
   language,
@@ -82,7 +91,7 @@ interface Drag {
 }
 
 /** The drawing of cells, made by the widget with the document it lays itself in. */
-export class CellsDrawing implements Drawing<Scene, State, Move> {
+export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
   readonly #doc: Document;
   readonly #surface: Surface<Move>;
   #view?: View<Scene, State, Move>;
@@ -109,7 +118,20 @@ export class CellsDrawing implements Drawing<Scene, State, Move> {
   #pending?: { readonly line: string; readonly side: Side; readonly angle: number };
   /** The height the widget last asked the host for, by its width; -1 while it has none. */
   #asked = -1;
-  #layer?: { readonly view: View<Scene, State, Move>; readonly index: number };
+  /** The layer of a graph the state shown lies in, found once for each view and graph. */
+  #layer?: {
+    readonly view: View<Scene, State, Move>;
+    readonly layers: Answers<State, Move>["layers"];
+    readonly index: number;
+  };
+  /** The tutor's showings of the solver, at the version they were computed for. */
+  #tutor?: {
+    readonly version: number;
+    readonly answers: Answers<State, Move>;
+    readonly shows: Set<Shown>;
+  };
+  /** Whether the tutor asked for the cells' names. */
+  #names = false;
 
   constructor(doc: Document, surface: Surface<Move>) {
     this.#doc = doc;
@@ -188,6 +210,8 @@ export class CellsDrawing implements Drawing<Scene, State, Move> {
   show(view: View<Scene, State, Move>, change: Change<Move>): void {
     // A new state cuts the motion short; its parts are the new state's, which the shell asks next.
     this.#motion?.end(true);
+    // What the solver showed answered a state the sheet no longer shows.
+    if (this.#tutor?.version !== view.version) this.#tutor = undefined;
     const before = this.#picture as Picture;
     const after = picture(view.scene, view.state);
     this.#view = view;
@@ -290,7 +314,23 @@ export class CellsDrawing implements Drawing<Scene, State, Move> {
   }
 
   clear(): void {
+    this.#tutor = undefined;
+    this.#names = false;
+    this.#layMarks();
+    this.#laySolver();
     if (this.#camera !== this.#all) this.#turn(this.#all);
+  }
+
+  names(): void {
+    this.#names = true;
+    this.#layMarks();
+  }
+
+  solver(shown: Shown, answers: Answers<State, Move>, version: number): void {
+    if (this.#tutor?.version !== version) this.#tutor = { version, answers, shows: new Set() };
+    this.#tutor.shows.add(shown);
+    this.#layMarks();
+    this.#laySolver();
   }
 
   camera(parts: readonly string[]): void {
@@ -655,14 +695,21 @@ export class CellsDrawing implements Drawing<Scene, State, Move> {
     }
   }
 
-  // The tutor's highlights, the lesson's parts and its next move, the keyboard's cell.
+  // The cells' names, the lesson's parts and its next move, the solver's showings, the tutor's
+  // highlights, the keyboard's cell.
   #layMarks(): void {
     const shown = this.#picture;
     const layer = this.#layers.marks;
     if (shown === undefined || layer === undefined) return;
     layer.replaceChildren();
     const lesson = this.#view?.lesson;
-    const mark = (id: string, kind: string) => {
+    if (this.#names) {
+      for (const place of shown.places) {
+        const { x, y } = cellRect(place.row, place.col);
+        layer.append(this.#text(x + 0.06 * UNIT, y + 0.2 * UNIT, place.name, "cellname"));
+      }
+    }
+    const mark = (id: string, kind: string, label?: string) => {
       const place = shown.places.find((p) => p.name === id);
       const line = shown.lines.find((l) => l.name === id);
       const piece = shown.pieces.find((p) => p.name === id);
@@ -671,6 +718,10 @@ export class CellsDrawing implements Drawing<Scene, State, Move> {
         layer.append(
           this.#el("rect", { x: x + 2, y: y + 2, width: UNIT - 4, height: UNIT - 4, class: kind }),
         );
+        if (label !== undefined) {
+          // Inside the cell, from its corner leftwards, however many moves it numbers.
+          layer.append(this.#text(x + UNIT - 4, y + UNIT - 8, label, "step-number in-cell"));
+        }
       } else if (line !== undefined) {
         const at = linePosition(line);
         layer.append(
@@ -683,6 +734,8 @@ export class CellsDrawing implements Drawing<Scene, State, Move> {
         );
         const { x, y } = tabCentre(line, shown.cols);
         layer.append(this.#el("circle", { cx: x, cy: y, r: TAB + 3, class: kind }));
+        // On the tab itself, which lies within the drawing's margin on every side.
+        if (label !== undefined) layer.append(this.#text(x, y, label, "step-number"));
       } else if (piece?.cell !== undefined) {
         const r = pieceRect(shown, piece.name, shown.places[piece.cell] as Place);
         layer.append(
@@ -702,6 +755,12 @@ export class CellsDrawing implements Drawing<Scene, State, Move> {
     if (next !== undefined) {
       for (const id of moveParts(shown, next)) mark(id, "hint");
     }
+    const tutor = this.#tutor;
+    if (tutor !== undefined) {
+      for (const { id, kind, label } of solverMarks(shown, tutor.answers, tutor.shows)) {
+        mark(id, kind, label);
+      }
+    }
     for (const id of this.#highlights) mark(id, "highlight");
     if (this.#doc.activeElement === this.#svg) {
       const place = shown.places[this.#focus];
@@ -709,39 +768,19 @@ export class CellsDrawing implements Drawing<Scene, State, Move> {
     }
   }
 
-  // What a lesson's step shows of the solver: the distance to the goal, and the graph's layers.
-  // The layer of the graph the state lies in, found once for each view the shell gives: a graph
+  // What a lesson's step or the tutor shows of the solver in the bar. The layer of the graph the
+  // state lies in is found once for each view and graph, and only where the graph is shown: a graph
   // may hold the kind's limit of states, too many to key again at each lay.
-  #layerOf(): number {
-    const view = this.#view;
-    if (view === undefined) return -1;
-    if (this.#layer?.view !== view) {
-      const key = canonicalKey(view.state);
-      const layers = view.lesson?.solver?.layers ?? [];
-      const index = layers.findIndex((layer) =>
-        layer.some((placed) => canonicalKey(placed.state) === key),
-      );
-      this.#layer = { view, index };
-    }
-    return this.#layer.index;
-  }
-
   #laySolver(): void {
-    const solver = this.#view?.lesson?.solver;
     const out = this.#bar?.solver;
-    if (out === undefined) return;
-    const said = text(this.#lang);
-    const lines: string[] = [];
-    if (solver?.shows.includes("distance")) {
-      lines.push(solver.distance === null ? said.unreachable : said.distance(solver.distance));
-    }
-    if (solver?.shows.includes("graph")) {
-      const here = this.#layerOf();
-      const counts = solver.layers.map((layer, i) =>
-        i === here ? `[${layer.length}]` : String(layer.length),
-      );
-      lines.push(`${said.layered}: ${counts.join(" · ")}`);
-    }
+    const view = this.#view;
+    if (out === undefined || view === undefined) return;
+    const lines = barLines(text(this.#lang), view.lesson?.solver, this.#tutor, (layers) => {
+      if (this.#layer?.view !== view || this.#layer.layers !== layers) {
+        this.#layer = { view, layers, index: layerOf(layers, view.state) };
+      }
+      return this.#layer.index;
+    });
     out.textContent = lines.join(" — ");
     out.hidden = lines.length === 0;
   }
@@ -941,19 +980,4 @@ function inked(before: Picture, after: Picture): ReadonlySet<number> {
       )
       .map((place) => place.index),
   );
-}
-
-/** The parts a move acts on: the line a fold follows, the cell painted, punched or gone to. */
-function moveParts(shown: Picture, move: Move): readonly string[] {
-  const [name] = Object.keys(move);
-  const inner = (move as Record<string, Record<string, unknown>>)[name as string] ?? {};
-  const fold = inner.fold as { line?: unknown } | undefined;
-  const punch = inner.punch as { cell?: unknown } | undefined;
-  const found = [inner.line, inner.cell, inner.to, fold?.line, punch?.cell].find(
-    (value): value is string => typeof value === "string",
-  );
-  return found === undefined ||
-    (!shown.places.some((p) => p.name === found) && !shown.lines.some((l) => l.name === found))
-    ? []
-    : [found];
 }

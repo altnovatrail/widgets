@@ -7,7 +7,17 @@ import { canonicalKey } from "../cores/key.js";
 import type { Json, Kind } from "../cores/kind.js";
 import { type Edge, type StateGraph, type StateNode, stateGraph } from "../cores/search.js";
 import type { Segment, StepView } from "../protocol/messages.js";
-import type { ForkStage, Lesson, Next, Outcome, Placed, Showing, Solver, Stage } from "./widget.js";
+import type {
+  Answers,
+  ForkStage,
+  Lesson,
+  Next,
+  Outcome,
+  Placed,
+  Showing,
+  Solver,
+  Stage,
+} from "./widget.js";
 
 /** A step's view laid: its scene, and the state it lays, the fork's option's move played. */
 export interface Laid<Scene, State extends Json> {
@@ -19,8 +29,8 @@ export interface Laid<Scene, State extends Json> {
   readonly state: State;
 }
 
-// A scene's whole state graph with its layers as the drawing takes them, worked out once.
-interface Graph<State extends Json, Move extends Json> {
+/** A scene's whole state graph with its layers as the drawing takes them, worked out once. */
+export interface Graph<State extends Json, Move extends Json> {
   readonly graph: StateGraph<State, Move>;
   readonly layers: readonly (readonly Placed<State>[])[];
 }
@@ -47,6 +57,61 @@ export function outcome(from: number | null, to: number | null): Outcome {
   if (to === null) return "unreachable";
   if (from === null || to < from) return "closer";
   return to === from ? "same" : "farther";
+}
+
+/**
+ * The whole state graph of a scene, read from its JSON, with its layers; undefined where the kind
+ * refuses the scene or its graph passes the kind's limit.
+ */
+export function sceneGraph<Scene, State extends Json, Move extends Json>(
+  kind: Kind<Scene, State, Move>,
+  input: unknown,
+  seed: string,
+): Graph<State, Move> | undefined {
+  const built = stateGraph(kind, input, seed);
+  if (!built.ok) return undefined;
+  const { graph } = built;
+  const layers = graph.layers.map((layer) =>
+    layer.map((index) => {
+      const node = graph.nodes[index] as StateNode<State, Move>;
+      return { state: node.state, distance: node.distance };
+    }),
+  );
+  return { graph, layers };
+}
+
+/**
+ * What the solver computes at a state from its scene's whole graph: the distance to the goal, each
+ * move with its outcome, the best path and the layers; undefined where the graph lacks the state.
+ */
+export function answersAt<State extends Json, Move extends Json>(
+  { graph, layers }: Graph<State, Move>,
+  state: State,
+): Answers<State, Move> | undefined {
+  const node = graph.at(state);
+  if (node === undefined) return undefined;
+  const next: Next<State, Move>[] = node.next.map(({ move, to }) => {
+    const reached = graph.nodes[to] as StateNode<State, Move>;
+    return {
+      move,
+      state: reached.state,
+      distance: reached.distance,
+      outcome: outcome(node.distance, reached.distance),
+    };
+  });
+  // The best path takes, from each state, the first move in the kind's order that brings the
+  // goal one move closer, as a proof's path follows the kind's order.
+  const best: Stage<State, Move>[] = [];
+  for (let current = node; current.distance !== null && current.distance > 0; ) {
+    const distance = current.distance;
+    // A state at a distance has a move to one a move closer: its distance was found by one.
+    const edge = current.next.find(
+      ({ to }) => graph.nodes[to]?.distance === distance - 1,
+    ) as Edge<Move>;
+    current = graph.nodes[edge.to] as StateNode<State, Move>;
+    best.push({ move: edge.move, state: current.state });
+  }
+  return { distance: node.distance, next, best, layers };
 }
 
 /** A lesson's segment, read and played. */
@@ -152,7 +217,7 @@ export class Walkthrough<Scene, State extends Json, Move extends Json> {
       };
     }
     if (!graphs.has(view.scene)) {
-      graphs.set(view.scene, Walkthrough.#graph(kind, segment.scenes[view.scene], seed));
+      graphs.set(view.scene, sceneGraph(kind, segment.scenes[view.scene], seed));
     }
     const graph = graphs.get(view.scene);
     if (graph === undefined) {
@@ -174,23 +239,6 @@ export class Walkthrough<Scene, State extends Json, Move extends Json> {
         graph,
       },
     };
-  }
-
-  static #graph<Scene, State extends Json, Move extends Json>(
-    kind: Kind<Scene, State, Move>,
-    input: unknown,
-    seed: string,
-  ): Graph<State, Move> | undefined {
-    const built = stateGraph(kind, input, seed);
-    if (!built.ok) return undefined;
-    const { graph } = built;
-    const layers = graph.layers.map((layer) =>
-      layer.map((index) => {
-        const node = graph.nodes[index] as StateNode<State, Move>;
-        return { state: node.state, distance: node.distance };
-      }),
-    );
-    return { graph, layers };
   }
 
   /** The number of steps. */
@@ -236,34 +284,20 @@ export class Walkthrough<Scene, State extends Json, Move extends Json> {
     };
   }
 
+  /**
+   * The graph of the scene a view laid, built at init where a step names the scene and the scene
+   * has a goal; undefined on a scene with no goal.
+   */
+  graph(laid: Laid<Scene, State>): Graph<State, Move> | undefined {
+    return this.#steps[laid.step]?.graph;
+  }
+
   static #solver<State extends Json, Move extends Json>(
-    { graph, layers }: Graph<State, Move>,
+    graph: Graph<State, Move>,
     shows: readonly Showing[],
     state: State,
   ): Solver<State, Move> | undefined {
-    const node = graph.at(state);
-    if (node === undefined) return undefined;
-    const next: Next<State, Move>[] = node.next.map(({ move, to }) => {
-      const reached = graph.nodes[to] as StateNode<State, Move>;
-      return {
-        move,
-        state: reached.state,
-        distance: reached.distance,
-        outcome: outcome(node.distance, reached.distance),
-      };
-    });
-    // The best path takes, from each state, the first move in the kind's order that brings the
-    // goal one move closer, as a proof's path follows the kind's order.
-    const best: Stage<State, Move>[] = [];
-    for (let current = node; current.distance !== null && current.distance > 0; ) {
-      const distance = current.distance;
-      // A state at a distance has a move to one a move closer: its distance was found by one.
-      const edge = current.next.find(
-        ({ to }) => graph.nodes[to]?.distance === distance - 1,
-      ) as Edge<Move>;
-      current = graph.nodes[edge.to] as StateNode<State, Move>;
-      best.push({ move: edge.move, state: current.state });
-    }
-    return { shows, distance: node.distance, next, best, layers };
+    const answers = answersAt(graph, state);
+    return answers === undefined ? undefined : { shows, ...answers };
   }
 }

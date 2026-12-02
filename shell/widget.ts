@@ -66,13 +66,8 @@ export interface Placed<State extends Json> {
 /** What a step's view asks the drawing to show of the solver, on a scene with a goal. */
 export type Showing = "best_path" | "graph" | "distance";
 
-/**
- * What the solver computes at the current state, on a step's scene with a goal, from the scene's
- * whole state graph. The drawing shows of it what the view's showings name, and may mark a move
- * of the learner's whose outcome is no closer.
- */
-export interface Solver<State extends Json, Move extends Json> {
-  readonly shows: readonly Showing[];
+/** What the solver computes at the current state, on a scene with a goal, from its whole state graph. */
+export interface Answers<State extends Json, Move extends Json> {
   /** The fewest moves from the current state to the goal; null where none can be reached. */
   readonly distance: number | null;
   /** Every move the rules take from the current state, in the kind's order, with its outcome. */
@@ -82,6 +77,25 @@ export interface Solver<State extends Json, Move extends Json> {
   /** The whole state graph by layers of moves from the scene, the scene's own state alone first. */
   readonly layers: readonly (readonly Placed<State>[])[];
 }
+
+/**
+ * What the solver computes at the current state of a step's scene with a goal. The drawing shows
+ * of it what the view's showings name, and may mark a move of the learner's whose outcome is no
+ * closer.
+ */
+export interface Solver<State extends Json, Move extends Json> extends Answers<State, Move> {
+  readonly shows: readonly Showing[];
+}
+
+/**
+ * The solver's answers at the current state for a handle of class solve, or why there are none:
+ * no-goal, the scene has no goal; no-graph, the scene's graph passes the kind's limit or does not
+ * hold the state, as a state resumed may lie outside it; call-over, the hand is asked after its
+ * call.
+ */
+export type Solved<State extends Json, Move extends Json> =
+  | { readonly ok: true; readonly answers: Answers<State, Move> }
+  | { readonly ok: false; readonly reason: "no-goal" | "no-graph" | "call-over" };
 
 /** A move of an option of the step's fork, from the step's position. */
 export interface ForkStage<State extends Json, Move extends Json> extends Stage<State, Move> {
@@ -222,6 +236,13 @@ export interface Hand<Scene, State extends Json, Move extends Json, D> {
   highlight(parts: readonly string[]): boolean;
   /** Takes away the highlights and the kind's showings. */
   clear(): void;
+  /**
+   * What the solver computes at the state now, from the whole state graph of the scene, built once
+   * for the widget's life. Only a handle of class solve may ask: any other that does throws, and
+   * fails the widget, since what a show or rewind handle lays the learner may see where the
+   * solver must stay hidden.
+   */
+  solver(): Solved<State, Move>;
 }
 
 /** A handle with its code: what it does when a call names it. */

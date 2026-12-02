@@ -1474,3 +1474,115 @@ describe("a lesson's segment", () => {
     expect(await h.send(inLesson())).toMatchObject([{ result: { version: 0 } }]);
   });
 });
+
+describe("the solver a handle asks", () => {
+  // The counter with a goal, the count at the most; a handle of each class asks the solver.
+  const aimed: Kind<Counter, Count, Add> = {
+    ...counter,
+    hasGoal: (scene) => scene.most > 0,
+    meets: (scene, state) => state.count === scene.most,
+  };
+  const asking = (handleClass: CounterHandle["class"]) =>
+    handle(`ask_${handleClass}`, handleClass, (_args, hand) => {
+      const solved = hand.solver();
+      return solved.ok
+        ? {
+            ok: true,
+            value: { distance: solved.answers.distance, best: solved.answers.best.length },
+          }
+        : solved;
+    });
+  const askingKind = {
+    ...counterKind,
+    rules: aimed,
+    handles: [
+      asking("solve"),
+      asking("show"),
+      asking("rewind"),
+      handle("keep_solve", "solve", (_args, hand) => {
+        keptSolver = hand;
+        return { ok: true };
+      }),
+    ],
+  };
+  let keptSolver: CounterHand | undefined;
+  async function asked(params: Record<string, unknown> = {}) {
+    const h = harness(askingKind, counterParts);
+    await h.send(init({ mode: "grown_up", ...params } as Partial<InitParams>));
+    return h;
+  }
+
+  test("answers a solve handle on a task's scene, from the state now", async () => {
+    const h = await asked();
+    expect(outcome(await call(h, "ask_solve"))).toEqual({
+      outcome: "done",
+      version: 0,
+      value: { distance: 3, best: 3 },
+    });
+    await h.drawing().surface.play({ add: 2 });
+    expect(outcome(await call(h, "ask_solve", {}, 1, 2))).toMatchObject({
+      value: { distance: 2, best: 2 },
+    });
+  });
+
+  test("answers a solve handle in a lesson's segment, from the graph of the view's scene", async () => {
+    const h = harness(askingKind, counterParts);
+    const message = init({
+      mode: "child",
+      segment: { scenes: { four: { most: 4 } }, steps: [{ scene: "four", moves: [{ add: 1 }] }] },
+    } as Partial<InitParams>);
+    const { scene: _, ...rest } = message.params;
+    await h.send({ ...message, params: rest });
+    expect(outcome(await call(h, "ask_solve"))).toMatchObject({ value: { distance: 2 } });
+  });
+
+  test("refuses where the scene has no goal, or its graph lacks the state", async () => {
+    expect(outcome(await call(await asked({ scene: { most: 0 } }), "ask_solve"))).toEqual({
+      outcome: "refused",
+      version: 0,
+      reason: "no-goal",
+    });
+    const past = await asked({ scene: { most: 500 } });
+    expect(outcome(await call(past, "ask_solve"))).toMatchObject({ reason: "no-graph" });
+    const resumed = await asked({ resume: { state: { count: 9 }, version: 4 } });
+    expect(outcome(await call(resumed, "ask_solve", {}, 4))).toMatchObject({
+      reason: "no-graph",
+    });
+  });
+
+  test.each(["show", "rewind"])("fails the widget where a %s handle asks it", async (c) => {
+    const h = await asked();
+    expect(await call(h, `ask_${c}`)).toMatchObject([
+      { method: "failed", params: { version: 0, code: failures.kind } },
+      { error: { code: errorCodes.internal } },
+    ]);
+  });
+
+  test("answers no more once the call is over", async () => {
+    const h = await asked();
+    expect(outcome(await call(h, "keep_solve"))).toMatchObject({ outcome: "done" });
+    expect(keptSolver?.solver()).toEqual({ ok: false, reason: "call-over" });
+  });
+
+  test("leaves nothing the tutor showed on a task's scene once child mode comes back", async () => {
+    const h = await asked();
+    await call(h, "highlight", { parts: ["count"] });
+    const cleared = h.drawing().cleared;
+    await h.send({ jsonrpc: "2.0", method: "mode", params: { mode: "grown_up" } });
+    expect(h.drawing().cleared).toBe(cleared);
+    await h.send({ jsonrpc: "2.0", method: "mode", params: { mode: "child" } });
+    expect(h.drawing().cleared).toBe(cleared + 1);
+    expect(h.drawing().highlighted.at(-1)).toEqual([]);
+    // In a lesson's segment child mode allows every class, and what was shown stays.
+    const lesson = harness(askingKind, counterParts);
+    const message = init({
+      mode: "grown_up",
+      segment: { scenes: { four: { most: 4 } }, steps: [{ scene: "four", moves: [] }] },
+    } as Partial<InitParams>);
+    const { scene: _, ...rest } = message.params;
+    await lesson.send({ ...message, params: rest });
+    const before = lesson.drawing().cleared;
+    await lesson.send({ jsonrpc: "2.0", method: "mode", params: { mode: "child" } });
+    expect(lesson.drawing().cleared).toBe(before);
+  });
+});

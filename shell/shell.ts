@@ -21,7 +21,7 @@ import type {
 } from "../protocol/messages.js";
 import type { Port } from "./channel.js";
 import { allowed, Handles, type Place, refusals } from "./handles.js";
-import { type Laid, Walkthrough } from "./lesson.js";
+import { answersAt, type Graph, type Laid, sceneGraph, Walkthrough } from "./lesson.js";
 import {
   envelopeRef,
   protocolVersion,
@@ -36,7 +36,9 @@ import type {
   Drawing,
   DrawnPart,
   Hand,
+  HandleClass,
   Settings,
+  Solved,
   Surface,
   Taken,
   View,
@@ -125,6 +127,10 @@ export class Shell<
   #state!: State;
   // The state reset lays: the scene's own, or in a lesson's segment the one the step's view laid.
   #ground!: State;
+  // A task's scene as init brought it, and its whole state graph once a handle of class solve has
+  // asked the solver: null where the graph passes the kind's limit.
+  #sceneInput: unknown;
+  #sceneGraph: Graph<State, Move> | null | undefined;
   // In a lesson's segment, its steps and the view laid now.
   #walkthrough: Walkthrough<Scene, State, Move> | undefined;
   #laid: Laid<Scene, State> | undefined;
@@ -214,7 +220,12 @@ export class Shell<
     }
     if (this.#phase !== "ready") return;
     if (data.method === "mode" && this.#valid("mode_notification", data)) {
+      const before = this.#mode;
       this.#mode = (data.params as ModeParams).mode;
+      // What grown-up mode let the tutor show of the solver on a task's scene, a child may not see.
+      if (before !== "child" && this.#mode === "child" && this.#place === "task") {
+        this.#guard(() => this.#clearShowings());
+      }
     } else if (data.method === "settings" && this.#valid("settings_notification", data)) {
       const changed = data.params as SettingsParams;
       this.#settings = {
@@ -329,6 +340,7 @@ export class Shell<
       return `the scene fails the kind's schema${where}`;
     }
     this.#scene = read.scene;
+    this.#sceneInput = input;
     this.#ground = this.#kind.rules.start(read.scene);
     return undefined;
   }
@@ -439,7 +451,7 @@ export class Shell<
     if (!onTime && handle.class !== "show") return stale;
     const snapshot = this.#snapshot();
     this.#call = { snapshot, outbox: [] };
-    const { hand, close } = this.#hand(onTime ? undefined : params.version);
+    const { hand, close } = this.#hand(handle.class, onTime ? undefined : params.version);
     let answer: Answer | undefined;
     try {
       answer = handle.run(params.arguments, hand);
@@ -509,7 +521,11 @@ export class Shell<
 
   // The tutor's hand for one call, which acts only until the call is over. A call on time stands
   // on the version now, which its own changes move; a show call for an older version, on that.
-  #hand(older: number | undefined): {
+  // The solver answers a handle of class solve alone.
+  #hand(
+    handleClass: HandleClass,
+    older: number | undefined,
+  ): {
     readonly hand: Hand<Scene, State, Move, D>;
     readonly close: () => void;
   } {
@@ -541,6 +557,12 @@ export class Shell<
       clear: () => {
         if (live) this.#guard(() => this.#clearShowings());
       },
+      solver: () => {
+        if (handleClass !== "solve") {
+          throw new Error(`a handle of class ${handleClass} asked the solver`);
+        }
+        return live ? this.#solver() : { ok: false, reason: "call-over" };
+      },
     };
     return {
       hand,
@@ -548,6 +570,21 @@ export class Shell<
         live = false;
       },
     };
+  }
+
+  // What the solver computes at the state now: in a lesson's segment from the graph of the view's
+  // scene, built at init; on a task's scene from its graph, built at the first ask.
+  #solver(): Solved<State, Move> {
+    if (!this.#kind.rules.hasGoal(this.#scene)) return { ok: false, reason: "no-goal" };
+    let graph: Graph<State, Move> | null | undefined;
+    if (this.#walkthrough !== undefined) {
+      graph = this.#walkthrough.graph(this.#laid as Laid<Scene, State>);
+    } else {
+      this.#sceneGraph ??= sceneGraph(this.#kind.rules, this.#sceneInput, this.#seed) ?? null;
+      graph = this.#sceneGraph;
+    }
+    const answers = graph ? answersAt(graph, this.#state) : undefined;
+    return answers === undefined ? { ok: false, reason: "no-graph" } : { ok: true, answers };
   }
 
   // Whether the widget has failed: the kind's code a call runs may fail it.
