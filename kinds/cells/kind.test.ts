@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { integer, object, pointer, string } from "../../cores/json.ts";
 import type { Json, SceneError } from "../../cores/kind.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
+import { conventions } from "../../scripts/schema-conventions.ts";
 import { cellsKind, type Move } from "./kind.ts";
 import type { Goal, Operation, Registry } from "./operation.ts";
 import { registry } from "./registry.ts";
@@ -424,77 +425,6 @@ describe("the schema", () => {
     expect(cellsSchema(testRegistry).$id).toBe(schemaId("1.3"));
     expect(schemaId("1.3")).toMatch(/\/1\.3\/cells\.schema\.json$/);
   });
-
-  // The keywords the module format's schemas may use, and its rules of descriptions and of closed
-  // objects, which a validator in Go and one in JavaScript read alike.
-  const keywords = new Set([
-    ...["$schema", "$id", "$ref", "$defs", "$comment", "allOf", "anyOf", "oneOf", "not", "if"],
-    ...["then", "else", "prefixItems", "items", "contains", "properties", "patternProperties"],
-    ...["additionalProperties", "propertyNames", "unevaluatedProperties", "type", "enum"],
-    ...["const", "multipleOf", "maximum", "exclusiveMaximum", "minimum", "exclusiveMinimum"],
-    ...["maxLength", "minLength", "pattern", "maxItems", "minItems", "uniqueItems"],
-    ...["maxProperties", "minProperties", "required", "dependentRequired", "title"],
-    ...["description", "default", "deprecated", "readOnly", "writeOnly", "examples", "format"],
-  ]);
-  type Node = { readonly [keyword: string]: unknown };
-  const isNode = (value: unknown): value is Node =>
-    typeof value === "object" && value !== null && !Array.isArray(value);
-
-  function conventions(root: Node): string[] {
-    const problems: string[] = [];
-    const defs = (root.$defs ?? {}) as Record<string, Node>;
-    const target = (s: Node): Node | undefined =>
-      typeof s.$ref === "string" && s.$ref.startsWith("#/$defs/")
-        ? defs[s.$ref.slice("#/$defs/".length)]
-        : undefined;
-    const isMap = (s: Node): boolean =>
-      isNode(s.additionalProperties) || (target(s) !== undefined && isMap(target(s) as Node));
-    const isObjectSchema = (s: Node): boolean =>
-      s.type === "object" ||
-      isNode(s.properties) ||
-      (target(s) !== undefined && isObjectSchema(target(s) as Node));
-    const walk = (s: Node, path: string, place: boolean, described: boolean): void => {
-      for (const key of Object.keys(s)) {
-        if (!keywords.has(key)) {
-          problems.push(`${path}: the keyword ${key}`);
-        }
-      }
-      if (described && typeof s.description !== "string") {
-        problems.push(`${path}: no description`);
-      }
-      if ("unevaluatedProperties" in s && (!place || s.unevaluatedProperties !== false)) {
-        problems.push(`${path}: unevaluatedProperties stands only at a place, only as false`);
-      }
-      if (place && isObjectSchema(s) && !isMap(s) && s.unevaluatedProperties !== false) {
-        problems.push(`${path}: an object not closed at its place`);
-      }
-      for (const key of ["properties", "patternProperties", "$defs"]) {
-        for (const [name, child] of Object.entries((s[key] ?? {}) as Record<string, Node>)) {
-          walk(child, `${path}/${key}/${name}`, key !== "$defs", key !== "$defs");
-        }
-      }
-      if (isNode(s.additionalProperties)) {
-        walk(s.additionalProperties, `${path}/additionalProperties`, true, true);
-      }
-      for (const key of ["items", "contains"]) {
-        if (isNode(s[key])) {
-          walk(s[key] as Node, `${path}/${key}`, true, false);
-        }
-      }
-      for (const key of ["prefixItems", "allOf", "anyOf", "oneOf"]) {
-        ((s[key] ?? []) as Node[]).forEach((child, i) => {
-          walk(child, `${path}/${key}/${i}`, key === "prefixItems", false);
-        });
-      }
-      for (const key of ["not", "if", "then", "else", "propertyNames"]) {
-        if (isNode(s[key])) {
-          walk(s[key] as Node, `${path}/${key}`, false, false);
-        }
-      }
-    };
-    walk(root, "", true, true);
-    return problems;
-  }
 
   test("keeps the conventions of the format's schemas, with the parts of every operation and goal", () => {
     expect(conventions(cellsSchema(registry))).toEqual([]);

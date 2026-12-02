@@ -1,0 +1,49 @@
+{
+  "description": "An invalid scene: a colour off the list, and a goal that names a cell off the sheet, a hole and a cell twice. The kind names every error by its JSON Pointer and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "holes": ["B2"],
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "fold": {
+        "color": "pink"
+      }
+    },
+    "goal": {
+      "cells_painted": {
+        "cells": ["C1", "B2", "A1", "A1"],
+        "color": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/fold/color",
+        "message": "one of red, blue, green, yellow"
+      },
+      {
+        "path": "/goal/cells_painted/cells/0",
+        "message": "no cell C1 on a sheet of 2 × 2"
+      },
+      {
+        "path": "/goal/cells_painted/cells/1",
+        "message": "a hole: it never carries a colour"
+      },
+      {
+        "path": "/goal/cells_painted/cells/3",
+        "message": "a cell named twice"
+      }
+    ]
+  }
+}

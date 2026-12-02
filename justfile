@@ -51,9 +51,10 @@ ci-licenses:
 
 # Write each kind's JSON Schema anew from its registry — kinds/<kind>/<kind>.schema.json —, after a
 # change of an operation, a goal or the sheet: ci-test fails while a file differs from what its
-# registry assembles. The file is written by a test, as Vitest writes a file snapshot.
+# registry assembles. The file is written by a test, as Vitest writes a file snapshot. The scene
+# vectors are left out: they read the file as it was before the run, and pass once it is written.
 schemas: _install
-    {{ bin }}/vitest run --update kinds
+    {{ bin }}/vitest run --update --exclude kinds/vectors.test.ts kinds
 
 # Format and fix the code in place, the way ci-lint checks it.
 fmt: _install

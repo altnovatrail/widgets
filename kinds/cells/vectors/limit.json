@@ -1,0 +1,74 @@
+{
+  "description": "A scene past the kind's limit of states: any of the 676 cells of a sheet of 26 by 26 may be painted, in any order, so the state graph passes the limit and the scene does not decide; its moves are still played.",
+  "scene": {
+    "sheet": {
+      "rows": 26,
+      "cols": 26
+    },
+    "operations": {
+      "paint": {
+        "color": "red"
+      }
+    },
+    "goal": {
+      "all_painted": {
+        "color": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "Z26"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "Z26": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        "refused": "painted"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "limit"
+  }
+}

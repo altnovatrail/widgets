@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R10.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R12.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -211,3 +211,39 @@
 - the table of numbers as a kind of its own — spec's card gives it to `cells`, and its moves are a sheet's.
 
 — *Consequence:* `kinds/cells/`; `.claude/rules/typescript.md`; `biome.json`; `justfile`; `package.json`; `package-lock.json`; `docs/architecture.md`; `run/EPICS.md`; `RUN.md`.
+
+**R10. The first operations of `cells` are the prototype's fold, which passes paint both ways between the cells it lays on each other, and paint of one cell, with the goals of every cell painted and of a list of cells painted; a state stays the marks by name; the kind has one limit of states, set in `kinds/cells/index.ts`, above its scenes by two orders of magnitude.**
+- **The fold.** Parameters `{"color"}`; a move `{"line": "v<k>" | "h<k>"}`, the line between the columns, or the rows, k and k + 1. Each cell lands on its mirror image across the line where that is on the sheet; of two cells laid on each other, neither a hole, both carry the colour after if either did, laid over another colour, a number kept. A fold that lays no new paint is a move, its state unchanged. Its moves are every line, the vertical ones first, each by k; it refuses what is no line, `no-line`.
+- **Paint.** Parameters `{"color"}`; a move `{"cell"}` gives the cell the colour; it refuses a hole, `hole`, a cell of the colour, `painted`, and what is no cell, `no-cell`; nothing is unpainted.
+- **The goals.** `all_painted {"color"}`, every cell but the holes; `cells_painted {"cells", "color"}`, every cell of a list of at least one, none twice, no hole.
+- **Inside.** The state is the marks by name; an operation reads them into a map by index, and the fold works out once, as the scene is read, the cell each cell lands on for each line.
+- **The limit**, `limit` of `kinds/cells/index.ts`, one for the kind and every operation: room for folds up to 8 by 8 and for paint on 13 free cells.
+
+— *Why:* the prototype's engine of folds is what the course's task of folding a sheet was tried on, and its rule — a fold opened again, paint on every cell that lands on a painted one, a hole neither taking paint nor passing it —, its names of lines and its order of moves are kept, so that its keys and its paths are the vectors' (4 for the square of 4 by 4 from A1, 5 with B2 cut out, 4 for 2 by 6 with B4 cut out). An opened sheet takes paint on both sides of the fold, so a side in the move would change nothing; the fold in layers, where it does, is an operation of its own. A fold that lays nothing is a fold the learner made, and the prototype counts it. A colour of the scene's choosing lets folds and paint serve a sheet whose marks are of several colours, and a colour laid over another is the one rule that needs no case. A goal on a hole could never be met for a reason no move changes, so it is an error of the scene, as in the prototype. Paint that can be undone would make every graph of paint a graph of every subset both ways and no key shorter; the widget's undo is the shell's. A state is what the widget reports and the canonical key reads, so the marks by name stay its form, and the rules turn them into indices only inside a move. The largest scene of the class of folding a sheet, 4 by 4, has a whole graph of tens of states, and the limit leaves room for folds up to 8 by 8 and for paint on 13 free cells, more than the class of symmetry asks; a device computes the whole graph for a hint, and its time grows with the states and the marks each carries — up to seconds here for the largest sheets of folds, within the limit or past it, and more on a device —, so the limit is no higher than the course needs (measurements 2.1).
+
+— *Rejected:*
+- a move that names the side laid over — paint passes both ways once the sheet is opened, and two moves would make one state;
+- a fold that lays nothing refused — the prototype takes it, and a learner who makes it has folded;
+- paint of every colour at once by a fold — two colours meeting would need a rule no task asks;
+- a mask of cells in the state, a `bigint` or an array of bits — no JSON the canonical key takes, and the marks would be turned to and from it at every move;
+- the prototype's cap of 300 000 states — a hint on a device computes the whole graph, and no scene of the course comes near it;
+- a limit per operation — the search core holds one limit of a kind, and a scene may allow several operations.
+
+— *Consequence:* `kinds/cells/fold.ts`; `kinds/cells/line.ts`; `kinds/cells/paint.ts`; `kinds/cells/painted.ts`; `kinds/cells/color.ts`; `kinds/cells/registry.ts`; `kinds/cells/index.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/vectors/`; `docs/architecture.md`; `docs/measurements.md`.
+
+## Scene vectors
+
+**R11. A kind's scene vectors are files of JSON by one schema of this repository, `cores/vector.schema.json` — a scene and a seed, the scene's own state, sequences of moves each with the state it leads to and its verdict or the rules' refusal, and the proof as JSON —, and one test, `kinds/vectors.test.ts`, passes every kind's in `ci-test`.**
+- **A vector**: `description`, the case it holds; `scene`; `seed`; `start`, the scene's own state and whether it meets the goal, absent for a scene the kind refuses; `sequences`, each played from that state, a step `{"move", "state", "goal"}` or `{"move", "refused"}`, a refusal leaving the state as it was; `proof`, as the solver gives it.
+- **The run.** The vector by its schema, its scene, every move taken and every state by the kind's own schema, the states, refusals and verdicts by the kind's rules, each move at the count of moves taken before it as its version, and the proof by the solver. Its table names every kind; a folder of `kinds/` that it lacks, or a kind with no vector, fails.
+- **The schema's recipe.** `just schemas` writes a kind's schema with the vectors left out, since they read the file as it was before the run.
+
+— *Why:* a vector is what holds a kind's rules and solver to each other, and a module's build and a second code of the rules read the same files, so the form is a schema, kept by the conventions of the format's schemas, not a test's code. A sequence from the scene's own state, rather than from a state written out, is what a widget plays, and a state a step passes is checked against the kind's schema, so a vector cannot hold a state the widget could not report. A refusal is part of the rules the widget plays, and its short code what the shell tells the learner, so a vector holds it beside the moves taken. The proof as JSON is the form the build takes, so the vector holds that, not the graph. One test over every kind's folder means a new kind cannot ship without vectors, nor a kind be left out of the run.
+
+— *Rejected:*
+- a test per kind that builds its cases in code — a module's build and a second code read no test;
+- every sequence written with its states from a given state — a widget plays from the scene, and a state written by hand could be one no move reaches;
+- the whole state graph in a vector — the proof's layers already stand for it, and the graph follows from the scene by the rules;
+- the vectors in the schema's recipe — they would read the schema's file before the run writes it, and fail once after every change.
+
+— *Consequence:* `cores/vector.schema.json`; `kinds/vectors.test.ts`; `kinds/*/vectors/`; `scripts/schema-conventions.ts`; `justfile`; `.claude/rules/typescript.md`; `docs/architecture.md`.

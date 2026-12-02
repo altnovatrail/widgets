@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/1.0/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/1.1/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
   "type": "object",
@@ -13,13 +13,102 @@
     "operations": {
       "description": "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
       "type": "object",
-      "properties": {},
+      "properties": {
+        "fold": {
+          "description": "Fold the sheet along a line of its grid and open it again: every cell that lands on a cell of the colour takes it too, a hole neither taking it nor passing it on.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour the folds pass on.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "paint": {
+          "description": "Paint a cell, any but a hole, with the colour.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour the learner paints with.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
       "unevaluatedProperties": false
     },
     "goal": {
       "description": "What a state is to meet, one goal by its name with its parameters.",
       "type": "object",
-      "properties": {},
+      "properties": {
+        "all_painted": {
+          "description": "Every cell of the sheet but the holes carries the colour.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour every cell is to carry.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "cells_painted": {
+          "description": "Every cell of the list carries the colour; the others may carry any mark.",
+          "type": "object",
+          "properties": {
+            "cells": {
+              "description": "The cells to carry the colour, none of them a hole, none named twice.",
+              "type": "array",
+              "items": {
+                "description": "A cell to carry the colour.",
+                "$ref": "#/$defs/cell"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "color": {
+              "description": "The colour the cells are to carry.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            }
+          },
+          "required": [
+            "cells",
+            "color"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
       "minProperties": 1,
       "maxProperties": 1,
       "unevaluatedProperties": false
@@ -128,7 +217,37 @@
     "move": {
       "description": "A move: one member, named by the operation it plays, holding what a move of the operation holds.",
       "type": "object",
-      "properties": {},
+      "properties": {
+        "fold": {
+          "description": "A fold along a line of the grid.",
+          "type": "object",
+          "properties": {
+            "line": {
+              "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+              "type": "string",
+              "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+            }
+          },
+          "required": [
+            "line"
+          ],
+          "unevaluatedProperties": false
+        },
+        "paint": {
+          "description": "Paint one cell.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell to paint.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
       "minProperties": 1,
       "maxProperties": 1
     },

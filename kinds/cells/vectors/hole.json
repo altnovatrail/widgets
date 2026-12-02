@@ -1,0 +1,350 @@
+{
+  "description": "A hole: the prototype's square of 4 by 4 with B2 cut out and A1 painted. Paint neither enters the hole nor passes through it, so a fold that would lay paint on B2 lays none there, and the square takes 5 folds, not the 4 that doubling promises.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "holes": ["B2"],
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "fold": {
+        "color": "red"
+      }
+    },
+    "goal": {
+      "all_painted": {
+        "color": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fold": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "h1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fold": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "v2"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "red"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "A4": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "h1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "red"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "A4": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "red"
+            },
+            "B3": {
+              "color": "red"
+            },
+            "B4": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "h2"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "red"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "A4": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "red"
+            },
+            "B3": {
+              "color": "red"
+            },
+            "B4": {
+              "color": "red"
+            },
+            "C1": {
+              "color": "red"
+            },
+            "C3": {
+              "color": "red"
+            },
+            "C4": {
+              "color": "red"
+            },
+            "D1": {
+              "color": "red"
+            },
+            "D2": {
+              "color": "red"
+            },
+            "D3": {
+              "color": "red"
+            },
+            "D4": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "red"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "A4": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "red"
+            },
+            "B3": {
+              "color": "red"
+            },
+            "B4": {
+              "color": "red"
+            },
+            "C1": {
+              "color": "red"
+            },
+            "C2": {
+              "color": "red"
+            },
+            "C3": {
+              "color": "red"
+            },
+            "C4": {
+              "color": "red"
+            },
+            "D1": {
+              "color": "red"
+            },
+            "D2": {
+              "color": "red"
+            },
+            "D3": {
+              "color": "red"
+            },
+            "D4": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "fold": {
+            "line": "v1"
+          }
+        },
+        {
+          "fold": {
+            "line": "v2"
+          }
+        },
+        {
+          "fold": {
+            "line": "h1"
+          }
+        },
+        {
+          "fold": {
+            "line": "h2"
+          }
+        },
+        {
+          "fold": {
+            "line": "v1"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {
+          "A1": {
+            "color": "red"
+          },
+          "A2": {
+            "color": "red"
+          },
+          "A3": {
+            "color": "red"
+          },
+          "A4": {
+            "color": "red"
+          },
+          "B1": {
+            "color": "red"
+          },
+          "B3": {
+            "color": "red"
+          },
+          "B4": {
+            "color": "red"
+          },
+          "C1": {
+            "color": "red"
+          },
+          "C2": {
+            "color": "red"
+          },
+          "C3": {
+            "color": "red"
+          },
+          "C4": {
+            "color": "red"
+          },
+          "D1": {
+            "color": "red"
+          },
+          "D2": {
+            "color": "red"
+          },
+          "D3": {
+            "color": "red"
+          },
+          "D4": {
+            "color": "red"
+          }
+        }
+      }
+    ]
+  }
+}

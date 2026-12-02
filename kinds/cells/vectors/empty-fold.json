@@ -1,0 +1,113 @@
+{
+  "description": "A fold that lays nothing on the sheet: on a sheet of 2 by 3 with A2 cut out, the fold between the columns 1 and 2 lays A1 on the hole and B1 on an unpainted cell, and the state stays as it was; so does a fold again along a line paint has already crossed. The scene has no goal, so it proves nothing.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "holes": ["A2"],
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "fold": {
+        "color": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fold": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "h1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
