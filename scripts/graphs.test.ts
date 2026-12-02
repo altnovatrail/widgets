@@ -47,6 +47,7 @@ describe("the page", () => {
       "@altnovatrail/widgets/cores/kind": "/lib/cores/kind.js",
       "@altnovatrail/widgets/cores/key": "/lib/cores/key.js",
       "@altnovatrail/widgets/cores/search": "/lib/cores/search.js",
+      "@altnovatrail/widgets/cores/enumerate": "/lib/cores/enumerate.js",
       "@altnovatrail/widgets/cores/random": "/lib/cores/random.js",
       "@altnovatrail/widgets/kinds/cells": "/lib/kinds/cells/index.js",
     });

@@ -133,6 +133,34 @@ describe("the solver at a state", () => {
     ]);
   });
 
+  test("on a scene whose goal asks a maximum aims at the states of it, not the nearest", () => {
+    // Any state with A1 painted meets the goal; the measure is the count of cells painted.
+    const most: typeof cells = {
+      ...cells,
+      asks: () => ({ key: "max", measure: (state) => Object.keys(state.marks as object).length }),
+    };
+    const row = {
+      sheet: { rows: 1, cols: 3 },
+      operations: { paint: red },
+      goal: { cells_painted: { cells: ["A1"], color: "red" } },
+    };
+    const read = Walkthrough.read(
+      most,
+      { scenes: { row }, steps: [{ scene: "row", moves: [] }] },
+      "7",
+    );
+    if (!read.ok) throw new Error(read.message);
+    const laid = read.value.lay(0);
+    if (laid === undefined) throw new Error("no such view");
+    const solver = read.value.lesson(laid, laid.state).solver;
+    expect(solver?.distance).toBe(3);
+    expect(solver?.best.map((stage) => stage.move)).toEqual(
+      ["A1", "A2", "A3"].map((cell) => ({ paint: { cell } })),
+    );
+    expect(prove(most, row, "7")).toMatchObject({ key: 3, asks: "max" });
+    expect(prove(cells, row, "7")).toMatchObject({ key: 1, asks: "fewest" });
+  });
+
   test("is none on a scene with no goal, or at a state its graph does not hold", () => {
     const { goal: _, ...open } = fold4;
     const lesson = lessonAt({ scenes: { open }, steps: [{ scene: "open", moves: [] }] }, 0);

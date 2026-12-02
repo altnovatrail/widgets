@@ -30,6 +30,10 @@
       "types": "./lib/cores/search.d.ts",
       "default": "./lib/cores/search.js"
     },
+    "./cores/enumerate": {
+      "types": "./lib/cores/enumerate.d.ts",
+      "default": "./lib/cores/enumerate.js"
+    },
     "./cores/random": {
       "types": "./lib/cores/random.d.ts",
       "default": "./lib/cores/random.js"

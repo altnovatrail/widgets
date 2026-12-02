@@ -54,23 +54,66 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
   hasGoal(scene: Scene): boolean;
   /** Whether the state meets the scene's goal; never true for a scene with no goal. */
   meets(scene: Scene, state: State): boolean;
+  /**
+   * What the scene's goal asks of its state graph, the key its proof gives; a kind that leaves it
+   * out asks the fewest moves, and a scene with no goal asks nothing.
+   */
+  asks?(scene: Scene): Ask<State>;
 }
 
-/** Why a scene gives no proof. */
+/**
+ * The key a scene's goal asks, over every state the scene reaches:
+ * - fewest — the fewest moves to a state that meets the goal;
+ * - count — how many states meet it, two of them one where images makes one of the other; images
+ *   gives every state the scene's symmetries make of a state, its whole orbit, so that being one
+ *   holds both ways;
+ * - paths — how many ways of the fewest moves lead to a state that meets it, two moves to one state
+ *   two ways; where every move leads one layer on, as moves right and down do, that is every way;
+ * - max, min — the greatest or least measure of a state that meets it, a safe integer, since the
+ *   rules are exact.
+ * Where no state meets the goal, the key is "unreachable", whatever the goal asks.
+ */
+export type Ask<State> =
+  | { readonly key: "fewest" }
+  | { readonly key: "count"; images?(state: State): readonly State[] }
+  | { readonly key: "paths" }
+  | { readonly key: "max" | "min"; measure(state: State): number };
+
+/**
+ * Why a scene gives no proof: limit, its state graph passes the kind's limit, or a count of ways
+ * passes the safe integers, beyond what the solver takes either way; invalid, the kind refuses it;
+ * no-goal, it has no goal to prove.
+ */
 export type Undecided =
   | { readonly undecided: "limit" }
   | { readonly undecided: "invalid"; readonly errors: readonly SceneError[] }
   | { readonly undecided: "no-goal" };
 
 /**
- * A proof as JSON, as the scene vectors and a module's build take it. The key is the fewest moves
- * to the goal, or "unreachable", whose witness is the whole state graph, given by the count of
- * states in each of its layers. The member witness names its form, so that a core whose witness is
- * no path adds its own.
+ * A proof as JSON, as the scene vectors and a module's build take it. The key is a whole number,
+ * or "unreachable", whose witness is the whole state graph, given by the count of states in each
+ * of its layers. A number with no member asks is the fewest moves to the goal, a path of them its
+ * witness; asks names any other key and its witness: count, a path to each state counted — one of
+ * each class where the scene gives symmetries — in the graph's order; paths, the first of the
+ * ways counted; max or min, the path to the first state of that measure. The ends are the states
+ * the witness ends in, each meeting the goal. The member witness names its form, so that a core
+ * whose witness is no path adds its own.
  */
 export type ProofJson =
   | {
       readonly key: number;
+      readonly witness: { readonly path: readonly Json[] };
+      readonly ends: readonly Json[];
+    }
+  | {
+      readonly key: number;
+      readonly asks: "count";
+      readonly witness: { readonly paths: readonly (readonly Json[])[] };
+      readonly ends: readonly Json[];
+    }
+  | {
+      readonly key: number;
+      readonly asks: "paths" | "max" | "min";
       readonly witness: { readonly path: readonly Json[] };
       readonly ends: readonly Json[];
     }

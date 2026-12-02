@@ -233,6 +233,43 @@ describe("the consumer", () => {
     ]);
   });
 
+  test("a core of enumeration that lacks a function or finds another greatest is a problem", async () => {
+    const missing: Installed = {
+      ...tree,
+      import: async (entry) => (entry === "cores/enumerate" ? {} : tree.import(entry)),
+      vectors: () => ["hole.json"],
+    };
+    expect(await consumerProblems(["cells"], missing)).toEqual([
+      "@altnovatrail/widgets/cores/enumerate gives no counted, extreme and ways",
+    ]);
+    const other: Installed = {
+      ...missing,
+      import: async (entry) =>
+        entry === "cores/enumerate"
+          ? { counted: () => [], ways: () => undefined, extreme: () => undefined }
+          : tree.import(entry),
+    };
+    expect(await consumerProblems(["cells"], other)).toEqual([
+      "@altnovatrail/widgets/cores/enumerate finds undefined the greatest of 3, 5 and 4",
+    ]);
+    const throwing: Installed = {
+      ...missing,
+      import: async (entry) =>
+        entry === "cores/enumerate"
+          ? {
+              counted: () => [],
+              ways: () => undefined,
+              extreme: () => {
+                throw new RangeError("not a safe integer");
+              },
+            }
+          : tree.import(entry),
+    };
+    expect(await consumerProblems(["cells"], throwing)).toEqual([
+      "@altnovatrail/widgets/cores/enumerate throws: not a safe integer",
+    ]);
+  });
+
   test("a search core without prove ends the check", async () => {
     const bare: Installed = {
       ...tree,
@@ -268,12 +305,16 @@ describe("the consumer", () => {
 test("the typed consumer imports every entry point with declarations, each kind by its name", () => {
   expect(typedConsumer(["cells", "number-line"])).toBe(
     [
-      'import type { Json, ProofJson } from "@altnovatrail/widgets/cores/kind";',
+      'import type { Ask, Json, ProofJson } from "@altnovatrail/widgets/cores/kind";',
       'import { canonicalKey } from "@altnovatrail/widgets/cores/key";',
       'import { proofJson, prove, stateGraph } from "@altnovatrail/widgets/cores/search";',
+      'import { counted, extreme, ways } from "@altnovatrail/widgets/cores/enumerate";',
       'import { place, placeAt, type Stream, streamFrom } from "@altnovatrail/widgets/cores/random";',
       'import * as kind0 from "@altnovatrail/widgets/kinds/cells";',
       'import * as kind1 from "@altnovatrail/widgets/kinds/number-line";',
+      'export const asks: Ask<Json> = { key: "max", measure: () => 0 };',
+      'export const most: number | undefined = extreme([{ index: 0, goal: true, state: 2 }], "max", (state: number) => state)?.value;',
+      "export const enumerate: readonly unknown[] = [counted, ways];",
       'export const key: string = canonicalKey(["scene", 0] satisfies Json);',
       "export const stream: Stream = streamFrom({ high: 1n, low: 2n });",
       'export const drawn: bigint = place("0", ["a"]).below(6n);',
