@@ -6,7 +6,7 @@
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 /** The protocol version of these types, as their schemas' $id names it. */
-export const protocolVersion = "0.1";
+export const protocolVersion = "0.2";
 
 /** Any message of the widget protocol as an envelope of JSON-RPC 2.0, before its method or its answer is read: a request, which is answered; a notification, which is not; a response with its result; or a response with an error. A side checks a message it receives against this schema first, then against the schema of the messages it receives. */
 export type Envelope = RpcRequest | RpcNotification | RpcResult | RpcError;
@@ -83,7 +83,7 @@ export type RpcErrorData = {
   protocol: ProtocolVersion;
 };
 
-/** A version of the widget protocol, MAJOR.MINOR, written as a string: "0.1". While the major version is 0, the protocol is a draft and each minor version is taken as a major one: a side takes no other. */
+/** A version of the widget protocol, MAJOR.MINOR, written as a string: "0.2". While the major version is 0, the protocol is a draft and each minor version is taken as a major one: a side takes no other. */
 export type ProtocolVersion = string;
 
 /** A version of the widget's state: 0 for the scene as given, and one more with each change of the state a check may read. */
@@ -188,7 +188,7 @@ export type InitParams = {
   theme: Theme;
   /** Whether the learner asked for reduced motion: the widget then lays each change without its animation. */
   reduced_motion: boolean;
-  /** To go on with an attempt or a segment: the state the widget last reported and its version. */
+  /** To go on with an attempt or a segment: the state the widget last reported and its version, and in a segment the step's view it stands on. */
   resume?: Resume;
 } & ({ scene: unknown; segment?: never } | { segment: unknown; scene?: never });
 
@@ -230,6 +230,8 @@ export type Resume = {
   state: Json;
   /** The state's version. */
   version: StateVersion;
+  /** In a lesson's segment, the step's view the state stands on, as the last view laid it: its scene is the state's, reset lays the view again, and an undo reaches no further back. The widget refuses a segment's state resumed without it, and a scene's with it. */
+  view?: ViewParams;
 };
 
 /** The mode changed: the grown-ups' PIN opened grown-up mode, or it was closed. */

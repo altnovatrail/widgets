@@ -1,9 +1,10 @@
 // The shell: the widget's side of the protocol for any kind, over the port connect passed. It reads
 // each message by the protocol's schemas, answers init with ready once the kind's first frame is
 // drawn, keeps the state, its version and its history, plays the learner's moves by the kind's
-// rules at the widget's seed, runs the tutor's calls of handles within the rights of the mode and
-// the place, and tells the host the state, the parts and the size. Nothing it receives makes it
-// throw: a request it cannot take gets an error, a notification is dropped.
+// rules at the widget's seed, lays a lesson's steps by view, runs the tutor's calls of handles
+// within the rights of the mode and the place, and tells the host the state, the parts and the
+// size. Nothing it receives makes it throw: a request it cannot take gets an error, a notification
+// is dropped.
 import { canonicalKey } from "../cores/key.js";
 import type { Json } from "../cores/kind.js";
 import type {
@@ -16,9 +17,11 @@ import type {
   SettingsParams,
   StateParams,
   ToHost,
+  ViewParams,
 } from "../protocol/messages.js";
 import type { Port } from "./channel.js";
 import { allowed, Handles, type Place, refusals } from "./handles.js";
+import { type Laid, Walkthrough } from "./lesson.js";
 import {
   envelopeRef,
   protocolVersion,
@@ -120,8 +123,11 @@ export class Shell<
   #handles: Handles<Scene, State, Move, D> | undefined;
   #scene!: Scene;
   #state!: State;
-  // The state reset lays: the scene's own.
+  // The state reset lays: the scene's own, or in a lesson's segment the one the step's view laid.
   #ground!: State;
+  // In a lesson's segment, its steps and the view laid now.
+  #walkthrough: Walkthrough<Scene, State, Move> | undefined;
+  #laid: Laid<Scene, State> | undefined;
   #version = 0;
   #seed = "0";
   #mode: Mode = "child";
@@ -219,9 +225,10 @@ export class Shell<
       // The labels of the parts are in the interface language, and the layout may change with it.
       this.#drawing?.settings(this.#settings);
       this.#sendParts();
+    } else if (data.method === "view" && this.#valid("view_notification", data)) {
+      this.#lay(data.params as ViewParams);
     }
-    // view lays a lesson's step, and the widget takes no lesson's segment yet; connect counts
-    // only on the window, never over the port.
+    // connect counts only on the window, never over the port.
   }
 
   #valid(definition: string, message: Message): boolean {
@@ -253,8 +260,17 @@ export class Shell<
     const errors = schemas.errors(toWidgetRef("init_request"), message, true);
     if (errors.length > 0) return this.#error(id, errorCodes.invalidParams, first(errors));
     const params = message.params as InitParams;
-    if (params.segment !== undefined) {
-      return this.#error(id, errorCodes.internal, "the widget takes no lesson's segment yet");
+    if (
+      params.resume !== undefined &&
+      (params.resume.view === undefined) !== (params.segment === undefined)
+    ) {
+      return this.#error(
+        id,
+        errorCodes.invalidParams,
+        params.segment === undefined
+          ? "a scene's state is resumed with a step's view at #/params/resume/view"
+          : "a segment's state is resumed without the step's view it stands on at #/params/resume",
+      );
     }
     if (params.resume !== undefined && !exact(params.resume.state)) {
       return this.#error(
@@ -266,20 +282,13 @@ export class Shell<
     // The kind's code runs from here: where it throws, init is answered and the widget fails.
     this.#phase = "starting";
     try {
-      const read = this.#kind.rules.read(params.scene);
-      if (!read.ok) {
+      const refusal =
+        params.segment === undefined ? this.#readScene(params.scene) : this.#readSegment(params);
+      if (refusal !== undefined) {
         this.#phase = "waiting";
-        const [error] = read.errors;
-        const where = error === undefined ? "" : `: ${error.message} at #${error.path}`;
-        return this.#error(
-          id,
-          errorCodes.invalidParams,
-          said(`the scene fails the kind's schema${where}`),
-        );
+        return this.#error(id, errorCodes.invalidParams, said(refusal));
       }
       this.#handles = new Handles(this.#kind);
-      this.#scene = read.scene;
-      this.#ground = this.#kind.rules.start(read.scene);
       this.#state = params.resume ? (params.resume.state as State) : this.#ground;
       this.#version = params.resume?.version ?? 0;
       this.#seed = params.seed;
@@ -309,6 +318,74 @@ export class Shell<
       this.#phase = "failed";
       this.#error(id, errorCodes.internal, said(`the kind could not start: ${String(error)}`));
     }
+  }
+
+  // Reads a task's scene: undefined where the kind takes it, else why not.
+  #readScene(input: unknown): string | undefined {
+    const read = this.#kind.rules.read(input);
+    if (!read.ok) {
+      const [error] = read.errors;
+      const where = error === undefined ? "" : `: ${error.message} at #/params/scene${error.path}`;
+      return `the scene fails the kind's schema${where}`;
+    }
+    this.#scene = read.scene;
+    this.#ground = this.#kind.rules.start(read.scene);
+    return undefined;
+  }
+
+  // Reads a lesson's segment and lays the view the state stands on: its first step's, or the one
+  // a state resumed names. Undefined where the kind takes it, else why not.
+  #readSegment(params: InitParams): string | undefined {
+    const segment = params.segment as NonNullable<InitParams["segment"]>;
+    const read = Walkthrough.read(this.#kind.rules, segment, params.seed);
+    if (!read.ok) return read.message;
+    const view = params.resume?.view ?? { step: 0 };
+    const laid = read.value.lay(view.step, view.option);
+    if (laid === undefined)
+      return "the view resumed is no step's view of the segment at #/params/resume/view";
+    this.#walkthrough = read.value;
+    this.#place = "segment";
+    this.#laid = laid;
+    this.#scene = laid.scene;
+    this.#ground = laid.state;
+    return undefined;
+  }
+
+  // A step's view laid by the notification view: the step's scene, its position and the fork's
+  // option played. It is the author's, never the tutor's: the reply before it is over, what it
+  // showed goes, and the learner's undo reaches no further back. A view that lays another scene
+  // or state is a change, the walkthrough's; one that lays the state shown changes no version.
+  #lay(params: ViewParams): void {
+    const laid = this.#walkthrough?.lay(params.step, params.option);
+    if (laid === undefined) return;
+    this.#closeBatch();
+    if (this.#batch !== undefined) this.#pastBatches.add(this.#batch.id);
+    this.#batch = undefined;
+    this.#guard(() => this.#clearShowings());
+    if (this.#failed()) return;
+    const before = this.#laid as Laid<Scene, State>;
+    const another = laid.name !== before.name;
+    const moved = another || !this.#same(laid.state, this.#state);
+    // A part of another scene is another part, though its ID and look be the same: it changed now,
+    // and no mark made on the scene before holds on to it.
+    if (another) this.#looks = new Map();
+    this.#laid = laid;
+    this.#scene = laid.scene;
+    this.#ground = laid.state;
+    this.#history = [];
+    if (moved) {
+      const event = {
+        by: "walkthrough",
+        step: laid.step,
+        ...(laid.option === undefined ? {} : { option: laid.option }),
+      } as const;
+      this.#change(laid.state, event, { animate: true }, false);
+      return;
+    }
+    this.#guard(() => {
+      (this.#drawing as D).show(this.#view(), { animate: false });
+      this.#sendParts();
+    });
   }
 
   // A call of a handle from the tutor's reply. It is refused, with the reason, where the widget
@@ -568,8 +645,11 @@ export class Shell<
     drawing.clear();
   }
 
-  #view(): View<Scene, State> {
-    return { scene: this.#scene, state: this.#state, version: this.#version };
+  #view(): View<Scene, State, Move> {
+    const view = { scene: this.#scene, state: this.#state, version: this.#version };
+    const walkthrough = this.#walkthrough;
+    if (walkthrough === undefined) return view;
+    return { ...view, lesson: walkthrough.lesson(this.#laid as Laid<Scene, State>, this.#state) };
   }
 
   #surface(): Surface<Move> {

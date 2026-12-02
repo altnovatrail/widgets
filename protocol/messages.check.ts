@@ -7,7 +7,7 @@ export const init: ToWidget = {
   id: 1,
   method: "init",
   params: {
-    protocol: "0.1",
+    protocol: "0.2",
     scene: { sheet: { rows: 1, columns: 4 } },
     mode: "child",
     seed: "18446744073709551615",
@@ -21,7 +21,7 @@ export const ready: ToHost = {
   jsonrpc: "2.0",
   id: 1,
   result: {
-    protocol: "0.1",
+    protocol: "0.2",
     kind: "cells",
     kind_version: "2.0",
     version: 0,
@@ -47,7 +47,7 @@ export const size: Size = { ratio: 1, width: 3 };
 export const parts: PartsParams = { version: 1, parts: [], moving: true };
 
 const settings = {
-  protocol: "0.1",
+  protocol: "0.2",
   mode: "child",
   seed: "0",
   language: "en",

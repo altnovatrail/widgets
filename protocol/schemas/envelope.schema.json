@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/protocol/0.1/envelope.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/protocol/0.2/envelope.schema.json",
   "title": "A message of the widget protocol, as JSON-RPC 2.0",
   "description": "Any message of the widget protocol as an envelope of JSON-RPC 2.0, before its method or its answer is read: a request, which is answered; a notification, which is not; a response with its result; or a response with an error. A side checks a message it receives against this schema first, then against the schema of the messages it receives.",
   "type": "object",

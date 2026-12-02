@@ -30,10 +30,88 @@ export interface DrawnPart {
 }
 
 /** The scene and the state the drawing lays, at the state's version. */
-export interface View<Scene, State extends Json> {
+export interface View<Scene, State extends Json, Move extends Json = Json> {
   readonly scene: Scene;
   readonly state: State;
   readonly version: number;
+  /** In a lesson's segment, the step's view shown and what depends on where the learner is. */
+  readonly lesson?: Lesson<State, Move>;
+}
+
+/** A move and the state it leads to. */
+export interface Stage<State extends Json, Move extends Json> {
+  readonly move: Move;
+  readonly state: State;
+}
+
+/**
+ * What a move does to the distance to the goal: brings it closer, leaves it as far, takes it
+ * farther, or leads where the goal cannot be reached.
+ */
+export type Outcome = "closer" | "same" | "farther" | "unreachable";
+
+/** A move from a state with where it leads, its distance to the goal, and the move's outcome. */
+export interface Next<State extends Json, Move extends Json> extends Stage<State, Move> {
+  /** The fewest moves from the state it leads to to the goal; null where none can be reached. */
+  readonly distance: number | null;
+  readonly outcome: Outcome;
+}
+
+/** A state of a scene's state graph with its distance to the goal, null where it cannot be reached. */
+export interface Placed<State extends Json> {
+  readonly state: State;
+  readonly distance: number | null;
+}
+
+/** What a step's view asks the drawing to show of the solver, on a scene with a goal. */
+export type Showing = "best_path" | "graph" | "distance";
+
+/**
+ * What the solver computes at the current state, on a step's scene with a goal, from the scene's
+ * whole state graph. The drawing shows of it what the view's showings name, and may mark a move
+ * of the learner's whose outcome is no closer.
+ */
+export interface Solver<State extends Json, Move extends Json> {
+  readonly shows: readonly Showing[];
+  /** The fewest moves from the current state to the goal; null where none can be reached. */
+  readonly distance: number | null;
+  /** Every move the rules take from the current state, in the kind's order, with its outcome. */
+  readonly next: readonly Next<State, Move>[];
+  /** The best path from the current state to the goal: none at the goal or where it cannot be reached. */
+  readonly best: readonly Stage<State, Move>[];
+  /** The whole state graph by layers of moves from the scene, the scene's own state alone first. */
+  readonly layers: readonly (readonly Placed<State>[])[];
+}
+
+/** A move of an option of the step's fork, from the step's position. */
+export interface ForkStage<State extends Json, Move extends Json> extends Stage<State, Move> {
+  /** The option's place among the fork's options. */
+  readonly option: number;
+  /** On a scene with a goal, what the option's move does to the distance from the position. */
+  readonly outcome?: Outcome;
+}
+
+/** A step's view of a lesson's walkthrough as the drawing shows it, at the current state. */
+export interface Lesson<State extends Json, Move extends Json> {
+  /** The step's place among the segment's steps. */
+  readonly step: number;
+  /** The scene's name in the segment. */
+  readonly scene: string;
+  /** The fork's option the view played, if one was. */
+  readonly option?: number;
+  /** The step's position: its moves played from the scene. */
+  readonly position: State;
+  /** The author's moves, each with the state it leads to, played in turn from the position. */
+  readonly path: readonly Stage<State, Move>[];
+  /** The moves of the fork's options that are moves, each from the position. */
+  readonly fork: readonly ForkStage<State, Move>[];
+  /** The parts the view highlights, whenever the state is the one the view laid; none at another. */
+  readonly parts: readonly string[];
+  /**
+   * On a scene with a goal, what the solver computes at the current state; none on a scene with
+   * no goal, or at a state the scene's graph does not hold, as one resumed may be.
+   */
+  readonly solver?: Solver<State, Move>;
 }
 
 /** What the drawing lays, and how: a new state is drawn as it changed, or at once. */
@@ -65,9 +143,12 @@ export interface Surface<Move extends Json> {
 /** The drawing of a kind: what the learner sees and touches. */
 export interface Drawing<Scene, State extends Json, Move extends Json> {
   /** Lays the first frame; the shell answers init once it is drawn. */
-  start(view: View<Scene, State>, settings: Settings): void | Promise<void>;
-  /** Lays a new state, the version grown already, while the drawing may still animate it. */
-  show(view: View<Scene, State>, change: Change<Move>): void;
+  start(view: View<Scene, State, Move>, settings: Settings): void | Promise<void>;
+  /**
+   * Lays a new state, the version grown already, while the drawing may still animate it; or, the
+   * state and its version as they were, a lesson's step whose view lays the state shown already.
+   */
+  show(view: View<Scene, State, Move>, change: Change<Move>): void;
   /** Lays the settings anew. */
   settings(settings: Settings): void;
   /** Each part where it is drawn now, or undefined while the parts move. */

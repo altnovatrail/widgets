@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/protocol/0.1/to-widget.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/protocol/0.2/to-widget.schema.json",
   "title": "A message the widget receives",
   "description": "A message of the widget protocol from the host to the widget: connect on the widget's window, then over the port the requests init and call and the notifications mode, settings and view. A kind's scene, moves and state inside are JSON by the kind's own schema, which this one does not read.",
   "type": "object",
@@ -70,7 +70,7 @@
           "type": "boolean"
         },
         "resume": {
-          "description": "To go on with an attempt or a segment: the state the widget last reported and its version.",
+          "description": "To go on with an attempt or a segment: the state the widget last reported and its version, and in a segment the step's view it stands on.",
           "$ref": "#/$defs/resume",
           "unevaluatedProperties": false
         }
@@ -172,6 +172,11 @@
         "version": {
           "description": "The state's version.",
           "$ref": "common.schema.json#/$defs/state_version"
+        },
+        "view": {
+          "description": "In a lesson's segment, the step's view the state stands on, as the last view laid it: its scene is the state's, reset lays the view again, and an undo reaches no further back. The widget refuses a segment's state resumed without it, and a scene's with it.",
+          "$ref": "#/$defs/view_params",
+          "unevaluatedProperties": false
         }
       },
       "required": ["state", "version"]

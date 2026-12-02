@@ -7,7 +7,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -39,7 +39,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "grown_up",
           "seed": "0",
           "language": "pt-BR",
@@ -81,7 +81,7 @@
         "id": "init",
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -172,6 +172,122 @@
           }
         }
       }
+    },
+    {
+      "description": "A lesson's segment resumed at version 4, on the view of its second step with the fork's option 2 played.",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "init",
+        "method": "init",
+        "params": {
+          "protocol": "0.2",
+          "mode": "child",
+          "seed": "18446744073709551615",
+          "language": "en",
+          "theme": "light",
+          "reduced_motion": false,
+          "segment": {
+            "scenes": {
+              "strip": {
+                "sheet": {
+                  "rows": 1,
+                  "columns": 4
+                },
+                "operations": {
+                  "fold": {
+                    "color": "red"
+                  }
+                },
+                "goal": {
+                  "all_painted": {
+                    "color": "red"
+                  }
+                }
+              },
+              "square": {
+                "sheet": {
+                  "rows": 2,
+                  "columns": 2
+                },
+                "operations": {
+                  "fold": {
+                    "color": "blue"
+                  }
+                }
+              }
+            },
+            "steps": [
+              {
+                "scene": "strip",
+                "moves": []
+              },
+              {
+                "scene": "strip",
+                "moves": [
+                  {
+                    "fold": {
+                      "line": "v1"
+                    }
+                  }
+                ],
+                "fork": [
+                  {
+                    "option": 0,
+                    "move": {
+                      "fold": {
+                        "line": "v2"
+                      }
+                    }
+                  },
+                  {
+                    "option": 2,
+                    "move": {
+                      "fold": {
+                        "line": "v3"
+                      }
+                    }
+                  }
+                ],
+                "solver": ["distance"]
+              },
+              {
+                "scene": "square",
+                "moves": [],
+                "path": [
+                  {
+                    "fold": {
+                      "line": "v1"
+                    }
+                  },
+                  {
+                    "fold": {
+                      "line": "h1"
+                    }
+                  }
+                ],
+                "parts": ["A1", "B2"]
+              }
+            ]
+          },
+          "resume": {
+            "state": {
+              "marks": {
+                "A1": {
+                  "color": "red"
+                },
+                "A2": {
+                  "color": "red"
+                }
+              }
+            },
+            "version": 4,
+            "view": {
+              "step": 1,
+              "option": 2
+            }
+          }
+        }
+      }
     }
   ],
   "invalid": [
@@ -183,7 +299,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -200,7 +316,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -259,7 +375,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "18446744073709551616",
           "language": "en",
@@ -292,7 +408,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": 7,
           "language": "en",
@@ -325,7 +441,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "07",
           "language": "en",
@@ -358,7 +474,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "teacher",
           "seed": "18446744073709551615",
           "language": "en",
@@ -391,7 +507,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "pt-br",
@@ -457,7 +573,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "1",
           "language": "en",
@@ -489,7 +605,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -527,7 +643,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -571,7 +687,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -615,7 +731,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -658,7 +774,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -687,13 +803,248 @@
       }
     },
     {
+      "description": "A segment resumed on a view whose option is past the last place.",
+      "error": "maximum at #/params/resume/view/option",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "init",
+        "method": "init",
+        "params": {
+          "protocol": "0.2",
+          "mode": "child",
+          "seed": "18446744073709551615",
+          "language": "en",
+          "theme": "light",
+          "reduced_motion": false,
+          "segment": {
+            "scenes": {
+              "strip": {
+                "sheet": {
+                  "rows": 1,
+                  "columns": 4
+                },
+                "operations": {
+                  "fold": {
+                    "color": "red"
+                  }
+                },
+                "goal": {
+                  "all_painted": {
+                    "color": "red"
+                  }
+                }
+              },
+              "square": {
+                "sheet": {
+                  "rows": 2,
+                  "columns": 2
+                },
+                "operations": {
+                  "fold": {
+                    "color": "blue"
+                  }
+                }
+              }
+            },
+            "steps": [
+              {
+                "scene": "strip",
+                "moves": []
+              },
+              {
+                "scene": "strip",
+                "moves": [
+                  {
+                    "fold": {
+                      "line": "v1"
+                    }
+                  }
+                ],
+                "fork": [
+                  {
+                    "option": 0,
+                    "move": {
+                      "fold": {
+                        "line": "v2"
+                      }
+                    }
+                  },
+                  {
+                    "option": 2,
+                    "move": {
+                      "fold": {
+                        "line": "v3"
+                      }
+                    }
+                  }
+                ],
+                "solver": ["distance"]
+              },
+              {
+                "scene": "square",
+                "moves": [],
+                "path": [
+                  {
+                    "fold": {
+                      "line": "v1"
+                    }
+                  },
+                  {
+                    "fold": {
+                      "line": "h1"
+                    }
+                  }
+                ],
+                "parts": ["A1", "B2"]
+              }
+            ]
+          },
+          "resume": {
+            "state": {
+              "marks": {
+                "A1": {
+                  "color": "red"
+                },
+                "A2": {
+                  "color": "red"
+                }
+              }
+            },
+            "view": {
+              "step": 1,
+              "option": 64
+            },
+            "version": 4
+          }
+        }
+      }
+    },
+    {
+      "description": "A segment resumed on a view with a member it has not.",
+      "error": "unevaluatedProperties at #/params/resume/view",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "init",
+        "method": "init",
+        "params": {
+          "protocol": "0.2",
+          "mode": "child",
+          "seed": "18446744073709551615",
+          "language": "en",
+          "theme": "light",
+          "reduced_motion": false,
+          "segment": {
+            "scenes": {
+              "strip": {
+                "sheet": {
+                  "rows": 1,
+                  "columns": 4
+                },
+                "operations": {
+                  "fold": {
+                    "color": "red"
+                  }
+                },
+                "goal": {
+                  "all_painted": {
+                    "color": "red"
+                  }
+                }
+              },
+              "square": {
+                "sheet": {
+                  "rows": 2,
+                  "columns": 2
+                },
+                "operations": {
+                  "fold": {
+                    "color": "blue"
+                  }
+                }
+              }
+            },
+            "steps": [
+              {
+                "scene": "strip",
+                "moves": []
+              },
+              {
+                "scene": "strip",
+                "moves": [
+                  {
+                    "fold": {
+                      "line": "v1"
+                    }
+                  }
+                ],
+                "fork": [
+                  {
+                    "option": 0,
+                    "move": {
+                      "fold": {
+                        "line": "v2"
+                      }
+                    }
+                  },
+                  {
+                    "option": 2,
+                    "move": {
+                      "fold": {
+                        "line": "v3"
+                      }
+                    }
+                  }
+                ],
+                "solver": ["distance"]
+              },
+              {
+                "scene": "square",
+                "moves": [],
+                "path": [
+                  {
+                    "fold": {
+                      "line": "v1"
+                    }
+                  },
+                  {
+                    "fold": {
+                      "line": "h1"
+                    }
+                  }
+                ],
+                "parts": ["A1", "B2"]
+              }
+            ]
+          },
+          "resume": {
+            "state": {
+              "marks": {
+                "A1": {
+                  "color": "red"
+                },
+                "A2": {
+                  "color": "red"
+                }
+              }
+            },
+            "version": 4,
+            "view": {
+              "step": 1,
+              "option": 2,
+              "scene": "strip"
+            }
+          }
+        }
+      }
+    },
+    {
       "description": "init with no ID.",
       "error": "required at #",
       "message": {
         "jsonrpc": "2.0",
         "method": "init",
         "params": {
-          "protocol": "0.1",
+          "protocol": "0.2",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",

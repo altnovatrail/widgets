@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/protocol/0.1/common.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/protocol/0.2/common.schema.json",
   "title": "Common definitions of the widget protocol",
   "description": "The definitions the messages to the widget and to the host share: the versions of the protocol and of the state, the seed, the mode, the interface's settings, names and codes, and the parts of a widget with their boxes and its size.",
   "$defs": {
     "protocol_version": {
-      "description": "A version of the widget protocol, MAJOR.MINOR, written as a string: \"0.1\". While the major version is 0, the protocol is a draft and each minor version is taken as a major one: a side takes no other.",
+      "description": "A version of the widget protocol, MAJOR.MINOR, written as a string: \"0.2\". While the major version is 0, the protocol is a draft and each minor version is taken as a major one: a side takes no other.",
       "type": "string",
       "pattern": "^(0|[1-9][0-9]{0,3})\\.(0|[1-9][0-9]{0,3})$"
     },

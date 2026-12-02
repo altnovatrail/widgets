@@ -18,9 +18,9 @@
         "id": 1,
         "error": {
           "code": -32001,
-          "message": "The host speaks protocol 1.0; the widget speaks 0.1.",
+          "message": "The host speaks protocol 1.0; the widget speaks 0.2.",
           "data": {
-            "protocol": "0.1"
+            "protocol": "0.2"
           }
         }
       }

@@ -246,7 +246,7 @@ describe("init", () => {
   });
 
   test("of another major version is answered by an error that names the widget's own", async () => {
-    for (const protocol of ["1.0", "0.2", "0.0"]) {
+    for (const protocol of ["1.0", "0.1", "0.0"]) {
       const h = harness(counterKind, counterParts);
       // A host of another version may send what this widget's schema refuses: its version decides.
       expect(await h.send(init({ protocol, seed: "x" } as Partial<InitParams>))).toEqual([
@@ -307,18 +307,10 @@ describe("init", () => {
       {
         error: {
           code: errorCodes.invalidParams,
-          message: "the scene fails the kind's schema: the most is a whole number at #/most",
+          message:
+            "the scene fails the kind's schema: the most is a whole number at #/params/scene/most",
         },
       },
-    ]);
-  });
-
-  test("with a lesson's segment is refused until the shell takes lessons", async () => {
-    const h = harness(counterKind, counterParts);
-    const segment = { scenes: { a: { most: 3 } }, steps: [{ scene: "a", moves: [] }] };
-    const { scene: _, ...params } = init({ segment }).params;
-    expect(await h.send({ ...init(), params })).toMatchObject([
-      { error: { code: errorCodes.internal } },
     ]);
   });
 
@@ -1182,4 +1174,303 @@ describe("every kind", () => {
       }
     },
   );
+});
+
+describe("a lesson's segment", () => {
+  // The counter with a goal, the count at the most: from 0 to 4 the best path adds 2 twice.
+  const aimed: Kind<Counter, Count, Add> = {
+    ...counter,
+    hasGoal: () => true,
+    meets: (scene, state) => state.count === scene.most,
+  };
+  const lessonKind = { ...callingKind, rules: aimed };
+  const segment = {
+    scenes: { four: { most: 4 }, two: { most: 2 } },
+    steps: [
+      { scene: "four", moves: [] },
+      {
+        scene: "four",
+        moves: [{ add: 1 }],
+        fork: [
+          { option: 0, move: { add: 1 } },
+          { option: 2, move: { add: 2 } },
+        ],
+        solver: ["distance", "best_path"],
+        parts: ["count"],
+      },
+      { scene: "two", moves: [], path: [{ add: 1 }, { add: 1 }] },
+      { scene: "four", moves: [] },
+    ],
+  };
+  const inLesson = (params: Record<string, unknown> = {}) => {
+    const message = init({ segment, ...params } as Partial<InitParams>);
+    const { scene: _, ...rest } = message.params;
+    return { ...message, params: rest };
+  };
+  async function lesson(params: Record<string, unknown> = {}) {
+    const h = harness(lessonKind, counterParts);
+    await h.send(inLesson(params));
+    return h;
+  }
+  const view = (h: Harness<Counter, Count, Add>, step: number, option?: number) =>
+    h.send({
+      jsonrpc: "2.0",
+      method: "view",
+      params: option === undefined ? { step } : { step, option },
+    });
+  const shown = (h: Harness<Counter, Count, Add>) => h.drawing().view?.lesson;
+
+  test("lays its first step's view at version 0, with what the solver computes there", async () => {
+    const h = harness(lessonKind, counterParts);
+    expect(await h.send(inLesson())).toMatchObject([{ id: 1, result: { version: 0 } }]);
+    expect(h.drawing().view).toMatchObject({ scene: { most: 4 }, state: { count: 0 }, version: 0 });
+    expect(shown(h)).toEqual({
+      step: 0,
+      scene: "four",
+      position: { count: 0 },
+      path: [],
+      fork: [],
+      parts: [],
+      solver: {
+        shows: [],
+        distance: 2,
+        next: [
+          { move: { add: 1 }, state: { count: 1 }, distance: 2, outcome: "same" },
+          { move: { add: 2 }, state: { count: 2 }, distance: 1, outcome: "closer" },
+        ],
+        best: [
+          { move: { add: 2 }, state: { count: 2 } },
+          { move: { add: 2 }, state: { count: 4 } },
+        ],
+        layers: [
+          [{ state: { count: 0 }, distance: 2 }],
+          [
+            { state: { count: 1 }, distance: 2 },
+            { state: { count: 2 }, distance: 1 },
+          ],
+          [
+            { state: { count: 3 }, distance: 1 },
+            { state: { count: 4 }, distance: 0 },
+          ],
+        ],
+      },
+    });
+  });
+
+  test("lays a step's view by view: a new version, the walkthrough's event, then the parts", async () => {
+    const h = await lesson();
+    const sent = await view(h, 1);
+    expect(sent).toEqual([
+      {
+        jsonrpc: "2.0",
+        method: "state",
+        params: { version: 1, state: { count: 1 }, events: [{ by: "walkthrough", step: 1 }] },
+      },
+      expect.objectContaining({ method: "parts", params: expect.objectContaining({ version: 1 }) }),
+    ]);
+    expect(shown(h)).toMatchObject({
+      step: 1,
+      parts: ["count"],
+      fork: [
+        { option: 0, state: { count: 2 }, outcome: "closer" },
+        { option: 2, state: { count: 3 }, outcome: "closer" },
+      ],
+      solver: { shows: ["distance", "best_path"], distance: 2 },
+    });
+    expect(statesOf(await view(h, 1, 2))).toEqual([
+      { version: 2, state: { count: 3 }, events: [{ by: "walkthrough", step: 1, option: 2 }] },
+    ]);
+    expect(shown(h)).toMatchObject({ option: 2, parts: ["count"], solver: { distance: 1 } });
+    // The learner plays on from the view: its highlights go, and the solver follows.
+    expect(h.drawing().surface.play({ add: 1 })).toEqual({ ok: true, version: 3 });
+    expect(shown(h)).toMatchObject({ parts: [], solver: { distance: 0, best: [], next: [] } });
+  });
+
+  test("lays another scene as a change, though its state is the same", async () => {
+    const h = await lesson();
+    const sent = await view(h, 2);
+    expect(statesOf(sent)).toEqual([
+      { version: 1, state: { count: 0 }, events: [{ by: "walkthrough", step: 2 }] },
+    ]);
+    // Its parts are other parts, though their IDs and looks are the same: they changed now.
+    const parts = sent.flatMap((m) => ("method" in m && m.method === "parts" ? [m.params] : []));
+    expect(parts).toMatchObject([
+      {
+        version: 1,
+        parts: [
+          { id: "count", changed: 1 },
+          { id: "most", changed: 1 },
+        ],
+      },
+    ]);
+    expect(h.drawing().view?.scene).toEqual({ most: 2 });
+    expect(shown(h)?.path).toEqual([
+      { move: { add: 1 }, state: { count: 1 } },
+      { move: { add: 1 }, state: { count: 2 } },
+    ]);
+  });
+
+  test("whose view lays the state shown changes no version, and the drawing lays the step", async () => {
+    const h = await lesson();
+    const sent = await view(h, 3);
+    expect(sent).toEqual([
+      expect.objectContaining({ method: "parts", params: expect.objectContaining({ version: 0 }) }),
+    ]);
+    expect(h.drawing().shown.at(-1)).toMatchObject({ view: { version: 0 }, animate: false });
+    expect(shown(h)?.step).toBe(3);
+  });
+
+  test("whose drawing throws as the view clears what the tutor showed fails, and lays nothing", async () => {
+    const h = await lesson();
+    h.drawing().clear = () => {
+      throw new Error("no canvas");
+    };
+    expect(await view(h, 1)).toEqual([
+      {
+        jsonrpc: "2.0",
+        method: "failed",
+        params: { version: 0, code: failures.kind, message: "Error: no canvas" },
+      },
+    ]);
+  });
+
+  test("drops a view of no step, of an option with no move, or before ready", async () => {
+    const h = await lesson();
+    for (const [step, option] of [[9], [1, 1], [0, 0]] as const) {
+      expect(await view(h, step, option)).toEqual([]);
+    }
+    expect(shown(h)?.step).toBe(0);
+    const task = await started();
+    expect(await view(task, 0)).toEqual([]);
+    const early = harness(lessonKind, counterParts);
+    expect(await view(early, 1)).toEqual([]);
+  });
+
+  test("keeps the learner's undo and reset within the step's view", async () => {
+    const h = await lesson();
+    const surface = () => h.drawing().surface;
+    surface().play({ add: 1 });
+    await view(h, 1, 0);
+    expect(surface().undo()).toBe(false);
+    expect(surface().reset()).toBe(false);
+    surface().play({ add: 1 });
+    expect(surface().reset()).toBe(true);
+    expect(h.drawing().view?.state).toEqual({ count: 2 });
+    expect(surface().undo()).toBe(true);
+    expect(h.drawing().view?.state).toEqual({ count: 3 });
+    expect(surface().undo()).toBe(true);
+    expect(h.drawing().view?.state).toEqual({ count: 2 });
+    expect(surface().undo()).toBe(false);
+  });
+
+  test("passes a call of every class in child mode, through the shell", async () => {
+    const h = await lesson();
+    expect(h.shell.mode).toBe("child");
+    expect(outcome(await call(h, "add", { by: 2 }))).toEqual({ outcome: "done", version: 1 });
+    expect(outcome(await call(h, "highlight", { parts: ["count"] }, 1))).toEqual({
+      outcome: "done",
+      version: 1,
+    });
+    expect(outcome(await call(h, "undo", {}, 1))).toEqual({ outcome: "done", version: 2 });
+  });
+
+  test("keeps the tutor's rewind within the step's view, and ends the reply before it", async () => {
+    const h = await lesson();
+    expect(outcome(await call(h, "add", { by: 1 }))).toEqual({ outcome: "done", version: 1 });
+    await view(h, 1, 2);
+    expect(h.drawing().highlighted.at(-1)).toEqual([]);
+    // The reply before the view is over: its calls are stale.
+    expect(outcome(await call(h, "add", { by: 1 }, 2))).toEqual({ outcome: "stale", version: 2 });
+    expect(outcome(await call(h, "undo", {}, 2, 2))).toEqual({
+      outcome: "refused",
+      version: 2,
+      reason: "not-in-history",
+    });
+    expect(outcome(await call(h, "add", { by: 1 }, 2, 3))).toEqual({ outcome: "done", version: 3 });
+    expect(outcome(await call(h, "reset", {}, 3, 3))).toEqual({ outcome: "done", version: 4 });
+    expect(h.drawing().view?.state).toEqual({ count: 3 });
+    // The learner's undo after the reply brings back the state from before it, and no further.
+    expect(h.drawing().surface.undo()).toBe(false);
+  });
+
+  test("goes on from a state resumed on the step's view it names", async () => {
+    const h = harness(lessonKind, counterParts);
+    const resume = { state: { count: 3 }, version: 7, view: { step: 1, option: 0 } };
+    expect(await h.send(inLesson({ resume }))).toMatchObject([{ result: { version: 7 } }]);
+    expect(h.drawing().view).toMatchObject({ state: { count: 3 }, version: 7 });
+    expect(shown(h)).toMatchObject({ step: 1, option: 0, parts: [], solver: { distance: 1 } });
+    expect(h.drawing().surface.undo()).toBe(false);
+    expect(h.drawing().surface.reset()).toBe(true);
+    expect(h.drawing().view).toMatchObject({ state: { count: 2 }, version: 8 });
+    // A state the scene's graph does not hold has no solver.
+    const far = harness(lessonKind, counterParts);
+    await far.send(inLesson({ resume: { state: { count: 9 }, version: 1, view: { step: 0 } } }));
+    expect(far.drawing().view?.lesson?.solver).toBeUndefined();
+  });
+
+  test("the kind refuses, or resumed out of its place, is answered by an error", async () => {
+    const answer = async (params: Record<string, unknown>, kind = lessonKind) => {
+      const h = harness(kind, counterParts);
+      const [sent] = await h.send(inLesson(params));
+      return sent !== undefined && "error" in sent ? sent.error : sent;
+    };
+    expect(await answer({ segment: { ...segment, scenes: { four: { most: "x" } } } })).toEqual({
+      code: errorCodes.invalidParams,
+      message:
+        "the scene four fails the kind's schema: the most is a whole number at #/params/segment/scenes/four/most",
+    });
+    expect(
+      await answer({
+        segment: { scenes: { four: { most: 1 } }, steps: [{ scene: "four", moves: [{ add: 2 }] }] },
+      }),
+    ).toEqual({
+      code: errorCodes.invalidParams,
+      message: "the kind's rules refuse the move, past-most, at #/params/segment/steps/0/moves/0",
+    });
+    expect(
+      await answer(
+        {
+          segment: {
+            scenes: { a: { most: 1 } },
+            steps: [{ scene: "a", moves: [], solver: ["graph"] }],
+          },
+        },
+        callingKind,
+      ),
+    ).toMatchObject({ code: errorCodes.invalidParams });
+    expect(
+      await answer({
+        segment: { scenes: { a: { most: 500 } }, steps: [{ scene: "a", moves: [] }] },
+      }),
+    ).toEqual({
+      code: errorCodes.invalidParams,
+      message: "the scene a passes the kind's limit of states at #/params/segment/scenes/a",
+    });
+    expect(await answer({ resume: { state: { count: 0 }, version: 0 } })).toEqual({
+      code: errorCodes.invalidParams,
+      message:
+        "a segment's state is resumed without the step's view it stands on at #/params/resume",
+    });
+    expect(
+      await answer({ resume: { state: { count: 0 }, version: 0, view: { step: 1, option: 1 } } }),
+    ).toEqual({
+      code: errorCodes.invalidParams,
+      message: "the view resumed is no step's view of the segment at #/params/resume/view",
+    });
+    const task = harness(counterKind, counterParts);
+    expect(
+      await task.send(init({ resume: { state: { count: 0 }, version: 0, view: { step: 0 } } })),
+    ).toMatchObject([
+      {
+        error: {
+          code: errorCodes.invalidParams,
+          message: "a scene's state is resumed with a step's view at #/params/resume/view",
+        },
+      },
+    ]);
+    // The widget takes init again once it has refused one.
+    const h = harness(lessonKind, counterParts);
+    await h.send(inLesson({ resume: { state: { count: 0 }, version: 0 } }));
+    expect(await h.send(inLesson())).toMatchObject([{ result: { version: 0 } }]);
+  });
 });
