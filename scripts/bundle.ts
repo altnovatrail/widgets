@@ -6,9 +6,10 @@
 //   node scripts/bundle.ts [folder]
 //
 // From the repository's root; just bundle writes dist/<kind>.html for each folder of drawing/, and
-// a folder given is one inside the repository. The
-// script is drawing/<kind>/main.ts with what it imports, bundled by Rolldown into one function that
-// runs at once, minified; the look is drawing/<kind>/style.css. A warning of the bundler fails it.
+// a folder given is one inside the repository. The script is the entry main.ts of the kind's
+// folder — drawing/<kind>, or another the caller gives, as the test host builds its own kind —
+// with what it imports, bundled by Rolldown into one function that runs at once, minified; the
+// look is the folder's style.css. A warning of the bundler fails it.
 
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -57,12 +58,19 @@ export function documentOf(kind: string, script: string, style: string): string 
   ].join("\n");
 }
 
-/** A kind's bundle, built from the sources in the repository. */
-export async function bundle(kind: string, repository: string = root): Promise<Bundle> {
+/**
+ * A kind's bundle, built from the sources in the repository: its drawing's folder, drawing/<kind>
+ * unless another is given, holds the entry main.ts and the look style.css.
+ */
+export async function bundle(
+  kind: string,
+  repository: string = root,
+  folder: string = join(repository, "drawing", kind),
+): Promise<Bundle> {
   const { rolldown } = await import("rolldown");
   const warnings: string[] = [];
   const build = await rolldown({
-    input: join(repository, "drawing", kind, "main.ts"),
+    input: join(folder, "main.ts"),
     platform: "browser",
     cwd: repository,
     onLog: (level, log) => {
@@ -77,7 +85,7 @@ export async function bundle(kind: string, repository: string = root): Promise<B
       throw new Error(`the bundle of ${kind} is not one script`);
     }
     const script = output[0].code.trim();
-    const style = readFileSync(join(repository, "drawing", kind, "style.css"), "utf8").trim();
+    const style = readFileSync(join(folder, "style.css"), "utf8").trim();
     return { kind, html: documentOf(kind, script, style), script, style };
   } finally {
     await build.close();

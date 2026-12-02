@@ -30,10 +30,17 @@ export default defineConfig({
         "drawing/**/*.ts",
         "template/**/*.ts",
       ],
-      // A drawing's modules of the document run in the engines alone, by the drawing's tests
-      // there, which V8's coverage in Node does not see: what they lay is worked out in modules
+      // A drawing's modules of the document, and the test kind's, run in the engines alone, by
+      // the tests there, which V8's coverage in Node does not see: what they lay is worked out in modules
       // of their own, which the coverage counts.
-      exclude: ["**/*.test.ts", "**/*.check.ts", "drawing/*/drawing.ts", "drawing/*/main.ts"],
+      exclude: [
+        "**/*.test.ts",
+        "**/*.check.ts",
+        "drawing/*/drawing.ts",
+        "drawing/*/main.ts",
+        "template/dice/drawing.ts",
+        "template/dice/main.ts",
+      ],
       reporter: ["lcovonly", "text-summary"],
     },
   },

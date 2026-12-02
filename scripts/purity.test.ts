@@ -159,7 +159,11 @@ beforeAll(() => {
     write(`shell/sample/${name}.test.ts`, source);
     write(`drawing/sample/${name}.ts`, source);
     write(`drawing/sample/${name}.test.ts`, source);
+    write(`template/dice/${name}.ts`, source);
+    write(`template/dice/${name}.test.ts`, source);
   }
+  // The test kind's rules, one file held as the layer's sources are: by the plugin and the globals.
+  write("template/dice/kind.ts", "export const a = Math.random();\nexport const b = Date.now();");
   const run = spawnSync(biome, ["lint", "--reporter=github", "--max-diagnostics=none", "."], {
     cwd: folder,
     encoding: "utf8",
@@ -213,6 +217,20 @@ describe("a kind's drawing", () => {
     test(`refuses ${name} as the shell does, which its tests may use`, () => {
       expect(of(`drawing/sample/${name}.ts`)).not.toEqual([]);
       expect(of(`drawing/sample/${name}.test.ts`)).toEqual([]);
+    });
+  }
+});
+
+describe("the test host's own kind", () => {
+  test("holds its rules as the layer's: no Math.random, no clock", () => {
+    const rules = new Set(of("template/dice/kind.ts").map((d) => d.rule));
+    expect(rules).toEqual(new Set(["plugin", "lint/style/noRestrictedGlobals"]));
+  });
+
+  for (const name of Object.keys(shellBanned)) {
+    test(`refuses ${name} as a drawing does, which its tests may use`, () => {
+      expect(of(`template/dice/${name}.ts`)).not.toEqual([]);
+      expect(of(`template/dice/${name}.test.ts`)).toEqual([]);
     });
   }
 });

@@ -3,9 +3,9 @@
 // against the protocol.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { type Bundle, bundle, policy } from "../scripts/bundle.ts";
+import { type Bundle, bundle, kinds, policy } from "../scripts/bundle.ts";
 import { conform } from "./conform.ts";
-import { ENGINES, engines } from "./harness.ts";
+import { ENGINES, engines, reply, TEST_KIND, testKind } from "./harness.ts";
 import {
   answer,
   digest,
@@ -146,6 +146,59 @@ describe("the engines of a run", () => {
   });
 });
 
+describe("the test host's own kind", () => {
+  test("is bundled from template/ as a kind's bundle is, and is no kind of the release", async () => {
+    const own = await testKind();
+    expect(own.kind).toBe(TEST_KIND);
+    expect(own.html).toContain(`<script>${own.script}</script>`);
+    expect(answer(WIDGETS, `/${TEST_KIND}.html`, "page", own).body).toBe(own.html);
+    expect(kinds()).not.toContain(TEST_KIND);
+  });
+});
+
+describe("a tutor's reply", () => {
+  // A tab whose host answers each call by the outcome the test gives, in order.
+  const tab = (outcomes: readonly string[]) => {
+    const asked: unknown[] = [];
+    return {
+      asked,
+      evaluate: (async (_: unknown, params: unknown) => {
+        asked.push(params);
+        return {
+          jsonrpc: "2.0",
+          id: asked.length,
+          result: { outcome: outcomes[asked.length - 1] },
+        };
+      }) as unknown as import("playwright").Page["evaluate"],
+    };
+  };
+  const calls = [
+    { handle: "highlight", arguments: { parts: ["A1"] } },
+    { handle: "undo" },
+    { handle: "reset" },
+  ];
+
+  test("sends its calls in order, with the version it answers and its batch", async () => {
+    const host = tab(["done", "done", "done"]);
+    const answers = await reply(host, { version: 4, batch: 2 }, calls);
+    expect(answers.map((a) => a.result?.outcome)).toEqual(["done", "done", "done"]);
+    expect(host.asked).toEqual([
+      { handle: "highlight", arguments: { parts: ["A1"] }, version: 4, batch: 2 },
+      { handle: "undo", arguments: {}, version: 4, batch: 2 },
+      { handle: "reset", arguments: {}, version: 4, batch: 2 },
+    ]);
+  });
+
+  test("stops at the first call that is not done", async () => {
+    for (const outcome of ["stale", "refused"]) {
+      const host = tab(["done", outcome, "done"]);
+      const answers = await reply(host, { version: 0, batch: 1 }, calls);
+      expect(answers.map((a) => a.result?.outcome)).toEqual(["done", outcome]);
+      expect(host.asked).toHaveLength(2);
+    }
+  });
+});
+
 describe("the conformance of a widget's messages", () => {
   const init = { jsonrpc: "2.0", id: 1, method: "init", params: {} };
   const call = { jsonrpc: "2.0", id: 2, method: "call", params: {} };
@@ -213,6 +266,29 @@ describe("the conformance of a widget's messages", () => {
     ).toEqual(["message 0 (state) comes before ready", "call 2 is never answered"]);
     expect(
       conform({ document: "cells.html", ended: "closed", sent: [init, call], received: [ready] }),
+    ).toEqual([]);
+  });
+
+  test("names a show handle refused for changing the state, the kind's failure", () => {
+    const peek = { ...call, params: { handle: "peek", arguments: {}, version: 0, batch: 0 } };
+    const refused = (reason: string) => ({
+      jsonrpc: "2.0",
+      id: 2,
+      result: { outcome: "refused", version: 0, reason },
+    });
+    expect(
+      conform({
+        document: "dice.html",
+        sent: [init, peek],
+        received: [ready, refused("changed-state")],
+      }),
+    ).toEqual(["message 1 (answer to 2): the handle peek was refused for changing the state"]);
+    expect(
+      conform({
+        document: "dice.html",
+        sent: [init, peek],
+        received: [ready, refused("not-allowed")],
+      }),
     ).toEqual([]);
   });
 

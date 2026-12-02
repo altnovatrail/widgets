@@ -6,6 +6,6 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["drawing/**/*.ts", "shell/boundary.check.ts"],
+  "include": ["drawing/**/*.ts", "template/dice/*.ts", "shell/boundary.check.ts"],
   "exclude": ["**/*.test.ts"]
 }

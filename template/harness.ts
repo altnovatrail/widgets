@@ -2,7 +2,8 @@
 // the host's page and the widgets' origin answered by routes, and the waits and reads the tests
 // share. Every opening of a widget is held to the protocol by `conformance`.
 
-import type { Bundle } from "../scripts/bundle.ts";
+import { fileURLToPath } from "node:url";
+import { type Bundle, bundle } from "../scripts/bundle.ts";
 import { conform } from "./conform.ts";
 import { HOST, hostPage, type Kept, type Page, route, type Session, WIDGETS } from "./host.ts";
 
@@ -28,6 +29,49 @@ export function engines(
     }
   }
   return ENGINES.filter((engine) => named.includes(engine));
+}
+
+/** The name of the test host's own kind, which draws at random and is never released. */
+export const TEST_KIND = "dice";
+
+/** The bundle of the test host's own kind, built from template/dice/. */
+export function testKind(): Promise<Bundle> {
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  return bundle(TEST_KIND, root, fileURLToPath(new URL("./dice/", import.meta.url)));
+}
+
+/** A call of a tutor's reply: a handle and its arguments. */
+export interface Call {
+  readonly handle: string;
+  readonly arguments?: Readonly<Record<string, unknown>>;
+}
+
+/**
+ * Sends a tutor's reply as the platform's host does: its calls in order, each by call with the
+ * state's version the reply answers and the reply's batch, and stops at the first that is not
+ * done. Gives the answers of the calls sent.
+ */
+export async function reply(
+  tab: Pick<import("playwright").Page, "evaluate">,
+  reply: { readonly version: number; readonly batch: number },
+  calls: readonly Call[],
+): Promise<(Kept & { readonly failed?: string })[]> {
+  const answers: (Kept & { readonly failed?: string })[] = [];
+  for (const call of calls) {
+    const params = {
+      handle: call.handle,
+      arguments: call.arguments ?? {},
+      version: reply.version,
+      batch: reply.batch,
+    };
+    const answer = await tab.evaluate(
+      (p) => (globalThis as unknown as Page).host.request("call", p),
+      params,
+    );
+    answers.push(answer);
+    if (answer.result?.outcome !== "done") break;
+  }
+  return answers;
 }
 
 /** A box in CSS pixels. */

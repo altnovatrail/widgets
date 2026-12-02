@@ -28,7 +28,13 @@
   },
   "overrides": [
     {
-      "includes": ["cores/**/*.ts", "kinds/**/*.ts", "!**/*.test.ts", "!**/*.check.ts"],
+      "includes": [
+        "cores/**/*.ts",
+        "kinds/**/*.ts",
+        "template/dice/kind.ts",
+        "!**/*.test.ts",
+        "!**/*.check.ts"
+      ],
       "plugins": ["./biome/layer.grit"],
       "linter": {
         "rules": {
@@ -64,7 +70,14 @@
       }
     },
     {
-      "includes": ["shell/**/*.ts", "drawing/**/*.ts", "!**/*.test.ts", "!**/*.check.ts"],
+      "includes": [
+        "shell/**/*.ts",
+        "drawing/**/*.ts",
+        "template/dice/*.ts",
+        "!template/dice/kind.ts",
+        "!**/*.test.ts",
+        "!**/*.check.ts"
+      ],
       "linter": {
         "rules": {
           "style": {

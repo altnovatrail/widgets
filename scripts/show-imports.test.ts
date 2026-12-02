@@ -35,6 +35,7 @@ test("every module of cores/ is a solver or named as none", () => {
 test("the repository's modules of show handles reach no solver", () => {
   expect(showModules(root)).toContain(path.join("shell", "show.ts"));
   expect(showModules(root)).toContain(path.join("drawing", "cells", "show.ts"));
+  expect(showModules(root)).toContain(path.join("template", "dice", "show.ts"));
   expect(check(root)).toEqual([]);
 });
 
