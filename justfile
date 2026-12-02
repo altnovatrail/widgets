@@ -71,6 +71,15 @@ build: _install
     rm -rf lib
     {{ bin }}/tsc -p tsconfig.build.json
 
+# Write the files of a release into dist/, emptied first, as .github's shared release builds them in
+# the stage toolchain-core on the commit's tree alone: the package's archive at the version's number,
+# checked from that very archive, each kind's bundle and handles, withdrawn-bundles.json, LICENSE
+# and SHA256SUMS, whose sums it prints. The version is v<major>.<minor>.<patch>; previous is the
+# withdrawn-bundles.json of the release before, which the shared release has checked, or "" at the
+# first release: `just release-files v0.1.0 ""` tries a release here.
+release-files version previous: build
+    node scripts/release.ts {{ quote(version) }} {{ quote(previous) }}
+
 # Write each kind's JSON Schema anew from its registry — kinds/<kind>/<kind>.schema.json —, after a
 # change of an operation, a goal or the sheet: ci-test fails while a file differs from what its
 # registry assembles. The file is written by a test, as Vitest writes a file snapshot. The scene

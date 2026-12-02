@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/release/1.0/withdrawn-bundles.schema.json",
+  "title": "The withdrawn bundles",
+  "description": "The bundles of widget kinds that releases of widgets have withdrawn, withdrawn-bundles.json of each release: cumulative, every entry of the release before it kept as it was and in its place, this release's own withdrawals last. A withdrawal is never undone. The build of the module index reads it, and refuses a release of modules in which a version that pins a bundle it names is not withdrawn.",
+  "type": "object",
+  "properties": {
+    "withdrawn": {
+      "description": "The withdrawn bundles, the oldest withdrawal first, each digest named once.",
+      "type": "array",
+      "items": {
+        "description": "A withdrawn bundle.",
+        "$ref": "#/$defs/withdrawal",
+        "unevaluatedProperties": false
+      }
+    }
+  },
+  "required": ["withdrawn"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "withdrawal": {
+      "description": "One bundle a release of widgets published, and why it no longer reaches learners.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The widget kind of the bundle.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "kind_version": {
+          "description": "The version of the kind's scene schema the bundle reads, MAJOR.MINOR, as the widget's ready names it.",
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,3})\\.(0|[1-9][0-9]{0,3})$"
+        },
+        "digest": {
+          "description": "The bundle's digest, as the listing of a module's device part names a file: sha256: and the SHA-256 of its bytes in 64 lowercase hexadecimal digits.",
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "reason": {
+          "description": "Why it is withdrawn, by the reasons of the module index: dangerous_bundle, the kind's code harms the device or the learner while the verdicts beside it stand; wrong_key, its rules or solver led to wrong verdicts; answer_leak, it shows a solution where child mode forbids it; unsuitable_content, its drawings or animations do not suit the learners it may reach.",
+          "enum": ["dangerous_bundle", "wrong_key", "answer_leak", "unsuitable_content"]
+        }
+      },
+      "required": ["kind", "kind_version", "digest", "reason"]
+    }
+  }
+}

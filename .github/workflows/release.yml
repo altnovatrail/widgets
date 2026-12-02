@@ -1,0 +1,91 @@
+# NovaTrail's shared release, pinned to a release of .github by SHA with its version beside it, the
+# same as the shared checks of ci.yml; Dependabot moves both. RELEASE_LINE is the line the releases
+# are numbered in; paths, what they are built from. Nobody tags by hand: a run after a green CI on
+# main, and the button on main, work out the next number, run just release-files on the commit's
+# tree in the stage toolchain-core, sign every file and publish the release with its tag; a pull
+# request tries it, publishing nothing: it builds the files, signs them and checks the signatures.
+#
+# previous-file hands release-files the withdrawn-bundles.json of the release before, checked by
+# spec's release-verify, so that each list keeps every withdrawal before it; the first release gets
+# none. npm's step runs on a pull request alone for now, where it checks the package's archive and
+# tries its publishing without doing it: npm takes the first version of a package by hand, from the
+# release's archive, and a trusted publisher only once the package is there.
+
+name: Release
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  # Every pull request, with no paths of its own: a filter would copy the list below in another
+  # syntax, and a run of a change outside the list ends once the version is worked out.
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_LINE: "0.1"
+
+jobs:
+  release:
+    name: Release
+    # A trial asks no CI to have passed, so this asks it of a run after CI: a commit whose checks
+    # failed is no release to try. And that run is CI of a push to this repository's main: CI of a
+    # pull request from a fork's branch named main passes the filter of branches above too. A fork's
+    # pull request and Dependabot's get no OIDC token, which the keyless signature needs, so they
+    # try nothing; Dependabot's changes are tried on main once they are in.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]') ||
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    permissions:
+      contents: write
+      id-token: write
+      actions: read
+    uses: altnovatrail/.github/.github/workflows/release.yml@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
+    with:
+      # What the files are built from — a pathspec's * takes any depth —: the layer, its schemas,
+      # handles and vectors, which the package holds; the shell, the drawings and the draft of the
+      # protocol, which each bundle holds; the tree's list of withdrawals; the scripts that build
+      # and check them; the programs, whose options the bundler reads too, the packages and the
+      # recipe; LICENSE and README, which the archive holds; the Dockerfile, whose stage
+      # toolchain-core builds them; and this file, so that a change of the line gives a release. Tests, type checks and the protocol's examples are no
+      # part of any file, nor are the documents and the test host.
+      paths: |
+        cores/*
+        kinds/*
+        shell/*
+        drawing/*
+        protocol/*
+        release/*
+        :(exclude)*.test.ts
+        :(exclude)*.check.ts
+        :(exclude)protocol/examples/*
+        scripts/release.ts
+        scripts/package.ts
+        scripts/bundle.ts
+        tsconfig.json
+        tsconfig.base.json
+        tsconfig.layer.json
+        tsconfig.build.json
+        tsconfig.shell.json
+        tsconfig.drawing.json
+        package.json
+        package-lock.json
+        .npmrc
+        justfile
+        README.md
+        LICENSE
+        .devcontainer/Dockerfile
+        .github/workflows/release.yml
+      publish: ${{ github.event_name != 'pull_request' }}
+      previous-file: withdrawn-bundles.json
+      npm-package: ${{ github.event_name == 'pull_request' && '@altnovatrail/widgets' || '' }}

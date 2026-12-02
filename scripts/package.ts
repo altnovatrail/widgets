@@ -17,6 +17,7 @@
 
 import { execFileSync } from "node:child_process";
 import {
+  chmodSync,
   copyFileSync,
   existsSync,
   mkdirSync,
@@ -50,8 +51,8 @@ type Target = string | { readonly types: string; readonly default: string };
 
 /**
  * The entry points of the package and their targets: its manifest, for the version a consumer
- * took; the interface of a kind, the canonical key, the search core and the generator, the schema
- * of vectors; and for each kind its module, its schema and its vectors.
+ * took; the interface of a kind, the canonical key, the search core and the generator, the schemas
+ * of vectors and of handles; and for each kind its module, its schema, its handles and its vectors.
  */
 export function expectedExports(kinds: readonly string[]): Record<string, Target> {
   const module = (path: string): Target => ({
@@ -65,10 +66,12 @@ export function expectedExports(kinds: readonly string[]): Record<string, Target
     "./cores/search": module("cores/search"),
     "./cores/random": module("cores/random"),
     "./cores/vector.schema.json": "./cores/vector.schema.json",
+    "./cores/handles.schema.json": "./cores/handles.schema.json",
   };
   for (const kind of kinds) {
     entries[`./kinds/${kind}`] = module(`kinds/${kind}/index`);
     entries[`./kinds/${kind}/${kind}.schema.json`] = `./kinds/${kind}/${kind}.schema.json`;
+    entries[`./kinds/${kind}/${kind}.handles.json`] = `./kinds/${kind}/${kind}.handles.json`;
     entries[`./kinds/${kind}/vectors/*`] = `./kinds/${kind}/vectors/*`;
   }
   return entries;
@@ -125,9 +128,10 @@ export function packProblems(
   vectors: Readonly<Record<string, readonly string[]>>,
 ): string[] {
   const problems: string[] = [];
-  const data = new Set(["cores/vector.schema.json"]);
+  const data = new Set(["cores/vector.schema.json", "cores/handles.schema.json"]);
   for (const kind of kinds) {
     data.add(`kinds/${kind}/${kind}.schema.json`);
+    data.add(`kinds/${kind}/${kind}.handles.json`);
     for (const file of vectors[kind] ?? []) data.add(`kinds/${kind}/vectors/${file}`);
   }
   for (const path of paths) {
@@ -153,8 +157,8 @@ export interface Installed {
 
 /**
  * Every problem a consumer meets: an entry point that does not load or lacks what it gives, a
- * schema without its $id, a kind with no vector, and a vector whose proof the package's solver does
- * not give.
+ * schema without its $id, a kind with no handle or no vector, and a vector whose proof the package's
+ * solver does not give.
  */
 export async function consumerProblems(
   kinds: readonly string[],
@@ -216,6 +220,7 @@ export async function consumerProblems(
     return problems;
   }
   schema("cores/vector.schema.json");
+  schema("cores/handles.schema.json");
 
   for (const kind of kinds) {
     const entry = await load(`kinds/${kind}`);
@@ -230,6 +235,10 @@ export async function consumerProblems(
       continue;
     }
     schema(`kinds/${kind}/${kind}.schema.json`);
+    const handles = json(`kinds/${kind}/${kind}.handles.json`)?.handles;
+    if (!Array.isArray(handles) || handles.length === 0) {
+      problems.push(`${NAME}/kinds/${kind}/${kind}.handles.json lists no handle`);
+    }
     let files: readonly string[] = [];
     try {
       files = installed.vectors(kind);
@@ -306,6 +315,28 @@ function run(script: string, args: readonly string[], cwd: string): string {
   });
 }
 
+/**
+ * A copy in a new folder of what npm pack takes of the tree, by npm's own list from package.json:
+ * every file readable by all and written by its owner alone, whatever the umask of whoever built
+ * lib/, since npm pack keeps the modes it finds, and the same commit then packs the same bytes.
+ */
+function copyPacked(npm: string, folder: string): void {
+  const listed = JSON.parse(run(npm, ["pack", "--dry-run", "--json", "--ignore-scripts"], ".")) as {
+    files: { path: string }[];
+  }[];
+  const folders = new Set([folder]);
+  for (const { path } of listed[0]?.files ?? []) {
+    const target = join(folder, path);
+    for (let parent = dirname(target); !folders.has(parent); parent = dirname(parent)) {
+      folders.add(parent);
+    }
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(path, target);
+    chmodSync(target, 0o644);
+  }
+  for (const made of folders) chmodSync(made, 0o755);
+}
+
 /** What a program that failed printed, or the error's message where it printed nothing. */
 function failure(error: unknown): string {
   const { stdout, stderr, message } = error as {
@@ -320,9 +351,11 @@ function failure(error: unknown): string {
 /**
  * Every problem with the package, from the repository's root, after just build: the manifest, the
  * archive npm pack makes, and the archive installed in a fresh folder, where the consumer runs and
- * the declarations are type-checked.
+ * the declarations are type-checked. Given a version, the archive is packed from a copy of what npm
+ * pack takes, with that version in the copy's manifest alone, so that the tree keeps 0.0.0; given a
+ * folder too, the archive goes there once no problem is found, the very bytes that were checked.
  */
-export async function check(): Promise<string[]> {
+export async function check(version?: string, into?: string): Promise<string[]> {
   const manifest = JSON.parse(readFileSync("package.json", "utf8")) as Record<string, unknown>;
   const kinds = readdirSync("kinds", { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -354,8 +387,15 @@ export async function check(): Promise<string[]> {
   const work = mkdtempSync(join(tmpdir(), "widgets-package-"));
   let step = "npm pack";
   try {
+    const from = version === undefined ? "." : join(work, "stage");
+    if (version !== undefined) {
+      step = `the copy at version ${version}`;
+      copyPacked(npm, from);
+      run(npm, ["pkg", "set", `version=${version}`], from);
+      step = "npm pack";
+    }
     const packed = JSON.parse(
-      run(npm, ["pack", "--json", "--ignore-scripts", "--pack-destination", work], "."),
+      run(npm, ["pack", "--json", "--ignore-scripts", "--pack-destination", work], from),
     ) as { filename: string; files: { path: string }[] }[];
     const archive = packed[0];
     if (archive === undefined) return ["npm pack made no archive"];
@@ -419,6 +459,9 @@ export async function check(): Promise<string[]> {
     );
     step = "the declarations' type check of a consumer";
     run(tsc, ["-p", join(consumer, "tsconfig.json")], ".");
+    if (into !== undefined && problems.length === 0) {
+      copyFileSync(join(work, archive.filename), join(into, archive.filename));
+    }
   } catch (error) {
     problems.push(`${step} failed:\n${failure(error)}`);
   } finally {

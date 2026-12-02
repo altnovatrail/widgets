@@ -11,7 +11,9 @@
   "files": [
     "lib",
     "cores/vector.schema.json",
+    "cores/handles.schema.json",
     "kinds/*/*.schema.json",
+    "kinds/*/*.handles.json",
     "kinds/*/vectors/*.json"
   ],
   "exports": {
@@ -33,11 +35,13 @@
       "default": "./lib/cores/random.js"
     },
     "./cores/vector.schema.json": "./cores/vector.schema.json",
+    "./cores/handles.schema.json": "./cores/handles.schema.json",
     "./kinds/cells": {
       "types": "./lib/kinds/cells/index.d.ts",
       "default": "./lib/kinds/cells/index.js"
     },
     "./kinds/cells/cells.schema.json": "./kinds/cells/cells.schema.json",
+    "./kinds/cells/cells.handles.json": "./kinds/cells/cells.handles.json",
     "./kinds/cells/vectors/*": "./kinds/cells/vectors/*"
   },
   "devDependencies": {
