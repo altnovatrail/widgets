@@ -36,7 +36,15 @@ import {
   type Vec2,
   type Vec3,
 } from "./table.js";
-import { type Item, markList, type TableFlap, type TableSheet, tableList } from "./tableList.js";
+import {
+  type Item,
+  LIGHTING,
+  type Lighting,
+  markList,
+  type TableFlap,
+  type TableSheet,
+  tableList,
+} from "./tableList.js";
 import { type Language, lineLabel, placeLabel } from "./text.js";
 
 /** Where the eye stands: on the table, as the prototype has it, or straight above the sheet. */
@@ -139,6 +147,8 @@ export class TablePlay {
   #screen: CanvasSize = { width: 0, height: 0, dpr: 1 };
   /** Every change is laid at once: the eye jumps, the flap is pressed, the paint is on. */
   reduced = false;
+  /** How the light falls on the flap, as the theme's look has it. */
+  lighting: Lighting = LIGHTING;
 
   constructor(picture: Picture, position: Position = firstPosition(picture.rows, picture.cols)) {
     this.#picture = picture;
@@ -187,6 +197,9 @@ export class TablePlay {
    * flap is pressed; paint animated comes on; anything else is laid at once.
    */
   show(picture: Picture, move: Move | undefined, animate: boolean, now: number): void {
+    // A fold still in the air passes its paint first, coming on from now, so that the next state
+    // never takes it unseen.
+    if (this.#after !== undefined) this.#press(this.#after, now);
     const before = this.#picture;
     const fresh = inked(before, picture);
     const aim = this.#aim;
@@ -360,7 +373,7 @@ export class TablePlay {
       Math.round(height * dpr),
     );
     const items = [
-      ...tableList(this.#sheet(now), this.#flapShown(), camera, dpr),
+      ...tableList(this.#sheet(now), this.#flapShown(), camera, dpr, this.lighting),
       ...markList(
         this.#picture,
         this.#picture.places.map((p) => p.name),

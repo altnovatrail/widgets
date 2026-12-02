@@ -49,7 +49,9 @@ import {
 } from "./table.ts";
 import {
   type Item,
+  LIGHTING,
   labelSize,
+  lightingOf,
   type Pen,
   replay,
   shade,
@@ -609,6 +611,7 @@ describe("the list the canvas draws", () => {
         ...palette,
         red: palette.paint,
         "table-shadow": "rgba(25,30,28,.18)",
+        "flap-line": palette.gridline,
       };
       const width = Math.round(f.css[0] * f.dpr);
       const height = Math.round(f.css[1] * f.dpr);
@@ -797,9 +800,88 @@ describe("the list the canvas draws", () => {
       "table-shadow",
       "violet",
     ]);
-    for (const token of tokens) {
+    // The flap's face toward the eye has its own lines, and the light on it its numbers.
+    for (const token of [...tokens, "flap-line", "flap-dim", "flap-under"]) {
       expect(light).toContain(`--${token}:`);
       expect(dark).toContain(`--${token}:`);
     }
+  });
+
+  // The value of a token in one theme's block of the look.
+  const tokenIn = (block: string) => (name: string) =>
+    new RegExp(`--${name}:\\s*([^;]+);`).exec(block)?.[1] ?? "";
+
+  test("lights the flap by the look's tokens: the prototype's light in the dark theme, a lighter flap on a darker shade in the light one", () => {
+    const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+    const at = css.indexOf(':root[data-theme="dark"]');
+    const light = lightingOf(tokenIn(css.slice(0, at)));
+    expect(lightingOf(tokenIn(css.slice(at)))).toEqual(LIGHTING);
+    expect(light.dim).toBeGreaterThan(LIGHTING.dim);
+    expect(light.under).toBeGreaterThan(LIGHTING.under);
+    // Upright, the flap's face turned from the light stays lighter than the paper it shades.
+    expect(light.dim - (1 - light.under)).toBeGreaterThan(0.15);
+    expect(lightingOf(() => "")).toEqual(LIGHTING);
+    expect(lightingOf((name) => (name === "flap-dim" ? "1.5" : "0.3"))).toEqual({
+      dim: LIGHTING.dim,
+      under: 0.3,
+    });
+  });
+
+  test("draws a flap in flight last, opaque, over the paper it shades, lit as the theme has it", () => {
+    const camera = tableCamera(4, 4, 640, 400);
+    const v1 = lineNamed(4, 4, "v1");
+    const cells: TableCell[] = Array.from({ length: 16 }, (_, i) =>
+      i === 0 ? { hole: false, ink: 1, paint: "red" } : { hole: false, ink: 0 },
+    );
+    const lighting = { dim: 0.94, under: 0.24 };
+    const phi = Math.PI / 3;
+    const items = tableList(
+      { rows: 4, cols: 4, cells, lines: gridLines(4, 4), on: new Set() },
+      {
+        line: v1,
+        side: "a",
+        phi,
+        cells: sideCells(4, 4, new Set(), v1, "a"),
+        paint: new Map([[0, "red"]]),
+      },
+      camera,
+      1,
+      lighting,
+    );
+    // The flap: four faces, the paint of A1 and four outlines, at the list's end.
+    const flap = items.slice(-9);
+    const faces = flap.filter(
+      (item): item is Extract<Item, { kind: "fill" }> =>
+        item.kind === "fill" && item.tone.token === "paper",
+    );
+    expect(faces).toHaveLength(4);
+    for (const face of faces) {
+      expect(face.alpha).toBeUndefined();
+      expect(face.tone.shade).toBeGreaterThanOrEqual(lighting.dim);
+    }
+    expect(flap.filter((item) => item.kind === "fill" && item.tone.token === "red")).toEqual([
+      expect.objectContaining({ alpha: 1 }),
+    ]);
+    expect(flap.filter((item) => item.kind === "stroke").map((item) => item.tone.token)).toEqual([
+      "flap-line",
+      "flap-line",
+      "flap-line",
+      "flap-line",
+    ]);
+    // Column 2, under the flap, shaded before it; the table's shadow first of all.
+    const shaded = items
+      .map((item, n) => ({ item, n }))
+      .filter(
+        ({ item }) =>
+          item.kind === "fill" && item.tone.token === "paper" && (item.tone.shade ?? 1) < 1,
+      )
+      .filter(({ n }) => n < items.length - 9);
+    expect(shaded).toHaveLength(4);
+    for (const { item } of shaded)
+      expect(item.kind === "fill" && item.tone.shade).toBeCloseTo(
+        1 - lighting.under * Math.sin(phi),
+        12,
+      );
+    expect(items[0]).toMatchObject({ kind: "fill", tone: { token: "table-shadow" } });
   });
 });

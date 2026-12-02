@@ -11,7 +11,7 @@ import type { Sheet } from "./chooser.js";
 import { arrow, foldMove, tap } from "./gesture.js";
 import { type Picture, type Place, picture } from "./picture.js";
 import { barLines, layerKeeper, type Shown, sheetMarks, type Tutor } from "./showing.js";
-import { type Pen, replay } from "./tableList.js";
+import { lightingOf, type Pen, replay } from "./tableList.js";
 import { TablePlay, type Touch } from "./tablePlay.js";
 import { type Language, language, lineLabel, placeLabel, refusal, text } from "./text.js";
 
@@ -51,6 +51,8 @@ export class TableDrawing implements Sheet {
   /** The shell was told the parts move, and is owed word once they stop. */
   #owed = false;
   #frame?: { readonly request: number; readonly timer: ReturnType<typeof setTimeout> };
+  /** Stopped, the canvas left for the other drawing: a listener still on it draws nothing. */
+  #stopped = false;
 
   constructor(doc: Document, screen: Screen, surface: Surface<Move>) {
     this.#doc = doc;
@@ -118,6 +120,7 @@ export class TableDrawing implements Sheet {
   }
 
   stop(): void {
+    this.#stopped = true;
     this.#cancelFrame();
     this.#resized?.disconnect();
     this.#bar?.stop();
@@ -250,6 +253,8 @@ export class TableDrawing implements Sheet {
             this.#draw();
           });
           button.addEventListener("blur", () => {
+            // A key that never became a click leaves no Shift for the next fold.
+            this.#shift = false;
             play.light(undefined);
             this.#draw();
           });
@@ -307,6 +312,7 @@ export class TableDrawing implements Sheet {
   // makes up for.
   #draw(): void {
     this.#cancelFrame();
+    if (this.#stopped) return;
     const play = this.#play;
     const pen = this.#pen;
     const canvas = this.#canvas;
@@ -315,6 +321,7 @@ export class TableDrawing implements Sheet {
     const shown = play.picture;
     const cursor = this.#doc.activeElement === canvas ? shown.places[this.#focus]?.name : undefined;
     const marks = sheetMarks(shown, view.lesson, this.#tutor, this.#highlights, cursor);
+    play.lighting = lightingOf((token) => this.#tone(token));
     const frame = play.draw(performance.now(), marks, this.#names);
     if (pen !== undefined) {
       replay(

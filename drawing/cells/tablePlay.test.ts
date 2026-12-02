@@ -279,6 +279,20 @@ describe("a fold on the canvas", () => {
     play.finish();
   });
 
+  test("the state shown again while a fold is in the air: the fold's paint passes and comes on in its time", () => {
+    const play = laid(fold4);
+    play.show(picture(fold4, after), { fold: { line: "v2" } }, true, 0);
+    play.draw(100, [], false);
+    // As a refused move shows the state again.
+    play.show(picture(fold4, after), undefined, false, 120);
+    const reds = play
+      .draw(200, [], false)
+      .items.filter((i) => i.kind === "fill" && i.tone.token === "red");
+    // A1 painted all along, and A4's paint, which the fold passed, coming on.
+    expect(reds).toHaveLength(2);
+    expect(reds.filter((i) => i.kind === "fill" && (i.alpha ?? 1) < 1)).toHaveLength(1);
+  });
+
   test("by a drag past half: the flap follows, is let go, and the spring lays it on", () => {
     const play = laid(fold4);
     const parts = play.parts("en", origin);

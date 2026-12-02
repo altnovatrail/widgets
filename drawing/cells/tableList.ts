@@ -4,7 +4,9 @@
 // farthest cell first —, and over it the marks and the cells' names, each item with its points
 // already on the canvas and its colour a token of the look with a shade. The canvas only plays the
 // list through `replay`, so the order, the numbers and the tones of the sheet are the prototype's,
-// which the tests hold; the marks, which the prototype lacks, take the flat drawing's look.
+// which the tests hold — but for the flap's light and lines, which the look's tokens set by the
+// theme, so that on a light stage the flap reads apart —; the marks, which the prototype lacks,
+// take the flat drawing's look.
 import type { GridLine } from "./geometry.js";
 import { LEAST_TEXT } from "./geometry.js";
 import type { Side } from "./gesture.js";
@@ -119,6 +121,34 @@ export interface TableFlap {
 /** Where the light comes from: above, from the near left. */
 const LIGHT = norm([-0.4, -0.6, 1]);
 
+/**
+ * How the light falls on the flap, by the theme. The flap is opaque and drawn over the sheet; it
+ * reads apart from the paper it shades and the table it left only by its tone and its lines, so
+ * where the stage is light, as the prototype's light theme is, the flap keeps nearer its paper's
+ * tone and the paper under it darkens more.
+ */
+export interface Lighting {
+  /** The shade of the flap's face turned from the light; a face toward it keeps its tone. */
+  readonly dim: number;
+  /** How much of its tone the paper under the flap loses once the flap stands up. */
+  readonly under: number;
+}
+
+/** The prototype's light, which its dark theme reads well by. */
+export const LIGHTING: Lighting = { dim: 0.82, under: 0.16 };
+
+/**
+ * The lighting the look's tokens flap-dim and flap-under give, each a number from 0 to 1; one
+ * missing or out of range keeps the prototype's.
+ */
+export function lightingOf(token: (name: string) => string): Lighting {
+  const read = (name: string, fallback: number) => {
+    const value = Number.parseFloat(token(name));
+    return value >= 0 && value <= 1 ? value : fallback;
+  };
+  return { dim: read("flap-dim", LIGHTING.dim), under: read("flap-under", LIGHTING.under) };
+}
+
 /** The size of the names of rows and columns, in their own units, a hundred to a cell. */
 const LABEL = 26;
 
@@ -147,15 +177,16 @@ function wordMatrix(camera: Camera, at: Vec3): Text["matrix"] {
 
 /**
  * The list the canvas draws, in its order: the sheet's shadow, the names of the columns along the
- * near edge and of the rows along the left one, each cell, the sheet's border, each line's mark
- * and tab, and the flap. dpr is the canvas's pixels to a CSS pixel, which widths and the tabs'
- * radius go by.
+ * near edge and of the rows along the left one, each cell, the paper under the flap shaded,
+ * the sheet's border, each line's mark and tab, and last the flap, opaque, lit by lighting. dpr is
+ * the canvas's pixels to a CSS pixel, which widths and the tabs' radius go by.
  */
 export function tableList(
   sheet: TableSheet,
   flap: TableFlap | undefined,
   camera: Camera,
   dpr: number,
+  lighting: Lighting = LIGHTING,
 ): Item[] {
   const { rows, cols } = sheet;
   const hw = cols / 2;
@@ -224,7 +255,9 @@ export function tableList(
     }
     if (moving.has(i) && turning) continue;
     const sh =
-      under.has(i) && flap !== undefined ? 0.16 * Math.sin(Math.min(flap.phi, Math.PI / 2)) : 0;
+      under.has(i) && flap !== undefined
+        ? lighting.under * Math.sin(Math.min(flap.phi, Math.PI / 2))
+        : 0;
     items.push(fill(inset(rows, cols, i, 0), { token: "paper", shade: 1 - sh }));
     const ink = cell.paint === undefined ? 0 : cell.ink;
     if (ink > 0 && cell.paint !== undefined) {
@@ -313,7 +346,9 @@ export function tableList(
     for (const { i } of order) {
       const c = xf(centre(rows, cols, i));
       const front = dot(normal, sub(camera.eye, c)) > 0;
-      const k = 0.82 + 0.18 * Math.max(0, dot(front ? normal : mul(normal, -1), LIGHT));
+      const k =
+        lighting.dim +
+        (1 - lighting.dim) * Math.max(0, dot(front ? normal : mul(normal, -1), LIGHT));
       const quad = inset(rows, cols, i, 0).map(xf);
       items.push(fill(quad, { token: front ? "paper" : "paper-back", shade: k }));
       const paint = flap.paint.get(i);
@@ -323,7 +358,7 @@ export function tableList(
         );
       }
       items.push(
-        stroke(quad, front ? { token: "gridline" } : { token: "paper-back", shade: 0.85 }, 1),
+        stroke(quad, front ? { token: "flap-line" } : { token: "paper-back", shade: 0.85 }, 1),
       );
     }
   }

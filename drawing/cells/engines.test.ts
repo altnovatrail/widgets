@@ -23,7 +23,21 @@ import {
   widgetFrame,
 } from "../../template/harness.ts";
 import type { Page } from "../../template/host.ts";
+import { gridLines } from "./geometry.ts";
 import { advance, folding, type Turn } from "./spring.ts";
+import {
+  cameraOf,
+  eyeOf,
+  fitOf,
+  flapTransform,
+  inset,
+  centre as middle,
+  PRESETS,
+  project,
+  sheetBox,
+  type Vec2,
+  type Vec3,
+} from "./table.ts";
 
 type Part = { id: string; label: string; box: Box; changed: number };
 type Message = {
@@ -447,6 +461,94 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
       await open(scene, { resume: { state, version: 1 } });
       if (turned) await other();
       expect(await pixels()).toBe(folded);
+    },
+  );
+
+  // The mean brightness, 0 to 255, of what the canvas shows over its stage, over a square of five
+  // pixels round each point, given in the canvas's CSS pixels.
+  const brightness = async (points: readonly Vec2[]) =>
+    (await widgetFrame(tab)).evaluate((at) => {
+      type Canvas = {
+        width: number;
+        getBoundingClientRect(): { width: number };
+        getContext(kind: "2d"): {
+          getImageData(x: number, y: number, w: number, h: number): { data: ArrayLike<number> };
+        };
+      };
+      const page = globalThis as unknown as {
+        document: { querySelector(s: string): Canvas; body: unknown };
+        getComputedStyle(element: unknown): { backgroundColor: string };
+      };
+      const canvas = page.document.querySelector("canvas");
+      const stage = (page.getComputedStyle(page.document.body).backgroundColor.match(/\d+/g) ?? [])
+        .slice(0, 3)
+        .map(Number);
+      const k = canvas.width / canvas.getBoundingClientRect().width;
+      const weights = [0.2126, 0.7152, 0.0722];
+      return at.map(([x, y]) => {
+        const { data } = canvas
+          .getContext("2d")
+          .getImageData(Math.round(x * k) - 2, Math.round(y * k) - 2, 5, 5);
+        let sum = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const alpha = (data[i + 3] ?? 0) / 255;
+          weights.forEach((w, c) => {
+            sum += w * ((data[i + c] ?? 0) * alpha + (stage[c] ?? 0) * (1 - alpha));
+          });
+        }
+        return sum / (data.length / 4);
+      });
+    }, points);
+
+  // Whether a point lies inside a convex shape.
+  const inside = ([x, y]: Vec2, shape: readonly Vec2[]) => {
+    const sides = shape.map(([ax, ay], n) => {
+      const [bx, by] = shape[(n + 1) % shape.length] as Vec2;
+      return Math.sign((bx - ax) * (y - ay) - (by - ay) * (x - ax));
+    });
+    return sides.every((s) => s >= 0) || sides.every((s) => s <= 0);
+  };
+
+  // How much brighter the flap is than the paper it shades and than the table it left, at least. On
+  // the dark stage, as in the prototype, the table sets the flap apart, and it keeps near the
+  // shaded paper's tone; on the light one both have to.
+  test.each([
+    ["light", 30, 15],
+    ["dark", -10, 120],
+  ] as const)(
+    "sets a flap held up by a drag apart from the paper it shades and the table it left, in the %s theme",
+    slow,
+    async (theme, overShade, overTable) => {
+      await open(named("fold-4x4-a1.json").scene, { theme });
+      const r = (await (await widgetFrame(tab)).locator("canvas").boundingBox()) as Box;
+      const eye = eyeOf(4, 4, PRESETS.table);
+      const camera = cameraOf(
+        eye,
+        fitOf(eye, sheetBox(4, 4), r.width, r.height),
+        r.width,
+        r.height,
+      );
+      const on = (p: Vec3) => project(camera, p);
+      const v1 = gridLines(4, 4).find((l) => l.name === "v1");
+      if (v1 === undefined) throw new Error("no line v1");
+      // Column 1 held a third of the way over v1, by a drag from A1's middle along row A.
+      const phi = Math.PI / 3;
+      const turned = flapTransform(4, 4, v1, "a", phi);
+      const page = ([x, y]: Vec2) => [r.x + x, r.y + y] as const;
+      await tab.mouse.move(...page(on([-1.5, 1.5, 0])));
+      await tab.mouse.down();
+      await tab.mouse.move(...page(on([-1.5 + phi / Math.PI, 1.5, 0])), { steps: 8 });
+      // C1 on the flap; C2 under it, shaded; the table near D1's far corner, which column 1 left.
+      const flap = on(turned(middle(4, 4, 8)));
+      const shaded = on(middle(4, 4, 9));
+      const table = on([-1.85, -1.6, 0]);
+      const quads = [0, 4, 8, 12].map((i) => inset(4, 4, i, 0).map(turned).map(on));
+      expect(quads.some((q) => inside(flap, q))).toBe(true);
+      for (const p of [shaded, table]) expect(quads.some((q) => inside(p, q))).toBe(false);
+      const [f, s, t] = (await brightness([flap, shaded, table])) as [number, number, number];
+      await tab.mouse.up();
+      expect(f - s, `the flap ${f} over the paper it shades ${s}`).toBeGreaterThan(overShade);
+      expect(f - t, `the flap ${f} over the table it left ${t}`).toBeGreaterThan(overTable);
     },
   );
 
