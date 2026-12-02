@@ -1,0 +1,58 @@
+// What an operation or a goal of the kind cells gives the kind, so that a new one enters by the
+// registry alone: its parts of the kind's schema, the reading of its parameters in a scene, and
+// its rules or its test of a state. The kind reads the sheet, dispatches a move to the operation
+// it names, and lists the moves of the scene's operations in the registry's order.
+import type { Json, Played, SceneError } from "../../cores/kind.js";
+import type { Sheet, State } from "./sheet.js";
+
+/**
+ * A part of the kind's JSON Schema, written by the conventions of the module format's schemas:
+ * an object closed by unevaluatedProperties, a description for each member.
+ */
+export type Schema = { readonly [keyword: string]: Json };
+
+export interface Operation<Options = unknown> {
+  /** The operation's name: its member in a scene's "operations" and in a move. */
+  readonly name: string;
+  readonly schema: {
+    /** The operation's parameters in a scene, under "operations". */
+    readonly options: Schema;
+    /** What a move of the operation holds, under the operation's name. */
+    readonly move: Schema;
+    /** The member of the state the operation keeps besides the cells' marks, if it keeps one. */
+    readonly state?: { readonly member: string; readonly schema: Schema };
+  };
+  /**
+   * The parameters, read as schema.options has them, by the sheet the scene has; undefined where
+   * they cannot be read, with their errors added, so the parameters themselves are never undefined.
+   */
+  read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]): Options | undefined;
+  /** The value of the operation's own member of the state at the scene's start. */
+  start?(sheet: Sheet, options: Options): Json;
+  /** A move, given what it holds under the operation's name, or the rules' short reason to refuse it. */
+  play(sheet: Sheet, options: Options, state: State, move: Json): Played<State>;
+  /** What every move of the operation to try from the state holds, in a fixed order. */
+  moves(sheet: Sheet, options: Options, state: State): readonly Json[];
+}
+
+export interface Goal<Options = unknown> {
+  /** The goal's name: its member in a scene's "goal". */
+  readonly name: string;
+  /** The goal's parameters in a scene. */
+  readonly schema: Schema;
+  /** The parameters, or undefined with their errors added, as an operation's are read. */
+  read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]): Options | undefined;
+  meets(sheet: Sheet, options: Options, state: State): boolean;
+}
+
+/** The operations and goals of the kind, and the version of its schema they make. */
+export interface Registry {
+  /**
+   * The version of the kind's schema, "major.minor": a new operation or goal is the next minor
+   * version, and a change of one a scene, a move or a state already uses is the next major one.
+   */
+  readonly version: string;
+  /** In the order a state's moves are listed in, and a proof's path with them. */
+  readonly operations: readonly Operation[];
+  readonly goals: readonly Goal[];
+}

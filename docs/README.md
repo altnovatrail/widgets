@@ -16,6 +16,7 @@ Open the repository in VS Code and choose "Reopen in Container": the container h
 
 - `just ci` — the four checks CI runs on a pull request: formatting, lint and types; the tests with their coverage; the advisories of what the package ships with; the licenses of every package. Run it before a pull request.
 - `just fmt` — format and fix the code the way the checks want it.
+- `just schemas` — write each widget kind's JSON Schema anew from its operations and goals, after a change of them.
 - `just -f spec/justfile docs-check-repo` — the documents.
 - `just --list` — every recipe, with what it does.
 

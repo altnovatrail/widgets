@@ -49,6 +49,12 @@ ci-licenses:
     {{ quote(just_executable()) }} -f spec/justfile licenses-check-repo package-lock.json licenses.json
     {{ quote(just_executable()) }} -f spec/justfile release-verify-npm package-lock.json
 
+# Write each kind's JSON Schema anew from its registry — kinds/<kind>/<kind>.schema.json —, after a
+# change of an operation, a goal or the sheet: ci-test fails while a file differs from what its
+# registry assembles. The file is written by a test, as Vitest writes a file snapshot.
+schemas: _install
+    {{ bin }}/vitest run --update kinds
+
 # Format and fix the code in place, the way ci-lint checks it.
 fmt: _install
     {{ bin }}/biome check --write
