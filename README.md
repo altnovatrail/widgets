@@ -19,6 +19,6 @@ A component of [NovaTrail](https://github.com/altnovatrail/spec), a universal op
 
 Its widgets run in `app` through the widget host of `canvas`, in an iframe sandbox with no network; each kind has a scene schema and a solver of its own; `modules` takes its bundles at a tag and pins each by its hash, and proves each scene's key with the kinds' solvers, an npm package of the same release.
 
-Its design is detailed; its code has begun with the tools and checks of TypeScript, and no widget kind is built yet.
+Its design is detailed; its code has begun with the tools and checks of TypeScript, the interface every widget kind gives its solver and the core of search over states, and no widget kind is built yet.
 
 Its card is in the architecture of [spec](https://github.com/altnovatrail/spec); its own documents, its decisions and its plan are in [docs/](docs/README.md).

@@ -1,0 +1,256 @@
+// The core of search over states: a scene's whole state graph by layers of moves, each state with
+// whether it meets the goal and its distance to it, and from the graph the scene's proof. It serves
+// a kind whose moves draw nothing at random — one state for each move —; a kind where a draw or an
+// adversary answers a move needs the core of games, whose witness is a strategy.
+import { canonicalKey } from "./key.js";
+import type { Json, Kind, ProofJson, SceneError, Undecided } from "./kind.js";
+
+/** A move from a state and the index of the state it leads to. */
+export interface Edge<Move> {
+  readonly move: Move;
+  readonly to: number;
+}
+
+export interface StateNode<State, Move> {
+  /** The state's place in StateGraph.nodes, in the order the search found it. */
+  readonly index: number;
+  readonly key: string;
+  readonly state: State;
+  /** The fewest moves from the scene to the state. */
+  readonly layer: number;
+  readonly goal: boolean;
+  /** The fewest moves from the state to a state that meets the goal; null where none can be reached. */
+  readonly distance: number | null;
+  /** Every move the rules take from the state, in the kind's order, a move that changes nothing among them. */
+  readonly next: readonly Edge<Move>[];
+  /** The state and move it was first reached by; null for the scene's own state. */
+  readonly parent: { readonly from: number; readonly move: Move } | null;
+}
+
+export interface StateGraph<State, Move> {
+  readonly nodes: readonly StateNode<State, Move>[];
+  /** The indices of the states of each layer, the scene's own state alone in layer 0. */
+  readonly layers: readonly (readonly number[])[];
+  /** The node of a state, or undefined where the scene cannot reach it or it is no state. */
+  at(state: State): StateNode<State, Move> | undefined;
+}
+
+export type GraphResult<State, Move> =
+  | { readonly ok: true; readonly graph: StateGraph<State, Move> }
+  | ({ readonly ok: false } & (
+      | { readonly undecided: "limit" }
+      | { readonly undecided: "invalid"; readonly errors: readonly SceneError[] }
+    ));
+
+export type Proof<State, Move> =
+  | {
+      readonly key: number;
+      readonly path: readonly Move[];
+      readonly ends: readonly State[];
+      readonly graph: StateGraph<State, Move>;
+    }
+  | {
+      readonly key: "unreachable";
+      readonly ends: readonly [];
+      readonly graph: StateGraph<State, Move>;
+    }
+  | Undecided;
+
+interface Building<State, Move> {
+  readonly index: number;
+  readonly key: string;
+  readonly state: State;
+  readonly layer: number;
+  readonly goal: boolean;
+  distance: number | null;
+  readonly next: Edge<Move>[];
+  readonly parent: { readonly from: number; readonly move: Move } | null;
+}
+
+/**
+ * The whole state graph of a scene, read from its JSON by the kind's schema: every state the
+ * scene's moves reach, layer by layer, states that are equal by their canonical key merged. A
+ * graph with more states than the kind's limit is undecided, wherever its goal lies: the limit
+ * holds every state a learner can reach, not only the search from the scene to the goal.
+ */
+export function stateGraph<Scene, State extends Json, Move extends Json>(
+  kind: Kind<Scene, State, Move>,
+  input: unknown,
+  seed: string,
+): GraphResult<State, Move> {
+  const read = kind.read(input);
+  if (!read.ok) {
+    return { ok: false, undecided: "invalid", errors: read.errors };
+  }
+  return search(kind, read.scene, seed);
+}
+
+function search<Scene, State extends Json, Move extends Json>(
+  kind: Kind<Scene, State, Move>,
+  scene: Scene,
+  seed: string,
+): GraphResult<State, Move> {
+  if (!Number.isSafeInteger(kind.limit) || kind.limit < 1) {
+    throw new RangeError(
+      `a kind's limit of states is a whole number from 1: ${String(kind.limit)}`,
+    );
+  }
+  const nodes: Building<State, Move>[] = [];
+  const byKey = new Map<string, number>();
+  const add = (
+    state: State,
+    key: string,
+    layer: number,
+    parent: Building<State, Move>["parent"],
+  ): number => {
+    const index = nodes.length;
+    nodes.push({
+      index,
+      key,
+      state,
+      layer,
+      goal: kind.meets(scene, state),
+      distance: null,
+      next: [],
+      parent,
+    });
+    byKey.set(key, index);
+    return index;
+  };
+
+  const start = kind.start(scene);
+  const layers: number[][] = [[add(start, canonicalKey(start), 0, null)]];
+  for (let current = layers[0]; current !== undefined && current.length > 0; ) {
+    const layer = layers.length;
+    const found: number[] = [];
+    for (const from of current) {
+      const node = nodes[from] as Building<State, Move>;
+      // The version a state is played at is its layer, though a widget may reach the state at a
+      // later version, by an undo or a longer way: a kind on this core reads nothing of `at`.
+      const at = { version: node.layer, seed };
+      for (const move of kind.moves(scene, node.state)) {
+        const played = kind.play(scene, node.state, move, at);
+        if (!played.ok) {
+          continue;
+        }
+        const key = canonicalKey(played.state);
+        let to = byKey.get(key);
+        if (to === undefined) {
+          if (nodes.length >= kind.limit) {
+            return { ok: false, undecided: "limit" };
+          }
+          to = add(played.state, key, layer, { from, move });
+          found.push(to);
+        }
+        node.next.push({ move, to });
+      }
+    }
+    if (found.length > 0) {
+      layers.push(found);
+    }
+    current = found;
+  }
+
+  distances(nodes);
+  const graph: StateGraph<State, Move> = {
+    nodes,
+    layers,
+    at: (state) => {
+      let key: string;
+      try {
+        key = canonicalKey(state);
+      } catch {
+        // A value that is no JSON of integers is no state the scene reaches.
+        return undefined;
+      }
+      const index = byKey.get(key);
+      return index === undefined ? undefined : nodes[index];
+    },
+  };
+  return { ok: true, graph };
+}
+
+// Each state's distance to the goal: a search by layers backwards from every state that meets it.
+function distances<State, Move>(nodes: Building<State, Move>[]): void {
+  const before: number[][] = nodes.map(() => []);
+  for (const node of nodes) {
+    for (const edge of node.next) {
+      (before[edge.to] as number[]).push(node.index);
+    }
+  }
+  let current: number[] = [];
+  for (const node of nodes) {
+    if (node.goal) {
+      node.distance = 0;
+      current.push(node.index);
+    }
+  }
+  for (let distance = 1; current.length > 0; distance++) {
+    const found: number[] = [];
+    for (const to of current) {
+      for (const from of before[to] as number[]) {
+        const node = nodes[from] as Building<State, Move>;
+        if (node.distance === null) {
+          node.distance = distance;
+          found.push(from);
+        }
+      }
+    }
+    current = found;
+  }
+}
+
+/**
+ * The proof of a scene, read from its JSON by the kind's schema. For a scene with a goal: its key,
+ * the fewest moves to the goal, with the path of the first state in the graph's order that meets
+ * it; or, where no state of the graph meets it, the key "unreachable", the whole graph its
+ * witness. The order of the graph follows the kind's order of moves, so the same scene gives the
+ * same path on every run. A scene with no goal has nothing to prove once its graph is within the
+ * limit; past the limit it does not decide, as any scene.
+ */
+export function prove<Scene, State extends Json, Move extends Json>(
+  kind: Kind<Scene, State, Move>,
+  input: unknown,
+  seed: string,
+): Proof<State, Move> {
+  const read = kind.read(input);
+  if (!read.ok) {
+    return { undecided: "invalid", errors: read.errors };
+  }
+  const result = search(kind, read.scene, seed);
+  if (!result.ok) {
+    return { undecided: "limit" };
+  }
+  if (!kind.hasGoal(read.scene)) {
+    return { undecided: "no-goal" };
+  }
+  const graph = result.graph;
+  const end = graph.nodes.find((node) => node.goal);
+  if (end === undefined) {
+    return { key: "unreachable", ends: [], graph };
+  }
+  const path: Move[] = [];
+  for (let node = end; node.parent !== null; ) {
+    path.push(node.parent.move);
+    node = graph.nodes[node.parent.from] as StateNode<State, Move>;
+  }
+  path.reverse();
+  return { key: end.layer, path, ends: [end.state], graph };
+}
+
+/** A proof as JSON, as the scene vectors and a module's build take it. */
+export function proofJson<State extends Json, Move extends Json>(
+  proof: Proof<State, Move>,
+): ProofJson {
+  if ("undecided" in proof) {
+    return proof;
+  }
+  if (proof.key === "unreachable") {
+    return {
+      key: "unreachable",
+      witness: { layers: proof.graph.layers.map((layer) => layer.length) },
+      ends: [],
+    };
+  }
+  return { key: proof.key, witness: { path: proof.path }, ends: proof.ends };
+}

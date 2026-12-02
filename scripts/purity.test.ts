@@ -48,6 +48,9 @@ const banned: Record<string, string> = {
   "function-constructor": 'export const value = Function("return 1")();',
   "math-sin": "export const value = Math.sin(1);",
   "math-pow": "export const value = Math.pow(2, 3);",
+  exponent: "export const value = 2 ** 0.5;",
+  "exponent-assignment": "let value = 2;\nvalue **= 0.5;\nexport { value };",
+  "import-meta": "export const value = import.meta.url;",
   "math-optional-random": "export const value = Math?.random();",
   "locale-optional": 'export const value = (text: string) => text?.localeCompare("b");',
   "locale-computed": 'export const value = (text: string) => text["toLocaleUpperCase"]();',
@@ -67,6 +70,7 @@ const allowed: Record<string, string> = {
   "relative-import": 'import { other } from "./other.js";\nexport const value = other;',
   "parent-reexport": 'export * from "../other.js";',
   "type-import": 'import type { Other } from "./other.js";\nexport type Value = Other;',
+  multiply: 'export const value = 2 * 3;\nexport const text = "**" + "**=";',
 };
 
 type Diagnostic = { rule: string; file: string; message: string };
@@ -143,4 +147,52 @@ describe("outside the layer's sources", () => {
       expect(of(`scripts/${name}.ts`)).toEqual([]);
     });
   }
+});
+
+// An import by a relative path may still leave the layer, for code no rule of the layer holds.
+// The program of the layer is composite, so tsc refuses any file it reaches that its include does
+// not list: the layer is checked in a temporary folder with a copy of the program.
+describe("the program of the layer", () => {
+  const tsc = path.join(root, "node_modules", ".bin", "tsc");
+  let output = "";
+
+  beforeAll(() => {
+    const where = mkdtempSync(path.join(tmpdir(), "widgets-program-"));
+    try {
+      for (const file of ["package.json", "tsconfig.base.json", "tsconfig.layer.json"]) {
+        cpSync(path.join(root, file), path.join(where, file));
+      }
+      const put = (file: string, source: string) => {
+        mkdirSync(path.dirname(path.join(where, file)), { recursive: true });
+        writeFileSync(path.join(where, file), `${source}\n`);
+      };
+      put("scripts/clock.ts", "export const now = 0;");
+      put("kinds/sample/rules.ts", "export const rules = 1;");
+      put(
+        "cores/escape.ts",
+        'import { now } from "../scripts/clock.js";\nexport const value = now;',
+      );
+      put(
+        "cores/inside.ts",
+        'import { rules } from "../kinds/sample/rules.js";\nexport const value = rules;',
+      );
+      const run = spawnSync(tsc, ["--noEmit", "-p", "tsconfig.layer.json"], {
+        cwd: where,
+        encoding: "utf8",
+      });
+      if (run.error) throw run.error;
+      output = `${run.stdout}\n${run.stderr}`;
+    } finally {
+      rmSync(where, { recursive: true, force: true });
+    }
+  });
+
+  test("refuses an import of a file outside the layer", () => {
+    expect(output).toMatch(/cores\/escape\.ts\(1,\d+\): error TS6307/);
+  });
+
+  test("allows an import of another part of the layer", () => {
+    expect(output).not.toMatch(/cores\/inside\.ts/);
+    expect(output).not.toMatch(/kinds\/sample\/rules\.ts/);
+  });
 });
