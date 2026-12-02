@@ -102,8 +102,39 @@ describe("a fold", () => {
     });
   });
 
+  test("gives back the state itself where it lays no paint on a new cell", () => {
+    const after = play(scene, start, { fold: { line: "v1" } });
+    if (!after.ok) {
+      throw new Error(after.reason);
+    }
+    const again = play(scene, after.state, { fold: { line: "v1" } });
+    expect(again.ok && again.state).toBe(after.state);
+  });
+
+  test("shares the marks of the cells it leaves, and leaves the state it was given", () => {
+    const before = JSON.stringify(start);
+    const after = play(scene, start, { fold: { line: "h1" } });
+    const marks = (state: State) => state.marks as Record<string, Json>;
+    expect(after.ok && marks(after.state).A2).toBe(marks(start).A2);
+    expect(marks(start).A1).not.toBe(scene.sheet.marks.get(0));
+    expect(marks(start).A1).toEqual(scene.sheet.marks.get(0));
+    expect(JSON.stringify(start)).toBe(before);
+  });
+
   test("refuses what is no line of the sheet", () => {
-    for (const move of ["v1", { line: "v2" }, { line: 1 }, { line: "x1" }, {}, null]) {
+    const proto = Object.assign(Object.create({ line: "v1" }) as object, {});
+    for (const move of [
+      "v1",
+      { line: "v2" },
+      { line: 1 },
+      { line: "x1" },
+      { line: "v1", side: "left" },
+      { side: "v1" },
+      proto,
+      [],
+      {},
+      null,
+    ]) {
       expect(play(scene, start, { fold: move })).toEqual({ ok: false, reason: "no-line" });
     }
   });

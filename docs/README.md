@@ -18,6 +18,7 @@ Open the repository in VS Code and choose "Reopen in Container": the container h
 - `just build` — build the npm package `@altnovatrail/widgets` into `lib/`: the widget kinds' rules and solvers, which a module's build imports.
 - `just fmt` — format and fix the code the way the checks want it.
 - `just schemas` — write each widget kind's JSON Schema anew from its operations and goals, after a change of them.
+- `just graphs` — measure how long the state graphs of `cells` take in Node and in the three browsers' engines, Chromium also slowed down as a phone's stand-in, after a change of a kind's rules or the search: a few minutes, never part of `just ci`.
 - `just -f spec/justfile docs-check-repo` — the documents.
 - `just --list` — every recipe, with what it does.
 

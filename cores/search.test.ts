@@ -308,6 +308,35 @@ describe("stateGraph", () => {
     expect(Math.max(...seen.map((at) => at.version))).toBe(result.graph.layers.length - 1);
   });
 
+  test("takes a state a move gives back for the same state, an edge to itself, with no new key", () => {
+    const kind = jugs();
+    // Emptying an empty jug changes nothing: this kind gives back the state it was given.
+    const same: typeof kind = {
+      ...kind,
+      play: (scene, state, move, at) =>
+        move.op === "empty" && state[move.jug] === 0
+          ? { ok: true, state }
+          : kind.play(scene, state, move, at),
+    };
+    const plain = stateGraph(kind, { capacities: [3, 5], goal: 4 }, seed);
+    const result = stateGraph(same, { capacities: [3, 5], goal: 4 }, seed);
+    if (!result.ok || !plain.ok) {
+      throw new Error("undecided");
+    }
+    expect(result.graph.nodes.map((node) => node.key)).toEqual(
+      plain.graph.nodes.map((node) => node.key),
+    );
+    expect(result.graph.nodes[0]?.next.map((edge) => [edge.move, edge.to])).toEqual([
+      [{ op: "fill", jug: 0 }, 1],
+      [{ op: "empty", jug: 0 }, 0],
+      [{ op: "fill", jug: 1 }, 2],
+      [{ op: "empty", jug: 1 }, 0],
+    ]);
+    expect(proofJson(prove(same, { capacities: [3, 5], goal: 4 }, seed))).toEqual(
+      proofJson(prove(kind, { capacities: [3, 5], goal: 4 }, seed)),
+    );
+  });
+
   test("marks no goal and no distance on a scene with no goal", () => {
     const result = stateGraph(jugs(), { capacities: [3, 5] }, seed);
     if (!result.ok) {

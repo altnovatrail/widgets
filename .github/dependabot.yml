@@ -37,3 +37,6 @@ updates:
       # moves by hand.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # The browsers of the container are the builds this version of playwright names, copied from
+      # Playwright's image in .devcontainer/Dockerfile, so the package moves by hand with the image.
+      - dependency-name: "playwright"

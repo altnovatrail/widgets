@@ -39,3 +39,53 @@
 
 - The largest scene of the class of folding a sheet, 4 × 4, has a whole graph of tens of states; the limit leaves room for folds up to 8 × 8 and for paint on 13 free cells.
 - The time of a state grows with the marks it carries: each move reads the marks of its state anew and writes them again, so the 8 × 8 sheet, with up to 64 marks a state, takes 0.3 ms a state, the slowest graph within the limit of the scenes measured; a scene past the limit stops in about a second or less, the 9 × 9 sheet the slowest of them. The 9 × 9 sheet was measured after the others, the same way, in the same session.
+
+### 2.2. State graphs in the engines of the browsers, and a phone's stand-in
+
+**The measurement.** `just graphs`, `scripts/graphs.ts`: the whole state graph of each scene below by the built package, `stateGraph` of `cores/search.ts` over `cells`, imported by the package's name, the median of five runs in a row; in Node v24.21.0, and by Playwright 1.65.0 in Chromium 158.0.8127.18, Firefox 159.0 and WebKit 27.2, the browsers of the devcontainer, and in Chromium with its processor slowed six times by the DevTools protocol's `Emulation.setCPUThrottlingRate`, the stand-in for a phone. On an AMD Ryzen AI 9 365 laptop, 2026-12-02, three times: the code before its moves were made faster, with the limit of 10 000 states; the faster moves with the same limit; and the faster moves with the limit of 3 000 states that `kinds/cells/index.ts` sets now. Each fold scene but the task's has A1 painted red, the fold red and the goal every cell red; the course's scenes are those of their vectors; the last scene has a number in every cell and A1 red, with folds and no goal.
+
+Before, the limit of 10 000:
+
+| Scene | States | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|
+| fold, 4 × 4 — the task `grid-56-d5-2` | 36 | 4.5 | 3.1 | 4.0 | 4.0 | 10.6 |
+| paint, 4 × 4 — the task `grid-56-d3-5` | 2,048 | 92.6 | 62.0 | 144.0 | 106.0 | 687.4 |
+| fold, 6 × 6 | 576 | 69.8 | 48.0 | 94.0 | 59.0 | 482.3 |
+| fold, 7 × 7 | 2,116 | 390.3 | 415.1 | 472.0 | 345.0 | 2,280.6 |
+| fold, 8 × 8 | 7,569 | 2,010.6 | 1,446.3 | 1,960.0 | 1,762.0 | 8,599.3 |
+| paper, 6 × 6 | 2,500 | 194.8 | 164.0 | 136.0 | 176.0 | 908.2 |
+| fold, 9 × 9 | past the limit | 814.9 | 568.8 | 769.0 | 844.0 | 3,586.3 |
+| paint, 26 × 26 | past the limit | 23.6 | 16.3 | 28.0 | 25.0 | 97.5 |
+
+The faster moves, the limit of 10 000:
+
+| Scene | States | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|
+| fold, 4 × 4 — the task `grid-56-d5-2` | 36 | 1.6 | 1.3 | 1.0 | 1.0 | 9.7 |
+| paint, 4 × 4 — the task `grid-56-d3-5` | 2,048 | 71.9 | 30.0 | 40.0 | 32.0 | 442.1 |
+| fold, 6 × 6 | 576 | 26.1 | 15.8 | 20.0 | 18.0 | 252.4 |
+| fold, 7 × 7 | 2,116 | 129.0 | 96.9 | 106.0 | 110.0 | 812.5 |
+| fold, 8 × 8 | 7,569 | 681.0 | 488.3 | 583.0 | 590.0 | 3,064.4 |
+| paper, 6 × 6 | 2,500 | 161.2 | 119.8 | 102.0 | 123.0 | 738.5 |
+| fold, 9 × 9 | past the limit | 327.7 | 225.3 | 284.0 | 293.0 | 1,357.8 |
+| paint, 26 × 26 | past the limit | 16.1 | 10.2 | 18.0 | 15.0 | 60.1 |
+
+The faster moves, the limit of 3 000:
+
+| Scene | States | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|
+| fold, 4 × 4 — the task `grid-56-d5-2` | 36 | 1.6 | 1.5 | 1.0 | 1.0 | 9.4 |
+| paint, 4 × 4 — the task `grid-56-d3-5` | 2,048 | 45.3 | 85.9 | 62.0 | 39.0 | 551.2 |
+| fold, 6 × 6 | 576 | 28.2 | 24.9 | 31.0 | 20.0 | 166.1 |
+| fold, 7 × 7 | 2,116 | 151.5 | 144.8 | 169.0 | 117.0 | 902.5 |
+| fold, 8 × 8 | past the limit | 76.6 | 65.6 | 70.0 | 64.0 | 392.2 |
+| paper, 6 × 6 | 2,500 | 181.0 | 145.3 | 111.0 | 142.0 | 884.0 |
+| fold, 9 × 9 | past the limit | 52.6 | 35.0 | 51.0 | 44.0 | 233.5 |
+| paper, 8 × 8 | past the limit | 157.9 | 161.5 | 94.0 | 119.0 | 702.6 |
+| paint, 26 × 26 | past the limit | 4.2 | 4.6 | 6.0 | 4.0 | 20.9 |
+| fold, 26 × 26, a number in every cell | past the limit | 1,654.0 | 748.8 | 918.0 | 791.0 | 4,286.4 |
+
+- The moves made faster take the sheet of 8 × 8 under folds from 1.4–2.0 s to 0.5–0.6 s in the three engines, and from 8.6 s to 3.1 s on the stand-in for a phone: still seconds. With the limit of 3 000 every graph within it ends under a second on the stand-in — the slowest the sheet of 7 × 7 under folds and paper of 6 × 6, about 0.9 s —, and so does the search that stops at the limit on the sheets of folds, paper and paint past it.
+- Firefox and WebKit stay within about 1.5 times Chromium's time at full speed, either way of it; Node is no faster than the browsers.
+- The limit counts states, not the marks they carry: the sheet of 26 × 26 with a mark on every cell carries 676 marks a state, and its search stops at the limit after 0.7–1.7 s at full speed and 4.3 s on the stand-in.
+- Every time of Firefox and WebKit is whole milliseconds, their clock in this page being that coarse, so their times of a few milliseconds are rough; the times move by tens of percent from run to run on this laptop: the paint of the task took 30.0 ms in Chromium in one run of the same code and 85.9 ms in the next.

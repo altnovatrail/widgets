@@ -147,7 +147,9 @@ export function cellsKind(registry: Registry, limit: number): Kind<Scene, State,
     },
 
     start(scene: Scene): State {
-      const state: Record<string, Json> = { marks: marksJson(scene.sheet, scene.sheet.marks) };
+      // The scene's own marks are copied: the states share their marks with one another alone.
+      const marks = new Map([...scene.sheet.marks].map(([cell, mark]) => [cell, { ...mark }]));
+      const state: Record<string, Json> = { marks: marksJson(scene.sheet, marks) };
       for (const { op, options } of scene.operations) {
         if (op.schema.state !== undefined && op.start !== undefined) {
           state[op.schema.state.member] = op.start(scene.sheet, options);

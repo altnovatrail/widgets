@@ -42,7 +42,8 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
   start(scene: Scene): State;
   /**
    * A move by the kind's rules. A kind whose moves draw nothing at random reads nothing of at: the
-   * solver cannot know the version a widget reaches a state at.
+   * solver cannot know the version a widget reaches a state at. A move that changes nothing may
+   * give back the very state it was given; a state is never changed in place once made.
    */
   play(scene: Scene, state: State, move: Move, at: At): Played<State>;
   /**

@@ -115,3 +115,9 @@ _install:
         npm ci --ignore-scripts --no-audit --no-fund
         printf '%s\n' "$wanted" > "$stamp"
     fi
+
+# Measure the time of whole state graphs of cells in Node and in Chromium, Firefox and WebKit, as
+# docs/measurements.md records it: a few minutes, not part of ci-test. Each scene's graph is built
+# runs times in a row, and the median printed as a row of its table.
+graphs runs="5": build
+    node scripts/graphs.ts {{ runs }}

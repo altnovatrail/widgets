@@ -57,7 +57,7 @@ const mark: Operation<Color> = {
     if (sheet.holes.has(cell)) {
       return { ok: false, reason: "hole" };
     }
-    const marks = marksOf(sheet, state);
+    const marks = new Map(marksOf(sheet, state));
     if (marks.get(cell)?.color === color) {
       return { ok: false, reason: "marked" };
     }
