@@ -46,33 +46,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Next epic.** Once table 1 is all checked, the author picks the next epic from [run/EPICS.md](run/EPICS.md) and splits it with Claude in plan mode into tasks of one review each, into table 1 and this file.
 - **A done epic** goes to `docs/plan/<epic>.md`: bodies and gist sentences are there already (rule 9); move its description and table of tasks verbatim; questions and debt stay in `run/`; until the next epic, table 1 reads «Current epic — none» and names it as the last done epic; measure the epic's sessions — `just -f spec/justfile tokens-report --since <first day of the epic> --row` — as a row of the table of measurements of `docs/measurements.md`, which the first measurement starts, by the model of `spec/docs/measurements.md`; a new analysis once the measurement passes spec's threshold for one. Never read an archive whole: take the task cited.
 
-## Table 1. Current epic — E3. Оболочка, тестовый хост и первый выпуск
+## Table 1. Current epic — none
 
-**Результат:**
-- долги закрыты первыми: генератор зерна формата — в слое (Д2), цель `cells` знает операции сцены (Д5), ходы `cells` замерены в движках браузеров и укладываются в потолок (Д4);
-- оболочка ведёт сторону виджета протокола по черновику схем этого репозитория: канал, состояние и его версия, сид, ручки с правами режимов, шаги урока;
-- `cells` рисуется, играется и вызывается ИИ через свои ручки; тестовый хост проверяет его в CI на Chromium, WebKit и Firefox;
-- первый выпуск по тегу: бандл `cells`, пакет `@altnovatrail/widgets` в npm, файл ручек, список отозванных бандлов.
-
-| Статус | ID | Задача | Кто | План | Зависит от |
-|---|---|---|---|---|---|
-| [x] | T16 | Д2: генератор мест зерна | Claude | да | — |
-| [x] | T17 | Д5: цель `cells` знает операции сцены | Claude | да | — |
-| [x] | T18 | Д4: скорость ходов `cells` в движках | Claude | да | T17 |
-| [x] | T19 | Черновик протокола: схемы сообщений | Claude, проверяю я | да | — |
-| [x] | T20 | Оболочка: канал, состояние и сид | Claude | да | T16, T19 |
-| [x] | T21 | Оболочка: ручки и права | Claude | да | T20 |
-| [x] | T22 | Оболочка: шаги урока | Claude | да | T20 |
-| [x] | T23 | Рисунок `cells` и бандл | я + Claude | да | T18, T20 |
-| [x] | T24 | Ручки `cells` | Claude | да | T21, T23 |
-| [x] | T25 | Тестовый хост | я + Claude | да | T20, T23 |
-| [x] | T26 | Сценарии ручек, урока и сида | Claude | да | T21, T22, T24, T25 |
-| [x] | T27 | Первый выпуск и итог эпика | я + Claude | да | T16–T26 |
-
-**Почему такой порядок.** Долги — первыми, по слову автора. T16 даёт генератор, из которого оболочка выдаёт виду его места случайности. T17 меняет чтение цели раньше, чем на нём встанут рисунок и ручки, а T18 решает, какой потолок увидит устройство, раньше рисунка. Затем T19 — черновик схем, на котором стоит оболочка; оболочка в трёх задачах — канал и состояние, ручки, урок; рисунок и ручки `cells`; тестовый хост и его сценарии. Выпуск — последним: он несёт всё сделанное.
-
-## Epic E3. Оболочка, тестовый хост и первый выпуск
-
-**Почему эпик такой.** Порядок репозиториев spec ставит оболочку и первые виды `widgets` раньше эпика протокола spec (E5), поэтому до тега spec со схемами протокола оболочка и тестовый хост строятся на черновике схем этого репозитория (В10, вариант (a), — T19). Автор при развёртывании (2026-12-02): долги Д2, Д4 и Д5 — первым шагом эпика. Д1 в эпик не входит: автор (2026-12-02) отложил удаление черновиков — T15 в [run/TASKS.md](run/TASKS.md), не раньше конца E4 и только с его согласия. Д4 и Д5 эпик нёс и так; Д2 нужен оболочке для сида, хотя `cells` ничего не тянет случайно. Одна ветка `e3` на весь эпик; черновик PR открыт с развёртывания, и CI идёт на каждом push.
-
-**Не входит:** переход на схемы протокола spec — задачей, когда их понесёт тег spec, черновик тогда удаляется; другие виды и ядра; хост виджетов `canvas`; вид, который тянет случайно, — в T26 только тестовый, в `template/`.
+The last done epic is E3, archived in [docs/plan/E3.md](docs/plan/E3.md). The next one the author picks from [run/EPICS.md](run/EPICS.md).
