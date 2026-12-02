@@ -14,6 +14,7 @@ import { LEAST_TEXT } from "./geometry.js";
 import type { Side } from "./gesture.js";
 import type { Extent, Wall } from "./picture.js";
 import {
+  type Area,
   add,
   type Camera,
   centre,
@@ -198,6 +199,18 @@ export function lightingOf(token: (name: string) => string): Lighting {
 
 /** The size of the names of rows and columns, in their own units, a hundred to a cell. */
 const LABEL = 26;
+
+/** How far the names of rows and columns lie from the sheet's edge at their own size, in cells. */
+const LABEL_AWAY = 0.36;
+
+/**
+ * How far the names lie from the sheet's edge, in cells, at a size in their own units: the
+ * prototype's distance at its size, and farther by half of what a name grows past it, so that a
+ * name kept at the least size on a small cell keeps its gap from the edge.
+ */
+export function labelAway(size: number): number {
+  return LABEL_AWAY + (0.5 * Math.max(0, size - LABEL)) / 100;
+}
 
 /**
  * The size and the spacing of the names of rows and columns where the least of their scales —
@@ -421,6 +434,18 @@ export function badgeOutline(
   return { outline, at: [(left + right) / 2, near + r, 0] };
 }
 
+/** The rectangle of the plane that points of it lie in. */
+function boxOf(points: readonly Vec3[]): Area {
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  return { x: [Math.min(...xs), Math.max(...xs)], y: [Math.min(...ys), Math.max(...ys)] };
+}
+
+/** Whether two rectangles of the plane share more than an edge. */
+function overlaps(a: Area, b: Area): boolean {
+  return a.x[0] < b.x[1] && b.x[0] < a.x[1] && a.y[0] < b.y[1] && b.y[0] < a.y[1];
+}
+
 /** The count of layers a badge shows, unlike any number a cell carries. */
 export function layersText(layers: number): string {
   return `×${layers}`;
@@ -500,19 +525,25 @@ export function tableList(
     blur: Math.round(6 * dpr),
   });
 
-  const columns = Array.from({ length: cols }, (_, c) => ({
-    text: String(c + 1),
-    matrix: wordMatrix(camera, [c - (cols - 1) / 2, -hh - 0.36, 0]),
-  }));
-  const names = Array.from({ length: rows }, (_, r) => ({
-    text: rowLetter(r),
-    matrix: wordMatrix(camera, [-hw - 0.36, (rows - 1) / 2 - r, 0]),
-  }));
+  const labelled = (away: number) => ({
+    columns: Array.from({ length: cols }, (_, c) => ({
+      text: String(c + 1),
+      matrix: wordMatrix(camera, [c - (cols - 1) / 2, -hh - away, 0]),
+    })),
+    names: Array.from({ length: rows }, (_, r) => ({
+      text: rowLetter(r),
+      matrix: wordMatrix(camera, [-hw - away, (rows - 1) / 2 - r, 0]),
+    })),
+  });
+  const first = labelled(LABEL_AWAY);
   // The words' scale across, the width of their letters: up the table the perspective shortens
   // them, by as much as the eye's height takes, and so it does the prototype's own, which keep
   // their size on its sheets.
-  const scale = Math.min(...[...columns, ...names].map(({ matrix: m }) => Math.hypot(m[0], m[1])));
+  const scale = Math.min(
+    ...[...first.columns, ...first.names].map(({ matrix: m }) => Math.hypot(m[0], m[1])),
+  );
   const { size, every } = labelSize(scale, dpr);
+  const { columns, names } = size > LABEL ? labelled(labelAway(size)) : first;
   for (const labels of [columns, names]) {
     labels.forEach((label, n) => {
       if (n % every !== 0) return;
@@ -538,8 +569,10 @@ export function tableList(
     }
   };
   // The badges of layers, drawn once every cell is, so that no cell after covers one that grows
-  // past its own cell to keep its words' least size.
+  // past its own cell to keep its words' least size; one that would lie over a badge laid before it,
+  // on cells too small to hold it, is left out, as the names of rows and columns thin out.
   const badges: Item[] = [];
+  const laid: Area[] = [];
   for (let i = 0; i < rows * cols; i++) {
     const cell = sheet.cells[i] as TableCell;
     if (cell.hole) {
@@ -588,8 +621,12 @@ export function tableList(
       const first = badgeOutline(rows, cols, i, text, LAYERS);
       const least = Math.max(LAYERS, leastSize(wordMatrix(camera, first.at), dpr));
       const badge = badgeOutline(rows, cols, i, text, least);
-      badges.push(fill(badge.outline, { token: "badge" }));
-      badges.push(word(text, wordMatrix(camera, badge.at), least, "700", { token: "badge-ink" }));
+      const box = boxOf(badge.outline);
+      if (!laid.some((other) => overlaps(box, other))) {
+        laid.push(box);
+        badges.push(fill(badge.outline, { token: "badge" }));
+        badges.push(word(text, wordMatrix(camera, badge.at), least, "700", { token: "badge-ink" }));
+      }
     }
     items.push(stroke(inset(rows, cols, i, 0), { token: "gridline" }, 1));
   }
@@ -881,7 +918,8 @@ export function shade(hex: string, k: number): string {
 
 /**
  * What `replay` draws with: the part of a canvas's 2D context it calls, so that a real context
- * passes for it and a test can stand in for one. filter is there where the engine has it.
+ * passes for it and a test can stand in for one. filter is there where the engine has it — not in
+ * WebKit —, a shadow in every engine.
  */
 export interface Pen {
   fillStyle: unknown;
@@ -893,6 +931,10 @@ export interface Pen {
   textAlign: string;
   textBaseline: string;
   filter?: string;
+  shadowBlur: number;
+  shadowColor: string;
+  shadowOffsetX: number;
+  shadowOffsetY: number;
   save(): void;
   restore(): void;
   setTransform(a: number, b: number, c: number, d: number, e: number, f: number): void;
@@ -937,10 +979,26 @@ export function replay(
     switch (item.kind) {
       case "fill":
         pen.save();
-        if (item.blur !== undefined && "filter" in pen) pen.filter = `blur(${item.blur}px)`;
         pen.globalAlpha = item.alpha ?? 1;
-        path(item.points, true);
-        pen.fillStyle = colour(item.tone);
+        if (item.blur !== undefined && !("filter" in pen)) {
+          // A blur without a filter: the shape drawn off the canvas, past its right edge however
+          // far left it reaches, opaque, and only its shadow laid back where the shape lies — a
+          // shadow's blur is twice the deviation a filter's is.
+          const left = Math.min(...item.points.map(([x]) => x));
+          const away = Math.max(0, width - left) + 4 * item.blur;
+          path(
+            item.points.map(([x, y]) => [x + away, y]),
+            true,
+          );
+          pen.shadowBlur = 2 * item.blur;
+          pen.shadowColor = colour(item.tone);
+          pen.shadowOffsetX = -away;
+          pen.fillStyle = "#000000";
+        } else {
+          if (item.blur !== undefined) pen.filter = `blur(${item.blur}px)`;
+          path(item.points, true);
+          pen.fillStyle = colour(item.tone);
+        }
         pen.fill();
         pen.restore();
         break;

@@ -12,7 +12,7 @@ import {
   scene,
   THRESHOLD,
   table,
-} from "./compare-prototype.ts";
+} from "./prototype-difference.ts";
 
 // The fold frame by frame at the fake clock's rate: each frame's turn, undefined once over, and the
 // frame the flap was pressed in.

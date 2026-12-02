@@ -112,3 +112,36 @@ As the script prints it — the frames in flight below upright, past upright, at
 
 - Every frame of the widget is the prototype's to the pixel: the canvas plays the prototype's list of shapes in its order, its camera, its spring stepped the same way and its tones of the dark theme, so the same engine draws the same pixels. The threshold of 1% is met with all its margin; it is there for a rounding of a shade or an edge that a change of the code may yet bring.
 - The tests in Node hold the numbers this rests on — the camera, the spring, the order and the tones of the list —, and the script's own test holds that each frame read falls in the phase of the fold it is named for. The comparison is no test of CI: it is run again by hand, after a change of the drawing of the sheet on the table.
+
+## 4. The canvas of `cells` on the stand-in for a phone
+
+### 4.1. Frames of sheets up to 26 × 26 from both places of the eye
+
+**The measurement.** `just frame-time`, `scripts/frame-time.ts`: the widget opened by the test host at a phone's width, its iframe 390 CSS pixels wide at two device pixels to one, its canvas in the proportion 16 to 10, in the dark theme, with its motion, in Chromium with its processor slowed six times by the DevTools protocol's `Emulation.setCPUThrottlingRate`, the stand-in for a phone of measurements 2.2. Each square sheet of folds below, A1 red, the last with a number in every cell too, is measured from each place of the eye: a frame at rest — the canvas drawn again for its focus, the median of 21 —, the fold along the middle line, its tab's button pressed, whose flap is half the sheet, and the eye's move to the other place, the switch pressed. Each frame the widget's document draws by `requestAnimationFrame` or by the drawing's timer is timed there: its work, the script's time from the callback's start to its end, which leaves out the browser's rasterizing and compositing of the frame; and the time since the frame before. Three rounds, the median of each figure. The least side of a cell is reckoned, not timed: the projection of `drawing/cells/table.ts` with the whole sheet framed at that width, the far row's on the table. Run by Playwright 1.65.0 in Chromium 158.0.8127.18, the browser of the devcontainer, on an AMD Ryzen AI 9 365 laptop, 2026-12-02, its load average 2.1 of its 20 processors as the run began and 3.2 as it ended.
+
+| Sheet | Place | The least side of a cell, CSS px | A frame at rest, ms | Fold: a frame's work, median / 90%, ms | Fold: between frames, ms | Fold: frames a second | The eye's move: a frame's work, median / 90%, ms | The eye's move: between frames, ms |
+|---|---|---|---|---|---|---|---|---|
+| fold, 4 × 4 | table | 23.8 | 1.2 | 2.6 / 3.9 | 31.5 | 32 | 3.6 / 6.1 | 34.5 |
+| fold, 4 × 4 | above | 34.8 | 1.6 | 1.8 / 3.4 | 23.2 | 43 | 2.6 / 4.3 | 24.9 |
+| fold, 6 × 6 | table | 16.7 | 1.4 | 2.4 / 3.4 | 26.2 | 38 | 3.1 / 5.9 | 24.4 |
+| fold, 6 × 6 | above | 25.4 | 1.2 | 2.3 / 3.0 | 21.6 | 46 | 3.3 / 5.3 | 28.2 |
+| fold, 8 × 8 | table | 12.8 | 1.9 | 2.8 / 4.1 | 26.4 | 38 | 3.5 / 6.3 | 25.9 |
+| fold, 8 × 8 | above | 20.0 | 1.8 | 2.7 / 4.5 | 26.7 | 37 | 3.4 / 5.7 | 36.7 |
+| fold, 9 × 9 | table | 11.5 | 2.3 | 3.2 / 4.4 | 29.5 | 34 | 4.1 / 7.0 | 30.7 |
+| fold, 9 × 9 | above | 18.0 | 2.0 | 2.8 / 3.8 | 24.1 | 41 | 4.1 / 7.0 | 29.0 |
+| fold, 12 × 12 | table | 8.7 | 5.6 | 5.5 / 9.8 | 51.6 | 19 | 5.6 / 11.1 | 43.1 |
+| fold, 12 × 12 | above | 14.0 | 5.6 | 5.8 / 16.8 | 51.0 | 20 | 9.1 / 16.8 | 64.5 |
+| fold, 16 × 16 | table | 6.6 | 10.2 | 5.7 / 8.0 | 37.3 | 27 | 6.5 / 12.1 | 40.0 |
+| fold, 16 × 16 | above | 10.7 | 8.7 | 5.7 / 9.8 | 33.7 | 30 | 6.4 / 8.8 | 38.8 |
+| fold, 20 × 20 | table | 5.3 | 17.6 | 9.7 / 19.0 | 60.1 | 17 | 8.0 / 9.7 | 48.5 |
+| fold, 20 × 20 | above | 8.7 | 23.3 | 10.2 / 16.9 | 58.2 | 17 | 7.8 / 19.2 | 48.3 |
+| fold, 26 × 26 | table | 4.1 | 20.7 | 12.4 / 17.7 | 60.7 | 16 | 11.9 / 15.8 | 50.0 |
+| fold, 26 × 26 | above | 6.8 | 21.3 | 14.3 / 27.4 | 58.5 | 17 | 11.4 / 19.1 | 48.6 |
+| fold, 26 × 26, a number in every cell | table | 4.1 | 33.8 | 18.2 / 25.5 | 72.7 | 14 | 22.7 / 43.3 | 62.7 |
+| fold, 26 × 26, a number in every cell | above | 6.8 | 34.9 | 22.2 / 33.8 | 67.7 | 15 | 21.8 / 39.0 | 115.4 |
+
+- The time of a frame is the same from either place, within what the load moves it by: the list a frame draws is the same, and the eye only lays it otherwise. So the frame's time sets no bound between the places, and the eye's first place is set by the size a cell is laid at: on the table at the phone's width the far row of a sheet of 9 × 9 is 11.5 CSS px, which holds a word at the drawing's least size, 11 px, and of 10 × 10, reckoned the same way, 10.4. The eye first stands on the table over a sheet whose longer side is 9 cells or less, above a larger one, where the same sheet's cells are about half as large again.
+- A frame's work grows with the sheet, from 2–3 ms on a sheet of 4 × 4 to 12–14 ms on 26 × 26 and 18–23 ms with a number in every cell. The time between frames has a floor of about 22–35 ms on the stand-in even on the smallest sheet, the browser's own work of a frame, slowed as well, and reaches 58–61 ms, 16–17 frames a second, in a fold of 26 × 26, and 68–73 ms, 14–15 a second, with every cell numbered: the fold, about a second and a half, and the eye's move, half a second, run their whole time in fewer frames. The times move by tens of percent from run to run: here the sheet of 12 × 12 came out slower than 16 × 16, and a run of the same code under a load average of 6–13 gave up to 106 ms between frames.
+- The still sheet is not cached on a canvas of its own: the slowest frames, a fold along the middle line and the eye's move, change every cell — the flap turns half the sheet and shades the half under it as it rises, the eye's move moves the whole —, and the canvas's own work is a third of the time between frames or less.
+- No framing lays the cells of a large sheet at a finger's size at the phone's width: WCAG 2.2 asks a pointer's target of at least 24 by 24 CSS px (sources 3.1), which the cells reach from above on sheets of 6 × 6 and less and on the table only nearly, on 4 × 4. The room the view keeps for a flap's lift costs the largest sheet most, so from above it is the least in which a fold of a sheet's smaller part keeps every corner of its flap on the canvas, on every sheet up to 26 × 26 — 0.3 of the longer side, where 0.25 lets the flap off the canvas on 24 × 24 and 26 × 26 —, against the prototype's 0.45, which the table keeps: a cell of 26 × 26 from above is 6.8 CSS px at the phone's width, not 6.2, and 12.2 at 700, not 11.0, reckoned the same way; with no room for the lift at all it would be 8.1 at the phone's width, a fold's flap leaving the canvas. A fold of a sheet's larger part, by a drag from it or Shift on a tab, leaves the canvas from either place, as it does on the table with the prototype's room.
+- The measurement is no test of CI: it is run again by hand, `just frame-time [rounds]`, after a change of what a frame draws.

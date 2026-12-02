@@ -55,11 +55,11 @@ import { type Language, lineLabel, pieceLabel, placeLabel } from "./text.js";
 export type Position = keyof typeof PRESETS;
 
 /**
- * The longer side, in cells, from which a sheet is first seen from above: on a large sheet the
- * table's view shortens the far rows past reading. A first guess, which a measurement of the
- * frame's time on the stand-in for a phone is to settle.
+ * The longer side, in cells, from which a sheet is first seen from above: on the table, at a
+ * phone's width, the far row of a larger sheet is laid smaller than a word at the drawing's least
+ * size. A frame takes as long from either place, so its time sets no bound of its own.
  */
-export const ABOVE_FROM = 9;
+export const ABOVE_FROM = 10;
 
 /** Where the eye first stands over a sheet. */
 export function firstPosition(rows: number, cols: number): Position {
@@ -232,6 +232,7 @@ export class TablePlay {
     this.#pressed = undefined;
     this.#ink.clear();
     this.#areas = [];
+    this.#fit = undefined;
     this.#gliding = true;
     this.#move = undefined;
     this.#aim = undefined;

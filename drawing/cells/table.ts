@@ -67,23 +67,27 @@ export function clamp(v: number, low: number, high: number): number {
 /**
  * Where the eye stands: its azimuth, 0 from the south, the side of the last row, growing toward the
  * east, and its elevation above the table, both in radians; its distance from the sheet's centre is
- * reach cells to each cell of the sheet's longer side, and base more.
+ * reach cells to each cell of the sheet's longer side, and base more. lift is the height over the
+ * sheet the whole view keeps room for, a flap's as it turns, as a share of the longer side.
  */
 export interface Preset {
   readonly azimuth: number;
   readonly elevation: number;
   readonly reach: number;
   readonly base: number;
+  readonly lift: number;
 }
 
 /**
  * The two places the eye takes, which the learner switches between: on the table, the prototype's
- * view, a little west of south and high over it; from above, straight down on the same sheet in the
- * same perspective, so that a flap lifts toward the eye.
+ * view, a little west of south and high over it, with the prototype's room for a flap's lift;
+ * from above, straight down on the same sheet in the same perspective, so that a flap lifts toward
+ * the eye, with less room for the lift — the least in which a fold of a sheet's smaller part, on
+ * any sheet up to 26 by 26, stays on the canvas —, so that a large sheet's cells come out larger.
  */
 export const PRESETS: { readonly table: Preset; readonly above: Preset } = {
-  table: { azimuth: -0.2, elevation: 1.05, reach: 1.7, base: 5 },
-  above: { azimuth: 0, elevation: Math.PI / 2, reach: 1.7, base: 5 },
+  table: { azimuth: -0.2, elevation: 1.05, reach: 1.7, base: 5, lift: 0.45 },
+  above: { azimuth: 0, elevation: Math.PI / 2, reach: 1.7, base: 5, lift: 0.3 },
 };
 
 /** How long the eye takes to go from one place to the other, in milliseconds. */
@@ -110,15 +114,17 @@ export function presetAt(from: Preset, to: Preset, elapsed: number): Preset {
     elevation: at(from.elevation, to.elevation),
     reach: at(from.reach, to.reach),
     base: at(from.base, to.base),
+    lift: at(from.lift, to.lift),
   };
 }
 
-/** The eye and its axes: looking forward, the canvas's right and up. */
+/** The eye and its axes: looking forward, the canvas's right and up; and its place's room for a lift. */
 export interface Eye {
   readonly eye: Vec3;
   readonly forward: Vec3;
   readonly right: Vec3;
   readonly up: Vec3;
+  readonly lift: number;
 }
 
 /**
@@ -137,7 +143,7 @@ export function eyeOf(rows: number, cols: number, preset: Preset): Eye {
   ];
   const forward = norm(sub(target, eye));
   const right: Vec3 = [Math.cos(az), Math.sin(az), 0];
-  return { eye, forward, right, up: cross(right, forward) };
+  return { eye, forward, right, up: cross(right, forward), lift: preset.lift };
 }
 
 /** A box of the sheet's space, by its least and greatest x, y and z. */
@@ -149,15 +155,16 @@ export interface Box {
 
 /**
  * What the whole view frames: the sheet with a margin of 0.9 of a cell for its names and its tabs,
- * and the height a flap reaches as it turns.
+ * and the height a flap reaches as it turns, lift of the longer side — the prototype's 0.45 where
+ * not given.
  */
-export function sheetBox(rows: number, cols: number): Box {
+export function sheetBox(rows: number, cols: number, lift: number = PRESETS.table.lift): Box {
   const hw = cols / 2;
   const hh = rows / 2;
   return {
     x: [-hw - 0.9, hw + 0.9],
     y: [-hh - 0.9, hh + 0.9],
-    z: [0, Math.max(cols, rows) * 0.45],
+    z: [0, Math.max(cols, rows) * lift],
   };
 }
 
@@ -232,7 +239,7 @@ export function framing(
   width: number,
   height: number,
 ): Fit {
-  const whole = fitOf(eye, sheetBox(rows, cols), width, height);
+  const whole = fitOf(eye, sheetBox(rows, cols, eye.lift), width, height);
   if (areas.length === 0) return whole;
   const span = (low: number, high: number): [number, number] => {
     const middle = (low + high) / 2;

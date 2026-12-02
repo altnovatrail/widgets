@@ -33,6 +33,7 @@ import {
   fitOf,
   flapTransform,
   framing,
+  inset,
   MOVE,
   mirrorCell,
   PRESETS,
@@ -52,6 +53,7 @@ import {
   glyph,
   type Item,
   LIGHTING,
+  labelAway,
   labelSize,
   layersText,
   lightingOf,
@@ -110,7 +112,9 @@ describe("the eye on the table", () => {
   test("stands, fits and projects as the prototype's", () => {
     for (const c of proto.camera) {
       const eye = eyeOf(c.rows, c.cols, PRESETS.table);
-      near(eye, c.eye, 1e-12);
+      const { lift, ...axes } = eye;
+      expect(lift).toBe(0.45);
+      near(axes, c.eye, 1e-12);
       const fit = fitOf(eye, sheetBox(c.rows, c.cols), c.width, c.height);
       near(fit, c.fit);
       const camera = cameraOf(eye, fit, c.width, c.height);
@@ -197,6 +201,59 @@ describe("the eye from above", () => {
     const lifted = project(camera, [-2, 0, 1]);
     expect(lifted[0]).toBeLessThan(project(camera, [-2, 0, 0])[0]);
   });
+
+  // The farthest a corner of a fold's flap reaches past the canvas, in its pixels, a fold of the
+  // sheet's smaller part along every line, turned through every step of its half turn.
+  const past = (rows: number, cols: number, preset: Preset, width = 800, height = 500) => {
+    const eye = eyeOf(rows, cols, preset);
+    const camera = cameraOf(eye, framing(eye, rows, cols, [], width, height), width, height);
+    let most = Number.NEGATIVE_INFINITY;
+    for (const line of gridLines(rows, cols)) {
+      const length = line.vertical ? cols : rows;
+      const side = line.k <= length / 2 ? "a" : "b";
+      const [low, high] = side === "a" ? [0, line.k] : [line.k, length];
+      const corners: Vec3[] = line.vertical
+        ? [low, high].flatMap((c): Vec3[] => [
+            [c - cols / 2, -rows / 2, 0],
+            [c - cols / 2, rows / 2, 0],
+          ])
+        : [low, high].flatMap((r): Vec3[] => [
+            [-cols / 2, rows / 2 - r, 0],
+            [cols / 2, rows / 2 - r, 0],
+          ]);
+      for (let step = 1; step < 60; step++) {
+        const xf = flapTransform(rows, cols, line, side, (step / 60) * Math.PI);
+        for (const corner of corners) {
+          const [x, y] = project(camera, xf(corner));
+          most = Math.max(most, -x, x - width, -y, y - height);
+        }
+      }
+    }
+    return most;
+  };
+
+  test("keeps room for the lift of a fold of the sheet's smaller part on every sheet up to 26 by 26, and no more", () => {
+    for (let n = 2; n <= 26; n++) {
+      for (const rows of [n, Math.max(2, Math.round(n / 2))]) {
+        expect(past(rows, n, PRESETS.above)).toBeLessThanOrEqual(0);
+      }
+    }
+    // A twentieth less, and a flap leaves the canvas on the largest sheet.
+    expect(past(26, 26, { ...PRESETS.above, lift: PRESETS.above.lift - 0.05 })).toBeGreaterThan(0);
+  });
+
+  test("lays a large sheet's cells larger than the room of the table's lift would", () => {
+    const cell = (preset: Preset) => {
+      const eye = eyeOf(26, 26, preset);
+      const camera = cameraOf(eye, framing(eye, 26, 26, [], 390, 244), 390, 244);
+      const [a, b] = inset(26, 26, 0, 0).map((p) => project(camera, p)) as [Vec2, Vec2];
+      return b[0] - a[0];
+    };
+    expect(cell(PRESETS.above) / cell({ ...PRESETS.above, lift: PRESETS.table.lift })).toBeCloseTo(
+      1.1,
+      1,
+    );
+  });
 });
 
 describe("the inverse ray in both places", () => {
@@ -263,8 +320,8 @@ describe("the eye's move between its places", () => {
   });
 
   test("turns the short way round", () => {
-    const from: Preset = { azimuth: 3, elevation: 1, reach: 1.7, base: 5 };
-    const to: Preset = { azimuth: -3, elevation: 1, reach: 1.7, base: 5 };
+    const from: Preset = { azimuth: 3, elevation: 1, reach: 1.7, base: 5, lift: 0.45 };
+    const to: Preset = { azimuth: -3, elevation: 1, reach: 1.7, base: 5, lift: 0.45 };
     near(presetAt(from, to, MOVE / 2).azimuth, Math.PI);
     near(presetAt(to, from, MOVE / 2).azimuth, -Math.PI);
   });
@@ -515,6 +572,10 @@ function recorder(filter: boolean): Pen & { ops: Record<string, unknown>[] } {
     textAlign: string;
     textBaseline: string;
     filter: string;
+    shadowBlur: number;
+    shadowColor: string;
+    shadowOffsetX: number;
+    shadowOffsetY: number;
     dash: number[];
     transform: number[];
   };
@@ -528,6 +589,10 @@ function recorder(filter: boolean): Pen & { ops: Record<string, unknown>[] } {
     textAlign: "start",
     textBaseline: "alphabetic",
     filter: "none",
+    shadowBlur: 0,
+    shadowColor: "rgba(0, 0, 0, 0)",
+    shadowOffsetX: 0,
+    shadowOffsetY: 0,
     dash: [],
     transform: [1, 0, 0, 1, 0, 0],
   };
@@ -537,6 +602,11 @@ function recorder(filter: boolean): Pen & { ops: Record<string, unknown>[] } {
   const slim = (o: Record<string, unknown>) => {
     if (o.alpha === 1) delete o.alpha;
     if (o.filter === "none") delete o.filter;
+    if (o.shadowBlur === 0) {
+      delete o.shadowBlur;
+      delete o.shadowColor;
+      delete o.shadowOffset;
+    }
     if (Array.isArray(o.dash) && o.dash.length === 0) delete o.dash;
     if (Array.isArray(o.transform) && o.transform.join() === "1,0,0,1,0,0") delete o.transform;
     ops.push(o);
@@ -567,6 +637,9 @@ function recorder(filter: boolean): Pen & { ops: Record<string, unknown>[] } {
         style: s.fillStyle,
         alpha: s.globalAlpha,
         filter: s.filter,
+        shadowBlur: s.shadowBlur,
+        shadowColor: s.shadowColor,
+        shadowOffset: [s.shadowOffsetX, s.shadowOffsetY],
         transform: s.transform,
         path,
       }),
@@ -604,6 +677,10 @@ function recorder(filter: boolean): Pen & { ops: Record<string, unknown>[] } {
     "font",
     "textAlign",
     "textBaseline",
+    "shadowBlur",
+    "shadowColor",
+    "shadowOffsetX",
+    "shadowOffsetY",
     ...(filter ? (["filter"] as const) : []),
   ];
   for (const k of keys) {
@@ -714,6 +791,54 @@ describe("what the canvas draws beyond the prototype", () => {
     expect(badge.size * Math.hypot(badge.matrix[0], badge.matrix[1])).toBeGreaterThanOrEqual(
       LEAST_TEXT * 2 - 1e-9,
     );
+    // Every cell in layers, on cells smaller than a badge, seen from above, where the canvas keeps
+    // the plane's rectangles square: the badges laid never overlap, and those that would are left out.
+    const eye = eyeOf(26, 26, PRESETS.above);
+    const above = cameraOf(eye, fitOf(eye, sheetBox(26, 26, eye.lift), 640, 400), 640, 400);
+    const layered = tableList(
+      {
+        rows: 26,
+        cols: 26,
+        cells: cells.map((c) => ({ ...c, layers: 2 })),
+        lines: [],
+        on: new Set(),
+      },
+      undefined,
+      above,
+      2,
+    ).filter(
+      (i): i is Extract<Item, { kind: "fill" }> => i.kind === "fill" && i.tone.token === "badge",
+    );
+    expect(layered.length).toBeGreaterThan(1);
+    expect(layered.length).toBeLessThan(26 * 26);
+    const spans = layered.map((b) => ({
+      x: [Math.min(...b.points.map((p) => p[0])), Math.max(...b.points.map((p) => p[0]))] as const,
+      y: [Math.min(...b.points.map((p) => p[1])), Math.max(...b.points.map((p) => p[1]))] as const,
+    }));
+    for (const [n, a] of spans.entries()) {
+      for (const b of spans.slice(n + 1)) {
+        const apart =
+          a.x[1] <= b.x[0] + 1 ||
+          b.x[1] <= a.x[0] + 1 ||
+          a.y[1] <= b.y[0] + 1 ||
+          b.y[1] <= a.y[0] + 1;
+        expect(apart).toBe(true);
+      }
+    }
+    // On a small sheet each cell holds its own badge.
+    const four = tableList(
+      {
+        rows: 4,
+        cols: 4,
+        cells: Array.from({ length: 16 }, () => ({ hole: false, ink: 0, layers: 3 })),
+        lines: [],
+        on: new Set(),
+      },
+      undefined,
+      tableCamera(4, 4, 640, 400),
+      1,
+    );
+    expect(four.filter((i) => i.kind === "fill" && i.tone.token === "badge")).toHaveLength(16);
     const small = badgeOutline(4, 4, 0, "×2", 25);
     const large = badgeOutline(4, 4, 0, "×12", 80);
     const width = (o: readonly Vec3[]) =>
@@ -928,30 +1053,70 @@ describe("the list the canvas draws", () => {
     expect(words.map((w) => w.text).slice(0, 3)).toEqual(["1", "3", "5"]);
     expect(words).toHaveLength(26);
     for (const w of words) expect(w.size).toBeGreaterThan(26);
+    // Grown past the prototype's size, they stand off the edge by half of what they grew.
+    expect(labelAway(26)).toBe(0.36);
+    expect(labelAway(12)).toBe(0.36);
+    expect(labelAway(126)).toBeCloseTo(0.86);
+    const away = labelAway((words[0] as Extract<Item, { kind: "text" }>).size);
+    expect(away).toBeGreaterThan(0.5);
+    const [first] = words as Extract<Item, { kind: "text" }>[];
+    near(first?.matrix.slice(4), project(camera, [-12.5, -13 - away, 0]), 1e-9);
   });
 
-  test("leaves the shadow sharp where the engine has no filter", () => {
-    const pen = recorder(false);
+  test("blurs the shadow by a shadow where the engine has no filter, as much as a filter would", () => {
+    const shadow: Item = {
+      kind: "fill",
+      points: [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+      ],
+      tone: { token: "table-shadow" },
+      blur: 6,
+    };
+    const without = recorder(false);
+    replay([shadow], without, () => "rgba(25, 30, 28, 0.18)", "sans-serif", 10, 10);
+    // The shape lies off the canvas, opaque, and its shadow, of the shadow's colour, is laid back.
+    expect(without.ops[1]).toEqual({
+      op: "fill",
+      style: "#000000",
+      shadowBlur: 12,
+      shadowColor: "rgba(25, 30, 28, 0.18)",
+      shadowOffset: [-34, 0],
+      path: [["M", 34, 0], ["L", 35, 0], ["L", 35, 1], ["Z"]],
+    });
+    // A shape reaching far left of the canvas, as a sheet framed close does, goes past its right
+    // edge all the same.
+    const far = recorder(false);
     replay(
       [
         {
-          kind: "fill",
+          ...shadow,
           points: [
-            [0, 0],
-            [1, 0],
-            [1, 1],
+            [-500, 0],
+            [40, 0],
+            [40, 5],
           ],
-          tone: { token: "table-shadow" },
-          blur: 6,
         },
       ],
-      pen,
+      far,
       () => "#000000",
       "sans-serif",
       10,
       10,
     );
-    expect(pen.ops[1]).not.toHaveProperty("filter");
+    const op = far.ops[1] as { path: [string, number, number][]; shadowOffset: number[] };
+    const moved = op.path.slice(0, 3).map((p) => p[1]);
+    expect(Math.min(...moved)).toBeGreaterThan(10);
+    expect(op.shadowOffset).toEqual([-534, 0]);
+    const withFilter = recorder(true);
+    replay([shadow], withFilter, () => "rgba(25, 30, 28, 0.18)", "sans-serif", 10, 10);
+    expect(withFilter.ops[1]).toEqual({
+      op: "fill",
+      style: "rgba(25, 30, 28, 0.18)",
+      filter: "blur(6px)",
+      path: [["M", 0, 0], ["L", 1, 0], ["L", 1, 1], ["Z"]],
+    });
   });
 
   test("shades a colour by each channel, and leaves any other colour as it is", () => {

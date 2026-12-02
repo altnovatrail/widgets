@@ -32,10 +32,15 @@ export default defineConfig({
       ],
       // A drawing's modules of the document, and the test kind's, run in the engines alone, by
       // the tests there, which V8's coverage in Node does not see: what they lay is worked out in modules
-      // of their own, which the coverage counts.
+      // of their own, which the coverage counts. So do the scripts a person runs by hand that drive
+      // the browsers — just look, just compare-prototype, just frame-time —: what they shoot,
+      // compare and sum up is worked out in modules of their own, which the tests cover.
       exclude: [
         "**/*.test.ts",
         "**/*.check.ts",
+        "scripts/look.ts",
+        "scripts/compare-prototype.ts",
+        "scripts/frame-time.ts",
         "drawing/*/tableDrawing.ts",
         "drawing/*/bar.ts",
         "drawing/*/main.ts",

@@ -12,9 +12,9 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { settled } from "../template/harness.ts";
+import { ENGINES, quiet, settled, widgetFrame } from "../template/harness.ts";
 import {
   answer,
   HOST,
@@ -25,14 +25,37 @@ import {
   vectorScenes,
   WIDGETS,
 } from "../template/host.ts";
-import { bundle } from "./bundle.ts";
+import { type Bundle, bundle } from "./bundle.ts";
+import {
+  CAMERA_MOMENTS,
+  ending,
+  FOLD_MOMENTS,
+  gallery,
+  MOVING,
+  type Moment,
+  shotFile,
+  VIEWS,
+  wanted,
+} from "./look-gallery.ts";
+import { FRAME_MS } from "./prototype-difference.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
+type Engine = (typeof ENGINES)[number];
+type Theme = "light" | "dark";
+
+// What a function Playwright runs in the widget's document reaches there: no type of the DOM
+// stands in this program.
+type Widget = {
+  document: { querySelector(selector: string): { click(): void } };
+  requestAnimationFrame(callback: () => void): number;
+  began?: number;
+};
+
 async function shots(folder: string, names: readonly string[]): Promise<void> {
-  const { chromium, firefox, webkit } = await import("playwright");
+  const playwright = await import("playwright");
   const built = await bundle("cells");
-  const scenes = vectorScenes("cells").filter((s) => names.length === 0 || names.includes(s.name));
+  const scenes = vectorScenes("cells").filter((s) => wanted(names, s.name));
   const vectors = new Map(
     scenes.map((s) => [
       s.name,
@@ -42,12 +65,8 @@ async function shots(folder: string, names: readonly string[]): Promise<void> {
   mkdirSync(folder, { recursive: true });
   const page = hostPage({ kind: "cells", widgets: WIDGETS, scenes, form: false });
   const written: string[] = [];
-  for (const [engine, type] of [
-    ["chromium", chromium],
-    ["webkit", webkit],
-    ["firefox", firefox],
-  ] as const) {
-    const browser = await type.launch();
+  for (const engine of ENGINES) {
+    const browser = await playwright[engine].launch();
     try {
       for (const theme of ["light", "dark"] as const) {
         const context = await browser.newContext({
@@ -58,15 +77,12 @@ async function shots(folder: string, names: readonly string[]): Promise<void> {
         const tab = await context.newPage();
         await tab.goto(`${HOST}/`);
         for (const { name, scene } of scenes) {
-          // The scene as given, and where its first sequence ends, resumed at its version.
-          const steps = (vectors.get(name).sequences?.[0] ?? []).filter(
-            (s: { state?: unknown }) => s.state !== undefined,
-          );
-          const ends =
-            steps.length === 0
-              ? []
-              : [{ suffix: "+end", resume: { state: steps.at(-1).state, version: steps.length } }];
-          for (const { suffix, resume } of [{ suffix: "", resume: undefined }, ...ends]) {
+          const end = ending(vectors.get(name));
+          const moments = [
+            { moment: "", resume: undefined },
+            ...(end === undefined ? [] : [{ moment: "end", resume: end }]),
+          ];
+          for (const { moment, resume } of moments) {
             await tab.evaluate(
               async ({ scene, theme, resume }) => {
                 const page = globalThis as unknown as Page;
@@ -84,8 +100,8 @@ async function shots(folder: string, names: readonly string[]): Promise<void> {
               { scene, theme, resume },
             );
             await settled(tab);
-            // From both places of the canvas's eye, each named; the switch moves the eye at
-            // once with reduced motion.
+            // From both places of the canvas's eye; the switch moves the eye at once with reduced
+            // motion.
             const frame = tab.frameLocator("#widget iframe");
             for (const turn of [false, true]) {
               if (turn) {
@@ -99,32 +115,109 @@ async function shots(folder: string, names: readonly string[]): Promise<void> {
                 );
                 await settled(tab);
               }
-              const view = `-${await frame.locator("canvas").getAttribute("data-view")}`;
-              const file = join(folder, `${name}${suffix}${view}-${engine}-${theme}.png`);
-              await tab.locator("#widget iframe").screenshot({ path: file });
+              const view = (await frame.locator("canvas").getAttribute("data-view")) ?? "";
+              const file = shotFile({ vector: name, moment, view, engine, theme });
+              await tab.locator("#widget iframe").screenshot({ path: join(folder, file) });
               written.push(file);
             }
           }
         }
         await context.close();
+        if (wanted(names, MOVING.vector)) {
+          written.push(...(await motion(browser, built, engine, theme, folder)));
+        }
       }
     } finally {
       await browser.close();
     }
   }
-  writeFileSync(
-    join(folder, "index.md"),
-    [
-      "# Screenshots of the drawing of cells",
-      "",
-      "Each scene vector of `kinds/cells/vectors/` that the kind takes, as given and, with `+end`, where its first sequence ends; from both places of the canvas's eye, `-table` and `-above`; in Chromium, WebKit and Firefox, light and dark, the interface in Russian.",
-      "Taken again by `just look <folder>`.",
-      "",
-      ...written.map((file) => `- [${basename(file)}](${basename(file)})`),
-      "",
-    ].join("\n"),
-  );
+  writeFileSync(join(folder, "index.md"), gallery(written));
   console.log(`${written.length} screenshots in ${folder}`);
+}
+
+// The frames of a fold from each place, and of the eye's move each way, on Playwright's clock: the
+// widget opened anew with its motion for each, the motion begun in a frame of the widget's, as a
+// key presses a button, and each frame shot in the middle of its time.
+async function motion(
+  browser: import("playwright").Browser,
+  built: Bundle,
+  engine: Engine,
+  theme: Theme,
+  folder: string,
+): Promise<string[]> {
+  const context = await browser.newContext({
+    viewport: { width: 700, height: 900 },
+    colorScheme: theme,
+  });
+  const scene = vectorScenes("cells").find((s) => s.name === MOVING.vector)?.scene;
+  await route(
+    context,
+    hostPage({ kind: "cells", widgets: WIDGETS, scenes: [], form: false }),
+    built,
+  );
+  const tab = await context.newPage();
+  await tab.clock.install({ time: 1_000_000 });
+  await tab.goto(`${HOST}/`);
+  const written: string[] = [];
+  const open = async () => {
+    await tab.clock.resume();
+    await tab.evaluate(
+      async ({ scene, theme }) => {
+        const page = globalThis as unknown as Page;
+        page.document.documentElement.dataset.theme = theme;
+        await page.host.open({
+          scene,
+          mode: "child",
+          seed: "0",
+          language: "ru",
+          theme,
+          reduced_motion: false,
+        });
+      },
+      { scene, theme },
+    );
+    await quiet(tab);
+    await tab.clock.pauseAt(await tab.evaluate(() => Date.now() + 1000));
+    await tab.clock.runFor(1000);
+  };
+  const press = async (selector: string): Promise<number> => {
+    const frame = await widgetFrame(tab);
+    await frame.evaluate((selector) => {
+      const page = globalThis as unknown as Widget;
+      page.requestAnimationFrame(() => {
+        page.began = Date.now();
+        page.document.querySelector(selector).click();
+      });
+    }, selector);
+    await tab.clock.runFor(FRAME_MS);
+    const began = await frame.evaluate(() => (globalThis as unknown as Widget).began);
+    if (began === undefined) throw new Error(`${selector} was not pressed`);
+    return began;
+  };
+  const shoot = async (began: number, moments: readonly Moment[], view: string) => {
+    for (const { moment, ms } of moments) {
+      const now = await tab.evaluate(() => Date.now());
+      await tab.clock.runFor(began + ms + FRAME_MS / 2 - now);
+      const file = shotFile({ vector: MOVING.vector, moment, view, engine, theme });
+      await tab.locator("#widget iframe").screenshot({ path: join(folder, file) });
+      written.push(file);
+    }
+  };
+  for (const view of VIEWS) {
+    await open();
+    if (view === "above") {
+      await press("button.view");
+      await tab.clock.runFor(1000);
+    }
+    await shoot(await press(`button.tab-button[data-line="${MOVING.line}"]`), FOLD_MOMENTS, view);
+  }
+  await open();
+  for (const view of VIEWS) {
+    await shoot(await press("button.view"), CAMERA_MOMENTS, view);
+    await tab.clock.runFor(1000);
+  }
+  await context.close();
+  return written;
 }
 
 /** Serves the author's page of cells on the loopback interface, at a port, 0 for any free one. */

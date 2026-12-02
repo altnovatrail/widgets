@@ -174,3 +174,10 @@ graphs runs="5": build
 # part of ci-test; it fails where a frame differs in more than its limit.
 compare-prototype folder: _install
     node scripts/compare-prototype.ts {{ quote(folder) }}
+
+# Measure how long the canvas of cells takes to draw a frame — at rest, in a fold and in the eye's
+# move — on the stand-in for a phone, Chromium with its processor slowed six times, sheets from 4 × 4
+# to 26 × 26 from both places of the eye, as docs/measurements.md records it: ten minutes or so, not
+# part of ci-test. The whole is run rounds times and the median of each figure printed.
+frame-time rounds="3": _install
+    node scripts/frame-time.ts {{ rounds }}

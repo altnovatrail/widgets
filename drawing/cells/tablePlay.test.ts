@@ -77,7 +77,8 @@ describe("the eye's first place", () => {
   test("the eye first stands on the table over a small sheet, above a large one", () => {
     expect(firstPosition(4, 4)).toBe("table");
     expect(firstPosition(8, 8)).toBe("table");
-    expect(firstPosition(2, 9)).toBe("above");
+    expect(firstPosition(9, 9)).toBe("table");
+    expect(firstPosition(2, 10)).toBe("above");
     expect(firstPosition(26, 26)).toBe("above");
     expect(new TablePlay(picture(fold4, cells.start(fold4))).position).toBe("table");
   });
@@ -464,6 +465,9 @@ describe("the eye's move and the framing", () => {
     play.restart(picture(big, cells.start(big)));
     expect(play.position).toBe("above");
     expect(play.moving).toBe(true);
+    // Its first frame takes its framing, not the zoom of the scene before.
+    play.draw(0, [], false);
+    expect(play.moving).toBe(false);
     settle(play, 0);
     // No line is marked from the scene before.
     expect(
