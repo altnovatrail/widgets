@@ -1,0 +1,69 @@
+{
+  "description": "The knight of the course's task par-56-d2-2 on A1 of a chessboard. The scene has no goal: each move changes the colour of its cell, so it is back on A1 after an even number of moves only, after 2 already. A move that is no knight's, and a cell off the board, are refused.",
+  "scene": {
+    "sheet": {
+      "rows": 8,
+      "cols": 8
+    },
+    "operations": {
+      "knight": {
+        "cell": "A1"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "knight_at": "A1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "knight": {
+            "to": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "knight_at": "B3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "knight": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "knight_at": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "knight": {
+            "to": "B2"
+          }
+        },
+        "refused": "not-its-move"
+      },
+      {
+        "move": {
+          "knight": {
+            "to": "I1"
+          }
+        },
+        "refused": "no-cell"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

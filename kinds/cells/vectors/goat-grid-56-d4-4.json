@@ -1,0 +1,74 @@
+{
+  "description": "The goat of the course's task grid-56-d4-4: a field of 4 rows of 5, the shed B2 to B4 cut out, a piece that steps from the peg on A2. The scene has no goal: the cells within 5 steps are the first six layers of the state graph, 1 + 2 + 2 + 2 + 3 + 3 = 13, the task's key. A step into the shed is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 5,
+      "holes": ["B2", "B3", "B4"]
+    },
+    "operations": {
+      "step": {
+        "cell": "A2"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "A2"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "B2"
+          }
+        },
+        "refused": "hole"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C1"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

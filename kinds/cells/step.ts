@@ -1,0 +1,16 @@
+// The piece that steps across a side of its cell into the next one, as a beetle in a maze or a goat
+// in a fenced field: a wall between the two cells stops it, as a hole does.
+import { piece } from "./piece.js";
+import { type Sheet, sideBySide, wallKey } from "./sheet.js";
+
+export const { operation: step, goal: stepOn } = piece({
+  name: "step",
+  description:
+    "A piece that steps across a side of its cell into the next cell, never into a hole or through a wall.",
+  refusal(sheet: Sheet, from: number, to: number) {
+    if (!sideBySide(sheet, from, to)) {
+      return "not-its-move";
+    }
+    return sheet.walls.has(wallKey(from, to)) ? "wall" : undefined;
+  },
+});

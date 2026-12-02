@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/1.1/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/1.2/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
   "type": "object",
@@ -49,6 +49,48 @@
           },
           "required": [
             "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "step": {
+          "description": "A piece that steps across a side of its cell into the next cell, never into a hole or through a wall.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the piece stands on at the scene's start, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "knight": {
+          "description": "A chess knight: it jumps two cells in a line and one to the side, over walls and holes, never landing on a hole.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the piece stands on at the scene's start, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "bishop": {
+          "description": "A chess bishop: it goes any number of cells along a diagonal, past walls, but never onto or past a hole.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the piece stands on at the scene's start, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
           ],
           "unevaluatedProperties": false
         }
@@ -105,6 +147,48 @@
           "required": [
             "cells",
             "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "step_on": {
+          "description": "The piece step stands on the cell; no move reaches it in a scene that does not allow the piece.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "knight_on": {
+          "description": "The piece knight stands on the cell; no move reaches it in a scene that does not allow the piece.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "bishop_on": {
+          "description": "The piece bishop stands on the cell; no move reaches it in a scene that does not allow the piece.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
           ],
           "unevaluatedProperties": false
         }
@@ -246,6 +330,48 @@
             "cell"
           ],
           "unevaluatedProperties": false
+        },
+        "step": {
+          "description": "A move of the piece to another cell.",
+          "type": "object",
+          "properties": {
+            "to": {
+              "description": "The cell the piece goes to.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "unevaluatedProperties": false
+        },
+        "knight": {
+          "description": "A move of the piece to another cell.",
+          "type": "object",
+          "properties": {
+            "to": {
+              "description": "The cell the piece goes to.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "unevaluatedProperties": false
+        },
+        "bishop": {
+          "description": "A move of the piece to another cell.",
+          "type": "object",
+          "properties": {
+            "to": {
+              "description": "The cell the piece goes to.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -258,6 +384,18 @@
         "marks": {
           "description": "The marks the cells carry now.",
           "$ref": "#/$defs/marks"
+        },
+        "step_at": {
+          "description": "The cell the piece step stands on.",
+          "$ref": "#/$defs/cell"
+        },
+        "knight_at": {
+          "description": "The cell the piece knight stands on.",
+          "$ref": "#/$defs/cell"
+        },
+        "bishop_at": {
+          "description": "The cell the piece bishop stands on.",
+          "$ref": "#/$defs/cell"
         }
       },
       "required": [

@@ -1,0 +1,301 @@
+// The pieces — step, knight and bishop — and their goals, by the kind as the registry assembles it:
+// what the scene vectors hold case by case, here rule by rule, with the errors of their reading;
+// and the keys of the course's tasks that the vectors' scenes leave to the state graph.
+import { readFileSync } from "node:fs";
+import { Ajv2020 } from "ajv/dist/2020.js";
+import { describe, expect, test } from "vitest";
+import type { Json } from "../../cores/kind.ts";
+import { type StateGraph, stateGraph } from "../../cores/search.ts";
+import { bishop } from "./bishop.ts";
+import { cells } from "./index.ts";
+import type { Move, Scene } from "./kind.ts";
+import { knight } from "./knight.ts";
+import { registry } from "./registry.ts";
+import type { State } from "./sheet.ts";
+import { step } from "./step.ts";
+
+const at = { version: 0, seed: "0" };
+
+function read(input: unknown): Scene {
+  const r = cells.read(input);
+  if (!r.ok) {
+    throw new Error(JSON.stringify(r.errors));
+  }
+  return r.scene;
+}
+
+const play = (scene: Scene, state: State, move: unknown) =>
+  cells.play(scene, state, move as Move, at);
+
+const moved = (scene: Scene, state: State, move: unknown): State => {
+  const p = play(scene, state, move);
+  if (!p.ok) {
+    throw new Error(p.reason);
+  }
+  return p.state;
+};
+
+const targets = (scene: Scene, state: State) =>
+  cells.moves(scene, state).map((move) => Object.values(move)[0]);
+
+function graph(input: unknown): StateGraph<Json, Json> {
+  const g = stateGraph(cells, input, "0");
+  if (!g.ok) {
+    throw new Error(g.undecided);
+  }
+  return g.graph;
+}
+
+const vector = (file: string): { scene: unknown } =>
+  JSON.parse(readFileSync(new URL(`./vectors/${file}.json`, import.meta.url), "utf8"));
+
+describe("the kind", () => {
+  test("has the pieces and their goals in its registry", () => {
+    expect(registry.operations.map((op) => op.name)).toEqual(
+      expect.arrayContaining(["step", "knight", "bishop"]),
+    );
+    expect(registry.goals.map((goal) => goal.name)).toEqual(
+      expect.arrayContaining(["step_on", "knight_on", "bishop_on"]),
+    );
+  });
+});
+
+describe("reading a piece", () => {
+  test("starts the piece on its cell, in its own member of the state", () => {
+    const scene = read({ sheet: { rows: 2, cols: 3 }, operations: { knight: { cell: "B2" } } });
+    expect(cells.start(scene)).toEqual({ marks: {}, knight_at: "B2" });
+  });
+
+  test("names a piece or a goal on a hole, off the sheet, or with a member more", () => {
+    const r = cells.read({
+      sheet: { rows: 2, cols: 2, holes: ["A1"] },
+      operations: {
+        step: { cell: "A1" },
+        knight: { cell: "C1" },
+        bishop: { cell: "B2", side: "left" },
+      },
+      goal: { bishop_on: { cell: "A1" } },
+    });
+    expect(r.ok ? [] : r.errors).toEqual([
+      { path: "/operations/step/cell", message: "a hole: no piece stands on it" },
+      { path: "/operations/knight/cell", message: "no cell C1 on a sheet of 2 × 2" },
+      { path: "/operations/bishop/side", message: "no member of this name is allowed here" },
+      { path: "/goal/bishop_on/cell", message: "a hole: no piece stands on it" },
+    ]);
+  });
+
+  test("names parameters with no cell", () => {
+    const r = cells.read({ sheet: { rows: 1, cols: 2 }, operations: { step: {} } });
+    expect(r.ok ? [] : r.errors).toEqual([
+      { path: "/operations/step", message: 'the member "cell" is missing' },
+    ]);
+  });
+});
+
+describe("a step", () => {
+  const scene = read({
+    sheet: { rows: 3, cols: 3, holes: ["B3"], walls: [["B2", "C2"]] },
+    operations: { step: { cell: "B2" } },
+  });
+  const start = cells.start(scene);
+
+  test("goes across a side, never into a hole or through a wall, in reading order", () => {
+    expect(targets(scene, start)).toEqual([{ to: "A2" }, { to: "B1" }]);
+    expect(moved(scene, start, { step: { to: "A2" } })).toEqual({ marks: {}, step_at: "A2" });
+  });
+
+  test("refuses a wall, a hole, its own cell, a cell apart and what is no cell", () => {
+    expect(play(scene, start, { step: { to: "C2" } })).toEqual({ ok: false, reason: "wall" });
+    expect(play(scene, start, { step: { to: "B3" } })).toEqual({ ok: false, reason: "hole" });
+    expect(play(scene, start, { step: { to: "B2" } })).toEqual({
+      ok: false,
+      reason: "not-its-move",
+    });
+    expect(play(scene, start, { step: { to: "C3" } })).toEqual({
+      ok: false,
+      reason: "not-its-move",
+    });
+    for (const move of [{ to: "D1" }, { to: 1 }, { cell: "A2" }, { to: "A2", by: 1 }, "A2"]) {
+      expect(play(scene, start, { step: move })).toEqual({ ok: false, reason: "no-cell" });
+    }
+  });
+});
+
+describe("a knight", () => {
+  const scene = read({
+    sheet: { rows: 3, cols: 3, holes: ["B2", "C2"], walls: [["A1", "A2"]] },
+    operations: { knight: { cell: "A1" } },
+  });
+  const start = cells.start(scene);
+
+  test("jumps over walls and holes, but never lands on a hole", () => {
+    expect(targets(scene, start)).toEqual([{ to: "B3" }]);
+    expect(play(scene, start, { knight: { to: "C2" } })).toEqual({ ok: false, reason: "hole" });
+    expect(play(scene, start, { knight: { to: "A3" } })).toEqual({
+      ok: false,
+      reason: "not-its-move",
+    });
+  });
+});
+
+describe("a bishop", () => {
+  const scene = read({
+    sheet: {
+      rows: 4,
+      cols: 4,
+      holes: ["C3"],
+      walls: [
+        ["A1", "A2"],
+        ["A1", "B1"],
+      ],
+    },
+    operations: { bishop: { cell: "A1" } },
+  });
+  const start = cells.start(scene);
+
+  test("goes along a diagonal past walls, up to a hole", () => {
+    expect(targets(scene, start)).toEqual([{ to: "B2" }]);
+    const b2 = moved(scene, start, { bishop: { to: "B2" } });
+    expect(targets(scene, b2)).toEqual([{ to: "A1" }, { to: "A3" }, { to: "C1" }]);
+  });
+
+  test("refuses a hole on its way, a hole, and a move off a diagonal", () => {
+    expect(play(scene, start, { bishop: { to: "D4" } })).toEqual({
+      ok: false,
+      reason: "blocked",
+    });
+    expect(play(scene, start, { bishop: { to: "C3" } })).toEqual({ ok: false, reason: "hole" });
+    expect(play(scene, start, { bishop: { to: "B3" } })).toEqual({
+      ok: false,
+      reason: "not-its-move",
+    });
+  });
+});
+
+describe("two pieces and a state from outside", () => {
+  const scene = read({
+    sheet: { rows: 3, cols: 3, holes: ["C3"] },
+    operations: { step: { cell: "A1" }, knight: { cell: "C2" } },
+    goal: { knight_on: { cell: "A1" } },
+  });
+  const start = cells.start(scene);
+
+  test("stand on one cell, and neither stops the other", () => {
+    expect(start).toEqual({ marks: {}, step_at: "A1", knight_at: "C2" });
+    const both = moved(scene, start, { knight: { to: "A1" } });
+    expect(both).toEqual({ marks: {}, step_at: "A1", knight_at: "A1" });
+    expect(cells.meets(scene, both)).toBe(true);
+    expect(targets(scene, both)).toEqual([{ to: "A2" }, { to: "B1" }, { to: "B3" }, { to: "C2" }]);
+  });
+
+  test("a piece the state puts on no cell of the sheet stands nowhere", () => {
+    for (const where of [undefined, 3, "D1", "C3"]) {
+      const state: State = {
+        marks: {},
+        step_at: "A1",
+        ...(where === undefined ? {} : { knight_at: where }),
+      };
+      expect(play(scene, state, { knight: { to: "A1" } })).toEqual({
+        ok: false,
+        reason: "no-piece",
+      });
+      expect(targets(scene, state)).toEqual([{ to: "A2" }, { to: "B1" }]);
+      expect(cells.meets(scene, state)).toBe(false);
+    }
+  });
+
+  test("a goal of a piece the scene lacks is never met", () => {
+    const input = {
+      sheet: { rows: 2, cols: 2 },
+      operations: { step: { cell: "A1" } },
+      goal: { bishop_on: { cell: "B2" } },
+    };
+    const g = graph(input);
+    expect(g.nodes.some((node) => node.goal)).toBe(false);
+  });
+});
+
+describe("the keys of the course's tasks, off the vectors' state graphs", () => {
+  test("enum-34-d3-8: the maze takes 12 steps", () => {
+    const g = graph(vector("maze-enum-34-d3-8").scene);
+    expect(g.nodes.find((node) => node.goal)?.layer).toBe(12);
+  });
+
+  test("enum-56-d3-4: the beetle reaches 6 cells, A1 among them", () => {
+    expect(graph(vector("garden-enum-56-d3-4").scene).nodes).toHaveLength(6);
+  });
+
+  test("grid-56-d1-1: the bishop moves to 8 cells in one move", () => {
+    expect(graph(vector("bishop-grid-56-d1-1").scene).layers[1]).toHaveLength(8);
+  });
+
+  test("grid-56-d4-4: 13 squares are within 5 steps", () => {
+    const layers = graph(vector("goat-grid-56-d4-4").scene).layers.slice(0, 6);
+    expect(layers.map((layer) => layer.length)).toEqual([1, 2, 2, 2, 3, 3]);
+  });
+
+  test("par-56-d2-2: the knight is back after an even number of moves only, after 2 already", () => {
+    const g = graph(vector("knight-par-56-d2-2").scene);
+    const colour = (node: { readonly state: Json }) => {
+      const cell = (node.state as State).knight_at as string;
+      return (cell.charCodeAt(0) + Number(cell.slice(1))) % 2;
+    };
+    expect(g.nodes).toHaveLength(64);
+    for (const node of g.nodes) {
+      for (const edge of node.next) {
+        expect(colour(g.nodes[edge.to] ?? node)).not.toBe(colour(node));
+      }
+    }
+    const first = g.layers[1] ?? [];
+    expect(first.some((i) => g.nodes[i]?.next.some((edge) => edge.to === 0))).toBe(true);
+  });
+});
+
+describe("the schema of the kind", () => {
+  const schema = JSON.parse(readFileSync(new URL("./cells.schema.json", import.meta.url), "utf8"));
+  const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
+  ajv.addSchema(schema);
+  const moveValid = ajv.compile({
+    $ref: `${schema.$id}#/$defs/move`,
+    unevaluatedProperties: false,
+  });
+  const stateValid = ajv.compile({
+    $ref: `${schema.$id}#/$defs/state`,
+    unevaluatedProperties: false,
+  });
+  const sceneValid = ajv.compile({ $ref: schema.$id });
+
+  test("takes every move the pieces list and every state their rules lay", () => {
+    const input = {
+      sheet: { rows: 3, cols: 3, holes: ["B2"], walls: [["A1", "A2"]] },
+      operations: { step: { cell: "A1" }, knight: { cell: "C1" }, bishop: { cell: "A3" } },
+      goal: { step_on: { cell: "C3" } },
+    };
+    expect(sceneValid(input)).toBe(true);
+    const scene = read(input);
+    const g = graph(input);
+    expect(g.nodes.length).toBeGreaterThan(1);
+    for (const node of g.nodes) {
+      expect(stateValid(node.state)).toBe(true);
+      for (const move of cells.moves(scene, node.state as State)) {
+        expect(moveValid(move)).toBe(true);
+      }
+    }
+  });
+
+  test("refuses a move of a piece with a member more, or a goal with no cell", () => {
+    expect(moveValid({ knight: { to: "A1", from: "B3" } })).toBe(false);
+    expect(moveValid({ bishop: {} })).toBe(false);
+    const base = { sheet: { rows: 1, cols: 1 }, operations: {} };
+    expect(sceneValid({ ...base, goal: { step_on: {} } })).toBe(false);
+    expect(sceneValid({ ...base, operations: { knight: { cell: "a1" } } })).toBe(false);
+  });
+
+  test("gives each piece its own operation and goal", () => {
+    expect([step, knight, bishop].map((op) => op.schema.state?.member)).toEqual([
+      "step_at",
+      "knight_at",
+      "bishop_at",
+    ]);
+  });
+});

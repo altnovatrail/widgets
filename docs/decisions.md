@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R12.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R13.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -247,3 +247,23 @@
 - the vectors in the schema's recipe — they would read the schema's file before the run writes it, and fail once after every change.
 
 — *Consequence:* `cores/vector.schema.json`; `kinds/vectors.test.ts`; `kinds/*/vectors/`; `scripts/schema-conventions.ts`; `justfile`; `.claude/rules/typescript.md`; `docs/architecture.md`.
+
+## Pieces on the sheet
+
+**R12. The pieces of `cells` are an operation for each kind of piece — `step`, `knight`, `bishop` —, one piece each, in its own member of the state, with its own goal of standing on a cell; a hole stops every piece, and a wall only the step across a side.**
+- **A piece.** Parameters `{"cell"}`, the cell it starts on, never a hole; its member of the state `<piece>_at`, the cell's name; a move `{"to"}`, the cell it goes to; its moves to try, every cell it may go to, in reading order. The operations are made by one function of `kinds/cells/piece.ts` from a piece's name and its way of moving, each in a module of its own.
+- **The ways of moving.** A step goes across a side into the next cell, never through a wall; a knight jumps two cells in a line and one to the side; a bishop goes any number of cells along a diagonal and stops before a hole. No piece lands on a hole; only the step is stopped by a wall.
+- **Two pieces** of one scene, two operations, know nothing of each other: they may stand on one cell, and neither stops the other.
+- **The refusals:** `no-cell`, `no-piece` — a state that puts the piece on no cell of the sheet —, `hole`, `wall`, `blocked` — a hole on a bishop's way —, `not-its-move`.
+- **The goals** `step_on`, `knight_on`, `bishop_on`, `{"cell"}`, never a hole; a goal of a piece the scene does not allow is reached by no move.
+
+— *Why:* the classes of the maze, of positions on a board and of the chessboard's colouring move one piece each — a beetle in a maze, a goat round a shed, a bishop, a knight ([olympiad-math's tasks at fd369b0](https://github.com/altnovatrail/modules/tree/fd369b0bacda9d942f8721b9feae24cee8a60947/modules/olympiad-math/tasks)) —, and more kinds of pieces will come as the classes grow; an operation for each keeps a new piece a new operation and the next minor version, the kinds the scenes already use untouched. One piece to an operation keeps the state a cell's name and the graph no larger than the sheet, and two pieces of one scene that ignore each other need no rule a task asks for. A wall stands on a side between two cells, and only a step crosses a side: a knight jumps, a bishop goes from corner to corner, while a hole is a cell cut out, which nothing passes through, as the sheet has it. A bishop's move to the cell it ends on, rather than one cell at a time, makes the first layer of its graph the cells it reaches in one move, the key of the bishop's task. The keys are held by the vectors: the maze of `enum-34-d3-8` proves 12, and the scenes of `enum-56-d3-4`, `grid-56-d1-1`, `grid-56-d4-4` and `par-56-d2-2`, which have no goal, give 6, 8, 13 and the knight's return after an even count of moves off their state graphs, in the kind's tests. One piece on the largest sheet has at most 676 states, and the course's scenes, a piece on a board of 8 by 8 at most, have 64, so the kind's limit stays as it is; two pieces of one scene multiply their cells, and past a sheet of 10 by 10 may pass it, as any scene that passes the limit does not decide.
+
+— *Rejected:*
+- one operation of pieces with the way of moving in its parameters — each new kind of piece would change an operation the scenes already use, the next major version;
+- one goal that names the piece — its list of pieces would change with each new piece, the next major version as well;
+- several pieces to an operation, named, that stop one another — no class of the course asks it, the graph grows as the cells to the power of the pieces, and when a class asks it, as the bugs that all move at once, it is an operation of its own;
+- a wall that stops a bishop's or a knight's move — neither crosses a side, and a rule for a corner no task asks for;
+- a bishop's move one cell at a time — a move of the bishop goes as far as it likes, and the task counts the cells of one move.
+
+— *Consequence:* `kinds/cells/piece.ts`; `kinds/cells/step.ts`; `kinds/cells/knight.ts`; `kinds/cells/bishop.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/vectors/`; `docs/architecture.md`.

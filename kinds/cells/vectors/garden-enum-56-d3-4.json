@@ -1,0 +1,96 @@
+{
+  "description": "The garden of the course's task enum-56-d3-4: a sheet of 6 by 6 with its walls, a piece that steps from A1. The scene has no goal: the walls close A1 into 6 cells, the task's key, which the state graph holds as its 6 states.",
+  "scene": {
+    "sheet": {
+      "rows": 6,
+      "cols": 6,
+      "walls": [
+        ["A2", "A3"],
+        ["B2", "B3"],
+        ["C2", "C3"],
+        ["C1", "D1"],
+        ["C2", "D2"],
+        ["C4", "C5"],
+        ["D4", "D5"],
+        ["E4", "E5"],
+        ["F4", "F5"],
+        ["B5", "C5"],
+        ["B6", "C6"],
+        ["D3", "E3"],
+        ["D4", "E4"]
+      ]
+    },
+    "operations": {
+      "step": {
+        "cell": "A1"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "A1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A3"
+          }
+        },
+        "refused": "wall"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D2"
+          }
+        },
+        "refused": "wall"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

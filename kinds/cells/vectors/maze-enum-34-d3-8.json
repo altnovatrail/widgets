@@ -1,0 +1,165 @@
+{
+  "description": "The maze of the course's task enum-34-d3-8: a sheet of 4 by 4 whose walls run down the right side of the first column from the top, of the second from the bottom and of the third from the top, each 3 cells long; a piece that steps from A1, S, to D4, E. The way round the walls takes 12 steps, the task's key; a step through a wall is refused, and so is a move that is no step.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "walls": [
+        ["A1", "A2"],
+        ["B1", "B2"],
+        ["C1", "C2"],
+        ["B2", "B3"],
+        ["C2", "C3"],
+        ["D2", "D3"],
+        ["A3", "A4"],
+        ["B3", "B4"],
+        ["C3", "C4"]
+      ]
+    },
+    "operations": {
+      "step": {
+        "cell": "A1"
+      }
+    },
+    "goal": {
+      "step_on": {
+        "cell": "D4"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "A1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "A2"
+          }
+        },
+        "refused": "wall"
+      }
+    ],
+    [
+      {
+        "move": {
+          "step": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B2"
+          }
+        },
+        "refused": "wall"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D1"
+          }
+        },
+        "refused": "not-its-move"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C1"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "witness": {
+      "path": [
+        {
+          "step": {
+            "to": "B1"
+          }
+        },
+        {
+          "step": {
+            "to": "C1"
+          }
+        },
+        {
+          "step": {
+            "to": "D1"
+          }
+        },
+        {
+          "step": {
+            "to": "D2"
+          }
+        },
+        {
+          "step": {
+            "to": "C2"
+          }
+        },
+        {
+          "step": {
+            "to": "B2"
+          }
+        },
+        {
+          "step": {
+            "to": "A2"
+          }
+        },
+        {
+          "step": {
+            "to": "A3"
+          }
+        },
+        {
+          "step": {
+            "to": "B3"
+          }
+        },
+        {
+          "step": {
+            "to": "C3"
+          }
+        },
+        {
+          "step": {
+            "to": "D3"
+          }
+        },
+        {
+          "step": {
+            "to": "D4"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "step_at": "D4"
+      }
+    ]
+  }
+}

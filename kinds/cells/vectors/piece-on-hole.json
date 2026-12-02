@@ -1,0 +1,35 @@
+{
+  "description": "A scene the kind refuses: the piece starts on a hole, and its goal names one, where no piece ever stands.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "holes": ["A1"]
+    },
+    "operations": {
+      "step": {
+        "cell": "A1"
+      }
+    },
+    "goal": {
+      "step_on": {
+        "cell": "A1"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/step/cell",
+        "message": "a hole: no piece stands on it"
+      },
+      {
+        "path": "/goal/step_on/cell",
+        "message": "a hole: no piece stands on it"
+      }
+    ]
+  }
+}
