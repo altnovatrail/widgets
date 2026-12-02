@@ -1,0 +1,49 @@
+language js
+
+// Each pattern below is a node of Biome's syntax tree rather than a snippet, so that it matches
+// a member reached by ?. as well as by a dot.
+or {
+  JsStaticMemberExpression(object=`Math`, member=$name) as $hit where {
+    $name <: "random",
+    register_diagnostic(span=$hit, message="Math.random: the layer draws nothing at random but from the place of the seed a version names.", severity="error")
+  },
+  // Math's members but those whose result the standard fixes to the bit: the rest are
+  // approximated by each engine, so a key proved in Node could differ in the learner's browser.
+  JsStaticMemberExpression(object=`Math`, member=$name) as $hit where {
+    $name <: not r"random|abs|ceil|floor|round|trunc|sign|max|min|imul|clz32|sqrt|fround|PI|E|LN2|LN10|LOG2E|LOG10E|SQRT1_2|SQRT2",
+    register_diagnostic(span=$hit, message="A function of Math that each engine approximates in its own way: the layer uses only those whose result the standard fixes, so the same input gives the same output in Node and in every browser.", severity="error")
+  },
+  JsComputedMemberExpression(object=`Math`) as $hit where {
+    register_diagnostic(span=$hit, message="Math by a computed key: the layer names each member of Math it uses, so that Math.random is never reached by another name.", severity="error")
+  },
+  `Math` as $hit where {
+    $hit <: not within JsStaticMemberExpression(object=`Math`),
+    $hit <: not within JsComputedMemberExpression(object=`Math`),
+    register_diagnostic(span=$hit, message="Math as a value: the layer names each member of Math it uses as Math.<name>, so that Math.random is never reached by another name.", severity="error")
+  },
+  // Any reach of these members, called or not: the locale differs from device to device.
+  JsStaticMemberExpression(member=$name) as $hit where {
+    $name <: r"localeCompare|toLocale[A-Za-z]*",
+    register_diagnostic(span=$hit, message="A member that reads the locale of the device: the same input gives the same output everywhere.", severity="error")
+  },
+  JsComputedMemberExpression(member=$key) as $hit where {
+    $key <: r"['\"`]localeCompare['\"`]|['\"`]toLocale[A-Za-z]*['\"`]",
+    register_diagnostic(span=$hit, message="A member that reads the locale of the device: the same input gives the same output everywhere.", severity="error")
+  },
+  JsModuleSource() as $hit where {
+    $hit <: not r"['\"]\./.*|['\"]\.\./.*",
+    register_diagnostic(span=$hit, message="An import from outside the layer: the layer has no dependency at run time and no Node, and imports its own modules alone, by ./ or ../.", severity="error")
+  },
+  JsModuleSource() as $hit where {
+    $hit <: r".*node_modules/.*",
+    register_diagnostic(span=$hit, message="An import from node_modules: the layer has no dependency at run time, by whatever path.", severity="error")
+  },
+  // A test or a type check is outside the layer's rules, so the layer never runs one.
+  JsModuleSource() as $hit where {
+    $hit <: r".*\.test['\"]|.*\.check['\"]|.*\.test\.[jt]s['\"]|.*\.check\.[jt]s['\"]",
+    register_diagnostic(span=$hit, message="An import of a test or a type check: they are outside the layer's rules, and the layer never runs them.", severity="error")
+  },
+  JsImportCallExpression() as $hit where {
+    register_diagnostic(span=$hit, message="A dynamic import: the layer loads nothing at run time; it imports its own modules statically.", severity="error")
+  }
+}

@@ -1,0 +1,6 @@
+# What npm ci installs from package-lock.json.
+/node_modules/
+# The coverage of the tests: ci-test writes it, and Vitest clears it before each run.
+/coverage/
+# What tsc -b leaves beside the programs of the root tsconfig.json, should anyone run it.
+*.tsbuildinfo

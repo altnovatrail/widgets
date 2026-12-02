@@ -1,6 +1,5 @@
 # NovaTrail's shared checks, pinned to a release of .github by SHA with its version
-# beside it; Dependabot moves both. The repository's own jobs go beside them: the job of
-# TypeScript comes with the first code.
+# beside it; Dependabot moves both. The repository's own jobs go beside them.
 name: CI
 
 on:
@@ -30,3 +29,16 @@ jobs:
   documents:
     name: Documents
     uses: altnovatrail/.github/.github/workflows/documents.yml@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
+
+  # The repository's TypeScript code, by its own ci- recipes in its toolchain stage: ci-lint,
+  # ci-test, ci-vuln and ci-licenses, a check each, "TypeScript / <check>". Its licenses job checks
+  # the spec submodule out, for ci-licenses to run spec's recipes from it, and needs the network
+  # for release-verify-npm. Its coverage job sends the report of ci-test to Codecov by OIDC, and a
+  # nested job has no more than this one gives it: without id-token: write the run would not start
+  # at all. No test runs in a browser yet, so the input engines stays off.
+  typescript:
+    name: TypeScript
+    permissions:
+      contents: read
+      id-token: write
+    uses: altnovatrail/.github/.github/workflows/typescript.yml@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37

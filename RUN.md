@@ -55,7 +55,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 
 | Статус | ID | Задача | Кто | План | Зависит от |
 |---|---|---|---|---|---|
-| [ ] | T08 | TypeScript: инструменты, CI и чистота слоя | я + Claude | да | — |
+| [x] | T08 | TypeScript: инструменты, CI и чистота слоя | я + Claude | да | — |
 | [ ] | T09 | Интерфейс вида и ядро поиска по состояниям | Claude | да | T08 |
 | [ ] | T10 | `cells`: лист, операции и цели, инвентарь классов | Claude, проверяю я | да | T09 |
 | [ ] | T11 | `cells`: сгибы и раскраска, векторы сцен | Claude | да | T10 |
@@ -70,24 +70,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 **Почему эпик такой.** Слою вида не нужен протокол виджета, который ещё ждёт spec (В1–В10), поэтому код начинается с него. `cells` — первый вид: движок сгибов есть в прототипе, а классов задач у вида больше всего среди геометрических навыков. Автор при планировании (2026-12-02): операций у `cells` больше четырёх из строки эпика — в `docs/draft/widget-kinds.html` к виду относятся 15 классов задач шести навыков, — а классов со временем станет больше, и понадобятся новые операции; поэтому вид — лист и расширяемый набор операций и целей, а не закрытый список. Генератор мест зерна отложен: правила `cells` ничего не тянут случайно (Д2).
 
 **Не входит:** рисунок вида, оболочка, протокол, тестовый хост, бандлы и выпуск — E3; генератор мест зерна — Д2; ядра игры, ограничений и точной арифметики — с видом, которому они нужны.
-
-#### T08. TypeScript: инструменты, CI и чистота слоя
-
-- **Цель:** в репозитории есть TypeScript с проверками CI по общему `typescript.yml` `.github`, а слой ядер и видов проверяемо не трогает DOM, часы, `Math.random` и `crypto`.
-- **Сделать:**
-  - `package.json` (ESM, Apache-2.0, точные версии): TypeScript, Biome, Vitest с покрытием v8, `@types/node` — по образцу `canvas`; `package-lock.json`; `licenses.json`;
-  - tsconfig на каждую часть: слой ядер и видов — `lib` только ES, без DOM и без типов Node; тесты и скрипты — с Node;
-  - `justfile`: `ci-lint` (Biome, `tsc --noEmit` по каждой части), `ci-test` (Vitest с покрытием в `coverage/lcov.info`), `ci-vuln`, `ci-licenses` (`licenses-check-repo`, `release-verify-npm`), `ci`;
-  - проверка чистоты слоя: в исходниках ядер и видов нет `Math.random`, `Date`, `performance`, `crypto`, `globalThis`, таймеров и DOM; нарушение валит `ci-lint`; тест на образце с нарушением;
-  - `ci.yml` — job «TypeScript» через `typescript.yml` той же версии `.github`, с `contents: read` и `id-token: write`; `codeql.yml` — `javascript-typescript` с `paths-ignore: docs/draft/**` (часть Д1); `dependabot.yml` — `npm`; `codecov.yml`, если нужен;
-  - `.claude/rules/typescript.md` с `paths` части и строка о нём в разделе Environment CLAUDE.md;
-  - запись журнала: инструменты TypeScript и чем контейнер отличается от spec, или что не отличается, — почему и что отвергнуто;
-  - docs/architecture.md — как собран код; docs/README.md — как собрать и проверить.
-- **Мой шаг:** подключить Codecov к репозиторию; после первого зелёного прогона сделать обязательными в правилах `main` «TypeScript / lint», «TypeScript / test», «TypeScript / vuln», «TypeScript / licenses», «CodeQL / analyze (javascript-typescript)» и `codecov/patch`.
-- **Решить при планировании:** чем держать чистоту — правилами Biome (`noRestrictedGlobals`, плагин GritQL) или своим скриптом по AST TypeScript; раскладка папок (`cores/`, `kinds/<kind>/`); нужен ли `codecov.yml`.
-- **Не делать:** оболочку, бандлы, тесты в браузерах (`engines` — с E3), выпуск.
-- **Как проверить:** `just ci` зелёный локально; образец с `Math.random` в слое валит `ci-lint`; первый прогон CI на PR зелёный, отчёт Codecov пришёл.
-- **Разделы:** CLAUDE.md, Environment; `spec/RULES.md` — точные версии, лицензии, проверка выпусков; `typescript.yml` `.github` v0.1.37; `justfile` и `package.json` `canvas` на `main`; Д1.
 
 #### T09. Интерфейс вида и ядро поиска по состояниям
 
