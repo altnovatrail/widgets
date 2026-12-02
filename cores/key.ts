@@ -30,11 +30,17 @@ export function canonicalKey(value: Json): string {
   if (typeof value === "object" && isPlain(value)) {
     const object = value as { readonly [name: string]: Json };
     const members = Object.keys(object)
-      .sort()
+      .sort(byCodeUnits)
       .map((name) => `${JSON.stringify(name)}:${canonicalKey(defined(object[name], name))}`);
     return `{${members.join(",")}}`;
   }
   throw new RangeError(`not a JSON value in a state: ${typeof value}`);
+}
+
+// The order of sort() with no compare function, spelled out: localeCompare would give each
+// engine's locale its own key. An object's member names are distinct, so none compare equal.
+function byCodeUnits(a: string, b: string): number {
+  return a < b ? -1 : 1;
 }
 
 function isPlain(value: object): boolean {
