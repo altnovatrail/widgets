@@ -70,13 +70,15 @@ describe.each(engines)("the bundle of cells in %s", (engine) => {
   const messages = () =>
     tab.evaluate(() => (globalThis as unknown as Page).host.messages) as Promise<Message[]>;
 
-  // Waits until the widget has sent nothing for a while: the host sizes the iframe after ready,
-  // and the widget then sends its parts where the new layout lays them.
+  // Waits until the widget has sent nothing for 300 ms: the host sizes the iframe after a size,
+  // and the widget then sends its parts where the new layout lays them, which a slow engine on a
+  // runner of CI takes more than a frame or two to do.
   async function quiet(): Promise<void> {
     let count = -1;
-    for (;;) {
+    let still = 0;
+    while (still < 3) {
       const now = (await messages()).length;
-      if (now === count) return;
+      still = now === count ? still + 1 : 0;
       count = now;
       await tab.waitForTimeout(100);
     }
@@ -165,14 +167,22 @@ describe.each(engines)("the bundle of cells in %s", (engine) => {
     return click(at.get(inner.to as string));
   }
 
-  async function stateAt(version: number): Promise<Json> {
-    await tab.waitForFunction(
-      (v) =>
-        (globalThis as unknown as Page).host.messages.some(
-          (m) => m.method === "state" && m.params?.version === v,
-        ),
-      version,
-    );
+  async function stateAt(version: number, made = ""): Promise<Json> {
+    await tab
+      .waitForFunction(
+        (v) =>
+          (globalThis as unknown as Page).host.messages.some(
+            (m) => m.method === "state" && m.params?.version === v,
+          ),
+        version,
+        { timeout: 15_000 },
+      )
+      .catch(async (error: unknown) => {
+        const last = (await messages()).slice(-4);
+        throw new Error(`no state at version ${version} after ${made}: ${JSON.stringify(last)}`, {
+          cause: error,
+        });
+      });
     const sent = await messages();
     return sent.find((m) => m.method === "state" && m.params?.version === version)?.params
       ?.state as Json;
@@ -194,7 +204,7 @@ describe.each(engines)("the bundle of cells in %s", (engine) => {
           if (step.state === undefined) continue;
           await touch(vector.scene, step.move);
           version += 1;
-          const state = await stateAt(version);
+          const state = await stateAt(version, `${file}: ${JSON.stringify(step.move)}`);
           await quiet();
           expect(canonicalKey(state), `${file}: ${JSON.stringify(step.move)}`).toBe(
             canonicalKey(step.state),
