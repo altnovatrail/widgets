@@ -16,6 +16,6 @@ export function startWidget<Scene, State extends Json, Move extends Json>(
   kind: WidgetKind<Scene, State, Move>,
 ): void {
   listen(window, (port) => {
-    new Shell(port, kind);
+    new Shell(port, kind).open();
   });
 }

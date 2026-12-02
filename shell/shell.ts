@@ -91,10 +91,15 @@ export class Shell<Scene, State extends Json, Move extends Json> {
   constructor(port: Port, kind: WidgetKind<Scene, State, Move>) {
     this.#port = port;
     this.#kind = kind;
-    port.addEventListener("message", (event) => {
+  }
+
+  /** Starts taking the messages of the port. */
+  open(): this {
+    this.#port.addEventListener("message", (event) => {
       void this.receive(event.data);
     });
-    port.start();
+    this.#port.start();
+    return this;
   }
 
   /** The mode the widget stands in now. */
