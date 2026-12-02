@@ -46,27 +46,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Next epic.** Once table 1 is all checked, the author picks the next epic from [run/EPICS.md](run/EPICS.md) and splits it with Claude in plan mode into tasks of one review each, into table 1 and this file.
 - **A done epic** goes to `docs/plan/<epic>.md`: bodies and gist sentences are there already (rule 9); move its description and table of tasks verbatim; questions and debt stay in `run/`; until the next epic, table 1 reads «Current epic — none» and names it as the last done epic; measure the epic's sessions — `just -f spec/justfile tokens-report --since <first day of the epic> --row` — as a row of the table of measurements of `docs/measurements.md`, which the first measurement starts, by the model of `spec/docs/measurements.md`; a new analysis once the measurement passes spec's threshold for one. Never read an archive whole: take the task cited.
 
-## Table 1. Current epic — E2. Слой вида `cells`
+## Table 1. Current epic — none
 
-**Результат:**
-- репозиторий собирает и проверяет TypeScript: lint, типы, тесты с покрытием в Codecov, уязвимости и лицензии — в CI на каждом PR;
-- вид `cells` без рисунка: лист, расширяемые операции и цели, решатель на ядре поиска с потолком состояний; векторы сцен проходят в CI;
-- npm-пакет `@altnovatrail/widgets` собирается и проверяется так, как его возьмёт потребитель, но не выпускается.
-
-| Статус | ID | Задача | Кто | План | Зависит от |
-|---|---|---|---|---|---|
-| [x] | T08 | TypeScript: инструменты, CI и чистота слоя | я + Claude | да | — |
-| [x] | T09 | Интерфейс вида и ядро поиска по состояниям | Claude | да | T08 |
-| [x] | T10 | `cells`: лист, операции и цели, инвентарь классов | Claude, проверяю я | да | T09 |
-| [x] | T11 | `cells`: сгибы и раскраска, векторы сцен | Claude | да | T10 |
-| [x] | T12 | `cells`: фигуры на листе | Claude | да | T11 |
-| [x] | T13 | `cells`: складывание слоями, прокол и симметрия | Claude | да | T12 |
-| [x] | T14 | Пакет `@altnovatrail/widgets` и итог эпика | Claude | да | T09–T13 |
-
-**Почему такой порядок.** T08 даёт инструменты и проверку чистоты слоя: без них ни одна строка кода не проверена. T09 — общий интерфейс вида и ядро поиска, на них стоит любой вид. T10 решает, как устроен лист `cells` и как в него входит новая операция, и раскладывает классы задач черновика по операциям и целям; какие группы операций берут T12 и T13, называет она. T11 переносит движок сгибов прототипа и вводит векторы сцен. T12 и T13 добавляют операции по инвентарю T10 и тем проверяют, что новая операция не трогает остального кода вида. T14 собирает пакет и сводит эпик.
-
-## Epic E2. Слой вида `cells`
-
-**Почему эпик такой.** Слою вида не нужен протокол виджета, который ещё ждёт spec (В1–В10), поэтому код начинается с него. `cells` — первый вид: движок сгибов есть в прототипе, а классов задач у вида больше всего среди геометрических навыков. Автор при планировании (2026-12-02): операций у `cells` больше четырёх из строки эпика — в `docs/draft/widget-kinds.html` к виду относятся 15 классов задач шести навыков, — а классов со временем станет больше, и понадобятся новые операции; поэтому вид — лист и расширяемый набор операций и целей, а не закрытый список. Генератор мест зерна отложен: правила `cells` ничего не тянут случайно (Д2).
-
-**Не входит:** рисунок вида, оболочка, протокол, тестовый хост, бандлы и выпуск — E3; генератор мест зерна — Д2; ядра игры, ограничений и точной арифметики — с видом, которому они нужны.
+The last done epic is E2, archived in [docs/plan/E2.md](docs/plan/E2.md). The next one the author picks from [run/EPICS.md](run/EPICS.md).
