@@ -1,0 +1,61 @@
+{
+  "description": "The bishop of the course's task grid-56-d1-1 on C3 of a board of 5 by 5. The scene has no goal: the cells it moves to in one move are the first layer of the state graph, 8, the task's key. A bishop's move goes along a diagonal as far as it likes; a move along a row is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 5
+    },
+    "operations": {
+      "bishop": {
+        "cell": "C3"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "bishop_at": "C3"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "bishop": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bishop_at": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bishop": {
+            "to": "E5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "bishop_at": "E5"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "bishop": {
+            "to": "E4"
+          }
+        },
+        "refused": "not-its-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

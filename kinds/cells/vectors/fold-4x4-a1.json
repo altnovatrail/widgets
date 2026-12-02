@@ -1,0 +1,306 @@
+{
+  "description": "The prototype's square of 4 by 4 with A1 painted, the task grid-56-d5-2: each fold at most doubles the painted cells, so the whole square takes 4 folds. A line off the sheet, or a move that is no fold, is refused, and a fold that lays no paint leaves the state as it was.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "fold": {
+        "color": "red"
+      }
+    },
+    "goal": {
+      "all_painted": {
+        "color": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fold": {
+            "line": "v1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "v2"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "red"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "A4": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "h1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "red"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "A4": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            },
+            "B3": {
+              "color": "red"
+            },
+            "B4": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "h2"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A2": {
+              "color": "red"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "A4": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            },
+            "B3": {
+              "color": "red"
+            },
+            "B4": {
+              "color": "red"
+            },
+            "C1": {
+              "color": "red"
+            },
+            "C2": {
+              "color": "red"
+            },
+            "C3": {
+              "color": "red"
+            },
+            "C4": {
+              "color": "red"
+            },
+            "D1": {
+              "color": "red"
+            },
+            "D2": {
+              "color": "red"
+            },
+            "D3": {
+              "color": "red"
+            },
+            "D4": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fold": {
+            "line": "v3"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "v4"
+          }
+        },
+        "refused": "no-line"
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "h0"
+          }
+        },
+        "refused": "no-line"
+      },
+      {
+        "move": {
+          "fold": {}
+        },
+        "refused": "no-line"
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "v1",
+            "side": "left"
+          }
+        },
+        "refused": "no-line"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "fold": {
+            "line": "v1"
+          }
+        },
+        {
+          "fold": {
+            "line": "v2"
+          }
+        },
+        {
+          "fold": {
+            "line": "h1"
+          }
+        },
+        {
+          "fold": {
+            "line": "h2"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {
+          "A1": {
+            "color": "red"
+          },
+          "A2": {
+            "color": "red"
+          },
+          "A3": {
+            "color": "red"
+          },
+          "A4": {
+            "color": "red"
+          },
+          "B1": {
+            "color": "red"
+          },
+          "B2": {
+            "color": "red"
+          },
+          "B3": {
+            "color": "red"
+          },
+          "B4": {
+            "color": "red"
+          },
+          "C1": {
+            "color": "red"
+          },
+          "C2": {
+            "color": "red"
+          },
+          "C3": {
+            "color": "red"
+          },
+          "C4": {
+            "color": "red"
+          },
+          "D1": {
+            "color": "red"
+          },
+          "D2": {
+            "color": "red"
+          },
+          "D3": {
+            "color": "red"
+          },
+          "D4": {
+            "color": "red"
+          }
+        }
+      }
+    ]
+  }
+}

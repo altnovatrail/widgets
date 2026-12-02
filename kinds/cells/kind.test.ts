@@ -1,0 +1,609 @@
+import { Ajv2020 } from "ajv/dist/2020.js";
+import { describe, expect, test } from "vitest";
+import { integer, object, pointer, string } from "../../cores/json.ts";
+import type { Json, SceneError } from "../../cores/kind.ts";
+import { proofJson, prove, stateGraph } from "../../cores/search.ts";
+import { conventions } from "../../scripts/schema-conventions.ts";
+import { cellsKind, type Move } from "./kind.ts";
+import type { Goal, Operation, Registry } from "./operation.ts";
+import { registry } from "./registry.ts";
+import { cellsSchema, schemaId } from "./schema.ts";
+import {
+  type Color,
+  cellName,
+  colors,
+  marksJson,
+  marksOf,
+  readCell,
+  type Sheet,
+  type State,
+} from "./sheet.ts";
+
+// Operations and a goal for the tests alone, each a module of its own as a real one is: they
+// enter the kind by a registry, with no change to the kind, the sheet or the schema's assembly.
+
+// Marks a cell, not a hole, with the scene's colour.
+const mark: Operation<Color> = {
+  name: "mark",
+  schema: {
+    options: {
+      description: "Mark cells with a colour.",
+      type: "object",
+      properties: { color: { description: "The colour.", enum: [...colors] } },
+      required: ["color"],
+      unevaluatedProperties: false,
+    },
+    move: {
+      description: "Mark a cell.",
+      type: "object",
+      properties: { cell: { description: "The cell.", $ref: "#/$defs/cell" } },
+      required: ["cell"],
+      unevaluatedProperties: false,
+    },
+  },
+  read(value: unknown, _sheet: Sheet, path: string, errors: SceneError[]) {
+    const o = object(value, path, errors, ["color"]);
+    return o === undefined
+      ? undefined
+      : (string(o.color, pointer(path, "color"), errors, colors, "a colour") as Color | undefined);
+  },
+  play(sheet: Sheet, color: Color, state: State, move: Json) {
+    const errors: SceneError[] = [];
+    const o = object(move, "", errors, ["cell"]);
+    const cell = o === undefined ? undefined : readCell(sheet, o.cell, "/cell", errors);
+    if (cell === undefined) {
+      return { ok: false, reason: "no-cell" };
+    }
+    if (sheet.holes.has(cell)) {
+      return { ok: false, reason: "hole" };
+    }
+    const marks = marksOf(sheet, state);
+    if (marks.get(cell)?.color === color) {
+      return { ok: false, reason: "marked" };
+    }
+    marks.set(cell, { ...marks.get(cell), color });
+    return { ok: true, state: { ...state, marks: marksJson(sheet, marks) } };
+  },
+  moves(sheet: Sheet) {
+    return Array.from({ length: sheet.rows * sheet.cols }, (_, i) => ({
+      cell: cellName(sheet, i),
+    }));
+  },
+};
+
+// Keeps a count of its own in the state, up to the scene's most.
+const tally: Operation<number> = {
+  name: "tally",
+  schema: {
+    options: {
+      description: "Count up.",
+      type: "object",
+      properties: { most: { description: "The most.", type: "integer", minimum: 0 } },
+      required: ["most"],
+      unevaluatedProperties: false,
+    },
+    move: {
+      description: "Count one more.",
+      type: "object",
+      unevaluatedProperties: false,
+    },
+    state: { member: "count", schema: { description: "The count.", type: "integer" } },
+  },
+  read(value: unknown, _sheet: Sheet, path: string, errors: SceneError[]) {
+    const o = object(value, path, errors, ["most"]);
+    return o === undefined ? undefined : integer(o.most, pointer(path, "most"), errors, 0, 9);
+  },
+  start: () => 0,
+  play(_sheet: Sheet, most: number, state: State) {
+    const count = state.count as number;
+    return count < most
+      ? { ok: true, state: { ...state, count: count + 1 } }
+      : { ok: false, reason: "most" };
+  },
+  moves: () => [{}],
+};
+
+// The empty operation: no parameters, no move to list, and every move refused.
+const idle: Operation<true> = {
+  name: "idle",
+  schema: {
+    options: { description: "Nothing.", type: "object", unevaluatedProperties: false },
+    move: { description: "Nothing.", type: "object", unevaluatedProperties: false },
+  },
+  read: (value: unknown, _sheet: Sheet, path: string, errors: SceneError[]) =>
+    object(value, path, errors, []) === undefined ? undefined : true,
+  play: () => ({ ok: false, reason: "idle" }),
+  moves: () => [],
+};
+
+// Every cell it names carries the colour.
+const marked: Goal<{ readonly cells: readonly number[]; readonly color: Color }> = {
+  name: "marked",
+  schema: {
+    description: "These cells carry this colour.",
+    type: "object",
+    properties: {
+      cells: {
+        description: "The cells.",
+        type: "array",
+        items: { description: "A cell.", $ref: "#/$defs/cell" },
+      },
+      color: { description: "The colour.", enum: [...colors] },
+    },
+    required: ["cells", "color"],
+    unevaluatedProperties: false,
+  },
+  read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]) {
+    const o = object(value, path, errors, ["cells", "color"]);
+    if (o === undefined || !Array.isArray(o.cells)) {
+      errors.push({ path, message: "cells and a colour" });
+      return undefined;
+    }
+    const before = errors.length;
+    const cells = o.cells.map((c, i) =>
+      readCell(sheet, c, pointer(pointer(path, "cells"), i), errors),
+    );
+    const color = string(o.color, pointer(path, "color"), errors, colors, "a colour") as Color;
+    return errors.length > before ? undefined : { cells: cells as number[], color };
+  },
+  meets(sheet: Sheet, goal, state: State) {
+    const marks = marksOf(sheet, state);
+    return goal.cells.every((cell) => marks.get(cell)?.color === goal.color);
+  },
+};
+
+const testRegistry: Registry = {
+  version: "1.3",
+  operations: [mark, tally, idle],
+  goals: [marked],
+};
+
+const kind = cellsKind(testRegistry, 1000);
+const seed = "0";
+const at = { version: 0, seed };
+
+function read(input: unknown) {
+  const r = kind.read(input);
+  if (!r.ok) {
+    throw new Error(JSON.stringify(r.errors));
+  }
+  return r.scene;
+}
+
+function errorsOf(input: unknown): readonly SceneError[] {
+  const r = kind.read(input);
+  expect(r.ok).toBe(false);
+  return r.ok ? [] : r.errors;
+}
+
+describe("a registry", () => {
+  test("of the kind lists its operations and goals, and its version", () => {
+    expect(registry.version).toMatch(/^[1-9][0-9]*\.(0|[1-9][0-9]*)$/);
+    expect(() => cellsKind(registry, 1)).not.toThrow();
+  });
+
+  test("takes an operation of its own without a change to the kind", () => {
+    const more = cellsKind({ ...registry, operations: [...registry.operations, idle] }, 10);
+    const scene = more.read({ sheet: { rows: 1, cols: 1 }, operations: { idle: {} } });
+    expect(scene.ok).toBe(true);
+    if (scene.ok) {
+      expect(more.moves(scene.scene, more.start(scene.scene))).toEqual([]);
+      expect(more.play(scene.scene, more.start(scene.scene), { idle: {} }, at)).toEqual({
+        ok: false,
+        reason: "idle",
+      });
+    }
+  });
+
+  test("refuses a version that is no major.minor", () => {
+    expect(() => cellsKind({ ...testRegistry, version: "1" }, 1)).toThrow(/major.minor/);
+    expect(() => cellsKind({ ...testRegistry, version: "01.2" }, 1)).toThrow(/major.minor/);
+  });
+
+  test("refuses a name given twice, or not in snake_case", () => {
+    const twice = { ...idle, name: "marked" };
+    expect(() => cellsKind({ ...testRegistry, operations: [twice] }, 1)).toThrow(/marked/);
+    const camel = { ...idle, name: "doNothing" };
+    expect(() => cellsKind({ ...testRegistry, operations: [camel] }, 1)).toThrow(/doNothing/);
+  });
+
+  test("refuses a member of the state that the marks or another operation have", () => {
+    const marks = { ...tally, schema: { ...tally.schema, state: { member: "marks", schema: {} } } };
+    expect(() => cellsKind({ ...testRegistry, operations: [marks] }, 1)).toThrow(/marks/);
+    const again = { ...tally, name: "tally_again" };
+    expect(() => cellsKind({ ...testRegistry, operations: [tally, again] }, 1)).toThrow(/count/);
+  });
+
+  test("refuses an operation that keeps a member and does not start it, or the other way", () => {
+    const { start: _, ...unstarted } = tally;
+    expect(() => cellsKind({ ...testRegistry, operations: [unstarted] }, 1)).toThrow(/tally/);
+    const started = { ...idle, start: () => 0 };
+    expect(() => cellsKind({ ...testRegistry, operations: [started] }, 1)).toThrow(/idle/);
+  });
+});
+
+describe("read", () => {
+  test("reads a sheet only to look at: no operation, no goal", () => {
+    const scene = read({ sheet: { rows: 2, cols: 2 }, operations: {} });
+    expect(scene.operations).toEqual([]);
+    expect(scene.goal).toBeNull();
+    expect(kind.hasGoal(scene)).toBe(false);
+    expect(kind.start(scene)).toEqual({ marks: {} });
+    expect(kind.moves(scene, kind.start(scene))).toEqual([]);
+  });
+
+  test("keeps the scene's operations in the registry's order", () => {
+    const scene = read({
+      sheet: { rows: 1, cols: 1 },
+      operations: { tally: { most: 1 }, mark: { color: "red" } },
+    });
+    expect(scene.operations.map(({ op }) => op.name)).toEqual(["mark", "tally"]);
+  });
+
+  test("names an operation or a goal the kind does not have", () => {
+    expect(
+      errorsOf({ sheet: { rows: 1, cols: 1 }, operations: { fold: {} }, goal: { all: {} } }),
+    ).toEqual([
+      { path: "/operations/fold", message: "no operation of the kind has this name" },
+      { path: "/goal/all", message: "no goal of the kind has this name" },
+    ]);
+  });
+
+  test("asks for one goal", () => {
+    const sheet = { rows: 1, cols: 1 };
+    expect(errorsOf({ sheet, operations: {}, goal: {} })).toEqual([
+      { path: "/goal", message: "one goal, by its name" },
+    ]);
+    const two = { marked: { cells: [], color: "red" }, other: {} };
+    expect(errorsOf({ sheet, operations: {}, goal: two })).toEqual([
+      { path: "/goal", message: "one goal, by its name" },
+    ]);
+  });
+
+  test("gives the errors of the sheet and of each operation's and goal's parameters", () => {
+    expect(
+      errorsOf({
+        sheet: { rows: 1, cols: 2 },
+        operations: { mark: { color: "pink" }, tally: { most: 10 } },
+        goal: { marked: { cells: ["A3"], color: "red" } },
+      }),
+    ).toEqual([
+      { path: "/operations/mark/color", message: "a colour" },
+      { path: "/operations/tally/most", message: "a whole number from 0 to 9" },
+      { path: "/goal/marked/cells/0", message: "no cell A3 on a sheet of 1 × 2" },
+    ]);
+  });
+
+  test("reads no parameters on a sheet it could not read", () => {
+    expect(
+      errorsOf({
+        sheet: { rows: 0, cols: 1 },
+        operations: { mark: { color: "pink" } },
+        goal: { marked: {} },
+      }),
+    ).toEqual([{ path: "/sheet/rows", message: "a whole number from 1 to 26" }]);
+  });
+
+  test("names parameters that an operation could not read and gave no reason for", () => {
+    const mute: Operation = { ...idle, read: () => undefined };
+    const r = cellsKind({ ...testRegistry, operations: [mute] }, 1).read({
+      sheet: { rows: 1, cols: 1 },
+      operations: { idle: {} },
+    });
+    expect(r).toEqual({
+      ok: false,
+      errors: [{ path: "/operations/idle", message: "parameters the kind cannot read" }],
+    });
+  });
+
+  test("names every error of a scene with a member too many, not that one alone", () => {
+    expect(errorsOf({ sheet: { rows: 0, cols: 1 }, operations: { fold: {} }, title: "x" })).toEqual(
+      [
+        { path: "/title", message: "no member of this name is allowed here" },
+        { path: "/sheet/rows", message: "a whole number from 1 to 26" },
+        { path: "/operations/fold", message: "no operation of the kind has this name" },
+      ],
+    );
+  });
+
+  test("refuses a scene that is no object, lacks a member or has one more", () => {
+    expect(errorsOf([])).toEqual([{ path: "", message: "an object" }]);
+    expect(errorsOf({ sheet: { rows: 1, cols: 1 }, extra: 1 })).toEqual([
+      { path: "", message: 'the member "operations" is missing' },
+      { path: "/extra", message: "no member of this name is allowed here" },
+    ]);
+    expect(errorsOf({ sheet: { rows: 1, cols: 1 }, operations: [] })).toEqual([
+      { path: "/operations", message: "an object" },
+    ]);
+  });
+});
+
+describe("start, play and moves", () => {
+  const scene = read({
+    sheet: { rows: 1, cols: 3, holes: ["A3"], marks: { A2: { number: 7 } } },
+    operations: { mark: { color: "red" }, tally: { most: 1 } },
+  });
+  const start = kind.start(scene);
+
+  test("start with the sheet's marks and the member each operation keeps", () => {
+    expect(start).toEqual({ marks: { A2: { number: 7 } }, count: 0 });
+  });
+
+  test("list each operation's moves under its name, in the registry's order", () => {
+    expect(kind.moves(scene, start)).toEqual([
+      { mark: { cell: "A1" } },
+      { mark: { cell: "A2" } },
+      { mark: { cell: "A3" } },
+      { tally: {} },
+    ]);
+  });
+
+  test("play a move by the operation it names", () => {
+    expect(kind.play(scene, start, { mark: { cell: "A2" } }, at)).toEqual({
+      ok: true,
+      state: { marks: { A2: { number: 7, color: "red" } }, count: 0 },
+    });
+    expect(kind.play(scene, start, { tally: {} }, at)).toEqual({
+      ok: true,
+      state: { marks: { A2: { number: 7 } }, count: 1 },
+    });
+    expect(kind.play(scene, start, { mark: { cell: "A3" } }, at)).toEqual({
+      ok: false,
+      reason: "hole",
+    });
+  });
+
+  test("refuse what is no move, an operation the kind lacks, and one the scene does not allow", () => {
+    const refusal = (move: unknown) => kind.play(scene, start, move as Move, at);
+    for (const move of ["mark", [], {}, { mark: {}, tally: {} }]) {
+      expect(refusal(move)).toEqual({ ok: false, reason: "not-a-move" });
+    }
+    expect(refusal({ fold: {} })).toEqual({ ok: false, reason: "unknown-op" });
+    expect(refusal({ idle: {} })).toEqual({ ok: false, reason: "op-not-in-scene" });
+  });
+});
+
+describe("the goal and the proof", () => {
+  const input = {
+    sheet: { rows: 2, cols: 2, holes: ["B2"], marks: { A1: { color: "red" } } },
+    operations: { mark: { color: "red" } },
+    goal: { marked: { cells: ["A1", "A2", "B1"], color: "red" } },
+  };
+
+  test("meets the goal where the state does", () => {
+    const scene = read(input);
+    expect(kind.hasGoal(scene)).toBe(true);
+    expect(kind.meets(scene, kind.start(scene))).toBe(false);
+    expect(
+      kind.meets(scene, {
+        marks: { A1: { color: "red" }, A2: { color: "red" }, B1: { color: "red" } },
+      }),
+    ).toBe(true);
+  });
+
+  test("is never met on a scene with no goal", () => {
+    const scene = read({ ...input, goal: undefined });
+    expect(kind.meets(scene, kind.start(scene))).toBe(false);
+  });
+
+  test("is proved by the search core, with the fewest moves as the key", () => {
+    expect(proofJson(prove(kind, input, seed))).toEqual({
+      key: 2,
+      witness: { path: [{ mark: { cell: "A2" } }, { mark: { cell: "B1" } }] },
+      ends: [{ marks: { A1: { color: "red" }, A2: { color: "red" }, B1: { color: "red" } } }],
+    });
+  });
+
+  test("is unreachable where it asks for a hole, and undecided past the limit, invalid or with no goal", () => {
+    const hole = { ...input, goal: { marked: { cells: ["B2"], color: "red" } } };
+    expect(proofJson(prove(kind, hole, seed))).toEqual({
+      key: "unreachable",
+      witness: { layers: [1, 2, 1] },
+      ends: [],
+    });
+    expect(prove(cellsKind(testRegistry, 2), input, seed)).toEqual({ undecided: "limit" });
+    expect(prove(kind, { ...input, sheet: { rows: 2 } }, seed)).toEqual({
+      undecided: "invalid",
+      errors: [{ path: "/sheet", message: 'the member "cols" is missing' }],
+    });
+    expect(prove(kind, { ...input, goal: undefined }, seed)).toEqual({ undecided: "no-goal" });
+  });
+
+  test("lays every state the scene reaches, by the core's graph", () => {
+    const graph = stateGraph(kind, input, seed);
+    expect(graph.ok && graph.graph.layers.map((layer) => layer.length)).toEqual([1, 2, 1]);
+  });
+});
+
+describe("the schema", () => {
+  test("of the registry is the file kinds/cells/cells.schema.json", async () => {
+    const text = `${JSON.stringify(cellsSchema(registry), null, 2)}\n`;
+    await expect(text).toMatchFileSnapshot("./cells.schema.json");
+  });
+
+  test("names its version in its $id", () => {
+    expect(cellsSchema(testRegistry).$id).toBe(schemaId("1.3"));
+    expect(schemaId("1.3")).toMatch(/\/1\.3\/cells\.schema\.json$/);
+  });
+
+  test("keeps the conventions of the format's schemas, with the parts of every operation and goal", () => {
+    expect(conventions(cellsSchema(registry))).toEqual([]);
+    expect(conventions(cellsSchema(testRegistry))).toEqual([]);
+  });
+
+  test("names a part that breaks the conventions", () => {
+    const open = { ...idle, schema: { options: { type: "object" }, move: { nullable: true } } };
+    expect(conventions(cellsSchema({ ...testRegistry, operations: [open] }))).toEqual([
+      "/properties/operations/properties/idle: no description",
+      "/properties/operations/properties/idle: an object not closed at its place",
+      "/$defs/move/properties/idle: the keyword nullable",
+      "/$defs/move/properties/idle: no description",
+    ]);
+  });
+
+  // Strict but for the types: the conventions close an object at its place by
+  // unevaluatedProperties beside a $ref, with no type there, as the format's own check of its
+  // schemas has it.
+  const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
+  ajv.addSchema(cellsSchema(testRegistry));
+  const id = schemaId("1.3");
+  const sceneValid = ajv.compile({ $ref: id });
+  const moveValid = ajv.compile({ $ref: `${id}#/$defs/move`, unevaluatedProperties: false });
+  const stateValid = ajv.compile({ $ref: `${id}#/$defs/state`, unevaluatedProperties: false });
+
+  const sheet = { rows: 2, cols: 2 };
+  const ops = { mark: { color: "red" } };
+  // A scene, whether the schema takes it, and whether the kind reads it. The kind refuses some
+  // that the schema takes — a cell off the sheet, a wall between cells apart —, never the reverse.
+  const samples: readonly (readonly [string, unknown, boolean, boolean])[] = [
+    ["a sheet only to look at", { sheet, operations: {} }, true, true],
+    [
+      "a whole scene",
+      {
+        sheet: {
+          rows: 2,
+          cols: 3,
+          holes: ["B3"],
+          walls: [["A1", "A2"]],
+          marks: { A1: { color: "red", number: 2 } },
+        },
+        operations: { mark: { color: "blue" }, tally: { most: 3 } },
+        goal: { marked: { cells: ["A1", "B1"], color: "blue" } },
+      },
+      true,
+      true,
+    ],
+    ["no operations", { sheet }, false, false],
+    ["a member more", { sheet, operations: {}, title: "x" }, false, false],
+    ["27 rows", { sheet: { rows: 27, cols: 1 }, operations: {} }, false, false],
+    ["a member of the sheet more", { sheet: { ...sheet, size: 4 }, operations: {} }, false, false],
+    [
+      "a cell's name malformed",
+      { sheet: { ...sheet, holes: ["a1"] }, operations: {} },
+      false,
+      false,
+    ],
+    [
+      "a hole named twice",
+      { sheet: { ...sheet, holes: ["A1", "A1"] }, operations: {} },
+      false,
+      false,
+    ],
+    [
+      "a wall of three cells",
+      { sheet: { ...sheet, walls: [["A1", "A2", "B2"]] }, operations: {} },
+      false,
+      false,
+    ],
+    ["an empty mark", { sheet: { ...sheet, marks: { A1: {} } }, operations: {} }, false, false],
+    [
+      "a colour not in the list",
+      { sheet: { ...sheet, marks: { A1: { color: "pink" } } }, operations: {} },
+      false,
+      false,
+    ],
+    [
+      "a fraction in a cell",
+      { sheet: { ...sheet, marks: { A1: { number: 1.5 } } }, operations: {} },
+      false,
+      false,
+    ],
+    ["an operation the kind lacks", { sheet, operations: { fold: {} } }, false, false],
+    [
+      "an operation's parameter wrong",
+      { sheet, operations: { mark: { color: "pink" } } },
+      false,
+      false,
+    ],
+    ["no goal named", { sheet, operations: ops, goal: {} }, false, false],
+    [
+      "two goals",
+      { sheet, operations: ops, goal: { marked: { cells: [], color: "red" }, x: {} } },
+      false,
+      false,
+    ],
+    ["a hole off the sheet", { sheet: { ...sheet, holes: ["C1"] }, operations: {} }, true, false],
+    [
+      "every cell a hole",
+      { sheet: { rows: 1, cols: 1, holes: ["A1"] }, operations: {} },
+      true,
+      false,
+    ],
+    [
+      "a wall between cells apart",
+      { sheet: { ...sheet, walls: [["A1", "B2"]] }, operations: {} },
+      true,
+      false,
+    ],
+    [
+      "a wall named twice",
+      {
+        sheet: {
+          ...sheet,
+          walls: [
+            ["A1", "A2"],
+            ["A2", "A1"],
+          ],
+        },
+        operations: {},
+      },
+      true,
+      false,
+    ],
+    [
+      "a mark on a hole",
+      { sheet: { ...sheet, holes: ["A1"], marks: { A1: { number: 1 } } }, operations: {} },
+      true,
+      false,
+    ],
+    [
+      "a parameter past the operation's bound",
+      { sheet, operations: { tally: { most: 10 } } },
+      true,
+      false,
+    ],
+  ];
+
+  test.each(samples)(
+    "takes or refuses a scene as the kind reads it: %s",
+    (_, scene, schema, kindReads) => {
+      expect(sceneValid(scene)).toBe(schema);
+      expect(kind.read(scene).ok).toBe(kindReads);
+    },
+  );
+
+  test("takes every move the kind lists and every state its rules lay", () => {
+    const scene = read(samples[1]?.[1]);
+    const graph = stateGraph(kind, samples[1]?.[1], seed);
+    expect(graph.ok).toBe(true);
+    for (const node of graph.ok ? graph.graph.nodes : []) {
+      expect(stateValid(node.state)).toBe(true);
+      for (const move of kind.moves(scene, node.state)) {
+        expect(moveValid(move)).toBe(true);
+      }
+    }
+  });
+
+  test("refuses a move with no operation, two, one the kind lacks, or a member more", () => {
+    for (const move of [
+      {},
+      { mark: { cell: "A1" }, tally: {} },
+      { fold: {} },
+      { mark: {} },
+      { tally: { n: 1 } },
+    ]) {
+      expect(moveValid(move)).toBe(false);
+    }
+  });
+
+  test("refuses a state with no marks, an empty mark, or a member no operation keeps", () => {
+    for (const state of [
+      {},
+      { marks: { A1: {} } },
+      { marks: {}, folds: 1 },
+      { marks: { a1: { number: 1 } } },
+    ]) {
+      expect(stateValid(state)).toBe(false);
+    }
+  });
+});

@@ -20,3 +20,20 @@ updates:
       interval: weekly
     cooldown:
       default-days: 3
+
+  # The npm packages the code is checked with.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      # @vitest/coverage-v8 pins vitest exactly, so the two move in one pull request.
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+    ignore:
+      # The types of Node follow the major version of the Node in .devcontainer/Dockerfile, which
+      # moves by hand.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]

@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/cores/1.0/vector.schema.json",
+  "title": "A scene vector of a widget kind",
+  "description": "A scene of a kind, the seed of the widget, sequences of moves from the scene with the state each move leads to and whether it meets the scene's goal, and the proof the kind's solver gives. Written by hand in kinds/<kind>/vectors/, and passed by the kind's rules and solver on every change.",
+  "type": "object",
+  "properties": {
+    "description": {
+      "description": "What case of the kind's rules the vector holds, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "scene": {
+      "description": "The scene as a lesson or a task gives it, by the kind's schema; one the kind refuses, for a vector of an invalid scene."
+    },
+    "seed": {
+      "description": "The widget's seed, an unsigned 64-bit integer in decimal digits.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,19})$"
+    },
+    "start": {
+      "description": "The state of the scene as given, at version 0, and whether it meets the goal; absent for an invalid scene.",
+      "$ref": "#/$defs/reached",
+      "unevaluatedProperties": false
+    },
+    "sequences": {
+      "description": "Sequences of moves, each played from the scene's state as given.",
+      "type": "array",
+      "items": {
+        "description": "A sequence of moves, in the order they are played.",
+        "type": "array",
+        "items": {
+          "description": "A move and what the rules make of it.",
+          "oneOf": [
+            {
+              "description": "A move the rules take, the state it leads to, and whether that state meets the goal.",
+              "$ref": "#/$defs/reached",
+              "properties": {
+                "move": { "description": "The move, as the widget reports it." }
+              },
+              "required": ["move"]
+            },
+            {
+              "description": "A move the rules refuse, with the kind's short code of the reason; the state stays as it was.",
+              "type": "object",
+              "properties": {
+                "move": { "description": "The move, as the widget reports it." },
+                "refused": {
+                  "description": "The kind's short code of the reason.",
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                }
+              },
+              "required": ["move", "refused"]
+            }
+          ],
+          "unevaluatedProperties": false
+        }
+      }
+    },
+    "proof": {
+      "description": "The proof the kind's solver gives of the scene, as JSON: the key with its witness and the states it ends in, or why the scene does not decide.",
+      "oneOf": [
+        {
+          "description": "The fewest moves to the goal, a path of them, and the state the path ends in.",
+          "type": "object",
+          "properties": {
+            "key": {
+              "description": "The fewest moves to the goal.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "witness": {
+              "description": "The path that reaches the goal in the fewest moves.",
+              "type": "object",
+              "properties": {
+                "path": {
+                  "description": "The moves of the path, in order.",
+                  "type": "array"
+                }
+              },
+              "required": ["path"],
+              "unevaluatedProperties": false
+            },
+            "ends": {
+              "description": "The state the path ends in, which meets the goal.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1
+            }
+          },
+          "required": ["key", "witness", "ends"]
+        },
+        {
+          "description": "The goal cannot be met: the whole state graph, which no state of it meets, given by the count of states in each layer.",
+          "type": "object",
+          "properties": {
+            "key": { "description": "The goal cannot be met.", "const": "unreachable" },
+            "witness": {
+              "description": "The whole state graph, by the count of states in each layer.",
+              "type": "object",
+              "properties": {
+                "layers": {
+                  "description": "The count of states in each layer, from the scene's own state.",
+                  "type": "array",
+                  "items": { "type": "integer", "minimum": 1 },
+                  "minItems": 1
+                }
+              },
+              "required": ["layers"],
+              "unevaluatedProperties": false
+            },
+            "ends": { "description": "No state meets the goal.", "type": "array", "maxItems": 0 }
+          },
+          "required": ["key", "witness", "ends"]
+        },
+        {
+          "description": "The scene does not decide: its state graph passes the kind's limit, or the scene has no goal.",
+          "type": "object",
+          "properties": {
+            "undecided": { "description": "Why.", "enum": ["limit", "no-goal"] }
+          },
+          "required": ["undecided"]
+        },
+        {
+          "description": "The scene does not decide: the kind refuses it, with every error it names.",
+          "type": "object",
+          "properties": {
+            "undecided": { "description": "Why.", "const": "invalid" },
+            "errors": {
+              "description": "The errors, in the order the kind names them.",
+              "type": "array",
+              "items": {
+                "description": "An error.",
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "description": "Where in the scene, as a JSON Pointer.",
+                    "type": "string"
+                  },
+                  "message": { "description": "What is wrong.", "type": "string" }
+                },
+                "required": ["path", "message"],
+                "unevaluatedProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": ["undecided", "errors"]
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+  "required": ["description", "scene", "seed", "sequences", "proof"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "reached": {
+      "description": "A state and whether it meets the scene's goal.",
+      "type": "object",
+      "properties": {
+        "state": { "description": "The state, as the widget reports it." },
+        "goal": {
+          "description": "Whether the state meets the scene's goal; false where the scene has none.",
+          "type": "boolean"
+        }
+      },
+      "required": ["state", "goal"]
+    }
+  }
+}

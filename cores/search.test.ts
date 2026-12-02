@@ -1,0 +1,319 @@
+import { describe, expect, test } from "vitest";
+import type { At, Kind, Played, Read, SceneError } from "./kind.ts";
+import { proofJson, prove, stateGraph } from "./search.ts";
+
+// A toy kind for the tests alone: jugs of given capacities, filled from a tap, emptied, and poured
+// one into another until the one is empty or the other full. The goal, where the scene has one, is
+// a jug holding the given amount. The scene may allow only some of the moves.
+type Op = "fill" | "empty" | "pour";
+interface Scene {
+  readonly capacities: readonly number[];
+  readonly start: readonly number[];
+  readonly goal: number | null;
+  readonly ops: readonly Op[];
+}
+type State = readonly number[];
+type Move =
+  | { readonly op: "fill"; readonly jug: number }
+  | { readonly op: "empty"; readonly jug: number }
+  | { readonly op: "pour"; readonly from: number; readonly to: number };
+
+const seed = "18446744073709551615";
+
+function amounts(value: unknown): value is number[] {
+  return Array.isArray(value) && value.every((x) => Number.isSafeInteger(x) && x >= 0);
+}
+
+function jugs(limit = 1000): Kind<Scene, State, Move> {
+  return {
+    limit,
+    read(input: unknown): Read<Scene> {
+      const errors: SceneError[] = [];
+      const o = (typeof input === "object" && input !== null ? input : {}) as Record<
+        string,
+        unknown
+      >;
+      const capacities = o.capacities;
+      const start = o.start ?? (amounts(capacities) ? capacities.map(() => 0) : undefined);
+      if (!amounts(capacities) || capacities.length < 2 || capacities.includes(0)) {
+        errors.push({ path: "/capacities", message: "two jugs or more, each of a whole capacity" });
+      }
+      if (
+        !amounts(start) ||
+        !amounts(capacities) ||
+        start.length !== capacities.length ||
+        start.some((x, i) => x > (capacities[i] ?? 0))
+      ) {
+        errors.push({ path: "/start", message: "an amount in each jug, within its capacity" });
+      }
+      if (o.goal !== undefined && !(Number.isSafeInteger(o.goal) && (o.goal as number) >= 0)) {
+        errors.push({ path: "/goal", message: "a whole amount" });
+      }
+      if (errors.length > 0) {
+        return { ok: false, errors };
+      }
+      return {
+        ok: true,
+        scene: {
+          capacities: capacities as number[],
+          start: start as number[],
+          goal: (o.goal as number | undefined) ?? null,
+          ops: (o.ops as Op[] | undefined) ?? ["fill", "empty", "pour"],
+        },
+      };
+    },
+    start: (scene) => scene.start,
+    play(scene, state, move, _at: At): Played<State> {
+      const next = [...state];
+      if (!scene.ops.includes(move.op)) {
+        return { ok: false, reason: "not-allowed" };
+      }
+      if (move.op === "fill") {
+        if (next[move.jug] === scene.capacities[move.jug]) {
+          return { ok: false, reason: "full" };
+        }
+        next[move.jug] = scene.capacities[move.jug] as number;
+      } else if (move.op === "empty") {
+        if (next[move.jug] === 0) {
+          return { ok: false, reason: "empty" };
+        }
+        next[move.jug] = 0;
+      } else {
+        const have = next[move.from] as number;
+        const room = (scene.capacities[move.to] as number) - (next[move.to] as number);
+        const poured = Math.min(have, room);
+        if (poured === 0) {
+          return { ok: false, reason: "nothing-to-pour" };
+        }
+        next[move.from] = have - poured;
+        next[move.to] = (next[move.to] as number) + poured;
+      }
+      return { ok: true, state: next };
+    },
+    // Every move of every jug, whether the scene allows it or the rules take it: play refuses the
+    // rest, and the solver skips them.
+    moves(scene) {
+      const list: Move[] = [];
+      scene.capacities.forEach((_, jug) => {
+        list.push({ op: "fill", jug }, { op: "empty", jug });
+      });
+      scene.capacities.forEach((_, from) => {
+        scene.capacities.forEach((_, to) => {
+          if (from !== to) {
+            list.push({ op: "pour", from, to });
+          }
+        });
+      });
+      return list;
+    },
+    hasGoal: (scene) => scene.goal !== null,
+    meets: (scene, state) => scene.goal !== null && state.includes(scene.goal),
+  };
+}
+
+function replay(kind: Kind<Scene, State, Move>, input: unknown, path: readonly Move[]): State {
+  const read = kind.read(input);
+  if (!read.ok) {
+    throw new Error("invalid scene");
+  }
+  let state = kind.start(read.scene);
+  path.forEach((move, version) => {
+    const played = kind.play(read.scene, state, move, { version, seed });
+    if (!played.ok) {
+      throw new Error(played.reason);
+    }
+    state = played.state;
+  });
+  return state;
+}
+
+describe("prove", () => {
+  test("gives the fewest moves as the key, with a path that reaches the goal", () => {
+    const kind = jugs();
+    const scene = { capacities: [3, 5], goal: 4 };
+    const proof = prove(kind, scene, seed);
+    expect("key" in proof && proof.key).toBe(6);
+    const json = proofJson(proof);
+    expect(json).toEqual({
+      key: 6,
+      witness: {
+        path: [
+          { op: "fill", jug: 1 },
+          { op: "pour", from: 1, to: 0 },
+          { op: "empty", jug: 0 },
+          { op: "pour", from: 1, to: 0 },
+          { op: "fill", jug: 1 },
+          { op: "pour", from: 1, to: 0 },
+        ],
+      },
+      ends: [[3, 4]],
+    });
+    if (!("witness" in json) || !("path" in json.witness)) {
+      throw new Error("no path");
+    }
+    expect(replay(kind, scene, json.witness.path as Move[])).toEqual([3, 4]);
+  });
+
+  test("gives the same proof on every run", () => {
+    const scene = { capacities: [4, 7, 9], start: [0, 0, 9], goal: 6 };
+    expect(proofJson(prove(jugs(), scene, seed))).toEqual(proofJson(prove(jugs(), scene, seed)));
+  });
+
+  test("gives the key 0 where the scene meets its goal already", () => {
+    expect(proofJson(prove(jugs(), { capacities: [3, 5], start: [0, 4], goal: 4 }, seed))).toEqual({
+      key: 0,
+      witness: { path: [] },
+      ends: [[0, 4]],
+    });
+  });
+
+  test("proves that a goal cannot be met, the whole graph its witness", () => {
+    const proof = prove(jugs(), { capacities: [2, 4], goal: 3 }, seed);
+    const json = proofJson(proof);
+    expect(json).toMatchObject({ key: "unreachable", ends: [] });
+    if (!("key" in proof) || proof.key !== "unreachable" || !("witness" in json)) {
+      throw new Error("not unreachable");
+    }
+    expect(json.witness).toEqual({ layers: proof.graph.layers.map((layer) => layer.length) });
+    const counted = (json.witness as { layers: number[] }).layers.reduce((a, b) => a + b, 0);
+    expect(counted).toBe(proof.graph.nodes.length);
+    expect(proof.graph.nodes.every((node) => !node.goal && node.distance === null)).toBe(true);
+  });
+
+  test("does not decide a scene whose graph passes the limit, though the goal is one move away", () => {
+    const scene = { capacities: [97, 101], goal: 101 };
+    expect(prove(jugs(100), scene, seed)).toEqual({ undecided: "limit" });
+    expect(stateGraph(jugs(100), scene, seed)).toEqual({ ok: false, undecided: "limit" });
+    expect(proofJson(prove(jugs(), scene, seed))).toMatchObject({ key: 1 });
+  });
+
+  test("decides a graph of exactly the limit's states", () => {
+    const scene = { capacities: [3, 5], goal: 4 };
+    const whole = stateGraph(jugs(), scene, seed);
+    if (!whole.ok) {
+      throw new Error("undecided");
+    }
+    const count = whole.graph.nodes.length;
+    expect(proofJson(prove(jugs(count), scene, seed))).toMatchObject({ key: 6 });
+    expect(prove(jugs(count - 1), scene, seed)).toEqual({ undecided: "limit" });
+  });
+
+  test("does not decide an invalid scene, and names its errors", () => {
+    const errors = [
+      { path: "/capacities", message: "two jugs or more, each of a whole capacity" },
+      { path: "/start", message: "an amount in each jug, within its capacity" },
+    ];
+    expect(prove(jugs(), { capacities: [3], start: [4] }, seed)).toEqual({
+      undecided: "invalid",
+      errors,
+    });
+    expect(proofJson(prove(jugs(), null, seed))).toMatchObject({ undecided: "invalid" });
+    expect(stateGraph(jugs(), { capacities: [3], start: [4] }, seed)).toEqual({
+      ok: false,
+      undecided: "invalid",
+      errors,
+    });
+  });
+
+  test("does not decide a scene with no goal whose graph passes the limit", () => {
+    expect(prove(jugs(10), { capacities: [3, 5] }, seed)).toEqual({ undecided: "limit" });
+  });
+
+  test("refuses a kind whose limit is no whole number from 1", () => {
+    for (const limit of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => stateGraph(jugs(limit), { capacities: [3, 5] }, seed)).toThrow(RangeError);
+    }
+  });
+
+  test("has nothing to prove on a scene with no goal", () => {
+    expect(proofJson(prove(jugs(), { capacities: [3, 5] }, seed))).toEqual({
+      undecided: "no-goal",
+    });
+  });
+});
+
+describe("stateGraph", () => {
+  test("gives each state its distance to the goal, null from a dead end", () => {
+    // With no emptying the water only grows, and both jugs full is a dead end.
+    const kind = jugs();
+    const scene = { capacities: [3, 5], goal: 1, ops: ["fill", "pour"] };
+    const result = stateGraph(kind, scene, seed);
+    if (!result.ok) {
+      throw new Error("undecided");
+    }
+    const { graph } = result;
+    const proof = prove(kind, scene, seed);
+    if (!("key" in proof) || typeof proof.key !== "number") {
+      throw new Error("no key");
+    }
+    expect(graph.at([0, 0])?.distance).toBe(proof.key);
+    const dead = graph.at([3, 5]);
+    expect(dead).toMatchObject({ goal: false, distance: null, next: [] });
+    expect(graph.at([1, 5])).toMatchObject({ goal: true, distance: 0 });
+    // A state on the best path is a move nearer than the one before it.
+    let state = [0, 0] as State;
+    for (const move of proof.path) {
+      const before = graph.at(state)?.distance as number;
+      state = replay(kind, { ...scene, start: state }, [move]);
+      expect(graph.at(state)?.distance).toBe(before - 1);
+    }
+    expect(graph.at([2, 2])).toBeUndefined();
+    expect(graph.at([0.5, 0])).toBeUndefined();
+  });
+
+  test("lays the states by layers, every accepted move an edge", () => {
+    const result = stateGraph(jugs(), { capacities: [3, 5], goal: 4 }, seed);
+    if (!result.ok) {
+      throw new Error("undecided");
+    }
+    const { graph } = result;
+    expect(graph.layers[0]).toEqual([0]);
+    expect(graph.layers[1]?.map((i) => graph.nodes[i]?.state)).toEqual([
+      [3, 0],
+      [0, 5],
+    ]);
+    graph.layers.forEach((layer, depth) => {
+      for (const index of layer) {
+        expect(graph.nodes[index]?.layer).toBe(depth);
+      }
+    });
+    for (const node of graph.nodes) {
+      for (const edge of node.next) {
+        expect(graph.nodes[edge.to]?.layer).toBeLessThanOrEqual(node.layer + 1);
+      }
+    }
+    // From the start only the two fills are taken: the rest are refused and skipped.
+    expect(graph.nodes[0]?.next.map((edge) => edge.move)).toEqual([
+      { op: "fill", jug: 0 },
+      { op: "fill", jug: 1 },
+    ]);
+  });
+
+  test("plays each move at its state's layer, with the seed given", () => {
+    const kind = jugs();
+    const seen: At[] = [];
+    const spy: typeof kind = {
+      ...kind,
+      play: (scene, state, move, at) => {
+        seen.push(at);
+        return kind.play(scene, state, move, at);
+      },
+    };
+    const result = stateGraph(spy, { capacities: [3, 5] }, seed);
+    if (!result.ok) {
+      throw new Error("undecided");
+    }
+    expect(seen.every((at) => at.seed === seed)).toBe(true);
+    expect(seen[0]?.version).toBe(0);
+    expect(Math.max(...seen.map((at) => at.version))).toBe(result.graph.layers.length - 1);
+  });
+
+  test("marks no goal and no distance on a scene with no goal", () => {
+    const result = stateGraph(jugs(), { capacities: [3, 5] }, seed);
+    if (!result.ok) {
+      throw new Error("undecided");
+    }
+    expect(result.graph.nodes.length).toBe(16);
+    expect(result.graph.nodes.every((node) => !node.goal && node.distance === null)).toBe(true);
+  });
+});

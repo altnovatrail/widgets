@@ -1,0 +1,533 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/1.3/cells.schema.json",
+  "title": "A scene of the widget kind cells",
+  "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
+  "type": "object",
+  "properties": {
+    "sheet": {
+      "description": "The sheet as the scene gives it.",
+      "$ref": "#/$defs/sheet",
+      "unevaluatedProperties": false
+    },
+    "operations": {
+      "description": "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
+      "type": "object",
+      "properties": {
+        "fold": {
+          "description": "Fold the sheet along a line of its grid and open it again: every cell that lands on a cell of the colour takes it too, a hole neither taking it nor passing it on.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour the folds pass on.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "paint": {
+          "description": "Paint a cell, any but a hole, with the colour.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour the learner paints with.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "step": {
+          "description": "A piece that steps across a side of its cell into the next cell, never into a hole or through a wall.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the piece stands on at the scene's start, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "knight": {
+          "description": "A chess knight: it jumps two cells in a line and one to the side, over walls and holes, never landing on a hole.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the piece stands on at the scene's start, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "bishop": {
+          "description": "A chess bishop: it goes any number of cells along a diagonal, past walls, but never onto or past a hole.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the piece stands on at the scene's start, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "paper": {
+          "description": "Fold the sheet over in layers along lines of its grid, each fold laying the part on one side over the other, no wider than it; then punch a place through every layer, which opens the sheet. No parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "goal": {
+      "description": "What a state is to meet, one goal by its name with its parameters.",
+      "type": "object",
+      "properties": {
+        "all_painted": {
+          "description": "Every cell of the sheet but the holes carries the colour.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour every cell is to carry.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "cells_painted": {
+          "description": "Every cell of the list carries the colour; the others may carry any mark.",
+          "type": "object",
+          "properties": {
+            "cells": {
+              "description": "The cells to carry the colour, none of them a hole, none named twice.",
+              "type": "array",
+              "items": {
+                "description": "A cell to carry the colour.",
+                "$ref": "#/$defs/cell"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "color": {
+              "description": "The colour the cells are to carry.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            }
+          },
+          "required": [
+            "cells",
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "step_on": {
+          "description": "The piece step stands on the cell; no move reaches it in a scene that does not allow the piece.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "knight_on": {
+          "description": "The piece knight stands on the cell; no move reaches it in a scene that does not allow the piece.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "bishop_on": {
+          "description": "The piece bishop stands on the cell; no move reaches it in a scene that does not allow the piece.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "quarter_turn_symmetric": {
+          "description": "The cells of the colour are the same after a quarter turn of the sheet about its centre; the sheet is square.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour of the cells.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "mirror_symmetric": {
+          "description": "The cells of the colour are the same in the mirror of a line of the grid.",
+          "type": "object",
+          "properties": {
+            "line": {
+              "description": "The mirror line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+              "type": "string",
+              "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+            },
+            "color": {
+              "description": "The colour of the cells.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            }
+          },
+          "required": [
+            "line",
+            "color"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1,
+      "unevaluatedProperties": false
+    }
+  },
+  "required": [
+    "sheet",
+    "operations"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "cell": {
+      "description": "A cell by its name: its row by a letter from the top, A to Z, and its column by a number from the left, 1 to 26.",
+      "type": "string",
+      "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6])$"
+    },
+    "mark": {
+      "description": "What a cell carries: a colour, a whole number written in it, or both.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "A colour, by its name.",
+          "enum": [
+            "red",
+            "blue",
+            "green",
+            "yellow"
+          ]
+        },
+        "number": {
+          "description": "A whole number written in the cell.",
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      },
+      "minProperties": 1
+    },
+    "marks": {
+      "description": "The marks of cells, each by the cell's name; a cell with no mark is left out.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/cell"
+      },
+      "additionalProperties": {
+        "description": "The mark of the cell.",
+        "$ref": "#/$defs/mark",
+        "unevaluatedProperties": false
+      }
+    },
+    "sheet": {
+      "description": "Rows and columns of cells, the cells cut out, the walls between cells, and the marks the cells carry.",
+      "type": "object",
+      "properties": {
+        "rows": {
+          "description": "The count of rows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 26
+        },
+        "cols": {
+          "description": "The count of columns.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 26
+        },
+        "holes": {
+          "description": "The cells cut out, never every cell: nothing lies on them, and nothing passes through them.",
+          "type": "array",
+          "items": {
+            "description": "A cell cut out.",
+            "$ref": "#/$defs/cell"
+          },
+          "uniqueItems": true
+        },
+        "walls": {
+          "description": "The walls, each between two cells that share a side, neither of them a hole: nothing passes through a wall.",
+          "type": "array",
+          "items": {
+            "description": "A wall, by the two cells it stands between.",
+            "type": "array",
+            "prefixItems": [
+              {
+                "description": "A cell on one side.",
+                "$ref": "#/$defs/cell"
+              },
+              {
+                "description": "The cell on the other side.",
+                "$ref": "#/$defs/cell"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "marks": {
+          "description": "The marks the cells carry at the scene's start, none on a hole.",
+          "$ref": "#/$defs/marks"
+        }
+      },
+      "required": [
+        "rows",
+        "cols"
+      ]
+    },
+    "move": {
+      "description": "A move: one member, named by the operation it plays, holding what a move of the operation holds.",
+      "type": "object",
+      "properties": {
+        "fold": {
+          "description": "A fold along a line of the grid.",
+          "type": "object",
+          "properties": {
+            "line": {
+              "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+              "type": "string",
+              "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+            }
+          },
+          "required": [
+            "line"
+          ],
+          "unevaluatedProperties": false
+        },
+        "paint": {
+          "description": "Paint one cell.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell to paint.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "step": {
+          "description": "A move of the piece to another cell.",
+          "type": "object",
+          "properties": {
+            "to": {
+              "description": "The cell the piece goes to.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "unevaluatedProperties": false
+        },
+        "knight": {
+          "description": "A move of the piece to another cell.",
+          "type": "object",
+          "properties": {
+            "to": {
+              "description": "The cell the piece goes to.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "unevaluatedProperties": false
+        },
+        "bishop": {
+          "description": "A move of the piece to another cell.",
+          "type": "object",
+          "properties": {
+            "to": {
+              "description": "The cell the piece goes to.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "unevaluatedProperties": false
+        },
+        "paper": {
+          "description": "A fold of the paper, or the punch.",
+          "type": "object",
+          "properties": {
+            "fold": {
+              "description": "A fold along a line of the grid within the paper.",
+              "type": "object",
+              "properties": {
+                "line": {
+                  "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+                  "type": "string",
+                  "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+                },
+                "lay": {
+                  "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
+                  "enum": [
+                    "left",
+                    "right",
+                    "top",
+                    "bottom"
+                  ]
+                }
+              },
+              "required": [
+                "line",
+                "lay"
+              ],
+              "unevaluatedProperties": false
+            },
+            "punch": {
+              "description": "A punch through every layer at a place of the paper, which opens it.",
+              "type": "object",
+              "properties": {
+                "cell": {
+                  "description": "The place, by the name of the cell of the sheet it is.",
+                  "$ref": "#/$defs/cell"
+                }
+              },
+              "required": [
+                "cell"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "state": {
+      "description": "A state: the cells' marks, and a member for each operation of the scene that keeps one.",
+      "type": "object",
+      "properties": {
+        "marks": {
+          "description": "The marks the cells carry now.",
+          "$ref": "#/$defs/marks"
+        },
+        "step_at": {
+          "description": "The cell the piece step stands on.",
+          "$ref": "#/$defs/cell"
+        },
+        "knight_at": {
+          "description": "The cell the piece knight stands on.",
+          "$ref": "#/$defs/cell"
+        },
+        "bishop_at": {
+          "description": "The cell the piece bishop stands on.",
+          "$ref": "#/$defs/cell"
+        },
+        "paper": {
+          "description": "The paper: where its cells lie while it is folded, or the cells punched.",
+          "type": "object",
+          "properties": {
+            "folded": {
+              "description": "Each cell of the sheet that lies off its own place now, by its name, with the place it lies on; a cell on its own place, and a hole, which is no paper, are left out.",
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/cell"
+              },
+              "additionalProperties": {
+                "description": "The place the cell lies on.",
+                "$ref": "#/$defs/cell"
+              }
+            },
+            "punched": {
+              "description": "The cells the punch went through, in reading order, no hole among them: the sheet is open, and nothing is played after it.",
+              "type": "array",
+              "items": {
+                "description": "A cell punched.",
+                "$ref": "#/$defs/cell"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "marks"
+      ]
+    }
+  }
+}

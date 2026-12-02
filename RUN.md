@@ -48,4 +48,4 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 
 ## Table 1. Current epic — none
 
-The last done epic is E1, archived in [docs/plan/E1.md](docs/plan/E1.md). The next one the author picks from [run/EPICS.md](run/EPICS.md).
+The last done epic is E2, archived in [docs/plan/E2.md](docs/plan/E2.md). The next one the author picks from [run/EPICS.md](run/EPICS.md).

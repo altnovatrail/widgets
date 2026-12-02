@@ -1,0 +1,62 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": [
+      "cores/**",
+      "kinds/**",
+      "scripts/**",
+      "*.ts",
+      "*.json",
+      "!package-lock.json",
+      "!kinds/*/*.schema.json"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["cores/**/*.ts", "kinds/**/*.ts", "!**/*.test.ts", "!**/*.check.ts"],
+      "plugins": ["./biome/layer.grit"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "Date": "The layer has no clock: a state never depends on when it is computed.",
+                  "performance": "The layer has no clock: a state never depends on when it is computed.",
+                  "setTimeout": "The layer has no timers: a state never depends on when it is computed.",
+                  "setInterval": "The layer has no timers: a state never depends on when it is computed.",
+                  "setImmediate": "The layer has no timers: a state never depends on when it is computed.",
+                  "queueMicrotask": "The layer has no timers: a state never depends on when it is computed.",
+                  "requestAnimationFrame": "The layer has no timers: a state never depends on when it is computed.",
+                  "crypto": "The layer draws nothing at random but from the place of the seed a version names.",
+                  "globalThis": "The layer reaches no global of its host: it runs alike in Node and in a browser.",
+                  "window": "The layer has no DOM: it runs alike in Node at a module's build and on the device.",
+                  "self": "The layer has no DOM: it runs alike in Node at a module's build and on the device.",
+                  "document": "The layer has no DOM: it runs alike in Node at a module's build and on the device.",
+                  "navigator": "The layer has no DOM: it runs alike in Node at a module's build and on the device.",
+                  "process": "The layer has no Node: it runs alike in Node at a module's build and on the device.",
+                  "require": "The layer has no Node and no dependency at run time.",
+                  "Function": "The layer compiles no code from text: what it runs, the rules above see.",
+                  "Intl": "The layer reads no locale of the device: the same input gives the same output everywhere.",
+                  "WeakRef": "The layer depends on no timing of garbage collection.",
+                  "FinalizationRegistry": "The layer depends on no timing of garbage collection."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

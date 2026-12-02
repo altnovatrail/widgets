@@ -5,9 +5,20 @@ What the [README](../README.md) of the repository leaves out, which says only wh
 - [architecture.md](architecture.md) — the component: what it does and does not do, its data and links, what is still to decide, and its design as decided.
 - [decisions.md](decisions.md) — the decision log: what was decided, why, and what was rejected.
 - [sources.md](sources.md) — the records of the facts no run checks that the documents rest on, each with its address, the date read and a quote.
-- [measurements.md](measurements.md) — the results of the repository's measurements: the Claude Code sessions of each epic at its archive.
+- [measurements.md](measurements.md) — the results of the repository's measurements: the Claude Code sessions of each epic at its archive, and the state graphs of the kind `cells`.
 - [draft/](draft/README.md) — temporary: the research and prototype pages the repository was set up from, deleted once every widget kind has its first version.
-- [RUN.md](../RUN.md) — the work plan, in epics; the bodies of done tasks are in the epic archives, in Russian: [epic E1](plan/E1.md).
+- [RUN.md](../RUN.md) — the work plan, in epics; the bodies of done tasks are in the epic archives, in Russian: [epic E1](plan/E1.md), [epic E2](plan/E2.md).
 - `run/` — the plan's other tables: [the epics for later](../run/EPICS.md), [the open questions](../run/QUESTIONS.md), [the technical debt](../run/DEBT.md) and [the tasks outside an epic](../run/TASKS.md).
+
+## Build and check
+
+Open the repository in VS Code and choose "Reopen in Container": the container has Node, just and every other tool the checks need, and the npm packages install themselves from `package-lock.json` on the first recipe that needs them.
+
+- `just ci` — the four checks CI runs on a pull request: formatting, lint and types; the package's build, the tests with their coverage, and the package checked from its archive, installed in a fresh folder; the advisories of what the package ships with; the licenses of every package. Run it before a pull request.
+- `just build` — build the npm package `@altnovatrail/widgets` into `lib/`: the widget kinds' rules and solvers, which a module's build imports.
+- `just fmt` — format and fix the code the way the checks want it.
+- `just schemas` — write each widget kind's JSON Schema anew from its operations and goals, after a change of them.
+- `just -f spec/justfile docs-check-repo` — the documents.
+- `just --list` — every recipe, with what it does.
 
 The working rules, for people and coding agents alike, are in [CLAUDE.md](../CLAUDE.md) and [AGENTS.md](../AGENTS.md). The platform's shared vocabulary, formats, contracts and decisions are in [spec](https://github.com/altnovatrail/spec), checked out here as a git submodule: clone this repository with `git clone --recurse-submodules`.

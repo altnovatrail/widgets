@@ -1,0 +1,414 @@
+// After just build: the package the way a module's build takes it.
+//
+//   node scripts/package.ts
+//
+// From the repository's root. The manifest gives the entry points of the cores and of every kind
+// and depends on nothing; npm pack takes the build, the schemas and every scene vector, and nothing
+// of the sources, the tests or the tools. The archive is then installed in a fresh folder outside
+// the repository, where a name resolves to nothing but what the archive holds, and nothing else
+// may be installed with it: this script copies itself there and runs as the consumer, importing
+// each entry point by the package's name and proving every vector by the installed build; and the
+// declarations type-check a consumer there, with their own types checked too. Inside the
+// repository the package's name would resolve to the working tree, which holds what the archive
+// may lack.
+//
+// The script imports nothing but Node's own modules, so that its copy runs where only the archive
+// is installed.
+
+import { execFileSync } from "node:child_process";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
+
+const NAME = "@altnovatrail/widgets";
+
+/** The fields by which a package depends on another at run time: the package has none. */
+const DEPENDENCIES = [
+  "dependencies",
+  "peerDependencies",
+  "optionalDependencies",
+  "bundleDependencies",
+  "bundledDependencies",
+];
+
+/** A target of an entry point: a module with its declarations, or a file of JSON as it is. */
+type Target = string | { readonly types: string; readonly default: string };
+
+/**
+ * The entry points of the package and their targets: its manifest, for the version a consumer
+ * took; the interface of a kind, the canonical key and the search core, the schema of vectors; and
+ * for each kind its module, its schema and its vectors.
+ */
+export function expectedExports(kinds: readonly string[]): Record<string, Target> {
+  const module = (path: string): Target => ({
+    types: `./lib/${path}.d.ts`,
+    default: `./lib/${path}.js`,
+  });
+  const entries: Record<string, Target> = {
+    "./package.json": "./package.json",
+    "./cores/kind": module("cores/kind"),
+    "./cores/key": module("cores/key"),
+    "./cores/search": module("cores/search"),
+    "./cores/vector.schema.json": "./cores/vector.schema.json",
+  };
+  for (const kind of kinds) {
+    entries[`./kinds/${kind}`] = module(`kinds/${kind}/index`);
+    entries[`./kinds/${kind}/${kind}.schema.json`] = `./kinds/${kind}/${kind}.schema.json`;
+    entries[`./kinds/${kind}/vectors/*`] = `./kinds/${kind}/vectors/*`;
+  }
+  return entries;
+}
+
+/** The files the targets name, each relative to the package's root, the pattern of vectors aside. */
+export function targetFiles(kinds: readonly string[]): string[] {
+  return Object.values(expectedExports(kinds))
+    .flatMap((target) => (typeof target === "string" ? [target] : [target.types, target.default]))
+    .filter((target) => !target.endsWith("*"))
+    .map((target) => target.slice("./".length));
+}
+
+/** Every problem with package.json: a dependency, the module system, an entry point. */
+export function manifestProblems(
+  manifest: Readonly<Record<string, unknown>>,
+  kinds: readonly string[],
+): string[] {
+  const problems: string[] = [];
+  for (const field of DEPENDENCIES) {
+    if (field in manifest) {
+      problems.push(`package.json has ${field}, and the package depends on nothing at run time`);
+    }
+  }
+  if (manifest.type !== "module") problems.push("package.json does not make the package ESM");
+  const exports = (manifest.exports ?? {}) as Readonly<Record<string, unknown>>;
+  const expected = expectedExports(kinds);
+  for (const [entry, target] of Object.entries(expected)) {
+    // As a string, so that the order of the conditions counts: TypeScript reads types first.
+    if (JSON.stringify(exports[entry]) !== JSON.stringify(target)) {
+      problems.push(
+        `exports["${entry}"] is ${JSON.stringify(exports[entry])}, not ${JSON.stringify(target)}`,
+      );
+    }
+  }
+  for (const entry of Object.keys(exports)) {
+    if (!(entry in expected))
+      problems.push(`exports names ${entry}, which is no core's and no kind's`);
+  }
+  return problems;
+}
+
+/** The files npm always adds besides those package.json names. */
+const ALWAYS = new Set(["package.json", "README.md", "LICENSE"]);
+/** A file of the build: JavaScript or a declaration, at any depth under lib/cores or lib/kinds. */
+const BUILT = /^lib\/(cores|kinds)\/(?:[^/]+\/)*[^/]+\.(js|d\.ts)$/;
+/** What the build leaves out: tests and type checks. */
+const NOT_SHIPPED = /\.(test|check)\.(js|d\.ts)$/;
+
+/** Every problem with the files npm pack takes, against each kind's vectors in the tree. */
+export function packProblems(
+  paths: readonly string[],
+  kinds: readonly string[],
+  vectors: Readonly<Record<string, readonly string[]>>,
+): string[] {
+  const problems: string[] = [];
+  const data = new Set(["cores/vector.schema.json"]);
+  for (const kind of kinds) {
+    data.add(`kinds/${kind}/${kind}.schema.json`);
+    for (const file of vectors[kind] ?? []) data.add(`kinds/${kind}/vectors/${file}`);
+  }
+  for (const path of paths) {
+    if (ALWAYS.has(path) || data.has(path)) continue;
+    if (!BUILT.test(path) || NOT_SHIPPED.test(path)) {
+      problems.push(`npm pack takes ${path}, which is not part of the package`);
+    }
+  }
+  for (const path of new Set(["package.json", "LICENSE", ...targetFiles(kinds), ...data])) {
+    if (!paths.includes(path)) problems.push(`npm pack leaves out ${path}`);
+  }
+  return problems;
+}
+
+/** The package as a consumer has it, each entry point named without the package's name. */
+export interface Installed {
+  import(entry: string): Promise<Readonly<Record<string, unknown>>>;
+  /** The JSON of the file an entry point resolves to. */
+  json(entry: string): unknown;
+  /** The files of a kind's vectors, from the folder beside the kind's schema. */
+  vectors(kind: string): readonly string[];
+}
+
+/**
+ * Every problem a consumer meets: an entry point that does not load or lacks what it gives, a
+ * schema without its $id, a kind with no vector, and a vector whose proof the package's solver does
+ * not give.
+ */
+export async function consumerProblems(
+  kinds: readonly string[],
+  installed: Installed,
+): Promise<string[]> {
+  const problems: string[] = [];
+  const load = async (entry: string): Promise<Readonly<Record<string, unknown>>> => {
+    try {
+      return await installed.import(entry);
+    } catch (error) {
+      problems.push(`${NAME}/${entry} does not load: ${(error as Error).message}`);
+      return {};
+    }
+  };
+  const json = (entry: string): Readonly<Record<string, unknown>> | undefined => {
+    try {
+      return installed.json(entry) as Readonly<Record<string, unknown>>;
+    } catch (error) {
+      problems.push(`${NAME}/${entry} cannot be read: ${(error as Error).message}`);
+      return undefined;
+    }
+  };
+  const schema = (entry: string): void => {
+    const read = json(entry);
+    if (read !== undefined && typeof read.$id !== "string") {
+      problems.push(`${NAME}/${entry} has no $id`);
+    }
+  };
+
+  const manifest = json("package.json");
+  if (manifest !== undefined && manifest.name !== NAME) {
+    problems.push(`${NAME}/package.json names ${String(manifest.name)}`);
+  }
+  await load("cores/kind");
+  const { canonicalKey } = await load("cores/key");
+  if (typeof canonicalKey !== "function") problems.push(`${NAME}/cores/key gives no canonicalKey`);
+  const { prove, proofJson, stateGraph } = await load("cores/search");
+  if (typeof stateGraph !== "function") problems.push(`${NAME}/cores/search gives no stateGraph`);
+  if (typeof prove !== "function" || typeof proofJson !== "function") {
+    problems.push(`${NAME}/cores/search gives no prove and proofJson`);
+    return problems;
+  }
+  schema("cores/vector.schema.json");
+
+  for (const kind of kinds) {
+    const entry = await load(`kinds/${kind}`);
+    const given = entry[kind] as { readonly limit?: unknown } | undefined;
+    if (
+      typeof given !== "object" ||
+      given === null ||
+      typeof entry.limit !== "number" ||
+      given.limit !== entry.limit
+    ) {
+      problems.push(`${NAME}/kinds/${kind} does not give the kind ${kind} and its limit`);
+      continue;
+    }
+    schema(`kinds/${kind}/${kind}.schema.json`);
+    let files: readonly string[] = [];
+    try {
+      files = installed.vectors(kind);
+    } catch (error) {
+      problems.push(`the vectors of ${kind} cannot be listed: ${(error as Error).message}`);
+    }
+    if (files.length === 0) problems.push(`the package has no vector of ${kind}`);
+    for (const file of files) {
+      const vector = json(`kinds/${kind}/vectors/${file}`);
+      if (vector === undefined) continue;
+      try {
+        const proof = proofJson(prove(given, vector.scene, vector.seed));
+        if (!isDeepStrictEqual(proof, vector.proof)) {
+          problems.push(`${kind}/vectors/${file}: the package proves ${JSON.stringify(proof)}`);
+        }
+      } catch (error) {
+        problems.push(`${kind}/vectors/${file}: the package throws: ${(error as Error).message}`);
+      }
+    }
+  }
+  return problems;
+}
+
+/** A consumer in TypeScript of every entry point that has declarations. */
+export function typedConsumer(kinds: readonly string[]): string {
+  const lines = [
+    `import type { Json, ProofJson } from "${NAME}/cores/kind";`,
+    `import { canonicalKey } from "${NAME}/cores/key";`,
+    `import { proofJson, prove, stateGraph } from "${NAME}/cores/search";`,
+    ...kinds.map((kind, i) => `import * as kind${i} from "${NAME}/kinds/${kind}";`),
+    `export const key: string = canonicalKey(["scene", 0] satisfies Json);`,
+  ];
+  kinds.forEach((kind, i) => {
+    lines.push(
+      `export const proof${i}: ProofJson = proofJson(prove(kind${i}["${kind}"], {}, "0"));`,
+    );
+    lines.push(`export const limit${i}: number = kind${i}.limit;`);
+    lines.push(`export const graph${i}: boolean = stateGraph(kind${i}["${kind}"], {}, "0").ok;`);
+  });
+  return `${lines.join("\n")}\n`;
+}
+
+/** The package as the consumer's folder has it installed. */
+function installedHere(): Installed {
+  const path = (entry: string): string => fileURLToPath(import.meta.resolve(`${NAME}/${entry}`));
+  return {
+    import: (entry) => import(`${NAME}/${entry}`),
+    json: (entry) => JSON.parse(readFileSync(path(entry), "utf8")),
+    vectors: (kind) =>
+      readdirSync(join(dirname(path(`kinds/${kind}/${kind}.schema.json`)), "vectors"))
+        .filter((file) => file.endsWith(".json"))
+        .sort(),
+  };
+}
+
+/** The files of JSON in a folder of the tree, none where it has no such folder. */
+const jsonFiles = (folder: string): string[] =>
+  existsSync(folder)
+    ? readdirSync(folder)
+        .filter((file) => file.endsWith(".json"))
+        .sort()
+    : [];
+
+/** Node's program run by this very Node, with its output; npm and tsc are looked up in no PATH. */
+function run(script: string, args: readonly string[], cwd: string): string {
+  return execFileSync(process.execPath, [script, ...args], {
+    cwd,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+}
+
+/** What a program that failed printed, or the error's message where it printed nothing. */
+function failure(error: unknown): string {
+  const { stdout, stderr, message } = error as {
+    stdout?: string;
+    stderr?: string;
+    message: string;
+  };
+  const printed = `${stdout ?? ""}${stderr ?? ""}`.trim();
+  return printed === "" ? message : printed;
+}
+
+/**
+ * Every problem with the package, from the repository's root, after just build: the manifest, the
+ * archive npm pack makes, and the archive installed in a fresh folder, where the consumer runs and
+ * the declarations are type-checked.
+ */
+export async function check(): Promise<string[]> {
+  const manifest = JSON.parse(readFileSync("package.json", "utf8")) as Record<string, unknown>;
+  const kinds = readdirSync("kinds", { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  const vectors = Object.fromEntries(
+    kinds.map((kind) => [kind, jsonFiles(`kinds/${kind}/vectors`)]),
+  );
+
+  const problems = manifestProblems(manifest, kinds);
+  for (const file of targetFiles(kinds)) {
+    if (!existsSync(file)) problems.push(`${file} is not there: just build makes lib/`);
+  }
+  if (problems.length > 0) return problems;
+
+  // The npm that comes with this very Node, by its path in Node's distribution.
+  const npm = join(
+    dirname(process.execPath),
+    "..",
+    "lib",
+    "node_modules",
+    "npm",
+    "bin",
+    "npm-cli.js",
+  );
+  if (!existsSync(npm)) return [`npm is not at ${npm}, beside this Node`];
+  const tsc = join("node_modules", "typescript", "bin", "tsc");
+
+  const work = mkdtempSync(join(tmpdir(), "widgets-package-"));
+  let step = "npm pack";
+  try {
+    const packed = JSON.parse(
+      run(npm, ["pack", "--json", "--ignore-scripts", "--pack-destination", work], "."),
+    ) as { filename: string; files: { path: string }[] }[];
+    const archive = packed[0];
+    if (archive === undefined) return ["npm pack made no archive"];
+    problems.push(
+      ...packProblems(
+        archive.files.map((file) => file.path),
+        kinds,
+        vectors,
+      ),
+    );
+
+    const consumer = join(work, "consumer");
+    mkdirSync(consumer);
+    writeFileSync(
+      join(consumer, "package.json"),
+      `${JSON.stringify({ name: "consumer", private: true, type: "module" })}\n`,
+    );
+    step = "installing the archive";
+    run(
+      npm,
+      [
+        "install",
+        join(work, archive.filename),
+        ...["--offline", "--ignore-scripts", "--no-audit", "--no-fund"],
+        ...["--cache", join(work, "cache")],
+      ],
+      consumer,
+    );
+    const modules = join(consumer, "node_modules");
+    const installed = readdirSync(modules)
+      .filter((name) => !name.startsWith("."))
+      .flatMap((name) =>
+        name.startsWith("@")
+          ? readdirSync(join(modules, name)).map((sub) => `${name}/${sub}`)
+          : [name],
+      );
+    if (!isDeepStrictEqual(installed, [NAME])) {
+      problems.push(`installing the archive installs ${installed.join(", ")}, not ${NAME} alone`);
+    }
+
+    step = "the consumer";
+    copyFileSync(fileURLToPath(import.meta.url), join(consumer, "package.ts"));
+    problems.push(...(JSON.parse(run("package.ts", ["consumer", ...kinds], consumer)) as string[]));
+
+    writeFileSync(join(consumer, "typed.ts"), typedConsumer(kinds));
+    writeFileSync(
+      join(consumer, "tsconfig.json"),
+      `${JSON.stringify({
+        compilerOptions: {
+          target: "ES2022",
+          lib: ["ES2022"],
+          module: "NodeNext",
+          moduleResolution: "NodeNext",
+          types: [],
+          strict: true,
+          noEmit: true,
+          skipLibCheck: false,
+        },
+        files: ["typed.ts"],
+      })}\n`,
+    );
+    step = "the declarations' type check of a consumer";
+    run(tsc, ["-p", join(consumer, "tsconfig.json")], ".");
+  } catch (error) {
+    problems.push(`${step} failed:\n${failure(error)}`);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+  return problems;
+}
+
+if (import.meta.main) {
+  if (process.argv[2] === "consumer") {
+    console.log(JSON.stringify(await consumerProblems(process.argv.slice(3), installedHere())));
+  } else {
+    const problems = await check();
+    for (const problem of problems) console.log(`package: ${problem}`);
+    const count = problems.length;
+    console.log(count === 0 ? "package: ok" : `package: ${count} problem${count === 1 ? "" : "s"}`);
+    process.exitCode = count === 0 ? 0 : 1;
+  }
+}

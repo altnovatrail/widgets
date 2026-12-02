@@ -1,0 +1,85 @@
+# widgets's own recipes: the package's build, and the four checks .github's typescript.yml runs in
+# CI, one job each, in a new container of a stage of .devcontainer/Dockerfile — ci-test in
+# toolchain, and ci-lint, ci-vuln and ci-licenses in toolchain-core, which start no browser — as the
+# runner's user, with HOME=/tmp and with CI from the step's environment. No test runs in a browser
+# yet, so there is no recipe ci-engines. Only ci-licenses reads spec/: it runs spec's recipes
+# licenses-check-repo and release-verify-npm, and the licenses job alone gets the submodule. The
+# code and its tests read nothing of spec/, and the documents are checked by spec's own recipe,
+# just -f spec/justfile docs-check-repo.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# The tools are the packages package-lock.json pins, run from where npm ci puts them: nothing is
+# fetched on the fly.
+bin := "node_modules/.bin"
+
+# Run the four checks CI runs, before a pull request.
+ci: ci-lint ci-test ci-vuln ci-licenses
+
+# Fail on code Biome would format or flag — the layer's sources by the rules of the layer too, in
+# biome.json and biome/layer.grit — and on a type error in either program: the layer of cores and
+# kinds, which sees neither the DOM nor Node, and the tests, the scripts and the configuration,
+# which see Node.
+ci-lint: _install
+    {{ bin }}/biome ci
+    {{ bin }}/tsc --noEmit -p tsconfig.layer.json
+    {{ bin }}/tsc --noEmit -p tsconfig.node.json
+
+# Build the package, then run the tests in Node with the coverage of the layer's sources and the
+# scripts, which .github's TypeScript wrapper sends to Codecov from coverage/lcov.info. The tests
+# import the sources, but for that of scripts/package.ts, which checks the build the way a module's
+# build takes it: from its archive, installed where nothing else is. node scripts/package.ts runs
+# the same check alone.
+ci-test: build
+    {{ bin }}/vitest run --coverage
+
+# Fail on a published advisory, high or above, for a package the package ships with: it ships with
+# none, so the check holds the line for the first one. Of the tools of development, Dependabot's
+# alerts tell. npm audit reads the lock file and asks the registry, so nothing is installed first.
+ci-vuln:
+    npm audit --omit=dev --audit-level=high
+
+# The checks of package-lock.json. First, fail if a package of it, the tools of development too,
+# carries a license that spec's list does not allow and is no exception that licenses.json names.
+# The list, the reading of SPDX expressions and the rule of an exception are spec's, at the tag
+# spec/ is on. That reads the lock file, licenses.json and spec/ at its tag, and installs nothing.
+# Then, fail unless each package of @altnovatrail in the lock file is the signed file of its
+# release, by spec's release-verify-npm; the lock file holds none yet, and the check is there for
+# the first one. It installs spec/tools from spec's lock file and reads Sigstore, the registry and
+# GitHub, so spec/ has to be checked out, and the network reachable. spec's recipes run under this
+# same just.
+ci-licenses:
+    {{ quote(just_executable()) }} -f spec/justfile licenses-check-repo package-lock.json licenses.json
+    {{ quote(just_executable()) }} -f spec/justfile release-verify-npm package-lock.json
+
+# Build the package into lib/: the layer's JavaScript and its declarations, by the layer's own
+# program. lib/ is emptied first, so that no file of an older build ships.
+build: _install
+    rm -rf lib
+    {{ bin }}/tsc -p tsconfig.build.json
+
+# Write each kind's JSON Schema anew from its registry — kinds/<kind>/<kind>.schema.json —, after a
+# change of an operation, a goal or the sheet: ci-test fails while a file differs from what its
+# registry assembles. The file is written by a test, as Vitest writes a file snapshot. The scene
+# vectors are left out: they read the file as it was before the run, and pass once it is written.
+schemas: _install
+    {{ bin }}/vitest run --update --exclude kinds/vectors.test.ts kinds
+
+# Format and fix the code in place, the way ci-lint checks it.
+fmt: _install
+    {{ bin }}/biome check --write
+
+# Install the packages from package-lock.json, again whenever package.json or the lock file changes:
+# the stamp holds their hashes, as spec's _tools does. In CI each job starts from a fresh checkout,
+# so it always installs. Package scripts never run: .npmrc sets ignore-scripts, and the flag says it
+# again.
+[private]
+_install:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    stamp=node_modules/.installed-from
+    wanted="$(sha256sum package.json package-lock.json)"
+    if [[ ! -f "$stamp" || "$(cat "$stamp")" != "$wanted" ]]; then
+        npm ci --ignore-scripts --no-audit --no-fund
+        printf '%s\n' "$wanted" > "$stamp"
+    fi

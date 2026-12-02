@@ -1,0 +1,118 @@
+{
+  "description": "The course's task cube-12-d2-1: a sheet of 2 by 6 folded along v2, its left part over its right, and punched at A3, which opens it with 2 cells punched, A2 and A3. The scene has no goal. A fold off the middle lays the narrower part over the wider: the left part of v4 is wider and is refused, the right part is not.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 6
+    },
+    "operations": {
+      "paper": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folded": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v2",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "A1": "A4",
+              "A2": "A3",
+              "B1": "B4",
+              "B2": "B3"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "A3"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["A2", "A3"]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v4",
+              "lay": "left"
+            }
+          }
+        },
+        "refused": "overhang"
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v4",
+              "lay": "right"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "A5": "A4",
+              "A6": "A3",
+              "B5": "B4",
+              "B6": "B3"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "A1"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["A1"]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

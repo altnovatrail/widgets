@@ -1,0 +1,113 @@
+{
+  "description": "A knight and a bishop on one sheet of 4 by 4 with B2 cut out. The bishop on A1 cannot pass the hole on its one diagonal, so its goal, D4, cannot be met, and the whole state graph is the witness; the knight jumps past the hole, never onto it, and onto A1, where the bishop stands: two pieces know nothing of each other.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "holes": ["B2"]
+    },
+    "operations": {
+      "knight": {
+        "cell": "C1"
+      },
+      "bishop": {
+        "cell": "A1"
+      }
+    },
+    "goal": {
+      "bishop_on": {
+        "cell": "D4"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "knight_at": "C1",
+      "bishop_at": "A1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "bishop": {
+            "to": "C3"
+          }
+        },
+        "refused": "blocked"
+      }
+    ],
+    [
+      {
+        "move": {
+          "knight": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "knight_at": "A2",
+          "bishop_at": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "knight": {
+            "to": "B2"
+          }
+        },
+        "refused": "hole"
+      },
+      {
+        "move": {
+          "knight": {
+            "to": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "knight_at": "C1",
+          "bishop_at": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "knight": {
+            "to": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "knight_at": "B3",
+          "bishop_at": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "knight": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "knight_at": "A1",
+          "bishop_at": "A1"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 3, 5, 5, 1]
+    },
+    "ends": []
+  }
+}

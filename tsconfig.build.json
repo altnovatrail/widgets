@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.layer.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "composite": false,
+    "declaration": true,
+    "rootDir": ".",
+    "outDir": "./lib"
+  },
+  "exclude": ["**/*.test.ts", "**/*.check.ts"]
+}
