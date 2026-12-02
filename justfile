@@ -1,11 +1,11 @@
-# widgets's own recipes: the four checks .github's typescript.yml runs in CI, one job each, in a new
-# container of a stage of .devcontainer/Dockerfile — ci-test in toolchain, and ci-lint, ci-vuln and
-# ci-licenses in toolchain-core, which start no browser — as the runner's user, with HOME=/tmp and
-# with CI from the step's environment. No test runs in a browser yet, so there is no recipe
-# ci-engines. Only ci-licenses reads spec/: it runs spec's recipes licenses-check-repo and
-# release-verify-npm, and the licenses job alone gets the submodule. The code and its tests read
-# nothing of spec/, and the documents are checked by spec's own recipe, just -f spec/justfile
-# docs-check-repo.
+# widgets's own recipes: the package's build, and the four checks .github's typescript.yml runs in
+# CI, one job each, in a new container of a stage of .devcontainer/Dockerfile — ci-test in
+# toolchain, and ci-lint, ci-vuln and ci-licenses in toolchain-core, which start no browser — as the
+# runner's user, with HOME=/tmp and with CI from the step's environment. No test runs in a browser
+# yet, so there is no recipe ci-engines. Only ci-licenses reads spec/: it runs spec's recipes
+# licenses-check-repo and release-verify-npm, and the licenses job alone gets the submodule. The
+# code and its tests read nothing of spec/, and the documents are checked by spec's own recipe,
+# just -f spec/justfile docs-check-repo.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
@@ -25,9 +25,12 @@ ci-lint: _install
     {{ bin }}/tsc --noEmit -p tsconfig.layer.json
     {{ bin }}/tsc --noEmit -p tsconfig.node.json
 
-# Run the tests in Node with the coverage of the layer's sources and the scripts, which .github's
-# TypeScript wrapper sends to Codecov from coverage/lcov.info.
-ci-test: _install
+# Build the package, then run the tests in Node with the coverage of the layer's sources and the
+# scripts, which .github's TypeScript wrapper sends to Codecov from coverage/lcov.info. The tests
+# import the sources, but for that of scripts/package.ts, which checks the build the way a module's
+# build takes it: from its archive, installed where nothing else is. node scripts/package.ts runs
+# the same check alone.
+ci-test: build
     {{ bin }}/vitest run --coverage
 
 # Fail on a published advisory, high or above, for a package the package ships with: it ships with
@@ -48,6 +51,12 @@ ci-vuln:
 ci-licenses:
     {{ quote(just_executable()) }} -f spec/justfile licenses-check-repo package-lock.json licenses.json
     {{ quote(just_executable()) }} -f spec/justfile release-verify-npm package-lock.json
+
+# Build the package into lib/: the layer's JavaScript and its declarations, by the layer's own
+# program. lib/ is emptied first, so that no file of an older build ships.
+build: _install
+    rm -rf lib
+    {{ bin }}/tsc -p tsconfig.build.json
 
 # Write each kind's JSON Schema anew from its registry — kinds/<kind>/<kind>.schema.json —, after a
 # change of an operation, a goal or the sheet: ci-test fails while a file differs from what its

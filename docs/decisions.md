@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R14.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R15.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -287,3 +287,22 @@
 - a goal of a half turn, or the turns in a parameter — no task asks for it; a goal of its own comes when one does, the next minor version.
 
 — *Consequence:* `kinds/cells/paper.ts`; `kinds/cells/symmetric.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/vectors/`; `docs/architecture.md`.
+
+## The package
+
+**R14. The package `@altnovatrail/widgets` is the layer's program built by `tsc` into `lib/` — JavaScript and its declarations, nothing bundled —, with entry points that repeat the folders, no root entry, its schemas and vectors as files of JSON, and no dependency; `ci-test` builds it and checks it from its archive, installed in a fresh folder outside the repository.**
+- **The build.** `tsconfig.build.json` extends the layer's program, so the build has its library and nothing more, and writes each module of `cores/` and `kinds/` but the tests and type checks, with its declarations, into `lib/`; `just build` empties `lib/` first. No source map: the sources do not ship.
+- **The entry points**, `exports` of `package.json`: `./package.json`, for the version a consumer took; `./cores/kind`, the interface, types alone; `./cores/key`, the canonical key; `./cores/search`, the search core; `./cores/vector.schema.json`; and for each kind `./kinds/<kind>`, which gives the kind under its own name and its limit, `./kinds/<kind>/<kind>.schema.json` and `./kinds/<kind>/vectors/*`. A consumer lists a kind's vectors from the folder `vectors/` beside the kind's schema. The other modules ship, since the entry points import them, but are no entry point. `files` names `lib/`, the schemas and the vectors.
+- **No dependency**, of any field of `package.json`: the layer imports no package, and the package needs none.
+- **The check**, `scripts/package.ts`, run by its test in `ci-test`, which builds the package before the tests: the manifest — no dependency, ESM, the entry points exactly those of the cores and of each folder of `kinds/`; the archive `npm pack` makes — the build, the schemas, every vector of the tree and the files npm always adds, nothing else; then the archive installed offline in a fresh folder outside the repository, nothing installed beside it, where the script, copied there, imports each entry point by the package's name and proves every vector by the installed build, a vector the solver throws on a problem of that vector, and `tsc` type-checks a consumer of every entry point against the installed declarations, their own types checked too. The version stays 0.0.0 in the tree; a release sets its own.
+
+— *Why:* `modules`' gate imports the package in Node, as it imports `picture-kit`, and a module's build runs JavaScript and reads declarations, so the layer's own modules are what it needs, built by the compiler the layer is already checked with. Entry points that repeat the folders make a new kind three entries, which the check asks of every folder of `kinds/`, and let a gate import one kind without loading the others; the reading helpers and a kind's inner modules stay free to change. A kind's schema and vectors are read as files — by a validator in Go, by an author, by a second code of the rules — so they ship as JSON, not inside JavaScript. Inside the repository the package's name resolves to the working tree, with every source and `node_modules`: a file `files` leaves out, a declaration that names a type the archive lacks, or an entry point that points nowhere would pass there. Installed from its archive where nothing else is, the package meets what a module's build meets, and the vectors it proves there are the ones the build reads.
+
+— *Rejected:*
+- one file bundled by a bundler — a tool more for a layer that imports nothing, and a gate's stack traces would point into it;
+- a root entry point that gives every kind — every gate would load all thirteen kinds, and a new kind would change it;
+- the schema imported into the kind's JavaScript — readers in Go and authors read the file;
+- the check by the package's own name inside the repository and `npm pack --dry-run` — it resolves to the working tree, which holds what the archive may lack;
+- a local registry to publish to and install from — a server and a tool more for what an install of the archive shows.
+
+— *Consequence:* `package.json`; `tsconfig.build.json`; `justfile`; `.gitignore`; `scripts/package.ts`; `scripts/package.test.ts`; `.claude/rules/typescript.md`; `docs/architecture.md`; `run/EPICS.md`.
