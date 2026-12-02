@@ -30,6 +30,7 @@
   --on-green: #ffffff;
   --on-yellow: #1b2320;
   --shadow: rgba(40, 35, 20, 0.22);
+  --table-shadow: rgba(25, 30, 28, 0.18);
   /* The skeleton's shapes, shown before the theme is known, suit either. */
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
@@ -64,6 +65,7 @@
   --on-green: #ffffff;
   --on-yellow: #1b2320;
   --shadow: rgba(0, 0, 0, 0.5);
+  --table-shadow: rgba(25, 30, 28, 0.18);
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;

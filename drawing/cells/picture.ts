@@ -201,7 +201,11 @@ export function picture(scene: Scene, state: State): Picture {
     walls,
     pieces,
     lines,
-    edge: { top: extent.r0, right: extent.c1 + 1 },
+    // Folded paper moves its edge; the sheet's own stays where it is, rows or columns of holes
+    // along it too.
+    edge: operations.has("paper")
+      ? { top: extent.r0, right: extent.c1 + 1 }
+      : { top: 0, right: sheet.cols },
     operations,
     ...(typeof paint === "string" ? { paint } : {}),
     ...(goalColor === undefined ? {} : { color: goalColor }),

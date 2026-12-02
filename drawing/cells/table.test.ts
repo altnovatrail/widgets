@@ -1,0 +1,805 @@
+// The sheet in perspective against the prototype's own numbers: table.prototype.json holds what
+// the prototype's engine of folds gave, its functions run once with stand-ins for the document —
+// the camera, the projections, the hits by the inverse ray, the tabs, the lines a drag chooses, the
+// flap's turn, the spring's frames and the calls each drawn frame made on its canvas. The tests
+// work the same out by these modules and hold them to those numbers.
+import { readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+import { type GridLine, gridLines } from "./geometry.ts";
+import type { Side } from "./gesture.ts";
+import {
+  advance,
+  dragFlap,
+  type Flap,
+  folding,
+  inkProgress,
+  release,
+  SPRING,
+  step,
+  type Turn,
+} from "./spring.ts";
+import {
+  type Camera,
+  cameraOf,
+  cellArea,
+  cellAt,
+  centre,
+  chooseLine,
+  dragStarted,
+  type Eye,
+  easeFit,
+  eyeOf,
+  type Fit,
+  fitOf,
+  flapTransform,
+  framing,
+  MOVE,
+  mirrorCell,
+  PRESETS,
+  type Preset,
+  presetAt,
+  project,
+  rayPaper,
+  sheetBox,
+  sideCells,
+  tabAt,
+  tabPoint,
+  type Vec2,
+  type Vec3,
+} from "./table.ts";
+import {
+  type Item,
+  labelSize,
+  type Pen,
+  replay,
+  shade,
+  type TableCell,
+  type TableFlap,
+  tableList,
+} from "./tableList.ts";
+
+const proto = JSON.parse(readFileSync(new URL("./table.prototype.json", import.meta.url), "utf8"));
+
+// Each number of the two within a part of its size, a billionth by default, or within floor where
+// it is small; at the first that differs, where. The calls of the prototype's frames were kept to
+// five places.
+function near(actual: unknown, expected: unknown, tolerance = 1e-9, at = "$", floor = 1e-6): void {
+  if (typeof expected === "number") {
+    expect(typeof actual, at).toBe("number");
+    const bound = Math.max(floor, tolerance * Math.abs(expected));
+    if (Math.abs((actual as number) - expected) > bound) {
+      throw new Error(`${at}: ${actual} is not ${expected}`);
+    }
+    return;
+  }
+  if (Array.isArray(expected)) {
+    expect(Array.isArray(actual), at).toBe(true);
+    expect((actual as unknown[]).length, `${at}.length`).toBe(expected.length);
+    expected.forEach((e, i) => {
+      near((actual as unknown[])[i], e, tolerance, `${at}[${i}]`, floor);
+    });
+    return;
+  }
+  if (expected !== null && typeof expected === "object") {
+    expect(Object.keys(actual as object).sort(), at).toEqual(Object.keys(expected).sort());
+    for (const [k, v] of Object.entries(expected)) {
+      near((actual as Record<string, unknown>)[k], v, tolerance, `${at}.${k}`, floor);
+    }
+    return;
+  }
+  expect(actual, at).toEqual(expected);
+}
+
+const lineNamed = (rows: number, cols: number, name: string): GridLine =>
+  gridLines(rows, cols).find((l) => l.name === name) as GridLine;
+
+function tableCamera(rows: number, cols: number, width: number, height: number): Camera {
+  const eye = eyeOf(rows, cols, PRESETS.table);
+  return cameraOf(eye, fitOf(eye, sheetBox(rows, cols), width, height), width, height);
+}
+
+describe("the eye on the table", () => {
+  test("stands, fits and projects as the prototype's", () => {
+    for (const c of proto.camera) {
+      const eye = eyeOf(c.rows, c.cols, PRESETS.table);
+      near(eye, c.eye, 1e-12);
+      const fit = fitOf(eye, sheetBox(c.rows, c.cols), c.width, c.height);
+      near(fit, c.fit);
+      const camera = cameraOf(eye, fit, c.width, c.height);
+      near({ f: camera.f, ox: camera.ox, oy: camera.oy }, c.camera);
+      for (const p of c.points) near(project(camera, p.p), p.at);
+      const lines = gridLines(c.rows, c.cols);
+      near(
+        lines.map((l) => ({ line: l.name, at: project(camera, tabPoint(c.rows, c.cols, l)) })),
+        c.tabs,
+      );
+      for (const r of c.rays) {
+        const hit = rayPaper(camera, r.at);
+        if (r.hit === null) expect(hit).toBeUndefined();
+        else near(hit, r.hit);
+      }
+    }
+  });
+
+  test("glides to a new fit after a resize as the prototype's does, frame by frame", () => {
+    const { rows, cols, from, to, first, frames } = proto.fitEase;
+    const eye = eyeOf(rows, cols, PRESETS.table);
+    let fit = easeFit(undefined, fitOf(eye, sheetBox(rows, cols), from[0], from[1]));
+    near(fit, first);
+    for (const frame of frames) {
+      fit = easeFit(fit, fitOf(eye, sheetBox(rows, cols), to[0], to[1]));
+      const camera = cameraOf(eye, fit, to[0], to[1]);
+      near({ ...fit, ox: camera.ox, oy: camera.oy }, frame);
+    }
+  });
+
+  test("hits the cells at the edges of a sheet of 26 by 26 by the inverse ray as the prototype's does", () => {
+    const { rows, cols, css, edge, grid } = proto.hits;
+    const camera = tableCamera(rows, cols, css[0], css[1]);
+    for (const [x, y, cell] of edge) {
+      expect(cellAt(rows, cols, rayPaper(camera, [x, y])) ?? -1, `${x}, ${y}`).toBe(cell);
+    }
+    const cells: number[] = [];
+    for (let y = grid.from; y < css[1]; y += grid.step) {
+      for (let x = grid.from; x < css[0]; x += grid.step) {
+        cells.push(cellAt(rows, cols, rayPaper(camera, [x, y])) ?? -1);
+      }
+    }
+    expect(cells).toEqual(grid.cells);
+  });
+
+  test("takes a tab within its reach, as the prototype's does", () => {
+    const { rows, cols, css, dpr, probes } = proto.tabs;
+    const camera = tableCamera(rows, cols, css[0] * dpr, css[1] * dpr);
+    const lines = gridLines(rows, cols);
+    for (const [x, y, name] of probes) {
+      expect(tabAt(camera, rows, cols, lines, [x, y], dpr)?.name ?? null).toBe(name);
+    }
+  });
+});
+
+describe("the eye from above", () => {
+  const rows = 4;
+  const cols = 4;
+  const camera = (() => {
+    const eye = eyeOf(rows, cols, PRESETS.above);
+    return cameraOf(eye, fitOf(eye, sheetBox(rows, cols), 640, 400), 640, 400);
+  })();
+
+  test("looks straight down, the far edge up the canvas and the columns left to right", () => {
+    near(camera.forward, [0, 0, -1]);
+    near(camera.right, [1, 0, 0]);
+    near(camera.up, [0, 1, 0]);
+  });
+
+  test("lays the sheet's corners square about its centre, in the perspective of the eye's height", () => {
+    const d = Math.max(rows, cols) * PRESETS.above.reach + PRESETS.above.base + 0.2;
+    for (const [x, y] of [
+      [-2, -2],
+      [2, -2],
+      [2, 2],
+      [-2, 2],
+    ] as const) {
+      near(project(camera, [x, y, 0]), [
+        camera.ox + (camera.f * x) / d,
+        camera.oy - (camera.f * y) / d,
+      ]);
+    }
+    // A flap's edge lifted toward the eye is drawn farther out than where it lay.
+    const lifted = project(camera, [-2, 0, 1]);
+    expect(lifted[0]).toBeLessThan(project(camera, [-2, 0, 0])[0]);
+  });
+});
+
+describe("the inverse ray in both places", () => {
+  for (const [name, preset] of Object.entries(PRESETS)) {
+    test(`hits each edge cell of a sheet of 26 by 26 at its corners, and nothing past the edge, ${name}`, () => {
+      const n = 26;
+      const eye = eyeOf(n, n, preset);
+      const camera = cameraOf(eye, fitOf(eye, sheetBox(n, n), 640, 400), 640, 400);
+      for (let i = 0; i < n * n; i++) {
+        const row = Math.floor(i / n);
+        const col = i % n;
+        if (row !== 0 && row !== n - 1 && col !== 0 && col !== n - 1) continue;
+        const [x, y] = centre(n, n, i);
+        for (const [dx, dy] of [
+          [-0.45, -0.45],
+          [0.45, -0.45],
+          [0.45, 0.45],
+          [-0.45, 0.45],
+        ] as const) {
+          const at = project(camera, [x + dx, y + dy, 0]);
+          expect(cellAt(n, n, rayPaper(camera, at))).toBe(i);
+        }
+        const out: Vec3[] = [];
+        if (col === 0) out.push([x - 0.55, y, 0]);
+        if (col === n - 1) out.push([x + 0.55, y, 0]);
+        if (row === 0) out.push([x, y + 0.55, 0]);
+        if (row === n - 1) out.push([x, y - 0.55, 0]);
+        for (const p of out)
+          expect(cellAt(n, n, rayPaper(camera, project(camera, p)))).toBeUndefined();
+      }
+    });
+  }
+
+  test("finds nothing where the ray goes up", () => {
+    expect(rayPaper(tableCamera(4, 4, 640, 400), [320, -1e5])).toBeUndefined();
+    expect(cellAt(4, 4, undefined)).toBeUndefined();
+  });
+});
+
+describe("the eye's move between its places", () => {
+  test("starts at one place, ends at the other, eased, half way at half the time", () => {
+    const { table, above } = PRESETS;
+    expect(presetAt(table, above, 0)).toEqual(table);
+    expect(presetAt(table, above, -5)).toEqual(table);
+    expect(presetAt(table, above, MOVE)).toBe(above);
+    expect(presetAt(table, above, 2 * MOVE)).toBe(above);
+    const half = presetAt(table, above, MOVE / 2);
+    near(half.elevation, (table.elevation + above.elevation) / 2);
+    near(half.azimuth, (table.azimuth + above.azimuth) / 2);
+    const early = presetAt(table, above, MOVE / 10);
+    expect(early.elevation - table.elevation).toBeLessThan(
+      ((above.elevation - table.elevation) / 10) * 0.5,
+    );
+    const late = presetAt(table, above, (MOVE * 9) / 10);
+    expect(above.elevation - late.elevation).toBeLessThan(
+      ((above.elevation - table.elevation) / 10) * 0.5,
+    );
+    let last = table.elevation;
+    for (let t = 0; t <= MOVE; t += 25) {
+      const now = presetAt(table, above, t).elevation;
+      expect(now).toBeGreaterThanOrEqual(last);
+      last = now;
+    }
+  });
+
+  test("turns the short way round", () => {
+    const from: Preset = { azimuth: 3, elevation: 1, reach: 1.7, base: 5 };
+    const to: Preset = { azimuth: -3, elevation: 1, reach: 1.7, base: 5 };
+    near(presetAt(from, to, MOVE / 2).azimuth, Math.PI);
+    near(presetAt(to, from, MOVE / 2).azimuth, -Math.PI);
+  });
+
+  test("keeps the projection and the inverse ray true at every moment of the move", () => {
+    for (let t = 0; t <= MOVE; t += MOVE / 20) {
+      const preset = presetAt(PRESETS.table, PRESETS.above, t);
+      const eye = eyeOf(5, 3, preset);
+      const camera = cameraOf(eye, fitOf(eye, sheetBox(5, 3), 480, 300), 480, 300);
+      for (const p of [
+        [-1.5, -2.5, 0],
+        [1.4, 2.4, 0],
+        [0.2, -0.3, 0],
+      ] as const) {
+        const at = project(camera, p);
+        expect(Number.isFinite(at[0]) && Number.isFinite(at[1])).toBe(true);
+        near(rayPaper(camera, at), p, 1e-9);
+      }
+    }
+  });
+});
+
+describe("the framing", () => {
+  const eye = eyeOf(6, 6, PRESETS.table);
+  const whole = fitOf(eye, sheetBox(6, 6), 640, 400);
+
+  test("is the whole view with no parts, or parts as wide as the sheet", () => {
+    expect(framing(eye, 6, 6, [], 640, 400)).toEqual(whole);
+    expect(framing(eye, 6, 6, [cellArea(6, 6, 0), cellArea(6, 6, 35)], 640, 400)).toEqual(whole);
+  });
+
+  test("comes closer to a part, at least three cells each way, centred on it", () => {
+    const one = framing(eye, 6, 6, [cellArea(6, 6, 14)], 640, 400);
+    expect(one.f).toBeGreaterThan(whole.f);
+    const camera = cameraOf(eye, one, 640, 400);
+    const [x, y] = project(camera, centre(6, 6, 14));
+    expect(Math.abs(x - 320)).toBeLessThan(40);
+    expect(Math.abs(y - 200)).toBeLessThan(40);
+    const two = framing(eye, 6, 6, [cellArea(6, 6, 14), cellArea(6, 6, 15)], 640, 400);
+    expect(two.f).toBeCloseTo(fitOf(eye, { x: [-1.5, 1.5], y: [-1, 2], z: [0, 0] }, 640, 400).f, 9);
+  });
+});
+
+describe("the drag and the flap", () => {
+  test("chooses the line and the side as the prototype's does", () => {
+    for (const { rows, cols, cases } of proto.choose) {
+      const lines = gridLines(rows, cols);
+      for (const c of cases) {
+        const chosen = chooseLine(rows, cols, lines, c.from, c.to);
+        near(
+          chosen === undefined
+            ? null
+            : { line: chosen.line.name, side: chosen.side, progress: chosen.progress },
+          c.chosen,
+        );
+      }
+    }
+  });
+
+  test("turns the flap about its line as the prototype's does", () => {
+    const { rows, cols, cases } = proto.flap;
+    for (const c of cases) {
+      const xf = flapTransform(rows, cols, lineNamed(rows, cols, c.line), c.side, c.phi);
+      near(
+        c.points.map((p: Vec3) => xf(p)),
+        c.turned,
+      );
+    }
+  });
+
+  test("lifts a flap once the drag has gone far enough", () => {
+    expect(dragStarted([0, 0, 0], [0.21, -0.1, 0])).toBe(false);
+    expect(dragStarted([0, 0, 0], [0.1, -0.22, 0])).toBe(true);
+  });
+
+  test("follows the drag, keeps to its line once turned, lays flat where no line is chosen", () => {
+    const v1 = lineNamed(4, 4, "v1");
+    const v2 = lineNamed(4, 4, "v2");
+    let { flap, moved } = dragFlap(undefined, { line: v1, side: "a", progress: 0.25 }, 0.1);
+    expect(moved).toBe(true);
+    expect(flap).toMatchObject({ line: v1, side: "a", turn: { phase: "drag" } });
+    near(flap?.turn.phi, Math.PI / 4);
+    near(flap?.turn.om, Math.PI / 4 / 0.1);
+    // A short time is taken as 8 ms.
+    ({ flap } = dragFlap(flap, { line: v1, side: "a", progress: 0.5 }, 0.001));
+    near(flap?.turn.om, Math.PI / 4 / 0.008);
+    // Past 0.6 of a radian, another line does not take the flap.
+    ({ flap, moved } = dragFlap(flap, { line: v2, side: "a", progress: 0.3 }, 0.02));
+    expect(moved).toBe(false);
+    expect(flap?.line).toBe(v1);
+    // Past 1, the flap lies on the other side and goes no further.
+    ({ flap } = dragFlap(flap, { line: v1, side: "a", progress: 1.7 }, 0.02));
+    near(flap?.turn.phi, Math.PI);
+    ({ flap, moved } = dragFlap(flap, undefined, 0.02));
+    expect(moved).toBe(false);
+    // Laid flat, it lies still: a release does not fling it up again.
+    expect(flap?.turn).toMatchObject({ phi: 0, om: 0 });
+    // Turned less than 0.6, another line takes it, from flat and still.
+    ({ flap } = dragFlap(flap, { line: v2, side: "b", progress: 0.1 }, 0.008));
+    expect(flap).toMatchObject({ line: v2, side: "b", turn: { om: 0 } });
+    near(flap?.turn.phi, Math.PI * 0.1);
+    ({ flap } = dragFlap(flap, { line: v2, side: "b", progress: 0.2 }, 0.1));
+    near(flap?.turn.om, (Math.PI * 0.1) / 0.1);
+    // A flap that is no longer dragged is left alone.
+    const falling: Flap = { line: v1, side: "a", turn: folding() };
+    expect(dragFlap(falling, { line: v1, side: "a", progress: 0.3 }, 0.02)).toEqual({
+      flap: falling,
+      moved: false,
+    });
+    expect(dragFlap(falling, undefined, 0.02)).toEqual({ flap: falling, moved: false });
+    expect(dragFlap(undefined, undefined, 0.02)).toEqual({ flap: undefined, moved: false });
+  });
+
+  test("names the cells on a side and the cell each lands on", () => {
+    const h1 = lineNamed(3, 3, "h1");
+    expect(sideCells(3, 3, new Set([1]), h1, "a")).toEqual([0, 2]);
+    expect(sideCells(3, 3, new Set(), h1, "b")).toEqual([3, 4, 5, 6, 7, 8]);
+    expect(mirrorCell(3, 3, h1, 0)).toBe(3);
+    expect(mirrorCell(3, 3, h1, 6)).toBeUndefined();
+    expect(mirrorCell(3, 3, lineNamed(3, 3, "v2"), 0)).toBeUndefined();
+    expect(mirrorCell(3, 3, lineNamed(3, 3, "v2"), 2)).toBe(1);
+  });
+});
+
+// The fold's paint passed over a line, as the prototype's mask: each painted cell paints the cell
+// it lands on, where neither is a hole.
+function transfer(
+  mask: ReadonlySet<number>,
+  rows: number,
+  cols: number,
+  line: GridLine,
+  holes: ReadonlySet<number>,
+): Set<number> {
+  const after = new Set(mask);
+  for (const i of mask) {
+    const to = mirrorCell(rows, cols, line, i);
+    if (to !== undefined && !holes.has(i) && !holes.has(to)) after.add(to);
+  }
+  return after;
+}
+
+const bits = (mask: ReadonlySet<number>) => [...mask].reduce((m, i) => (m | (1 << i)) >>> 0, 0);
+
+// The side a tab lays over in the prototype: the one with fewer cells of paper, the left or top
+// one on a tie.
+function smallerSide(rows: number, cols: number, holes: ReadonlySet<number>, line: GridLine): Side {
+  return sideCells(rows, cols, holes, line, "a").length <=
+    sideCells(rows, cols, holes, line, "b").length
+    ? "a"
+    : "b";
+}
+
+describe("the spring", () => {
+  test("plays each fold frame by frame as the prototype's: the turn, the press, the paint and the end", () => {
+    for (const s of proto.spring) {
+      const line = lineNamed(4, 4, s.line);
+      // A fold by a tab starts flat and still; a drag let go, at the angle and the speed it had.
+      let turn: Turn | undefined =
+        s.drag === undefined
+          ? folding()
+          : release({
+              phi: s.drag.phi,
+              om: s.drag.om,
+              target: Math.PI,
+              phase: "drag",
+              hold: 0,
+              folded: false,
+            });
+      near(
+        { phi: turn.phi, om: turn.om, phase: turn.phase, target: turn.target },
+        {
+          phi: s.start.phi,
+          om: s.start.om,
+          phase: s.start.phase,
+          target: s.start.target,
+        },
+      );
+      let mask = new Set([0]);
+      let now = 5000;
+      let last = now;
+      s.frames.forEach((expected: unknown[], i: number) => {
+        now += s.dts[i];
+        const stepped: ReturnType<typeof advance> =
+          turn === undefined
+            ? { turn: undefined, pressed: false }
+            : advance(turn, (now - last) / 1000);
+        last = now;
+        turn = stepped.turn;
+        if (stepped.pressed) mask = transfer(mask, 4, 4, line, new Set());
+        const got =
+          turn === undefined
+            ? [null, null, "end", 0, bits(mask)]
+            : [turn.phi, turn.om, turn.phase, turn.hold, bits(mask)];
+        near(got, expected, 1e-9, `${s.name}, frame ${i + 1}`);
+      });
+    }
+  });
+
+  test("leaves a dragged flap to the drag, and lets go of it fast no faster than the release allows", () => {
+    const dragged: Turn = { phi: 1, om: 3, target: Math.PI, phase: "drag", hold: 0, folded: false };
+    expect(step(dragged, 0.01)).toEqual({ turn: dragged, pressed: false });
+    expect(release({ ...dragged, phi: 2, om: -40 })).toMatchObject({
+      om: -SPRING.release,
+      phase: "fold",
+    });
+    expect(release({ ...dragged, om: 40 })).toMatchObject({
+      om: SPRING.release,
+      phase: "cancel",
+      target: 0,
+    });
+  });
+
+  test("brings paint on in 450 ms", () => {
+    expect(inkProgress(-1)).toBe(0);
+    expect(inkProgress(225)).toBe(0.5);
+    expect(inkProgress(1e9)).toBe(1);
+  });
+});
+
+// A stand-in for a canvas's context that keeps each fill, stroke, word and clearing with the state
+// it was made in, the way the prototype's calls were kept, leaving out what is as a context starts.
+function recorder(filter: boolean): Pen & { ops: Record<string, unknown>[] } {
+  type State = {
+    fillStyle: unknown;
+    strokeStyle: unknown;
+    lineWidth: number;
+    lineJoin: string;
+    globalAlpha: number;
+    font: string;
+    textAlign: string;
+    textBaseline: string;
+    filter: string;
+    dash: number[];
+    transform: number[];
+  };
+  let s: State = {
+    fillStyle: "#000000",
+    strokeStyle: "#000000",
+    lineWidth: 1,
+    lineJoin: "miter",
+    globalAlpha: 1,
+    font: "10px sans-serif",
+    textAlign: "start",
+    textBaseline: "alphabetic",
+    filter: "none",
+    dash: [],
+    transform: [1, 0, 0, 1, 0, 0],
+  };
+  const stack: State[] = [];
+  let path: unknown[][] = [];
+  const ops: Record<string, unknown>[] = [];
+  const slim = (o: Record<string, unknown>) => {
+    if (o.alpha === 1) delete o.alpha;
+    if (o.filter === "none") delete o.filter;
+    if (Array.isArray(o.dash) && o.dash.length === 0) delete o.dash;
+    if (Array.isArray(o.transform) && o.transform.join() === "1,0,0,1,0,0") delete o.transform;
+    ops.push(o);
+  };
+  const pen = {
+    ops,
+    save: () => stack.push({ ...s, dash: [...s.dash], transform: [...s.transform] }),
+    restore: () => {
+      s = stack.pop() ?? s;
+    },
+    setTransform: (...m: number[]) => {
+      s.transform = m;
+    },
+    clearRect: (...rect: number[]) => ops.push({ op: "clear", rect }),
+    beginPath: () => {
+      path = [];
+    },
+    moveTo: (x: number, y: number) => path.push(["M", x, y]),
+    lineTo: (x: number, y: number) => path.push(["L", x, y]),
+    closePath: () => path.push(["Z"]),
+    arc: (x: number, y: number, r: number, a: number, b: number) => path.push(["A", x, y, r, a, b]),
+    setLineDash: (d: number[]) => {
+      s.dash = [...d];
+    },
+    fill: () =>
+      slim({
+        op: "fill",
+        style: s.fillStyle,
+        alpha: s.globalAlpha,
+        filter: s.filter,
+        transform: s.transform,
+        path,
+      }),
+    stroke: () =>
+      slim({
+        op: "stroke",
+        style: s.strokeStyle,
+        alpha: s.globalAlpha,
+        width: s.lineWidth,
+        join: s.lineJoin,
+        dash: [...s.dash],
+        transform: s.transform,
+        path,
+      }),
+    fillText: (text: string, x: number, y: number) =>
+      slim({
+        op: "text",
+        style: s.fillStyle,
+        alpha: s.globalAlpha,
+        font: s.font,
+        align: s.textAlign,
+        baseline: s.textBaseline,
+        transform: s.transform,
+        text,
+        x,
+        y,
+      }),
+  } as unknown as Pen & { ops: Record<string, unknown>[] };
+  const keys: (keyof State)[] = [
+    "fillStyle",
+    "strokeStyle",
+    "lineWidth",
+    "lineJoin",
+    "globalAlpha",
+    "font",
+    "textAlign",
+    "textBaseline",
+    ...(filter ? (["filter"] as const) : []),
+  ];
+  for (const k of keys) {
+    Object.defineProperty(pen, k, {
+      get: () => s[k],
+      set: (v) => {
+        (s as Record<string, unknown>)[k] = v;
+      },
+      enumerable: true,
+    });
+  }
+  return pen;
+}
+
+const CELL = /^([A-Z])([0-9]+)$/;
+const index = (name: string, cols: number) => {
+  const [, row, col] = CELL.exec(name) as RegExpExecArray;
+  return ((row as string).charCodeAt(0) - 65) * cols + Number(col) - 1;
+};
+
+describe("the list the canvas draws", () => {
+  test("draws each frame of a fold as the prototype's canvas drew it, call by call", () => {
+    for (const f of proto.frames) {
+      const { rows, cols } = f.scene.grid;
+      const holes = new Set<number>((f.scene.holes ?? []).map((n: string) => index(n, cols)));
+      const goal = new Set<number>((f.scene.goal?.paint ?? []).map((n: string) => index(n, cols)));
+      const palette = proto.palette[f.theme];
+      const tones: Record<string, string> = {
+        ...palette,
+        red: palette.paint,
+        "table-shadow": "rgba(25,30,28,.18)",
+      };
+      const width = Math.round(f.css[0] * f.dpr);
+      const height = Math.round(f.css[1] * f.dpr);
+      const eye: Eye = eyeOf(rows, cols, PRESETS.table);
+      const lines = gridLines(rows, cols);
+      const line = lineNamed(rows, cols, f.line);
+      let fit: Fit | undefined;
+      let mask = new Set<number>(f.scene.painted.map((n: string) => index(n, cols)));
+      const inked = new Map<number, number>([...mask].map((i) => [i, -1e9]));
+      let turn: Turn | undefined;
+      const side = smallerSide(rows, cols, holes, line);
+      const flapCells = sideCells(rows, cols, holes, line, side);
+      const start = new Set(mask);
+      let now = 5000;
+      let last = now;
+      const draws = new Map<number, (typeof f.draws)[number]>(
+        f.draws.map((d: { frame: number }) => [d.frame, d]),
+      );
+      for (let frame = 0; frame <= Math.max(...draws.keys()); frame++) {
+        if (frame > 0) {
+          if (frame === 1) turn = folding();
+          now += f.dts[frame - 1];
+          const stepped: ReturnType<typeof advance> =
+            turn === undefined
+              ? { turn: undefined, pressed: false }
+              : advance(turn, (now - last) / 1000);
+          turn = stepped.turn;
+          if (stepped.pressed) {
+            const after = transfer(mask, rows, cols, line, holes);
+            for (const i of after) if (!mask.has(i)) inked.set(i, now);
+            mask = after;
+          }
+        }
+        last = now;
+        fit = easeFit(fit, fitOf(eye, sheetBox(rows, cols), width, height));
+        const expected = draws.get(frame);
+        if (expected === undefined) continue;
+        const camera = cameraOf(eye, fit, width, height);
+        const cells: TableCell[] = Array.from({ length: rows * cols }, (_, i) => ({
+          hole: holes.has(i),
+          ink: inkProgress(now - (inked.get(i) ?? now)),
+          ...(mask.has(i) ? { paint: "red" } : {}),
+          ...(goal.has(i) ? { goal: "violet" } : {}),
+        }));
+        const flap: TableFlap | undefined =
+          turn === undefined
+            ? undefined
+            : {
+                line,
+                side,
+                phi: turn.phi,
+                cells: flapCells,
+                paint: new Map([...start].map((i) => [i, "red"])),
+              };
+        const pen = recorder(true);
+        replay(
+          tableList(
+            { rows, cols, cells, lines, on: new Set(f.hover ? [f.hover] : []) },
+            flap,
+            camera,
+            f.dpr,
+          ),
+          pen,
+          (token) => tones[token] as string,
+          palette.display,
+          width,
+          height,
+        );
+        near(pen.ops, expected.ops, 0, `${f.name}, frame ${frame}`, 6e-6);
+      }
+    }
+  });
+
+  test("draws the flap's farthest cell first", () => {
+    const camera = tableCamera(4, 4, 640, 400);
+    const v1 = lineNamed(4, 4, "v1");
+    const cells = Array.from({ length: 16 }, () => ({ hole: false, ink: 0 }));
+    const flapCells = sideCells(4, 4, new Set(), v1, "a");
+    const items = tableList(
+      { rows: 4, cols: 4, cells, lines: [], on: new Set() },
+      { line: v1, side: "a", phi: Math.PI / 2, cells: flapCells, paint: new Map() },
+      camera,
+      1,
+    );
+    const xf = flapTransform(4, 4, v1, "a", Math.PI / 2);
+    const faces = items.filter(
+      (item): item is Extract<Item, { kind: "fill" }> =>
+        item.kind === "fill" &&
+        (item.tone.token === "paper" || item.tone.token === "paper-back") &&
+        item.tone.shade !== 1,
+    );
+    const drawn = faces.slice(-4).map((face) =>
+      flapCells.find((i) => {
+        const c = project(camera, xf(centre(4, 4, i)));
+        const xs = face.points.map((p: Vec2) => p[0]);
+        return c[0] > Math.min(...xs) && c[0] < Math.max(...xs);
+      }),
+    );
+    // Row A lies farthest from the eye, row D nearest.
+    expect(drawn).toEqual([0, 4, 8, 12]);
+  });
+
+  test("names every other row and column, larger, where a big sheet's names would be too small", () => {
+    expect(labelSize(1.2, 1)).toEqual({ size: 26, every: 1 });
+    expect(labelSize(0.11, 1)).toEqual({ size: 100, every: 2 });
+    const camera = tableCamera(26, 26, 640, 400);
+    const cells = Array.from({ length: 26 * 26 }, () => ({ hole: false, ink: 0 }));
+    const words = tableList(
+      { rows: 26, cols: 26, cells, lines: [], on: new Set() },
+      undefined,
+      camera,
+      1,
+    ).filter((item) => item.kind === "text");
+    expect(words.map((w) => w.text).slice(0, 3)).toEqual(["1", "3", "5"]);
+    expect(words).toHaveLength(26);
+    for (const w of words) expect(w.size).toBeGreaterThan(26);
+  });
+
+  test("leaves the shadow sharp where the engine has no filter", () => {
+    const pen = recorder(false);
+    replay(
+      [
+        {
+          kind: "fill",
+          points: [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+          ],
+          tone: { token: "table-shadow" },
+          blur: 6,
+        },
+      ],
+      pen,
+      () => "#000000",
+      "sans-serif",
+      10,
+      10,
+    );
+    expect(pen.ops[1]).not.toHaveProperty("filter");
+  });
+
+  test("shades a colour by each channel, and leaves any other colour as it is", () => {
+    expect(shade("#fffdf7", 0.9)).toBe("rgb(230,228,222)");
+    expect(shade("#102030", 20)).toBe("rgb(255,255,255)");
+    expect(shade("rgba(0,0,0,.1)", 0.5)).toBe("rgba(0,0,0,.1)");
+    expect(shade(" #fffdf7", 0.9)).toBe("rgb(230,228,222)");
+    expect(shade("#fa0", 0.5)).toBe("rgb(128,85,0)");
+  });
+
+  test("names only tokens the look defines, in both themes", () => {
+    const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+    const dark = css.slice(css.indexOf(':root[data-theme="dark"]'));
+    const light = css.slice(0, css.indexOf(':root[data-theme="dark"]'));
+    const camera = tableCamera(3, 3, 300, 200);
+    const v1 = lineNamed(3, 3, "v1");
+    const items = tableList(
+      {
+        rows: 3,
+        cols: 3,
+        cells: Array.from({ length: 9 }, (_, i) => ({
+          hole: i === 8,
+          ink: 1,
+          paint: "red",
+          ...(i === 4 ? { goal: "violet" } : {}),
+        })),
+        lines: gridLines(3, 3),
+        on: new Set(["h1"]),
+      },
+      { line: v1, side: "a", phi: 2, cells: [0, 3, 6], paint: new Map([[0, "red"]]) },
+      camera,
+      1,
+    );
+    const tokens = new Set(
+      items.flatMap((item) =>
+        item.kind === "disc" ? [item.fill.token, item.stroke.token] : [item.tone.token],
+      ),
+    );
+    expect([...tokens].sort()).toEqual([
+      "gridline",
+      "muted",
+      "paper",
+      "paper-back",
+      "red",
+      "surface",
+      "table-shadow",
+      "violet",
+    ]);
+    for (const token of tokens) {
+      expect(light).toContain(`--${token}:`);
+      expect(dark).toContain(`--${token}:`);
+    }
+  });
+});

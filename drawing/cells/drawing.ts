@@ -580,13 +580,6 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
     if (number !== undefined) {
       g.append(this.#text(x + UNIT / 2, y + UNIT / 2, number.text, number.kind));
     }
-    if (place.layers > 1) {
-      const { rect, centre } = badge(place.row, place.col);
-      g.append(
-        this.#el("rect", { ...rect, rx: rect.height / 2, class: "badge" }),
-        this.#text(centre.x, centre.y, layersText(place.layers), "layers"),
-      );
-    }
     if (place.punched) {
       g.append(
         this.#el("circle", {
@@ -600,6 +593,14 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
     if (place.goal) {
       const [under, outline] = goalKinds((this.#picture as Picture).color);
       g.append(square(0.16, under), square(0.16, outline));
+    }
+    // The count of layers over the goal's outline, which would cut across it.
+    if (place.layers > 1) {
+      const { rect, centre } = badge(place.row, place.col);
+      g.append(
+        this.#el("rect", { ...rect, rx: rect.height / 2, class: "badge" }),
+        this.#text(centre.x, centre.y, layersText(place.layers), "layers"),
+      );
     }
     for (const target of place.targets) {
       const cx = x + UNIT / 2;

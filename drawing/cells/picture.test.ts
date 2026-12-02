@@ -50,6 +50,18 @@ describe("the picture of a scene", () => {
     expect(shown.places[15]?.targets).toEqual(["step"]);
     const fold = read(vector("fold-4x4-a1.json").scene);
     expect(picture(fold, cells.start(fold)).edge).toEqual({ top: 0, right: 4 });
+    // A row and a column of holes along the sheet's edge leave the tabs beyond the sheet.
+    const holed = read({
+      sheet: {
+        rows: 3,
+        cols: 3,
+        holes: ["A1", "A2", "A3", "B3", "C3"],
+        marks: { B1: { color: "red" } },
+      },
+      operations: { fold: { color: "red" } },
+      goal: { cells_painted: { cells: ["C1"], color: "red" } },
+    });
+    expect(picture(holed, cells.start(holed)).edge).toEqual({ top: 0, right: 3 });
     expect(picture(fold, cells.start(fold)).lines.map((l) => l.name)).toEqual([
       "v1",
       "v2",
