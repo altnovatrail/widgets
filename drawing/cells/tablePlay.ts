@@ -31,6 +31,7 @@ import {
   rayPaper,
   sideCells,
   TAB,
+  TAP_SLOP,
   tabAt,
   tabPoint,
   type Vec2,
@@ -105,11 +106,14 @@ interface Turning {
   readonly cells: readonly number[];
   readonly paint: ReadonlyMap<number, string>;
   readonly last: number;
+  /** The learner let the drag go past half: the fold that follows along its line is this flap's. */
+  readonly letGo?: boolean;
 }
 
-// A pointer pressed on the sheet: where on the table it went down, the cell there, when the flap
-// last followed it, and whether it has gone far enough to be a drag.
+// A pointer pressed on the sheet: where on the canvas and on the table it went down, the cell
+// there, when the flap last followed it, and whether it has gone far enough to be a drag.
 interface Pressed {
+  readonly at: Vec2;
   readonly from: Vec3;
   readonly index: number;
   t: number;
@@ -220,7 +224,7 @@ export class TablePlay {
     }
     const released = this.#turning;
     const kept =
-      released !== undefined &&
+      released?.letGo === true &&
       released.flap.line.name === line.name &&
       released.flap.turn.phase === "fold"
         ? released
@@ -490,7 +494,7 @@ export class TablePlay {
     const from = rayPaper(camera, point);
     const index = cellAt(shown.rows, shown.cols, from);
     if (from !== undefined && index !== undefined) {
-      this.#pressed = { from, index, t: now, lifted: false };
+      this.#pressed = { at: point, from, index, t: now, lifted: false };
     }
     return undefined;
   }
@@ -512,7 +516,10 @@ export class TablePlay {
     }
     const to = rayPaper(camera, point);
     if (to === undefined) return false;
-    if (!pressed.lifted && !dragStarted(pressed.from, to)) return false;
+    // A finger drifts a few pixels in a tap, more than a small cell's share: the drag starts
+    // past both.
+    const drifted = Math.hypot(point[0] - pressed.at[0], point[1] - pressed.at[1]) >= TAP_SLOP;
+    if (!pressed.lifted && !(drifted && dragStarted(pressed.from, to))) return false;
     pressed.lifted = true;
     const chosen = chooseLine(shown.rows, shown.cols, shown.lines, pressed.from, to);
     const turning = this.#turning?.flap.turn.phase === "drag" ? this.#turning : undefined;
@@ -542,7 +549,7 @@ export class TablePlay {
     const turn = release(turning.flap.turn);
     const flap = { ...turning.flap, turn };
     if (turn.phase === "fold") {
-      this.#turning = { ...turning, flap, last: now };
+      this.#turning = { ...turning, flap, last: now, letGo: true };
       this.aim(flap.line, flap.side);
       return { kind: "fold", line: flap.line, side: flap.side };
     }

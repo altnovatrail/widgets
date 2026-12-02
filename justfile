@@ -166,3 +166,11 @@ look folder *vectors: _install
 # runs times in a row, and the median printed as a row of its table.
 graphs runs="5": build
     node scripts/graphs.ts {{ runs }}
+
+# Compare the frames of a fold of the sheet of 4 × 4 with A1 painted, on the table in the dark
+# theme, as the widget's canvas draws them, with the prototype's, pixel by pixel in Chromium, as
+# docs/measurements.md records it: the share of pixels that differ in each frame is printed, and the
+# frames, the maps of what differs and a collage go into the folder. A measurement run by hand, not
+# part of ci-test; it fails where a frame differs in more than its limit.
+compare-prototype folder: _install
+    node scripts/compare-prototype.ts {{ quote(folder) }}

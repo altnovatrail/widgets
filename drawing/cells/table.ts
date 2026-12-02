@@ -447,6 +447,9 @@ export function chooseLine(
 /** How far a drag goes on the plane, in cells along either axis, before it lifts a flap. */
 export const DRAG_START = 0.22;
 
+/** How far a pointer goes on the canvas, in CSS pixels, and still taps: a finger's drift. */
+export const TAP_SLOP = 8;
+
 /** Whether a drag on the plane has gone far enough to lift a flap. */
 export function dragStarted(from: Vec3, to: Vec3): boolean {
   return Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1])) >= DRAG_START;

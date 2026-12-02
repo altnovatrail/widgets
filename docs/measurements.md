@@ -91,3 +91,24 @@ The faster moves, the limit of 3 000:
 - Firefox and WebKit stay within about 1.5 times Chromium's time at full speed, either way of it; Node is no faster than the browsers.
 - The limit counts states, not the marks they carry: the sheet of 26 × 26 with a mark on every cell carries 676 marks a state, and its search stops at the limit after 0.7–1.7 s at full speed and 4.3 s on the stand-in.
 - Every time of Firefox and WebKit is whole milliseconds, their clock in this page being that coarse, so their times of a few milliseconds are rough; the times move by tens of percent from run to run on this laptop: the paint of the task took 30.0 ms in Chromium in one run of the same code and 85.9 ms in the next.
+
+## 3. The canvas of `cells` against the prototype
+
+### 3.1. A fold of the sheet of 4 × 4 on the table, frame by frame
+
+**The measurement.** `just compare-prototype <folder>`, `scripts/compare-prototype.ts`: the fold along v1 of the sheet of 4 × 4 with A1 painted — the prototype's first task, the scene vector `fold-4x4-a1` —, its smaller part laid over, on the table in the dark theme, as the widget's canvas draws it and as the canvas of the prototype's widget of folds and paint does, `docs/draft/widgets-prototype.html`. The widget is opened by the test host with its motion, in the mode for a child; the fold is the button of v1's tab pressed in a frame, the prototype's its own `NTFold.show.folds(["v1"])` in a frame, so that each begins at a frame of its page. Both pages run by Playwright's clock, which gives a frame every 16 ms, from the same time; seven frames are read from each canvas by `getImageData`, in the middle of the frame named. Both canvases are 800 × 500 pixels, a device pixel to a CSS pixel; the names of the rows and columns are hidden in both, their colour made transparent, since the prototype asks for a face the network would bring and the widget takes the system's; every request but the two pages is refused. A pixel differs where one of its channels, the canvas laid over its stage first, differs by more than 32 of 255; a frame passes with no more than 1% of its pixels differing. Run by Playwright 1.65.0 in Chromium 158.0.8127.18, the browser of the devcontainer, on an AMD Ryzen AI 9 365 laptop, 2026-12-02. The light theme is left out: there the widget's flap is lit apart from the prototype's on purpose, to read on the light stage.
+
+As the script prints it — the frames in flight below upright, past upright, at the flap's first touch of the sheet, pressed with the paint coming on, opening past upright, nearly open, and at rest with the paint all on:
+
+| Frame | Since the fold began, ms | Pixels that differ at all | Pixels that differ by more than 32/255 | Their share | Within 1% |
+|---|---|---|---|---|---|
+| flight | 128 | 0 | 0 | 0.00% | yes |
+| upright | 192 | 0 | 0 | 0.00% | yes |
+| touch | 336 | 0 | 0 | 0.00% | yes |
+| paint | 896 | 0 | 0 | 0.00% | yes |
+| opening | 1344 | 0 | 0 | 0.00% | yes |
+| open | 1472 | 0 | 0 | 0.00% | yes |
+| rest | 3200 | 0 | 0 | 0.00% | yes |
+
+- Every frame of the widget is the prototype's to the pixel: the canvas plays the prototype's list of shapes in its order, its camera, its spring stepped the same way and its tones of the dark theme, so the same engine draws the same pixels. The threshold of 1% is met with all its margin; it is there for a rounding of a shade or an edge that a change of the code may yet bring.
+- The tests in Node hold the numbers this rests on — the camera, the spring, the order and the tones of the list —, and the script's own test holds that each frame read falls in the phase of the fold it is named for. The comparison is no test of CI: it is run again by hand, after a change of the drawing of the sheet on the table.

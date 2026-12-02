@@ -11,7 +11,7 @@ import { arrow } from "./gesture.ts";
 import { inked, type Picture, picture } from "./picture.ts";
 import { layerKeeper, sheetMarks } from "./showing.ts";
 import { SPRING } from "./spring.ts";
-import { type Camera, cameraOf, eyeOf, fitOf, MOVE, PRESETS, sheetBox } from "./table.ts";
+import { type Camera, cameraOf, eyeOf, fitOf, MOVE, PRESETS, sheetBox, TAP_SLOP } from "./table.ts";
 import { markList } from "./tableList.ts";
 import { firstPosition, onCanvas, type Position, TablePlay } from "./tablePlay.ts";
 
@@ -317,6 +317,22 @@ describe("a fold on the canvas", () => {
     expect(end).toBeLessThan(4000);
   });
 
+  test("a fold along a line whose flap is still in the air turns a flap of its own", () => {
+    const play = laid(fold4);
+    const flying = (now: number) =>
+      play
+        .draw(now, [], false)
+        .items.some((i) => i.kind !== "disc" && ["flap-line", "paper-back"].includes(i.tone.token));
+    const next = played(fold4, start, { fold: { line: "v1" } });
+    play.show(picture(fold4, next), { fold: { line: "v1" } }, true, 0);
+    expect(flying(100)).toBe(true);
+    // A handle's fold along the same line: its flap starts flat, from the state before it.
+    const again = played(fold4, next, { fold: { line: "v1" } });
+    play.show(picture(fold4, again), { fold: { line: "v1" } }, true, 100);
+    expect(flying(100)).toBe(false);
+    expect(flying(200)).toBe(true);
+  });
+
   test("by a drag short of half: the flap springs back, and no fold is made", () => {
     const play = laid(fold4);
     const parts = play.parts("en", origin);
@@ -399,6 +415,21 @@ describe("paint, taps and marks on the canvas", () => {
     expect(
       late.items.some((i) => i.kind === "stroke" && i.tone.token === "violet" && i.closed),
     ).toBe(true);
+  });
+
+  test("a finger's drift on a small cell is still a tap, and a drag past it is none", () => {
+    const big = read({ sheet: { rows: 26, cols: 26 }, operations: { paint: { color: "red" } } });
+    const play = laid(big, "above");
+    const m13 = box(play.parts("en", origin), "M13");
+    expect(m13.width).toBeLessThan(TAP_SLOP * 2);
+    const [x, y] = middle(m13);
+    play.down([x, y], 0);
+    // Past the share of a cell that starts a drag on the plane, short of the finger's drift.
+    expect(play.move([x + TAP_SLOP - 1, y], 10)).toBe(false);
+    expect(play.up(20)).toEqual({ kind: "cell", index: 12 * 26 + 12 });
+    play.down([x, y], 30);
+    play.move([x + TAP_SLOP + 1, y], 40);
+    expect(play.up(50)).toBeUndefined();
   });
 
   test("a pointer over a tab marks its line, and a key's line is marked too", () => {
