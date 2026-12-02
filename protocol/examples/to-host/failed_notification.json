@@ -1,0 +1,40 @@
+{
+  "valid": [
+    {
+      "description": "A failure with its code and a sentence for the kind's author.",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "failed",
+        "params": {
+          "version": 3,
+          "code": "scene-invalid",
+          "message": "The scene fails the kind's schema at /sheet/rows."
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "No code.",
+      "error": "required at #/params",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "failed",
+        "params": {
+          "version": 3
+        }
+      }
+    },
+    {
+      "description": "No version.",
+      "error": "required at #/params",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "failed",
+        "params": {
+          "code": "scene-invalid"
+        }
+      }
+    }
+  ]
+}

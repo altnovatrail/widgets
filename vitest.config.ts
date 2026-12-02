@@ -5,7 +5,12 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    include: ["cores/**/*.test.ts", "kinds/**/*.test.ts", "scripts/**/*.test.ts"],
+    include: [
+      "cores/**/*.test.ts",
+      "kinds/**/*.test.ts",
+      "protocol/**/*.test.ts",
+      "scripts/**/*.test.ts",
+    ],
     environment: "node",
     // The coverage of the code, which ci-test asks for by --coverage and .github's TypeScript
     // wrapper sends to Codecov from coverage/lcov.info: the layer's sources and the repository's

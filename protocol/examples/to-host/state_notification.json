@@ -1,0 +1,181 @@
+{
+  "valid": [
+    {
+      "description": "A learner's fold.",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "state",
+        "params": {
+          "version": 1,
+          "state": {
+            "marks": {
+              "A1": {
+                "color": "red"
+              },
+              "A4": {
+                "color": "red"
+              }
+            }
+          },
+          "events": [
+            {
+              "by": "learner",
+              "move": {
+                "fold": {
+                  "line": "v2"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "The tutor's undo and a move of the tutor's.",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "state",
+        "params": {
+          "version": 6,
+          "state": {
+            "marks": {}
+          },
+          "events": [
+            {
+              "by": "tutor",
+              "rewind": "undo"
+            },
+            {
+              "by": "tutor",
+              "move": {
+                "fold": {
+                  "line": "v1"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "A walkthrough's step laid, with the fork's option it played.",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "state",
+        "params": {
+          "version": 2,
+          "state": {
+            "marks": {}
+          },
+          "events": [
+            {
+              "by": "walkthrough",
+              "step": 1,
+              "option": 0
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "No events.",
+      "error": "minItems at #/params/events",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "state",
+        "params": {
+          "version": 1,
+          "state": {},
+          "events": []
+        }
+      }
+    },
+    {
+      "description": "A move the walkthrough's.",
+      "error": "oneOf at #/params/events/0",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "state",
+        "params": {
+          "version": 1,
+          "state": {},
+          "events": [
+            {
+              "by": "walkthrough",
+              "move": {
+                "fold": {
+                  "line": "v1"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "An event with a time by a clock.",
+      "error": "unevaluatedProperties at #/params/events/0",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "state",
+        "params": {
+          "version": 1,
+          "state": {},
+          "events": [
+            {
+              "by": "learner",
+              "move": {
+                "fold": {
+                  "line": "v1"
+                }
+              },
+              "at": "2026-12-02T10:00:00Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "An event that is a move and an undo.",
+      "error": "oneOf at #/params/events/0",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "state",
+        "params": {
+          "version": 1,
+          "state": {},
+          "events": [
+            {
+              "by": "learner",
+              "move": {
+                "fold": {
+                  "line": "v1"
+                }
+              },
+              "rewind": "undo"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "No state.",
+      "error": "required at #/params",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "state",
+        "params": {
+          "version": 1,
+          "events": [
+            {
+              "by": "learner",
+              "rewind": "reset"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/protocol/0.1/to-host.schema.json",
+  "title": "A message the host receives",
+  "description": "A message of the widget protocol from the widget to the host, over the port: the answers to init and call, an error, and the notifications state, parts, size and failed, each with the state's version. A kind's state and moves inside are JSON by the kind's own schema, which this one does not read.",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/ready_response" },
+    { "$ref": "#/$defs/done_response" },
+    { "$ref": "#/$defs/refused_response" },
+    { "$ref": "#/$defs/stale_response" },
+    { "$ref": "envelope.schema.json#/$defs/rpc_error" },
+    { "$ref": "#/$defs/state_notification" },
+    { "$ref": "#/$defs/parts_notification" },
+    { "$ref": "#/$defs/size_notification" },
+    { "$ref": "#/$defs/failed_notification" }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "ready_response": {
+      "description": "The answer to init, once the widget's first frame is drawn.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "id": { "description": "The ID of init.", "$ref": "envelope.schema.json#/$defs/rpc_id" },
+        "result": {
+          "description": "The widget, ready.",
+          "$ref": "#/$defs/ready_result",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["jsonrpc", "id", "result"]
+    },
+    "ready_result": {
+      "description": "What the widget tells of itself and of its state as it starts.",
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "description": "The widget's protocol version.",
+          "$ref": "common.schema.json#/$defs/protocol_version"
+        },
+        "kind": { "description": "The widget kind.", "$ref": "common.schema.json#/$defs/name" },
+        "kind_version": {
+          "description": "The version of the kind's scene schema.",
+          "$ref": "common.schema.json#/$defs/kind_version"
+        },
+        "version": {
+          "description": "The state's version: 0, or the version init brought back.",
+          "$ref": "common.schema.json#/$defs/state_version"
+        },
+        "parts": {
+          "description": "The widget's parts.",
+          "type": "array",
+          "items": {
+            "description": "A part.",
+            "$ref": "common.schema.json#/$defs/part",
+            "unevaluatedProperties": false
+          }
+        },
+        "size": {
+          "description": "The size the widget wants.",
+          "$ref": "common.schema.json#/$defs/size",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["protocol", "kind", "kind_version", "version", "parts", "size"]
+    },
+    "done_response": {
+      "description": "The answer to a call that was done.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "id": {
+          "description": "The ID of the call.",
+          "$ref": "envelope.schema.json#/$defs/rpc_id"
+        },
+        "result": {
+          "description": "The call, done.",
+          "$ref": "#/$defs/done_result",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["jsonrpc", "id", "result"]
+    },
+    "done_result": {
+      "description": "A call done, the state's version it left, and what it gives back, if anything.",
+      "type": "object",
+      "properties": {
+        "outcome": { "description": "The outcome.", "const": "done" },
+        "version": {
+          "description": "The state's version after the call: one more than before it if it changed the state.",
+          "$ref": "common.schema.json#/$defs/state_version"
+        },
+        "value": { "description": "What the handle gives back, by the kind's description of it." }
+      },
+      "required": ["outcome", "version"]
+    },
+    "refused_response": {
+      "description": "The answer to a call that was refused: nothing of it stays, and no state or parts of it are sent.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "id": {
+          "description": "The ID of the call.",
+          "$ref": "envelope.schema.json#/$defs/rpc_id"
+        },
+        "result": {
+          "description": "The call, refused.",
+          "$ref": "#/$defs/refused_result",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["jsonrpc", "id", "result"]
+    },
+    "refused_result": {
+      "description": "A call refused, with its reason.",
+      "type": "object",
+      "properties": {
+        "outcome": { "description": "The outcome.", "const": "refused" },
+        "version": {
+          "description": "The state's version, the same as before the call.",
+          "$ref": "common.schema.json#/$defs/state_version"
+        },
+        "reason": {
+          "description": "Why: the shell's codes — no-handle, the kind has no such handle; bad-arguments, the arguments fail its schema; not-allowed, its class is not allowed in this mode and place; changed-state, a show handle changed the state; not-in-history, a rewind handle reached no state of the history — or the kind's own.",
+          "$ref": "common.schema.json#/$defs/code"
+        }
+      },
+      "required": ["outcome", "version", "reason"]
+    },
+    "stale_response": {
+      "description": "The answer to a call that changes the state, made for a version the state has left by anything but the calls of its own batch before it: it is not done.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "id": {
+          "description": "The ID of the call.",
+          "$ref": "envelope.schema.json#/$defs/rpc_id"
+        },
+        "result": {
+          "description": "The call, stale.",
+          "$ref": "#/$defs/stale_result",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["jsonrpc", "id", "result"]
+    },
+    "stale_result": {
+      "description": "A call not done, since the state moved on.",
+      "type": "object",
+      "properties": {
+        "outcome": { "description": "The outcome.", "const": "stale" },
+        "version": {
+          "description": "The state's version now.",
+          "$ref": "common.schema.json#/$defs/state_version"
+        }
+      },
+      "required": ["outcome", "version"]
+    },
+    "state_notification": {
+      "description": "The state changed: the widget sends its whole state at the new version, then its parts.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "method": { "description": "The method.", "const": "state" },
+        "params": {
+          "description": "The parameters.",
+          "$ref": "#/$defs/state_params",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["jsonrpc", "method", "params"]
+    },
+    "state_params": {
+      "description": "The new version, the whole state, and the events since the version before.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "The state's new version.",
+          "$ref": "common.schema.json#/$defs/state_version"
+        },
+        "state": {
+          "description": "The whole state, by the kind's schema: enough to go on from, as init may bring it back."
+        },
+        "events": {
+          "description": "The events since the version before, in order: no time by a clock, no free text, no strokes.",
+          "type": "array",
+          "items": {
+            "description": "An event.",
+            "type": "object",
+            "oneOf": [
+              { "$ref": "#/$defs/move_event" },
+              { "$ref": "#/$defs/rewind_event" },
+              { "$ref": "#/$defs/view_event" }
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["version", "state", "events"]
+    },
+    "move_event": {
+      "description": "A move on the widget, the learner's or a call's of the tutor.",
+      "type": "object",
+      "properties": {
+        "by": { "description": "Whose it is.", "enum": ["learner", "tutor"] },
+        "move": { "description": "The move, by the kind's schema." }
+      },
+      "required": ["by", "move"]
+    },
+    "rewind_event": {
+      "description": "An undo or a reset, the learner's or a call's of the tutor.",
+      "type": "object",
+      "properties": {
+        "by": { "description": "Whose it is.", "enum": ["learner", "tutor"] },
+        "rewind": { "description": "Which.", "enum": ["undo", "reset"] }
+      },
+      "required": ["by", "rewind"]
+    },
+    "view_event": {
+      "description": "A step's view of a lesson's walkthrough laid, with the fork's option it played.",
+      "type": "object",
+      "properties": {
+        "by": { "description": "Whose it is: the walkthrough's.", "const": "walkthrough" },
+        "step": {
+          "description": "The step's place among the segment's steps.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "option": {
+          "description": "The place of the fork's option played, if one was.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        }
+      },
+      "required": ["by", "step"]
+    },
+    "parts_notification": {
+      "description": "The widget's parts: after each state, and again once its layout settles after the camera turns or the widget is resized; or that the parts are moving, so the host hides its marks over them.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "method": { "description": "The method.", "const": "parts" },
+        "params": {
+          "description": "The parameters.",
+          "$ref": "#/$defs/parts_params",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["jsonrpc", "method", "params"]
+    },
+    "parts_params": {
+      "description": "The state's version, and either the parts or that they are moving.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "The state's version.",
+          "$ref": "common.schema.json#/$defs/state_version"
+        },
+        "parts": {
+          "description": "Each part, with its box where it has settled.",
+          "type": "array",
+          "items": {
+            "description": "A part.",
+            "$ref": "common.schema.json#/$defs/part",
+            "unevaluatedProperties": false
+          }
+        },
+        "moving": { "description": "The parts are moving.", "const": true }
+      },
+      "required": ["version"],
+      "oneOf": [{ "required": ["parts"] }, { "required": ["moving"] }]
+    },
+    "size_notification": {
+      "description": "The widget wants another size.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "method": { "description": "The method.", "const": "size" },
+        "params": {
+          "description": "The parameters.",
+          "$ref": "#/$defs/size_params",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["jsonrpc", "method", "params"]
+    },
+    "size_params": {
+      "description": "The state's version and the size the widget wants.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "The state's version.",
+          "$ref": "common.schema.json#/$defs/state_version"
+        },
+        "size": {
+          "description": "The size.",
+          "$ref": "common.schema.json#/$defs/size",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["version", "size"]
+    },
+    "failed_notification": {
+      "description": "The widget cannot go on: the host shows its place as failed and closes the port.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "method": { "description": "The method.", "const": "failed" },
+        "params": {
+          "description": "The parameters.",
+          "$ref": "#/$defs/failed_params",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["jsonrpc", "method", "params"]
+    },
+    "failed_params": {
+      "description": "The state's version and the error.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "The state's version.",
+          "$ref": "common.schema.json#/$defs/state_version"
+        },
+        "code": { "description": "The error's code.", "$ref": "common.schema.json#/$defs/code" },
+        "message": {
+          "description": "What went wrong, in a sentence for the author of the kind; never shown to a learner.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": ["version", "code"]
+    }
+  }
+}

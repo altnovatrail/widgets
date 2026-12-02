@@ -1,0 +1,47 @@
+{
+  "valid": [
+    {
+      "description": "The theme changed.",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "settings",
+        "params": {
+          "theme": "dark"
+        }
+      }
+    },
+    {
+      "description": "The language and reduced motion changed.",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "settings",
+        "params": {
+          "language": "ru",
+          "reduced_motion": true
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Nothing changed.",
+      "error": "minProperties at #/params",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "settings",
+        "params": {}
+      }
+    },
+    {
+      "description": "A setting the protocol has not.",
+      "error": "unevaluatedProperties at #/params",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "settings",
+        "params": {
+          "volume": 3
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "valid": [
+    {
+      "description": "connect, with the port in the transfer list.",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "connect with parameters.",
+      "error": "unevaluatedProperties at #",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect",
+        "params": {}
+      }
+    },
+    {
+      "description": "connect as a request.",
+      "error": "unevaluatedProperties at #",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 0,
+        "method": "connect"
+      }
+    }
+  ]
+}

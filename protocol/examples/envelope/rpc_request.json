@@ -1,0 +1,63 @@
+{
+  "valid": [
+    {
+      "description": "A request with its parameters by name.",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "init",
+        "params": {
+          "protocol": "0.1"
+        }
+      }
+    },
+    {
+      "description": "A request whose ID is a string, with no parameters.",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "a1",
+        "method": "call"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "A version of JSON-RPC that is not 2.0.",
+      "error": "const at #/jsonrpc",
+      "message": {
+        "jsonrpc": "1.0",
+        "id": 1,
+        "method": "init"
+      }
+    },
+    {
+      "description": "Parameters by position.",
+      "error": "type at #/params",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "init",
+        "params": [1]
+      }
+    },
+    {
+      "description": "A negative ID.",
+      "error": "minimum at #/id",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": -1,
+        "method": "init"
+      }
+    },
+    {
+      "description": "A request that is a result too.",
+      "error": "unevaluatedProperties at #",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "init",
+        "result": {}
+      }
+    }
+  ]
+}

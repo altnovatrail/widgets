@@ -4,11 +4,13 @@
     "includes": [
       "cores/**",
       "kinds/**",
+      "protocol/**",
       "scripts/**",
       "*.ts",
       "*.json",
       "!package-lock.json",
-      "!kinds/*/*.schema.json"
+      "!kinds/*/*.schema.json",
+      "!protocol/messages.ts"
     ]
   },
   "formatter": {

@@ -1,0 +1,46 @@
+{
+  "valid": [
+    {
+      "description": "A result.",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "outcome": "stale",
+          "version": 4
+        }
+      }
+    },
+    {
+      "description": "A result of null.",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "x",
+        "result": null
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "No result and no error.",
+      "error": "required at #",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3
+      }
+    },
+    {
+      "description": "A result with an error.",
+      "error": "unevaluatedProperties at #",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": 1,
+        "error": {
+          "code": -32603,
+          "message": "Internal error."
+        }
+      }
+    }
+  ]
+}

@@ -66,6 +66,13 @@ build: _install
 schemas: _install
     {{ bin }}/vitest run --update --exclude kinds/vectors.test.ts kinds
 
+# Write the types of the draft of the widget protocol anew from its schemas — protocol/messages.ts
+# from protocol/schemas/ by scripts/protocol-types.ts —, after a change of a schema: ci-test fails
+# while the file differs from what the schemas give. The file is written by a test, as Vitest writes
+# a file snapshot.
+protocol-types: _install
+    {{ bin }}/vitest run --update protocol/protocol.test.ts -t "the types"
+
 # Copy the generator's vectors and their schema anew from the module format's file of spec's
 # release at the tag spec/ is on, after a move of spec/ to another tag: the tests read the copy in
 # format/, since ci-test has no spec/ and code takes spec's files from its releases, and npm's

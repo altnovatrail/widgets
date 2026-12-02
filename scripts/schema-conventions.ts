@@ -1,7 +1,8 @@
 // The conventions of the module format's schemas, which a kind's schema and the schema of scene
 // vectors keep so that a validator in Go reads them as one in JavaScript does: the keywords a
 // schema may use, a description for each member, and every object closed at its place by
-// unevaluatedProperties: false, and only there.
+// unevaluatedProperties: false, and only there, never by additionalProperties: false, and no $ref
+// beside oneOf or anyOf, which Ajv reads otherwise.
 
 const keywords = new Set([
   ...["$schema", "$id", "$ref", "$defs", "$comment", "allOf", "anyOf", "oneOf", "not", "if"],
@@ -16,19 +17,34 @@ type Node = { readonly [keyword: string]: unknown };
 const isNode = (value: unknown): value is Node =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-export function conventions(root: Node): string[] {
+// A reference to another schema, `<file>.schema.json#/$defs/<name>`, is followed into the schemas
+// `others` gives by their file names; a reference inside one resolves against its own definitions.
+export function conventions(root: Node, others: Readonly<Record<string, Node>> = {}): string[] {
   const problems: string[] = [];
-  const defs = (root.$defs ?? {}) as Record<string, Node>;
-  const target = (s: Node): Node | undefined =>
-    typeof s.$ref === "string" && s.$ref.startsWith("#/$defs/")
-      ? defs[s.$ref.slice("#/$defs/".length)]
-      : undefined;
-  const isMap = (s: Node): boolean =>
-    isNode(s.additionalProperties) || (target(s) !== undefined && isMap(target(s) as Node));
-  const isObjectSchema = (s: Node): boolean =>
-    s.type === "object" ||
-    isNode(s.properties) ||
-    (target(s) !== undefined && isObjectSchema(target(s) as Node));
+  const defsOf = (schema: Node): Record<string, Node> =>
+    (schema.$defs ?? {}) as Record<string, Node>;
+  type Found = { readonly node: Node; readonly schema: Node };
+  const target = (s: Node, schema: Node): Found | undefined => {
+    const ref =
+      typeof s.$ref === "string" ? /^([a-z-]*\.schema\.json)?#\/\$defs\/(.+)$/.exec(s.$ref) : null;
+    const home = ref?.[1] === undefined ? schema : others[ref[1]];
+    const node = home === undefined || ref?.[2] === undefined ? undefined : defsOf(home)[ref[2]];
+    return node === undefined || home === undefined ? undefined : { node, schema: home };
+  };
+  const isMap = (s: Node, schema: Node = root): boolean => {
+    const found = target(s, schema);
+    return (
+      isNode(s.additionalProperties) || (found !== undefined && isMap(found.node, found.schema))
+    );
+  };
+  const isObjectSchema = (s: Node, schema: Node = root): boolean => {
+    const found = target(s, schema);
+    return (
+      s.type === "object" ||
+      isNode(s.properties) ||
+      (found !== undefined && isObjectSchema(found.node, found.schema))
+    );
+  };
   const walk = (s: Node, path: string, place: boolean, described: boolean): void => {
     for (const key of Object.keys(s)) {
       if (!keywords.has(key)) {
@@ -37,6 +53,15 @@ export function conventions(root: Node): string[] {
     }
     if (described && typeof s.description !== "string") {
       problems.push(`${path}: no description`);
+    }
+    if (typeof s.$ref === "string" && target(s, root) === undefined) {
+      problems.push(`${path}: $ref to no definition, ${s.$ref}`);
+    }
+    if (typeof s.$ref === "string" && ("oneOf" in s || "anyOf" in s)) {
+      problems.push(`${path}: $ref beside oneOf or anyOf`);
+    }
+    if (s.additionalProperties === false) {
+      problems.push(`${path}: additionalProperties as false`);
     }
     if ("unevaluatedProperties" in s && (!place || s.unevaluatedProperties !== false)) {
       problems.push(`${path}: unevaluatedProperties stands only at a place, only as false`);

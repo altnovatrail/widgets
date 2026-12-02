@@ -1,0 +1,49 @@
+{
+  "valid": [
+    {
+      "description": "The first step.",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "view",
+        "params": {
+          "step": 0
+        }
+      }
+    },
+    {
+      "description": "The option picked at a fork of moves.",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "view",
+        "params": {
+          "step": 1,
+          "option": 2
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "No step.",
+      "error": "required at #/params",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "view",
+        "params": {
+          "option": 0
+        }
+      }
+    },
+    {
+      "description": "A negative step.",
+      "error": "minimum at #/params/step",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "view",
+        "params": {
+          "step": -1
+        }
+      }
+    }
+  ]
+}

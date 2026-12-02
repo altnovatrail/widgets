@@ -1,0 +1,40 @@
+{
+  "valid": [
+    {
+      "description": "A call made for a version the learner has moved on from.",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": {
+          "outcome": "stale",
+          "version": 6
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "Stale with no version.",
+      "error": "required at #/result",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": {
+          "outcome": "stale"
+        }
+      }
+    },
+    {
+      "description": "An outcome the protocol has not.",
+      "error": "const at #/result/outcome",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": {
+          "outcome": "later",
+          "version": 6
+        }
+      }
+    }
+  ]
+}
