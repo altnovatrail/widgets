@@ -3,6 +3,7 @@
   "references": [
     { "path": "./tsconfig.layer.json" },
     { "path": "./tsconfig.shell.json" },
+    { "path": "./tsconfig.drawing.json" },
     { "path": "./tsconfig.node.json" }
   ]
 }

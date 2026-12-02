@@ -7,6 +7,7 @@
       "protocol/**",
       "scripts/**",
       "shell/**",
+      "drawing/**",
       "*.ts",
       "*.json",
       "!package-lock.json",
@@ -62,7 +63,7 @@
       }
     },
     {
-      "includes": ["shell/**/*.ts", "!**/*.test.ts", "!**/*.check.ts"],
+      "includes": ["shell/**/*.ts", "drawing/**/*.ts", "!**/*.test.ts", "!**/*.check.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -98,7 +99,7 @@
                   "window": "The shell reaches the browser only through the window and the port it is given, never a global object that holds the rest.",
                   "self": "The shell reaches the browser only through the window and the port it is given, never a global object that holds the rest.",
                   "globalThis": "The shell reaches the browser only through the window and the port it is given, never a global object that holds the rest.",
-                  "document": "The shell draws nothing: the drawing holds its own document.",
+                  "document": "Only the entry of a kind's bundle reaches the document: the shell draws nothing, and a drawing lays itself in the document it is given.",
                   "Image": "The widget goes to no network: it speaks to its host over its port alone.",
                   "Worker": "The shell runs no code beside its own document.",
                   "SharedWorker": "The shell runs no code beside its own document.",

@@ -13,6 +13,7 @@
     "protocol/**/*.ts",
     "scripts/**/*.ts",
     "shell/**/*.test.ts",
+    "drawing/**/*.test.ts",
     "vitest.config.ts"
   ]
 }

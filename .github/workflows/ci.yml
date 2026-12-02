@@ -35,7 +35,8 @@ jobs:
   # the spec submodule out, for ci-licenses to run spec's recipes from it, and needs the network
   # for release-verify-npm. Its coverage job sends the report of ci-test to Codecov by OIDC, and a
   # nested job has no more than this one gives it: without id-token: write the run would not start
-  # at all. No test runs in a browser yet, so the input engines stays off.
+  # at all. The drawing's tests run in the browsers of the toolchain inside ci-test; the input
+  # engines stays off until the test host brings its recipe.
   typescript:
     name: TypeScript
     permissions:

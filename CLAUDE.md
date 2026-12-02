@@ -39,3 +39,4 @@ Its rules, one for each part:
 - [.claude/rules/typescript.md](.claude/rules/typescript.md) — the TypeScript code: the layer of cores and kinds, the scripts and their tests, the copy of the module format's files the tests read, the draft of the protocol, with the tools, the CI and the packages they are checked with.
 - [.claude/rules/protocol.md](.claude/rules/protocol.md) — the draft of the widget protocol: its schemas, their examples and the types written from them.
 - [.claude/rules/shell.md](.claude/rules/shell.md) — the shell: the widget's side of the protocol every kind shares, its program with the DOM and what it may not reach.
+- [.claude/rules/drawing.md](.claude/rules/drawing.md) — a kind's drawing, the entry and look of its bundle, the bundle's script and the author's page.

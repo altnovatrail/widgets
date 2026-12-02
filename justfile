@@ -1,8 +1,9 @@
 # widgets's own recipes: the package's build, and the four checks .github's typescript.yml runs in
 # CI, one job each, in a new container of a stage of .devcontainer/Dockerfile — ci-test in
 # toolchain, and ci-lint, ci-vuln and ci-licenses in toolchain-core, which start no browser — as the
-# runner's user, with HOME=/tmp and with CI from the step's environment. No test runs in a browser
-# yet, so there is no recipe ci-engines. Only ci-licenses reads spec/: it runs spec's recipes
+# runner's user, with HOME=/tmp and with CI from the step's environment. The drawing's tests drive
+# Chromium, WebKit and Firefox by Playwright inside ci-test, from toolchain's browsers; the recipe
+# ci-engines comes with the test host. Only ci-licenses reads spec/: it runs spec's recipes
 # licenses-check-repo and release-verify-npm, and the licenses job alone gets the submodule. The
 # code and its tests read nothing of spec/ — the generator's vectors they read from format/, which
 # random-vectors copies from spec's release —, and the documents are checked by spec's own recipe,
@@ -18,18 +19,21 @@ bin := "node_modules/.bin"
 ci: ci-lint ci-test ci-vuln ci-licenses
 
 # Fail on code Biome would format or flag — the layer's sources by the rules of the layer too, in
-# biome.json and biome/layer.grit, and the shell's by its own — and on a type error in any program:
-# the layer of cores and kinds, which sees neither the DOM nor Node; the shell, which sees the DOM
-# and not Node; and the tests, the scripts and the configuration, which see Node.
+# biome.json and biome/layer.grit, and the shell's and the drawings' by their own — and on a type
+# error in any program: the layer of cores and kinds, which sees neither the DOM nor Node; the shell,
+# and the drawings, each of which sees the DOM and not Node; and the tests, the scripts and the
+# configuration, which see Node.
 ci-lint: _install
     {{ bin }}/biome ci
     {{ bin }}/tsc --noEmit -p tsconfig.layer.json
     {{ bin }}/tsc --noEmit -p tsconfig.shell.json
+    {{ bin }}/tsc --noEmit -p tsconfig.drawing.json
     {{ bin }}/tsc --noEmit -p tsconfig.node.json
 
-# Build the package, then run the tests in Node with the coverage of the layer's sources and the
-# scripts, which .github's TypeScript wrapper sends to Codecov from coverage/lcov.info. The tests
-# import the sources, but for that of scripts/package.ts, which checks the build the way a module's
+# Build the package, then run the tests in Node with the coverage of the layer's sources, the
+# shell's, the drawings' and the scripts — a drawing's tests open its bundle in the three engines
+# —, which .github's TypeScript wrapper sends to Codecov from coverage/lcov.info. The tests import
+# the sources, but for that of scripts/package.ts, which checks the build the way a module's
 # build takes it: from its archive, installed where nothing else is. node scripts/package.ts runs
 # the same check alone.
 ci-test: build
@@ -123,6 +127,23 @@ _install:
         npm ci --ignore-scripts --no-audit --no-fund
         printf '%s\n' "$wanted" > "$stamp"
     fi
+
+# Write each kind's bundle, the widget's whole document as one file of HTML, into dist/: the file a
+# host loads as the iframe's document, under a CSP that names its script and look by their digests.
+bundle folder="dist": _install
+    node scripts/bundle.ts {{ quote(folder) }}
+
+# Serve the author's page of cells on the loopback interface: a host that opens the bundle with a
+# scene vector, a theme, a language and a mode, at http://localhost:<port>/, which VS Code forwards
+# from the container. The bundle is built once, when the page starts.
+author port="8040": _install
+    node scripts/look.ts serve {{ port }}
+
+# Take screenshots of the drawing of cells on its scene vectors — as given, and where each first
+# sequence ends — in Chromium, WebKit and Firefox, light and dark, into a folder with its index.md;
+# vectors by name narrow it. A few minutes, not part of ci-test.
+look folder *vectors: _install
+    node scripts/look.ts shots {{ quote(folder) }} {{ vectors }}
 
 # Measure the time of whole state graphs of cells in Node and in Chromium, Firefox and WebKit, as
 # docs/measurements.md records it: a few minutes, not part of ci-test. Each scene's graph is built

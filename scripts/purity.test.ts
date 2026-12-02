@@ -1,4 +1,4 @@
-// The purity of the layer, and what the shell may not reach, as ci-lint holds them: each sample
+// The purity of the layer, and what the shell and a kind's drawing may not reach, as ci-lint holds them: each sample
 // below is linted by Biome with this repository's biome.json and its plugin biome/layer.grit, at a
 // path of the layer or the shell and at paths outside it. Biome prints no diagnostics for a file it
 // reads from stdin, so the samples are files of a temporary folder that holds a copy of the
@@ -157,6 +157,8 @@ beforeAll(() => {
   for (const [name, source] of Object.entries(shellBanned)) {
     write(`shell/sample/${name}.ts`, source);
     write(`shell/sample/${name}.test.ts`, source);
+    write(`drawing/sample/${name}.ts`, source);
+    write(`drawing/sample/${name}.test.ts`, source);
   }
   const run = spawnSync(biome, ["lint", "--reporter=github", "--max-diagnostics=none", "."], {
     cwd: folder,
@@ -202,6 +204,15 @@ describe("the shell's sources", () => {
     test(`refuse ${name}, which its tests may use`, () => {
       expect(of(`shell/sample/${name}.ts`)).not.toEqual([]);
       expect(of(`shell/sample/${name}.test.ts`)).toEqual([]);
+    });
+  }
+});
+
+describe("a kind's drawing", () => {
+  for (const name of Object.keys(shellBanned)) {
+    test(`refuses ${name} as the shell does, which its tests may use`, () => {
+      expect(of(`drawing/sample/${name}.ts`)).not.toEqual([]);
+      expect(of(`drawing/sample/${name}.test.ts`)).toEqual([]);
     });
   }
 });

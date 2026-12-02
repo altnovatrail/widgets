@@ -12,6 +12,7 @@ export default defineConfig({
       "protocol/**/*.test.ts",
       "scripts/**/*.test.ts",
       "shell/**/*.test.ts",
+      "drawing/**/*.test.ts",
     ],
     environment: "node",
     // The coverage of the code, which ci-test asks for by --coverage and .github's TypeScript
@@ -20,8 +21,17 @@ export default defineConfig({
     // are never run.
     coverage: {
       provider: "v8",
-      include: ["cores/**/*.ts", "kinds/**/*.ts", "scripts/**/*.ts", "shell/**/*.ts"],
-      exclude: ["**/*.test.ts", "**/*.check.ts"],
+      include: [
+        "cores/**/*.ts",
+        "kinds/**/*.ts",
+        "scripts/**/*.ts",
+        "shell/**/*.ts",
+        "drawing/**/*.ts",
+      ],
+      // A drawing's modules of the document run in the engines alone, by the drawing's tests
+      // there, which V8's coverage in Node does not see: what they lay is worked out in modules
+      // of their own, which the coverage counts.
+      exclude: ["**/*.test.ts", "**/*.check.ts", "drawing/*/drawing.ts", "drawing/*/main.ts"],
       reporter: ["lcovonly", "text-summary"],
     },
   },

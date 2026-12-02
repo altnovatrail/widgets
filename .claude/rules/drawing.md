@@ -1,0 +1,20 @@
+---
+paths:
+  - "drawing/**"
+  - "tsconfig.drawing.json"
+  - "scripts/bundle.ts"
+  - "scripts/look.ts"
+---
+
+# A kind's drawing and its bundle
+
+`drawing/<kind>/` is a kind's drawing — what the learner sees and touches, laid in the widget's document —, the entry of its bundle, `main.ts`, and its look, `style.css`; `scripts/bundle.ts` makes the bundle, one file of HTML, and `scripts/look.ts` is the author's page that opens it. What they do and why is in [docs/architecture.md](../../docs/architecture.md).
+
+- **Its program.** `tsconfig.drawing.json` type-checks the drawings' sources with the DOM and never Node, the shell's `boundary.check.ts` among them; the tests are in the program of `tsconfig.node.json`, so a module a Node test imports — every one but `drawing.ts` and `main.ts` — names no type of the DOM. `widget.ts` takes the drawing by a function for that reason. The shell's program is never widened to take a drawing.
+- **What it may not reach** is what the shell may not: Biome's override of the shell in `biome.json` covers the drawings, and `scripts/purity.test.ts` holds a sample of each refusal in a drawing. The entry alone names `window` and `document`, each by a suppression that says why; a drawing reaches the document it is given and nothing past it.
+- **Pure first.** What a drawing lays and what a gesture means are worked out in modules with no DOM — for `cells` `picture.ts`, `gesture.ts`, `geometry.ts`, `motion.ts`, `text.ts` —, tested in Node, in the coverage; `drawing.ts` only lays and listens. A new rule of what is shown or played goes there with its test, not into `drawing.ts`, which the coverage leaves out.
+- **The engines.** `drawing/<kind>/engines.test.ts` opens the bundle through the author's page in Chromium, WebKit and Firefox and plays every scene vector with a start by touch on the parts the widget reports, holding each state to the vector's: a new operation's move needs its gesture there. A part's box must stay true as the widget reports it — after a motion, a resize or a camera's turn the drawing calls `settled()`.
+- **The bundle.** One document with one script and one look inline and a skeleton, loading nothing, under a CSP that names the script and the look by their digests: never `'unsafe-inline'`, never a second script, a `src`, an `@import` or a `url(` — `scripts/bundle.test.ts` holds it. Rolldown is pinned in `package.json`; a warning fails the bundle.
+- **Words** come in English and Russian in `text.ts`, English for any other language; a new word comes in both.
+- **Look.** Colours are tokens on `:root`, again under `[data-theme="dark"]`; reduced motion lays each change at once. `just look <folder>` takes screenshots of every scene vector in the three engines, light and dark, for a person to look at; `just author` serves the page to a person.
+- **Checks.** `just ci`: Biome, the four programs, the Node tests with their coverage and the engines' tests in `ci-test`.

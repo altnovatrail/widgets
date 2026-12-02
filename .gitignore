@@ -2,6 +2,8 @@
 /node_modules/
 # The package's build: just build writes it, and ci-test checks it.
 /lib/
+# The bundles: just bundle writes them.
+/dist/
 # The coverage of the tests: ci-test writes it, and Vitest clears it before each run.
 /coverage/
 # What tsc -b leaves beside the programs of the root tsconfig.json, should anyone run it.

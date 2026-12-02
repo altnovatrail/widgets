@@ -1,0 +1,227 @@
+// What the drawing shows of a scene and a state, worked out apart from the document: each place of
+// the sheet with what lies on it, the walls, the pieces, the lines a fold may follow, and the
+// scene's goal as the sheet shows it. The drawing lays this; the tests read it in Node.
+import { isObject } from "../../cores/json.js";
+import type { Scene } from "../../kinds/cells/kind.js";
+import { cellAt, cellName, type Mark, marksOf, type State } from "../../kinds/cells/sheet.js";
+import { type GridLine, gridLines } from "./geometry.js";
+
+/** A place of the sheet: a cell's own square, with what lies on it now. */
+export interface Place {
+  readonly index: number;
+  /** The cell's name, "B3", which is also the place's part ID. */
+  readonly name: string;
+  readonly row: number;
+  readonly col: number;
+  /** The cell is cut out: nothing lies on it. */
+  readonly hole: boolean;
+  /**
+   * The paper there: "flat", the cell's own face up; "back", a part folded over lies on top, its
+   * back up; "none", the paper folded off it, or a hole.
+   */
+  readonly paper: "flat" | "back" | "none";
+  /** How many layers of paper lie on the place. */
+  readonly layers: number;
+  /** The cell's mark, shown while its own face is up. */
+  readonly mark?: Mark;
+  /** A hole the punch made through the paper here. */
+  readonly punched: boolean;
+  /** The goal asks this cell to carry the goal's colour. */
+  readonly goal: boolean;
+  /** The pieces whose goal is to stand here, by their operations' names. */
+  readonly targets: readonly string[];
+}
+
+/** A wall, between two cells side by side, as a segment of the grid in cells. */
+export interface Wall {
+  readonly row: number;
+  readonly col: number;
+  /** Along the column: a wall below the cell at row, col; else to its right. */
+  readonly below: boolean;
+}
+
+/** A piece on the sheet, by its operation's name. */
+export interface Piece {
+  readonly name: string;
+  /** The cell it stands on; undefined where the state puts it on none. */
+  readonly cell?: number;
+}
+
+export interface Picture {
+  readonly rows: number;
+  readonly cols: number;
+  readonly places: readonly Place[];
+  readonly walls: readonly Wall[];
+  readonly pieces: readonly Piece[];
+  /** The lines whose tabs the learner folds by: every line of the grid where the scene folds, none once the paper is opened. */
+  readonly lines: readonly GridLine[];
+  /** The scene's operations, by name. */
+  readonly operations: ReadonlySet<string>;
+  /** The colour paint lays, where the scene paints. */
+  readonly paint?: string;
+  /** The goal's colour, where it asks one. */
+  readonly color?: string;
+  /** The mirror line a goal of symmetry names. */
+  readonly mirror?: string;
+  /** The goal asks the painted cells to be the same after a quarter turn. */
+  readonly turn: boolean;
+  /** The paper was punched and opened: no fold of paper is played any more. */
+  readonly opened: boolean;
+}
+
+// What a scene's operation or goal holds, as the kind read it: a colour alone, a cell by its index,
+// or an object of its own form.
+type Options = {
+  readonly color?: string;
+  readonly cells?: readonly number[];
+  readonly line?: { readonly name: string };
+};
+
+/** The pieces' operations of a scene: each keeps its piece's cell in a member "<name>_at". */
+function pieceNames(scene: Scene): readonly string[] {
+  return scene.operations
+    .filter(({ op }) => op.schema.state?.member === `${op.name}_at`)
+    .map(({ op }) => op.name);
+}
+
+// Where each cell lies now while the paper is folded: by index, -1 for a hole. A member that names
+// no cell, or a place that is none, is read as the cell at its own place.
+function lying(
+  scene: Scene,
+  state: State,
+): { readonly at: readonly number[]; readonly punched: ReadonlySet<number> } {
+  const { sheet } = scene;
+  const at = Array.from({ length: sheet.rows * sheet.cols }, (_, cell) =>
+    sheet.holes.has(cell) ? -1 : cell,
+  );
+  const punched = new Set<number>();
+  const paper = state.paper;
+  if (isObject(paper) && Array.isArray(paper.punched)) {
+    for (const name of paper.punched) {
+      const cell = typeof name === "string" ? cellAt(sheet, name) : undefined;
+      if (cell !== undefined) punched.add(cell);
+    }
+  } else if (isObject(paper) && isObject(paper.folded)) {
+    for (const [name, place] of Object.entries(paper.folded)) {
+      const cell = cellAt(sheet, name);
+      const to = typeof place === "string" ? cellAt(sheet, place) : undefined;
+      if (
+        cell !== undefined &&
+        to !== undefined &&
+        !sheet.holes.has(cell) &&
+        !sheet.holes.has(to)
+      ) {
+        at[cell] = to;
+      }
+    }
+  }
+  return { at, punched };
+}
+
+/** What the drawing shows of the scene at the state. */
+export function picture(scene: Scene, state: State): Picture {
+  const { sheet } = scene;
+  const operations = new Set(scene.operations.map(({ op }) => op.name));
+  const options = (name: string) =>
+    scene.operations.find(({ op }) => op.name === name)?.options as Options | string | undefined;
+  const goalName = scene.goal?.goal.name;
+  const goal = scene.goal?.options as Options | string | number | undefined;
+  const goalCells = new Set(goalName === "cells_painted" ? ((goal as Options).cells ?? []) : []);
+  const marks = marksOf(sheet, state);
+  const { at, punched } = lying(scene, state);
+  const layers = new Array<number>(sheet.rows * sheet.cols).fill(0);
+  const covered = new Array<boolean>(sheet.rows * sheet.cols).fill(false);
+  at.forEach((place, cell) => {
+    if (place < 0) return;
+    layers[place] = (layers[place] ?? 0) + 1;
+    if (place !== cell) covered[place] = true;
+  });
+  const pieces = pieceNames(scene).map((name): Piece => {
+    const value = state[`${name}_at`];
+    const cell = typeof value === "string" ? cellAt(sheet, value) : undefined;
+    return cell === undefined || sheet.holes.has(cell) ? { name } : { name, cell };
+  });
+  const places = Array.from({ length: sheet.rows * sheet.cols }, (_, index): Place => {
+    const hole = sheet.holes.has(index);
+    const count = layers[index] ?? 0;
+    const paper = hole || count === 0 ? "none" : covered[index] ? "back" : "flat";
+    const mark = paper === "flat" ? marks.get(index) : undefined;
+    const targets = pieceNames(scene).filter((name) => goalName === `${name}_on` && goal === index);
+    return {
+      index,
+      name: cellName(sheet, index),
+      row: Math.floor(index / sheet.cols),
+      col: index % sheet.cols,
+      hole,
+      paper,
+      layers: count,
+      ...(mark === undefined ? {} : { mark }),
+      punched: punched.has(index),
+      goal: goalCells.has(index),
+      targets,
+    };
+  });
+  const walls: Wall[] = [];
+  for (const key of sheet.walls) {
+    const [a, b] = key.split("|").map(Number) as [number, number];
+    const first = Math.min(a, b);
+    walls.push({
+      row: Math.floor(first / sheet.cols),
+      col: first % sheet.cols,
+      below: Math.abs(a - b) === sheet.cols,
+    });
+  }
+  const goalColor =
+    typeof goal === "string" ? goal : typeof goal === "object" ? goal.color : undefined;
+  const paint = options("paint");
+  const opened =
+    punched.size > 0 || (isObject(state.paper) && Object.hasOwn(state.paper, "punched"));
+  const folds = operations.has("fold") || (operations.has("paper") && !opened);
+  const mirror = goalName === "mirror_symmetric" ? (goal as Options).line?.name : undefined;
+  return {
+    rows: sheet.rows,
+    cols: sheet.cols,
+    places,
+    walls,
+    pieces,
+    lines: folds ? gridLines(sheet.rows, sheet.cols) : [],
+    operations,
+    ...(typeof paint === "string" ? { paint } : {}),
+    ...(goalColor === undefined ? {} : { color: goalColor }),
+    ...(mirror === undefined ? {} : { mirror }),
+    turn: goalName === "quarter_turn_symmetric",
+    opened,
+  };
+}
+
+/** What a place shows, as text: the shell takes the part for changed where this differs. */
+export function placeLook(place: Place, pieces: readonly Piece[]): string {
+  const here = pieces.filter((piece) => piece.cell === place.index).map((piece) => piece.name);
+  return JSON.stringify([
+    place.paper,
+    place.layers,
+    place.mark?.color ?? null,
+    place.mark?.number ?? null,
+    place.punched,
+    here,
+  ]);
+}
+
+/**
+ * The rows and columns, from first to last and counted from 0, that the paper covers now: the
+ * places where paper lies. A sheet keeps a cell that is no hole, which lies on some place.
+ */
+export function paperExtent(picture: Picture): {
+  readonly r0: number;
+  readonly r1: number;
+  readonly c0: number;
+  readonly c1: number;
+} {
+  const laid = picture.places.filter((place) => place.layers > 0);
+  return {
+    r0: Math.min(...laid.map((p) => p.row)),
+    r1: Math.max(...laid.map((p) => p.row)),
+    c0: Math.min(...laid.map((p) => p.col)),
+    c1: Math.max(...laid.map((p) => p.col)),
+  };
+}

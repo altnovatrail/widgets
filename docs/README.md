@@ -14,11 +14,14 @@ What the [README](../README.md) of the repository leaves out, which says only wh
 
 Open the repository in VS Code and choose "Reopen in Container": the container has Node, just and every other tool the checks need, and the npm packages install themselves from `package-lock.json` on the first recipe that needs them.
 
-- `just ci` — the four checks CI runs on a pull request: formatting, lint and types; the package's build, the tests with their coverage, and the package checked from its archive, installed in a fresh folder; the advisories of what the package ships with; the licenses of every package. Run it before a pull request.
+- `just ci` — the four checks CI runs on a pull request: formatting, lint and types; the package's build, the tests with their coverage, and the package checked from its archive, installed in a fresh folder, and each widget kind's bundle played in the three browsers' engines; the advisories of what the package ships with; the licenses of every package. Run it before a pull request.
 - `just build` — build the npm package `@altnovatrail/widgets` into `lib/`: the widget kinds' rules and solvers, which a module's build imports.
 - `just fmt` — format and fix the code the way the checks want it.
 - `just schemas` — write each widget kind's JSON Schema anew from its operations and goals, after a change of them.
 - `just protocol-types` — write the TypeScript types of the draft of the widget protocol anew from its JSON Schemas in `protocol/schemas/`, after a change of a schema.
+- `just bundle` — build each widget kind's bundle into `dist/<kind>.html`: the whole widget as one HTML file, its script and look inline, which a host serves under a Content Security Policy that names both by their digests.
+- `just author` — open a widget kind's bundle on the author's page, at http://127.0.0.1:8040/ by default: pick a scene vector, the mode, the theme, the language and the motion, and play it as a learner.
+- `just look <folder> [vector…]` — take screenshots of the `cells` drawing on every scene vector, or on those named, in Chromium, WebKit and Firefox, light and dark, into the folder, with an `index.md` listing them.
 - `just graphs` — measure how long the state graphs of `cells` take in Node and in the three browsers' engines, Chromium also slowed down as a phone's stand-in, after a change of a kind's rules or the search: a few minutes, never part of `just ci`.
 - `just -f spec/justfile docs-check-repo` — the documents.
 - `just --list` — every recipe, with what it does.
