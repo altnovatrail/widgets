@@ -26,7 +26,8 @@ export function showModules(root: string): string[] {
     }
   };
   walk("");
-  return found.sort();
+  // By UTF-16 code units, the same on every machine.
+  return found.sort((a, b) => Number(a > b) - Number(a < b));
 }
 
 /** Every file of the repository's own a module brings into its program, by its path from the root. */
