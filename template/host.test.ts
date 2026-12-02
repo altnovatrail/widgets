@@ -19,7 +19,7 @@ import {
   vectorScenes,
   WIDGETS,
 } from "./host.ts";
-import { rogues } from "./rogues.ts";
+import { INSIDE_TARGET, OUTSIDE_TARGET, rogues } from "./rogues.ts";
 
 let built: Bundle | undefined;
 const cells = async () => {
@@ -55,8 +55,14 @@ describe("the host's page", () => {
     expect(csp).toContain("default-src 'none'");
     expect(csp).toContain(`frame-src ${WIDGETS};`);
     expect(hostPolicy("")).toContain("frame-src 'self';");
-    const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1] ?? "");
-    const styles = [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1] ?? "");
+    // The page's own markup, cut by its exact tags: one script that runs and one look.
+    const inner = (open: string, close: string) =>
+      page
+        .split(open)
+        .slice(1)
+        .map((s) => s.split(close)[0] ?? "");
+    const scripts = inner("<script>", "</script>");
+    const styles = inner("<style>", "</style>");
     expect(scripts).toHaveLength(1);
     expect(styles).toHaveLength(1);
     expect(csp).toContain(`script-src ${digest(scripts[0] ?? "")};`);
@@ -78,6 +84,11 @@ describe("the origins", () => {
       const given = answer(WIDGETS, path, "page", b);
       expect(given.body).toBe(rogue.html);
       expect(given.body).toContain(`<script>${rogue.script}</script>`);
+      if (path.includes("side")) {
+        expect(rogue.script).toContain(
+          path === "/rogue/inside.html" ? INSIDE_TARGET : OUTSIDE_TARGET,
+        );
+      }
       expect(given.headers["content-security-policy"]).toBe(
         `default-src 'none'; script-src ${digest(rogue.script)}`,
       );

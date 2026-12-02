@@ -36,19 +36,20 @@ function rogue(title: string, script: string): Rogue {
 export const rogues: ReadonlyMap<string, Rogue> = new Map([
   // Takes the port and never answers.
   ["/rogue/silent.html", rogue("silent", `${connected}connected.then((port) => port.start());`)],
-  // Takes the port, then navigates, carrying what its URL holds.
+  // Takes the port, then navigates, carrying what its URL holds; each target is written out as
+  // `INSIDE_TARGET` and `OUTSIDE_TARGET` name it, never built into the script from a value.
   [
     "/rogue/inside.html",
     rogue(
       "inside",
-      `${connected}connected.then(() => { location.href = ${JSON.stringify(INSIDE_TARGET)}; });`,
+      `${connected}connected.then(() => { location.href = "http://widgets.localhost/rogue/landing.html?carried=moves"; });`,
     ),
   ],
   [
     "/rogue/outside.html",
     rogue(
       "outside",
-      `${connected}connected.then(() => { location.href = ${JSON.stringify(OUTSIDE_TARGET)}; });`,
+      `${connected}connected.then(() => { location.href = "http://outside.localhost/?carried=moves"; });`,
     ),
   ],
   // Where the widget inside the domain lands: a document of the widgets' origin like any.
