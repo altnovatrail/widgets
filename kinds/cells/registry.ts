@@ -6,10 +6,20 @@ import { knight, knightOn } from "./knight.js";
 import type { Registry } from "./operation.js";
 import { paint } from "./paint.js";
 import { allPainted, cellsPainted } from "./painted.js";
+import { paper } from "./paper.js";
 import { step, stepOn } from "./step.js";
+import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "1.2",
-  operations: [fold, paint, step, knight, bishop],
-  goals: [allPainted, cellsPainted, stepOn, knightOn, bishopOn],
+  version: "1.3",
+  operations: [fold, paint, step, knight, bishop, paper],
+  goals: [
+    allPainted,
+    cellsPainted,
+    stepOn,
+    knightOn,
+    bishopOn,
+    quarterTurnSymmetric,
+    mirrorSymmetric,
+  ],
 };

@@ -1,0 +1,75 @@
+{
+  "description": "Paper with a hole, which is no paper: a punch at the hole is refused, the hole lies nowhere once the sheet is folded, and a punch where a cell lies over the hole's place opens the sheet with the cell alone punched.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "holes": ["A1"]
+    },
+    "operations": {
+      "paper": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folded": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "A1"
+            }
+          }
+        },
+        "refused": "hole"
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v1",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "B1": "B2"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "A2"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["A2"]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

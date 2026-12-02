@@ -1,0 +1,144 @@
+{
+  "description": "The course's task cube-56-d4-1: a sheet of 4 by 4 folded along v2, h2 and v3, each time left over right or top over bottom, and punched at D4 through 8 layers, which opens it with 8 cells punched. The scene has no goal. A line outside the folded paper is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "operations": {
+      "paper": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folded": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v2",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "A1": "A4",
+              "A2": "A3",
+              "B1": "B4",
+              "B2": "B3",
+              "C1": "C4",
+              "C2": "C3",
+              "D1": "D4",
+              "D2": "D3"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "h2",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "A1": "D4",
+              "A2": "D3",
+              "A3": "D3",
+              "A4": "D4",
+              "B1": "C4",
+              "B2": "C3",
+              "B3": "C3",
+              "B4": "C4",
+              "C1": "C4",
+              "C2": "C3",
+              "D1": "D4",
+              "D2": "D3"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v1",
+              "lay": "left"
+            }
+          }
+        },
+        "refused": "no-line"
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v3",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "A1": "D4",
+              "A2": "D4",
+              "A3": "D4",
+              "A4": "D4",
+              "B1": "C4",
+              "B2": "C4",
+              "B3": "C4",
+              "B4": "C4",
+              "C1": "C4",
+              "C2": "C4",
+              "C3": "C4",
+              "D1": "D4",
+              "D2": "D4",
+              "D3": "D4"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "D4"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["A1", "A2", "A3", "A4", "D1", "D2", "D3", "D4"]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

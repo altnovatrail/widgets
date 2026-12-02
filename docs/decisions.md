@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R13.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R14.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -267,3 +267,23 @@
 - a bishop's move one cell at a time — a move of the bishop goes as far as it likes, and the task counts the cells of one move.
 
 — *Consequence:* `kinds/cells/piece.ts`; `kinds/cells/step.ts`; `kinds/cells/knight.ts`; `kinds/cells/bishop.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/vectors/`; `docs/architecture.md`.
+
+## Paper and symmetry
+
+**R13. Folding in layers and the punch are one operation of `cells`, `paper`, whose state is where each cell of the opened sheet lies, with no order of the layers, and whose one punch opens the sheet; symmetry is two goals over paint, a quarter turn and a mirror line.**
+- **A fold** names its line and the part laid over the other, `{"fold": {"line": "v2", "lay": "left"}}`; the part laid over is no wider than the other, so the paper stays a rectangle within the sheet. A line outside the paper, a side not the line's and a wider part are refused: `no-line`, `no-side`, `overhang`.
+- **The state**, the member `paper`: `{"folded": {<cell>: <place>}}`, each cell off its own place with the place it lies on — a hole is no paper, lies nowhere and counts for no width —, and once punched `{"punched": [<cell>, …]}`.
+- **The punch**, `{"punch": {"cell"}}`, goes through every layer at a place of the paper, holes left out, and opens the sheet; no move of paper is played after it, `opened`. Paper knows nothing of the scene's other operations, which play on the sheet as it lies open. A place off the paper, `off-paper`, or with only holes, `hole`, is refused.
+- **The goals** `quarter_turn_symmetric`, `{"color"}`, on a square sheet alone, and `mirror_symmetric`, `{"line", "color"}`: the cells of the colour are the same after the turn or in the mirror; an image off the sheet or on a hole meets neither.
+
+— *Why:* the course's tasks of folding and punching fold a sheet of 4 by 4 or 2 by 6 in half or off the middle, one part laid over the other, punch it once and count the holes of the open sheet, and those of symmetry paint cells until the figure is the same after a quarter turn or in a line ([olympiad-math's tasks at fd369b0](https://github.com/altnovatrail/modules/tree/fd369b0bacda9d942f8721b9feae24cee8a60947/modules/olympiad-math/tasks)). The punch reads where the folds have laid the cells, so the two are one operation with one member of the state, which the kind gives to one operation alone. No rule and no goal reads the order of the layers, and without it two ways of folding that lay the same cells together are one state: a whole graph of paper on a sheet of 4 by 4 has 265 states, of 6 by 6 2,500, within the kind's limit, which stays as it is, while 8 by 8 passes it and does not decide; the kind's tests hold these counts. The order would split each state into one for every order its layers may lie in, which no rule tells apart. One punch that opens the sheet is what the tasks do, and a state that is the open sheet holds the count a task asks. A narrower part laid over keeps every place a cell of the sheet and every line a line of its grid, so a fold off the middle needs no new names. The goals of symmetry read the paint the kind has, and the mirror line is a line of the grid by the names the fold uses; a quarter turn about the centre lays only a square sheet on itself. The keys are held by the vectors: the quarter turn of `grid-56-d1-3` proves 3 cells painted more, the mirror of `grid-56-d3-5` 5, and the scenes of `grid-56-d1-2`, `cube-12-d2-1`, `cube-12-d5-1` and `cube-56-d4-1`, which have no goal, give 4, 2, 4 and 8 holes off their state graphs, in the kind's tests.
+
+— *Rejected:*
+- two operations, a fold in layers and a punch — the punch reads the folds' member of the state, which one operation alone keeps, and neither is any use without the other;
+- a scene that refuses paper beside another operation, or a kind that stops every operation after the punch — the kind's other operations would have to learn of paper, while each operation keeps to its own rules and member;
+- the order of the layers in the state — no rule reads it, and it multiplies the states;
+- several punches — the cells punched become any set of cells, 2 to the 16th on a flat sheet of 4 by 4 alone, past the limit, and no task punches twice;
+- a wider part laid over — the paper leaves the sheet, and its places and lines would need names the sheet does not have;
+- a goal of a half turn, or the turns in a parameter — no task asks for it; a goal of its own comes when one does, the next minor version.
+
+— *Consequence:* `kinds/cells/paper.ts`; `kinds/cells/symmetric.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/vectors/`; `docs/architecture.md`.

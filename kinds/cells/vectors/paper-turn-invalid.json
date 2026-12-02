@@ -1,0 +1,34 @@
+{
+  "description": "A scene the kind refuses: paper takes no parameters, and a quarter turn is no symmetry of a sheet that is not square.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3
+    },
+    "operations": {
+      "paper": {
+        "lines": 2
+      }
+    },
+    "goal": {
+      "quarter_turn_symmetric": {
+        "color": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/paper/lines",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal/quarter_turn_symmetric",
+        "message": "a quarter turn lays a sheet of 2 × 3 off itself: the sheet is to be square"
+      }
+    ]
+  }
+}

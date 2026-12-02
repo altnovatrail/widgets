@@ -1,0 +1,170 @@
+{
+  "description": "The course's task grid-56-d1-3: a board of 3 by 3 with A1 painted, to look the same after a quarter turn about its centre. The fewest cells painted more are 3, the other corners, so the task's 4 cells count A1. Painting a cell painted already is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "paint": {
+        "color": "red"
+      }
+    },
+    "goal": {
+      "quarter_turn_symmetric": {
+        "color": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        "refused": "painted"
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "A3"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A3": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "C3"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "C3": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "C1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "C1": {
+              "color": "red"
+            },
+            "C3": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "B2"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "paint": {
+            "cell": "A3"
+          }
+        },
+        {
+          "paint": {
+            "cell": "C1"
+          }
+        },
+        {
+          "paint": {
+            "cell": "C3"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {
+          "A1": {
+            "color": "red"
+          },
+          "A3": {
+            "color": "red"
+          },
+          "C1": {
+            "color": "red"
+          },
+          "C3": {
+            "color": "red"
+          }
+        }
+      }
+    ]
+  }
+}
