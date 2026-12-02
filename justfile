@@ -1,13 +1,14 @@
-# widgets's own recipes: the package's build, and the four checks .github's typescript.yml runs in
-# CI, one job each, in a new container of a stage of .devcontainer/Dockerfile — ci-test in
-# toolchain, and ci-lint, ci-vuln and ci-licenses in toolchain-core, which start no browser — as the
-# runner's user, with HOME=/tmp and with CI from the step's environment. The drawing's tests drive
-# Chromium, WebKit and Firefox by Playwright inside ci-test, from toolchain's browsers; the recipe
-# ci-engines comes with the test host. Only ci-licenses reads spec/: it runs spec's recipes
-# licenses-check-repo and release-verify-npm, and the licenses job alone gets the submodule. The
-# code and its tests read nothing of spec/ — the generator's vectors they read from format/, which
-# random-vectors copies from spec's release —, and the documents are checked by spec's own recipe,
-# just -f spec/justfile docs-check-repo.
+# widgets's own recipes: the package's build, and the five checks .github's typescript.yml runs in
+# CI, one job each, in a new container of a stage of .devcontainer/Dockerfile — ci-test and
+# ci-engines in toolchain, and ci-lint, ci-vuln and ci-licenses in toolchain-core, which start no
+# browser — as the runner's user, with HOME=/tmp and with CI from the step's environment. The tests
+# in the browsers — the test host's and the drawings' — drive the engines by Playwright, from
+# toolchain's browsers: ci-test Chromium, ci-engines WebKit and Firefox, side by side, by the
+# environment's ENGINES, which template/harness.ts reads. Only ci-licenses reads spec/: it runs
+# spec's recipes licenses-check-repo and release-verify-npm, and the licenses job alone gets the
+# submodule. The code and its tests read nothing of spec/ — the generator's vectors they read from
+# format/, which random-vectors copies from spec's release —, and the documents are checked by
+# spec's own recipe, just -f spec/justfile docs-check-repo.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
@@ -15,8 +16,8 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 # fetched on the fly.
 bin := "node_modules/.bin"
 
-# Run the four checks CI runs, before a pull request.
-ci: ci-lint ci-test ci-vuln ci-licenses
+# Run the five checks CI runs, before a pull request.
+ci: ci-lint ci-test ci-engines ci-vuln ci-licenses
 
 # Fail on code Biome would format or flag — the layer's sources by the rules of the layer too, in
 # biome.json and biome/layer.grit, and the shell's and the drawings' by their own — and on a type
@@ -31,13 +32,19 @@ ci-lint: _install
     {{ bin }}/tsc --noEmit -p tsconfig.node.json
 
 # Build the package, then run the tests in Node with the coverage of the layer's sources, the
-# shell's, the drawings' and the scripts — a drawing's tests open its bundle in the three engines
-# —, which .github's TypeScript wrapper sends to Codecov from coverage/lcov.info. The tests import
+# shell's, the drawings', the test host's and the scripts — the tests in the browsers in Chromium
+# alone —, which .github's TypeScript wrapper sends to Codecov from coverage/lcov.info. The tests import
 # the sources, but for that of scripts/package.ts, which checks the build the way a module's
 # build takes it: from its archive, installed where nothing else is. node scripts/package.ts runs
 # the same check alone.
 ci-test: build
-    {{ bin }}/vitest run --coverage
+    ENGINES=chromium {{ bin }}/vitest run --coverage
+
+# Run the tests in the browsers — each file engines.test.ts, the test host's and each drawing's —
+# in WebKit and Firefox, without coverage: the wrapper runs it as the check "TypeScript / engines",
+# beside ci-test. They build each kind's bundle from the sources themselves.
+ci-engines: _install
+    ENGINES=webkit,firefox {{ bin }}/vitest run engines.test
 
 # Fail on a published advisory, high or above, for a package the package ships with: it ships with
 # none, so the check holds the line for the first one. Of the tools of development, Dependabot's

@@ -1,15 +1,28 @@
-// The bundle of cells in Chromium, WebKit and Firefox, opened by the author's page as the platform's
+// The bundle of cells in Chromium, WebKit and Firefox, opened by the test host as the platform's
 // host opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look
 // alone run —, played by touch: each move of every scene vector the kind takes is a tap or a drag
-// on the parts the widget reports, and each state the widget then sends is the vector's.
+// on the parts the widget reports, and each state the widget then sends is the vector's. Every
+// message the widget sends is held to the protocol by the test host. The engines are those the
+// environment's ENGINES names, all three without it.
 import { readdirSync, readFileSync } from "node:fs";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { canonicalKey } from "../../cores/key.ts";
 import type { Json } from "../../cores/kind.ts";
 import { type Bundle, bundle } from "../../scripts/bundle.ts";
-import { HOST, hostPage, type Page, route, settled, WIDGETS } from "../../scripts/look.ts";
+import {
+  type Box,
+  conformance,
+  engines,
+  launch,
+  parts as partsOf,
+  quiet as quietOn,
+  messages as sentBy,
+  settled,
+  type TestHost,
+  widgetFrame,
+} from "../../template/harness.ts";
+import type { Page } from "../../template/host.ts";
 
-type Box = { x: number; y: number; width: number; height: number };
 type Part = { id: string; label: string; box: Box; changed: number };
 type Message = {
   method?: string;
@@ -41,48 +54,29 @@ beforeAll(async () => {
   built = await bundle("cells");
 });
 
-const engines = ["chromium", "webkit", "firefox"] as const;
-
 // Each engine starts once for its tests, which wait on the widget's messages.
 const slow = { timeout: 60_000 };
 
-describe.each(engines)("the bundle of cells in %s", (engine) => {
-  let browser: import("playwright").Browser;
+describe.each(engines())("the bundle of cells in %s", (engine) => {
+  let host: TestHost;
   let tab: import("playwright").Page;
 
   beforeAll(async () => {
-    const playwright = await import("playwright");
-    browser = await playwright[engine].launch();
-    const context = await browser.newContext({ viewport: { width: 700, height: 900 } });
-    await route(
-      context,
-      hostPage({ kind: "cells", widgets: WIDGETS, scenes: [], form: false }),
-      built,
-    );
-    tab = await context.newPage();
-    await tab.goto(`${HOST}/`);
+    host = await launch(engine, built);
+    tab = host.tab;
   }, 60_000);
 
   afterAll(async () => {
-    await browser?.close();
+    await host?.browser.close();
   });
 
-  const messages = () =>
-    tab.evaluate(() => (globalThis as unknown as Page).host.messages) as Promise<Message[]>;
+  afterEach(async () => {
+    expect(await conformance(tab, "cells")).toEqual([]);
+  });
 
-  // Waits until the widget has sent nothing for 300 ms: the host sizes the iframe after a size,
-  // and the widget then sends its parts where the new layout lays them, which a slow engine on a
-  // runner of CI takes more than a frame or two to do.
-  async function quiet(): Promise<void> {
-    let count = -1;
-    let still = 0;
-    while (still < 3) {
-      const now = (await messages()).length;
-      still = now === count ? still + 1 : 0;
-      count = now;
-      await tab.waitForTimeout(100);
-    }
-  }
+  const messages = () => sentBy(tab) as Promise<Message[]>;
+
+  const quiet = () => quietOn(tab);
 
   async function open(scene: unknown, options: Record<string, unknown> = {}): Promise<Message> {
     const ready = (await tab.evaluate(
@@ -101,21 +95,7 @@ describe.each(engines)("the bundle of cells in %s", (engine) => {
     return ready;
   }
 
-  // The parts the widget last reported, where they lie on the host's page.
-  async function parts(): Promise<Map<string, Box>> {
-    const frame = (await tab.locator("iframe").boundingBox()) as Box;
-    const sent = await messages();
-    const last = [...sent]
-      .reverse()
-      .find((m) => Array.isArray(m.params?.parts) || Array.isArray(m.result?.parts));
-    const list = (last?.params?.parts ?? last?.result?.parts) as Part[];
-    return new Map(
-      list.map((p) => [
-        p.id,
-        { x: frame.x + p.box.x, y: frame.y + p.box.y, width: p.box.width, height: p.box.height },
-      ]),
-    );
-  }
+  const parts = () => partsOf(tab);
 
   const centre = (box: Box | undefined) => {
     if (box === undefined) throw new Error("the widget reports no such part");
@@ -240,8 +220,8 @@ describe.each(engines)("the bundle of cells in %s", (engine) => {
     );
     await click((await parts()).get("v2"));
     // The learner's undo while the fold still turns, sent at once, with no wait for the button.
-    const frame = tab.frames().find((f) => f.url().startsWith(WIDGETS));
-    await frame?.getByRole("button", { name: "Undo" }).dispatchEvent("click");
+    const frame = await widgetFrame(tab);
+    await frame.getByRole("button", { name: "Undo" }).dispatchEvent("click");
     await stateAt(2);
     await settled(tab);
     const later = (await messages()).filter(
@@ -259,8 +239,8 @@ describe.each(engines)("the bundle of cells in %s", (engine) => {
       await open(vectors.find((v) => v.file === "fold-4x4-a1.json")?.vector.scene);
       await click((await parts()).get("h1"));
       await stateAt(1);
-      const frame = tab.frames().find((f) => f.url().startsWith(WIDGETS));
-      await frame?.getByRole("button", { name: "Undo" }).click();
+      const frame = await widgetFrame(tab);
+      await frame.getByRole("button", { name: "Undo" }).click();
       expect(await stateAt(2)).toEqual({ marks: { A1: { color: "red" } } });
       const before = (await parts()).get("A1") as Box;
       const call = (handle: string, args: Record<string, unknown>, batch: number) =>
@@ -286,9 +266,9 @@ describe.each(engines)("the bundle of cells in %s", (engine) => {
     slow,
     async () => {
       await open(vectors.find((v) => v.file === "fold-4x4-a1.json")?.vector.scene);
-      const frame = tab.frames().find((f) => f.url().startsWith(WIDGETS));
+      const frame = await widgetFrame(tab);
       const count = (selector: string) =>
-        frame?.evaluate(
+        frame.evaluate(
           (s) =>
             (
               globalThis as unknown as {
@@ -310,7 +290,7 @@ describe.each(engines)("the bundle of cells in %s", (engine) => {
       expect(await count(".cellname")).toBe(16);
       expect(await count("circle.path")).toBe(4);
       // Each number of the path, on a vertical line's tab or a horizontal one's, lies in the drawing.
-      const inside = await frame?.evaluate(() => {
+      const inside = await frame.evaluate(() => {
         type Box = { left: number; right: number; top: number; bottom: number };
         const doc = (
           globalThis as unknown as {
@@ -330,19 +310,19 @@ describe.each(engines)("the bundle of cells in %s", (engine) => {
       });
       expect(inside).toEqual([true, true, true, true]);
       expect(await count(".outcome")).toBeGreaterThan(0);
-      expect(await frame?.locator(".solver").textContent()).toBe("Moves to the goal: 4");
+      expect(await frame.locator(".solver").textContent()).toBe("Moves to the goal: 4");
       expect(await call("clear", 1)).toMatchObject({ result: { outcome: "done" } });
       expect(await count(".cellname")).toBe(0);
       expect(await count(".path")).toBe(0);
-      expect(await frame?.locator(".solver").isHidden()).toBe(true);
+      expect(await frame.locator(".solver").isHidden()).toBe(true);
     },
   );
 
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(vectors[0]?.vector.scene);
-    const frame = tab.frames().find((f) => f.url().startsWith(WIDGETS));
+    const frame = await widgetFrame(tab);
     const background = () =>
-      frame?.evaluate(() => {
+      frame.evaluate(() => {
         const page = globalThis as unknown as {
           getComputedStyle(element: unknown): { backgroundColor: string };
           document: { body: unknown };
@@ -353,7 +333,7 @@ describe.each(engines)("the bundle of cells in %s", (engine) => {
     await tab.evaluate(() =>
       (globalThis as unknown as Page).host.notify("settings", { theme: "dark", language: "ru" }),
     );
-    await frame?.getByRole("button", { name: "Отменить" }).waitFor();
+    await frame.getByRole("button", { name: "Отменить" }).waitFor();
     expect(await background()).not.toBe(light);
   });
 });

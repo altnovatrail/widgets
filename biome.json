@@ -8,6 +8,7 @@
       "scripts/**",
       "shell/**",
       "drawing/**",
+      "template/**",
       "*.ts",
       "*.json",
       "!package-lock.json",

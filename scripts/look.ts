@@ -1,251 +1,33 @@
-// The author's page of a kind: a host that opens the kind's bundle in a sandboxed iframe with a
-// scene, a theme, a language and a mode, and shows what the widget sends. It plays the platform's
-// host as the protocol has it — the iframe's sandbox without allow-same-origin, the bundle under a
-// CSP that lets it alone run, connect posted once at the load of its document with one port — and
-// serves three uses:
+// The author's page of a kind: the test host of template/, with a form, for a person — a kind's
+// bundle opened in its sandboxed iframe with a scene, a theme, a language and a mode, and what the
+// widget sends shown below it — and screenshots of the kind cells on its scene vectors:
 //
 //   node scripts/look.ts serve [port]        the page for a person, at http://localhost:<port>/
 //   node scripts/look.ts shots <folder> [vector…]
 //                                            screenshots of the kind cells on its scene vectors
 //
-// From the repository's root; just author and just look run them. For Playwright the page and the
-// bundle are answered by routes at two origins of their own, with no server and no network; for a
-// person, by a server on the loopback interface. The page's script drives the widget through the
-// object `host` of its window, which the drawing's tests in the engines use too.
+// From the repository's root; just author and just look run them. For the screenshots Playwright
+// answers the two origins by routes, with no server and no network; a person gets the page and the
+// bundle from a server on the loopback interface, at one origin.
 
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { protocolVersion } from "../protocol/messages.ts";
-import { type Bundle, bundle, policy } from "./bundle.ts";
+import { settled } from "../template/harness.ts";
+import {
+  answer,
+  HOST,
+  hostPage,
+  hostPolicy,
+  type Page,
+  route,
+  vectorScenes,
+  WIDGETS,
+} from "../template/host.ts";
+import { bundle } from "./bundle.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-
-/** The origin of the host's page, which Playwright's routes answer. */
-export const HOST = "http://host.localhost";
-
-/** The origin of the widgets, another than the host's, as the platform's widgets have a domain of their own. */
-export const WIDGETS = "http://widgets.localhost";
-
-/** A scene to open, by its name. */
-export interface Scene {
-  readonly name: string;
-  readonly scene: unknown;
-}
-
-/** The scenes of the vectors of a kind that it takes: each vector's scene, by its file's name. */
-export function vectorScenes(kind: string, repository: string = root): Scene[] {
-  const folder = join(repository, "kinds", kind, "vectors");
-  return readdirSync(folder)
-    .filter((file) => file.endsWith(".json"))
-    .sort()
-    .map((file) => ({ file, vector: JSON.parse(readFileSync(join(folder, file), "utf8")) }))
-    .filter(({ vector }) => vector.start !== undefined)
-    .map(({ file, vector }) => ({ name: basename(file, ".json"), scene: vector.scene }));
-}
-
-// The page's script: plain JavaScript in the host's page, which no build touches. `host.open`
-// lays a new iframe and sends init once connect is posted; every message the widget sends is
-// kept, and the widget's size sets the iframe's height.
-const script = String.raw`
-const config = JSON.parse(document.getElementById("config").textContent);
-const host = {
-  messages: [],
-  frame: undefined,
-  port: undefined,
-  next: 1,
-  waiting: new Map(),
-  open(params) {
-    host.messages = [];
-    host.port?.close();
-    const box = document.getElementById("widget");
-    const frame = document.createElement("iframe");
-    frame.setAttribute("sandbox", "allow-scripts");
-    frame.title = "widget";
-    frame.style.width = config.width + "px";
-    frame.style.height = "480px";
-    frame.src = config.widgets + "/" + config.kind + ".html";
-    box.replaceChildren(frame);
-    host.frame = frame;
-    return new Promise((resolve) => {
-      frame.addEventListener("load", () => {
-        const channel = new MessageChannel();
-        host.port = channel.port1;
-        channel.port1.onmessage = (event) => host.receive(event.data);
-        frame.contentWindow.postMessage({ jsonrpc: "2.0", method: "connect" }, "*", [channel.port2]);
-        resolve(host.request("init", { protocol: config.protocol, ...params }));
-      }, { once: true });
-    });
-  },
-  request(method, params) {
-    const id = host.next++;
-    return new Promise((resolve) => {
-      host.waiting.set(id, resolve);
-      host.port.postMessage({ jsonrpc: "2.0", id, method, params });
-    });
-  },
-  notify(method, params) {
-    host.port.postMessage({ jsonrpc: "2.0", method, params });
-  },
-  receive(message) {
-    host.messages.push(message);
-    const size = message.params?.size ?? message.result?.size;
-    if (size !== undefined) {
-      const height = size.height !== undefined ? size.height * config.width / size.width : config.width / size.ratio;
-      host.frame.style.height = Math.ceil(height) + "px";
-    }
-    if (message.id !== undefined && host.waiting.has(message.id)) {
-      host.waiting.get(message.id)(message);
-      host.waiting.delete(message.id);
-    }
-    const log = document.getElementById("log");
-    if (log !== null) {
-      log.textContent = JSON.stringify(message) + "\n" + log.textContent.slice(0, 20000);
-    }
-  },
-};
-window.host = host;
-const form = document.getElementById("form");
-if (form !== null) {
-  const select = document.getElementById("scene");
-  for (const { name } of config.scenes) select.append(new Option(name, name));
-  const open = () => {
-    const chosen = config.scenes.find((s) => s.name === select.value);
-    const theme = form.theme.value;
-    document.documentElement.dataset.theme = theme;
-    host.open({
-      scene: chosen.scene,
-      mode: form.mode.value,
-      seed: "0",
-      language: form.language.value,
-      theme,
-      reduced_motion: form.reduced.checked,
-    });
-  };
-  form.addEventListener("change", open);
-  open();
-}
-`;
-
-/** The host's page: a form to open a scene where `form` is true, and the widget's place. */
-export function hostPage(options: {
-  readonly kind: string;
-  readonly widgets: string;
-  readonly scenes: readonly Scene[];
-  readonly form: boolean;
-  readonly width?: number;
-}): string {
-  const config = JSON.stringify({
-    kind: options.kind,
-    widgets: options.widgets,
-    protocol: protocolVersion,
-    width: options.width ?? 640,
-    scenes: options.form ? options.scenes : [],
-  }).replace(/</g, "\\u003c");
-  const form = options.form
-    ? `<form id="form">
-<label>Scene <select id="scene" name="scene"></select></label>
-<label>Theme <select name="theme"><option>light</option><option>dark</option></select></label>
-<label>Language <select name="language"><option>ru</option><option>en</option></select></label>
-<label>Mode <select name="mode"><option value="child">child</option><option value="grown_up">grown-up</option></select></label>
-<label><input type="checkbox" name="reduced"> Reduced motion</label>
-</form>`
-    : "";
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>The author's page of ${options.kind}</title>
-<style>
-:root { color-scheme: light; background: #eef0ea; color: #1b2320; font-family: system-ui, sans-serif; }
-:root[data-theme="dark"] { color-scheme: dark; background: #101412; color: #e7ece9; }
-body { margin: 16px; }
-form { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
-iframe { display: block; border: 0; }
-#log { font: 12px ui-monospace, monospace; white-space: pre-wrap; max-height: 240px; overflow: auto; }
-</style>
-</head>
-<body>
-${form}
-<div id="widget"></div>
-<pre id="log"></pre>
-<script id="config" type="application/json">${config}</script>
-<script>${script}</script>
-</body>
-</html>
-`;
-}
-
-/** What one of the two origins answers for a path: the host's page, the bundle under its CSP, or nothing. */
-export function answer(
-  origin: string,
-  path: string,
-  page: string,
-  built: Bundle,
-): { readonly status: number; readonly headers: Record<string, string>; readonly body: string } {
-  if (origin === HOST && path === "/") {
-    return { status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: page };
-  }
-  if (origin === WIDGETS && path === `/${built.kind}.html`) {
-    return {
-      status: 200,
-      headers: {
-        "content-type": "text/html; charset=utf-8",
-        "content-security-policy": policy(built),
-      },
-      body: built.html,
-    };
-  }
-  return { status: 404, headers: { "content-type": "text/plain" }, body: "" };
-}
-
-/** A Playwright context's routes for both origins; nothing else is answered. */
-export async function route(
-  context: import("playwright").BrowserContext,
-  page: string,
-  built: Bundle,
-): Promise<void> {
-  await context.route("**/*", (request) => {
-    const url = new URL(request.request().url());
-    const { status, headers, body } = answer(url.origin, url.pathname, page, built);
-    return url.origin === HOST || url.origin === WIDGETS
-      ? request.fulfill({ status, headers, body })
-      : request.abort();
-  });
-}
-
-/** What a function Playwright runs in the host's page reaches there: no type of the DOM stands in this program. */
-export interface Page {
-  readonly host: {
-    readonly messages: readonly {
-      readonly method?: string;
-      readonly id?: number;
-      readonly params?: { readonly moving?: boolean } & Record<string, unknown>;
-      readonly result?: Record<string, unknown>;
-    }[];
-    open(params: unknown): Promise<unknown>;
-    request(
-      method: string,
-      params: unknown,
-    ): Promise<{ readonly result?: unknown; readonly error?: unknown }>;
-    notify(method: string, params: unknown): void;
-  };
-  readonly document: { readonly documentElement: { readonly dataset: Record<string, string> } };
-}
-
-/** Waits until the widget's last parts are laid, not moving. */
-export async function settled(tab: import("playwright").Page): Promise<void> {
-  await tab.waitForFunction(() => {
-    const { host } = globalThis as unknown as Page;
-    // The parts the widget last sent: a notification of them, or the ready answer that holds them.
-    const parts = host.messages.filter(
-      (m) => m.method === "parts" || Array.isArray(m.result?.parts),
-    );
-    const last = parts.at(-1);
-    return last !== undefined && last.params?.moving !== true;
-  });
-}
 
 async function shots(folder: string, names: readonly string[]): Promise<void> {
   const { chromium, firefox, webkit } = await import("playwright");
@@ -303,7 +85,7 @@ async function shots(folder: string, names: readonly string[]): Promise<void> {
             );
             await settled(tab);
             const file = join(folder, `${name}${suffix}-${engine}-${theme}.png`);
-            await tab.locator("iframe").screenshot({ path: file });
+            await tab.locator("#widget iframe").screenshot({ path: file });
             written.push(file);
           }
         }
@@ -334,10 +116,18 @@ export async function serve(port: number): Promise<import("node:http").Server> {
   const page = hostPage({ kind: "cells", widgets: "", scenes: vectorScenes("cells"), form: true });
   const server = createServer((request, response) => {
     const path = new URL(request.url ?? "/", "http://localhost").pathname;
-    // One origin for a person's browser: the sandbox without allow-same-origin makes the widget's
-    // origin opaque all the same.
-    const { status, headers, body } = answer(path === "/" ? HOST : WIDGETS, path, page, built);
-    response.writeHead(status, headers).end(body);
+    // One origin for a person's browser, which the page's CSP lets its iframe load from: the
+    // sandbox without allow-same-origin makes the widget's origin opaque all the same.
+    // The page and the kind's bundle alone: the misbehaving widgets are the tests'.
+    const given =
+      path === "/" || path === `/${built.kind}.html`
+        ? answer(path === "/" ? HOST : WIDGETS, path, page, built)
+        : { status: 404, headers: { "content-type": "text/plain" }, body: "" };
+    const headers =
+      path === "/"
+        ? { ...given.headers, "content-security-policy": hostPolicy("") }
+        : given.headers;
+    response.writeHead(given.status, headers).end(given.body);
   });
   await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
   return server;

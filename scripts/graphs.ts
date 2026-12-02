@@ -6,14 +6,15 @@
 // From the repository's root; just graphs builds the package first. Each scene's graph is built by
 // the package as a module's build and the widget take it — by the package's name, from its build
 // in lib/ —, the given number of times in a row, five by default, and the median is printed as a
-// row of the table of docs/measurements.md. In a browser the page is served by Playwright's routes
-// at an origin of its own, with no server and no network: an import map from the package's entry
-// points onto lib/, the same names Node resolves.
+// row of the table of docs/measurements.md. In a browser the page is served by the test host's
+// routes at an origin of its own, with no server, every other request refused: an import map from
+// the package's entry points onto lib/, the same names Node resolves.
 
 import { readFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { routeOrigins } from "../template/host.ts";
 
 const NAME = "@altnovatrail/widgets";
 
@@ -205,9 +206,10 @@ async function main(runs: number): Promise<void> {
     const browser = await type.launch();
     try {
       const context = await browser.newContext();
-      await context.route(`${ORIGIN}/**`, (route) => {
-        const { status, contentType, body } = respond(new URL(route.request().url()).pathname);
-        return route.fulfill({ status, contentType, body });
+      await routeOrigins(context, (origin, path) => {
+        if (origin !== ORIGIN) return undefined;
+        const { status, contentType, body } = respond(path);
+        return { status, headers: { "content-type": contentType }, body };
       });
       const tab = await context.newPage();
       await tab.goto(`${ORIGIN}/`);

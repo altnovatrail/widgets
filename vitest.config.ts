@@ -13,6 +13,7 @@ export default defineConfig({
       "scripts/**/*.test.ts",
       "shell/**/*.test.ts",
       "drawing/**/*.test.ts",
+      "template/**/*.test.ts",
     ],
     environment: "node",
     // The coverage of the code, which ci-test asks for by --coverage and .github's TypeScript
@@ -27,6 +28,7 @@ export default defineConfig({
         "scripts/**/*.ts",
         "shell/**/*.ts",
         "drawing/**/*.ts",
+        "template/**/*.ts",
       ],
       // A drawing's modules of the document run in the engines alone, by the drawing's tests
       // there, which V8's coverage in Node does not see: what they lay is worked out in modules
