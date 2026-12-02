@@ -280,3 +280,16 @@ function extentOf(places: readonly Place[]): Extent {
     c1: Math.max(...laid.map((p) => p.col)),
   };
 }
+
+/** The cells whose colour a change laid: those that carry a colour they did not carry before. */
+export function inked(before: Picture, after: Picture): ReadonlySet<number> {
+  return new Set(
+    after.places
+      .filter(
+        (place) =>
+          place.mark?.color !== undefined &&
+          place.mark.color !== before.places[place.index]?.mark?.color,
+      )
+      .map((place) => place.index),
+  );
+}

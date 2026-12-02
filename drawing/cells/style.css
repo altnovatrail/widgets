@@ -1,6 +1,7 @@
 /* The widget's look: the prototype's paper on its stage, its paint and its violet marks, in the
-   light theme and the dark one, which init and settings choose by data-theme on the root. No font
-   is fetched: the system's own faces serve. */
+   light theme and the dark one, which init and settings choose by data-theme on the root. Where the
+   prototype has a value, the look takes it. No font is fetched: the system's own faces serve, the
+   prototype's display face where the system has it. */
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -8,7 +9,8 @@
   --muted: #5d6862;
   --line: #dadfd6;
   --paper: #fffdf7;
-  --paper-back: #e2d8c0;
+  --paper-back: #ebe6d8;
+  --paper-folded: #e2d8c0;
   --paper-ink: #1b2320;
   --paper-muted: #5d6862;
   --gridline: #cfd6e4;
@@ -34,6 +36,7 @@
   /* The skeleton's shapes, shown before the theme is known, suit either. */
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
+  --display: "Nunito", "Trebuchet MS", system-ui, sans-serif;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -44,6 +47,7 @@
   --line: #2d3531;
   --paper: #ece7da;
   --paper-back: #bdb6a4;
+  --paper-folded: #bdb6a4;
   --paper-ink: #1b2320;
   --paper-muted: #5d6862;
   --gridline: #a9b2c3;
@@ -124,6 +128,34 @@ svg {
   user-select: none;
   -webkit-user-select: none;
 }
+/* The canvas fills the room under the bar; the tabs' buttons lie over their discs, for the keyboard
+   and a screen reader, and leave every touch to the canvas. */
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.stage canvas:focus-visible {
+  outline-offset: -3px;
+}
+.stage .tab-button {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: none;
+}
 :focus-visible {
   outline: 3px solid var(--violet);
   outline-offset: 2px;
@@ -145,8 +177,9 @@ svg:focus-visible {
   stroke: var(--gridline);
   stroke-width: 1;
 }
+/* The back of paper folded over and lying, apart in tone from the table where no paper is. */
 .paper.back {
-  fill: var(--paper-back);
+  fill: var(--paper-folded);
 }
 /* Where no paper lies, the stage shows: lighter than the paper's back, its outline dashed. */
 .table {

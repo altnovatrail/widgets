@@ -214,3 +214,19 @@ export function dragged(picture: Picture, from: Point, to: Point): Dragged | und
   );
   return { line: best, side: start < at ? "a" : "b", progress };
 }
+
+const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1],
+};
+
+/** The cell an arrow key takes the keyboard's cursor to from a cell, kept on the sheet; undefined for any other key. */
+export function arrow(picture: Picture, index: number, key: string): number | undefined {
+  const step = ARROWS[key];
+  if (step === undefined) return undefined;
+  const row = Math.min(picture.rows - 1, Math.max(0, Math.floor(index / picture.cols) + step[0]));
+  const col = Math.min(picture.cols - 1, Math.max(0, (index % picture.cols) + step[1]));
+  return row * picture.cols + col;
+}

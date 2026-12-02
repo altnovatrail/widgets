@@ -1,9 +1,10 @@
 // What the canvas draws of the sheet in perspective, worked out apart from the document as a list
 // in the order it is drawn — the sheet's shadow, the names of its rows and columns lying on the
 // table, its cells with their paint, the tabs of its lines, and the flap turning over a line,
-// farthest cell first —, each item with its points already on the canvas and its colour a token of
-// the look with a shade. The canvas only plays the list through `replay`, so the order, the
-// numbers and the tones are the prototype's, which the tests hold.
+// farthest cell first —, and over it the marks and the cells' names, each item with its points
+// already on the canvas and its colour a token of the look with a shade. The canvas only plays the
+// list through `replay`, so the order, the numbers and the tones of the sheet are the prototype's,
+// which the tests hold; the marks, which the prototype lacks, take the flat drawing's look.
 import type { GridLine } from "./geometry.js";
 import { LEAST_TEXT } from "./geometry.js";
 import type { Side } from "./gesture.js";
@@ -324,6 +325,143 @@ export function tableList(
       items.push(
         stroke(quad, front ? { token: "gridline" } : { token: "paper-back", shade: 0.85 }, 1),
       );
+    }
+  }
+  return items;
+}
+
+/** How a mark is drawn, by its kind: the token of its line, its width and its dashes, in CSS pixels. */
+const MARK_LOOK: Readonly<
+  Record<
+    string,
+    { readonly token: string; readonly width: number; readonly dash?: readonly [number, number] }
+  >
+> = {
+  highlight: { token: "violet", width: 3 },
+  lesson: { token: "violet", width: 3, dash: [6, 4] },
+  hint: { token: "amber", width: 3 },
+  cursor: { token: "ink", width: 2, dash: [2, 2] },
+  path: { token: "violet", width: 3 },
+  "outcome closer": { token: "green", width: 3 },
+  "outcome same": { token: "amber", width: 3, dash: [4, 3] },
+  "outcome farther": { token: "red", width: 3, dash: [4, 3] },
+  "outcome unreachable": { token: "muted", width: 3, dash: [1, 4] },
+};
+
+/** The size of a word written in a cell, a cell's name or a step's number, in a hundredth of a cell. */
+const IN_CELL = 24;
+
+// The size a word lying on the table takes so that it never reads smaller than the drawing's least
+// size, nor grows past half a cell.
+function lyingSize(matrix: Text["matrix"], base: number, dpr: number): number {
+  const scale = Math.hypot(matrix[0], matrix[1]);
+  return Math.min(50, Math.max(base, (LEAST_TEXT * dpr) / (scale || 1)));
+}
+
+/**
+ * The list the canvas draws over the sheet for its marks and the cells' names: a mark on a cell
+ * rings its square, a mark on a line runs along it and rings its tab, each in its kind's look; a
+ * label lies in the cell's corner or stands on the tab; names lie in each cell's upper left corner.
+ * names gives each cell's name by its index, where they are shown.
+ */
+export function markList(
+  sheet: Pick<TableSheet, "rows" | "cols" | "lines">,
+  cells: readonly string[],
+  marks: readonly { readonly id: string; readonly kind: string; readonly label?: string }[],
+  names: boolean,
+  camera: Camera,
+  dpr: number,
+): Item[] {
+  const { rows, cols } = sheet;
+  const items: Item[] = [];
+  if (names) {
+    cells.forEach((name, i) => {
+      const [x, y] = centre(rows, cols, i);
+      const matrix = wordMatrix(camera, [x - 0.22, y + 0.3, 0]);
+      items.push({
+        kind: "text",
+        text: name,
+        matrix,
+        size: lyingSize(matrix, IN_CELL, dpr),
+        weight: "400",
+        tone: { token: "paper-muted" },
+      });
+    });
+  }
+  for (const mark of marks) {
+    const look = MARK_LOOK[mark.kind];
+    if (look === undefined) continue;
+    const line = {
+      tone: { token: look.token },
+      width: look.width * dpr,
+      ...(look.dash === undefined
+        ? {}
+        : { dash: [look.dash[0] * dpr, look.dash[1] * dpr] as const }),
+    };
+    const index = cells.indexOf(mark.id);
+    const grid = sheet.lines.find((l) => l.name === mark.id);
+    if (index >= 0) {
+      items.push({
+        kind: "stroke",
+        points: inset(rows, cols, index, 0.05).map((p) => project(camera, p)),
+        closed: true,
+        ...line,
+      });
+      if (mark.label !== undefined) {
+        const [x, y] = centre(rows, cols, index);
+        const matrix = wordMatrix(camera, [x + 0.2, y - 0.28, 0]);
+        items.push({
+          kind: "text",
+          text: mark.label,
+          matrix,
+          size: lyingSize(matrix, IN_CELL, dpr),
+          weight: "700",
+          tone: { token: look.token },
+        });
+      }
+    } else if (grid !== undefined) {
+      const p = linePos(rows, cols, grid);
+      const ends: Vec3[] = grid.vertical
+        ? [
+            [p, -rows / 2, 0],
+            [p, rows / 2, 0],
+          ]
+        : [
+            [-cols / 2, p, 0],
+            [cols / 2, p, 0],
+          ];
+      items.push({
+        kind: "stroke",
+        points: ends.map((e) => project(camera, e)),
+        closed: false,
+        tone: line.tone,
+        width: line.width,
+        dash: [6 * dpr, 5 * dpr],
+      });
+      const [tx, ty] = project(camera, tabPoint(rows, cols, grid));
+      const r = (TAB.radius + 3) * dpr;
+      items.push({
+        kind: "stroke",
+        points: Array.from(
+          { length: 24 },
+          (_, n): Vec2 => [
+            tx + r * Math.cos((n * Math.PI) / 12),
+            ty + r * Math.sin((n * Math.PI) / 12),
+          ],
+        ),
+        closed: true,
+        ...line,
+      });
+      if (mark.label !== undefined) {
+        items.push({
+          kind: "text",
+          text: mark.label,
+          matrix: [dpr, 0, 0, dpr, tx, ty - 3 * dpr],
+          size: 13,
+          weight: "700",
+          tone: { token: look.token },
+        });
+      }
     }
   }
   return items;

@@ -37,6 +37,8 @@ export default defineConfig({
         "**/*.test.ts",
         "**/*.check.ts",
         "drawing/*/drawing.ts",
+        "drawing/*/tableDrawing.ts",
+        "drawing/*/bar.ts",
         "drawing/*/main.ts",
         "template/dice/drawing.ts",
         "template/dice/main.ts",

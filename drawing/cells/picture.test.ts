@@ -202,6 +202,14 @@ describe("the drawing's words", () => {
     expect(text("ru").distance(3)).toBe("Ходов до цели: 3");
     expect(text("en").sheet(2, 3)).toContain("2 by 3");
     expect(text("ru").target("Конь")).toBe("цель: конь");
+    expect([text("en").view("above"), text("en").view("table")]).toEqual([
+      "View from above",
+      "View on the table",
+    ]);
+    expect([text("ru").view("above"), text("ru").view("table")]).toEqual([
+      "Вид сверху",
+      "Вид на столе",
+    ]);
   });
 });
 
