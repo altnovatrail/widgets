@@ -7,8 +7,8 @@ export const init: ToWidget = {
   id: 1,
   method: "init",
   params: {
-    protocol: "0.2",
-    scene: { sheet: { rows: 1, columns: 4 } },
+    protocol: "0.3",
+    scene: { sheet: { rows: 1, cols: 4 } },
     mode: "child",
     seed: "18446744073709551615",
     language: "en",
@@ -21,7 +21,7 @@ export const ready: ToHost = {
   jsonrpc: "2.0",
   id: 1,
   result: {
-    protocol: "0.2",
+    protocol: "0.3",
     kind: "cells",
     kind_version: "2.0",
     version: 0,
@@ -30,15 +30,11 @@ export const ready: ToHost = {
   },
 };
 
-export const events: StateParams = {
-  version: 2,
-  state: { marks: {} },
-  events: [
-    { by: "learner", move: { fold: { line: "v2" } } },
-    { by: "tutor", rewind: "undo" },
-    { by: "walkthrough", step: 1, option: 0 },
-  ],
-};
+export const events: StateParams[] = [
+  { version: 1, state: { marks: {} }, event: { by: "learner", move: { fold: { line: "v2" } } } },
+  { version: 2, state: { marks: {} }, event: { by: "tutor", rewind: "undo" } },
+  { version: 3, state: { marks: {} }, event: { by: "walkthrough", step: 1, option: 0 } },
+];
 
 // @ts-expect-error proportions and a width
 export const size: Size = { ratio: 1, width: 3 };
@@ -47,7 +43,7 @@ export const size: Size = { ratio: 1, width: 3 };
 export const parts: PartsParams = { version: 1, parts: [], moving: true };
 
 const settings = {
-  protocol: "0.2",
+  protocol: "0.3",
   mode: "child",
   seed: "0",
   language: "en",
@@ -65,5 +61,5 @@ export const walkthrough: StateParams = {
   version: 1,
   state: {},
   // @ts-expect-error the walkthrough makes no move
-  events: [{ by: "walkthrough", move: {} }],
+  event: { by: "walkthrough", move: {} },
 };

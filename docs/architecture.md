@@ -36,8 +36,8 @@ The shell, `shell/`, holds it; a kind is written against the shell and never tou
 
   | Message | Kind | Carries | Answer |
   |---|---|---|---|
-  | `init` | request | the host's protocol version; the scene, or a lesson segment's scenes and the views of its walkthrough's steps; the mode, child or grown-up; the widget's seed; the interface language; the theme; reduced motion; to go on with an attempt, a state and its version | `ready`: the widget's protocol version, its kind and the kind's version, the state's version, its parts, the proportions it wants |
-  | `mode` | notification | child or grown-up, when the grown-up's PIN opens or closes the mode | — |
+  | `init` | request | the host's protocol version; the scene, or a lesson segment's scenes and the views of its walkthrough's steps; the mode, child or grown-up; the widget's seed; the interface language; the theme; reduced motion; to go on with an attempt, a state and its version | `ready`: the widget's protocol version, its kind and the kind's version, the state's version, its parts, the size it wants |
+  | `mode` | notification | child or grown-up, when the grown-ups' PIN opens or closes the mode | — |
   | `settings` | notification | a new theme, language or reduced motion | — |
   | `view` | notification | the walkthrough's step whose view the widget shows, and, at a fork of moves, the option the learner picked | — |
   | `call` | request | a handle's name and arguments, the state's version the model's reply answers, the reply's batch | done with its result; refused with its reason; stale |
@@ -47,7 +47,7 @@ The shell, `shell/`, holds it; a kind is written against the shell and never tou
 
   | Message | Carries |
   |---|---|
-  | `state` | the new version, the whole state, the events since the version before, each marked the learner's, the tutor's or the walkthrough's |
+  | `state` | the new version, one more than the last, the whole state, and the event of the change that made it, marked the learner's, the tutor's or the walkthrough's |
   | `parts` | each part's ID, label, box in the widget's CSS pixels, and `changed`, the version it last changed at; or that the parts are moving |
   | `size` | the proportions the widget wants, or its height at a given width |
   | `failed` | an error the widget cannot go on from, with its code |

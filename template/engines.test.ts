@@ -110,7 +110,7 @@ describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene
       expect(states.length).toBeGreaterThan(0);
       expect(states.map((m) => m.params?.version)).toEqual(states.map((_, i) => i + 1));
       for (const state of states) {
-        expect(state.params?.events).toEqual([expect.objectContaining({ by: "learner" })]);
+        expect(state.params?.event).toEqual(expect.objectContaining({ by: "learner" }));
       }
     },
   );
@@ -278,15 +278,15 @@ describe.each(engines())("the handles and the lesson of cells in %s", (engine) =
       const second = played(cells, scene, first, fold("h1"), at(1));
       await quiet(host.tab);
       expect((await states()).map((m) => m.params)).toEqual([
-        { version: 1, state: first, events: [{ by: "tutor", move: fold("v1") }] },
-        { version: 2, state: second, events: [{ by: "tutor", move: fold("h1") }] },
+        { version: 1, state: first, event: { by: "tutor", move: fold("v1") } },
+        { version: 2, state: second, event: { by: "tutor", move: fold("h1") } },
       ]);
 
       await undo();
       expect((await states()).at(-1)?.params).toEqual({
         version: 3,
         state: cells.start(scene),
-        events: [{ by: "learner", rewind: "undo" }],
+        event: { by: "learner", rewind: "undo" },
       });
     },
   );
@@ -397,14 +397,14 @@ describe.each(engines())("the handles and the lesson of cells in %s", (engine) =
       expect(answers.map((a) => a.result)).toEqual([{ outcome: "done", version: 3 }]);
       await view({ step: 0 });
       expect((await states()).map((m) => m.params)).toEqual([
-        { version: 1, state: position, events: [{ by: "walkthrough", step: 1 }] },
-        { version: 2, state: option, events: [{ by: "walkthrough", step: 1, option: 2 }] },
+        { version: 1, state: position, event: { by: "walkthrough", step: 1 } },
+        { version: 2, state: option, event: { by: "walkthrough", step: 1, option: 2 } },
         {
           version: 3,
           state: played(cells, scene, option, fold("v2"), at(2)),
-          events: [{ by: "tutor", move: fold("v2") }],
+          event: { by: "tutor", move: fold("v2") },
         },
-        { version: 4, state: cells.start(scene), events: [{ by: "walkthrough", step: 0 }] },
+        { version: 4, state: cells.start(scene), event: { by: "walkthrough", step: 0 } },
       ]);
     },
   );

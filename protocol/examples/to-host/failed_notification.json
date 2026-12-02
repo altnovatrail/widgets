@@ -1,14 +1,14 @@
 {
   "valid": [
     {
-      "description": "A failure with its code and a sentence for the kind's author.",
+      "description": "The kind's drawing threw after ready, with a sentence for the kind's author.",
       "message": {
         "jsonrpc": "2.0",
         "method": "failed",
         "params": {
           "version": 3,
-          "code": "scene-invalid",
-          "message": "The scene fails the kind's schema at /sheet/rows."
+          "code": "kind-error",
+          "message": "TypeError: no part v9 to draw"
         }
       }
     }
@@ -32,7 +32,7 @@
         "jsonrpc": "2.0",
         "method": "failed",
         "params": {
-          "code": "scene-invalid"
+          "code": "kind-error"
         }
       }
     }

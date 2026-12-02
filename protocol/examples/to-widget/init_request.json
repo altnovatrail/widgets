@@ -7,7 +7,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -16,7 +16,12 @@
           "scene": {
             "sheet": {
               "rows": 1,
-              "columns": 4
+              "cols": 4,
+              "marks": {
+                "A1": {
+                  "color": "red"
+                }
+              }
             },
             "operations": {
               "fold": {
@@ -39,7 +44,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "grown_up",
           "seed": "0",
           "language": "pt-BR",
@@ -48,7 +53,12 @@
           "scene": {
             "sheet": {
               "rows": 1,
-              "columns": 4
+              "cols": 4,
+              "marks": {
+                "A1": {
+                  "color": "red"
+                }
+              }
             },
             "operations": {
               "fold": {
@@ -81,7 +91,7 @@
         "id": "init",
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -92,7 +102,12 @@
               "strip": {
                 "sheet": {
                   "rows": 1,
-                  "columns": 4
+                  "cols": 4,
+                  "marks": {
+                    "A1": {
+                      "color": "red"
+                    }
+                  }
                 },
                 "operations": {
                   "fold": {
@@ -108,7 +123,12 @@
               "square": {
                 "sheet": {
                   "rows": 2,
-                  "columns": 2
+                  "cols": 2,
+                  "marks": {
+                    "A1": {
+                      "color": "blue"
+                    }
+                  }
                 },
                 "operations": {
                   "fold": {
@@ -180,7 +200,7 @@
         "id": "init",
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -191,7 +211,12 @@
               "strip": {
                 "sheet": {
                   "rows": 1,
-                  "columns": 4
+                  "cols": 4,
+                  "marks": {
+                    "A1": {
+                      "color": "red"
+                    }
+                  }
                 },
                 "operations": {
                   "fold": {
@@ -207,7 +232,12 @@
               "square": {
                 "sheet": {
                   "rows": 2,
-                  "columns": 2
+                  "cols": 2,
+                  "marks": {
+                    "A1": {
+                      "color": "blue"
+                    }
+                  }
                 },
                 "operations": {
                   "fold": {
@@ -299,7 +329,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -316,7 +346,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -325,7 +355,12 @@
           "scene": {
             "sheet": {
               "rows": 1,
-              "columns": 4
+              "cols": 4,
+              "marks": {
+                "A1": {
+                  "color": "red"
+                }
+              }
             },
             "operations": {
               "fold": {
@@ -343,7 +378,12 @@
               "strip": {
                 "sheet": {
                   "rows": 1,
-                  "columns": 4
+                  "cols": 4,
+                  "marks": {
+                    "A1": {
+                      "color": "red"
+                    }
+                  }
                 },
                 "operations": {
                   "fold": {
@@ -375,7 +415,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551616",
           "language": "en",
@@ -384,7 +424,12 @@
           "scene": {
             "sheet": {
               "rows": 1,
-              "columns": 4
+              "cols": 4,
+              "marks": {
+                "A1": {
+                  "color": "red"
+                }
+              }
             },
             "operations": {
               "fold": {
@@ -408,7 +453,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": 7,
           "language": "en",
@@ -417,7 +462,12 @@
           "scene": {
             "sheet": {
               "rows": 1,
-              "columns": 4
+              "cols": 4,
+              "marks": {
+                "A1": {
+                  "color": "red"
+                }
+              }
             },
             "operations": {
               "fold": {
@@ -441,7 +491,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "07",
           "language": "en",
@@ -450,7 +500,12 @@
           "scene": {
             "sheet": {
               "rows": 1,
-              "columns": 4
+              "cols": 4,
+              "marks": {
+                "A1": {
+                  "color": "red"
+                }
+              }
             },
             "operations": {
               "fold": {
@@ -474,7 +529,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "teacher",
           "seed": "18446744073709551615",
           "language": "en",
@@ -483,7 +538,12 @@
           "scene": {
             "sheet": {
               "rows": 1,
-              "columns": 4
+              "cols": 4,
+              "marks": {
+                "A1": {
+                  "color": "red"
+                }
+              }
             },
             "operations": {
               "fold": {
@@ -507,7 +567,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "pt-br",
@@ -516,7 +576,12 @@
           "scene": {
             "sheet": {
               "rows": 1,
-              "columns": 4
+              "cols": 4,
+              "marks": {
+                "A1": {
+                  "color": "red"
+                }
+              }
             },
             "operations": {
               "fold": {
@@ -549,7 +614,12 @@
           "scene": {
             "sheet": {
               "rows": 1,
-              "columns": 4
+              "cols": 4,
+              "marks": {
+                "A1": {
+                  "color": "red"
+                }
+              }
             },
             "operations": {
               "fold": {
@@ -573,7 +643,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "1",
           "language": "en",
@@ -581,7 +651,12 @@
           "scene": {
             "sheet": {
               "rows": 1,
-              "columns": 4
+              "cols": 4,
+              "marks": {
+                "A1": {
+                  "color": "red"
+                }
+              }
             },
             "operations": {
               "fold": {
@@ -605,7 +680,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -616,7 +691,12 @@
               "strip": {
                 "sheet": {
                   "rows": 1,
-                  "columns": 4
+                  "cols": 4,
+                  "marks": {
+                    "A1": {
+                      "color": "red"
+                    }
+                  }
                 },
                 "operations": {
                   "fold": {
@@ -643,7 +723,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -654,7 +734,12 @@
               "strip": {
                 "sheet": {
                   "rows": 1,
-                  "columns": 4
+                  "cols": 4,
+                  "marks": {
+                    "A1": {
+                      "color": "red"
+                    }
+                  }
                 },
                 "operations": {
                   "fold": {
@@ -687,7 +772,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -698,7 +783,12 @@
               "strip": {
                 "sheet": {
                   "rows": 1,
-                  "columns": 4
+                  "cols": 4,
+                  "marks": {
+                    "A1": {
+                      "color": "red"
+                    }
+                  }
                 },
                 "operations": {
                   "fold": {
@@ -731,7 +821,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -742,7 +832,12 @@
               "Strip": {
                 "sheet": {
                   "rows": 1,
-                  "columns": 4
+                  "cols": 4,
+                  "marks": {
+                    "A1": {
+                      "color": "red"
+                    }
+                  }
                 },
                 "operations": {
                   "fold": {
@@ -774,7 +869,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -783,7 +878,12 @@
           "scene": {
             "sheet": {
               "rows": 1,
-              "columns": 4
+              "cols": 4,
+              "marks": {
+                "A1": {
+                  "color": "red"
+                }
+              }
             },
             "operations": {
               "fold": {
@@ -810,7 +910,7 @@
         "id": "init",
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -821,7 +921,12 @@
               "strip": {
                 "sheet": {
                   "rows": 1,
-                  "columns": 4
+                  "cols": 4,
+                  "marks": {
+                    "A1": {
+                      "color": "red"
+                    }
+                  }
                 },
                 "operations": {
                   "fold": {
@@ -837,7 +942,12 @@
               "square": {
                 "sheet": {
                   "rows": 2,
-                  "columns": 2
+                  "cols": 2,
+                  "marks": {
+                    "A1": {
+                      "color": "blue"
+                    }
+                  }
                 },
                 "operations": {
                   "fold": {
@@ -927,7 +1037,7 @@
         "id": "init",
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -938,7 +1048,12 @@
               "strip": {
                 "sheet": {
                   "rows": 1,
-                  "columns": 4
+                  "cols": 4,
+                  "marks": {
+                    "A1": {
+                      "color": "red"
+                    }
+                  }
                 },
                 "operations": {
                   "fold": {
@@ -954,7 +1069,12 @@
               "square": {
                 "sheet": {
                   "rows": 2,
-                  "columns": 2
+                  "cols": 2,
+                  "marks": {
+                    "A1": {
+                      "color": "blue"
+                    }
+                  }
                 },
                 "operations": {
                   "fold": {
@@ -1044,7 +1164,7 @@
         "jsonrpc": "2.0",
         "method": "init",
         "params": {
-          "protocol": "0.2",
+          "protocol": "0.3",
           "mode": "child",
           "seed": "18446744073709551615",
           "language": "en",
@@ -1053,7 +1173,12 @@
           "scene": {
             "sheet": {
               "rows": 1,
-              "columns": 4
+              "cols": 4,
+              "marks": {
+                "A1": {
+                  "color": "red"
+                }
+              }
             },
             "operations": {
               "fold": {

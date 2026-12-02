@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/protocol/0.2/to-host.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/protocol/0.3/to-host.schema.json",
   "title": "A message the host receives",
   "description": "A message of the widget protocol from the widget to the host, over the port: the answers to init and call, an error, and the notifications state, parts, size and failed, each with the state's version. A kind's state and moves inside are JSON by the kind's own schema, which this one does not read.",
   "type": "object",
@@ -94,10 +94,12 @@
       "properties": {
         "outcome": { "description": "The outcome.", "const": "done" },
         "version": {
-          "description": "The state's version after the call: one more than before it if it changed the state.",
+          "description": "The state's version after the call: the version before it, raised by one for each change the call made, each sent as a state of its own before this answer.",
           "$ref": "common.schema.json#/$defs/state_version"
         },
-        "value": { "description": "What the handle gives back, by the kind's description of it." }
+        "value": {
+          "description": "What the handle gives back, if anything: JSON, as the handle's description for the model says; the host keeps it in its log of calls, and nothing of it goes back to the model."
+        }
       },
       "required": ["outcome", "version"]
     },
@@ -131,14 +133,14 @@
           "$ref": "common.schema.json#/$defs/state_version"
         },
         "reason": {
-          "description": "Why: the shell's codes — no-handle, the kind has no such handle; bad-arguments, the arguments fail its schema; not-allowed, its class is not allowed in this mode and place; changed-state, a show handle changed the state; not-in-history, a rewind handle reached no state of the history — or the kind's own.",
+          "description": "Why: the shell's codes — no-handle, the kind has no such handle; bad-arguments, the arguments fail its schema or name a part the widget has not; not-allowed, its class is not allowed in this mode and place; changed-state, a show handle changed the state; not-in-history, a rewind handle reached no state of the history; no-goal, a solve handle asked the solver on a scene with no goal; no-graph, the solver has no graph that holds the state now — or the kind's own, as why its rules refused a move.",
           "$ref": "common.schema.json#/$defs/code"
         }
       },
       "required": ["outcome", "version", "reason"]
     },
     "stale_response": {
-      "description": "The answer to a call that changes the state, made for a version the state has left by anything but the calls of its own batch before it: it is not done.",
+      "description": "The answer to a call the widget did not run, since the state moved on: a call of class rewind or solve made for a version the state has left by anything but the calls of its own batch before it, a call of a batch that a later batch has closed, or a call made for a version the widget never reached.",
       "type": "object",
       "properties": {
         "jsonrpc": {
@@ -170,7 +172,7 @@
       "required": ["outcome", "version"]
     },
     "state_notification": {
-      "description": "The state changed: the widget sends its whole state at the new version, then its parts.",
+      "description": "The state changed: the widget sends its whole state at the new version, one more than the last, with the event of the change, then its parts.",
       "type": "object",
       "properties": {
         "jsonrpc": {
@@ -187,7 +189,7 @@
       "required": ["jsonrpc", "method", "params"]
     },
     "state_params": {
-      "description": "The new version, the whole state, and the events since the version before.",
+      "description": "The new version, the whole state, and the event of the change that made it.",
       "type": "object",
       "properties": {
         "version": {
@@ -197,23 +199,18 @@
         "state": {
           "description": "The whole state, by the kind's schema: enough to go on from, as init may bring it back."
         },
-        "events": {
-          "description": "The events since the version before, in order: no time by a clock, no free text, no strokes.",
-          "type": "array",
-          "items": {
-            "description": "An event.",
-            "type": "object",
-            "oneOf": [
-              { "$ref": "#/$defs/move_event" },
-              { "$ref": "#/$defs/rewind_event" },
-              { "$ref": "#/$defs/view_event" }
-            ],
-            "unevaluatedProperties": false
-          },
-          "minItems": 1
+        "event": {
+          "description": "The change's event, one for each version: the learner's or the tutor's move, undo or reset, or the walkthrough's view laid; no time by a clock, no free text, no strokes.",
+          "type": "object",
+          "oneOf": [
+            { "$ref": "#/$defs/move_event" },
+            { "$ref": "#/$defs/rewind_event" },
+            { "$ref": "#/$defs/view_event" }
+          ],
+          "unevaluatedProperties": false
         }
       },
-      "required": ["version", "state", "events"]
+      "required": ["version", "state", "event"]
     },
     "move_event": {
       "description": "A move on the widget, the learner's or a call's of the tutor.",
@@ -350,7 +347,10 @@
           "description": "The state's version.",
           "$ref": "common.schema.json#/$defs/state_version"
         },
-        "code": { "description": "The error's code.", "$ref": "common.schema.json#/$defs/code" },
+        "code": {
+          "description": "The error's code: the shell's kind-error, where the kind's rules, drawing or a handle threw, or a handle answered what the protocol cannot carry; or a widget's own.",
+          "$ref": "common.schema.json#/$defs/code"
+        },
         "message": {
           "description": "What went wrong, in a sentence for the author of the kind; never shown to a learner.",
           "type": "string",

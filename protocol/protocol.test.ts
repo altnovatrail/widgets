@@ -133,6 +133,21 @@ describe.each(["envelope", "to-widget", "to-host"])("the messages of %s", (stem)
   });
 });
 
+// The examples of init lay scenes of cells, so that a host's author can open them as they are.
+test("the scenes init's examples take are scenes of cells", () => {
+  const cells = new Ajv2020({ strict: false }).compile(
+    read(new URL("../kinds/cells/cells.schema.json", import.meta.url)) as Node,
+  );
+  const examples = read(new URL("./examples/to-widget/init_request.json", import.meta.url)) as {
+    valid: { message: { params: { scene?: unknown; segment?: { scenes: object } } } }[];
+  };
+  const scenes = examples.valid.flatMap(({ message: { params } }) =>
+    params.segment === undefined ? [params.scene] : Object.values(params.segment.scenes),
+  );
+  expect(scenes.length).toBeGreaterThan(0);
+  for (const scene of scenes) expect(cells(scene), JSON.stringify(cells.errors)).toBe(true);
+});
+
 describe("the types", () => {
   test("are the file protocol/messages.ts", async () => {
     await expect(protocolTypes(files)).toMatchFileSnapshot("./messages.ts");

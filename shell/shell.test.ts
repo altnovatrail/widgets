@@ -573,10 +573,10 @@ describe("a call", () => {
       "result",
     ]);
     expect(statesOf(sent)).toEqual([
-      { version: 1, state: { count: 2 }, events: [{ by: "tutor", move: { add: 2 } }] },
+      { version: 1, state: { count: 2 }, event: { by: "tutor", move: { add: 2 } } },
     ]);
     expect(outcome(await call(h, "undo", {}, 1, 2))).toEqual({ outcome: "done", version: 2 });
-    expect(statesOf(h.sent).at(-1)?.events).toEqual([{ by: "tutor", rewind: "undo" }]);
+    expect(statesOf(h.sent).at(-1)?.event).toEqual({ by: "tutor", rewind: "undo" });
     expect(outcome(await call(h, "count", {}, 2, 3))).toEqual({
       outcome: "done",
       version: 2,
@@ -663,7 +663,7 @@ describe("a call", () => {
     expect(h.drawing().view?.state).toEqual({ count: 1 });
     expect(surface.undo()).toBe(true);
     expect(h.drawing().view?.state).toEqual({ count: 0 });
-    expect(statesOf(h.sent).at(-1)?.events).toEqual([{ by: "learner", rewind: "undo" }]);
+    expect(statesOf(h.sent).at(-1)?.event).toEqual({ by: "learner", rewind: "undo" });
   });
 
   test("of the shell's show handles lays highlights that hold on to their parts by version", async () => {
@@ -839,7 +839,7 @@ describe("the state", () => {
       {
         jsonrpc: "2.0",
         method: "state",
-        params: { version: 1, state: { count: 2 }, events: [{ by: "learner", move: { add: 2 } }] },
+        params: { version: 1, state: { count: 2 }, event: { by: "learner", move: { add: 2 } } },
       },
       {
         jsonrpc: "2.0",
@@ -939,11 +939,11 @@ describe("the state", () => {
     expect(surface.undo()).toBe(true);
     const states = h.sent.flatMap((m) => ("method" in m && m.method === "state" ? [m.params] : []));
     expect(states).toEqual([
-      { version: 1, state: { count: 1 }, events: [{ by: "learner", move: { add: 1 } }] },
-      { version: 2, state: { count: 3 }, events: [{ by: "learner", move: { add: 2 } }] },
-      { version: 3, state: { count: 1 }, events: [{ by: "learner", rewind: "undo" }] },
-      { version: 4, state: { count: 0 }, events: [{ by: "learner", rewind: "reset" }] },
-      { version: 5, state: { count: 1 }, events: [{ by: "learner", rewind: "undo" }] },
+      { version: 1, state: { count: 1 }, event: { by: "learner", move: { add: 1 } } },
+      { version: 2, state: { count: 3 }, event: { by: "learner", move: { add: 2 } } },
+      { version: 3, state: { count: 1 }, event: { by: "learner", rewind: "undo" } },
+      { version: 4, state: { count: 0 }, event: { by: "learner", rewind: "reset" } },
+      { version: 5, state: { count: 1 }, event: { by: "learner", rewind: "undo" } },
     ]);
   });
 
@@ -1264,7 +1264,7 @@ describe("a lesson's segment", () => {
       {
         jsonrpc: "2.0",
         method: "state",
-        params: { version: 1, state: { count: 1 }, events: [{ by: "walkthrough", step: 1 }] },
+        params: { version: 1, state: { count: 1 }, event: { by: "walkthrough", step: 1 } },
       },
       expect.objectContaining({ method: "parts", params: expect.objectContaining({ version: 1 }) }),
     ]);
@@ -1278,7 +1278,7 @@ describe("a lesson's segment", () => {
       solver: { shows: ["distance", "best_path"], distance: 2 },
     });
     expect(statesOf(await view(h, 1, 2))).toEqual([
-      { version: 2, state: { count: 3 }, events: [{ by: "walkthrough", step: 1, option: 2 }] },
+      { version: 2, state: { count: 3 }, event: { by: "walkthrough", step: 1, option: 2 } },
     ]);
     expect(shown(h)).toMatchObject({ option: 2, parts: ["count"], solver: { distance: 1 } });
     // The learner plays on from the view: its highlights go, and the solver follows.
@@ -1290,7 +1290,7 @@ describe("a lesson's segment", () => {
     const h = await lesson();
     const sent = await view(h, 2);
     expect(statesOf(sent)).toEqual([
-      { version: 1, state: { count: 0 }, events: [{ by: "walkthrough", step: 2 }] },
+      { version: 1, state: { count: 0 }, event: { by: "walkthrough", step: 2 } },
     ]);
     // Its parts are other parts, though their IDs and looks are the same: they changed now.
     const parts = sent.flatMap((m) => ("method" in m && m.method === "parts" ? [m.params] : []));

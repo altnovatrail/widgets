@@ -6,7 +6,7 @@
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 /** The protocol version of these types, as their schemas' $id names it. */
-export const protocolVersion = "0.2";
+export const protocolVersion = "0.3";
 
 /** Any message of the widget protocol as an envelope of JSON-RPC 2.0, before its method or its answer is read: a request, which is answered; a notification, which is not; a response with its result; or a response with an error. A side checks a message it receives against this schema first, then against the schema of the messages it receives. */
 export type Envelope = RpcRequest | RpcNotification | RpcResult | RpcError;
@@ -39,7 +39,7 @@ export type RpcRequest = {
 export type RpcNotification = {
   /** The version of JSON-RPC. */
   jsonrpc: Jsonrpc;
-  /** Never present: a notification has no ID, and not below refuses one; declared so that not names a member of its place. */
+  /** Never present: a notification has no ID, which the keyword not of this definition refuses; the member is declared so that the member not names is one this place has. */
   id?: RpcId;
   /** The method called. */
   method: RpcMethod;
@@ -67,7 +67,7 @@ export type RpcError = {
   error: RpcErrorObject;
 };
 
-/** An error of JSON-RPC 2.0. Its code is one of JSON-RPC's own — -32600, the message is no request; -32601, no such method; -32602, the parameters fail the method's schema; -32603, an error inside the widget — or the protocol's: -32001, the request's protocol version is not one the widget takes, its own in data. */
+/** An error of JSON-RPC 2.0. Its code is one of JSON-RPC's own — -32600, the message is no request the widget can take: unreadable, or out of its order, as a second init or a call before init; -32601, no such method; -32602, the parameters fail the method's schema, or the scene, the segment or the state to go on from fail the kind's rules; -32603, an error inside the widget, or any request to a widget that has failed — or the protocol's: -32001, the request's protocol version is not one the widget takes, its own in data. */
 export type RpcErrorObject = {
   /** The error's code. */
   code: number;
@@ -83,7 +83,7 @@ export type RpcErrorData = {
   protocol: ProtocolVersion;
 };
 
-/** A version of the widget protocol, MAJOR.MINOR, written as a string: "0.2". While the major version is 0, the protocol is a draft and each minor version is taken as a major one: a side takes no other. */
+/** A version of the widget protocol, MAJOR.MINOR, written as a string: "0.3". While the major version is 0, the protocol is a draft and each minor version is taken as a major one: a side takes no other. */
 export type ProtocolVersion = string;
 
 /** A version of the widget's state: 0 for the scene as given, and one more with each change of the state a check may read. */
@@ -158,7 +158,7 @@ export type ConnectNotification = {
   method: "connect";
 };
 
-/** The first request over the port: what the widget shows and how. The widget answers it with ready once its first frame is drawn, or with an error of the protocol version. */
+/** The first request over the port: what the widget shows and how. The widget answers it with ready once its first frame is drawn, or with an error: of the protocol version, of a scene, segment or state to go on from that the kind refuses, or of the kind's code failing before the first frame. */
 export type InitRequest = {
   /** The version of JSON-RPC. */
   jsonrpc: Jsonrpc;
@@ -208,7 +208,7 @@ export type StepView = {
   moves: Json[];
   /** The moves of the step's fork's options that are moves, each by its option's place; an option that is a text has none. */
   fork?: ForkMove[];
-  /** The author's moves, by the kind's schema, played in turn from the position before the learner plays. */
+  /** The author's moves, by the kind's schema, which the kind's drawing may show played in turn from the position — a greedy path the author warns of, say —: they change no state, and the learner plays from the position. */
   path?: Json[];
   /** What the widget shows of the solver's state graph, on a scene with a goal only: best_path, the best path from the current state; graph, the graph by layers, each state with its distance to the goal; distance, the current state's distance to the goal. */
   solver?: ("best_path" | "graph" | "distance")[];
@@ -306,9 +306,9 @@ export type CallParams = {
   handle: Name;
   /** The arguments, by the handle's schema of arguments, which the shell checks; {} for a handle that takes none. */
   arguments: { [key: string]: Json };
-  /** The state's version the tutor's reply answers: a call that changes the state is stale once the state has changed since by anything but the calls of its own batch before it. */
+  /** The state's version the tutor's reply answers. A call of class rewind or solve is stale once the state has left this version by anything but the calls of its own batch before it; a call of any class is stale where the widget never reached this version. */
   version: StateVersion;
-  /** The reply's batch, a number the host gives each reply and never twice to one widget: the calls of one batch run in order on the version the one before left, and are one step of the widget's undo. */
+  /** The reply's batch, a number the host gives each reply and never twice to one widget: the calls of one batch run in order on the version the one before left, and are one step of the widget's undo. A call of a batch that a later batch has closed is stale. */
   batch: number;
 };
 
@@ -355,9 +355,9 @@ export type DoneResponse = {
 export type DoneResult = {
   /** The outcome. */
   outcome: "done";
-  /** The state's version after the call: one more than before it if it changed the state. */
+  /** The state's version after the call: the version before it, raised by one for each change the call made, each sent as a state of its own before this answer. */
   version: StateVersion;
-  /** What the handle gives back, by the kind's description of it. */
+  /** What the handle gives back, if anything: JSON, as the handle's description for the model says; the host keeps it in its log of calls, and nothing of it goes back to the model. */
   value?: Json;
 };
 
@@ -377,11 +377,11 @@ export type RefusedResult = {
   outcome: "refused";
   /** The state's version, the same as before the call. */
   version: StateVersion;
-  /** Why: the shell's codes — no-handle, the kind has no such handle; bad-arguments, the arguments fail its schema; not-allowed, its class is not allowed in this mode and place; changed-state, a show handle changed the state; not-in-history, a rewind handle reached no state of the history — or the kind's own. */
+  /** Why: the shell's codes — no-handle, the kind has no such handle; bad-arguments, the arguments fail its schema or name a part the widget has not; not-allowed, its class is not allowed in this mode and place; changed-state, a show handle changed the state; not-in-history, a rewind handle reached no state of the history; no-goal, a solve handle asked the solver on a scene with no goal; no-graph, the solver has no graph that holds the state now — or the kind's own, as why its rules refused a move. */
   reason: Code;
 };
 
-/** The answer to a call that changes the state, made for a version the state has left by anything but the calls of its own batch before it: it is not done. */
+/** The answer to a call the widget did not run, since the state moved on: a call of class rewind or solve made for a version the state has left by anything but the calls of its own batch before it, a call of a batch that a later batch has closed, or a call made for a version the widget never reached. */
 export type StaleResponse = {
   /** The version of JSON-RPC. */
   jsonrpc: Jsonrpc;
@@ -399,7 +399,7 @@ export type StaleResult = {
   version: StateVersion;
 };
 
-/** The state changed: the widget sends its whole state at the new version, then its parts. */
+/** The state changed: the widget sends its whole state at the new version, one more than the last, with the event of the change, then its parts. */
 export type StateNotification = {
   /** The version of JSON-RPC. */
   jsonrpc: Jsonrpc;
@@ -409,14 +409,14 @@ export type StateNotification = {
   params: StateParams;
 };
 
-/** The new version, the whole state, and the events since the version before. */
+/** The new version, the whole state, and the event of the change that made it. */
 export type StateParams = {
   /** The state's new version. */
   version: StateVersion;
   /** The whole state, by the kind's schema: enough to go on from, as init may bring it back. */
   state: Json;
-  /** The events since the version before, in order: no time by a clock, no free text, no strokes. */
-  events: (MoveEvent | RewindEvent | ViewEvent)[];
+  /** The change's event, one for each version: the learner's or the tutor's move, undo or reset, or the walkthrough's view laid; no time by a clock, no free text, no strokes. */
+  event: MoveEvent | RewindEvent | ViewEvent;
 };
 
 /** A move on the widget, the learner's or a call's of the tutor. */
@@ -497,7 +497,7 @@ export type FailedNotification = {
 export type FailedParams = {
   /** The state's version. */
   version: StateVersion;
-  /** The error's code. */
+  /** The error's code: the shell's kind-error, where the kind's rules, drawing or a handle threw, or a handle answered what the protocol cannot carry; or a widget's own. */
   code: Code;
   /** What went wrong, in a sentence for the author of the kind; never shown to a learner. */
   message?: string;

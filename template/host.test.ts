@@ -296,7 +296,7 @@ describe("the conformance of a widget's messages", () => {
     const error = {
       jsonrpc: "2.0",
       id: 1,
-      error: { code: -32001, message: "no", data: { protocol: "0.2" } },
+      error: { code: -32001, message: "no", data: { protocol: "0.3" } },
     };
     expect(conform({ document: "cells.html", sent: [init], received: [error] })).toEqual([]);
   });

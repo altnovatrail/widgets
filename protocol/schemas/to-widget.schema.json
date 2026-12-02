@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/protocol/0.2/to-widget.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/protocol/0.3/to-widget.schema.json",
   "title": "A message the widget receives",
   "description": "A message of the widget protocol from the host to the widget: connect on the widget's window, then over the port the requests init and call and the notifications mode, settings and view. A kind's scene, moves and state inside are JSON by the kind's own schema, which this one does not read.",
   "type": "object",
@@ -27,7 +27,7 @@
       "required": ["jsonrpc", "method"]
     },
     "init_request": {
-      "description": "The first request over the port: what the widget shows and how. The widget answers it with ready once its first frame is drawn, or with an error of the protocol version.",
+      "description": "The first request over the port: what the widget shows and how. The widget answers it with ready once its first frame is drawn, or with an error: of the protocol version, of a scene, segment or state to go on from that the kind refuses, or of the kind's code failing before the first frame.",
       "type": "object",
       "properties": {
         "jsonrpc": {
@@ -125,7 +125,7 @@
           }
         },
         "path": {
-          "description": "The author's moves, by the kind's schema, played in turn from the position before the learner plays.",
+          "description": "The author's moves, by the kind's schema, which the kind's drawing may show played in turn from the position — a greedy path the author warns of, say —: they change no state, and the learner plays from the position.",
           "type": "array",
           "items": { "description": "A move, by the kind's schema." },
           "minItems": 1
@@ -305,11 +305,11 @@
           "propertyNames": { "$ref": "common.schema.json#/$defs/name" }
         },
         "version": {
-          "description": "The state's version the tutor's reply answers: a call that changes the state is stale once the state has changed since by anything but the calls of its own batch before it.",
+          "description": "The state's version the tutor's reply answers. A call of class rewind or solve is stale once the state has left this version by anything but the calls of its own batch before it; a call of any class is stale where the widget never reached this version.",
           "$ref": "common.schema.json#/$defs/state_version"
         },
         "batch": {
-          "description": "The reply's batch, a number the host gives each reply and never twice to one widget: the calls of one batch run in order on the version the one before left, and are one step of the widget's undo.",
+          "description": "The reply's batch, a number the host gives each reply and never twice to one widget: the calls of one batch run in order on the version the one before left, and are one step of the widget's undo. A call of a batch that a later batch has closed is stale.",
           "type": "integer",
           "minimum": 0,
           "maximum": 9007199254740991

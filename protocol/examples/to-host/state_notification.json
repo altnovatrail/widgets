@@ -17,21 +17,19 @@
               }
             }
           },
-          "events": [
-            {
-              "by": "learner",
-              "move": {
-                "fold": {
-                  "line": "v2"
-                }
+          "event": {
+            "by": "learner",
+            "move": {
+              "fold": {
+                "line": "v2"
               }
             }
-          ]
+          }
         }
       }
     },
     {
-      "description": "The tutor's undo and a move of the tutor's.",
+      "description": "A move of the tutor's, the second change of its call.",
       "message": {
         "jsonrpc": "2.0",
         "method": "state",
@@ -40,20 +38,14 @@
           "state": {
             "marks": {}
           },
-          "events": [
-            {
-              "by": "tutor",
-              "rewind": "undo"
-            },
-            {
-              "by": "tutor",
-              "move": {
-                "fold": {
-                  "line": "v1"
-                }
+          "event": {
+            "by": "tutor",
+            "move": {
+              "fold": {
+                "line": "v1"
               }
             }
-          ]
+          }
         }
       }
     },
@@ -67,43 +59,40 @@
           "state": {
             "marks": {}
           },
-          "events": [
-            {
-              "by": "walkthrough",
-              "step": 1,
-              "option": 0
-            }
-          ]
+          "event": {
+            "by": "walkthrough",
+            "step": 1,
+            "option": 0
+          }
         }
       }
     }
   ],
   "invalid": [
     {
-      "description": "No events.",
-      "error": "minItems at #/params/events",
+      "description": "No event.",
+      "error": "required at #/params",
       "message": {
         "jsonrpc": "2.0",
         "method": "state",
         "params": {
           "version": 1,
-          "state": {},
-          "events": []
+          "state": {}
         }
       }
     },
     {
-      "description": "A move the walkthrough's.",
-      "error": "oneOf at #/params/events/0",
+      "description": "Events as a list.",
+      "error": "type at #/params/event",
       "message": {
         "jsonrpc": "2.0",
         "method": "state",
         "params": {
           "version": 1,
           "state": {},
-          "events": [
+          "event": [
             {
-              "by": "walkthrough",
+              "by": "learner",
               "move": {
                 "fold": {
                   "line": "v1"
@@ -115,48 +104,64 @@
       }
     },
     {
-      "description": "An event with a time by a clock.",
-      "error": "unevaluatedProperties at #/params/events/0",
+      "description": "A move the walkthrough's.",
+      "error": "oneOf at #/params/event",
       "message": {
         "jsonrpc": "2.0",
         "method": "state",
         "params": {
           "version": 1,
           "state": {},
-          "events": [
-            {
-              "by": "learner",
-              "move": {
-                "fold": {
-                  "line": "v1"
-                }
-              },
-              "at": "2026-12-02T10:00:00Z"
+          "event": {
+            "by": "walkthrough",
+            "move": {
+              "fold": {
+                "line": "v1"
+              }
             }
-          ]
+          }
+        }
+      }
+    },
+    {
+      "description": "An event with a time by a clock.",
+      "error": "unevaluatedProperties at #/params/event",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "state",
+        "params": {
+          "version": 1,
+          "state": {},
+          "event": {
+            "by": "learner",
+            "move": {
+              "fold": {
+                "line": "v1"
+              }
+            },
+            "at": "2026-12-02T10:00:00Z"
+          }
         }
       }
     },
     {
       "description": "An event that is a move and an undo.",
-      "error": "oneOf at #/params/events/0",
+      "error": "oneOf at #/params/event",
       "message": {
         "jsonrpc": "2.0",
         "method": "state",
         "params": {
           "version": 1,
           "state": {},
-          "events": [
-            {
-              "by": "learner",
-              "move": {
-                "fold": {
-                  "line": "v1"
-                }
-              },
-              "rewind": "undo"
-            }
-          ]
+          "event": {
+            "by": "learner",
+            "move": {
+              "fold": {
+                "line": "v1"
+              }
+            },
+            "rewind": "undo"
+          }
         }
       }
     },
@@ -168,12 +173,10 @@
         "method": "state",
         "params": {
           "version": 1,
-          "events": [
-            {
-              "by": "learner",
-              "rewind": "reset"
-            }
-          ]
+          "event": {
+            "by": "learner",
+            "rewind": "reset"
+          }
         }
       }
     }

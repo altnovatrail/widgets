@@ -67,7 +67,7 @@ export const failures = {
 
 type Message = { readonly [member: string]: unknown };
 type Phase = "waiting" | "starting" | "ready" | "failed";
-type Event = StateParams["events"][number];
+type Event = StateParams["event"];
 
 // The tutor's reply whose calls come now. Its calls run in order, each on the version the one
 // before left, and are one step of the learner's undo: before is the state and the history from
@@ -766,7 +766,7 @@ export class Shell<
     this.#post({
       jsonrpc: "2.0",
       method: "state",
-      params: { version: this.#version, state: state as StateParams["state"], events: [event] },
+      params: { version: this.#version, state: state as StateParams["state"], event },
     });
     this.#guard(() => {
       const drawing = this.#drawing as D;

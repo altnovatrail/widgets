@@ -7,7 +7,7 @@
         "id": 1,
         "method": "init",
         "params": {
-          "protocol": "0.2"
+          "protocol": "0.3"
         }
       }
     },

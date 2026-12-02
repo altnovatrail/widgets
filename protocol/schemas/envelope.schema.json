@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/protocol/0.2/envelope.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/protocol/0.3/envelope.schema.json",
   "title": "A message of the widget protocol, as JSON-RPC 2.0",
   "description": "Any message of the widget protocol as an envelope of JSON-RPC 2.0, before its method or its answer is read: a request, which is answered; a notification, which is not; a response with its result; or a response with an error. A side checks a message it receives against this schema first, then against the schema of the messages it receives.",
   "type": "object",
@@ -55,7 +55,7 @@
       "properties": {
         "jsonrpc": { "description": "The version of JSON-RPC.", "$ref": "#/$defs/jsonrpc" },
         "id": {
-          "description": "Never present: a notification has no ID, and not below refuses one; declared so that not names a member of its place.",
+          "description": "Never present: a notification has no ID, which the keyword not of this definition refuses; the member is declared so that the member not names is one this place has.",
           "$ref": "#/$defs/rpc_id"
         },
         "method": { "description": "The method called.", "$ref": "#/$defs/rpc_method" },
@@ -92,7 +92,7 @@
       "required": ["jsonrpc", "id", "error"]
     },
     "rpc_error_object": {
-      "description": "An error of JSON-RPC 2.0. Its code is one of JSON-RPC's own — -32600, the message is no request; -32601, no such method; -32602, the parameters fail the method's schema; -32603, an error inside the widget — or the protocol's: -32001, the request's protocol version is not one the widget takes, its own in data.",
+      "description": "An error of JSON-RPC 2.0. Its code is one of JSON-RPC's own — -32600, the message is no request the widget can take: unreadable, or out of its order, as a second init or a call before init; -32601, no such method; -32602, the parameters fail the method's schema, or the scene, the segment or the state to go on from fail the kind's rules; -32603, an error inside the widget, or any request to a widget that has failed — or the protocol's: -32001, the request's protocol version is not one the widget takes, its own in data.",
       "type": "object",
       "properties": {
         "code": { "description": "The error's code.", "type": "integer" },
