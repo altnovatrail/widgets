@@ -46,32 +46,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Next epic.** Once table 1 is all checked, the author picks the next epic from [run/EPICS.md](run/EPICS.md) and splits it with Claude in plan mode into tasks of one review each, into table 1 and this file.
 - **A done epic** goes to `docs/plan/<epic>.md`: bodies and gist sentences are there already (rule 9); move its description and table of tasks verbatim; questions and debt stay in `run/`; until the next epic, table 1 reads «Current epic — none» and names it as the last done epic; measure the epic's sessions — `just -f spec/justfile tokens-report --since <first day of the epic> --row` — as a row of the table of measurements of `docs/measurements.md`, which the first measurement starts, by the model of `spec/docs/measurements.md`; a new analysis once the measurement passes spec's threshold for one. Never read an archive whole: take the task cited.
 
-## Table 1. Current epic — E1. Детализация
+## Table 1. Current epic — none
 
-**Результат:**
-- каждый пункт «Решить при детализации» из карточки в `spec/docs/architecture.md` решён: в [docs/decisions.md](docs/decisions.md) — запись с тем, почему и что отвергнуто, а решённое — в устройство [docs/architecture.md](docs/architecture.md);
-- вопросы, которые выходят за этот репозиторий, переданы «в реестр spec» ([run/QUESTIONS.md](run/QUESTIONS.md));
-- следующий эпик — первый код или ещё что-то — предложен в [run/EPICS.md](run/EPICS.md).
-
-Кода в эпике нет.
-
-| Статус | ID | Задача | Кто | План | Зависит от |
-|---|---|---|---|---|---|
-| [x] | T01 | Протокол виджета: сторона виджета | Claude, проверяю я | да | — |
-| [x] | T02 | Можно ли верить состоянию виджета (Т-24) | Claude, проверяю я | да | T01, T04 |
-| [x] | T03 | Отзыв вредной версии виджета | Claude, проверяю я | да | T01 |
-| [x] | T04 | Решатель вида: интерфейс и векторы сцен | Claude, проверяю я | да | — |
-| [x] | T05 | Что виджет берёт из сегмента `interactive` | Claude, проверяю я | да | T04 |
-| [x] | T06 | Ручки и их права | Claude, проверяю я | да | T01 |
-| [x] | T07 | Итог детализации | Claude, проверяю я | нет | T01–T06 |
-
-| Статус | ID | Задача | Кто | План | Зависит от |
-|---|---|---|---|---|---|
-
-**Почему такой порядок.** T01 и T04 ни от чего не зависят и задают остальное. От T01 — что виджет шлёт и принимает — зависят отзыв версии (T03) и то, где описаны ручки (T06). От T04 — как вызывается решатель — зависит урок с разбором (T05): разбор читает граф состояний решателя. T02 стоит после обоих: повторить состояние на сервере можно только там, где сервер может выполнить правила вида, а решатель живёт здесь, на TypeScript. T07 сводит всё.
-
-## Epic E1. Детализация
-
-**Почему эпик такой.** Репозиторий заведён раньше своего кода: детализация начинается с документов. Пункты «Решить при детализации» из карточки — то, с чего начинается работа здесь.
-
-**Не входит:** код, CI и релизы — их порядок задаст следующий эпик.
+The last done epic is E1, archived in [docs/plan/E1.md](docs/plan/E1.md). The next one the author picks from [run/EPICS.md](run/EPICS.md).
