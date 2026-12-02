@@ -18,12 +18,13 @@ bin := "node_modules/.bin"
 ci: ci-lint ci-test ci-vuln ci-licenses
 
 # Fail on code Biome would format or flag — the layer's sources by the rules of the layer too, in
-# biome.json and biome/layer.grit — and on a type error in either program: the layer of cores and
-# kinds, which sees neither the DOM nor Node, and the tests, the scripts and the configuration,
-# which see Node.
+# biome.json and biome/layer.grit, and the shell's by its own — and on a type error in any program:
+# the layer of cores and kinds, which sees neither the DOM nor Node; the shell, which sees the DOM
+# and not Node; and the tests, the scripts and the configuration, which see Node.
 ci-lint: _install
     {{ bin }}/biome ci
     {{ bin }}/tsc --noEmit -p tsconfig.layer.json
+    {{ bin }}/tsc --noEmit -p tsconfig.shell.json
     {{ bin }}/tsc --noEmit -p tsconfig.node.json
 
 # Build the package, then run the tests in Node with the coverage of the layer's sources and the

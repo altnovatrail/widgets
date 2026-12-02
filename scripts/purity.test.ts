@@ -1,7 +1,8 @@
-// The purity of the layer, as ci-lint holds it: each sample below is linted by Biome with this
-// repository's biome.json and its plugin biome/layer.grit, at a path of the layer and at paths
-// outside it. Biome prints no diagnostics for a file it reads from stdin, so the samples are
-// files of a temporary folder that holds a copy of the configuration.
+// The purity of the layer, and what the shell may not reach, as ci-lint holds them: each sample
+// below is linted by Biome with this repository's biome.json and its plugin biome/layer.grit, at a
+// path of the layer or the shell and at paths outside it. Biome prints no diagnostics for a file it
+// reads from stdin, so the samples are files of a temporary folder that holds a copy of the
+// configuration.
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -77,6 +78,45 @@ const allowed: Record<string, string> = {
   multiply: 'export const value = 2 * 3;\nexport const text = "**" + "**=";',
 };
 
+// What the shell must not do: go to the network, navigate, keep the learner's data, speak to a
+// window past its port, reach a global object that holds all these, compile code from text, run
+// code beside its document, draw at random, or reach Node.
+const shellBanned: Record<string, string> = {
+  fetch: 'export const value = fetch("https://example.org");',
+  "xml-http-request": "export const value = new XMLHttpRequest();",
+  "web-socket": 'export const value = new WebSocket("wss://example.org");',
+  "event-source": 'export const value = new EventSource("/events");',
+  beacon: 'export const value = navigator.sendBeacon("/b");',
+  location: 'location.href = "https://example.org";',
+  history: "history.back();",
+  open: 'export const value = open("https://example.org");',
+  "local-storage": 'export const value = localStorage.getItem("a");',
+  "indexed-db": 'export const value = indexedDB.open("a");',
+  parent: 'parent.postMessage("a", "*");',
+  top: "export const value = top;",
+  "post-message": 'postMessage("a", "*");',
+  eval: 'export const value = eval("1");',
+  function: 'export const value = Function("return 1");',
+  crypto: "export const value = crypto.randomUUID();",
+  process: "export const value = process.env;",
+  "web-transport": 'export const value = new WebTransport("https://example.org");',
+  "peer-connection": "export const value = new RTCPeerConnection();",
+  "session-storage": 'export const value = sessionStorage.getItem("a");',
+  caches: 'export const value = caches.open("a");',
+  "cookie-store": 'export const value = cookieStore.get("a");',
+  opener: "export const value = opener;",
+  frames: "export const value = frames.length;",
+  require: 'export const value = require("./other.js");',
+  window: 'export const value = window.fetch("https://example.org");',
+  self: "export const value = self.localStorage;",
+  "global-this": 'export const value = globalThis.eval("1");',
+  document: 'document.location.href = "https://example.org";',
+  image: "export const value = new Image();",
+  worker: 'export const value = new Worker("w.js");',
+  "shared-worker": 'export const value = new SharedWorker("w.js");',
+  "import-scripts": 'importScripts("https://example.org/a.js");',
+};
+
 type Diagnostic = { rule: string; file: string; message: string };
 
 let folder = "";
@@ -114,6 +154,10 @@ beforeAll(() => {
     write(`scripts/${name}.ts`, source);
   }
   for (const [name, source] of Object.entries(allowed)) write(`kinds/sample/${name}.ts`, source);
+  for (const [name, source] of Object.entries(shellBanned)) {
+    write(`shell/sample/${name}.ts`, source);
+    write(`shell/sample/${name}.test.ts`, source);
+  }
   const run = spawnSync(biome, ["lint", "--reporter=github", "--max-diagnostics=none", "."], {
     cwd: folder,
     encoding: "utf8",
@@ -149,6 +193,15 @@ describe("outside the layer's sources", () => {
       expect(of(`kinds/sample/${name}.test.ts`)).toEqual([]);
       expect(of(`cores/sample/${name}.check.ts`)).toEqual([]);
       expect(of(`scripts/${name}.ts`)).toEqual([]);
+    });
+  }
+});
+
+describe("the shell's sources", () => {
+  for (const name of Object.keys(shellBanned)) {
+    test(`refuse ${name}, which its tests may use`, () => {
+      expect(of(`shell/sample/${name}.ts`)).not.toEqual([]);
+      expect(of(`shell/sample/${name}.test.ts`)).toEqual([]);
     });
   }
 });

@@ -12,6 +12,7 @@
     "kinds/**/*.test.ts",
     "protocol/**/*.ts",
     "scripts/**/*.ts",
+    "shell/**/*.test.ts",
     "vitest.config.ts"
   ]
 }
