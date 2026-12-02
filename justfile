@@ -4,7 +4,8 @@
 # runner's user, with HOME=/tmp and with CI from the step's environment. No test runs in a browser
 # yet, so there is no recipe ci-engines. Only ci-licenses reads spec/: it runs spec's recipes
 # licenses-check-repo and release-verify-npm, and the licenses job alone gets the submodule. The
-# code and its tests read nothing of spec/, and the documents are checked by spec's own recipe,
+# code and its tests read nothing of spec/ — the generator's vectors they read from format/, which
+# random-vectors copies from spec's release —, and the documents are checked by spec's own recipe,
 # just -f spec/justfile docs-check-repo.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
@@ -64,6 +65,33 @@ build: _install
 # vectors are left out: they read the file as it was before the run, and pass once it is written.
 schemas: _install
     {{ bin }}/vitest run --update --exclude kinds/vectors.test.ts kinds
+
+# Copy the generator's vectors and their schema anew from the module format's file of spec's
+# release at the tag spec/ is on, after a move of spec/ to another tag: the tests read the copy in
+# format/, since ci-test has no spec/ and code takes spec's files from its releases, and npm's
+# @altnovatrail/spec carries none of these. The archive enters only once spec's release-verify has
+# accepted it; git holds the copy from then on, byte for byte as the archive has it. Needs gh, and
+# the network for GitHub and Sigstore.
+random-vectors:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tag="$(git -C spec describe --tags --exact-match --match 'v*')"
+    work="$(mktemp -d)"
+    trap 'rm -rf "$work"' EXIT
+    gh release download "$tag" --repo altnovatrail/spec --dir "$work" \
+        --pattern 'format-*.tar.gz' --pattern 'format-*.tar.gz.sigstore.json'
+    archives=("$work"/format-*.tar.gz)
+    if [[ ${#archives[@]} -ne 1 ]]; then
+        echo "random-vectors: spec's release $tag has ${#archives[@]} archives of the format, not one" >&2
+        exit 1
+    fi
+    {{ quote(just_executable()) }} -f spec/justfile release-verify spec "$tag" "${archives[0]}"
+    mkdir "$work/out"
+    tar -xzf "${archives[0]}" -C "$work/out" --strip-components=1 --wildcards \
+        '*/format/schemas/random-vector.schema.json' '*/format/vectors/random/*.yaml'
+    rm -rf format
+    mv "$work/out/format" format
+    echo "random-vectors: format/ holds the generator's vectors of spec $tag"
 
 # Format and fix the code in place, the way ci-lint checks it.
 fmt: _install

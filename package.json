@@ -28,6 +28,10 @@
       "types": "./lib/cores/search.d.ts",
       "default": "./lib/cores/search.js"
     },
+    "./cores/random": {
+      "types": "./lib/cores/random.d.ts",
+      "default": "./lib/cores/random.js"
+    },
     "./cores/vector.schema.json": "./cores/vector.schema.json",
     "./kinds/cells": {
       "types": "./lib/kinds/cells/index.d.ts",
@@ -42,6 +46,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "ajv": "8.20.0",
     "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   }
 }

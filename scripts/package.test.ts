@@ -187,6 +187,45 @@ describe("the consumer", () => {
     ]);
   });
 
+  test("a generator that lacks a function or draws otherwise than Go is a problem", async () => {
+    const missing: Installed = {
+      ...tree,
+      import: async (entry) => (entry === "cores/random" ? { place: () => 0 } : tree.import(entry)),
+      vectors: () => ["hole.json"],
+    };
+    expect(await consumerProblems(["cells"], missing)).toEqual([
+      "@altnovatrail/widgets/cores/random gives no place, placeAt and streamFrom",
+    ]);
+
+    const other: Installed = {
+      ...missing,
+      import: async (entry) =>
+        entry === "cores/random"
+          ? { place: () => 0, placeAt: () => 0, streamFrom: () => ({ integer: () => 7n }) }
+          : tree.import(entry),
+    };
+    expect(await consumerProblems(["cells"], other)).toEqual([
+      "@altnovatrail/widgets/cores/random draws 7 first from the words 1 and 2, not Go's",
+    ]);
+
+    const throwing: Installed = {
+      ...missing,
+      import: async (entry) =>
+        entry === "cores/random"
+          ? {
+              place: () => 0,
+              placeAt: () => 0,
+              streamFrom: () => {
+                throw new RangeError("no u64");
+              },
+            }
+          : tree.import(entry),
+    };
+    expect(await consumerProblems(["cells"], throwing)).toEqual([
+      "@altnovatrail/widgets/cores/random throws: no u64",
+    ]);
+  });
+
   test("a search core without prove ends the check", async () => {
     const bare: Installed = {
       ...tree,
@@ -225,9 +264,13 @@ test("the typed consumer imports every entry point with declarations, each kind 
       'import type { Json, ProofJson } from "@altnovatrail/widgets/cores/kind";',
       'import { canonicalKey } from "@altnovatrail/widgets/cores/key";',
       'import { proofJson, prove, stateGraph } from "@altnovatrail/widgets/cores/search";',
+      'import { place, placeAt, type Stream, streamFrom } from "@altnovatrail/widgets/cores/random";',
       'import * as kind0 from "@altnovatrail/widgets/kinds/cells";',
       'import * as kind1 from "@altnovatrail/widgets/kinds/number-line";',
       'export const key: string = canonicalKey(["scene", 0] satisfies Json);',
+      "export const stream: Stream = streamFrom({ high: 1n, low: 2n });",
+      'export const drawn: bigint = place("0", ["a"]).below(6n);',
+      'export const atMove: bigint = placeAt({ version: 0, seed: "0" }, ["a"]).integer();',
       'export const proof0: ProofJson = proofJson(prove(kind0["cells"], {}, "0"));',
       "export const limit0: number = kind0.limit;",
       'export const graph0: boolean = stateGraph(kind0["cells"], {}, "0").ok;',

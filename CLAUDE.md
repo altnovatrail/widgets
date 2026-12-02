@@ -36,4 +36,4 @@ Open the repository in VS Code and choose "Reopen in Container"; clone it with `
 
 Its rules, one for each part:
 
-- [.claude/rules/typescript.md](.claude/rules/typescript.md) — the TypeScript code: the layer of cores and kinds, the scripts and their tests, with the tools, the CI and the packages they are checked with.
+- [.claude/rules/typescript.md](.claude/rules/typescript.md) — the TypeScript code: the layer of cores and kinds, the scripts and their tests, the copy of the module format's files the tests read, with the tools, the CI and the packages they are checked with.

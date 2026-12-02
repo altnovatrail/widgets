@@ -50,6 +50,7 @@ const banned: Record<string, string> = {
   "math-pow": "export const value = Math.pow(2, 3);",
   exponent: "export const value = 2 ** 0.5;",
   "exponent-assignment": "let value = 2;\nvalue **= 0.5;\nexport { value };",
+  "exponent-bigint": "export const value = 2n ** 64n;",
   "import-meta": "export const value = import.meta.url;",
   "math-optional-random": "export const value = Math?.random();",
   "locale-optional": 'export const value = (text: string) => text?.localeCompare("b");',
@@ -61,9 +62,12 @@ const banned: Record<string, string> = {
   "test-import": 'import { other } from "./other.test.ts";\nexport const value = other;',
 };
 
-// What the layer may do: the members of Math whose result the standard fixes, and its own modules
-// by relative paths.
+// What the layer may do: the members of Math whose result the standard fixes, the exact integers
+// of bigint, which the generator of places of randomness computes in, and its own modules by
+// relative paths.
 const allowed: Record<string, string> = {
+  bigint:
+    "export const value = BigInt.asUintN(64, ((1n << 64n) - 1n) * 3n) >> 1n;\nexport const n = Number(BigInt(7) & 3n);",
   math: "export const value = Math.max(1, Math.floor(Math.PI), Math.sqrt(4), Math.imul(2, 3));",
   "math-optional": "export const value = Math?.max(1, 2);",
   "core-import": 'import { other } from "../../cores/other.js";\nexport const value = other;',

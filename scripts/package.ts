@@ -33,6 +33,9 @@ import { isDeepStrictEqual } from "node:util";
 
 const NAME = "@altnovatrail/widgets";
 
+/** The first integer of the stream from the words 1 and 2, as Go's NewPCG(1, 2) draws it. */
+const GO_FIRST = 14192431797130687760n;
+
 /** The fields by which a package depends on another at run time: the package has none. */
 const DEPENDENCIES = [
   "dependencies",
@@ -47,8 +50,8 @@ type Target = string | { readonly types: string; readonly default: string };
 
 /**
  * The entry points of the package and their targets: its manifest, for the version a consumer
- * took; the interface of a kind, the canonical key and the search core, the schema of vectors; and
- * for each kind its module, its schema and its vectors.
+ * took; the interface of a kind, the canonical key, the search core and the generator, the schema
+ * of vectors; and for each kind its module, its schema and its vectors.
  */
 export function expectedExports(kinds: readonly string[]): Record<string, Target> {
   const module = (path: string): Target => ({
@@ -60,6 +63,7 @@ export function expectedExports(kinds: readonly string[]): Record<string, Target
     "./cores/kind": module("cores/kind"),
     "./cores/key": module("cores/key"),
     "./cores/search": module("cores/search"),
+    "./cores/random": module("cores/random"),
     "./cores/vector.schema.json": "./cores/vector.schema.json",
   };
   for (const kind of kinds) {
@@ -187,6 +191,24 @@ export async function consumerProblems(
   await load("cores/kind");
   const { canonicalKey } = await load("cores/key");
   if (typeof canonicalKey !== "function") problems.push(`${NAME}/cores/key gives no canonicalKey`);
+  const { place, placeAt, streamFrom } = await load("cores/random");
+  if (
+    typeof place !== "function" ||
+    typeof placeAt !== "function" ||
+    typeof streamFrom !== "function"
+  ) {
+    problems.push(`${NAME}/cores/random gives no place, placeAt and streamFrom`);
+  } else {
+    const start = streamFrom as (words: { high: bigint; low: bigint }) => { integer(): bigint };
+    try {
+      const first = start({ high: 1n, low: 2n }).integer();
+      if (first !== GO_FIRST) {
+        problems.push(`${NAME}/cores/random draws ${first} first from the words 1 and 2, not Go's`);
+      }
+    } catch (error) {
+      problems.push(`${NAME}/cores/random throws: ${(error as Error).message}`);
+    }
+  }
   const { prove, proofJson, stateGraph } = await load("cores/search");
   if (typeof stateGraph !== "function") problems.push(`${NAME}/cores/search gives no stateGraph`);
   if (typeof prove !== "function" || typeof proofJson !== "function") {
@@ -237,8 +259,12 @@ export function typedConsumer(kinds: readonly string[]): string {
     `import type { Json, ProofJson } from "${NAME}/cores/kind";`,
     `import { canonicalKey } from "${NAME}/cores/key";`,
     `import { proofJson, prove, stateGraph } from "${NAME}/cores/search";`,
+    `import { place, placeAt, type Stream, streamFrom } from "${NAME}/cores/random";`,
     ...kinds.map((kind, i) => `import * as kind${i} from "${NAME}/kinds/${kind}";`),
     `export const key: string = canonicalKey(["scene", 0] satisfies Json);`,
+    `export const stream: Stream = streamFrom({ high: 1n, low: 2n });`,
+    `export const drawn: bigint = place("0", ["a"]).below(6n);`,
+    `export const atMove: bigint = placeAt({ version: 0, seed: "0" }, ["a"]).integer();`,
   ];
   kinds.forEach((kind, i) => {
     lines.push(
