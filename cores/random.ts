@@ -56,6 +56,7 @@ export function placeWords(seed: string, names: readonly string[]): Words {
   };
   add(seed);
   for (const name of names) {
+    stringOnly(name, "a name of a place");
     if (name === "" || name.includes("|")) {
       throw new RangeError(
         `a name of a place is not empty and holds no |: ${JSON.stringify(name)}`,
@@ -143,6 +144,7 @@ export function streamFrom(words: Words): Stream {
 }
 
 function readSeed(seed: string): bigint {
+  stringOnly(seed, "a seed");
   const value = SEED.test(seed) ? BigInt(seed) : -1n;
   if (value < 0n || value > U64) {
     throw new RangeError(`a seed is a u64 in decimal digits: ${JSON.stringify(seed)}`);
@@ -154,6 +156,12 @@ function readSeed(seed: string): bigint {
 // that has no types to stop it.
 function bigintOnly(value: unknown, name: string): void {
   if (typeof value !== "bigint") throw new TypeError(`${name} is a bigint: ${String(value)}`);
+}
+
+// A seed read from YAML or JSON as a number would pass the pattern as its digits and then throw in
+// the engine's own wording.
+function stringOnly(value: unknown, name: string): void {
+  if (typeof value !== "string") throw new TypeError(`${name} is a string: ${String(value)}`);
 }
 
 function readWord(word: bigint, name: string): bigint {

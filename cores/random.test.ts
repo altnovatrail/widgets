@@ -106,6 +106,12 @@ describe("a place of randomness", () => {
     },
   );
 
+  test("refuses a number where a seed or a name, a string, goes", () => {
+    const untyped = placeWords as unknown as (seed: unknown, names: unknown[]) => Words;
+    expect(() => untyped(42, ["a"])).toThrow(TypeError);
+    expect(() => untyped("42", ["a", 7])).toThrow(TypeError);
+  });
+
   test("takes the greatest seed", () => {
     expect(placeWords("18446744073709551615", ["a"]).low).toBe((1n << 64n) - 1n);
   });

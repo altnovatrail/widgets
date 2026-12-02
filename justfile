@@ -89,6 +89,10 @@ random-vectors:
     mkdir "$work/out"
     tar -xzf "${archives[0]}" -C "$work/out" --strip-components=1 --wildcards \
         '*/format/schemas/random-vector.schema.json' '*/format/vectors/random/*.yaml'
+    if [[ ! -f "$work/out/format/schemas/random-vector.schema.json" ]]; then
+        echo "random-vectors: the archive of spec $tag holds no format/ where the recipe looks" >&2
+        exit 1
+    fi
     rm -rf format
     mv "$work/out/format" format
     echo "random-vectors: format/ holds the generator's vectors of spec $tag"
