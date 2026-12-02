@@ -1,0 +1,200 @@
+// The Playwright harness of the test host: the engines a run takes, a browser of one of them with
+// the host's page and the widgets' origin answered by routes, and the waits and reads the tests
+// share. Every opening of a widget is held to the protocol by `conformance`.
+
+import { fileURLToPath } from "node:url";
+import { type Bundle, bundle } from "../scripts/bundle.ts";
+import { conform } from "./conform.ts";
+import { HOST, hostPage, type Kept, type Page, route, type Session, WIDGETS } from "./host.ts";
+
+/** The engines of the browsers the platform's host is held to. */
+export const ENGINES = ["chromium", "webkit", "firefox"] as const;
+
+export type Engine = (typeof ENGINES)[number];
+
+/**
+ * The engines a run takes, from the environment's ENGINES, a list by commas: ci-test takes
+ * Chromium and ci-engines WebKit and Firefox, so that CI runs them side by side; without it, all
+ * three.
+ */
+export function engines(
+  environment: Readonly<Record<string, string | undefined>> = process.env,
+): Engine[] {
+  const value = environment.ENGINES;
+  if (value === undefined || value.trim() === "") return [...ENGINES];
+  const named = value.split(",").map((name) => name.trim());
+  for (const name of named) {
+    if (!(ENGINES as readonly string[]).includes(name)) {
+      throw new Error(`ENGINES names ${name}, which is none of ${ENGINES.join(", ")}`);
+    }
+  }
+  return ENGINES.filter((engine) => named.includes(engine));
+}
+
+/** The name of the test host's own kind, which draws at random and is never released. */
+export const TEST_KIND = "dice";
+
+/** The bundle of the test host's own kind, built from template/dice/. */
+export function testKind(): Promise<Bundle> {
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  return bundle(TEST_KIND, root, fileURLToPath(new URL("./dice/", import.meta.url)));
+}
+
+/** A call of a tutor's reply: a handle and its arguments. */
+export interface Call {
+  readonly handle: string;
+  readonly arguments?: Readonly<Record<string, unknown>>;
+}
+
+/**
+ * Sends a tutor's reply as the platform's host does: its calls in order, each by call with the
+ * state's version the reply answers and the reply's batch, and stops at the first that is not
+ * done. Gives the answers of the calls sent.
+ */
+export async function reply(
+  tab: Pick<import("playwright").Page, "evaluate">,
+  reply: { readonly version: number; readonly batch: number },
+  calls: readonly Call[],
+): Promise<(Kept & { readonly failed?: string })[]> {
+  const answers: (Kept & { readonly failed?: string })[] = [];
+  for (const call of calls) {
+    const params = {
+      handle: call.handle,
+      arguments: call.arguments ?? {},
+      version: reply.version,
+      batch: reply.batch,
+    };
+    const answer = await tab.evaluate(
+      (p) => (globalThis as unknown as Page).host.request("call", p),
+      params,
+    );
+    answers.push(answer);
+    if (answer.result?.outcome !== "done") break;
+  }
+  return answers;
+}
+
+/** A box in CSS pixels. */
+export interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A browser of one engine with the test host's page open in a tab. */
+export interface TestHost {
+  readonly browser: import("playwright").Browser;
+  readonly tab: import("playwright").Page;
+  /** Every URL the tab asked for, answered or refused. */
+  readonly requested: string[];
+  /** How long the routes wait before they answer a path, in milliseconds. */
+  readonly delays: Map<string, number>;
+}
+
+/** Starts an engine and opens the test host's page with a kind's bundle at the widgets' origin. */
+export async function launch(engine: Engine, built: Bundle): Promise<TestHost> {
+  const playwright = await import("playwright");
+  const browser = await playwright[engine].launch();
+  const context = await browser.newContext({ viewport: { width: 700, height: 900 } });
+  const requested: string[] = [];
+  const delays = new Map<string, number>();
+  const page = hostPage({ kind: built.kind, widgets: WIDGETS, scenes: [], form: false });
+  await route(context, page, built, { requested, delay: (path) => delays.get(path) ?? 0 });
+  const tab = await context.newPage();
+  await tab.goto(`${HOST}/`);
+  return { browser, tab, requested, delays };
+}
+
+/** What the widget sent since it was last opened. */
+export function messages(tab: import("playwright").Page): Promise<Kept[]> {
+  return tab.evaluate(() => (globalThis as unknown as Page).host.messages) as Promise<Kept[]>;
+}
+
+/** The widget's frame, where the drawing's own document is read: the iframe in the widget's place, never a neighbour. */
+export async function widgetFrame(
+  tab: import("playwright").Page,
+): Promise<import("playwright").Frame> {
+  const frame = await (await tab.$("#widget iframe"))?.contentFrame();
+  if (frame === null || frame === undefined) throw new Error("the page holds no widget");
+  return frame;
+}
+
+/**
+ * Waits until the widget has laid out what it last got and sent nothing for 300 ms: the host
+ * sizes the iframe after a size, and the widget then sends its parts where the new layout lays
+ * them. Two frames of the widget's document come first, so that a resize the widget has still to
+ * take is taken, and the time is counted after them, so that a slow engine is waited for.
+ */
+export async function quiet(tab: import("playwright").Page): Promise<void> {
+  let count = -1;
+  let still = 0;
+  while (still < 3) {
+    await widgetFrame(tab)
+      .then((frame) =>
+        frame.evaluate(
+          () =>
+            new Promise<void>((resolve) => {
+              const page = globalThis as unknown as { requestAnimationFrame(f: () => void): void };
+              page.requestAnimationFrame(() => page.requestAnimationFrame(resolve));
+            }),
+        ),
+      )
+      .catch(() => undefined);
+    const now = (await messages(tab)).length;
+    still = now === count ? still + 1 : 0;
+    count = now;
+    await tab.waitForTimeout(100);
+  }
+}
+
+/** Waits until the widget's last parts are laid, not moving. */
+export async function settled(tab: import("playwright").Page): Promise<void> {
+  await tab.waitForFunction(() => {
+    const { host } = globalThis as unknown as Page;
+    // The parts the widget last sent: a notification of them, or the ready answer that holds them.
+    const parts = host.messages.filter(
+      (m) => m.method === "parts" || Array.isArray(m.result?.parts),
+    );
+    const last = parts.at(-1);
+    return last !== undefined && last.params?.moving !== true;
+  });
+}
+
+/** The parts the widget last reported, where they lie on the host's page. */
+export async function parts(tab: import("playwright").Page): Promise<Map<string, Box>> {
+  const frame = (await tab.locator("#widget iframe").boundingBox()) as Box;
+  const sent = await messages(tab);
+  const last = [...sent]
+    .reverse()
+    .find((m) => Array.isArray(m.params?.parts) || Array.isArray(m.result?.parts));
+  const list = (last?.params?.parts ?? last?.result?.parts ?? []) as readonly {
+    readonly id: string;
+    readonly box: Box;
+  }[];
+  return new Map(
+    list.map((p) => [
+      p.id,
+      { x: frame.x + p.box.x, y: frame.y + p.box.y, width: p.box.width, height: p.box.height },
+    ]),
+  );
+}
+
+/** Taps the centre of a box. */
+export async function tap(tab: import("playwright").Page, box: Box | undefined): Promise<void> {
+  if (box === undefined) throw new Error("the widget reports no such part");
+  await tab.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+
+/**
+ * What breaks the protocol in every opening of a widget of a kind since the last call, each
+ * problem named by the opening's document; the misbehaving widgets of the tests are left out.
+ */
+export async function conformance(tab: import("playwright").Page, kind: string): Promise<string[]> {
+  const sessions = (await tab.evaluate(() =>
+    (globalThis as unknown as Page).host.sessions.splice(0),
+  )) as Session[];
+  return sessions
+    .filter((session) => session.document === `${kind}.html`)
+    .flatMap((session) => conform(session).map((problem) => `${session.document}: ${problem}`));
+}

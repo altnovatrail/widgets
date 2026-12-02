@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/cores/1.0/handles.schema.json",
+  "title": "The handles of a widget",
+  "description": "The handles an AI may call on a widget, each in the form of a tool of the Model Context Protocol — its name, its description for the model and the JSON Schema of its arguments — with its class of rights. The shell's file lists the handles every kind gets; a kind's file lists the shell's and its own, and the module package carries it with the bundle, so that the server offers the model only the classes the mode and the place allow.",
+  "type": "object",
+  "properties": {
+    "handles": {
+      "description": "The handles, each name given once.",
+      "type": "array",
+      "items": {
+        "description": "A handle.",
+        "$ref": "#/$defs/handle",
+        "unevaluatedProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": ["handles"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "handle": {
+      "description": "A handle: a tool of the Model Context Protocol by its members name, description and inputSchema, and its class.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The handle's name in snake_case, which a call names.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "description": {
+          "description": "What the handle does, in English, for the model: the module's eval set measures the prompt with it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "inputSchema": {
+          "description": "The JSON Schema of the call's arguments, by the conventions of the module format's schemas: an object closed by unevaluatedProperties, no argument free text the learner sees, and only the keywords the shell reads on the device.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "description": "The arguments are an object.",
+              "const": "object"
+            },
+            "unevaluatedProperties": {
+              "description": "The object is closed: it takes no member its schema does not name.",
+              "const": false
+            }
+          },
+          "additionalProperties": {
+            "description": "A keyword of JSON Schema with its value."
+          },
+          "required": ["type", "unevaluatedProperties"]
+        },
+        "class": {
+          "description": "The class of rights: show leaves the state and asks nothing of the solver; rewind brings the state back to one of its history; solve is every other.",
+          "enum": ["show", "rewind", "solve"]
+        }
+      },
+      "required": ["name", "description", "inputSchema", "class"]
+    }
+  }
+}

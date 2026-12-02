@@ -1,0 +1,30 @@
+{
+  "description": "A scene the kind refuses: its goal stands the step on a cell, but the scene allows only a knight, so no piece of the step is ever on the sheet; an author's slip, never a key that the goal cannot be reached.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "operations": {
+      "knight": {
+        "cell": "A1"
+      }
+    },
+    "goal": {
+      "step_on": {
+        "cell": "C3"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/step_on",
+        "message": "the scene allows no operation step, so no piece stands on any cell"
+      }
+    ]
+  }
+}

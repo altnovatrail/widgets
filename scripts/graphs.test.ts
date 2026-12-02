@@ -1,0 +1,94 @@
+// The measurement of state graphs, but for the browsers it drives: the scenes, the measuring by the
+// package's name from its build, the page's import map and what its origin answers, and the table.
+// ci-test builds the package before the tests.
+import { readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+import { measure, page, respond, scenes, table } from "./graphs.ts";
+
+const root = new URL("../", import.meta.url);
+const manifest = JSON.parse(readFileSync(new URL("package.json", root), "utf8")) as {
+  exports: Record<string, unknown>;
+};
+
+describe("the scenes", () => {
+  test("are named once each, and the course's are those of its vectors", () => {
+    const measured = scenes();
+    expect(new Set(measured.map((s) => s.name)).size).toBe(measured.length);
+    expect(measured[0]?.scene).toMatchObject({ operations: { fold: { color: "red" } } });
+  });
+});
+
+describe("the measuring", () => {
+  test("counts each graph's states, or the limit, by the built package", async () => {
+    const measured = scenes().filter((s) => /^(fold, 4 × 4|paint, )/.test(s.name));
+    const timings = await measure({ measured, runs: 3 });
+    expect(timings.map((t) => [t.name, t.states])).toEqual([
+      ["fold, 4 × 4 — the task `grid-56-d5-2`", 36],
+      ["paint, 4 × 4 — the task `grid-56-d3-5`", 2048],
+      ["paint, 26 × 26", "limit"],
+    ]);
+    for (const timing of timings) {
+      expect(timing.ms).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  test("throws on a scene that does not decide for another reason than the limit", async () => {
+    await expect(measure({ measured: [{ name: "none", scene: {} }], runs: 1 })).rejects.toThrow(
+      "the scene none does not decide: invalid",
+    );
+  });
+});
+
+describe("the page", () => {
+  test("maps every entry point of JavaScript onto the build, and nothing else", () => {
+    const html = page(manifest);
+    const map = JSON.parse(/<script type="importmap">(.*)<\/script>/.exec(html)?.[1] ?? "{}");
+    expect(map.imports).toEqual({
+      "@altnovatrail/widgets/cores/kind": "/lib/cores/kind.js",
+      "@altnovatrail/widgets/cores/key": "/lib/cores/key.js",
+      "@altnovatrail/widgets/cores/search": "/lib/cores/search.js",
+      "@altnovatrail/widgets/cores/random": "/lib/cores/random.js",
+      "@altnovatrail/widgets/kinds/cells": "/lib/kinds/cells/index.js",
+    });
+  });
+
+  test("is answered at the root, a module of the build under lib/, and nothing more", () => {
+    const repository = new URL(".", root).pathname;
+    expect(respond("/", repository)).toMatchObject({ status: 200, contentType: "text/html" });
+    expect(respond("/lib/cores/search.js", repository)).toMatchObject({
+      status: 200,
+      contentType: "text/javascript",
+    });
+    for (const path of [
+      "/lib/cores/none.js",
+      "/lib/cores/search.d.ts",
+      "/package.json",
+      "/lib/../package.json",
+      "/lib%2F..%2Fscripts%2Fgraphs.js",
+      "/lib/%E0.js",
+    ]) {
+      expect(respond(path, repository).status).toBe(404);
+    }
+  });
+});
+
+describe("the table", () => {
+  test("has a row for each scene, its states, and its time in each column", () => {
+    const node = [
+      { name: "a", states: 7569, ms: 681.04 },
+      { name: "b", states: "limit" as const, ms: 2 },
+    ];
+    const browser = [
+      { name: "a", states: 7569, ms: 488.26 },
+      { name: "b", states: "limit" as const, ms: 1 },
+    ];
+    expect(table(["Node", "Chromium"], [node, browser])).toBe(
+      [
+        "| Scene | States | Node, ms | Chromium, ms |",
+        "|---|---|---|---|",
+        "| a | 7,569 | 681.0 | 488.3 |",
+        "| b | past the limit | 2.0 | 1.0 |",
+      ].join("\n"),
+    );
+  });
+});

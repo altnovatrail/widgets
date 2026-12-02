@@ -40,8 +40,20 @@ export interface Goal<Options = unknown> {
   readonly name: string;
   /** The goal's parameters in a scene. */
   readonly schema: Schema;
-  /** The parameters, or undefined with their errors added, as an operation's are read. */
-  read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]): Options | undefined;
+  /**
+   * The parameters, or undefined with their errors added, as an operation's are read, by the sheet
+   * and by the names of the operations the scene allows that the kind has — each named whether or
+   * not its own parameters read, and every one the kind has where the scene's operations are no
+   * map —, so that a goal which reads an operation's member of the state
+   * refuses a scene without that operation; a goal that reads the marks alone ignores them.
+   */
+  read(
+    value: unknown,
+    sheet: Sheet,
+    path: string,
+    errors: SceneError[],
+    operations: ReadonlySet<string>,
+  ): Options | undefined;
   meets(sheet: Sheet, options: Options, state: State): boolean;
 }
 

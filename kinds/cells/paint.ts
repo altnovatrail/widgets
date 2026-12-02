@@ -52,8 +52,8 @@ export const paint: Operation<Color> = {
     if (marks.get(cell)?.color === color) {
       return refuse("painted");
     }
-    marks.set(cell, painted(marks.get(cell), color));
-    return { ok: true, state: { ...state, marks: marksJson(sheet, marks) } };
+    const after = new Map(marks).set(cell, painted(marks.get(cell), color));
+    return { ok: true, state: { ...state, marks: marksJson(sheet, after) } };
   },
 
   moves(sheet: Sheet, color: Color, state: State) {

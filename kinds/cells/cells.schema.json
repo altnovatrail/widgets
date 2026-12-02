@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/1.3/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.0/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
   "type": "object",
@@ -156,7 +156,7 @@
           "unevaluatedProperties": false
         },
         "step_on": {
-          "description": "The piece step stands on the cell; no move reaches it in a scene that does not allow the piece.",
+          "description": "The piece step stands on the cell; the scene allows the operation step, which keeps the piece.",
           "type": "object",
           "properties": {
             "cell": {
@@ -170,7 +170,7 @@
           "unevaluatedProperties": false
         },
         "knight_on": {
-          "description": "The piece knight stands on the cell; no move reaches it in a scene that does not allow the piece.",
+          "description": "The piece knight stands on the cell; the scene allows the operation knight, which keeps the piece.",
           "type": "object",
           "properties": {
             "cell": {
@@ -184,7 +184,7 @@
           "unevaluatedProperties": false
         },
         "bishop_on": {
-          "description": "The piece bishop stands on the cell; no move reaches it in a scene that does not allow the piece.",
+          "description": "The piece bishop stands on the cell; the scene allows the operation bishop, which keeps the piece.",
           "type": "object",
           "properties": {
             "cell": {

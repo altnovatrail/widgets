@@ -21,6 +21,20 @@ describe("canonicalKey", () => {
 
   test("escapes strings as JSON does", () => {
     expect(canonicalKey({ 'a"b': 'c"\n' })).toBe('{"a\\"b":"c\\"\\n"}');
+    for (const text of ["", "a\\b", "\u001f", "~", "\u007f", "é", "\ud800", "plain_A1"]) {
+      expect(canonicalKey(text)).toBe(JSON.stringify(text));
+      expect(canonicalKey({ [text]: true })).toBe(`{${JSON.stringify(text)}:true}`);
+    }
+  });
+
+  test("gives one key for members in order and out of it", () => {
+    const names = ["A1", "A10", "A2", "B1"];
+    const inOrder = Object.fromEntries(names.map((name) => [name, 1]));
+    const reversed = Object.fromEntries([...names].reverse().map((name) => [name, 1]));
+    expect(canonicalKey(inOrder)).toBe('{"A1":1,"A10":1,"A2":1,"B1":1}');
+    expect(canonicalKey(reversed)).toBe(canonicalKey(inOrder));
+    expect(canonicalKey(false)).toBe("false");
+    expect(canonicalKey(null)).toBe("null");
   });
 
   test("takes -0 for 0", () => {

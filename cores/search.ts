@@ -133,6 +133,11 @@ function search<Scene, State extends Json, Move extends Json>(
         if (!played.ok) {
           continue;
         }
+        if (played.state === node.state) {
+          // A move that changes nothing may give back the state itself, which needs no new key.
+          node.next.push({ move, to: from });
+          continue;
+        }
         const key = canonicalKey(played.state);
         let to = byKey.get(key);
         if (to === undefined) {

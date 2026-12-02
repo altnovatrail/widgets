@@ -1,0 +1,176 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+import { cells } from "../../kinds/cells/index.ts";
+import type { Scene } from "../../kinds/cells/kind.ts";
+import type { State } from "../../kinds/cells/sheet.ts";
+import { paperExtent, picture, placeLook } from "./picture.ts";
+import { language, lineLabel, pieceLabel, placeLabel, refusal, rowLetter, text } from "./text.ts";
+import { cellsWidget } from "./widget.ts";
+
+function read(input: unknown): Scene {
+  const read = cells.read(input);
+  if (!read.ok) throw new Error(JSON.stringify(read.errors));
+  return read.scene;
+}
+
+const vector = (file: string) =>
+  JSON.parse(readFileSync(new URL(`../../kinds/cells/vectors/${file}`, import.meta.url), "utf8"));
+
+describe("the picture of a scene", () => {
+  test("lays each place with its mark, the holes and the goal's cells", () => {
+    const scene = read({
+      sheet: { rows: 2, cols: 3, holes: ["B2"], marks: { A1: { color: "red", number: 7 } } },
+      operations: { paint: { color: "red" } },
+      goal: { cells_painted: { cells: ["A3", "B3"], color: "red" } },
+    });
+    const shown = picture(scene, cells.start(scene));
+    expect(shown.places.map((p) => p.name)).toEqual(["A1", "A2", "A3", "B1", "B2", "B3"]);
+    expect(shown.places[0]).toMatchObject({
+      paper: "flat",
+      layers: 1,
+      mark: { color: "red", number: 7 },
+    });
+    expect(shown.places[4]).toMatchObject({ hole: true, paper: "none", layers: 0 });
+    expect(shown.places.filter((p) => p.goal).map((p) => p.name)).toEqual(["A3", "B3"]);
+    expect(shown).toMatchObject({
+      paint: "red",
+      color: "red",
+      turn: false,
+      opened: false,
+      lines: [],
+    });
+  });
+
+  test("gives the lines of a fold and the walls of a maze", () => {
+    const maze = read(vector("maze-enum-34-d3-8.json").scene);
+    const shown = picture(maze, cells.start(maze));
+    expect(shown.lines).toEqual([]);
+    expect(shown.walls).toContainEqual({ row: 0, col: 0, below: false });
+    expect(shown.pieces).toEqual([{ name: "step", cell: 0 }]);
+    expect(shown.places[15]?.targets).toEqual(["step"]);
+    const fold = read(vector("fold-4x4-a1.json").scene);
+    expect(picture(fold, cells.start(fold)).lines.map((l) => l.name)).toEqual([
+      "v1",
+      "v2",
+      "v3",
+      "h1",
+      "h2",
+      "h3",
+    ]);
+    const walled = read({
+      sheet: { rows: 2, cols: 2, walls: [["A1", "B1"]] },
+      operations: { step: { cell: "A1" } },
+    });
+    expect(picture(walled, cells.start(walled)).walls).toEqual([{ row: 0, col: 0, below: true }]);
+  });
+
+  test("shows a piece the state puts nowhere as off the sheet", () => {
+    const scene = read({ sheet: { rows: 2, cols: 2 }, operations: { knight: { cell: "A1" } } });
+    const shown = picture(scene, { marks: {}, knight_at: "Z9" });
+    expect(shown.pieces).toEqual([{ name: "knight" }]);
+  });
+
+  test("lays folded paper by where its cells lie, and punched paper open", () => {
+    const scene = read({
+      sheet: { rows: 2, cols: 4, marks: { A4: { color: "blue" } } },
+      operations: { paper: {} },
+    });
+    const folded: State = {
+      marks: { A4: { color: "blue" } },
+      paper: { folded: { A1: "A2", B1: "B2", Q1: "A1", A3: "Q9" } },
+    };
+    const shown = picture(scene, folded);
+    expect(shown.places.map((p) => [p.paper, p.layers])).toEqual([
+      ["none", 0],
+      ["back", 2],
+      ["flat", 1],
+      ["flat", 1],
+      ["none", 0],
+      ["back", 2],
+      ["flat", 1],
+      ["flat", 1],
+    ]);
+    expect(shown.places[3]?.mark).toEqual({ color: "blue" });
+    expect(paperExtent(shown)).toEqual({ r0: 0, r1: 1, c0: 1, c1: 3 });
+    expect(shown.lines.map((l) => l.name)).toContain("v2");
+    const punched = picture(scene, { marks: {}, paper: { punched: ["A2", "nope"] } });
+    expect(punched.opened).toBe(true);
+    expect(punched.lines).toEqual([]);
+    expect(punched.places.filter((p) => p.punched).map((p) => p.name)).toEqual(["A2"]);
+    expect(picture(scene, { marks: {}, paper: { punched: [] } }).opened).toBe(true);
+  });
+
+  test("names a goal of symmetry's line and turn", () => {
+    const mirror = read(vector("mirror-grid-56-d3-5.json").scene);
+    expect(picture(mirror, cells.start(mirror)).mirror).toMatch(/^[vh][0-9]+$/);
+    const turn = read(vector("turn-grid-56-d1-3.json").scene);
+    expect(picture(turn, cells.start(turn)).turn).toBe(true);
+  });
+
+  test("gives a place a look that changes with what it shows", () => {
+    const scene = read(vector("pieces-hole.json").scene);
+    const start = picture(scene, cells.start(scene));
+    const looks = start.places.map((p) => placeLook(p, start.pieces));
+    expect(new Set(looks).size).toBeGreaterThan(1);
+  });
+});
+
+describe("the drawing's words", () => {
+  test("take the language's primary subtag, English where it has none of its own", () => {
+    expect(language("ru-RU")).toBe("ru");
+    expect(language("RU")).toBe("ru");
+    expect(language("pt-BR")).toBe("en");
+  });
+
+  test("label a place by what lies there", () => {
+    const scene = read({
+      sheet: { rows: 2, cols: 2, holes: ["B2"], marks: { A1: { color: "green", number: 3 } } },
+      operations: { knight: { cell: "A1" } },
+      goal: { knight_on: { cell: "B1" } },
+    });
+    const shown = picture(scene, cells.start(scene));
+    const [a1, , b1, b2] = shown.places;
+    expect(placeLabel(a1 as never, shown, "en")).toBe("A1, green, 3, Knight");
+    expect(placeLabel(a1 as never, shown, "ru")).toBe("A1, зелёная, 3, Конь");
+    expect(placeLabel(b1 as never, shown, "en")).toBe("B1, Knight's goal");
+    expect(placeLabel(b2 as never, shown, "ru")).toBe("B2, дырка");
+    const paper = read({ sheet: { rows: 1, cols: 3 }, operations: { paper: {} } });
+    const folded = picture(paper, { marks: {}, paper: { folded: { A1: "A2" } } });
+    expect(placeLabel(folded.places[0] as never, folded, "en")).toBe("A1, no paper");
+    expect(placeLabel(folded.places[1] as never, folded, "en")).toBe("A2, folded over, 2 layers");
+    const punched = picture(paper, { marks: {}, paper: { punched: ["A3"] } });
+    expect(placeLabel(punched.places[2] as never, punched, "ru")).toBe("A3, проколота");
+    const goal = read({
+      sheet: { rows: 1, cols: 2 },
+      operations: { paint: { color: "red" } },
+      goal: { cells_painted: { cells: ["A2"], color: "red" } },
+    });
+    const g = picture(goal, cells.start(goal));
+    expect(placeLabel(g.places[1] as never, g, "en")).toBe("A2, to paint");
+  });
+
+  test("label pieces, lines and refusals, and say the solver's numbers", () => {
+    expect(pieceLabel("bishop", "C3", "en")).toBe("Bishop on C3");
+    expect(pieceLabel("step", undefined, "ru")).toBe("Фишка не на листе");
+    expect(pieceLabel("other", "A1", "en")).toBe("other on A1");
+    expect(lineLabel(true, 2, "en")).toBe("Fold line between columns 2 and 3");
+    expect(lineLabel(false, 1, "ru")).toBe("Линия сгиба между рядами A и B");
+    expect(refusal("wall", "en")).toBe("A wall is in the way.");
+    expect(refusal("unheard-of", "ru")).toBe("Так ходить нельзя.");
+    expect(rowLetter(25)).toBe("Z");
+    expect(text("en").distance(0)).toBe("The goal is reached.");
+    expect(text("ru").distance(3)).toBe("Ходов до цели: 3");
+    expect(text("en").sheet(2, 3)).toContain("2 by 3");
+    expect(text("ru").target("Конь")).toBe("цель: конь");
+  });
+});
+
+describe("the widget of cells", () => {
+  test("gives the shell the kind, its schema's version and a camera", () => {
+    const drawing = {};
+    const widget = cellsWidget(() => drawing as never);
+    expect(widget).toMatchObject({ name: "cells", version: "2.0", camera: true });
+    expect(widget.rules).toBe(cells);
+    expect(widget.drawing({} as never)).toBe(drawing);
+  });
+});

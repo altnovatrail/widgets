@@ -1,10 +1,10 @@
 {
-  "description": "A goal of some cells only, with folds and paint together: B1 and B5 are to be red, whatever the other cells carry. Paint keeps the number written in a cell, a hole takes none, and a cell red already is no move.",
+  "description": "A goal of some cells only, with folds and paint together: B1 and B5 are to be red, whatever the other cells carry. Paint keeps the number written in a cell, a hole takes none, and a cell red already is no move. The holes keep the graph, every set of red cells that holds B3, within the kind's limit.",
   "scene": {
     "sheet": {
       "rows": 3,
       "cols": 5,
-      "holes": ["A5"],
+      "holes": ["A3", "A4", "A5"],
       "marks": {
         "B3": {
           "color": "red"

@@ -4,11 +4,16 @@
     "includes": [
       "cores/**",
       "kinds/**",
+      "protocol/**",
       "scripts/**",
+      "shell/**",
+      "drawing/**",
+      "template/**",
       "*.ts",
       "*.json",
       "!package-lock.json",
-      "!kinds/*/*.schema.json"
+      "!kinds/*/*.schema.json",
+      "!protocol/messages.ts"
     ]
   },
   "formatter": {
@@ -23,7 +28,13 @@
   },
   "overrides": [
     {
-      "includes": ["cores/**/*.ts", "kinds/**/*.ts", "!**/*.test.ts", "!**/*.check.ts"],
+      "includes": [
+        "cores/**/*.ts",
+        "kinds/**/*.ts",
+        "template/dice/kind.ts",
+        "!**/*.test.ts",
+        "!**/*.check.ts"
+      ],
       "plugins": ["./biome/layer.grit"],
       "linter": {
         "rules": {
@@ -51,6 +62,62 @@
                   "Intl": "The layer reads no locale of the device: the same input gives the same output everywhere.",
                   "WeakRef": "The layer depends on no timing of garbage collection.",
                   "FinalizationRegistry": "The layer depends on no timing of garbage collection."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "shell/**/*.ts",
+        "drawing/**/*.ts",
+        "template/dice/*.ts",
+        "!template/dice/kind.ts",
+        "!**/*.test.ts",
+        "!**/*.check.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "fetch": "The widget goes to no network: it speaks to its host over its port alone.",
+                  "XMLHttpRequest": "The widget goes to no network: it speaks to its host over its port alone.",
+                  "WebSocket": "The widget goes to no network: it speaks to its host over its port alone.",
+                  "EventSource": "The widget goes to no network: it speaks to its host over its port alone.",
+                  "WebTransport": "The widget goes to no network: it speaks to its host over its port alone.",
+                  "RTCPeerConnection": "The widget goes to no network: it speaks to its host over its port alone.",
+                  "navigator": "The widget takes its language and settings from init, and sends nothing but over its port.",
+                  "location": "The widget never navigates: a document it navigated to would carry out what the URL holds, past its port.",
+                  "history": "The widget never navigates: a document it navigated to would carry out what the URL holds, past its port.",
+                  "open": "The widget never navigates: a document it navigated to would carry out what the URL holds, past its port.",
+                  "localStorage": "The widget keeps nothing of the learner but the state it reports.",
+                  "sessionStorage": "The widget keeps nothing of the learner but the state it reports.",
+                  "indexedDB": "The widget keeps nothing of the learner but the state it reports.",
+                  "caches": "The widget keeps nothing of the learner but the state it reports.",
+                  "cookieStore": "The widget keeps nothing of the learner but the state it reports.",
+                  "parent": "The widget speaks over the port its parent passed, never to a window.",
+                  "top": "The widget speaks over the port its parent passed, never to a window.",
+                  "opener": "The widget speaks over the port its parent passed, never to a window.",
+                  "frames": "The widget speaks over the port its parent passed, never to a window.",
+                  "postMessage": "The widget speaks over the port its parent passed, never to a window.",
+                  "eval": "The widget compiles no code from text: the host's CSP lets its bundle alone run.",
+                  "Function": "The widget compiles no code from text: the host's CSP lets its bundle alone run.",
+                  "crypto": "The widget draws nothing at random but from the places of its seed.",
+                  "process": "The shell has no Node: it runs in the widget's document.",
+                  "require": "The shell has no Node: it runs in the widget's document.",
+                  "window": "The shell reaches the browser only through the window and the port it is given, never a global object that holds the rest.",
+                  "self": "The shell reaches the browser only through the window and the port it is given, never a global object that holds the rest.",
+                  "globalThis": "The shell reaches the browser only through the window and the port it is given, never a global object that holds the rest.",
+                  "document": "Only the entry of a kind's bundle reaches the document: the shell draws nothing, and a drawing lays itself in the document it is given.",
+                  "Image": "The widget goes to no network: it speaks to its host over its port alone.",
+                  "Worker": "The shell runs no code beside its own document.",
+                  "SharedWorker": "The shell runs no code beside its own document.",
+                  "importScripts": "The widget goes to no network: it speaks to its host over its port alone."
                 }
               }
             }

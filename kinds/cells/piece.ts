@@ -144,9 +144,19 @@ export function piece(kind: Piece): PieceParts {
   const goal: Goal<number> = {
     name: `${kind.name}_on`,
     schema: place(
-      `The piece ${kind.name} stands on the cell; no move reaches it in a scene that does not allow the piece.`,
+      `The piece ${kind.name} stands on the cell; the scene allows the operation ${kind.name}, which keeps the piece.`,
     ),
-    read: readPlace,
+    read(value, sheet, path, errors, operations) {
+      const cell = readPlace(value, sheet, path, errors);
+      if (!operations.has(kind.name)) {
+        errors.push({
+          path,
+          message: `the scene allows no operation ${kind.name}, so no piece stands on any cell`,
+        });
+        return undefined;
+      }
+      return cell;
+    },
     meets: (sheet: Sheet, cell: number, state: State) => where(sheet, state, member) === cell,
   };
 

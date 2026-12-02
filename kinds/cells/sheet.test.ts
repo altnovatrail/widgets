@@ -212,5 +212,27 @@ describe("marks in a state", () => {
       [3, { number: 5 }],
     ]);
     expect(marksOf(s, { marks: [] }).size).toBe(0);
+    expect(marksOf(s, {}).size).toBe(0);
+  });
+
+  test("are read once for the marks of a state and its sheet, and shared", () => {
+    const json = { A1: { color: "green" }, B2: { number: 5, color: "red" } };
+    const first = marksOf(s, { marks: json });
+    expect(marksOf(s, { marks: json, other: 1 })).toBe(first);
+    expect(first.get(0)).toBe(json.A1);
+    const other = sheet({ rows: 2, cols: 2, holes: ["A1"] });
+    expect([...marksOf(other, { marks: json }).keys()]).toEqual([3]);
+  });
+
+  test("leave out a mark with a member too many, none, or a value off its form", () => {
+    const marks = marksOf(s, {
+      marks: {
+        A1: { color: "green", size: 1 },
+        A2: {},
+        B1: { number: 0.5 },
+        B2: { color: "pink" },
+      },
+    });
+    expect(marks.size).toBe(0);
   });
 });

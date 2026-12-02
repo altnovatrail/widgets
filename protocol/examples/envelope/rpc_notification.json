@@ -1,0 +1,48 @@
+{
+  "valid": [
+    {
+      "description": "A notification with its parameters.",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "mode",
+        "params": {
+          "mode": "child"
+        }
+      }
+    },
+    {
+      "description": "A notification with none.",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "No method.",
+      "error": "required at #",
+      "message": {
+        "jsonrpc": "2.0",
+        "params": {}
+      }
+    },
+    {
+      "description": "An empty method.",
+      "error": "minLength at #/method",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": ""
+      }
+    },
+    {
+      "description": "A member JSON-RPC has not.",
+      "error": "unevaluatedProperties at #",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "mode",
+        "result": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "valid": [
+    {
+      "description": "Its height at a width.",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "size",
+        "params": {
+          "version": 0,
+          "size": {
+            "width": 320,
+            "height": 200
+          }
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "A height with no width.",
+      "error": "dependentRequired at #/params/size",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "size",
+        "params": {
+          "version": 0,
+          "size": {
+            "height": 200
+          }
+        }
+      }
+    },
+    {
+      "description": "Proportions of zero.",
+      "error": "exclusiveMinimum at #/params/size/ratio",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "size",
+        "params": {
+          "version": 0,
+          "size": {
+            "ratio": 0
+          }
+        }
+      }
+    }
+  ]
+}

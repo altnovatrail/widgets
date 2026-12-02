@@ -204,14 +204,55 @@ describe("two pieces and a state from outside", () => {
     }
   });
 
-  test("a goal of a piece the scene lacks is never met", () => {
-    const input = {
+  test("a goal of a piece the scene lacks is an error of the scene, a misspelt piece too", () => {
+    const sheet = { rows: 2, cols: 2, holes: ["A1"] };
+    const r = cells.read({
+      sheet,
+      operations: { step: { cell: "B1" }, bishops: { cell: "A2" } },
+      goal: { bishop_on: { cell: "A1" } },
+    });
+    expect(r.ok ? [] : r.errors).toEqual([
+      { path: "/operations/bishops", message: "no operation of the kind has this name" },
+      { path: "/goal/bishop_on/cell", message: "a hole: no piece stands on it" },
+      {
+        path: "/goal/bishop_on",
+        message: "the scene allows no operation bishop, so no piece stands on any cell",
+      },
+    ]);
+    expect(
+      stateGraph(cells, { sheet, operations: {}, goal: { step_on: { cell: "B2" } } }, "0"),
+    ).toEqual({
+      ok: false,
+      undecided: "invalid",
+      errors: [
+        {
+          path: "/goal/step_on",
+          message: "the scene allows no operation step, so no piece stands on any cell",
+        },
+      ],
+    });
+  });
+
+  test("a goal of a piece whose parameters fail adds no error of its own", () => {
+    const r = cells.read({
       sheet: { rows: 2, cols: 2 },
-      operations: { step: { cell: "A1" } },
-      goal: { bishop_on: { cell: "B2" } },
-    };
-    const g = graph(input);
-    expect(g.nodes.some((node) => node.goal)).toBe(false);
+      operations: { knight: { cell: "C3" } },
+      goal: { knight_on: { cell: "B2" } },
+    });
+    expect(r.ok ? [] : r.errors).toEqual([
+      { path: "/operations/knight/cell", message: "no cell C3 on a sheet of 2 × 2" },
+    ]);
+  });
+
+  test("a goal of a piece adds no error where the operations are no map", () => {
+    for (const operations of [[], "step"]) {
+      const r = cells.read({
+        sheet: { rows: 2, cols: 2 },
+        operations,
+        goal: { step_on: { cell: "A1" } },
+      });
+      expect(r.ok ? [] : r.errors.map((e) => e.path)).toEqual(["/operations"]);
+    }
   });
 });
 

@@ -37,18 +37,40 @@ export interface Sheet {
 /** A state of the kind: the cells' marks under "marks", and a member for each operation that keeps one. */
 export type State = { readonly [member: string]: Json };
 
+/** The names of a sheet's cells by index, and each cell's index by its name. */
+interface Names {
+  readonly names: readonly string[];
+  readonly index: ReadonlyMap<string, number>;
+}
+
+// Worked out once for each sheet, since every move names cells: a sheet never changes once read.
+const namesBySheet = new WeakMap<Sheet, Names>();
+
+function namesOf(sheet: Sheet): Names {
+  let found = namesBySheet.get(sheet);
+  if (found === undefined) {
+    const names: string[] = [];
+    const index = new Map<string, number>();
+    for (let cell = 0; cell < sheet.rows * sheet.cols; cell++) {
+      const name = `${letters[Math.floor(cell / sheet.cols)]}${(cell % sheet.cols) + 1}`;
+      names.push(name);
+      index.set(name, cell);
+    }
+    found = { names, index };
+    namesBySheet.set(sheet, found);
+  }
+  return found;
+}
+
+/** The name of a cell of the sheet by its index. */
 export function cellName(sheet: Sheet, index: number): string {
-  return `${letters[Math.floor(index / sheet.cols)]}${(index % sheet.cols) + 1}`;
+  return namesOf(sheet).names[index] as string;
 }
 
 /** The index of a cell by its name, or undefined where the name is malformed or off the sheet. */
 export function cellAt(sheet: Sheet, name: string): number | undefined {
-  if (!cellPattern.test(name)) {
-    return undefined;
-  }
-  const row = letters.indexOf(name.charAt(0));
-  const col = Number(name.slice(1)) - 1;
-  return row < sheet.rows && col < sheet.cols ? row * sheet.cols + col : undefined;
+  // The sheet's own names are the canonical ones: a name the pattern refuses, as "A01", is none.
+  return namesOf(sheet).index.get(name);
 }
 
 /** Whether two cells share a side. */
@@ -200,30 +222,61 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
 
 /** The marks as a state holds them: a member for each marked cell, by its name. */
 export function marksJson(sheet: Sheet, marks: ReadonlyMap<number, Mark>): Json {
+  const { names } = namesOf(sheet);
   const json: Record<string, Json> = {};
   for (const cell of [...marks.keys()].sort((a, b) => a - b)) {
-    const mark = marks.get(cell) as Mark;
-    json[cellName(sheet, cell)] = { ...mark };
+    // A mark is never changed once made, so a state shares the marks of the cells a move leaves.
+    json[names[cell] as string] = marks.get(cell) as Json;
   }
   return json;
 }
 
+/** Whether a value is a mark as a state holds it: a colour, a whole number, or both, and no more. */
+function isMark(value: unknown): value is Mark {
+  if (!isObject(value)) {
+    return false;
+  }
+  const members = Object.keys(value);
+  return (
+    members.length > 0 &&
+    members.every((member) =>
+      member === "color"
+        ? (colors as readonly unknown[]).includes(value.color)
+        : member === "number" && Number.isSafeInteger(value.number),
+    )
+  );
+}
+
+// The marks of each state read so far, by the object of its member "marks", for each sheet: every
+// move from a state and its goal read the same marks, and a state is never changed once made.
+const marksBySheet = new WeakMap<Sheet, WeakMap<object, ReadonlyMap<number, Mark>>>();
+
 /**
  * The marks of a state, by cell. A member that is no cell of the sheet, a cell cut out or no mark
- * is left out: a state reported from outside the kind may hold one, and no rule counts it.
+ * is left out: a state reported from outside the kind may hold one, and no rule counts it. The
+ * marks of a state are read once and shared, so a rule that changes them copies the map first.
  */
-export function marksOf(sheet: Sheet, state: State): Map<number, Mark> {
-  const marks = new Map<number, Mark>();
+export function marksOf(sheet: Sheet, state: State): ReadonlyMap<number, Mark> {
   const json = state.marks;
   if (!isObject(json)) {
-    return marks;
+    return new Map();
   }
-  for (const [name, item] of Object.entries(json)) {
-    const cell = cellAt(sheet, name);
-    const mark = readMark(item, "", []);
-    if (cell !== undefined && !sheet.holes.has(cell) && mark !== undefined) {
-      marks.set(cell, mark);
+  let bySheet = marksBySheet.get(sheet);
+  if (bySheet === undefined) {
+    bySheet = new WeakMap();
+    marksBySheet.set(sheet, bySheet);
+  }
+  let marks = bySheet.get(json);
+  if (marks === undefined) {
+    const read = new Map<number, Mark>();
+    for (const [name, item] of Object.entries(json)) {
+      const cell = cellAt(sheet, name);
+      if (cell !== undefined && !sheet.holes.has(cell) && isMark(item)) {
+        read.set(cell, item);
+      }
     }
+    marks = read;
+    bySheet.set(json, marks);
   }
   return marks;
 }

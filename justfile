@@ -1,11 +1,14 @@
-# widgets's own recipes: the package's build, and the four checks .github's typescript.yml runs in
-# CI, one job each, in a new container of a stage of .devcontainer/Dockerfile — ci-test in
-# toolchain, and ci-lint, ci-vuln and ci-licenses in toolchain-core, which start no browser — as the
-# runner's user, with HOME=/tmp and with CI from the step's environment. No test runs in a browser
-# yet, so there is no recipe ci-engines. Only ci-licenses reads spec/: it runs spec's recipes
-# licenses-check-repo and release-verify-npm, and the licenses job alone gets the submodule. The
-# code and its tests read nothing of spec/, and the documents are checked by spec's own recipe,
-# just -f spec/justfile docs-check-repo.
+# widgets's own recipes: the package's build, and the five checks .github's typescript.yml runs in
+# CI, one job each, in a new container of a stage of .devcontainer/Dockerfile — ci-test and
+# ci-engines in toolchain, and ci-lint, ci-vuln and ci-licenses in toolchain-core, which start no
+# browser — as the runner's user, with HOME=/tmp and with CI from the step's environment. The tests
+# in the browsers — the test host's and the drawings' — drive the engines by Playwright, from
+# toolchain's browsers: ci-test Chromium, ci-engines WebKit and Firefox, side by side, by the
+# environment's ENGINES, which template/harness.ts reads. Only ci-licenses reads spec/: it runs
+# spec's recipes licenses-check-repo and release-verify-npm, and the licenses job alone gets the
+# submodule. The code and its tests read nothing of spec/ — the generator's vectors they read from
+# format/, which random-vectors copies from spec's release —, and the documents are checked by
+# spec's own recipe, just -f spec/justfile docs-check-repo.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
@@ -13,25 +16,35 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 # fetched on the fly.
 bin := "node_modules/.bin"
 
-# Run the four checks CI runs, before a pull request.
-ci: ci-lint ci-test ci-vuln ci-licenses
+# Run the five checks CI runs, before a pull request.
+ci: ci-lint ci-test ci-engines ci-vuln ci-licenses
 
 # Fail on code Biome would format or flag — the layer's sources by the rules of the layer too, in
-# biome.json and biome/layer.grit — and on a type error in either program: the layer of cores and
-# kinds, which sees neither the DOM nor Node, and the tests, the scripts and the configuration,
-# which see Node.
+# biome.json and biome/layer.grit, and the shell's and the drawings' by their own — and on a type
+# error in any program: the layer of cores and kinds, which sees neither the DOM nor Node; the shell,
+# and the drawings, each of which sees the DOM and not Node; and the tests, the scripts and the
+# configuration, which see Node.
 ci-lint: _install
     {{ bin }}/biome ci
     {{ bin }}/tsc --noEmit -p tsconfig.layer.json
+    {{ bin }}/tsc --noEmit -p tsconfig.shell.json
+    {{ bin }}/tsc --noEmit -p tsconfig.drawing.json
     {{ bin }}/tsc --noEmit -p tsconfig.node.json
 
-# Build the package, then run the tests in Node with the coverage of the layer's sources and the
-# scripts, which .github's TypeScript wrapper sends to Codecov from coverage/lcov.info. The tests
-# import the sources, but for that of scripts/package.ts, which checks the build the way a module's
+# Build the package, then run the tests in Node with the coverage of the layer's sources, the
+# shell's, the drawings', the test host's and the scripts — the tests in the browsers in Chromium
+# alone —, which .github's TypeScript wrapper sends to Codecov from coverage/lcov.info. The tests import
+# the sources, but for that of scripts/package.ts, which checks the build the way a module's
 # build takes it: from its archive, installed where nothing else is. node scripts/package.ts runs
 # the same check alone.
 ci-test: build
-    {{ bin }}/vitest run --coverage
+    ENGINES=chromium {{ bin }}/vitest run --coverage
+
+# Run the tests in the browsers — each file engines.test.ts, the test host's and each drawing's —
+# in WebKit and Firefox, without coverage: the wrapper runs it as the check "TypeScript / engines",
+# beside ci-test. They build each kind's bundle from the sources themselves.
+ci-engines: _install
+    ENGINES=webkit,firefox {{ bin }}/vitest run engines.test
 
 # Fail on a published advisory, high or above, for a package the package ships with: it ships with
 # none, so the check holds the line for the first one. Of the tools of development, Dependabot's
@@ -58,12 +71,59 @@ build: _install
     rm -rf lib
     {{ bin }}/tsc -p tsconfig.build.json
 
+# Write the files of a release into dist/, emptied first, as .github's shared release builds them in
+# the stage toolchain-core on the commit's tree alone: the package's archive at the version's number,
+# checked from that very archive, each kind's bundle and handles, withdrawn-bundles.json, LICENSE
+# and SHA256SUMS, whose sums it prints. The version is v<major>.<minor>.<patch>; previous is the
+# withdrawn-bundles.json of the release before, which the shared release has checked, or "" at the
+# first release: `just release-files v0.1.0 ""` tries a release here.
+release-files version previous: build
+    node scripts/release.ts {{ quote(version) }} {{ quote(previous) }}
+
 # Write each kind's JSON Schema anew from its registry — kinds/<kind>/<kind>.schema.json —, after a
 # change of an operation, a goal or the sheet: ci-test fails while a file differs from what its
 # registry assembles. The file is written by a test, as Vitest writes a file snapshot. The scene
 # vectors are left out: they read the file as it was before the run, and pass once it is written.
 schemas: _install
     {{ bin }}/vitest run --update --exclude kinds/vectors.test.ts kinds
+
+# Write the types of the draft of the widget protocol anew from its schemas — protocol/messages.ts
+# from protocol/schemas/ by scripts/protocol-types.ts —, after a change of a schema: ci-test fails
+# while the file differs from what the schemas give. The file is written by a test, as Vitest writes
+# a file snapshot.
+protocol-types: _install
+    {{ bin }}/vitest run --update protocol/protocol.test.ts -t "the types"
+
+# Copy the generator's vectors and their schema anew from the module format's file of spec's
+# release at the tag spec/ is on, after a move of spec/ to another tag: the tests read the copy in
+# format/, since ci-test has no spec/ and code takes spec's files from its releases, and npm's
+# @altnovatrail/spec carries none of these. The archive enters only once spec's release-verify has
+# accepted it; git holds the copy from then on, byte for byte as the archive has it. Needs gh, and
+# the network for GitHub and Sigstore.
+random-vectors:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tag="$(git -C spec describe --tags --exact-match --match 'v*')"
+    work="$(mktemp -d)"
+    trap 'rm -rf "$work"' EXIT
+    gh release download "$tag" --repo altnovatrail/spec --dir "$work" \
+        --pattern 'format-*.tar.gz' --pattern 'format-*.tar.gz.sigstore.json'
+    archives=("$work"/format-*.tar.gz)
+    if [[ ${#archives[@]} -ne 1 ]]; then
+        echo "random-vectors: spec's release $tag has ${#archives[@]} archives of the format, not one" >&2
+        exit 1
+    fi
+    {{ quote(just_executable()) }} -f spec/justfile release-verify spec "$tag" "${archives[0]}"
+    mkdir "$work/out"
+    tar -xzf "${archives[0]}" -C "$work/out" --strip-components=1 --wildcards \
+        '*/format/schemas/random-vector.schema.json' '*/format/vectors/random/*.yaml'
+    if [[ ! -f "$work/out/format/schemas/random-vector.schema.json" ]]; then
+        echo "random-vectors: the archive of spec $tag holds no format/ where the recipe looks" >&2
+        exit 1
+    fi
+    rm -rf format
+    mv "$work/out/format" format
+    echo "random-vectors: format/ holds the generator's vectors of spec $tag"
 
 # Format and fix the code in place, the way ci-lint checks it.
 fmt: _install
@@ -83,3 +143,26 @@ _install:
         npm ci --ignore-scripts --no-audit --no-fund
         printf '%s\n' "$wanted" > "$stamp"
     fi
+
+# Write each kind's bundle, the widget's whole document as one file of HTML, into dist/: the file a
+# host loads as the iframe's document, under a CSP that names its script and look by their digests.
+bundle folder="dist": _install
+    node scripts/bundle.ts {{ quote(folder) }}
+
+# Serve the author's page of cells on the loopback interface: a host that opens the bundle with a
+# scene vector, a theme, a language and a mode, at http://localhost:<port>/, which VS Code forwards
+# from the container. The bundle is built once, when the page starts.
+author port="8040": _install
+    node scripts/look.ts serve {{ port }}
+
+# Take screenshots of the drawing of cells on its scene vectors — as given, and where each first
+# sequence ends — in Chromium, WebKit and Firefox, light and dark, into a folder with its index.md;
+# vectors by name narrow it. A few minutes, not part of ci-test.
+look folder *vectors: _install
+    node scripts/look.ts shots {{ quote(folder) }} {{ vectors }}
+
+# Measure the time of whole state graphs of cells in Node and in Chromium, Firefox and WebKit, as
+# docs/measurements.md records it: a few minutes, not part of ci-test. Each scene's graph is built
+# runs times in a row, and the median printed as a row of its table.
+graphs runs="5": build
+    node scripts/graphs.ts {{ runs }}

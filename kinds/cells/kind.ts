@@ -88,13 +88,21 @@ export function cellsKind(registry: Registry, limit: number): Kind<Scene, State,
       const sheet = readSheet(o.sheet, "/sheet", errors);
 
       const chosen = new Map<string, unknown>();
+      // The scene's operations the kind has, those whose parameters fail too, so that a goal which
+      // needs one of them adds no second error to the operation's own. Where the operations are no
+      // map, which ones the scene meant is unknown: the goal reads them as all the kind's, and the
+      // map's own error stands alone.
       const allowed = map(o.operations, "/operations", errors);
+      const allows = new Set<string>(allowed === undefined ? operations.keys() : []);
       for (const [named, value] of Object.entries(allowed ?? {})) {
         const at = pointer("/operations", named);
         const op = operations.get(named);
         if (op === undefined) {
           errors.push({ path: at, message: "no operation of the kind has this name" });
-        } else if (sheet !== undefined) {
+          continue;
+        }
+        allows.add(named);
+        if (sheet !== undefined) {
           const read = part(op.read.bind(op), value, sheet, at, errors);
           if (read !== undefined) {
             chosen.set(named, read.options);
@@ -116,7 +124,9 @@ export function cellsKind(registry: Registry, limit: number): Kind<Scene, State,
             message: "no goal of the kind has this name",
           });
         } else if (sheet !== undefined) {
-          const read = part(found.read.bind(found), value, sheet, pointer("/goal", named), errors);
+          const reading = (v: unknown, s: Sheet, p: string, e: SceneError[]) =>
+            found.read(v, s, p, e, allows);
+          const read = part(reading, value, sheet, pointer("/goal", named), errors);
           goal = read === undefined ? null : { goal: found, options: read.options };
         }
       }
@@ -137,7 +147,9 @@ export function cellsKind(registry: Registry, limit: number): Kind<Scene, State,
     },
 
     start(scene: Scene): State {
-      const state: Record<string, Json> = { marks: marksJson(scene.sheet, scene.sheet.marks) };
+      // The scene's own marks are copied: the states share their marks with one another alone.
+      const marks = new Map([...scene.sheet.marks].map(([cell, mark]) => [cell, { ...mark }]));
+      const state: Record<string, Json> = { marks: marksJson(scene.sheet, marks) };
       for (const { op, options } of scene.operations) {
         if (op.schema.state !== undefined && op.start !== undefined) {
           state[op.schema.state.member] = op.start(scene.sheet, options);

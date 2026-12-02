@@ -1,0 +1,64 @@
+/* The test kind's look: a die to tap and the faces rolled, in the light theme and the dark one. */
+:root {
+  --stage: #f8f7f1;
+  --ink: #1b2320;
+  --violet: #6844d4;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --ink: #e7ece9;
+  --violet: #a98cff;
+  color-scheme: dark;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+}
+main {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+}
+.die {
+  width: 96px;
+  height: 96px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  font-size: 40px;
+}
+.die.highlighted {
+  outline: 4px solid var(--violet);
+}
+/* What the document shows before the first frame is drawn: the die's and the faces' shapes. */
+.skeleton {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+}
+/* Before init the theme is unknown: the host's page shows through, and the shapes suit either. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]) body {
+  background: transparent;
+}
+.skeleton .bar-shape {
+  width: 96px;
+  height: 96px;
+  border-radius: 16px;
+  background: rgba(128, 128, 128, 0.22);
+}
+.skeleton .sheet-shape {
+  width: 40%;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.22);
+}

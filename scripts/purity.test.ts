@@ -1,7 +1,8 @@
-// The purity of the layer, as ci-lint holds it: each sample below is linted by Biome with this
-// repository's biome.json and its plugin biome/layer.grit, at a path of the layer and at paths
-// outside it. Biome prints no diagnostics for a file it reads from stdin, so the samples are
-// files of a temporary folder that holds a copy of the configuration.
+// The purity of the layer, and what the shell and a kind's drawing may not reach, as ci-lint holds them: each sample
+// below is linted by Biome with this repository's biome.json and its plugin biome/layer.grit, at a
+// path of the layer or the shell and at paths outside it. Biome prints no diagnostics for a file it
+// reads from stdin, so the samples are files of a temporary folder that holds a copy of the
+// configuration.
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -50,6 +51,7 @@ const banned: Record<string, string> = {
   "math-pow": "export const value = Math.pow(2, 3);",
   exponent: "export const value = 2 ** 0.5;",
   "exponent-assignment": "let value = 2;\nvalue **= 0.5;\nexport { value };",
+  "exponent-bigint": "export const value = 2n ** 64n;",
   "import-meta": "export const value = import.meta.url;",
   "math-optional-random": "export const value = Math?.random();",
   "locale-optional": 'export const value = (text: string) => text?.localeCompare("b");',
@@ -61,9 +63,12 @@ const banned: Record<string, string> = {
   "test-import": 'import { other } from "./other.test.ts";\nexport const value = other;',
 };
 
-// What the layer may do: the members of Math whose result the standard fixes, and its own modules
-// by relative paths.
+// What the layer may do: the members of Math whose result the standard fixes, the exact integers
+// of bigint, which the generator of places of randomness computes in, and its own modules by
+// relative paths.
 const allowed: Record<string, string> = {
+  bigint:
+    "export const value = BigInt.asUintN(64, ((1n << 64n) - 1n) * 3n) >> 1n;\nexport const n = Number(BigInt(7) & 3n);",
   math: "export const value = Math.max(1, Math.floor(Math.PI), Math.sqrt(4), Math.imul(2, 3));",
   "math-optional": "export const value = Math?.max(1, 2);",
   "core-import": 'import { other } from "../../cores/other.js";\nexport const value = other;',
@@ -71,6 +76,45 @@ const allowed: Record<string, string> = {
   "parent-reexport": 'export * from "../other.js";',
   "type-import": 'import type { Other } from "./other.js";\nexport type Value = Other;',
   multiply: 'export const value = 2 * 3;\nexport const text = "**" + "**=";',
+};
+
+// What the shell must not do: go to the network, navigate, keep the learner's data, speak to a
+// window past its port, reach a global object that holds all these, compile code from text, run
+// code beside its document, draw at random, or reach Node.
+const shellBanned: Record<string, string> = {
+  fetch: 'export const value = fetch("https://example.org");',
+  "xml-http-request": "export const value = new XMLHttpRequest();",
+  "web-socket": 'export const value = new WebSocket("wss://example.org");',
+  "event-source": 'export const value = new EventSource("/events");',
+  beacon: 'export const value = navigator.sendBeacon("/b");',
+  location: 'location.href = "https://example.org";',
+  history: "history.back();",
+  open: 'export const value = open("https://example.org");',
+  "local-storage": 'export const value = localStorage.getItem("a");',
+  "indexed-db": 'export const value = indexedDB.open("a");',
+  parent: 'parent.postMessage("a", "*");',
+  top: "export const value = top;",
+  "post-message": 'postMessage("a", "*");',
+  eval: 'export const value = eval("1");',
+  function: 'export const value = Function("return 1");',
+  crypto: "export const value = crypto.randomUUID();",
+  process: "export const value = process.env;",
+  "web-transport": 'export const value = new WebTransport("https://example.org");',
+  "peer-connection": "export const value = new RTCPeerConnection();",
+  "session-storage": 'export const value = sessionStorage.getItem("a");',
+  caches: 'export const value = caches.open("a");',
+  "cookie-store": 'export const value = cookieStore.get("a");',
+  opener: "export const value = opener;",
+  frames: "export const value = frames.length;",
+  require: 'export const value = require("./other.js");',
+  window: 'export const value = window.fetch("https://example.org");',
+  self: "export const value = self.localStorage;",
+  "global-this": 'export const value = globalThis.eval("1");',
+  document: 'document.location.href = "https://example.org";',
+  image: "export const value = new Image();",
+  worker: 'export const value = new Worker("w.js");',
+  "shared-worker": 'export const value = new SharedWorker("w.js");',
+  "import-scripts": 'importScripts("https://example.org/a.js");',
 };
 
 type Diagnostic = { rule: string; file: string; message: string };
@@ -110,6 +154,16 @@ beforeAll(() => {
     write(`scripts/${name}.ts`, source);
   }
   for (const [name, source] of Object.entries(allowed)) write(`kinds/sample/${name}.ts`, source);
+  for (const [name, source] of Object.entries(shellBanned)) {
+    write(`shell/sample/${name}.ts`, source);
+    write(`shell/sample/${name}.test.ts`, source);
+    write(`drawing/sample/${name}.ts`, source);
+    write(`drawing/sample/${name}.test.ts`, source);
+    write(`template/dice/${name}.ts`, source);
+    write(`template/dice/${name}.test.ts`, source);
+  }
+  // The test kind's rules, one file held as the layer's sources are: by the plugin and the globals.
+  write("template/dice/kind.ts", "export const a = Math.random();\nexport const b = Date.now();");
   const run = spawnSync(biome, ["lint", "--reporter=github", "--max-diagnostics=none", "."], {
     cwd: folder,
     encoding: "utf8",
@@ -145,6 +199,38 @@ describe("outside the layer's sources", () => {
       expect(of(`kinds/sample/${name}.test.ts`)).toEqual([]);
       expect(of(`cores/sample/${name}.check.ts`)).toEqual([]);
       expect(of(`scripts/${name}.ts`)).toEqual([]);
+    });
+  }
+});
+
+describe("the shell's sources", () => {
+  for (const name of Object.keys(shellBanned)) {
+    test(`refuse ${name}, which its tests may use`, () => {
+      expect(of(`shell/sample/${name}.ts`)).not.toEqual([]);
+      expect(of(`shell/sample/${name}.test.ts`)).toEqual([]);
+    });
+  }
+});
+
+describe("a kind's drawing", () => {
+  for (const name of Object.keys(shellBanned)) {
+    test(`refuses ${name} as the shell does, which its tests may use`, () => {
+      expect(of(`drawing/sample/${name}.ts`)).not.toEqual([]);
+      expect(of(`drawing/sample/${name}.test.ts`)).toEqual([]);
+    });
+  }
+});
+
+describe("the test host's own kind", () => {
+  test("holds its rules as the layer's: no Math.random, no clock", () => {
+    const rules = new Set(of("template/dice/kind.ts").map((d) => d.rule));
+    expect(rules).toEqual(new Set(["plugin", "lint/style/noRestrictedGlobals"]));
+  });
+
+  for (const name of Object.keys(shellBanned)) {
+    test(`refuses ${name} as a drawing does, which its tests may use`, () => {
+      expect(of(`template/dice/${name}.ts`)).not.toEqual([]);
+      expect(of(`template/dice/${name}.test.ts`)).toEqual([]);
     });
   }
 });

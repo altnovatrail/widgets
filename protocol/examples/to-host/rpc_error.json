@@ -1,0 +1,56 @@
+{
+  "valid": [
+    {
+      "description": "An init of another major version answered with the widget's own.",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {
+          "code": -32001,
+          "message": "The host speaks protocol 1.0; the widget speaks 0.3.",
+          "data": {
+            "protocol": "0.3"
+          }
+        }
+      }
+    },
+    {
+      "description": "A call whose parameters fail the schema.",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "error": {
+          "code": -32602,
+          "message": "The parameters of call fail its schema."
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "An error with a result.",
+      "error": "unevaluatedProperties at #",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {},
+        "error": {
+          "code": -32603,
+          "message": "Internal error."
+        }
+      }
+    },
+    {
+      "description": "An error with an empty message.",
+      "error": "minLength at #/error/message",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {
+          "code": -32603,
+          "message": ""
+        }
+      }
+    }
+  ]
+}

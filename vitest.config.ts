@@ -1,19 +1,46 @@
-// The tests run in Node: the layer has no DOM, and the tests of the layer and of the repository's
-// tools need none. Each test names its own folder: the spec submodule beside them has tests of its
-// own, which are not this repository's.
+// The tests run in Node: the layer has no DOM, the tests of the layer and of the repository's tools
+// need none, and the shell's stand in for the window and its port by objects of their own. Each
+// test names its own folder: the spec submodule beside them has tests of its own, which are not
+// this repository's.
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    include: ["cores/**/*.test.ts", "kinds/**/*.test.ts", "scripts/**/*.test.ts"],
+    include: [
+      "cores/**/*.test.ts",
+      "kinds/**/*.test.ts",
+      "protocol/**/*.test.ts",
+      "scripts/**/*.test.ts",
+      "shell/**/*.test.ts",
+      "drawing/**/*.test.ts",
+      "template/**/*.test.ts",
+    ],
     environment: "node",
     // The coverage of the code, which ci-test asks for by --coverage and .github's TypeScript
-    // wrapper sends to Codecov from coverage/lcov.info: the layer's sources and the repository's
-    // tools. Every module counts, those no test loads too, at zero; the type checks are never run.
+    // wrapper sends to Codecov from coverage/lcov.info: the layer's sources, the shell's and the
+    // repository's tools. Every module counts, those no test loads too, at zero; the type checks
+    // are never run.
     coverage: {
       provider: "v8",
-      include: ["cores/**/*.ts", "kinds/**/*.ts", "scripts/**/*.ts"],
-      exclude: ["**/*.test.ts", "**/*.check.ts"],
+      include: [
+        "cores/**/*.ts",
+        "kinds/**/*.ts",
+        "scripts/**/*.ts",
+        "shell/**/*.ts",
+        "drawing/**/*.ts",
+        "template/**/*.ts",
+      ],
+      // A drawing's modules of the document, and the test kind's, run in the engines alone, by
+      // the tests there, which V8's coverage in Node does not see: what they lay is worked out in modules
+      // of their own, which the coverage counts.
+      exclude: [
+        "**/*.test.ts",
+        "**/*.check.ts",
+        "drawing/*/drawing.ts",
+        "drawing/*/main.ts",
+        "template/dice/drawing.ts",
+        "template/dice/main.ts",
+      ],
       reporter: ["lcovonly", "text-summary"],
     },
   },

@@ -1,0 +1,152 @@
+// The drawing's words in the interface language: the parts' labels for a screen reader and the
+// log of calls, its buttons, what it says of a move the rules refused, and what a lesson's step
+// shows of the solver. A language it lacks falls back to English.
+import type { Picture, Place } from "./picture.js";
+
+export type Language = "en" | "ru";
+
+/** The drawing's language for an interface language's tag, by its primary subtag. */
+export function language(tag: string): Language {
+  return tag.toLowerCase().split("-")[0] === "ru" ? "ru" : "en";
+}
+
+const colors: Record<Language, Record<string, string>> = {
+  en: { red: "red", blue: "blue", green: "green", yellow: "yellow" },
+  ru: { red: "красная", blue: "синяя", green: "зелёная", yellow: "жёлтая" },
+};
+
+const pieces: Record<Language, Record<string, string>> = {
+  en: { step: "Piece", knight: "Knight", bishop: "Bishop" },
+  ru: { step: "Фишка", knight: "Конь", bishop: "Слон" },
+};
+
+const reasons: Record<Language, Record<string, string>> = {
+  en: {
+    hole: "Nothing lies on a hole.",
+    painted: "That cell is painted already.",
+    wall: "A wall is in the way.",
+    blocked: "A hole is in the way.",
+    "not-its-move": "The piece does not move there.",
+    "no-piece": "The piece is not on the sheet.",
+    "no-line": "That line is off the paper.",
+    "no-side": "That side is not the line's.",
+    overhang: "The part laid over may be no wider than the other.",
+    "off-paper": "There is no paper there.",
+    opened: "The paper is punched and opened: no more folds.",
+  },
+  ru: {
+    hole: "На дырку ничего не ложится.",
+    painted: "Эта клетка уже закрашена.",
+    wall: "Мешает стенка.",
+    blocked: "Мешает дырка.",
+    "not-its-move": "Фигура так не ходит.",
+    "no-piece": "Фигуры нет на листе.",
+    "no-line": "Эта линия не на бумаге.",
+    "no-side": "У этой линии нет такой стороны.",
+    overhang: "Сгибаемая часть не может быть шире другой.",
+    "off-paper": "Здесь нет бумаги.",
+    opened: "Бумага проколота и развёрнута: сгибать больше нельзя.",
+  },
+};
+
+const words = {
+  en: {
+    undo: "Undo",
+    reset: "Start again",
+    refused: "That move is not allowed.",
+    hole: "hole",
+    goal: "to paint",
+    target: (piece: string) => `${piece}'s goal`,
+    punched: "punched",
+    folded: "folded over",
+    off: "no paper",
+    layers: (n: number) => `${n} layers`,
+    on: (piece: string, cell: string) => `${piece} on ${cell}`,
+    nowhere: (piece: string) => `${piece}, off the sheet`,
+    vertical: (k: number) => `Fold line between columns ${k} and ${k + 1}`,
+    horizontal: (a: string, b: string) => `Fold line between rows ${a} and ${b}`,
+    sheet: (rows: number, cols: number) =>
+      `A sheet of ${rows} by ${cols} cells. Arrows move between cells, Enter acts on a cell; the lines' tabs fold.`,
+    distance: (n: number) => (n === 0 ? "The goal is reached." : `Moves to the goal: ${n}`),
+    unreachable: "The goal can no longer be reached.",
+    layered: "States by moves from the start",
+  },
+  ru: {
+    undo: "Отменить",
+    reset: "Заново",
+    refused: "Так ходить нельзя.",
+    hole: "дырка",
+    goal: "закрасить",
+    target: (piece: string) => `цель: ${piece.toLowerCase()}`,
+    punched: "проколота",
+    folded: "сверху сложенная часть",
+    off: "нет бумаги",
+    layers: (n: number) => `слоёв: ${n}`,
+    on: (piece: string, cell: string) => `${piece} на ${cell}`,
+    nowhere: (piece: string) => `${piece} не на листе`,
+    vertical: (k: number) => `Линия сгиба между столбцами ${k} и ${k + 1}`,
+    horizontal: (a: string, b: string) => `Линия сгиба между рядами ${a} и ${b}`,
+    sheet: (rows: number, cols: number) =>
+      `Лист ${rows} на ${cols} клеток. Стрелки — по клеткам, Enter — действие с клеткой; кружки у линий складывают лист.`,
+    distance: (n: number) => (n === 0 ? "Цель достигнута." : `Ходов до цели: ${n}`),
+    unreachable: "Цели отсюда уже не достичь.",
+    layered: "Состояния по числу ходов от начала",
+  },
+} as const;
+
+/** The drawing's words in a language. */
+export function text(lang: Language): (typeof words)[Language] {
+  return words[lang];
+}
+
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/** A place's label: its name and what lies on it. */
+export function placeLabel(place: Place, picture: Picture, lang: Language): string {
+  const said = words[lang];
+  const parts: string[] = [place.name];
+  if (place.hole) parts.push(said.hole);
+  else if (place.paper === "none") parts.push(said.off);
+  else if (place.paper === "back") parts.push(said.folded);
+  if (place.layers > 1) parts.push(said.layers(place.layers));
+  if (place.mark?.color !== undefined) parts.push(colors[lang][place.mark.color] as string);
+  if (place.mark?.number !== undefined) parts.push(String(place.mark.number));
+  if (place.punched) parts.push(said.punched);
+  if (place.goal) parts.push(said.goal);
+  for (const name of place.targets) parts.push(said.target(pieceName(name, lang)));
+  for (const piece of picture.pieces) {
+    if (piece.cell === place.index) parts.push(pieceName(piece.name, lang));
+  }
+  return parts.join(", ");
+}
+
+/** A piece's name in the language. */
+export function pieceName(name: string, lang: Language): string {
+  return pieces[lang][name] ?? name;
+}
+
+/** A piece's label: what it is and where it stands. */
+export function pieceLabel(name: string, cell: string | undefined, lang: Language): string {
+  const said = words[lang];
+  return cell === undefined
+    ? said.nowhere(pieceName(name, lang))
+    : said.on(pieceName(name, lang), cell);
+}
+
+/** A line's label, by its name. */
+export function lineLabel(vertical: boolean, k: number, lang: Language): string {
+  const said = words[lang];
+  return vertical
+    ? said.vertical(k)
+    : said.horizontal(letters[k - 1] as string, letters[k] as string);
+}
+
+/** What the drawing says of a move the rules refused, by the rules' short code. */
+export function refusal(reason: string, lang: Language): string {
+  return reasons[lang][reason] ?? words[lang].refused;
+}
+
+/** A row's letter, counted from 0. */
+export function rowLetter(row: number): string {
+  return letters[row] as string;
+}

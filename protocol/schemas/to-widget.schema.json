@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/protocol/0.3/to-widget.schema.json",
+  "title": "A message the widget receives",
+  "description": "A message of the widget protocol from the host to the widget: connect on the widget's window, then over the port the requests init and call and the notifications mode, settings and view. A kind's scene, moves and state inside are JSON by the kind's own schema, which this one does not read.",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/connect_notification" },
+    { "$ref": "#/$defs/init_request" },
+    { "$ref": "#/$defs/mode_notification" },
+    { "$ref": "#/$defs/settings_notification" },
+    { "$ref": "#/$defs/view_notification" },
+    { "$ref": "#/$defs/call_request" }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "connect_notification": {
+      "description": "The one message posted to the widget's window, not the port: at the load of the widget's own document, by its parent, with one port of a MessageChannel in its transfer list, over which every other message goes.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "method": { "description": "The method.", "const": "connect" }
+      },
+      "required": ["jsonrpc", "method"]
+    },
+    "init_request": {
+      "description": "The first request over the port: what the widget shows and how. The widget answers it with ready once its first frame is drawn, or with an error: of the protocol version, of a scene, segment or state to go on from that the kind refuses, or of the kind's code failing before the first frame.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "id": { "description": "The request's ID.", "$ref": "envelope.schema.json#/$defs/rpc_id" },
+        "method": { "description": "The method.", "const": "init" },
+        "params": {
+          "description": "The parameters.",
+          "$ref": "#/$defs/init_params",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["jsonrpc", "id", "method", "params"]
+    },
+    "init_params": {
+      "description": "What init carries: either a scene — a task's, a worked example's or an explanation's, all held to a task's rights — or a lesson's segment interactive, held to its own.",
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "description": "The host's protocol version.",
+          "$ref": "common.schema.json#/$defs/protocol_version"
+        },
+        "scene": { "description": "The scene, by the kind's schema." },
+        "segment": {
+          "description": "A lesson's segment interactive: its scenes and the views of its walkthrough's steps.",
+          "$ref": "#/$defs/segment",
+          "unevaluatedProperties": false
+        },
+        "mode": { "description": "The mode.", "$ref": "common.schema.json#/$defs/mode" },
+        "seed": { "description": "The widget's seed.", "$ref": "common.schema.json#/$defs/seed" },
+        "language": {
+          "description": "The interface language.",
+          "$ref": "common.schema.json#/$defs/language_tag"
+        },
+        "theme": { "description": "The theme.", "$ref": "common.schema.json#/$defs/theme" },
+        "reduced_motion": {
+          "description": "Whether the learner asked for reduced motion: the widget then lays each change without its animation.",
+          "type": "boolean"
+        },
+        "resume": {
+          "description": "To go on with an attempt or a segment: the state the widget last reported and its version, and in a segment the step's view it stands on.",
+          "$ref": "#/$defs/resume",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["protocol", "mode", "seed", "language", "theme", "reduced_motion"],
+      "oneOf": [{ "required": ["scene"] }, { "required": ["segment"] }]
+    },
+    "segment": {
+      "description": "What the widget takes of a lesson's segment interactive: its scenes and the views of its walkthrough's steps, in order; no text of the lesson.",
+      "type": "object",
+      "properties": {
+        "scenes": {
+          "description": "The segment's scenes by their names, local to the segment.",
+          "type": "object",
+          "additionalProperties": { "description": "A scene, by the kind's schema." },
+          "propertyNames": { "$ref": "common.schema.json#/$defs/name" },
+          "minProperties": 1
+        },
+        "steps": {
+          "description": "The view of each step of the walkthrough, in the walkthrough's order; view names a step by its place here, from 0.",
+          "type": "array",
+          "items": {
+            "description": "A step's view.",
+            "$ref": "#/$defs/step_view",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["scenes", "steps"]
+    },
+    "step_view": {
+      "description": "What a step of the walkthrough lays on the widget.",
+      "type": "object",
+      "properties": {
+        "scene": {
+          "description": "The scene, by its name in the segment.",
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "moves": {
+          "description": "The position: the moves, by the kind's schema, played from the scene in order.",
+          "type": "array",
+          "items": { "description": "A move, by the kind's schema." }
+        },
+        "fork": {
+          "description": "The moves of the step's fork's options that are moves, each by its option's place; an option that is a text has none.",
+          "type": "array",
+          "items": {
+            "description": "An option's move.",
+            "$ref": "#/$defs/fork_move",
+            "unevaluatedProperties": false
+          }
+        },
+        "path": {
+          "description": "The author's moves, by the kind's schema, which the kind's drawing may show played in turn from the position — a greedy path the author warns of, say —: they change no state, and the learner plays from the position.",
+          "type": "array",
+          "items": { "description": "A move, by the kind's schema." },
+          "minItems": 1
+        },
+        "solver": {
+          "description": "What the widget shows of the solver's state graph, on a scene with a goal only: best_path, the best path from the current state; graph, the graph by layers, each state with its distance to the goal; distance, the current state's distance to the goal.",
+          "type": "array",
+          "items": {
+            "description": "A showing of the solver.",
+            "enum": ["best_path", "graph", "distance"]
+          },
+          "uniqueItems": true
+        },
+        "parts": {
+          "description": "The parts highlighted, by their IDs.",
+          "type": "array",
+          "items": { "description": "A part's ID.", "$ref": "common.schema.json#/$defs/part_id" },
+          "uniqueItems": true
+        }
+      },
+      "required": ["scene", "moves"]
+    },
+    "fork_move": {
+      "description": "The move of an option of a fork of moves.",
+      "type": "object",
+      "properties": {
+        "option": {
+          "description": "The option's place among the fork's options, from 0.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        "move": {
+          "description": "The move, by the kind's schema, played from the step's position."
+        }
+      },
+      "required": ["option", "move"]
+    },
+    "resume": {
+      "description": "A state to go on from.",
+      "type": "object",
+      "properties": {
+        "state": { "description": "The whole state, by the kind's schema." },
+        "version": {
+          "description": "The state's version.",
+          "$ref": "common.schema.json#/$defs/state_version"
+        },
+        "view": {
+          "description": "In a lesson's segment, the step's view the state stands on, as the last view laid it: its scene is the state's, reset lays the view again, and an undo reaches no further back. The widget refuses a segment's state resumed without it, and a scene's with it.",
+          "$ref": "#/$defs/view_params",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["state", "version"]
+    },
+    "mode_notification": {
+      "description": "The mode changed: the grown-ups' PIN opened grown-up mode, or it was closed.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "method": { "description": "The method.", "const": "mode" },
+        "params": {
+          "description": "The parameters.",
+          "$ref": "#/$defs/mode_params",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["jsonrpc", "method", "params"]
+    },
+    "mode_params": {
+      "description": "The new mode.",
+      "type": "object",
+      "properties": {
+        "mode": { "description": "The mode.", "$ref": "common.schema.json#/$defs/mode" }
+      },
+      "required": ["mode"]
+    },
+    "settings_notification": {
+      "description": "A setting of the interface changed.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "method": { "description": "The method.", "const": "settings" },
+        "params": {
+          "description": "The parameters.",
+          "$ref": "#/$defs/settings_params",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["jsonrpc", "method", "params"]
+    },
+    "settings_params": {
+      "description": "The settings that changed, at least one; the others stay as they were.",
+      "type": "object",
+      "properties": {
+        "language": {
+          "description": "The interface language.",
+          "$ref": "common.schema.json#/$defs/language_tag"
+        },
+        "theme": { "description": "The theme.", "$ref": "common.schema.json#/$defs/theme" },
+        "reduced_motion": { "description": "Whether to reduce motion.", "type": "boolean" }
+      },
+      "minProperties": 1
+    },
+    "view_notification": {
+      "description": "In a lesson's segment interactive, the step whose view the widget shows now.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "method": { "description": "The method.", "const": "view" },
+        "params": {
+          "description": "The parameters.",
+          "$ref": "#/$defs/view_params",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["jsonrpc", "method", "params"]
+    },
+    "view_params": {
+      "description": "The step, and at a fork of moves the option the learner picked, whose move the widget plays from the step's position.",
+      "type": "object",
+      "properties": {
+        "step": {
+          "description": "The step's place among the segment's steps, from 0.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "option": {
+          "description": "The place of the option picked among the step's fork's options, from 0: one that has a move.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        }
+      },
+      "required": ["step"]
+    },
+    "call_request": {
+      "description": "One call of a handle from the tutor's reply. The host sends a reply's calls in order and stops at the first that is not done.",
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "description": "The version of JSON-RPC.",
+          "$ref": "envelope.schema.json#/$defs/jsonrpc"
+        },
+        "id": { "description": "The request's ID.", "$ref": "envelope.schema.json#/$defs/rpc_id" },
+        "method": { "description": "The method.", "const": "call" },
+        "params": {
+          "description": "The parameters.",
+          "$ref": "#/$defs/call_params",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["jsonrpc", "id", "method", "params"]
+    },
+    "call_params": {
+      "description": "The handle called, its arguments, the state's version the reply answers and the reply's batch.",
+      "type": "object",
+      "properties": {
+        "handle": {
+          "description": "The handle's name, the shell's or the kind's.",
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "arguments": {
+          "description": "The arguments, by the handle's schema of arguments, which the shell checks; {} for a handle that takes none.",
+          "type": "object",
+          "additionalProperties": { "description": "An argument, by the handle's schema." },
+          "propertyNames": { "$ref": "common.schema.json#/$defs/name" }
+        },
+        "version": {
+          "description": "The state's version the tutor's reply answers. A call of class rewind or solve is stale once the state has left this version by anything but the calls of its own batch before it; a call of any class is stale where the widget never reached this version.",
+          "$ref": "common.schema.json#/$defs/state_version"
+        },
+        "batch": {
+          "description": "The reply's batch, a number the host gives each reply and never twice to one widget: the calls of one batch run in order on the version the one before left, and are one step of the widget's undo. A call of a batch that a later batch has closed is stale.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": ["handle", "arguments", "version", "batch"]
+    }
+  }
+}

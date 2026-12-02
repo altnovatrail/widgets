@@ -2,17 +2,19 @@
 // passes between every two cells that lay one on the other, so each of them carries the fold's
 // colour if either did. A hole takes no paint and passes none, and a fold that lays no paint on a
 // new cell is a fold all the same: the state stays as it was.
-import { object, string } from "../../cores/json.js";
+import { isObject } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { colorOptions, painted, readColor } from "./color.js";
 import { gridLines, type Line, linePattern } from "./line.js";
 import type { Operation } from "./operation.js";
-import { type Color, marksJson, marksOf, type Sheet, type State } from "./sheet.js";
+import { type Color, type Mark, marksJson, marksOf, type Sheet, type State } from "./sheet.js";
 
 export interface FoldOptions {
   readonly color: Color;
   /** The sheet's lines, by the order of the moves, read once with the scene. */
   readonly lines: readonly Line[];
+  /** The same lines by name. */
+  readonly byName: ReadonlyMap<string, Line>;
 }
 
 function refuse(reason: string): Played<State> {
@@ -44,26 +46,37 @@ export const fold: Operation<FoldOptions> = {
 
   read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]) {
     const color = readColor(value, path, errors);
-    return color === undefined ? undefined : { color, lines: gridLines(sheet) };
+    if (color === undefined) {
+      return undefined;
+    }
+    const lines = gridLines(sheet);
+    return { color, lines, byName: new Map(lines.map((line) => [line.name, line])) };
   },
 
   play(sheet: Sheet, options: FoldOptions, state: State, move: Json): Played<State> {
-    const errors: SceneError[] = [];
-    const o = object(move, "", errors, ["line"]);
-    const name = o === undefined ? undefined : string(o.line, "/line", errors, linePattern, "");
-    // A member besides the line is no fold of this kind: object() names it and still gives the rest.
-    const line = errors.length > 0 ? undefined : options.lines.find((l) => l.name === name);
+    // One member, the line, by one of the sheet's own names: a member besides it is no fold.
+    const line =
+      isObject(move) && Object.keys(move).length === 1 && typeof move.line === "string"
+        ? options.byName.get(move.line)
+        : undefined;
     if (line === undefined) {
       return refuse("no-line");
     }
     const marks = marksOf(sheet, state);
-    const after = new Map(marks);
-    line.mirror.forEach((to, from) => {
-      if (to !== -1 && marks.get(from)?.color === options.color) {
-        after.set(to, painted(after.get(to), options.color));
+    let after: Map<number, Mark> | undefined;
+    for (const [from, mark] of marks) {
+      const to = line.mirror[from] as number;
+      if (mark.color === options.color && to !== -1 && marks.get(to)?.color !== options.color) {
+        after ??= new Map(marks);
+        after.set(to, painted(marks.get(to), options.color));
       }
-    });
-    return { ok: true, state: { ...state, marks: marksJson(sheet, after) } };
+    }
+    // A fold that lays no paint on a new cell gives the state itself: the search takes it for the
+    // same state without reading it again.
+    return {
+      ok: true,
+      state: after === undefined ? state : { ...state, marks: marksJson(sheet, after) },
+    };
   },
 
   moves(_sheet: Sheet, options: FoldOptions) {

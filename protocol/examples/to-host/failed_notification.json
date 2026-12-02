@@ -1,0 +1,40 @@
+{
+  "valid": [
+    {
+      "description": "The kind's drawing threw after ready, with a sentence for the kind's author.",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "failed",
+        "params": {
+          "version": 3,
+          "code": "kind-error",
+          "message": "TypeError: no part v9 to draw"
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "No code.",
+      "error": "required at #/params",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "failed",
+        "params": {
+          "version": 3
+        }
+      }
+    },
+    {
+      "description": "No version.",
+      "error": "required at #/params",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "failed",
+        "params": {
+          "code": "kind-error"
+        }
+      }
+    }
+  ]
+}

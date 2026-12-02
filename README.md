@@ -19,6 +19,6 @@ A component of [NovaTrail](https://github.com/altnovatrail/spec), a universal op
 
 Its widgets run in `app` through the widget host of `canvas`, in an iframe sandbox with no network; each kind has a scene schema and a solver of its own; `modules` takes its bundles at a tag and pins each by its hash, and proves each scene's key with the kinds' solvers, an npm package of the same release.
 
-Its design is detailed. The rules and solver of its first widget kind, the sheet of cells, are built on the core of search over states, with their scene vectors, as an npm package that is checked the way a module's build takes it; the kind's drawing, the shell, the test host and the first release come next, and nothing is released yet.
+Its design is detailed, and its first widget kind, the sheet of cells, is built: its rules and solver on the core of search over states, with their scene vectors, as an npm package checked the way a module's build takes it; its drawing, bundled as one HTML file; the shell every kind shares; and the test host that plays it in the engines of Chromium, WebKit and Firefox. A release carries the bundle, its handles, the npm package and the list of withdrawn bundles; the first one is yet to come out.
 
 Its card is in the architecture of [spec](https://github.com/altnovatrail/spec); its own documents, its decisions and its plan are in [docs/](docs/README.md).

@@ -7,5 +7,15 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["cores/**/*.test.ts", "kinds/**/*.test.ts", "scripts/**/*.ts", "vitest.config.ts"]
+  "include": [
+    "cores/**/*.test.ts",
+    "kinds/**/*.test.ts",
+    "protocol/**/*.ts",
+    "scripts/**/*.ts",
+    "shell/**/*.test.ts",
+    "drawing/**/*.test.ts",
+    "template/*.ts",
+    "template/**/*.test.ts",
+    "vitest.config.ts"
+  ]
 }

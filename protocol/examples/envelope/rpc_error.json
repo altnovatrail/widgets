@@ -1,0 +1,67 @@
+{
+  "valid": [
+    {
+      "description": "An error of a request whose ID could not be read.",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": null,
+        "error": {
+          "code": -32600,
+          "message": "Not a request."
+        }
+      }
+    },
+    {
+      "description": "An error of the protocol version, with the widget's own.",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {
+          "code": -32001,
+          "message": "The host speaks protocol 1.0; the widget speaks 0.3.",
+          "data": {
+            "protocol": "0.3"
+          }
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "A code that is no integer.",
+      "error": "type at #/error/code",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {
+          "code": "-32600",
+          "message": "Not a request."
+        }
+      }
+    },
+    {
+      "description": "No message.",
+      "error": "required at #/error",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {
+          "code": -32600
+        }
+      }
+    },
+    {
+      "description": "Data that names no protocol version.",
+      "error": "required at #/error/data",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {
+          "code": -32001,
+          "message": "Another version.",
+          "data": {}
+        }
+      }
+    }
+  ]
+}

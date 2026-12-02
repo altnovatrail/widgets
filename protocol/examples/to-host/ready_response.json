@@ -1,0 +1,159 @@
+{
+  "valid": [
+    {
+      "description": "ready at version 0, with its proportions.",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocol": "0.3",
+          "kind": "cells",
+          "kind_version": "2.0",
+          "version": 0,
+          "parts": [
+            {
+              "id": "B3",
+              "label": "Cell B3",
+              "box": {
+                "x": 40,
+                "y": 80,
+                "width": 40,
+                "height": 40
+              },
+              "changed": 0
+            }
+          ],
+          "size": {
+            "ratio": 1.5
+          }
+        }
+      }
+    },
+    {
+      "description": "ready resumed at version 3, with its height at a width.",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "init",
+        "result": {
+          "protocol": "0.3",
+          "kind": "cells",
+          "kind_version": "2.0",
+          "version": 3,
+          "parts": [],
+          "size": {
+            "width": 320,
+            "height": 240
+          }
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "description": "No kind.",
+      "error": "required at #/result",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocol": "0.3",
+          "kind_version": "2.0",
+          "version": 0,
+          "parts": [],
+          "size": {
+            "ratio": 1
+          }
+        }
+      }
+    },
+    {
+      "description": "A size with proportions and a width.",
+      "error": "dependentRequired at #/result/size",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocol": "0.3",
+          "kind": "cells",
+          "kind_version": "2.0",
+          "version": 0,
+          "parts": [],
+          "size": {
+            "ratio": 1,
+            "width": 3
+          }
+        }
+      }
+    },
+    {
+      "description": "A size of nothing.",
+      "error": "oneOf at #/result/size",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocol": "0.3",
+          "kind": "cells",
+          "kind_version": "2.0",
+          "version": 0,
+          "parts": [],
+          "size": {}
+        }
+      }
+    },
+    {
+      "description": "A part with no box.",
+      "error": "required at #/result/parts/0",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocol": "0.3",
+          "kind": "cells",
+          "kind_version": "2.0",
+          "version": 0,
+          "parts": [
+            {
+              "id": "B3",
+              "label": "Cell B3",
+              "changed": 0
+            }
+          ],
+          "size": {
+            "ratio": 1
+          }
+        }
+      }
+    },
+    {
+      "description": "A part's box of negative width.",
+      "error": "minimum at #/result/parts/0/box/width",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocol": "0.3",
+          "kind": "cells",
+          "kind_version": "2.0",
+          "version": 0,
+          "parts": [
+            {
+              "id": "B3",
+              "label": "Cell B3",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "width": -1,
+                "height": 1
+              },
+              "changed": 0
+            }
+          ],
+          "size": {
+            "ratio": 1
+          }
+        }
+      }
+    }
+  ]
+}
