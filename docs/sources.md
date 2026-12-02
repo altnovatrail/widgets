@@ -17,3 +17,18 @@ Read 2026-12-01, the WHATWG HTML Standard, a living standard with no version, it
 - [the `WindowProxy` exotic object](https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-windowproxy-exotic-object), what a message's `source` is: "Each browsing context has an associated WindowProxy object. When the browsing context is navigated, the Window object wrapped by the browsing context's associated WindowProxy object is changed.";
 - [channel messaging](https://html.spec.whatwg.org/multipage/web-messaging.html#introduction-14): "Communication channels in this mechanism are implemented as two-ways pipes, with a port at each end.";
 - [to completely finish loading a `Document`](https://html.spec.whatwg.org/multipage/document-lifecycle.html#completely-finish-loading), which every document an iframe shows runs once loaded, the first one, `about:blank`, aside: "If container is an iframe element, then queue an element task on the DOM manipulation task source given container to run the iframe load event steps given container."; and of that first one: "Instead, a synchronous load event is fired in a special initial-insertion case when processing the iframe attributes."; and [the iframe load event steps](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#iframe-load-event-steps): "Fire an event named load at element.".
+
+## 2. Channels for an AI outside the platform
+
+### 2.1. WebMCP, 2026-12-02
+
+Read 2026-12-02, for whether a widget's handles could be called through the browser's tools for AI agents:
+- [the WebMCP draft](https://webmachinelearning.github.io/webmcp/), "Draft Community Group Report, 1 December 2026": "It is not a W3C Standard nor is it on the W3C Standards Track." Its abstract: "The WebMCP API enables web applications to provide JavaScript-based tools to AI agents." Its [introduction](https://webmachinelearning.github.io/webmcp/#intro): the tools "can be invoked by agents, browser’s agents, and assistive technologies"; and its [terminology](https://webmachinelearning.github.io/webmcp/#terminology), of a browser's agent: "for example, via an extension or plug-in.";
+- [Chrome's page of its imperative API](https://developer.chrome.com/docs/ai/webmcp/imperative-api), "Published: May 18, 2026, Last updated: November 26, 2026", marked "Origin trial": "Tool registration requires a name, description, and input schema with relevant properties." And: "Tool registration is disabled by default in cross-origin iframes. A page must delegate access using the `tools` Permissions Policy".
+
+### 2.2. MCP Apps, 2026-12-02
+
+Read 2026-12-02, for whether a widget could talk to an AI as an app of the Model Context Protocol:
+- [the announcement](https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/), "Jan 26, 2026": "This is the first official MCP extension, and it's ready for production." Of [what they are](https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/#what-are-mcp-apps): "the host renders it in a sandboxed iframe"; of [how they work](https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/#how-it-works): "enables bidirectional communication via JSON-RPC over `postMessage`"; and "clients like ChatGPT, Claude, Goose and Visual Studio Code have shipped support for this capability";
+- [the extension's README](https://github.com/modelcontextprotocol/ext-apps#how-it-works): "The LLM calls the tool on your server", and "The host passes tool data to the UI via notifications, and the UI can call other tools through the host";
+- [its specification](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx), "**Status:** Stable (2026-01-26)": "**Security Model:** Mandatory iframe sandboxing with auditable communication".

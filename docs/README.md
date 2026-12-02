@@ -5,6 +5,7 @@ What the [README](../README.md) of the repository leaves out, which says only wh
 - [architecture.md](architecture.md) — the component: what it does and does not do, its data and links, what is still to decide, and its design as decided.
 - [decisions.md](decisions.md) — the decision log: what was decided, why, and what was rejected.
 - [sources.md](sources.md) — the records of the facts no run checks that the documents rest on, each with its address, the date read and a quote.
+- [measurements.md](measurements.md) — the results of the repository's measurements: the Claude Code sessions of each epic at its archive.
 - [draft/](draft/README.md) — temporary: the research and prototype pages the repository was set up from, deleted once every widget kind has its first version.
 - [RUN.md](../RUN.md) — the work plan, in epics; the bodies of done tasks are in the epic archives, in Russian: [epic E1](plan/E1.md).
 - `run/` — the plan's other tables: [the epics for later](../run/EPICS.md), [the open questions](../run/QUESTIONS.md), [the technical debt](../run/DEBT.md) and [the tasks outside an epic](../run/TASKS.md).
