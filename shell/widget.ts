@@ -74,10 +74,87 @@ export interface Drawing<Scene, State extends Json, Move extends Json> {
   parts(): readonly DrawnPart[] | undefined;
   /** The size the widget wants. */
   size(): Size;
+  /**
+   * Lays the tutor's highlights: exactly the parts named, none where the list is empty. The shell
+   * keeps them, and drops a part's highlight once the part has changed since the version the call
+   * stood on.
+   */
+  highlight(parts: readonly string[]): void;
+  /** Takes away every showing the kind's handles laid; the highlights go by highlight. */
+  clear(): void;
+  /** Frames the parts named, or the whole widget where none are: for a kind whose camera turns. */
+  camera?(parts: readonly string[]): void;
+}
+
+/**
+ * A handle's class of rights: show leaves the state and asks nothing of the solver; rewind brings
+ * the state back to one of its history; solve is every other.
+ */
+export type HandleClass = "show" | "rewind" | "solve";
+
+/** A handle as its file lists it, in the form of a tool of the Model Context Protocol. */
+export interface HandleSpec {
+  /** Its name, in snake_case, none given twice among a widget's handles. */
+  readonly name: string;
+  /** What it does, in English, for the model. */
+  readonly description: string;
+  /** The JSON Schema of its arguments: an object, closed, that carries no free text. */
+  readonly inputSchema: { readonly [keyword: string]: Json };
+  readonly class: HandleClass;
+}
+
+/** A call's arguments, which the shell has held to the handle's schema before it runs. */
+export type Arguments = { readonly [name: string]: Json };
+
+/** What a handle gives back: done, with a value where it has one, or refused with its code. */
+export type Answer = { readonly ok: true; readonly value?: Json } | Refused;
+
+/**
+ * What a handle acts with while its call runs, and only then: a change it makes is the tutor's,
+ * taken back whole where the call is refused, and the changes of the calls of one batch by one
+ * undo of the learner after it. A refusal puts back what the shell holds — the state, its
+ * history, the highlights —, never the kind's own showings: a handle lays them, or clears, only
+ * on its way to done.
+ */
+export interface Hand<Scene, State extends Json, Move extends Json, D> {
+  readonly scene: Scene;
+  /** The state now: after the changes of the call and of its batch so far. */
+  readonly state: State;
+  readonly version: number;
+  /**
+   * The version the call stands on: the version now, its own changes and its batch's counted, or
+   * for a show call made for an older version, that one. A highlight made now holds while its
+   * part changed at most then.
+   */
+  readonly made: number;
+  /** The IDs of the widget's parts, as it last laid them. */
+  readonly parts: readonly string[];
+  /** The kind's drawing, for the kind's own showings. */
+  readonly drawing: D;
+  /** Plays a move by the kind's rules, as the tutor's. */
+  play(move: Move): Taken;
+  /** Brings back the state before the last change: false where there is none. */
+  undo(): boolean;
+  /** Lays the scene's own state again: false where the state is that already. */
+  reset(): boolean;
+  /** Highlights the parts named: false, and none of them, where a part is none the widget has. */
+  highlight(parts: readonly string[]): boolean;
+  /** Takes away the highlights and the kind's showings. */
+  clear(): void;
+}
+
+/** A handle with its code: what it does when a call names it. */
+export interface Handle<Scene, State extends Json, Move extends Json, D> extends HandleSpec {
+  run(args: Arguments, hand: Hand<Scene, State, Move, D>): Answer;
 }
 
 /** A widget kind as the shell takes it. */
-export interface WidgetKind<Scene, State extends Json, Move extends Json> {
+export interface WidgetKind<
+  Scene,
+  State extends Json,
+  Move extends Json,
+  D extends Drawing<Scene, State, Move> = Drawing<Scene, State, Move>,
+> {
   /** The kind's name, in snake_case. */
   readonly name: string;
   /** The version of the kind's scene schema, MAJOR.MINOR. */
@@ -85,7 +162,11 @@ export interface WidgetKind<Scene, State extends Json, Move extends Json> {
   /** The kind's rules, its solver's interface. */
   readonly rules: Kind<Scene, State, Move>;
   /** Makes the kind's drawing, which tells the shell of the learner's acts by the surface. */
-  drawing(surface: Surface<Move>): Drawing<Scene, State, Move>;
+  drawing(surface: Surface<Move>): D;
+  /** Whether its drawing has a camera: the shell then gives it the handle camera. */
+  readonly camera?: boolean;
+  /** The kind's own handles, beside the shell's; a show handle comes from a module show.ts. */
+  readonly handles?: readonly Handle<Scene, State, Move, D>[];
 }
 
 /** The mode the widget stands in, as init gives it and the notification mode changes it. */

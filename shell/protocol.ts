@@ -20,6 +20,11 @@ export function toWidgetRef(definition: string): string {
   return `${toWidget.$id}#/$defs/${definition}`;
 }
 
+/** The place of a message the widget sends, by its definition's name. */
+export function toHostRef(definition: string): string {
+  return `${toHost.$id}#/$defs/${definition}`;
+}
+
 /**
  * Whether a side of protocol version `own` takes one of version `theirs`, both MAJOR.MINOR: the
  * same major version, and while that is 0, a draft, the same minor version too.

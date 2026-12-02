@@ -10,9 +10,22 @@ import { cells } from "../kinds/cells/index.ts";
 import { registry } from "../kinds/cells/registry.ts";
 import type { InitParams, ToHost } from "../protocol/messages.ts";
 import type { Port } from "./channel.ts";
+import { allowed } from "./handles.ts";
 import { protocolVersion, takes } from "./protocol.ts";
 import { errorCodes, failures, Shell } from "./shell.ts";
-import type { Drawing, DrawnPart, Settings, Surface, View, WidgetKind } from "./widget.ts";
+import type {
+  Answer,
+  Arguments,
+  Drawing,
+  DrawnPart,
+  Hand,
+  Handle,
+  Settings,
+  Surface,
+  Taken,
+  View,
+  WidgetKind,
+} from "./widget.ts";
 
 const read = (url: URL): unknown => JSON.parse(readFileSync(url, "utf8"));
 const ajv = new Ajv2020({
@@ -92,6 +105,20 @@ class Sheet<Scene, State extends Json, Move extends Json> implements Drawing<Sce
   }
   size() {
     return { ratio: 2 };
+  }
+  // The tutor's highlights as the shell laid them each time, the kind's showings taken away, and
+  // the parts the camera framed.
+  readonly highlighted: string[][] = [];
+  cleared = 0;
+  readonly framed: string[][] = [];
+  highlight(parts: readonly string[]): void {
+    this.highlighted.push([...parts]);
+  }
+  clear(): void {
+    this.cleared += 1;
+  }
+  camera(parts: readonly string[]): void {
+    this.framed.push([...parts]);
   }
 }
 
@@ -399,13 +426,381 @@ describe("a message the widget cannot take", () => {
   });
 });
 
+// A counter with handles of each class, for the calls: some keep their class, some break it.
+type CounterHand = Hand<Counter, Count, Add, Drawing<Counter, Count, Add>>;
+type CounterHandle = Handle<Counter, Count, Add, Drawing<Counter, Count, Add>>;
+const noArguments = { type: "object", unevaluatedProperties: false } as const;
+const handle = (
+  name: string,
+  handleClass: CounterHandle["class"],
+  run: (args: Arguments, hand: CounterHand) => Answer,
+  inputSchema: CounterHandle["inputSchema"] = noArguments,
+): CounterHandle => ({ name, description: name, inputSchema, class: handleClass, run });
+const played = (taken: Taken): Answer => (taken.ok ? { ok: true } : taken);
+let kept: CounterHand | undefined;
+const counterHandles: CounterHandle[] = [
+  handle("add", "solve", (args, hand) => played(hand.play({ add: args.by as number })), {
+    type: "object",
+    properties: { by: { enum: [1, 2] } },
+    required: ["by"],
+    unevaluatedProperties: false,
+  }),
+  // Two moves of one call: refused whole where the second is.
+  handle("add_twice", "solve", (_args, hand) => {
+    hand.play({ add: 2 });
+    return played(hand.play({ add: 2 }));
+  }),
+  handle("peek", "show", (_args, hand) => played(hand.play({ add: 1 }))),
+  handle("count", "show", (_args, hand) => ({ ok: true, value: hand.state.count })),
+  handle("back", "rewind", (_args, hand) => played(hand.play({ add: 1 }))),
+  handle("back_home", "rewind", (_args, hand) => {
+    hand.play({ add: 1 });
+    return hand.reset() ? { ok: true } : { ok: false, reason: "home" };
+  }),
+  handle("boom", "solve", () => {
+    throw new Error("the handle broke");
+  }),
+  handle("loud", "solve", () => ({ ok: false, reason: "Not A Code" })),
+  handle("mute", "solve", () => undefined as unknown as Answer),
+  handle("vague", "solve", (_args, hand) => {
+    hand.play({ add: 1 });
+    return { ok: false } as unknown as Answer;
+  }),
+  // A move, then a highlight of what it changed.
+  handle("add_mark", "solve", (_args, hand) => {
+    hand.play({ add: 1 });
+    return hand.highlight(["count"]) ? { ok: true } : { ok: false, reason: "no-part" };
+  }),
+  // Back a step and forth again: it ends at the state it began from.
+  handle("again", "rewind", (_args, hand) => {
+    hand.undo();
+    return played(hand.play({ add: 1 }));
+  }),
+  handle("keep", "show", (_args, hand) => {
+    kept = hand;
+    return { ok: true, value: hand.made };
+  }),
+];
+const callingKind = { ...counterKind, camera: true, handles: counterHandles };
+
+async function calling(params: Partial<InitParams> = {}) {
+  const h = harness(callingKind, counterParts);
+  await h.send(init(params));
+  return h;
+}
+
+let callId = 100;
+const call = (
+  h: Harness<Counter, Count, Add>,
+  name: string,
+  args: Record<string, Json> = {},
+  version = 0,
+  batch = 1,
+) =>
+  h.send({
+    jsonrpc: "2.0",
+    id: ++callId,
+    method: "call",
+    params: { handle: name, arguments: args, version, batch },
+  });
+const outcome = (messages: ToHost[]) => {
+  const last = messages.at(-1);
+  return last !== undefined && "result" in last ? last.result : last;
+};
+const statesOf = (messages: ToHost[]) =>
+  messages.flatMap((m) => ("method" in m && m.method === "state" ? [m.params] : []));
+
+describe("the rights of a handle's class", () => {
+  // Every cell of the table: the class, the mode, the place, and whether a call passes.
+  const table = [
+    ["show", "child", "task", true],
+    ["rewind", "child", "task", true],
+    ["solve", "child", "task", false],
+    ["show", "grown_up", "task", true],
+    ["rewind", "grown_up", "task", true],
+    ["solve", "grown_up", "task", true],
+    ["show", "child", "segment", true],
+    ["rewind", "child", "segment", true],
+    ["solve", "child", "segment", true],
+    ["show", "grown_up", "segment", true],
+    ["rewind", "grown_up", "segment", true],
+    ["solve", "grown_up", "segment", true],
+  ] as const;
+  test.each(table)("%s in %s mode on a %s's scene: %s", (handleClass, mode, place, passes) => {
+    expect(allowed(handleClass, mode, place)).toBe(passes);
+  });
+
+  test("on a task's scene refuse solve in child mode, with the reason, and pass the others", async () => {
+    const h = await calling();
+    expect(outcome(await call(h, "add", { by: 1 }))).toEqual({
+      outcome: "refused",
+      version: 0,
+      reason: "not-allowed",
+    });
+    expect(outcome(await call(h, "highlight", { parts: ["count"] }))).toEqual({
+      outcome: "done",
+      version: 0,
+    });
+    expect(outcome(await call(h, "reset"))).toEqual({ outcome: "done", version: 0 });
+  });
+
+  test("follow the mode the grown-ups' PIN opens and closes", async () => {
+    const h = await calling({ mode: "grown_up" });
+    expect(outcome(await call(h, "add", { by: 1 }))).toEqual({ outcome: "done", version: 1 });
+    await h.send({ jsonrpc: "2.0", method: "mode", params: { mode: "child" } });
+    expect(outcome(await call(h, "add", { by: 1 }, 1))).toMatchObject({ reason: "not-allowed" });
+    await h.send({ jsonrpc: "2.0", method: "mode", params: { mode: "grown_up" } });
+    expect(outcome(await call(h, "add", { by: 1 }, 1))).toEqual({ outcome: "done", version: 2 });
+  });
+});
+
 describe("a call", () => {
-  test("is refused while neither the shell nor the kind has handles, and changes nothing", async () => {
-    const h = await started();
-    const params = { handle: "highlight", arguments: { parts: ["count"] }, version: 0, batch: 1 };
-    expect(await h.send({ jsonrpc: "2.0", id: "c1", method: "call", params })).toEqual([
-      { jsonrpc: "2.0", id: "c1", result: { outcome: "refused", version: 0, reason: "no-handle" } },
+  test("of a handle the widget lacks, or with arguments that fail, is refused", async () => {
+    const h = await calling({ mode: "grown_up" });
+    expect(outcome(await call(h, "fold"))).toMatchObject({ reason: "no-handle" });
+    expect(outcome(await call(h, "add", { by: 3 }))).toMatchObject({ reason: "bad-arguments" });
+    expect(outcome(await call(h, "add"))).toMatchObject({ reason: "bad-arguments" });
+    expect(outcome(await call(h, "highlight", { parts: ["nowhere"] }))).toMatchObject({
+      reason: "bad-arguments",
+    });
+    expect(outcome(await call(h, "camera", { parts: ["nowhere"] }))).toMatchObject({
+      reason: "bad-arguments",
+    });
+    const plain = harness(counterKind, counterParts);
+    await plain.send(init());
+    expect(outcome(await call(plain, "camera"))).toMatchObject({ reason: "no-handle" });
+    expect(h.drawing().view?.version).toBe(0);
+  });
+
+  test("that changes the state sends it with the tutor's event, then the parts", async () => {
+    const h = await calling({ mode: "grown_up" });
+    const sent = await call(h, "add", { by: 2 });
+    expect(sent.map((m) => ("method" in m ? m.method : "result"))).toEqual([
+      "state",
+      "parts",
+      "result",
     ]);
+    expect(statesOf(sent)).toEqual([
+      { version: 1, state: { count: 2 }, events: [{ by: "tutor", move: { add: 2 } }] },
+    ]);
+    expect(outcome(await call(h, "undo", {}, 1, 2))).toEqual({ outcome: "done", version: 2 });
+    expect(statesOf(h.sent).at(-1)?.events).toEqual([{ by: "tutor", rewind: "undo" }]);
+    expect(outcome(await call(h, "count", {}, 2, 3))).toEqual({
+      outcome: "done",
+      version: 2,
+      value: 0,
+    });
+  });
+
+  test("is stale where the learner moved since the version the reply answered", async () => {
+    const h = await calling({ mode: "grown_up" });
+    h.drawing().surface.play({ add: 1 });
+    expect(outcome(await call(h, "add", { by: 1 }))).toEqual({ outcome: "stale", version: 1 });
+    expect(outcome(await call(h, "undo"))).toEqual({ outcome: "stale", version: 1 });
+    // A show call is never stale: it stands on the version the reply answered.
+    expect(outcome(await call(h, "keep"))).toEqual({ outcome: "done", version: 1, value: 0 });
+    expect(outcome(await call(h, "add", { by: 1 }, 1, 2))).toEqual({
+      outcome: "done",
+      version: 2,
+    });
+  });
+
+  test("of one batch runs on the version the calls before it left, until the learner moves", async () => {
+    const h = await calling({ mode: "grown_up" });
+    expect(outcome(await call(h, "add", { by: 1 }, 0, 7))).toEqual({ outcome: "done", version: 1 });
+    expect(outcome(await call(h, "add", { by: 1 }, 0, 7))).toEqual({ outcome: "done", version: 2 });
+    expect(outcome(await call(h, "keep", {}, 0, 7))).toMatchObject({ value: 2 });
+    h.drawing().surface.play({ add: 1 });
+    expect(outcome(await call(h, "add", { by: 1 }, 0, 7))).toEqual({
+      outcome: "stale",
+      version: 3,
+    });
+    // The host gives no batch twice, so a later reply is another number.
+    expect(outcome(await call(h, "add", { by: 1 }, 0, 8))).toEqual({
+      outcome: "stale",
+      version: 3,
+    });
+  });
+
+  test("refused leaves nothing: its changes are put back and none of them is sent", async () => {
+    const h = await calling({ mode: "grown_up", scene: { most: 3 } });
+    for (const [name, reason] of [
+      ["add_twice", "past-most"],
+      ["peek", "changed-state"],
+      ["back", "not-in-history"],
+    ] as const) {
+      const shown = h.drawing().shown.length;
+      const sent = await call(h, name);
+      expect(sent).toEqual([
+        { jsonrpc: "2.0", id: callId, result: { outcome: "refused", version: 0, reason } },
+      ]);
+      expect(h.drawing().view).toMatchObject({ state: { count: 0 }, version: 0 });
+      expect(h.drawing().shown.slice(shown).at(-1)).toMatchObject({ animate: false });
+    }
+    expect(outcome(await call(h, "undo"))).toMatchObject({ reason: "not-in-history" });
+    // A rewind that comes back to a state of the history passes, though it moved on the way.
+    expect(outcome(await call(h, "back_home"))).toEqual({ outcome: "done", version: 2 });
+    h.drawing().surface.play({ add: 1 });
+    expect(h.drawing().surface.undo()).toBe(true);
+    expect(h.drawing().surface.undo()).toBe(false);
+  });
+
+  test("of a batch is one step of the learner's undo, a reset or an undo of the tutor's among it", async () => {
+    const h = await calling({ mode: "grown_up", scene: { most: 9 } });
+    const surface = h.drawing().surface;
+    surface.play({ add: 1 });
+    surface.play({ add: 1 });
+    // The reply undoes the learner's last move twice over and plays twice.
+    await call(h, "undo", {}, 2, 1);
+    await call(h, "undo", {}, 2, 1);
+    await call(h, "add", { by: 2 }, 2, 1);
+    await call(h, "add", { by: 2 }, 2, 1);
+    expect(h.drawing().view?.state).toEqual({ count: 4 });
+    expect(surface.undo()).toBe(true);
+    expect(h.drawing().view?.state).toEqual({ count: 2 });
+    expect(surface.undo()).toBe(true);
+    expect(h.drawing().view?.state).toEqual({ count: 1 });
+    // A reply that resets is taken back whole by one undo; one that comes back to where it began
+    // leaves no step at all.
+    await call(h, "add", { by: 2 }, 8, 2);
+    await call(h, "reset", {}, 8, 2);
+    await call(h, "add", { by: 1 }, 10, 3);
+    await call(h, "undo", {}, 10, 3);
+    expect(h.drawing().view).toMatchObject({ state: { count: 0 }, version: 12 });
+    expect(surface.undo()).toBe(true);
+    expect(h.drawing().view?.state).toEqual({ count: 1 });
+    expect(surface.undo()).toBe(true);
+    expect(h.drawing().view?.state).toEqual({ count: 0 });
+    expect(statesOf(h.sent).at(-1)?.events).toEqual([{ by: "learner", rewind: "undo" }]);
+  });
+
+  test("of the shell's show handles lays highlights that hold on to their parts by version", async () => {
+    const h = await calling();
+    const drawing = h.drawing();
+    expect(outcome(await call(h, "highlight", { parts: ["count", "most"] }))).toMatchObject({
+      outcome: "done",
+    });
+    expect(drawing.highlighted.at(-1)).toEqual(["count", "most"]);
+    // The count changes with the learner's move; the most does not.
+    drawing.surface.play({ add: 1 });
+    expect(drawing.highlighted.at(-1)).toEqual(["most"]);
+    // Made for version 0, a highlight of a part changed since lays nothing.
+    await call(h, "highlight", { parts: ["count"] });
+    expect(drawing.highlighted.at(-1)).toEqual(["most"]);
+    await call(h, "camera", { parts: ["most"] });
+    await call(h, "camera");
+    expect(drawing.framed).toEqual([["most"], []]);
+    const cleared = drawing.cleared;
+    await call(h, "clear");
+    expect(drawing.highlighted.at(-1)).toEqual([]);
+    expect(drawing.cleared).toBe(cleared + 1);
+    // The next reply takes away what the one before showed.
+    await call(h, "highlight", { parts: ["most"] }, 1, 2);
+    await call(h, "keep", {}, 1, 3);
+    expect(drawing.highlighted.at(-1)).toEqual([]);
+    expect(drawing.cleared).toBe(cleared + 3);
+  });
+
+  test("whose handle throws or answers what the protocol cannot carry fails the widget", async () => {
+    for (const name of ["boom", "loud", "mute", "vague"]) {
+      const h = await calling({ mode: "grown_up" });
+      const sent = await call(h, name);
+      expect(sent).toMatchObject([
+        { method: "failed", params: { version: 0, code: "kind-error" } },
+        { id: callId, error: { code: errorCodes.internal } },
+      ]);
+    }
+  });
+
+  test("of a reply that is over, or for a version the widget never had, is stale", async () => {
+    const h = await calling();
+    await call(h, "highlight", { parts: ["most"] }, 0, 4);
+    await call(h, "highlight", { parts: ["count"] }, 0, 5);
+    expect(outcome(await call(h, "highlight", { parts: ["most"] }, 0, 4))).toEqual({
+      outcome: "stale",
+      version: 0,
+    });
+    expect(outcome(await call(h, "keep", {}, 3, 5))).toEqual({ outcome: "stale", version: 0 });
+    expect(h.drawing().highlighted.at(-1)).toEqual(["count"]);
+  });
+
+  test("stays in its reply while the learner's undo or reset changes nothing", async () => {
+    const h = await calling({ mode: "grown_up" });
+    const surface = h.drawing().surface;
+    await call(h, "add", { by: 1 });
+    await call(h, "reset");
+    expect(surface.reset()).toBe(false);
+    expect(outcome(await call(h, "add", { by: 2 }))).toEqual({ outcome: "done", version: 3 });
+    expect(surface.undo()).toBe(true);
+    expect(surface.undo()).toBe(false);
+    expect(h.drawing().view?.state).toEqual({ count: 0 });
+  });
+
+  test("highlights what its own move changed, and a rewind may come back to where it began", async () => {
+    const h = await calling({ mode: "grown_up" });
+    await call(h, "add_mark");
+    expect(h.drawing().highlighted.at(-1)).toEqual(["count"]);
+    h.drawing().surface.settled();
+    expect(h.drawing().highlighted.at(-1)).toEqual(["count"]);
+    expect(outcome(await call(h, "again", {}, 1, 2))).toEqual({ outcome: "done", version: 3 });
+    expect(h.drawing().view?.state).toEqual({ count: 1 });
+  });
+
+  test("leaves a hand that acts no more once it is over", async () => {
+    const h = await calling({ mode: "grown_up" });
+    await call(h, "keep");
+    const hand = kept as CounterHand;
+    expect(hand.play({ add: 1 })).toEqual({ ok: false, reason: "call-over" });
+    expect(hand.undo()).toBe(false);
+    expect(hand.reset()).toBe(false);
+    expect(hand.highlight(["count"])).toBe(false);
+    hand.clear();
+    expect(h.drawing().view?.version).toBe(0);
+    expect(hand).toMatchObject({ scene: { most: 5 }, state: { count: 0 }, version: 0 });
+    expect(hand.parts).toEqual(["count", "most"]);
+  });
+
+  test("before the kind's handles are whole answers init with an error", async () => {
+    const broken: CounterHandle[][] = [
+      [handle("undo", "rewind", () => ({ ok: true }))],
+      [handle("Fold", "solve", () => ({ ok: true }))],
+      [handle("fold", "move" as "solve", () => ({ ok: true }))],
+      [handle("fold", "solve", () => ({ ok: true }), { type: "object" })],
+      [
+        handle("fold", "solve", () => ({ ok: true }), {
+          type: "object",
+          if: {},
+          unevaluatedProperties: false,
+        }),
+      ],
+    ];
+    for (const handles of broken) {
+      const h = harness({ ...counterKind, handles }, counterParts);
+      expect(await h.send(init())).toMatchObject([{ error: { code: errorCodes.internal } }]);
+    }
+    // A kind that says it has a camera, and whose drawing turns none.
+    const sent: unknown[] = [];
+    const port: Port = {
+      postMessage: (message) => sent.push(message),
+      addEventListener() {},
+      start() {},
+      close() {},
+    };
+    const shell = new Shell(port, {
+      ...counterKind,
+      camera: true,
+      drawing: () => ({
+        start() {},
+        show() {},
+        settings() {},
+        parts: () => [],
+        size: () => ({ ratio: 1 }),
+        highlight() {},
+        clear() {},
+      }),
+    });
+    await shell.receive(init());
+    expect(sent).toMatchObject([{ error: { code: errorCodes.internal } }]);
   });
 });
 

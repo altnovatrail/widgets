@@ -79,6 +79,8 @@ describe("a widget started in its window", () => {
         settings() {},
         parts: () => [],
         size: () => ({ width: 300, height: 200 }),
+        highlight() {},
+        clear() {},
       }),
     });
     const channel = new MessageChannel();

@@ -1,11 +1,13 @@
 // The shell: the widget's side of the protocol for any kind, over the port connect passed. It reads
 // each message by the protocol's schemas, answers init with ready once the kind's first frame is
 // drawn, keeps the state, its version and its history, plays the learner's moves by the kind's
-// rules at the widget's seed, and tells the host the state, the parts and the size. Nothing it
-// receives makes it throw: a request it cannot take gets an error, a notification is dropped.
+// rules at the widget's seed, runs the tutor's calls of handles within the rights of the mode and
+// the place, and tells the host the state, the parts and the size. Nothing it receives makes it
+// throw: a request it cannot take gets an error, a notification is dropped.
 import { canonicalKey } from "../cores/key.js";
 import type { Json } from "../cores/kind.js";
 import type {
+  CallParams,
   InitParams,
   Mode,
   ModeParams,
@@ -16,11 +18,21 @@ import type {
   ToHost,
 } from "../protocol/messages.js";
 import type { Port } from "./channel.js";
-import { envelopeRef, protocolVersion, schemas, takes, toWidgetRef } from "./protocol.js";
+import { allowed, Handles, type Place, refusals } from "./handles.js";
+import {
+  envelopeRef,
+  protocolVersion,
+  schemas,
+  takes,
+  toHostRef,
+  toWidgetRef,
+} from "./protocol.js";
 import type {
+  Answer,
   Change,
   Drawing,
   DrawnPart,
+  Hand,
   Settings,
   Surface,
   Taken,
@@ -50,6 +62,29 @@ export const failures = {
 
 type Message = { readonly [member: string]: unknown };
 type Phase = "waiting" | "starting" | "ready" | "failed";
+type Event = StateParams["events"][number];
+
+// The tutor's reply whose calls come now. Its calls run in order, each on the version the one
+// before left, and are one step of the learner's undo: before is the state and the history from
+// before its first change, which the step brings back. It stays open until the learner changes
+// the state or another reply comes.
+interface Batch<State> {
+  readonly id: number;
+  /** The version its first call came at. */
+  readonly from: number;
+  open: boolean;
+  before?: { readonly state: State; readonly history: readonly State[] };
+}
+
+// What a call may change, kept to be put back where it is refused.
+interface Snapshot<State> {
+  readonly state: State;
+  readonly version: number;
+  readonly history: readonly State[];
+  readonly batch: Batch<State> | undefined;
+  readonly marks: ReadonlyMap<string, number>;
+  readonly looks: ReadonlyMap<string, { readonly look: string; readonly changed: number }>;
+}
 
 // A message for the author of a host, within the schema's length.
 const said = (text: string): string => (text.length > 500 ? `${text.slice(0, 499)}…` : text);
@@ -71,24 +106,40 @@ function isMessage(value: unknown): value is Message {
 }
 
 /** The widget's side of the protocol for one kind, over one port. */
-export class Shell<Scene, State extends Json, Move extends Json> {
+export class Shell<
+  Scene,
+  State extends Json,
+  Move extends Json,
+  D extends Drawing<Scene, State, Move> = Drawing<Scene, State, Move>,
+> {
   readonly #port: Port;
-  readonly #kind: WidgetKind<Scene, State, Move>;
+  readonly #kind: WidgetKind<Scene, State, Move, D>;
   #phase: Phase = "waiting";
   #queue: Promise<void> = Promise.resolve();
-  #drawing: Drawing<Scene, State, Move> | undefined;
+  #drawing: D | undefined;
+  #handles: Handles<Scene, State, Move, D> | undefined;
   #scene!: Scene;
   #state!: State;
+  // The state reset lays: the scene's own.
+  #ground!: State;
   #version = 0;
   #seed = "0";
   #mode: Mode = "child";
+  #place: Place = "task";
   #settings: Settings = { language: "en", theme: "light", reducedMotion: false };
   // The states before each change, the last on top: what an undo brings back.
-  readonly #history: State[] = [];
+  #history: State[] = [];
+  #batch: Batch<State> | undefined;
+  // The batches before the last: a late call of one is stale, and opens none again.
+  readonly #pastBatches = new Set<number>();
+  // The tutor's highlights: each part with the version its call stood on.
+  #marks = new Map<string, number>();
   // Each part's look and the version it last changed at.
   #looks = new Map<string, { readonly look: string; readonly changed: number }>();
+  // While a call runs: what it would send, and what to put back if it is refused.
+  #call: { readonly snapshot: Snapshot<State>; readonly outbox: ToHost[] } | undefined;
 
-  constructor(port: Port, kind: WidgetKind<Scene, State, Move>) {
+  constructor(port: Port, kind: WidgetKind<Scene, State, Move, D>) {
     this.#port = port;
     this.#kind = kind;
   }
@@ -148,7 +199,7 @@ export class Shell<Scene, State extends Json, Move extends Json> {
     if ("id" in data) {
       const id = data.id as RpcId;
       if (data.method === "init") return this.#init(id, data);
-      if (data.method === "call") return this.#call(id, data);
+      if (data.method === "call") return this.#callHandle(id, data);
       return this.#error(
         id,
         errorCodes.noMethod,
@@ -226,10 +277,10 @@ export class Shell<Scene, State extends Json, Move extends Json> {
           said(`the scene fails the kind's schema${where}`),
         );
       }
+      this.#handles = new Handles(this.#kind);
       this.#scene = read.scene;
-      this.#state = params.resume
-        ? (params.resume.state as State)
-        : this.#kind.rules.start(read.scene);
+      this.#ground = this.#kind.rules.start(read.scene);
+      this.#state = params.resume ? (params.resume.state as State) : this.#ground;
       this.#version = params.resume?.version ?? 0;
       this.#seed = params.seed;
       this.#mode = params.mode;
@@ -239,6 +290,9 @@ export class Shell<Scene, State extends Json, Move extends Json> {
         reducedMotion: params.reduced_motion,
       };
       const drawing = this.#kind.drawing(this.#surface());
+      if (this.#kind.camera === true && typeof drawing.camera !== "function") {
+        throw new Error("the kind has a camera, and its drawing turns none");
+      }
       this.#drawing = drawing;
       await drawing.start(this.#view(), this.#settings);
       const result = {
@@ -257,22 +311,261 @@ export class Shell<Scene, State extends Json, Move extends Json> {
     }
   }
 
-  #call(id: RpcId, message: Message): void {
+  // A call of a handle from the tutor's reply. It is refused, with the reason, where the widget
+  // has no such handle, its arguments fail, or its class is not allowed in this mode and place;
+  // stale where it may change the state and the state has moved since the version the reply
+  // answered by anything but the calls of its own batch before it. A call refused leaves nothing:
+  // its changes are put back, and nothing it would have sent leaves the shell.
+  #callHandle(id: RpcId, message: Message): void {
+    const answer = this.#answer(id, message);
+    if (answer !== undefined) this.#post(answer);
+  }
+
+  #answer(id: RpcId, message: Message): ToHost | undefined {
     if (this.#phase !== "ready") {
-      this.#error(id, errorCodes.invalidRequest, "a call comes after init");
-      return;
+      return this.#errorOf(id, errorCodes.invalidRequest, "a call comes after init");
     }
     const errors = schemas.errors(toWidgetRef("call_request"), message, true);
-    if (errors.length > 0) {
-      this.#error(id, errorCodes.invalidParams, first(errors));
-      return;
-    }
-    // The kind has no handle yet, nor the shell: every call is refused, and nothing of it stays.
-    this.#post({
+    if (errors.length > 0) return this.#errorOf(id, errorCodes.invalidParams, first(errors));
+    const params = message.params as CallParams;
+    const stale: ToHost = {
       jsonrpc: "2.0",
       id,
-      result: { outcome: "refused", version: this.#version, reason: "no-handle" },
+      result: { outcome: "stale", version: this.#version },
+    };
+    // A reply that is over, or one that answered a version the widget never had, acts no more.
+    if (this.#pastBatches.has(params.batch) || params.version > this.#version) return stale;
+    if (this.#batch?.id !== params.batch) {
+      // Another reply: the one before is one step of undo now, and what it showed goes.
+      this.#closeBatch();
+      if (this.#batch !== undefined) this.#pastBatches.add(this.#batch.id);
+      this.#batch = { id: params.batch, from: this.#version, open: true };
+      this.#guard(() => this.#clearShowings());
+    }
+    const handles = this.#handles as Handles<Scene, State, Move, D>;
+    const handle = handles.get(params.handle);
+    const refused = (reason: string): ToHost => ({
+      jsonrpc: "2.0",
+      id,
+      result: { outcome: "refused", version: this.#version, reason },
     });
+    if (this.#failed()) return this.#errorOf(id, errorCodes.internal, "the widget failed");
+    if (handle === undefined) return refused(refusals.noHandle);
+    if (!handles.fits(handle.name, params.arguments)) return refused(refusals.badArguments);
+    if (!allowed(handle.class, this.#mode, this.#place)) return refused(refusals.notAllowed);
+    const batch = this.#batch as Batch<State>;
+    const onTime =
+      this.#version === params.version || (batch.open && batch.from === params.version);
+    // A show call never changes the state, so it is never stale: what it lays holds on to its
+    // parts by the version it stood on. The others may change the state, which the shell cannot
+    // tell before they run.
+    if (!onTime && handle.class !== "show") return stale;
+    const snapshot = this.#snapshot();
+    this.#call = { snapshot, outbox: [] };
+    const { hand, close } = this.#hand(onTime ? undefined : params.version);
+    let answer: Answer | undefined;
+    try {
+      answer = handle.run(params.arguments, hand);
+      if (
+        typeof answer !== "object" ||
+        answer === null ||
+        !(answer.ok === true || (answer.ok === false && typeof answer.reason === "string"))
+      ) {
+        throw new Error(`the handle ${handle.name} gave no answer`);
+      }
+    } catch (error) {
+      this.#fail(failures.kind, error);
+    }
+    close();
+    const call = this.#call;
+    this.#call = undefined;
+    if (this.#failed() || answer === undefined || call === undefined) {
+      return this.#errorOf(id, errorCodes.internal, "the widget failed");
+    }
+    let reason = answer.ok ? undefined : answer.reason;
+    if (reason === undefined && this.#version !== snapshot.version) {
+      if (handle.class === "show") reason = refusals.changedState;
+      else if (handle.class === "rewind" && !this.#inHistory(this.#state, snapshot)) {
+        reason = refusals.notInHistory;
+      }
+    }
+    const result: ToHost =
+      reason === undefined
+        ? {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              outcome: "done",
+              version: this.#version,
+              // A value is JSON by the kind's description of it, read-only as the kind holds it.
+              ...(answer.ok && answer.value !== undefined
+                ? { value: answer.value as StateParams["state"] }
+                : {}),
+            },
+          }
+        : {
+            jsonrpc: "2.0",
+            id,
+            result: { outcome: "refused", version: snapshot.version, reason },
+          };
+    // A kind's code or value the protocol cannot carry is the kind's failure, not the host's.
+    const fits = schemas.errors(
+      toHostRef(reason === undefined ? "done_response" : "refused_response"),
+      result,
+      true,
+    );
+    if (fits.length > 0) {
+      this.#rollback(snapshot);
+      this.#fail(
+        failures.kind,
+        `the handle ${handle.name} answered what the protocol cannot carry`,
+      );
+      return this.#errorOf(id, errorCodes.internal, "the widget failed");
+    }
+    if (reason !== undefined) {
+      this.#rollback(snapshot);
+    } else {
+      for (const sent of call.outbox) this.#post(sent);
+    }
+    return result;
+  }
+
+  // The tutor's hand for one call, which acts only until the call is over. A call on time stands
+  // on the version now, which its own changes move; a show call for an older version, on that.
+  #hand(older: number | undefined): {
+    readonly hand: Hand<Scene, State, Move, D>;
+    readonly close: () => void;
+  } {
+    let live = true;
+    const shell = this;
+    const hand: Hand<Scene, State, Move, D> = {
+      get scene() {
+        return shell.#scene;
+      },
+      get state() {
+        return shell.#state;
+      },
+      get version() {
+        return shell.#version;
+      },
+      get made() {
+        return older ?? shell.#version;
+      },
+      get parts() {
+        return [...shell.#looks.keys()];
+      },
+      get drawing() {
+        return shell.#drawing as D;
+      },
+      play: (move) => (live ? this.#play(move, "tutor") : { ok: false, reason: "call-over" }),
+      undo: () => live && this.#rewind("undo", "tutor"),
+      reset: () => live && this.#rewind("reset", "tutor"),
+      highlight: (parts) => live && this.#highlight(parts, hand.made),
+      clear: () => {
+        if (live) this.#guard(() => this.#clearShowings());
+      },
+    };
+    return {
+      hand,
+      close: () => {
+        live = false;
+      },
+    };
+  }
+
+  // Whether the widget has failed: the kind's code a call runs may fail it.
+  #failed(): boolean {
+    return this.#phase === "failed";
+  }
+
+  #snapshot(): Snapshot<State> {
+    const batch = this.#batch;
+    return {
+      state: this.#state,
+      version: this.#version,
+      history: [...this.#history],
+      batch: batch === undefined ? undefined : { ...batch },
+      marks: new Map(this.#marks),
+      looks: this.#looks,
+    };
+  }
+
+  #restore(snapshot: Snapshot<State>): void {
+    this.#state = snapshot.state;
+    this.#version = snapshot.version;
+    this.#history = [...snapshot.history];
+    this.#batch = snapshot.batch === undefined ? undefined : { ...snapshot.batch };
+    this.#marks = new Map(snapshot.marks);
+    this.#looks = new Map(snapshot.looks);
+  }
+
+  // Puts back what a refused call changed, the drawing too.
+  #rollback(snapshot: Snapshot<State>): void {
+    const moved = this.#version !== snapshot.version;
+    this.#restore(snapshot);
+    this.#guard(() => {
+      const drawing = this.#drawing as D;
+      if (moved) drawing.show(this.#view(), { animate: false });
+      drawing.highlight([...this.#marks.keys()]);
+    });
+  }
+
+  // Whether a state is one of the history a call found — the state it found among them — or the
+  // state reset lays.
+  #inHistory(state: State, snapshot: Snapshot<State>): boolean {
+    const key = canonicalKey(state);
+    return [...snapshot.history, snapshot.state, this.#ground].some(
+      (other) => canonicalKey(other) === key,
+    );
+  }
+
+  // The batch's changes become one step of undo: the state from before them on top of the
+  // history from before them, or that history alone where the state came back to where it was.
+  #closeBatch(): void {
+    const batch = this.#batch;
+    if (batch === undefined || !batch.open) return;
+    batch.open = false;
+    const before = batch.before;
+    if (before === undefined) return;
+    this.#history = this.#same(before.state, this.#state)
+      ? [...before.history]
+      : [...before.history, before.state];
+  }
+
+  // A change of the tutor's: the first of its batch keeps what the step of undo brings back.
+  #openStep(): void {
+    const batch = this.#batch;
+    if (batch?.open === true && batch.before === undefined) {
+      batch.before = { state: this.#state, history: [...this.#history] };
+    }
+  }
+
+  #highlight(parts: readonly string[], made: number): boolean {
+    if (!parts.every((id) => this.#looks.has(id))) return false;
+    for (const id of parts) this.#marks.set(id, made);
+    this.#prune();
+    this.#guard(() => (this.#drawing as D).highlight([...this.#marks.keys()]));
+    return true;
+  }
+
+  // Drops the highlight of a part gone, or changed since the version its call stood on.
+  #prune(): boolean {
+    let dropped = false;
+    for (const [id, made] of this.#marks) {
+      const look = this.#looks.get(id);
+      if (look === undefined || look.changed > made) {
+        this.#marks.delete(id);
+        dropped = true;
+      }
+    }
+    return dropped;
+  }
+
+  #clearShowings(): void {
+    this.#marks.clear();
+    const drawing = this.#drawing as D;
+    drawing.highlight([]);
+    drawing.clear();
   }
 
   #view(): View<Scene, State> {
@@ -281,16 +574,16 @@ export class Shell<Scene, State extends Json, Move extends Json> {
 
   #surface(): Surface<Move> {
     return {
-      play: (move) => this.#play(move),
-      undo: () => this.#rewind("undo"),
-      reset: () => this.#rewind("reset"),
+      play: (move) => this.#play(move, "learner"),
+      undo: () => this.#rewind("undo", "learner"),
+      reset: () => this.#rewind("reset", "learner"),
       settled: () => {
         if (this.#phase === "ready") this.#guard(() => this.#sendParts());
       },
       resized: () => {
         if (this.#phase !== "ready") return;
         this.#guard(() => {
-          const size = (this.#drawing as Drawing<Scene, State, Move>).size();
+          const size = (this.#drawing as D).size();
           this.#post({ jsonrpc: "2.0", method: "size", params: { version: this.#version, size } });
         });
       },
@@ -300,7 +593,7 @@ export class Shell<Scene, State extends Json, Move extends Json> {
   // A learner's move, played at the version of the state it is made on: a kind draws its
   // randomness from the place of the seed that version names, so a widget resumed there and a
   // repeat from the scene draw the same.
-  #play(move: Move): Taken {
+  #play(move: Move, by: "learner" | "tutor"): Taken {
     if (this.#phase !== "ready") return { ok: false, reason: "not-ready" };
     const played = this.#guard(() =>
       this.#kind.rules.play(this.#scene, this.#state, move, {
@@ -310,27 +603,34 @@ export class Shell<Scene, State extends Json, Move extends Json> {
     );
     if (played === undefined) return { ok: false, reason: failures.kind };
     if (!played.ok) return { ok: false, reason: played.reason };
-    // Every move the rules take is a change, one that lays no paint too: the learner made it.
-    // A move is JSON by the kind's schema, read-only as the kind holds it, and sent as it is.
-    const event = { by: "learner", move: move as StateParams["state"] } as const;
+    // Every move the rules take is a change, one that lays no paint too: someone made it. A move
+    // is JSON by the kind's schema, read-only as the kind holds it, and sent as it is.
+    const event = { by, move: move as StateParams["state"] } as const;
     this.#change(played.state, event, { move, animate: true });
     return { ok: true, version: this.#version };
   }
 
-  #rewind(rewind: "undo" | "reset"): boolean {
+  #rewind(rewind: "undo" | "reset", by: "learner" | "tutor"): boolean {
     if (this.#phase !== "ready") return false;
+    // The learner's undo after a reply takes back the whole of it; the tutor's within a reply
+    // takes back its last change. An undo or a reset that changes nothing leaves the reply open.
+    const batch = this.#batch;
+    const changes =
+      rewind === "undo"
+        ? this.#history.length > 0 || (batch?.open === true && batch.before !== undefined)
+        : !this.#same(this.#ground, this.#state);
+    if (!changes) return false;
+    if (by === "learner") this.#closeBatch();
+    else this.#openStep();
     let to: State | undefined;
     if (rewind === "undo") {
       to = this.#history.pop();
-    } else {
-      const start = this.#guard(() => this.#kind.rules.start(this.#scene));
-      if (start !== undefined && !this.#same(start, this.#state)) {
-        this.#history.push(this.#state);
-        to = start;
-      }
+    } else if (!this.#same(this.#ground, this.#state)) {
+      this.#history.push(this.#state);
+      to = this.#ground;
     }
     if (to === undefined) return false;
-    this.#change(to, { by: "learner", rewind }, { animate: true }, false);
+    this.#change(to, { by, rewind }, { animate: true }, false);
     return true;
   }
 
@@ -340,12 +640,9 @@ export class Shell<Scene, State extends Json, Move extends Json> {
 
   // The state changes: the version grows when the change is taken, before any animation ends,
   // and the host hears the whole state, the event, then the parts.
-  #change(
-    state: State,
-    event: StateParams["events"][number],
-    change: Change<Move>,
-    remember = true,
-  ): void {
+  #change(state: State, event: Event, change: Change<Move>, remember = true): void {
+    if (event.by === "learner") this.#closeBatch();
+    else if (event.by === "tutor") this.#openStep();
     if (remember) this.#history.push(this.#state);
     this.#state = state;
     this.#version += 1;
@@ -355,7 +652,7 @@ export class Shell<Scene, State extends Json, Move extends Json> {
       params: { version: this.#version, state: state as StateParams["state"], events: [event] },
     });
     this.#guard(() => {
-      const drawing = this.#drawing as Drawing<Scene, State, Move>;
+      const drawing = this.#drawing as D;
       drawing.show(this.#view(), {
         ...change,
         animate: change.animate && !this.#settings.reducedMotion,
@@ -365,7 +662,8 @@ export class Shell<Scene, State extends Json, Move extends Json> {
   }
 
   #sendParts(): void {
-    const drawn = (this.#drawing as Drawing<Scene, State, Move>).parts();
+    const drawing = this.#drawing as D;
+    const drawn = drawing.parts();
     this.#post({
       jsonrpc: "2.0",
       method: "parts",
@@ -374,6 +672,7 @@ export class Shell<Scene, State extends Json, Move extends Json> {
           ? { version: this.#version, moving: true }
           : { version: this.#version, parts: this.#stamp(drawn) },
     });
+    if (drawn !== undefined && this.#prune()) drawing.highlight([...this.#marks.keys()]);
   }
 
   // Each part with the version it last changed at: the current one where its look differs from
@@ -404,6 +703,11 @@ export class Shell<Scene, State extends Json, Move extends Json> {
   #fail(code: string, error: unknown): void {
     if (this.#phase === "failed") return;
     this.#phase = "failed";
+    // A call that fails the widget sends nothing of its own: the host last knew the state before.
+    if (this.#call !== undefined) {
+      this.#restore(this.#call.snapshot);
+      this.#call = undefined;
+    }
     this.#post({
       jsonrpc: "2.0",
       method: "failed",
@@ -412,10 +716,18 @@ export class Shell<Scene, State extends Json, Move extends Json> {
   }
 
   #error(id: RpcId | null, code: number, message: string): void {
-    this.#post({ jsonrpc: "2.0", id, error: { code, message: said(message) } });
+    this.#post(this.#errorOf(id, code, message));
+  }
+
+  #errorOf(id: RpcId | null, code: number, message: string): ToHost {
+    return { jsonrpc: "2.0", id, error: { code, message: said(message) } };
   }
 
   #post(message: ToHost): void {
+    if (this.#call !== undefined) {
+      this.#call.outbox.push(message);
+      return;
+    }
     try {
       this.#port.postMessage(message);
     } catch {
