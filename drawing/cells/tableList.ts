@@ -1,15 +1,18 @@
 // What the canvas draws of the sheet in perspective, worked out apart from the document as a list
 // in the order it is drawn — the sheet's shadow, the names of its rows and columns lying on the
-// table, its cells with their paint, the tabs of its lines, and the flap turning over a line,
-// farthest cell first —, and over it the marks and the cells' names, each item with its points
-// already on the canvas and its colour a token of the look with a shade. The canvas only plays the
-// list through `replay`, so the order, the numbers and the tones of the sheet are the prototype's,
-// which the tests hold — but for the flap's light and lines, which the look's tokens set by the
-// theme, so that on a light stage the flap reads apart —; the marks, which the prototype lacks,
-// take the flat drawing's look.
-import type { GridLine } from "./geometry.js";
+// table, its cells with what lies on them, its walls, the mirror line or the centre of a turn, the
+// tabs of its lines, the flap turning over a line, farthest cell first, and the pieces —, and over
+// it the marks and the cells' names, each item with its points already on the canvas and its
+// colour a token of the look with a shade. The canvas only plays the list through `replay`. A sheet
+// that folds and is painted is the prototype's, in its order, numbers and tones, which the tests
+// hold — but for the flap's light and lines, which the look's tokens set by the theme, so that on a
+// light stage the flap reads apart, and for a hole and a goal's cells, which read on either stage
+// as the rest of what the prototype lacks does: a hole dark with a whole edge, a goal outlined in
+// its colour over a band of the ink that reads on it.
+import type { Edge, GridLine } from "./geometry.js";
 import { LEAST_TEXT } from "./geometry.js";
 import type { Side } from "./gesture.js";
+import type { Extent, Wall } from "./picture.js";
 import {
   add,
   type Camera,
@@ -84,6 +87,12 @@ export interface Disc {
 
 export type Item = Fill | Stroke | Text | Disc;
 
+/** A number written in a cell, and the token of its ink, which reads on the paint under it. */
+export interface Written {
+  readonly text: string;
+  readonly token: string;
+}
+
 /** A cell as the canvas shows it. */
 export interface TableCell {
   /** The cell is cut out. */
@@ -94,6 +103,30 @@ export interface TableCell {
   readonly ink: number;
   /** The token the goal outlines it in, where the goal names it. */
   readonly goal?: string;
+  /** The token of the band under the goal's outline, where the goal has a colour. */
+  readonly goalUnder?: string;
+  /**
+   * The paper on it: its own face up, the back of a part folded over, or none — the table shows
+   * there; its own face where not given.
+   */
+  readonly paper?: "flat" | "back" | "none";
+  /** The number written in it. */
+  readonly number?: Written;
+  /** How many layers of paper lie on it; more than one shows in a badge. */
+  readonly layers?: number;
+  /** A punch went through the paper here. */
+  readonly punched?: boolean;
+  /** The pieces whose goal is to stand here, each by its glyph's name. */
+  readonly targets?: readonly string[];
+}
+
+/** A piece as the canvas shows it: its glyph's name, its centre on the plane and its diameter in cells. */
+export interface TablePiece {
+  readonly name: string;
+  readonly at: Vec3;
+  readonly size: number;
+  /** The learner has chosen it: the next cell tapped is where it goes. */
+  readonly selected: boolean;
 }
 
 /** The sheet as the canvas shows it. */
@@ -102,13 +135,23 @@ export interface TableSheet {
   readonly cols: number;
   /** Every cell, by its index. */
   readonly cells: readonly TableCell[];
-  /** The lines whose tabs stand at the sheet's edge. */
+  /** The lines whose tabs stand at the paper's edge. */
   readonly lines: readonly GridLine[];
   /** The lines marked along their length: the one under the pointer, the one chosen by keys. */
   readonly on: ReadonlySet<string>;
+  /** The paper's edge, where the tabs stand; the sheet's where not given. */
+  readonly edge?: Edge;
+  /** The rows and columns the paper covers, which its shadow and border keep to; the sheet where not given. */
+  readonly extent?: Extent;
+  readonly walls?: readonly Wall[];
+  /** The mirror line a goal of symmetry names. */
+  readonly mirror?: GridLine;
+  /** The goal asks for a quarter turn about the sheet's centre. */
+  readonly turn?: boolean;
+  readonly pieces?: readonly TablePiece[];
 }
 
-/** The flap turning over a line: its cells and the paint they carried as the fold began. */
+/** The flap turning over a line: its cells and what they carried as the fold began. */
 export interface TableFlap {
   readonly line: GridLine;
   readonly side: Side;
@@ -116,6 +159,10 @@ export interface TableFlap {
   readonly cells: readonly number[];
   /** The token of the paint on each of its cells that carried some. */
   readonly paint: ReadonlyMap<number, string>;
+  /** The cells whose top is the back of paper folded over before. */
+  readonly back?: ReadonlySet<number>;
+  /** The number written on each of its cells that carried one. */
+  readonly numbers?: ReadonlyMap<number, Written>;
 }
 
 /** Where the light comes from: above, from the near left. */
@@ -164,22 +211,227 @@ export function labelSize(scale: number, dpr: number): { size: number; every: nu
   return { size: least, every: Math.ceil(least / 100 / 0.8) };
 }
 
-// The word's space at a point of the plane: a hundredth of a cell to its unit, its x along the
-// rows and its y toward the near edge, as the prototype lays a word flat on the table.
-function wordMatrix(camera: Camera, at: Vec3): Text["matrix"] {
+type Matrix = Text["matrix"];
+
+// The word's space at a point of the plane, carried by xf where it lies on a flap: a hundredth of
+// a cell to its unit, its x along the rows and its y toward the near edge, as the prototype lays a
+// word flat on the table.
+function wordMatrix(camera: Camera, at: Vec3, xf: (v: Vec3) => Vec3 = (v) => v): Matrix {
   const e = 0.01;
-  const p = project(camera, at);
-  const a = project(camera, add(at, [e, 0, 0]));
-  const b = project(camera, add(at, [0, -e, 0]));
+  const p = project(camera, xf(at));
+  const a = project(camera, xf(add(at, [e, 0, 0])));
+  const b = project(camera, xf(add(at, [0, -e, 0])));
   const k = 1 / (e * 100);
   return [(a[0] - p[0]) * k, (a[1] - p[1]) * k, (b[0] - p[0]) * k, (b[1] - p[1]) * k, p[0], p[1]];
 }
 
+/** The size of a word written in a cell, a cell's name or a step's number, in a hundredth of a cell. */
+const IN_CELL = 24;
+
+/** The size of a cell's number, and of the count of layers in its badge, in a hundredth of a cell. */
+const NUMBER = 45;
+const LAYERS = 25;
+
+// The least size a word lying on the table takes, in its own units, so that it never reads smaller
+// than the drawing's least size.
+function leastSize(matrix: Matrix, dpr: number): number {
+  return (LEAST_TEXT * dpr) / (Math.hypot(matrix[0], matrix[1]) || 1);
+}
+
+// The size a word in a cell takes: no smaller than the least size, nor larger than half a cell.
+function lyingSize(matrix: Matrix, base: number, dpr: number): number {
+  return Math.min(50, Math.max(base, leastSize(matrix, dpr)));
+}
+
+/** A circle of the plane about a centre, as points, from its right going round toward the far edge. */
+function circle(at: Vec3, radius: number, n = 32): Vec3[] {
+  return Array.from({ length: n }, (_, i): Vec3 => {
+    const a = (i * 2 * Math.PI) / n;
+    return [at[0] + radius * Math.cos(a), at[1] + radius * Math.sin(a), at[2]];
+  });
+}
+
+// A shape of a glyph, in a square of side 1 about its centre, y down as the glyphs were drawn: an
+// outline of lines and cubic curves, or a circle.
+type Segment =
+  | readonly [number, number]
+  | readonly [number, number, number, number, number, number];
+type Shape =
+  | { readonly from: readonly [number, number]; readonly path: readonly Segment[] }
+  | { readonly circle: readonly [number, number, number] };
+
+// The pictograms of the pieces.
+const GLYPHS: Readonly<Record<string, readonly Shape[]>> = {
+  knight: [
+    {
+      from: [-0.17, 0.3],
+      path: [
+        [0.2, 0.3],
+        [0.2, 0.18],
+        [0.2, 0.02, 0.1, -0.06, 0.12, -0.2],
+        [0.02, -0.3],
+        [-0.06, -0.22],
+        [-0.22, -0.06],
+        [-0.18, 0.02],
+        [-0.04, -0.04],
+        [-0.12, 0.08, -0.17, 0.18, -0.17, 0.3],
+      ],
+    },
+  ],
+  bishop: [
+    {
+      from: [-0.18, 0.3],
+      path: [
+        [0.18, 0.3],
+        [0.12, 0.18],
+        [0.2, 0.06, 0.14, -0.12, 0, -0.22],
+        [-0.14, -0.12, -0.2, 0.06, -0.12, 0.18],
+      ],
+    },
+    { circle: [0, -0.26, 0.06] },
+  ],
+  step: [{ circle: [0, 0, 0.2] }],
+};
+
+/**
+ * A piece's glyph as outlines of points in its square, y down, each curve cut into eight lines;
+ * the plain piece's glyph for a name it lacks.
+ */
+export function glyph(name: string): readonly (readonly (readonly [number, number])[])[] {
+  const shapes = GLYPHS[name] ?? (GLYPHS.step as readonly Shape[]);
+  return shapes.map((shape) => {
+    if ("circle" in shape) {
+      const [cx, cy, r] = shape.circle;
+      return circle([cx, cy, 0], r, 20).map((p) => [p[0], p[1]] as const);
+    }
+    const points: (readonly [number, number])[] = [shape.from];
+    let [x0, y0] = shape.from;
+    for (const segment of shape.path) {
+      if (segment.length === 2) {
+        points.push(segment);
+        [x0, y0] = segment;
+        continue;
+      }
+      const [x1, y1, x2, y2, x3, y3] = segment;
+      for (let i = 1; i <= 8; i++) {
+        const t = i / 8;
+        const u = 1 - t;
+        points.push([
+          u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3,
+          u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3,
+        ]);
+      }
+      [x0, y0] = [x3, y3];
+    }
+    return points;
+  });
+}
+
+// A glyph laid on the plane about a point, its square size cells across.
+function glyphOn(name: string, at: Vec3, size: number): Vec3[][] {
+  return glyph(name).map((outline) =>
+    outline.map(([x, y]): Vec3 => [at[0] + x * size, at[1] - y * size, at[2]]),
+  );
+}
+
+/** The width of a wall, in cells. */
+export const WALL = 0.125;
+
+/**
+ * A wall's outline on the plane, between two cells side by side — below the cell at row, col, or
+ * to its right —: a band of the wall's width with round ends, an end at the sheet's border drawn in
+ * by half the width, so that the wall keeps to the sheet; an end inside the sheet stays where it
+ * is, its round end joining the next wall.
+ */
+export function wallOutline(wall: Wall, rows: number, cols: number): Vec3[] {
+  const r = WALL / 2;
+  const along = wall.below ? cols : rows;
+  const at = wall.below ? wall.col : wall.row;
+  const a = at + (at === 0 ? r : 0);
+  const b = at + 1 - (at + 1 === along ? r : 0);
+  // The wall in its own frame, s along it from its first cell, t across it; then on the plane.
+  const on = (s: number, t: number): Vec3 =>
+    wall.below
+      ? [s - cols / 2, rows / 2 - (wall.row + 1) + t, 0]
+      : [wall.col + 1 - cols / 2 + t, rows / 2 - s, 0];
+  const points: Vec3[] = [];
+  for (let i = 0; i <= 8; i++) {
+    const angle = Math.PI / 2 + (i * Math.PI) / 8;
+    points.push(on(a + r * Math.cos(angle), r * Math.sin(angle)));
+  }
+  for (let i = 0; i <= 8; i++) {
+    const angle = -Math.PI / 2 + (i * Math.PI) / 8;
+    points.push(on(b + r * Math.cos(angle), r * Math.sin(angle)));
+  }
+  return points;
+}
+
+/**
+ * The sign of a quarter turn about a point of the plane: three quarters of a circle, from its
+ * right going round the near side to its far side, the head of its arrow there, pointing the way
+ * the arc goes, and a dot at the centre.
+ */
+export function turnSign(
+  at: Vec3,
+  radius: number,
+): { readonly arc: Vec3[]; readonly head: Vec3[]; readonly dot: Vec3[] } {
+  const arc = Array.from({ length: 37 }, (_, i): Vec3 => {
+    const a = (-i * 1.5 * Math.PI) / 36;
+    return [at[0] + radius * Math.cos(a), at[1] + radius * Math.sin(a), at[2]];
+  });
+  const h = 0.45 * radius;
+  const top = at[1] + radius;
+  const head: Vec3[] = [
+    [at[0] + h, top, at[2]],
+    [at[0] - 0.4 * h, top + 0.75 * h, at[2]],
+    [at[0] - 0.4 * h, top - 0.75 * h, at[2]],
+  ];
+  return { arc, head, dot: circle(at, 0.06, 16) };
+}
+
+/**
+ * The badge in a cell's far right corner that holds the count of layers there, lying on the
+ * plane, wide and tall enough for its text at the size given, in a hundredth of a cell, and its
+ * text's centre. Its corners are round.
+ */
+export function badgeOutline(
+  rows: number,
+  cols: number,
+  index: number,
+  text: string,
+  size: number,
+): { readonly outline: Vec3[]; readonly at: Vec3 } {
+  const [x, y] = centre(rows, cols, index);
+  const height = Math.max(0.3, (1.3 * size) / 100);
+  const width = Math.max(0.42, (0.62 * size * text.length) / 100 + 0.1);
+  const right = x + 0.44;
+  const far = y + 0.44;
+  const r = height / 2;
+  const left = right - width;
+  const near = far - height;
+  const outline: Vec3[] = [];
+  for (let i = 0; i <= 8; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 8;
+    outline.push([right - r + r * Math.cos(a), near + r + r * Math.sin(a), 0]);
+  }
+  for (let i = 0; i <= 8; i++) {
+    const a = Math.PI / 2 + (i * Math.PI) / 8;
+    outline.push([left + r + r * Math.cos(a), near + r + r * Math.sin(a), 0]);
+  }
+  return { outline, at: [(left + right) / 2, near + r, 0] };
+}
+
+/** The count of layers a badge shows, unlike any number a cell carries. */
+export function layersText(layers: number): string {
+  return `×${layers}`;
+}
+
 /**
  * The list the canvas draws, in its order: the sheet's shadow, the names of the columns along the
- * near edge and of the rows along the left one, each cell, the paper under the flap shaded,
- * the sheet's border, each line's mark and tab, and last the flap, opaque, lit by lighting. dpr is
- * the canvas's pixels to a CSS pixel, which widths and the tabs' radius go by.
+ * near edge and of the rows along the left one, each cell with what lies on it, the paper under
+ * the flap shaded, the paper's border, the walls, the mirror line or the turn's sign, each line's
+ * mark and tab, the flap, opaque, lit by lighting, and the pieces. dpr is the canvas's pixels to
+ * a CSS pixel, which widths, the least size of words and the tabs' radius go by.
  */
 export function tableList(
   sheet: TableSheet,
@@ -197,12 +449,27 @@ export function tableList(
     alpha === undefined
       ? { kind: "fill", points: on(points), tone }
       : { kind: "fill", points: on(points), tone, alpha };
-  const stroke = (points: readonly Vec3[], tone: Tone, width: number): Stroke => ({
+  const stroke = (
+    points: readonly Vec3[],
+    tone: Tone,
+    width: number,
+    dash?: readonly [number, number],
+    closed = true,
+  ): Stroke => ({
     kind: "stroke",
     points: on(points),
-    closed: true,
+    closed,
     tone,
     width: width * dpr,
+    ...(dash === undefined ? {} : { dash: [dash[0] * dpr, dash[1] * dpr] as const }),
+  });
+  const word = (text: string, matrix: Matrix, size: number, weight: string, tone: Tone): Text => ({
+    kind: "text",
+    text,
+    matrix,
+    size,
+    weight,
+    tone,
   });
 
   const turning = flap !== undefined && flap.phi > 0.001;
@@ -214,14 +481,20 @@ export function tableList(
       if (to !== undefined && !sheet.cells[i]?.hole && !sheet.cells[to]?.hole) under.add(to);
     }
   }
+  // The paper's rectangle on the plane: the sheet's, or the rows and columns folded paper covers.
+  const extent = sheet.extent ?? { r0: 0, r1: rows - 1, c0: 0, c1: cols - 1 };
+  const x0 = extent.c0 - hw;
+  const x1 = extent.c1 + 1 - hw;
+  const y0 = hh - extent.r1 - 1;
+  const y1 = hh - extent.r0;
 
   items.push({
     kind: "fill",
     points: on([
-      [-hw + 0.08, -hh - 0.12, 0],
-      [hw + 0.08, -hh - 0.12, 0],
-      [hw + 0.08, hh - 0.12, 0],
-      [-hw + 0.08, hh - 0.12, 0],
+      [x0 + 0.08, y0 - 0.12, 0],
+      [x1 + 0.08, y0 - 0.12, 0],
+      [x1 + 0.08, y1 - 0.12, 0],
+      [x0 + 0.08, y1 - 0.12, 0],
     ]),
     tone: { token: "table-shadow" },
     blur: Math.round(6 * dpr),
@@ -247,18 +520,46 @@ export function tableList(
     });
   }
 
+  // What the goal asks of a cell, shown whether paper lies there or not: its outline, and the
+  // ring of a piece's goal round the piece's pale glyph.
+  const goals = (i: number, cell: TableCell, middle: Vec3) => {
+    if (cell.goal !== undefined) {
+      const outline = inset(rows, cols, i, cell.goalUnder === undefined ? 0.12 : 0.16);
+      if (cell.goalUnder !== undefined) {
+        items.push(stroke(outline, { token: cell.goalUnder }, 4.5));
+        items.push(stroke(outline, { token: cell.goal }, 2, [4, 3]));
+      } else items.push(stroke(outline, { token: cell.goal }, 1.2));
+    }
+    for (const target of cell.targets ?? []) {
+      for (const outline of glyphOn(target, middle, 0.62)) {
+        items.push(fill(outline, { token: "paper-ink" }, 0.2));
+      }
+      items.push(stroke(circle(middle, 0.4), { token: "amber" }, 2.4, [5, 4]));
+    }
+  };
+  // The badges of layers, drawn once every cell is, so that no cell after covers one that grows
+  // past its own cell to keep its words' least size.
+  const badges: Item[] = [];
   for (let i = 0; i < rows * cols; i++) {
     const cell = sheet.cells[i] as TableCell;
     if (cell.hole) {
-      items.push(stroke(inset(rows, cols, i, 0.06), { token: "gridline", shade: 0.85 }, 1.2));
+      const cut = inset(rows, cols, i, 0.08);
+      items.push(fill(cut, { token: "hole" }), stroke(cut, { token: "hole-edge" }, 1.4));
       continue;
     }
     if (moving.has(i) && turning) continue;
+    const middle = centre(rows, cols, i);
+    if (cell.paper === "none") {
+      items.push(stroke(inset(rows, cols, i, 0), { token: "gridline" }, 1, [2, 3]));
+      goals(i, cell, middle);
+      continue;
+    }
     const sh =
       under.has(i) && flap !== undefined
         ? lighting.under * Math.sin(Math.min(flap.phi, Math.PI / 2))
         : 0;
-    items.push(fill(inset(rows, cols, i, 0), { token: "paper", shade: 1 - sh }));
+    const face = cell.paper === "back" ? "paper-folded" : "paper";
+    items.push(fill(inset(rows, cols, i, 0), { token: face, shade: 1 - sh }));
     const ink = cell.paint === undefined ? 0 : cell.ink;
     if (ink > 0 && cell.paint !== undefined) {
       items.push(
@@ -269,22 +570,66 @@ export function tableList(
         ),
       );
     }
-    if (cell.goal !== undefined)
-      items.push(stroke(inset(rows, cols, i, 0.12), { token: cell.goal }, 1.2));
+    if (cell.number !== undefined) {
+      const matrix = wordMatrix(camera, middle);
+      items.push(
+        word(cell.number.text, matrix, lyingSize(matrix, NUMBER, dpr), "700", {
+          token: cell.number.token,
+        }),
+      );
+    }
+    if (cell.punched === true) {
+      const hole = circle(middle, 0.22);
+      items.push(fill(hole, { token: "stage" }), stroke(hole, { token: "muted" }, 1.2));
+    }
+    goals(i, cell, middle);
+    if ((cell.layers ?? 1) > 1) {
+      const text = layersText(cell.layers as number);
+      const first = badgeOutline(rows, cols, i, text, LAYERS);
+      const least = Math.max(LAYERS, leastSize(wordMatrix(camera, first.at), dpr));
+      const badge = badgeOutline(rows, cols, i, text, least);
+      badges.push(fill(badge.outline, { token: "badge" }));
+      badges.push(word(text, wordMatrix(camera, badge.at), least, "700", { token: "badge-ink" }));
+    }
     items.push(stroke(inset(rows, cols, i, 0), { token: "gridline" }, 1));
   }
+  items.push(...badges);
   items.push(
     stroke(
       [
-        [-hw, -hh, 0],
-        [hw, -hh, 0],
-        [hw, hh, 0],
-        [-hw, hh, 0],
+        [x0, y0, 0],
+        [x1, y0, 0],
+        [x1, y1, 0],
+        [x0, y1, 0],
       ],
       { token: "gridline", shade: 0.8 },
       1.4,
     ),
   );
+
+  for (const wall of sheet.walls ?? [])
+    items.push(fill(wallOutline(wall, rows, cols), { token: "wall" }));
+  if (sheet.mirror !== undefined) {
+    const p = linePos(rows, cols, sheet.mirror);
+    const ends: Vec3[] = sheet.mirror.vertical
+      ? [
+          [p, hh + 0.15, 0],
+          [p, -hh - 0.15, 0],
+        ]
+      : [
+          [-hw - 0.15, p, 0],
+          [hw + 0.15, p, 0],
+        ];
+    items.push(stroke(ends, { token: "violet" }, 2, [8, 5], false));
+  }
+  if (sheet.turn === true) {
+    const sign = turnSign([0, 0, 0], 0.35);
+    items.push(
+      stroke(sign.arc, { token: "violet" }, 2, undefined, false),
+      fill(sign.head, { token: "violet" }),
+      fill(sign.dot, { token: "violet" }),
+    );
+  }
 
   for (const line of sheet.lines) {
     const lit = sheet.on.has(line.name) || flap?.line.name === line.name;
@@ -308,7 +653,7 @@ export function tableList(
         dash: [6 * dpr, 5 * dpr],
       });
     }
-    const tab = tabPoint(rows, cols, line);
+    const tab = tabPoint(rows, cols, line, sheet.edge);
     const t = project(camera, tab);
     const radius = TAB.radius * dpr;
     items.push({
@@ -350,16 +695,37 @@ export function tableList(
         lighting.dim +
         (1 - lighting.dim) * Math.max(0, dot(front ? normal : mul(normal, -1), LIGHT));
       const quad = inset(rows, cols, i, 0).map(xf);
-      items.push(fill(quad, { token: front ? "paper" : "paper-back", shade: k }));
+      const face = flap.back?.has(i) === true ? "paper-folded" : "paper";
+      items.push(fill(quad, { token: front ? face : "paper-back", shade: k }));
       const paint = flap.paint.get(i);
       if (paint !== undefined) {
         items.push(
           fill(inset(rows, cols, i, 0.04).map(xf), { token: paint, shade: k }, front ? 1 : 0.22),
         );
       }
+      const number = flap.numbers?.get(i);
+      if (number !== undefined && front) {
+        const matrix = wordMatrix(camera, centre(rows, cols, i), xf);
+        items.push(
+          word(number.text, matrix, lyingSize(matrix, NUMBER, dpr), "700", { token: number.token }),
+        );
+      }
       items.push(
         stroke(quad, front ? { token: "flap-line" } : { token: "paper-back", shade: 0.85 }, 1),
       );
+    }
+  }
+
+  for (const piece of sheet.pieces ?? []) {
+    const disc = circle(piece.at, piece.size / 2);
+    items.push(fill(disc, { token: "piece" }));
+    items.push(
+      piece.selected
+        ? stroke(disc, { token: "amber" }, 3)
+        : stroke(disc, { token: "surface" }, 1.5),
+    );
+    for (const outline of glyphOn(piece.name, piece.at, piece.size)) {
+      items.push(fill(outline, { token: "piece-glyph" }));
     }
   }
   return items;
@@ -383,24 +749,14 @@ const MARK_LOOK: Readonly<
   "outcome unreachable": { token: "muted", width: 3, dash: [1, 4] },
 };
 
-/** The size of a word written in a cell, a cell's name or a step's number, in a hundredth of a cell. */
-const IN_CELL = 24;
-
-// The size a word lying on the table takes so that it never reads smaller than the drawing's least
-// size, nor grows past half a cell.
-function lyingSize(matrix: Text["matrix"], base: number, dpr: number): number {
-  const scale = Math.hypot(matrix[0], matrix[1]);
-  return Math.min(50, Math.max(base, (LEAST_TEXT * dpr) / (scale || 1)));
-}
-
 /**
  * The list the canvas draws over the sheet for its marks and the cells' names: a mark on a cell
- * rings its square, a mark on a line runs along it and rings its tab, each in its kind's look; a
- * label lies in the cell's corner or stands on the tab; names lie in each cell's upper left corner.
- * names gives each cell's name by its index, where they are shown.
+ * rings its square, a mark on a line runs along it and rings its tab, a mark on a piece rings it,
+ * each in its kind's look; a label lies in the cell's corner or stands on the tab; names lie in
+ * each cell's upper left corner. names gives each cell's name by its index, where they are shown.
  */
 export function markList(
-  sheet: Pick<TableSheet, "rows" | "cols" | "lines">,
+  sheet: Pick<TableSheet, "rows" | "cols" | "lines" | "edge" | "pieces">,
   cells: readonly string[],
   marks: readonly { readonly id: string; readonly kind: string; readonly label?: string }[],
   names: boolean,
@@ -435,6 +791,7 @@ export function markList(
     };
     const index = cells.indexOf(mark.id);
     const grid = sheet.lines.find((l) => l.name === mark.id);
+    const piece = sheet.pieces?.find((p) => p.name === mark.id);
     if (index >= 0) {
       items.push({
         kind: "stroke",
@@ -473,7 +830,7 @@ export function markList(
         width: line.width,
         dash: [6 * dpr, 5 * dpr],
       });
-      const [tx, ty] = project(camera, tabPoint(rows, cols, grid));
+      const [tx, ty] = project(camera, tabPoint(rows, cols, grid, sheet.edge));
       const r = (TAB.radius + 3) * dpr;
       items.push({
         kind: "stroke",
@@ -497,6 +854,13 @@ export function markList(
           tone: { token: look.token },
         });
       }
+    } else if (piece !== undefined) {
+      items.push({
+        kind: "stroke",
+        points: circle(piece.at, piece.size / 2 + 0.06).map((p) => project(camera, p)),
+        closed: true,
+        ...line,
+      });
     }
   }
   return items;

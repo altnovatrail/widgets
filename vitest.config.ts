@@ -36,7 +36,6 @@ export default defineConfig({
       exclude: [
         "**/*.test.ts",
         "**/*.check.ts",
-        "drawing/*/drawing.ts",
         "drawing/*/tableDrawing.ts",
         "drawing/*/bar.ts",
         "drawing/*/main.ts",

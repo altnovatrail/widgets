@@ -1,6 +1,6 @@
 // What the drawing shows of a scene and a state, worked out apart from the document: each place of
 // the sheet with what lies on it, the walls, the pieces, the lines a fold may follow, and the
-// scene's goal as the sheet shows it. The drawing lays this; the tests read it in Node.
+// scene's goal as the sheet shows it. The canvas draws this; the tests read it in Node.
 import { isObject } from "../../cores/json.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { cellAt, cellName, type Mark, marksOf, type State } from "../../kinds/cells/sheet.js";
@@ -213,33 +213,6 @@ export function picture(scene: Scene, state: State): Picture {
     turn: goalName === "quarter_turn_symmetric",
     opened,
   };
-}
-
-/**
- * The number written in a place, with the look's classes: on paint, the ink that reads on that
- * colour. Undefined where the place has none.
- */
-export function numberLook(
-  place: Place,
-): { readonly text: string; readonly kind: string } | undefined {
-  const number = place.mark?.number;
-  if (number === undefined) return undefined;
-  const color = place.mark?.color;
-  return { text: String(number), kind: color === undefined ? "number" : `number on-${color}` };
-}
-
-/** The count of layers a place shows in its badge, unlike any number a cell carries. */
-export function layersText(layers: number): string {
-  return `×${layers}`;
-}
-
-/**
- * The look's classes of a goal's cell, the band under its outline and the outline: both in the
- * goal's colour, the band in the ink that reads on it, so the outline shows on paper and on paint.
- */
-export function goalKinds(color: string | undefined): readonly [string, string] {
-  const tone = color === undefined ? "" : ` g-${color}`;
-  return [`goal-under${tone}`, `goal${tone}`];
 }
 
 /** What a place shows, as text: the shell takes the part for changed where this differs. */

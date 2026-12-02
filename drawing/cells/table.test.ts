@@ -5,7 +5,7 @@
 // work the same out by these modules and hold them to those numbers.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { type GridLine, gridLines } from "./geometry.ts";
+import { type GridLine, gridLines, LEAST_TEXT } from "./geometry.ts";
 import type { Side } from "./gesture.ts";
 import {
   advance,
@@ -48,9 +48,12 @@ import {
   type Vec3,
 } from "./table.ts";
 import {
+  badgeOutline,
+  glyph,
   type Item,
   LIGHTING,
   labelSize,
+  layersText,
   lightingOf,
   type Pen,
   replay,
@@ -58,6 +61,9 @@ import {
   type TableCell,
   type TableFlap,
   tableList,
+  turnSign,
+  WALL,
+  wallOutline,
 } from "./tableList.ts";
 
 const proto = JSON.parse(readFileSync(new URL("./table.prototype.json", import.meta.url), "utf8"));
@@ -412,6 +418,24 @@ function smallerSide(rows: number, cols: number, holes: ReadonlySet<number>, lin
 }
 
 describe("the spring", () => {
+  test("lays a flap that stays, as folded paper does, and is over once laid: no press and no opening", () => {
+    let stays: Turn | undefined = folding(true);
+    let opens: Turn | undefined = folding();
+    for (let frame = 0; frame < 600 && stays !== undefined; frame++) {
+      const laid = advance(stays, 1 / 60);
+      const turned = advance(opens as Turn, 1 / 60);
+      expect(laid.pressed).toBe(turned.pressed);
+      if (laid.pressed) {
+        expect(laid.turn).toBeUndefined();
+        expect(turned.turn?.phase).toBe("press");
+      } else expect(laid.turn?.phi).toBe(turned.turn?.phi);
+      stays = laid.turn;
+      opens = turned.turn;
+    }
+    expect(stays).toBeUndefined();
+    expect(folding(false)).not.toHaveProperty("stays");
+  });
+
   test("plays each fold frame by frame as the prototype's: the turn, the press, the paint and the end", () => {
     for (const s of proto.spring) {
       const line = lineNamed(4, 4, s.line);
@@ -600,7 +624,168 @@ const index = (name: string, cols: number) => {
   return ((row as string).charCodeAt(0) - 65) * cols + Number(col) - 1;
 };
 
+describe("what the canvas draws beyond the prototype", () => {
+  test("keeps the tabs at folded paper's edge, as the sheet's own without one", () => {
+    const v1 = lineNamed(4, 4, "v1");
+    const h1 = lineNamed(4, 4, "h1");
+    expect(tabPoint(4, 4, v1, { top: 0, right: 4 })).toEqual(tabPoint(4, 4, v1));
+    expect(tabPoint(4, 4, v1, { top: 2, right: 4 })[1]).toBeCloseTo(0.45);
+    expect(tabPoint(4, 4, h1, { top: 0, right: 1 })[0]).toBeCloseTo(-0.55);
+    const camera = tableCamera(4, 4, 640, 400);
+    const at = project(camera, tabPoint(4, 4, v1, { top: 2, right: 4 }));
+    expect(tabAt(camera, 4, 4, [v1], at, 1, { top: 2, right: 4 })).toBe(v1);
+    expect(tabAt(camera, 4, 4, [v1], at, 1)).toBeUndefined();
+    // Over the sheet's cells a tab takes its disc alone; beyond the sheet, a little more.
+    const off = (p: Vec2): Vec2 => [p[0] + 13, p[1]];
+    expect(tabAt(camera, 4, 4, [v1], off(at), 1, { top: 2, right: 4 })).toBeUndefined();
+    const beyond = project(camera, tabPoint(4, 4, v1));
+    expect(tabAt(camera, 4, 4, [v1], off(beyond), 1)).toBe(v1);
+  });
+
+  test("keeps a goal's signs on a cell the paper left, and lays the badges of layers over every cell", () => {
+    const camera = tableCamera(2, 2, 640, 400);
+    const cells: TableCell[] = [
+      { hole: false, ink: 0, paper: "none", goal: "red", goalUnder: "on-red", targets: ["step"] },
+      { hole: false, ink: 0, paper: "back", layers: 2 },
+      { hole: false, ink: 0 },
+      { hole: false, ink: 0 },
+    ];
+    const items = tableList(
+      { rows: 2, cols: 2, cells, lines: [], on: new Set() },
+      undefined,
+      camera,
+      1,
+    );
+    expect(items.filter((i) => i.kind === "stroke" && i.tone.token === "red")).toHaveLength(1);
+    expect(items.filter((i) => i.kind === "stroke" && i.tone.token === "amber")).toHaveLength(1);
+    const badge = items.findIndex((i) => i.kind === "fill" && i.tone.token === "badge");
+    const last = items.map((i) => i.kind === "fill" && i.tone.token === "paper").lastIndexOf(true);
+    expect(badge).toBeGreaterThan(last);
+  });
+
+  test("keeps a wall to the sheet, its round ends drawn in at the border and left to join inside", () => {
+    // Below A1, along the sheet's left border; to the right of B2, inside.
+    const edge = wallOutline({ row: 0, col: 0, below: true }, 3, 3);
+    const xs = edge.map((p) => p[0]);
+    expect(Math.min(...xs)).toBeCloseTo(-1.5, 9);
+    expect(Math.max(...xs)).toBeCloseTo(-0.5 + WALL / 2, 9);
+    for (const p of edge) expect(p[1]).toBeCloseTo(0.5, 0);
+    const inner = wallOutline({ row: 1, col: 1, below: false }, 3, 3);
+    const ys = inner.map((p) => p[1]);
+    expect(Math.min(...ys)).toBeCloseTo(-0.5 - WALL / 2, 9);
+    expect(Math.max(...ys)).toBeCloseTo(0.5 + WALL / 2, 9);
+    for (const p of inner) expect(Math.abs(p[0] - 0.5)).toBeLessThanOrEqual(WALL / 2 + 1e-9);
+  });
+
+  test("signs a quarter turn by three quarters of a circle with its arrow's head where it ends", () => {
+    const sign = turnSign([0, 0, 0], 1);
+    const [first, last] = [sign.arc[0] as Vec3, sign.arc.at(-1) as Vec3];
+    expect(first[0]).toBeCloseTo(1);
+    expect(first[1]).toBeCloseTo(0);
+    // Round the near side, from the right to the far side.
+    expect((sign.arc[12] as Vec3)[1]).toBeCloseTo(-1);
+    expect(last[0]).toBeCloseTo(0);
+    expect(last[1]).toBeCloseTo(1);
+    // The head's tip points on, to the right, along the way the arc goes there.
+    const tip = sign.head[0] as Vec3;
+    expect(tip[0]).toBeGreaterThan(0);
+    expect(tip[1]).toBeCloseTo(1);
+    for (const p of sign.head.slice(1)) expect(p[0]).toBeLessThan(0);
+  });
+
+  test("writes the count of layers in a badge never smaller than the least size, wide enough for it", () => {
+    expect(layersText(3)).toBe("×3");
+    const camera = tableCamera(26, 26, 640, 400);
+    const cells: TableCell[] = Array.from({ length: 26 * 26 }, (_, i) => ({
+      hole: false,
+      ink: 0,
+      ...(i === 0 ? { paper: "back" as const, layers: 12 } : {}),
+    }));
+    const items = tableList(
+      { rows: 26, cols: 26, cells, lines: [], on: new Set() },
+      undefined,
+      camera,
+      2,
+    );
+    const badge = items.find((i) => i.kind === "text" && i.text === "×12") as Extract<
+      Item,
+      { kind: "text" }
+    >;
+    expect(badge.size * Math.hypot(badge.matrix[0], badge.matrix[1])).toBeGreaterThanOrEqual(
+      LEAST_TEXT * 2 - 1e-9,
+    );
+    const small = badgeOutline(4, 4, 0, "×2", 25);
+    const large = badgeOutline(4, 4, 0, "×12", 80);
+    const width = (o: readonly Vec3[]) =>
+      Math.max(...o.map((p) => p[0])) - Math.min(...o.map((p) => p[0]));
+    expect(width(small.outline)).toBeCloseTo(0.42);
+    expect(width(large.outline)).toBeGreaterThan((0.62 * 80 * 3) / 100);
+    // Both lie in the cell's far right corner.
+    for (const o of [small.outline, large.outline]) {
+      expect(Math.max(...o.map((p) => p[0]))).toBeCloseTo(-1.5 + 0.44, 9);
+      expect(Math.max(...o.map((p) => p[1]))).toBeCloseTo(1.5 + 0.44, 9);
+    }
+  });
+
+  test("carries a cell's number and the folded paper's back on the flap's face, and hides them on its back", () => {
+    const camera = tableCamera(4, 4, 640, 400);
+    const v1 = lineNamed(4, 4, "v1");
+    const cells = Array.from({ length: 16 }, () => ({ hole: false, ink: 0 }));
+    const flap = (phi: number): TableFlap => ({
+      line: v1,
+      side: "a",
+      phi,
+      cells: sideCells(4, 4, new Set(), v1, "a"),
+      paint: new Map(),
+      back: new Set([4]),
+      numbers: new Map([[0, { text: "7", token: "paper-ink" }]]),
+    });
+    const sheet = { rows: 4, cols: 4, cells, lines: [], on: new Set<string>() };
+    const lifted = tableList(sheet, flap(Math.PI / 6), camera, 1);
+    expect(lifted.filter((i) => i.kind === "text" && i.text === "7")).toHaveLength(1);
+    expect(lifted.filter((i) => i.kind === "fill" && i.tone.token === "paper-folded")).toHaveLength(
+      1,
+    );
+    const over = tableList(sheet, flap((5 * Math.PI) / 6), camera, 1);
+    expect(over.filter((i) => i.kind === "text" && i.text === "7")).toHaveLength(0);
+    expect(over.filter((i) => i.kind === "fill" && i.tone.token === "paper-folded")).toHaveLength(
+      0,
+    );
+  });
+
+  test("runs the mirror line past the sheet, dashed, and draws a glyph for every piece", () => {
+    const camera = tableCamera(4, 4, 640, 400);
+    const v2 = lineNamed(4, 4, "v2");
+    const cells = Array.from({ length: 16 }, () => ({ hole: false, ink: 0 }));
+    const items = tableList(
+      { rows: 4, cols: 4, cells, lines: [], on: new Set(), mirror: v2 },
+      undefined,
+      camera,
+      1,
+    );
+    const mirror = items.find((i) => i.kind === "stroke" && i.tone.token === "violet") as Extract<
+      Item,
+      { kind: "stroke" }
+    >;
+    expect(mirror).toMatchObject({ closed: false, dash: [8, 5] });
+    expect(mirror.points[0]).toEqual(project(camera, [0, 2.15, 0]));
+    for (const name of ["knight", "bishop", "step", "rook"]) {
+      const outlines = glyph(name);
+      expect(outlines.length).toBeGreaterThan(0);
+      for (const outline of outlines) {
+        for (const [x, y] of outline)
+          expect(Math.max(Math.abs(x), Math.abs(y))).toBeLessThanOrEqual(0.5);
+      }
+    }
+    expect(glyph("rook")).toEqual(glyph("step"));
+    expect(glyph("bishop")).toHaveLength(2);
+  });
+});
+
 describe("the list the canvas draws", () => {
+  // A colour no other token of the prototype's palettes has, for the calls of a hole.
+  const HOLE = "#010203";
+
   test("draws each frame of a fold as the prototype's canvas drew it, call by call", () => {
     for (const f of proto.frames) {
       const { rows, cols } = f.scene.grid;
@@ -612,7 +797,16 @@ describe("the list the canvas draws", () => {
         red: palette.paint,
         "table-shadow": "rgba(25,30,28,.18)",
         "flap-line": palette.gridline,
+        hole: HOLE,
+        "hole-edge": HOLE,
       };
+      // A hole reads dark with a whole edge, where the prototype outlines the table there: its
+      // calls are left out on both sides, and the rest of the frame is the prototype's.
+      const prototypeHole = shade(palette.gridline, 0.85);
+      const cut = (
+        ops: readonly Record<string, unknown>[],
+        hole: (op: Record<string, unknown>) => boolean,
+      ) => ops.filter((op) => !hole(op));
       const width = Math.round(f.css[0] * f.dpr);
       const height = Math.round(f.css[1] * f.dpr);
       const eye: Eye = eyeOf(rows, cols, PRESETS.table);
@@ -680,7 +874,13 @@ describe("the list the canvas draws", () => {
           width,
           height,
         );
-        near(pen.ops, expected.ops, 0, `${f.name}, frame ${frame}`, 6e-6);
+        near(
+          cut(pen.ops, (op) => op.style === HOLE),
+          cut(expected.ops, (op) => op.op === "stroke" && op.style === prototypeHole),
+          0,
+          `${f.name}, frame ${frame}`,
+          6e-6,
+        );
       }
     }
   });
@@ -768,20 +968,45 @@ describe("the list the canvas draws", () => {
     const light = css.slice(0, css.indexOf(':root[data-theme="dark"]'));
     const camera = tableCamera(3, 3, 300, 200);
     const v1 = lineNamed(3, 3, "v1");
+    // Every kind of cell, wall, sign, piece and flap the canvas draws, the cells off the flap,
+    // which turns column 1.
+    const kinds: Record<number, TableCell> = {
+      1: { hole: false, ink: 1, paint: "red", number: { text: "7", token: "on-red" } },
+      2: { hole: false, ink: 0, goal: "blue", goalUnder: "on-blue", targets: ["knight"] },
+      4: {
+        hole: false,
+        ink: 0,
+        paper: "back",
+        layers: 2,
+        number: { text: "3", token: "paper-ink" },
+      },
+      5: { hole: false, ink: 0, punched: true, goal: "violet" },
+      7: { hole: false, ink: 0, paper: "none" },
+    };
     const items = tableList(
       {
         rows: 3,
         cols: 3,
-        cells: Array.from({ length: 9 }, (_, i) => ({
-          hole: i === 8,
-          ink: 1,
-          paint: "red",
-          ...(i === 4 ? { goal: "violet" } : {}),
-        })),
+        cells: Array.from({ length: 9 }, (_, i) => kinds[i] ?? { hole: i === 8, ink: 0 }),
         lines: gridLines(3, 3),
         on: new Set(["h1"]),
+        walls: [{ row: 0, col: 0, below: true }],
+        mirror: v1,
+        turn: true,
+        pieces: [
+          { name: "bishop", at: [0, 0, 0], size: 0.5, selected: true },
+          { name: "step", at: [1, 0, 0], size: 0.72, selected: false },
+        ],
       },
-      { line: v1, side: "a", phi: 2, cells: [0, 3, 6], paint: new Map([[0, "red"]]) },
+      {
+        line: v1,
+        side: "a",
+        phi: 2,
+        cells: [0, 3, 6],
+        paint: new Map([[0, "red"]]),
+        back: new Set([3]),
+        numbers: new Map([[0, { text: "7", token: "on-red" }]]),
+      },
       camera,
       1,
     );
@@ -791,14 +1016,28 @@ describe("the list the canvas draws", () => {
       ),
     );
     expect([...tokens].sort()).toEqual([
+      "amber",
+      "badge",
+      "badge-ink",
+      "blue",
       "gridline",
+      "hole",
+      "hole-edge",
       "muted",
+      "on-blue",
+      "on-red",
       "paper",
       "paper-back",
+      "paper-folded",
+      "paper-ink",
+      "piece",
+      "piece-glyph",
       "red",
+      "stage",
       "surface",
       "table-shadow",
       "violet",
+      "wall",
     ]);
     // The flap's face toward the eye has its own lines, and the light on it its numbers.
     for (const token of [...tokens, "flap-line", "flap-dim", "flap-under"]) {

@@ -3,7 +3,9 @@ import { describe, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
-import { goalKinds, layersText, numberLook, paperExtent, picture, placeLook } from "./picture.ts";
+import { paperExtent, picture, placeLook } from "./picture.ts";
+import { layersText } from "./tableList.ts";
+import { written } from "./tablePlay.ts";
 import { language, lineLabel, pieceLabel, placeLabel, refusal, rowLetter, text } from "./text.ts";
 import { cellsWidget } from "./widget.ts";
 
@@ -138,13 +140,11 @@ describe("the picture of a scene", () => {
       },
       operations: { paint: { color: "red" } },
     });
-    const [a1, a2, a3] = picture(scene, cells.start(scene)).places;
-    expect(numberLook(a1 as never)).toEqual({ text: "3", kind: "number on-yellow" });
-    expect(numberLook(a2 as never)).toEqual({ text: "8", kind: "number" });
-    expect(numberLook(a3 as never)).toBeUndefined();
+    const shown = picture(scene, cells.start(scene));
+    expect(written(shown, 0)).toEqual({ text: "3", token: "on-yellow" });
+    expect(written(shown, 1)).toEqual({ text: "8", token: "paper-ink" });
+    expect(written(shown, 2)).toBeUndefined();
     expect(layersText(2)).toBe("×2");
-    expect(goalKinds("blue")).toEqual(["goal-under g-blue", "goal g-blue"]);
-    expect(goalKinds(undefined)).toEqual(["goal-under", "goal"]);
   });
 
   test("gives a place a look that changes with what it shows", () => {

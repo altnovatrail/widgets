@@ -1,10 +1,8 @@
 // The first and only script of the widget's document: the shell listens for connect at once, as
 // the bundle runs, since the host posts it once, at the load of this document. This module alone
-// reaches the document's window, to give the shell its window and the drawings their document and
+// reaches the document's window, to give the shell its window and the drawing its document and
 // what the canvas reads of the window, its pixels and its look.
 import { startWidget } from "../../shell/index.js";
-import { ChosenDrawing } from "./chooser.js";
-import { CellsDrawing } from "./drawing.js";
 import { type Screen, TableDrawing } from "./tableDrawing.js";
 import { cellsWidget } from "./widget.js";
 
@@ -23,12 +21,5 @@ const screen: Screen = {
 
 startWidget(
   theWindow,
-  cellsWidget(
-    (surface) =>
-      new ChosenDrawing(
-        () => new CellsDrawing(theDocument, surface),
-        () => new TableDrawing(theDocument, screen, surface),
-        () => surface.resized(),
-      ),
-  ),
+  cellsWidget((surface) => new TableDrawing(theDocument, screen, surface)),
 );

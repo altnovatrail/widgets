@@ -1,8 +1,8 @@
 // The bundle of cells in Chromium, WebKit and Firefox, opened by the test host as the platform's
 // host opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look
 // alone run —, played by touch: each move of every scene vector the kind takes is a tap or a drag
-// on the parts the widget reports, and each state the widget then sends is the vector's; a scene
-// the canvas draws is played from both places of its eye, and with its motion run by Playwright's
+// on the parts the widget reports, and each state the widget then sends is the vector's; every
+// scene is played from both places of the canvas's eye, and with its motion run by Playwright's
 // clock. Every message the widget sends is held to the protocol by the test host. The engines are
 // those the environment's ENGINES names, all three without it.
 import { readdirSync, readFileSync } from "node:fs";
@@ -39,6 +39,7 @@ import {
   type Vec3,
 } from "./table.ts";
 
+type Tab = import("playwright").Page;
 type Part = { id: string; label: string; box: Box; changed: number };
 type Message = {
   method?: string;
@@ -66,17 +67,6 @@ const vectors = readdirSync(folder)
 
 const named = (file: string) => vectors.find((v) => v.file === file)?.vector as Vector;
 
-// The scenes the canvas draws: a sheet that folds and is painted, with no number on it and no goal
-// of symmetry.
-const canvasFiles = new Set([
-  "empty-fold.json",
-  "fold-2x6-hole.json",
-  "fold-4x4-a1.json",
-  "hole.json",
-  "limit.json",
-  "unreachable.json",
-]);
-
 // How long a fold's flap takes to lay over, be pressed and open again, frame by frame at 60 a
 // second, in milliseconds.
 function foldTime(): number {
@@ -87,6 +77,60 @@ function foldTime(): number {
     frames += 1;
   }
   return (frames * 1000) / 60;
+}
+
+const centre = (box: Box | undefined) => {
+  if (box === undefined) throw new Error("the widget reports no such part");
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+async function click(page: Tab, box: Box | undefined): Promise<void> {
+  const { x, y } = centre(box);
+  await page.mouse.click(x, y);
+}
+
+async function drag(page: Tab, from: Box | undefined, to: Box | undefined): Promise<void> {
+  const [a, b] = [centre(from), centre(to)];
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 8 });
+  await page.mouse.up();
+}
+
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/**
+ * A move of the kind as the learner makes it on the widget: a tab or a cell tapped, a piece tapped
+ * and then its cell, or a fold of paper dragged across its line in the sheet's middle row or
+ * column, from the cell beside the line on the side laid over to the cell across it.
+ */
+async function touch(page: Tab, scene: Vector["scene"], move: Step["move"]): Promise<void> {
+  const at = await partsOf(page);
+  const [op] = Object.keys(move) as [string];
+  const inner = move[op] as Record<string, unknown>;
+  const pieces = Object.keys(scene.operations).filter(
+    (o) => !["fold", "paint", "paper"].includes(o),
+  );
+  if (op === "fold") return click(page, at.get(inner.line as string));
+  if (op === "paint") return click(page, at.get(inner.cell as string));
+  if (op === "paper") {
+    const punch = inner.punch as { cell: string } | undefined;
+    if (punch !== undefined) return click(page, at.get(punch.cell));
+    const fold = inner.fold as { line: string; lay: string };
+    const k = Number(fold.line.slice(1));
+    const rows = [...at.keys()].filter((id) => /^[A-Z]1$/.test(id)).length;
+    const cols = [...at.keys()].filter((id) => /^A[0-9]+$/.test(id)).length;
+    const [near, far] = fold.lay === "left" || fold.lay === "top" ? [k - 1, k] : [k, k - 1];
+    const cell = (row: number, col: number) => at.get(`${letters[row]}${col + 1}`);
+    if (fold.line.startsWith("v")) {
+      const row = Math.floor(rows / 2);
+      return drag(page, cell(row, near), cell(row, far));
+    }
+    const col = Math.floor(cols / 2);
+    return drag(page, cell(near, col), cell(far, col));
+  }
+  if (pieces.length > 1 || Object.hasOwn(scene.operations, "paint")) await click(page, at.get(op));
+  return click(page, at.get(inner.to as string));
 }
 
 let built: Bundle;
@@ -175,56 +219,6 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
       return sum;
     });
 
-  const centre = (box: Box | undefined) => {
-    if (box === undefined) throw new Error("the widget reports no such part");
-    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  };
-
-  async function click(box: Box | undefined): Promise<void> {
-    const { x, y } = centre(box);
-    await tab.mouse.click(x, y);
-  }
-
-  async function drag(from: { x: number; y: number }, to: { x: number; y: number }): Promise<void> {
-    await tab.mouse.move(from.x, from.y);
-    await tab.mouse.down();
-    await tab.mouse.move(to.x, to.y, { steps: 8 });
-    await tab.mouse.up();
-  }
-
-  // A move of the kind as the learner makes it on the widget.
-  async function touch(scene: Vector["scene"], move: Step["move"]): Promise<void> {
-    const at = await parts();
-    const [op] = Object.keys(move) as [string];
-    const inner = move[op] as Record<string, unknown>;
-    const pieces = Object.keys(scene.operations).filter(
-      (o) => !["fold", "paint", "paper"].includes(o),
-    );
-    if (op === "fold") return click(at.get(inner.line as string));
-    if (op === "paint") return click(at.get(inner.cell as string));
-    if (op === "paper") {
-      const punch = inner.punch as { cell: string } | undefined;
-      if (punch !== undefined) return click(at.get(punch.cell));
-      const fold = inner.fold as { line: string; lay: string };
-      const a1 = at.get("A1") as Box;
-      const size = a1.width;
-      const k = Number(fold.line.slice(1));
-      const rows = [...at.keys()].filter((id) => /^[A-Z]1$/.test(id)).length;
-      const cols = [...at.keys()].filter((id) => /^A[0-9]+$/.test(id)).length;
-      const first = fold.lay === "left" || fold.lay === "top" ? -0.5 : 0.5;
-      if (fold.line.startsWith("v")) {
-        const x = a1.x + k * size;
-        const y = a1.y + (rows * size) / 2;
-        return drag({ x: x + first * size, y }, { x: x - first * size, y });
-      }
-      const y = a1.y + k * size;
-      const x = a1.x + (cols * size) / 2;
-      return drag({ x, y: y + first * size }, { x, y: y - first * size });
-    }
-    if (pieces.length > 1 || Object.hasOwn(scene.operations, "paint")) await click(at.get(op));
-    return click(at.get(inner.to as string));
-  }
-
   async function stateAt(version: number, made = ""): Promise<Json> {
     await tab
       .waitForFunction(
@@ -253,19 +247,18 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     expect(at.get("A1")?.width).toBeGreaterThan(10);
   });
 
-  test("plays every vector's moves by touch, from both places on the canvas, and reports the vectors' states", async () => {
+  test("plays every vector's moves by touch, from both places of the eye, and reports the vectors' states", async () => {
     for (const { file, vector } of vectors) {
-      const places = canvasFiles.has(file) ? [false, true] : [false];
       for (const [sequence, turned] of vector.sequences.flatMap((q) =>
-        places.map((p) => [q, p] as const),
+        [false, true].map((p) => [q, p] as const),
       )) {
         await open(vector.scene, { seed: vector.seed });
-        expect(await (await switcher()).isVisible(), file).toBe(canvasFiles.has(file));
+        expect(await (await switcher()).isVisible(), file).toBe(true);
         if (turned) await other();
         let version = 0;
         for (const step of sequence) {
           if (step.state === undefined) continue;
-          await touch(vector.scene, step.move);
+          await touch(tab, vector.scene, step.move);
           version += 1;
           const state = await stateAt(version, `${file}: ${JSON.stringify(step.move)}`);
           await quiet();
@@ -281,7 +274,7 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     await open(vectors.find((v) => v.file === "fold-4x4-a1.json")?.vector.scene, {
       reduced_motion: false,
     });
-    await click((await parts()).get("v2"));
+    await click(tab, (await parts()).get("v2"));
     expect(await stateAt(1)).toEqual({ marks: { A1: { color: "red" }, A4: { color: "red" } } });
     const sent = await messages();
     expect(sent.some((m) => m.method === "parts" && m.params?.moving === true)).toBe(true);
@@ -305,7 +298,7 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
             (m.result?.version === 0 && Array.isArray(m.result.parts)),
         ),
     );
-    await click((await parts()).get("v2"));
+    await click(tab, (await parts()).get("v2"));
     // The learner's undo while the fold still turns, sent at once, with no wait for the button.
     const frame = await widgetFrame(tab);
     await frame.getByRole("button", { name: "Undo" }).dispatchEvent("click");
@@ -328,7 +321,7 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     async (_, turned) => {
       await open(named("fold-4x4-a1.json").scene);
       if (turned) await other();
-      await click((await parts()).get("h1"));
+      await click(tab, (await parts()).get("h1"));
       await stateAt(1);
       const frame = await widgetFrame(tab);
       await frame.getByRole("button", { name: "Undo" }).click();
@@ -352,96 +345,6 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     },
   );
 
-  test(
-    "lays the tutor's showings, the solver's and the cells' names, and clears them, in SVG",
-    slow,
-    async () => {
-      await open({
-        sheet: { rows: 4, cols: 4, marks: { A1: { color: "red", number: 1 } } },
-        operations: { fold: { color: "red" } },
-        goal: { all_painted: { color: "red" } },
-      });
-      const frame = await widgetFrame(tab);
-      const count = (selector: string) =>
-        frame.evaluate(
-          (s) =>
-            (
-              globalThis as unknown as {
-                document: { querySelectorAll(s: string): ArrayLike<unknown> };
-              }
-            ).document.querySelectorAll(s).length,
-          selector,
-        );
-      const call = (handle: string, batch: number) =>
-        tab.evaluate((params) => (globalThis as unknown as Page).host.request("call", params), {
-          handle,
-          arguments: {},
-          version: 0,
-          batch,
-        });
-      for (const handle of ["show_names", "show_best_path", "show_outcomes", "show_distance"]) {
-        expect(await call(handle, 1), handle).toMatchObject({ result: { outcome: "done" } });
-      }
-      expect(await count(".cellname")).toBe(16);
-      expect(await count("circle.path")).toBe(4);
-      // Each number of the path, on a vertical line's tab or a horizontal one's, lies in the drawing.
-      const inside = await frame.evaluate(() => {
-        type Box = { left: number; right: number; top: number; bottom: number };
-        const doc = (
-          globalThis as unknown as {
-            document: {
-              querySelector(s: string): { getBoundingClientRect(): Box };
-              querySelectorAll(s: string): ArrayLike<{ getBoundingClientRect(): Box }>;
-            };
-          }
-        ).document;
-        const svg = doc.querySelector("svg").getBoundingClientRect();
-        return Array.from(doc.querySelectorAll(".step-number")).map((t) => {
-          const b = t.getBoundingClientRect();
-          return (
-            b.left >= svg.left && b.right <= svg.right && b.top >= svg.top && b.bottom <= svg.bottom
-          );
-        });
-      });
-      expect(inside).toEqual([true, true, true, true]);
-      expect(await count(".outcome")).toBeGreaterThan(0);
-      expect(await frame.locator(".solver").textContent()).toBe("Moves to the goal: 4");
-      expect(await call("clear", 1)).toMatchObject({ result: { outcome: "done" } });
-      expect(await count(".cellname")).toBe(0);
-      expect(await count(".path")).toBe(0);
-      expect(await frame.locator(".solver").isHidden()).toBe(true);
-    },
-  );
-
-  test("keeps its words to their least size on the largest sheet", slow, async () => {
-    await open({ sheet: { rows: 26, cols: 26 }, operations: { step: { cell: "A1" } } });
-    const frame = await widgetFrame(tab);
-    // Each row's and column's name, its font's size in CSS pixels as the sheet is laid.
-    const sizes = await frame.evaluate(() => {
-      type Text = object;
-      const page = globalThis as unknown as {
-        getComputedStyle(t: Text): { fontSize: string };
-        document: {
-          querySelector(s: string): {
-            getBoundingClientRect(): { width: number; height: number };
-            viewBox: { baseVal: { width: number; height: number } };
-          };
-          querySelectorAll(s: string): ArrayLike<Text>;
-        };
-      };
-      const svg = page.document.querySelector("svg");
-      // The viewBox is laid whole in the element's box, at the smaller of its two scales.
-      const box = svg.getBoundingClientRect();
-      const view = svg.viewBox.baseVal;
-      const scale = Math.min(box.width / view.width, box.height / view.height);
-      return Array.from(page.document.querySelectorAll("text.name")).map(
-        (t) => Number.parseFloat(page.getComputedStyle(t).fontSize) * scale,
-      );
-    });
-    expect(sizes).toHaveLength(52);
-    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10.99);
-  });
-
   test.each([
     ["on the table", false],
     ["from above", true],
@@ -452,7 +355,7 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
       const { scene } = named("empty-fold.json");
       await open(scene, { reduced_motion: false });
       if (turned) await other();
-      await click((await parts()).get("v1"));
+      await click(tab, (await parts()).get("v1"));
       const state = await stateAt(1);
       await settled(tab);
       await tab.mouse.move(0, 0);
@@ -732,20 +635,15 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
       ["on the table", false],
       ["from above", true],
     ])(
-      "plays the folds and paint of the canvas's vectors with their motion, %s",
+      "plays every vector's moves with their motion, %s",
       async (_, turned) => {
-        for (const file of canvasFiles) {
-          const vector = named(file);
+        for (const { file, vector } of vectors) {
           for (const sequence of vector.sequences) {
             await openPaused(vector.scene, turned);
             let version = 0;
             for (const step of sequence) {
               if (step.state === undefined) continue;
-              const [op] = Object.keys(step.move) as [string];
-              const inner = step.move[op] as Record<string, string>;
-              const at = await partsOf(page);
-              const box = at.get((inner.line ?? inner.cell) as string) as Box;
-              await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+              await touch(page, vector.scene, step.move);
               version += 1;
               const state = await waitState(version, `${file}: ${JSON.stringify(step.move)}`);
               expect(canonicalKey(state), `${file}: ${JSON.stringify(step.move)}`).toBe(

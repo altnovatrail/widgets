@@ -84,11 +84,10 @@ async function shots(folder: string, names: readonly string[]): Promise<void> {
               { scene, theme, resume },
             );
             await settled(tab);
-            // A scene the canvas draws, from both places of its eye, each named; the switch
-            // moves the eye at once with reduced motion.
+            // From both places of the canvas's eye, each named; the switch moves the eye at
+            // once with reduced motion.
             const frame = tab.frameLocator("#widget iframe");
-            const canvas = (await frame.locator("canvas").count()) > 0;
-            for (const turn of canvas ? [false, true] : [false]) {
+            for (const turn of [false, true]) {
               if (turn) {
                 const count = await tab.evaluate(
                   () => (globalThis as unknown as Page).host.messages.length,
@@ -100,9 +99,7 @@ async function shots(folder: string, names: readonly string[]): Promise<void> {
                 );
                 await settled(tab);
               }
-              const view = canvas
-                ? `-${await frame.locator("canvas").getAttribute("data-view")}`
-                : "";
+              const view = `-${await frame.locator("canvas").getAttribute("data-view")}`;
               const file = join(folder, `${name}${suffix}${view}-${engine}-${theme}.png`);
               await tab.locator("#widget iframe").screenshot({ path: file });
               written.push(file);
@@ -120,7 +117,7 @@ async function shots(folder: string, names: readonly string[]): Promise<void> {
     [
       "# Screenshots of the drawing of cells",
       "",
-      "Each scene vector of `kinds/cells/vectors/` that the kind takes, as given and, with `+end`, where its first sequence ends; a scene the canvas draws from both places of its eye, `-table` and `-above`; in Chromium, WebKit and Firefox, light and dark, the interface in Russian.",
+      "Each scene vector of `kinds/cells/vectors/` that the kind takes, as given and, with `+end`, where its first sequence ends; from both places of the canvas's eye, `-table` and `-above`; in Chromium, WebKit and Firefox, light and dark, the interface in Russian.",
       "Taken again by `just look <folder>`.",
       "",
       ...written.map((file) => `- [${basename(file)}](${basename(file)})`),

@@ -7,10 +7,11 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д15.
+Numbers are not reused: next — Д16.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
 | Д1 | `docs/draft/` — four research and prototype pages in Russian, the repository's starting material; SonarCloud and CodeQL leave them out | the setup of the repository | a session reads a draft as the current design, where the documents and spec say otherwise | T15 of `run/TASKS.md`, put off by the author: not before E4 is done, and only on the author's consent; delete the folder, its line in `docs/README.md` and its exclusions; the pages stay readable in git at commit `503200d` |
 | Д6 | The limit of `cells` counts states, not the marks they carry: a sheet of 26 × 26 with a mark on every cell, under folds, stops at the limit after about a second at full speed and four on the stand-in for a phone (measurements 2.2), where the scenes measured with few marks end within one | T18 | a scene whose states carry hundreds of marks enters a module within the limit and makes a hint on a device wait seconds; no scene of the course comes near it | before a class puts a sheet larger than 8 × 8 with marks on most of its cells under moves: a limit of the work — the states times the marks and moves each carries — or the build refusing such a scene, measured by `just graphs` |
 | Д7 | The stand-in for a phone is Chromium on the measuring laptop with its processor slowed six times: no device is measured, so the margin is not confirmed, and WebKit on an iPhone is measured only at full speed on the laptop | T18 | a phone slower than the stand-in waits longer than a second for a hint on the largest scenes the limit takes | the author's decision: the same scenes measured on a low-end Android phone and an iPhone, before the first interactive lessons reach learners |
+| Д15 | `scripts/graphs.test.ts` measures whole graphs under Vitest's default 5 s timeout: alone it takes about a second, but once in a local `just ci` of T28 (e), beside the engines' tests that now play every scene vector from both places of the eye, it ran past 5 s; the run again passed | T28 | `ci-test` fails now and then for load alone, and a red check is rerun without a cause | if it fails once in CI: give the test a timeout of its own, or run the measuring outside the engines' tests' run |

@@ -46,11 +46,17 @@ export interface Turn {
   readonly hold: number;
   /** Whether it has been pressed: the fold took place and its paint passed. */
   readonly folded: boolean;
+  /** The flap stays where it is laid, as folded paper does: it is over once it settles there. */
+  readonly stays?: boolean;
 }
 
-/** A flap laid over by a tab, a key or a handle: flat, still, on its way down. */
-export function folding(): Turn {
-  return { phi: 0, om: 0, target: Math.PI, phase: "fold", hold: 0, folded: false };
+/**
+ * A flap laid over by a tab, a key or a handle: flat, still, on its way down; one that stays is
+ * over once laid.
+ */
+export function folding(stays = false): Turn {
+  const turn: Turn = { phi: 0, om: 0, target: Math.PI, phase: "fold", hold: 0, folded: false };
+  return stays ? { ...turn, stays } : turn;
 }
 
 /** What one step or one frame did: the turn after it, undefined once over, and whether the flap was pressed in it. */
@@ -62,7 +68,7 @@ export interface Stepped {
 /**
  * One step of the turn, dt seconds: the spring pulls the flap toward its target, the sheet and the
  * table turn it back with a part of its speed, and where it has settled on its way down it is
- * pressed — the paint passes then —, and on its way back it is over.
+ * pressed — the paint passes then —, or is over where it stays, and on its way back it is over.
  */
 export function step(turn: Turn, dt: number): Stepped {
   if (turn.phase === "drag") return { turn, pressed: false };
@@ -86,6 +92,7 @@ export function step(turn: Turn, dt: number): Stepped {
     if (om < 0) om = -om * SPRING.bounce;
   }
   if (Math.abs(turn.target - phi) < SPRING.near && Math.abs(om) < SPRING.still) {
+    if (turn.phase === "fold" && turn.stays === true) return { turn: undefined, pressed: true };
     if (turn.phase === "fold") {
       return {
         turn: {

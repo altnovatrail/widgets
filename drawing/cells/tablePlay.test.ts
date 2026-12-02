@@ -6,14 +6,13 @@ import { cells } from "../../kinds/cells/index.ts";
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import type { DrawnPart } from "../../shell/widget.ts";
-import { ChosenDrawing, type Sheet } from "./chooser.ts";
 import { arrow } from "./gesture.ts";
 import { inked, type Picture, picture } from "./picture.ts";
 import { layerKeeper, sheetMarks } from "./showing.ts";
-import { SPRING } from "./spring.ts";
+import { advance, folding, SPRING, type Turn } from "./spring.ts";
 import { type Camera, cameraOf, eyeOf, fitOf, MOVE, PRESETS, sheetBox, TAP_SLOP } from "./table.ts";
-import { markList } from "./tableList.ts";
-import { firstPosition, onCanvas, type Position, TablePlay } from "./tablePlay.ts";
+import { type Item, markList } from "./tableList.ts";
+import { firstPosition, type Position, pieceSpots, SLIDE, TablePlay } from "./tablePlay.ts";
 
 function read(input: unknown): Scene {
   const read = cells.read(input);
@@ -74,105 +73,13 @@ const middle = (b: { x: number; y: number; width: number; height: number }) =>
   [b.x + b.width / 2, b.y + b.height / 2] as const;
 const origin = { x: 0, y: 0 };
 
-describe("which drawing lays a scene", () => {
-  test("the canvas takes a sheet that folds and is painted, the flat drawing the rest", () => {
-    expect(onCanvas(fold4)).toBe(true);
-    expect(onCanvas(paint3)).toBe(true);
-    expect(onCanvas(read({ sheet: { rows: 2, cols: 2 }, operations: {} }))).toBe(true);
-    for (const input of [
-      {
-        sheet: { rows: 2, cols: 2, marks: { A1: { number: 3 } } },
-        operations: { paint: { color: "red" } },
-      },
-      {
-        sheet: { rows: 2, cols: 2, walls: [["A1", "A2"]] },
-        operations: { paint: { color: "red" } },
-      },
-      { sheet: { rows: 2, cols: 2 }, operations: { step: { cell: "A1" } } },
-      { sheet: { rows: 2, cols: 2 }, operations: { paper: {} } },
-      {
-        sheet: { rows: 2, cols: 2 },
-        operations: { paint: { color: "red" } },
-        goal: { mirror_symmetric: { line: "v1", color: "red" } },
-      },
-    ]) {
-      expect(onCanvas(read(input)), JSON.stringify(input)).toBe(false);
-    }
-  });
-
+describe("the eye's first place", () => {
   test("the eye first stands on the table over a small sheet, above a large one", () => {
     expect(firstPosition(4, 4)).toBe("table");
     expect(firstPosition(8, 8)).toBe("table");
     expect(firstPosition(2, 9)).toBe("above");
     expect(firstPosition(26, 26)).toBe("above");
     expect(new TablePlay(picture(fold4, cells.start(fold4))).position).toBe("table");
-  });
-
-  test("the chosen drawing lays a scene by the one that draws it, and changes it with the scene", () => {
-    const made: string[] = [];
-    const calls: string[] = [];
-    const fake = (name: string): Sheet => {
-      made.push(name);
-      const call =
-        (what: string) =>
-        (..._: unknown[]) => {
-          calls.push(`${name}.${what}`);
-          return undefined;
-        };
-      return {
-        start: call("start"),
-        show: call("show"),
-        settings: call("settings"),
-        parts: () => [],
-        size: () => ({ ratio: name === "canvas" ? 1.6 : 1 }),
-        highlight: call("highlight"),
-        clear: call("clear"),
-        camera: call("camera"),
-        names: call("names"),
-        solver: call("solver"),
-        stop: call("stop"),
-      };
-    };
-    let resized = 0;
-    const chosen = new ChosenDrawing(
-      () => fake("flat"),
-      () => fake("canvas"),
-      () => {
-        resized += 1;
-      },
-    );
-    expect(() => chosen.parts()).toThrow();
-    const settings = { language: "en", theme: "light", reducedMotion: false } as const;
-    const view = (scene: Scene) => ({ scene, state: cells.start(scene), version: 0 });
-    chosen.start(view(fold4), settings);
-    chosen.show(view(fold4), { animate: false });
-    chosen.settings(settings);
-    chosen.highlight([]);
-    chosen.clear();
-    chosen.camera([]);
-    chosen.names();
-    chosen.solver("distance", { distance: 0, next: [], best: [], layers: [] }, 0);
-    expect(chosen.size()).toEqual({ ratio: 1.6 });
-    expect(chosen.parts()).toEqual([]);
-    const pieces = read({ sheet: { rows: 2, cols: 2 }, operations: { step: { cell: "A1" } } });
-    chosen.show(view(pieces), { animate: false });
-    expect(chosen.size()).toEqual({ ratio: 1 });
-    chosen.stop();
-    expect(made).toEqual(["canvas", "flat"]);
-    expect(resized).toBe(1);
-    expect(calls).toEqual([
-      "canvas.start",
-      "canvas.show",
-      "canvas.settings",
-      "canvas.highlight",
-      "canvas.clear",
-      "canvas.camera",
-      "canvas.names",
-      "canvas.solver",
-      "canvas.stop",
-      "flat.start",
-      "flat.stop",
-    ]);
   });
 });
 
@@ -411,10 +318,12 @@ describe("paint, taps and marks on the canvas", () => {
     expect(late.animating).toBe(false);
     const blue = late.items.find((i) => i.kind === "fill" && i.tone.token === "blue");
     expect(blue).toMatchObject({ alpha: 1 });
-    // The goal's cell is outlined in violet, as the prototype has it.
-    expect(
-      late.items.some((i) => i.kind === "stroke" && i.tone.token === "violet" && i.closed),
-    ).toBe(true);
+    // The goal's cell is outlined in the goal's colour, dashed, over a band of the ink that reads
+    // on it.
+    const under = late.items.findIndex((i) => i.kind === "stroke" && i.tone.token === "on-blue");
+    expect(under).toBeGreaterThan(0);
+    expect(late.items[under + 1]).toMatchObject({ kind: "stroke", tone: { token: "blue" } });
+    expect(late.items[under + 1]).toHaveProperty("dash");
   });
 
   test("a finger's drift on a small cell is still a tap, and a drag past it is none", () => {
@@ -629,5 +538,180 @@ describe("what the two drawings share", () => {
     expect(arrow(sheet, 5, "ArrowLeft")).toBe(4);
     expect(arrow(sheet, 5, "ArrowDown")).toBe(9);
     expect(arrow(sheet, 5, "Enter")).toBeUndefined();
+  });
+});
+
+describe("pieces on the canvas", () => {
+  const two = read({
+    sheet: { rows: 3, cols: 3 },
+    operations: { knight: { cell: "A1" }, bishop: { cell: "C1" } },
+    goal: { bishop_on: { cell: "A3" } },
+  });
+  const pieceFills = (items: readonly Item[]) =>
+    items.filter(
+      (i): i is Extract<Item, { kind: "fill" }> => i.kind === "fill" && i.tone.token === "piece",
+    );
+  const near = (a: readonly number[], b: readonly number[]) =>
+    Math.hypot((a[0] ?? 0) - (b[0] ?? 0), (a[1] ?? 0) - (b[1] ?? 0)) < 2;
+  const discCentre = (fill: Extract<Item, { kind: "fill" }>) => {
+    const xs = fill.points.map((p) => p[0]);
+    const ys = fill.points.map((p) => p[1]);
+    return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  };
+
+  test("stand alone in a cell's middle, or two to a cell side by side", () => {
+    const shown = picture(two, cells.start(two));
+    const spots = pieceSpots(shown);
+    expect(spots.get("knight")).toMatchObject({ at: [-1, 1, 0], size: 0.72 });
+    const together = picture(two, { ...cells.start(two), bishop_at: "A1" });
+    const both = pieceSpots(together);
+    expect(both.get("knight")?.size).toBe(0.5);
+    expect(both.get("knight")?.at[0]).toBeLessThan(both.get("bishop")?.at[0] as number);
+  });
+
+  test("are parts with their labels, framed by the camera, a tap on one chooses it and the next cell sends it there", () => {
+    const play = laid(two, "above");
+    const parts = play.parts("en", origin);
+    expect(parts?.find((p) => p.id === "knight")).toMatchObject({
+      label: "Knight on A1",
+      look: "A1",
+    });
+    const knight = box(parts, "knight");
+    expect(knight.width).toBeLessThan(box(parts, "A1").width);
+    expect(play.down(middle(knight), 0)).toBeUndefined();
+    const touch = play.up(10);
+    expect(touch).toEqual({ kind: "cell", index: 0, piece: "knight" });
+    expect(play.tapCell(0, "knight")).toBeUndefined();
+    expect(play.selected).toBe("knight");
+    const ringed = play.draw(20, [], false).items;
+    expect(ringed.some((i) => i.kind === "stroke" && i.tone.token === "amber" && i.closed)).toBe(
+      true,
+    );
+    expect(play.tapCell(7)).toEqual({ knight: { to: "C2" } });
+    expect(play.selected).toBeUndefined();
+    // The goal's circle holds the piece's own glyph, pale.
+    expect(
+      ringed.some((i) => i.kind === "fill" && i.tone.token === "paper-ink" && i.alpha === 0.2),
+    ).toBe(true);
+    play.frameParts(["knight"]);
+    settle(play, 20);
+    expect(box(play.parts("en", origin), "knight").width).toBeGreaterThan(knight.width);
+    // A mark on a piece rings it.
+    const marks = play.draw(5000, [{ id: "bishop", kind: "highlight" }], false).items;
+    expect(marks.at(-1)).toMatchObject({ kind: "stroke", tone: { token: "violet" }, closed: true });
+  });
+
+  test("dragged onto another cell goes there, from where it was let go; dragged back home, stays", () => {
+    const play = laid(two, "above");
+    const parts = play.parts("en", origin);
+    const bishop = middle(box(parts, "bishop"));
+    const a3 = middle(box(parts, "A3"));
+    play.down(bishop, 0);
+    expect(play.move([bishop[0] + 3, bishop[1]], 10)).toBe(false);
+    expect(play.move(a3, 20)).toBe(true);
+    const carried = pieceFills(play.draw(20, [], false).items);
+    expect(carried.some((fill) => near(discCentre(fill), a3))).toBe(true);
+    expect(play.up(30)).toEqual({ kind: "drop", piece: "bishop", index: 2 });
+    const after = played(two, cells.start(two), { bishop: { to: "A3" } });
+    play.show(picture(two, after), { bishop: { to: "A3" } }, true, 30);
+    expect(play.moving).toBe(true);
+    // It sets off from where it was let go, and stands in its cell once it has gone.
+    const first = pieceFills(play.draw(31, [], false).items);
+    expect(first.some((fill) => near(discCentre(fill), a3))).toBe(true);
+    const end = settle(play, 31);
+    expect(end - 30).toBeLessThan(SLIDE + 2 * FRAME);
+    // Dragged and let go on its own cell, it makes no move.
+    const home = middle(box(play.parts("en", origin), "bishop"));
+    play.down(home, 1000);
+    play.move([home[0] + 30, home[1]], 1010);
+    play.move(home, 1020);
+    expect(play.up(1030)).toBeUndefined();
+    // A pointer lost while it carries one leaves it where it stands.
+    play.down(home, 2000);
+    play.move([home[0] + 30, home[1]], 2010);
+    play.cancel();
+    expect(play.up(2020)).toBeUndefined();
+  });
+
+  test("a move by a key or a handle slides the piece from its cell, a new state cuts it short", () => {
+    const play = laid(two, "above");
+    const after = played(two, cells.start(two), { knight: { to: "C2" } });
+    play.show(picture(two, after), { knight: { to: "C2" } }, true, 0);
+    expect(play.draw(FRAME, [], false).moving).toBe(true);
+    play.down([1, 1], 50);
+    expect(play.moving).toBe(false);
+    play.show(picture(two, after), { knight: { to: "C2" } }, true, 100);
+    play.reduced = true;
+    expect(play.draw(110, [], false).moving).toBe(false);
+  });
+});
+
+describe("paper on the canvas", () => {
+  const paper = read({ sheet: { rows: 2, cols: 4 }, operations: { paper: {} } });
+  const start = cells.start(paper);
+  const fold = { paper: { fold: { line: "v3", lay: "right" } } } as Move;
+  const folded = played(paper, start, fold);
+
+  test("a tab lays the narrower part over, and the flap stays laid: the paper's back on top, its layers counted, the tabs at its edge", () => {
+    const play = laid(paper, "above");
+    const parts = play.parts("en", origin);
+    const v3 = box(parts, "v3");
+    expect(play.down(middle(v3), 0)).toMatchObject({ kind: "fold", side: "b" });
+    play.show(picture(paper, folded), fold, true, 0);
+    expect(
+      play
+        .draw(FRAME, [], false)
+        .items.some((i) => i.kind !== "disc" && i.tone.token === "flap-line"),
+    ).toBe(true);
+    const end = settle(play, FRAME);
+    // Laid and over, with no press and no opening.
+    let open: Turn | undefined = folding();
+    let full = 0;
+    while (open !== undefined) {
+      open = advance(open, 1 / 60).turn;
+      full += FRAME;
+    }
+    expect(end).toBeLessThan(full);
+    const items = play.draw(end + FRAME, [], false).items;
+    expect(items.filter((i) => i.kind === "fill" && i.tone.token === "paper-folded")).toHaveLength(
+      2,
+    );
+    expect(items.filter((i) => i.kind === "text" && i.text === "×2")).toHaveLength(2);
+    // Where the paper left, the table shows inside a dashed outline.
+    expect(
+      items.filter(
+        (i) => i.kind === "stroke" && i.dash !== undefined && i.tone.token === "gridline",
+      ),
+    ).toHaveLength(2);
+    const after = play.parts("en", origin);
+    expect(after?.map((p) => p.id).filter((id) => id.startsWith("v"))).toEqual(["v1", "v2"]);
+    // The tab of h1 stands a cell nearer, at the folded paper's right edge.
+    const shift = box(parts, "h1").x - box(after, "h1").x;
+    expect(shift).toBeCloseTo(box(parts, "A4").width, 0);
+  });
+
+  test("a drag past half lays its side over, and the flap it let go stays", () => {
+    const play = laid(paper, "above");
+    const parts = play.parts("en", origin);
+    const from = middle(box(parts, "B1"));
+    const to = middle(box(parts, "B2"));
+    play.down(from, 0);
+    play.move(to, 20);
+    const touch = play.up(30);
+    expect(touch).toMatchObject({ kind: "fold", line: { name: "v1" }, side: "a" });
+    const move = { paper: { fold: { line: "v1", lay: "left" } } } as Move;
+    play.show(picture(paper, played(paper, start, move)), move, true, 30);
+    const end = settle(play, 30);
+    expect(end).toBeLessThan(3000);
+  });
+
+  test("punched and opened, shows each punch", () => {
+    const punched = played(paper, folded, { paper: { punch: { cell: "A3" } } } as Move);
+    const play = new TablePlay(picture(paper, punched), "above");
+    play.resize(SCREEN);
+    const items = play.draw(0, [], false).items;
+    expect(
+      items.filter((i) => i.kind === "fill" && i.tone.token === "stage").length,
+    ).toBeGreaterThan(1);
   });
 });

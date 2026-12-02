@@ -1,16 +1,31 @@
 // The drawing of cells on a canvas: the sheet in perspective, seen on the table or from above, with
 // the bar and its switch of the view, transparent buttons over the lines' tabs for the keyboard and
-// a screen reader, and the learner's touches and keys. It only listens and plays the list that
-// tablePlay.ts works out for each frame; frames run while something moves, and stop.
+// a screen reader, and the learner's touches, drags and keys as moves. It only listens and plays
+// the list that tablePlay.ts works out for each frame; frames run while something moves, and stop.
+// The tutor's handles of cells lay their showings here: the cells' names and the solver's answers.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Size } from "../../protocol/messages.js";
-import type { Answers, Change, DrawnPart, Settings, Surface, View } from "../../shell/widget.js";
+import type {
+  Answers,
+  Change,
+  Drawing,
+  DrawnPart,
+  Settings,
+  Surface,
+  View,
+} from "../../shell/widget.js";
 import { type Bar, bar } from "./bar.js";
-import type { Sheet } from "./chooser.js";
-import { arrow, foldMove, tap } from "./gesture.js";
-import { type Picture, type Place, picture } from "./picture.js";
-import { barLines, layerKeeper, type Shown, sheetMarks, type Tutor } from "./showing.js";
+import { arrow, drop, foldMove } from "./gesture.js";
+import { type Place, picture } from "./picture.js";
+import {
+  barLines,
+  layerKeeper,
+  type Showings,
+  type Shown,
+  sheetMarks,
+  type Tutor,
+} from "./showing.js";
 import { lightingOf, type Pen, replay } from "./tableList.js";
 import { TablePlay, type Touch } from "./tablePlay.js";
 import { type Language, language, lineLabel, placeLabel, refusal, text } from "./text.js";
@@ -26,7 +41,7 @@ export interface Screen {
 /** The sheet's width to its height on the canvas, the prototype's. */
 const RATIO = 16 / 10;
 
-export class TableDrawing implements Sheet {
+export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
   readonly #doc: Document;
   readonly #screen: Screen;
   readonly #surface: Surface<Move>;
@@ -37,7 +52,6 @@ export class TableDrawing implements Sheet {
   #canvas?: HTMLCanvasElement;
   #pen?: Pen;
   #tabs?: HTMLElement;
-  #resized?: ResizeObserver;
   #tones = new Map<string, string>();
   #highlights: readonly string[] = [];
   #tutor?: Tutor & { readonly version: number; readonly shows: Set<Shown> };
@@ -51,8 +65,6 @@ export class TableDrawing implements Sheet {
   /** The shell was told the parts move, and is owed word once they stop. */
   #owed = false;
   #frame?: { readonly request: number; readonly timer: ReturnType<typeof setTimeout> };
-  /** Stopped, the canvas left for the other drawing: a listener still on it draws nothing. */
-  #stopped = false;
 
   constructor(doc: Document, screen: Screen, surface: Surface<Move>) {
     this.#doc = doc;
@@ -116,14 +128,6 @@ export class TableDrawing implements Sheet {
     });
     resized.observe(canvas);
     resized.observe(laid.element);
-    this.#resized = resized;
-  }
-
-  stop(): void {
-    this.#stopped = true;
-    this.#cancelFrame();
-    this.#resized?.disconnect();
-    this.#bar?.stop();
   }
 
   show(view: View<Scene, State, Move>, change: Change<Move>): void {
@@ -143,8 +147,6 @@ export class TableDrawing implements Sheet {
     const html = this.#doc.documentElement;
     html.dataset.theme = settings.theme;
     html.lang = settings.language;
-    if (settings.reducedMotion) html.dataset.motion = "reduced";
-    else delete html.dataset.motion;
     const play = this.#play as TablePlay;
     play.reduced = settings.reducedMotion;
     this.#tones.clear();
@@ -312,7 +314,6 @@ export class TableDrawing implements Sheet {
   // makes up for.
   #draw(): void {
     this.#cancelFrame();
-    if (this.#stopped) return;
     const play = this.#play;
     const pen = this.#pen;
     const canvas = this.#canvas;
@@ -376,12 +377,14 @@ export class TableDrawing implements Sheet {
   }
 
   #touch(touch: Touch | undefined): void {
-    const shown = this.#play?.picture as Picture;
+    const play = this.#play as TablePlay;
+    const shown = play.picture;
     if (touch?.kind === "fold") this.#playMove(foldMove(shown, touch.line, touch.side));
+    else if (touch?.kind === "drop") this.#playMove(drop(shown, touch.piece, touch.index));
     else if (touch?.kind === "cell") {
       this.#focus = touch.index;
-      const tapped = tap(shown, undefined, touch.index);
-      if (tapped.move !== undefined) this.#playMove(tapped.move);
+      const move = play.tapCell(touch.index, touch.piece);
+      if (move !== undefined) this.#playMove(move);
     }
   }
 
@@ -432,6 +435,7 @@ export class TableDrawing implements Sheet {
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       this.#touch({ kind: "cell", index: this.#focus });
+      this.#draw();
     }
   }
 }

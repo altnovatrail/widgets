@@ -6,7 +6,7 @@
 // sheet's centre at its origin, x to the right, y to the far edge, z up, a cell one unit; the
 // canvas's pixels are whatever the caller gives — device pixels for drawing, CSS pixels for the
 // parts' boxes —, since the projection scales with them.
-import type { GridLine } from "./geometry.js";
+import type { Edge, GridLine } from "./geometry.js";
 import type { Side } from "./gesture.js";
 
 /** A point or a direction in the sheet's space. */
@@ -320,18 +320,29 @@ export function linePos(rows: number, cols: number, line: GridLine): number {
   return line.vertical ? line.k - cols / 2 : rows / 2 - line.k;
 }
 
-/** The centre of a line's tab: beyond the far edge for a vertical line, beyond the right one for a horizontal. */
-export function tabPoint(rows: number, cols: number, line: GridLine): Vec3 {
+/**
+ * The centre of a line's tab: beyond the paper's far edge for a vertical line, beyond its right
+ * one for a horizontal, so that folded paper keeps the tabs at its own edge; the paper's edge is
+ * the sheet's where none is given.
+ */
+export function tabPoint(rows: number, cols: number, line: GridLine, edge?: Edge): Vec3 {
   const p = linePos(rows, cols, line);
-  return line.vertical ? [p, rows / 2 + 0.45, 0] : [cols / 2 + 0.45, p, 0];
+  const far = rows / 2 - (edge?.top ?? 0);
+  const right = (edge?.right ?? cols) - cols / 2;
+  return line.vertical ? [p, far + 0.45, 0] : [right + 0.45, p, 0];
 }
 
-/** The radius of a tab, and how near its centre a pointer takes it, in CSS pixels. */
+/**
+ * The radius of a tab, and how near its centre a pointer takes it, in CSS pixels: a tab beyond
+ * the sheet a little past its disc, one over the sheet's cells, where folded paper leaves it, its
+ * disc alone, so that the cells round it stay the cells'.
+ */
 export const TAB = { radius: 11, reach: 16 } as const;
 
 /**
  * The line whose tab a point of the canvas touches, the first of the lines in their order;
- * undefined where none. dpr is the canvas's pixels to a CSS pixel.
+ * undefined where none. dpr is the canvas's pixels to a CSS pixel; edge the paper's, as tabPoint
+ * takes it.
  */
 export function tabAt(
   camera: Camera,
@@ -340,10 +351,13 @@ export function tabAt(
   lines: readonly GridLine[],
   at: Vec2,
   dpr: number,
+  edge?: Edge,
 ): GridLine | undefined {
   return lines.find((line) => {
-    const t = project(camera, tabPoint(rows, cols, line));
-    return Math.hypot(at[0] - t[0], at[1] - t[1]) < TAB.reach * dpr;
+    const p = tabPoint(rows, cols, line, edge);
+    const over = Math.abs(p[0]) < cols / 2 && Math.abs(p[1]) < rows / 2;
+    const t = project(camera, p);
+    return Math.hypot(at[0] - t[0], at[1] - t[1]) < (over ? TAB.radius : TAB.reach) * dpr;
   });
 }
 
