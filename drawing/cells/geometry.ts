@@ -63,17 +63,100 @@ export function cellRect(row: number, col: number): Rect {
 /** The radius of a line's tab. */
 export const TAB = 0.3 * UNIT;
 
-/** The centre of a line's tab: above the sheet for a vertical line, to its right for a horizontal one. */
-export function tabCentre(line: GridLine, cols: number): Point {
+/**
+ * Where the paper's edge is, in cells: the first row it covers, from the top, and the column its
+ * right edge lies after. The tabs of the lines stand beyond it, so that folded paper keeps them at
+ * its own edge.
+ */
+export interface Edge {
+  readonly top: number;
+  readonly right: number;
+}
+
+/** The centre of a line's tab: above the paper for a vertical line, to its right for a horizontal one. */
+export function tabCentre(line: GridLine, edge: Edge): Point {
   return line.vertical
-    ? { x: line.k * UNIT, y: -0.45 * UNIT }
-    : { x: (cols + 0.45) * UNIT, y: line.k * UNIT };
+    ? { x: line.k * UNIT, y: (edge.top - 0.45) * UNIT }
+    : { x: (edge.right + 0.45) * UNIT, y: line.k * UNIT };
 }
 
 /** The square round a line's tab. */
-export function tabRect(line: GridLine, cols: number): Rect {
-  const { x, y } = tabCentre(line, cols);
+export function tabRect(line: GridLine, edge: Edge): Rect {
+  const { x, y } = tabCentre(line, edge);
   return { x: x - TAB, y: y - TAB, width: 2 * TAB, height: 2 * TAB };
+}
+
+/** The width of a wall's stroke, in the drawing's units; its ends are round. */
+export const WALL = 5;
+
+/**
+ * A wall's segment, between two cells side by side — below the cell at row, col, or to its right
+ * —, its ends at the sheet's border drawn in by half the stroke, so that a round end stays on the
+ * sheet; an end inside the sheet stays where it is, to join the next wall.
+ */
+export function wallSegment(
+  wall: { readonly row: number; readonly col: number; readonly below: boolean },
+  rows: number,
+  cols: number,
+): { readonly x1: number; readonly y1: number; readonly x2: number; readonly y2: number } {
+  const cap = WALL / 2;
+  if (wall.below) {
+    const y = (wall.row + 1) * UNIT;
+    const x1 = wall.col * UNIT + (wall.col === 0 ? cap : 0);
+    const x2 = (wall.col + 1) * UNIT - (wall.col + 1 === cols ? cap : 0);
+    return { x1, y1: y, x2, y2: y };
+  }
+  const x = (wall.col + 1) * UNIT;
+  const y1 = wall.row * UNIT + (wall.row === 0 ? cap : 0);
+  const y2 = (wall.row + 1) * UNIT - (wall.row + 1 === rows ? cap : 0);
+  return { x1: x, y1, x2: x, y2 };
+}
+
+/**
+ * The sign of a quarter turn about a centre: three quarters of a circle, from the right going
+ * clockwise to the top, and the head of its arrow at the top, pointing on the way the arc goes.
+ * Both are paths of SVG.
+ */
+export function turnSign(
+  centre: Point,
+  radius: number,
+): { readonly arc: string; readonly head: string } {
+  const { x, y } = centre;
+  const top = y - radius;
+  const h = 0.45 * radius;
+  return {
+    arc: `M ${x + radius} ${y} A ${radius} ${radius} 0 1 1 ${x} ${top}`,
+    head: `M ${x + h} ${top} L ${x - 0.4 * h} ${top - 0.75 * h} L ${x - 0.4 * h} ${top + 0.75 * h} Z`,
+  };
+}
+
+/** The least size of the drawing's words, in CSS pixels, however small the sheet is laid. */
+export const LEAST_TEXT = 11;
+
+/**
+ * The least size of the drawing's words in its units, where a CSS pixel holds so many of them:
+ * the least size in pixels, but no more than half a cell, the room a name has in its margin and a
+ * cell's name in its cell.
+ */
+export function leastText(unitsPerPx: number): number {
+  return Math.min(LEAST_TEXT * unitsPerPx, UNIT / 2);
+}
+
+/** The badge in a cell's corner that holds the count of layers there, and its text's centre. */
+export function badge(row: number, col: number): { readonly rect: Rect; readonly centre: Point } {
+  const { x, y } = cellRect(row, col);
+  const rect = { x: x + 0.52 * UNIT, y: y + 0.06 * UNIT, width: 0.42 * UNIT, height: 0.3 * UNIT };
+  return { rect, centre: { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 } };
+}
+
+/**
+ * How many of the drawing's units a CSS pixel holds where a view is laid in an element's box, the
+ * whole view seen: what a size in pixels is in the drawing's units. Undefined while the box is
+ * empty.
+ */
+export function unitsPerPixel(view: Rect, client: Rect): number | undefined {
+  const scale = Math.min(client.width / view.width, client.height / view.height);
+  return scale > 0 && Number.isFinite(scale) ? 1 / scale : undefined;
 }
 
 /** Where a line lies across the sheet, in the drawing's units: x for a vertical line, y for a horizontal one. */

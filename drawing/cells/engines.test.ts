@@ -318,6 +318,54 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     },
   );
 
+  test("keeps its words to their least size on the largest sheet", slow, async () => {
+    await open(vectors.find((v) => v.file === "limit.json")?.vector.scene);
+    const frame = await widgetFrame(tab);
+    // Each row's and column's name, its font's size in CSS pixels as the sheet is laid.
+    const sizes = await frame.evaluate(() => {
+      type Text = object;
+      const page = globalThis as unknown as {
+        getComputedStyle(t: Text): { fontSize: string };
+        document: {
+          querySelector(s: string): {
+            getBoundingClientRect(): { width: number; height: number };
+            viewBox: { baseVal: { width: number; height: number } };
+          };
+          querySelectorAll(s: string): ArrayLike<Text>;
+        };
+      };
+      const svg = page.document.querySelector("svg");
+      // The viewBox is laid whole in the element's box, at the smaller of its two scales.
+      const box = svg.getBoundingClientRect();
+      const view = svg.viewBox.baseVal;
+      const scale = Math.min(box.width / view.width, box.height / view.height);
+      return Array.from(page.document.querySelectorAll("text.name")).map(
+        (t) => Number.parseFloat(page.getComputedStyle(t).fontSize) * scale,
+      );
+    });
+    expect(sizes).toHaveLength(52);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10.99);
+  });
+
+  test("leaves no part of a fold behind once it settles, on a fold over a hole", slow, async () => {
+    await open(vectors.find((v) => v.file === "empty-fold.json")?.vector.scene, {
+      reduced_motion: false,
+    });
+    await click((await parts()).get("v1"));
+    await stateAt(1);
+    await settled(tab);
+    const frame = await widgetFrame(tab);
+    const left = await frame.evaluate(
+      () =>
+        (
+          globalThis as unknown as {
+            document: { querySelectorAll(s: string): ArrayLike<unknown> };
+          }
+        ).document.querySelectorAll("g.flap > *").length,
+    );
+    expect(left).toBe(0);
+  });
+
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(vectors[0]?.vector.scene);
     const frame = await widgetFrame(tab);

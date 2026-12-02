@@ -17,11 +17,13 @@ import type {
   View,
 } from "../../shell/widget.js";
 import {
+  badge,
   between,
   cellRect,
   framing,
   type GridLine,
   gridLine,
+  leastText,
   linePosition,
   type Point,
   type Rect,
@@ -30,7 +32,11 @@ import {
   tabRect,
   toClient,
   toDrawing,
+  turnSign,
   UNIT,
+  unitsPerPixel,
+  WALL,
+  wallSegment,
   whole,
 } from "./geometry.js";
 import {
@@ -47,7 +53,15 @@ import {
   tap,
 } from "./gesture.js";
 import { DURATION, ease, flap, foldAngle, foldLength, showsBack } from "./motion.js";
-import { type Picture, type Place, picture, placeLook } from "./picture.js";
+import {
+  goalKinds,
+  layersText,
+  numberLook,
+  type Picture,
+  type Place,
+  picture,
+  placeLook,
+} from "./picture.js";
 import { barLines, layerOf, moveParts, type Showings, type Shown, solverMarks } from "./showing.js";
 import {
   type Language,
@@ -132,6 +146,8 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
   };
   /** Whether the tutor asked for the cells' names. */
   #names = false;
+  /** The words' least size last set on the sheet. */
+  #least = "";
 
   constructor(doc: Document, surface: Surface<Move>) {
     this.#doc = doc;
@@ -196,6 +212,7 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
     // A new width, or a bar that wraps onto another line, asks the host for another height; any
     // new box of the sheet moves its parts.
     const resized = new ResizeObserver(() => {
+      this.#textSize(svg);
       const height = this.#height();
       if (height !== this.#asked) {
         this.#asked = height;
@@ -278,7 +295,7 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
       parts.push({
         id: line.name,
         label: lineLabel(line.vertical, line.k, this.#lang),
-        box: box(tabRect(line, shown.cols)),
+        box: box(tabRect(line, shown.edge)),
         look: "",
       });
     }
@@ -341,7 +358,7 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
       const line = shown.lines.find((l) => l.name === id);
       const piece = shown.pieces.find((p) => p.name === id);
       if (place !== undefined) rects.push(cellRect(place.row, place.col));
-      else if (line !== undefined) rects.push(tabRect(line, shown.cols));
+      else if (line !== undefined) rects.push(tabRect(line, shown.edge));
       else if (piece?.cell !== undefined) {
         const at = shown.places[piece.cell] as Place;
         rects.push(cellRect(at.row, at.col));
@@ -457,7 +474,9 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
       DURATION.camera,
       (elapsed) => {
         this.#camera = between(from, to, ease(elapsed / DURATION.camera));
-        this.#viewBox();
+        // The words' least size waits for the camera to stop: restyling every word at each frame
+        // costs a large sheet its frames.
+        this.#viewBox(false);
       },
       () => {
         this.#camera = to;
@@ -466,9 +485,25 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
     );
   }
 
-  #viewBox(): void {
+  #viewBox(sized = true): void {
+    const svg = this.#svg;
+    if (svg === undefined) return;
     const { x, y, width, height } = this.#camera;
-    this.#svg?.setAttribute("viewBox", `${x} ${y} ${width} ${height}`);
+    svg.setAttribute("viewBox", `${x} ${y} ${width} ${height}`);
+    if (sized) this.#textSize(svg);
+  }
+
+  // The least size of the drawing's words in its own units, which the look reads to keep them
+  // readable however small the sheet is laid. Set through the style's object, which the bundle's
+  // CSP allows where a style attribute would not be, and only when it changes.
+  #textSize(svg: SVGSVGElement): void {
+    const units = unitsPerPixel(this.#camera, this.#client(svg));
+    if (units === undefined) return;
+    const least = `${leastText(units)}px`;
+    if (least !== this.#least) {
+      this.#least = least;
+      svg.style.setProperty("--least", least);
+    }
   }
 
   // Lays the whole picture as it is, the cells given paint just now inked.
@@ -541,18 +576,17 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
     g.append(square(0, paper === "back" ? "paper back" : "paper"));
     const color = paper === "flat" ? place.mark?.color : undefined;
     if (color !== undefined) g.append(square(0.06, `ink c-${color}${fresh ? " fresh" : ""}`));
-    if (paper === "flat" && place.mark?.number !== undefined) {
+    const number = paper === "flat" ? numberLook(place) : undefined;
+    if (number !== undefined) {
+      g.append(this.#text(x + UNIT / 2, y + UNIT / 2, number.text, number.kind));
+    }
+    if (place.layers > 1) {
+      const { rect, centre } = badge(place.row, place.col);
       g.append(
-        this.#text(
-          x + UNIT / 2,
-          y + UNIT / 2,
-          String(place.mark.number),
-          color === undefined ? "number" : "number on",
-        ),
+        this.#el("rect", { ...rect, rx: rect.height / 2, class: "badge" }),
+        this.#text(centre.x, centre.y, layersText(place.layers), "layers"),
       );
     }
-    if (place.layers > 1)
-      g.append(this.#text(x + 0.8 * UNIT, y + 0.22 * UNIT, String(place.layers), "layers"));
     if (place.punched) {
       g.append(
         this.#el("circle", {
@@ -563,16 +597,21 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
         }),
       );
     }
-    if (place.goal) g.append(square(0.16, "goal"));
+    if (place.goal) {
+      const [under, outline] = goalKinds((this.#picture as Picture).color);
+      g.append(square(0.16, under), square(0.16, outline));
+    }
     for (const target of place.targets) {
+      const cx = x + UNIT / 2;
+      const cy = y + UNIT / 2;
+      // The piece's own glyph, pale, says whose goal the circle is.
       g.append(
-        this.#el("circle", {
-          cx: x + UNIT / 2,
-          cy: y + UNIT / 2,
-          r: 0.4 * UNIT,
-          class: "target",
-          "data-piece": target,
+        this.#el("path", {
+          d: glyphs[target] ?? (glyphs.step as string),
+          transform: `translate(${cx} ${cy}) scale(${0.62 * UNIT})`,
+          class: "target-glyph",
         }),
+        this.#el("circle", { cx, cy, r: 0.4 * UNIT, class: "target", "data-piece": target }),
       );
     }
     return g;
@@ -600,14 +639,10 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
     const layer = this.#layers.walls as SVGGElement;
     layer.replaceChildren();
     for (const wall of shown.walls) {
-      const x = (wall.col + (wall.below ? 0 : 1)) * UNIT;
-      const y = (wall.row + (wall.below ? 1 : 0)) * UNIT;
       layer.append(
         this.#el("line", {
-          x1: x,
-          y1: y,
-          x2: wall.below ? x + UNIT : x,
-          y2: wall.below ? y : y + UNIT,
+          ...wallSegment(wall, shown.rows, shown.cols),
+          "stroke-width": WALL,
           class: "wall",
         }),
       );
@@ -633,11 +668,10 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
     if (shown.turn) {
       const cx = (shown.cols * UNIT) / 2;
       const cy = (shown.rows * UNIT) / 2;
+      const sign = turnSign({ x: cx, y: cy }, 0.35 * UNIT);
       layer.append(
-        this.#el("path", {
-          d: `M ${cx + 0.35 * UNIT} ${cy} A ${0.35 * UNIT} ${0.35 * UNIT} 0 1 1 ${cx} ${cy - 0.35 * UNIT}`,
-          class: "turn",
-        }),
+        this.#el("path", { d: sign.arc, class: "turn" }),
+        this.#el("path", { d: sign.head, class: "centre" }),
         this.#el("circle", { cx, cy, r: 0.06 * UNIT, class: "centre" }),
       );
     }
@@ -647,7 +681,7 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
     const layer = this.#layers.tabs as SVGGElement;
     layer.replaceChildren();
     for (const line of shown.lines) {
-      const { x, y } = tabCentre(line, shown.cols);
+      const { x, y } = tabCentre(line, shown.edge);
       const tab = this.#el("g", {
         class: "tab",
         "data-line": line.name,
@@ -732,9 +766,9 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
               : { x1: 0, y1: at, x2: shown.cols * UNIT, y2: at, class: `${kind} along` },
           ),
         );
-        const { x, y } = tabCentre(line, shown.cols);
+        const { x, y } = tabCentre(line, shown.edge);
         layer.append(this.#el("circle", { cx: x, cy: y, r: TAB + 3, class: kind }));
-        // On the tab itself, which lies within the drawing's margin on every side.
+        // On the tab itself, which lies within the drawing on every side.
         if (label !== undefined) layer.append(this.#text(x, y, label, "step-number"));
       } else if (piece?.cell !== undefined) {
         const r = pieceRect(shown, piece.name, shown.places[piece.cell] as Place);

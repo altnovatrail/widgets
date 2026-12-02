@@ -138,8 +138,8 @@ if (import.meta.main) {
   if (command === "shots" && rest[0] !== undefined) {
     await shots(rest[0], rest.slice(1));
   } else if (command === "serve") {
-    const port = Number(rest[0] ?? "8040");
-    await serve(port);
+    const server = await serve(Number(rest[0] ?? "8040"));
+    const { port } = server.address() as import("node:net").AddressInfo;
     console.log(`The author's page of cells: http://localhost:${port}/ — Ctrl+C stops it.`);
   } else {
     throw new Error("usage: node scripts/look.ts serve [port] | shots <folder> [vector…]");

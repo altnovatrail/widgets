@@ -20,7 +20,7 @@ import type {
   ViewParams,
 } from "../protocol/messages.js";
 import type { Port } from "./channel.js";
-import { allowed, Handles, type Place, refusals } from "./handles.js";
+import { allowed, Handles, type Place } from "./handles.js";
 import { answersAt, type Graph, type Laid, sceneGraph, Walkthrough } from "./lesson.js";
 import {
   envelopeRef,
@@ -30,6 +30,7 @@ import {
   toHostRef,
   toWidgetRef,
 } from "./protocol.js";
+import { refusals } from "./refusals.js";
 import type {
   Answer,
   Change,

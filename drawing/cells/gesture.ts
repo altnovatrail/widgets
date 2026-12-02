@@ -28,14 +28,22 @@ export type Side = "a" | "b";
 /** What a point of the drawing, in its units, falls on. */
 export function hit(picture: Picture, point: Point): Hit {
   for (const line of picture.lines) {
-    const centre = tabCentre(line, picture.cols);
-    if (Math.hypot(point.x - centre.x, point.y - centre.y) <= TAB * 1.4)
-      return { kind: "line", line };
+    const centre = tabCentre(line, picture.edge);
+    // A tab in the margin takes a touch a little past its disc; one over the sheet's cells, where
+    // folded paper leaves it, its disc alone, so the cells round it stay the cells'.
+    const reach = onSheet(picture, centre) ? TAB : TAB * 1.4;
+    if (Math.hypot(point.x - centre.x, point.y - centre.y) <= reach) return { kind: "line", line };
   }
   const col = Math.floor(point.x / UNIT);
   const row = Math.floor(point.y / UNIT);
   if (row < 0 || row >= picture.rows || col < 0 || col >= picture.cols) return { kind: "none" };
   return { kind: "cell", index: row * picture.cols + col };
+}
+
+function onSheet(picture: Picture, point: Point): boolean {
+  return (
+    point.x >= 0 && point.y >= 0 && point.x < picture.cols * UNIT && point.y < picture.rows * UNIT
+  );
 }
 
 /** Where a piece is drawn on its place: alone in the middle, or two to a cell side by side. */

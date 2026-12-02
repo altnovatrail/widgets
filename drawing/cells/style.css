@@ -8,9 +8,14 @@
   --muted: #5d6862;
   --line: #dadfd6;
   --paper: #fffdf7;
-  --paper-back: #ebe6d8;
+  --paper-back: #e2d8c0;
+  --paper-ink: #1b2320;
+  --paper-muted: #5d6862;
   --gridline: #cfd6e4;
-  --table: #e9ebe4;
+  --hole: #39413d;
+  --hole-edge: #1b2320;
+  --badge: #4a5550;
+  --badge-ink: #ffffff;
   --violet: #6844d4;
   --amber: #d9881a;
   --wall: #3b4540;
@@ -19,7 +24,15 @@
   --green: #1d7a52;
   --yellow: #e2b21c;
   --piece: #263a5c;
+  --piece-glyph: #f4f1e8;
+  --on-red: #ffffff;
+  --on-blue: #ffffff;
+  --on-green: #ffffff;
+  --on-yellow: #1b2320;
   --shadow: rgba(40, 35, 20, 0.22);
+  /* The skeleton's shapes, shown before the theme is known, suit either. */
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -30,8 +43,13 @@
   --line: #2d3531;
   --paper: #ece7da;
   --paper-back: #bdb6a4;
+  --paper-ink: #1b2320;
+  --paper-muted: #5d6862;
   --gridline: #a9b2c3;
-  --table: #27302b;
+  --hole: #0b0f0d;
+  --hole-edge: #5d6862;
+  --badge: #3b4540;
+  --badge-ink: #f4f1e8;
   --violet: #a98cff;
   --amber: #ffb04a;
   --wall: #10140f;
@@ -40,7 +58,14 @@
   --green: #3fae7a;
   --yellow: #e8c24a;
   --piece: #20304d;
+  --piece-glyph: #f4f1e8;
+  --on-red: #ffffff;
+  --on-blue: #ffffff;
+  --on-green: #ffffff;
+  --on-yellow: #1b2320;
   --shadow: rgba(0, 0, 0, 0.5);
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
 }
 * {
@@ -104,9 +129,11 @@ svg {
 svg:focus-visible {
   outline-offset: -3px;
 }
+/* The drawing's words keep to the least size the drawing gives in --least, on a large sheet laid
+   small. */
 .name {
   fill: var(--muted);
-  font-size: 15px;
+  font-size: max(15px, var(--least, 0px));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -119,17 +146,18 @@ svg:focus-visible {
 .paper.back {
   fill: var(--paper-back);
 }
+/* Where no paper lies, the stage shows: lighter than the paper's back, its outline dashed. */
 .table {
-  fill: var(--table);
-  stroke: var(--line);
+  fill: none;
+  stroke: var(--gridline);
   stroke-width: 1;
   stroke-dasharray: 2 3;
 }
+/* A hole is cut through: dark, its edge whole. */
 .hole {
-  fill: none;
-  stroke: var(--gridline);
+  fill: var(--hole);
+  stroke: var(--hole-edge);
   stroke-width: 1.4;
-  stroke-dasharray: 4 3;
 }
 .ink {
   transform-box: fill-box;
@@ -159,38 +187,80 @@ svg:focus-visible {
   }
 }
 .number {
-  fill: var(--ink);
-  font-size: 18px;
+  fill: var(--paper-ink);
+  font-size: max(18px, var(--least, 0px));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
 }
-.number.on {
-  fill: #ffffff;
+.number.on-red {
+  fill: var(--on-red);
 }
-:root[data-theme="dark"] .number:not(.on) {
-  fill: #1b2320;
+.number.on-blue {
+  fill: var(--on-blue);
+}
+.number.on-green {
+  fill: var(--on-green);
+}
+.number.on-yellow {
+  fill: var(--on-yellow);
+}
+.badge {
+  fill: var(--badge);
 }
 .layers {
-  fill: var(--muted);
+  fill: var(--badge-ink);
   font-size: 10px;
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
-}
-:root[data-theme="dark"] .layers {
-  fill: #3a3a32;
 }
 .punch {
   fill: var(--stage);
   stroke: var(--muted);
   stroke-width: 1.2;
 }
-.goal {
+/* The goal's cells: a dashed outline in the goal's colour over a band of the ink that reads on it. */
+.goal,
+.goal-under {
   fill: none;
+}
+.goal {
   stroke: var(--violet);
-  stroke-width: 1.6;
-  stroke-dasharray: 3 3;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+.goal-under {
+  stroke-width: 4.5;
+  stroke: transparent;
+}
+.goal.g-red {
+  stroke: var(--red);
+}
+.goal.g-blue {
+  stroke: var(--blue);
+}
+.goal.g-green {
+  stroke: var(--green);
+}
+.goal.g-yellow {
+  stroke: var(--yellow);
+}
+.goal-under.g-red {
+  stroke: var(--on-red);
+}
+.goal-under.g-blue {
+  stroke: var(--on-blue);
+}
+.goal-under.g-green {
+  stroke: var(--on-green);
+}
+.goal-under.g-yellow {
+  stroke: var(--on-yellow);
+}
+.target-glyph {
+  fill: var(--paper-ink);
+  opacity: 0.2;
 }
 .target {
   fill: none;
@@ -200,7 +270,6 @@ svg:focus-visible {
 }
 .wall {
   stroke: var(--wall);
-  stroke-width: 5;
   stroke-linecap: round;
 }
 .mirror {
@@ -222,7 +291,9 @@ svg:focus-visible {
 .flap.back .ink {
   opacity: 0.22;
 }
-.flap.back text {
+.flap.back text,
+.flap.back .badge,
+.flap.back .target-glyph {
   display: none;
 }
 .tab {
@@ -257,7 +328,7 @@ svg:focus-visible {
   stroke-width: 0.05;
 }
 .piece .glyph {
-  fill: #f4f1e8;
+  fill: var(--piece-glyph);
 }
 .piece.selected .token {
   stroke: var(--amber);
@@ -311,7 +382,7 @@ svg:focus-visible {
 }
 .step-number {
   fill: var(--violet);
-  font-size: 13px;
+  font-size: max(13px, var(--least, 0px));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -323,8 +394,8 @@ svg:focus-visible {
   text-anchor: end;
 }
 .cellname {
-  fill: var(--muted);
-  font-size: 10px;
+  fill: var(--paper-muted);
+  font-size: max(10px, var(--least, 0px));
   dominant-baseline: central;
 }
 .along {
@@ -358,24 +429,19 @@ svg:focus-visible {
   height: 36px;
   width: 40%;
   border-radius: 999px;
-  background: rgba(128, 128, 128, 0.22);
+  background: var(--skeleton);
 }
 .skeleton .sheet-shape {
   flex: 1;
   border-radius: 6px;
-  background: rgba(128, 128, 128, 0.22);
+  background: var(--skeleton);
   position: relative;
   overflow: hidden;
 }
 .skeleton .shine {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    100deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.35) 50%,
-    transparent 80%
-  );
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
   animation: shine 1.4s linear infinite;
 }
 @keyframes shine {

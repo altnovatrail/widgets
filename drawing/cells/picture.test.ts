@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
-import { paperExtent, picture, placeLook } from "./picture.ts";
+import { goalKinds, layersText, numberLook, paperExtent, picture, placeLook } from "./picture.ts";
 import { language, lineLabel, pieceLabel, placeLabel, refusal, rowLetter, text } from "./text.ts";
 import { cellsWidget } from "./widget.ts";
 
@@ -49,6 +49,7 @@ describe("the picture of a scene", () => {
     expect(shown.pieces).toEqual([{ name: "step", cell: 0 }]);
     expect(shown.places[15]?.targets).toEqual(["step"]);
     const fold = read(vector("fold-4x4-a1.json").scene);
+    expect(picture(fold, cells.start(fold)).edge).toEqual({ top: 0, right: 4 });
     expect(picture(fold, cells.start(fold)).lines.map((l) => l.name)).toEqual([
       "v1",
       "v2",
@@ -92,7 +93,16 @@ describe("the picture of a scene", () => {
     ]);
     expect(shown.places[3]?.mark).toEqual({ color: "blue" });
     expect(paperExtent(shown)).toEqual({ r0: 0, r1: 1, c0: 1, c1: 3 });
-    expect(shown.lines.map((l) => l.name)).toContain("v2");
+    // Only the lines that cross the paper as it lies, their tabs at its edge.
+    expect(shown.lines.map((l) => l.name)).toEqual(["v2", "v3", "h1"]);
+    expect(shown.edge).toEqual({ top: 0, right: 4 });
+    const square = read({ sheet: { rows: 3, cols: 3 }, operations: { paper: {} } });
+    const top = picture(square, {
+      marks: {},
+      paper: { folded: { A1: "B1", A2: "B2", A3: "B2", B3: "B2", C3: "C2" } },
+    });
+    expect(top.lines.map((l) => l.name)).toEqual(["v1", "h2"]);
+    expect(top.edge).toEqual({ top: 1, right: 2 });
     const punched = picture(scene, { marks: {}, paper: { punched: ["A2", "nope"] } });
     expect(punched.opened).toBe(true);
     expect(punched.lines).toEqual([]);
@@ -105,6 +115,24 @@ describe("the picture of a scene", () => {
     expect(picture(mirror, cells.start(mirror)).mirror).toMatch(/^[vh][0-9]+$/);
     const turn = read(vector("turn-grid-56-d1-3.json").scene);
     expect(picture(turn, cells.start(turn)).turn).toBe(true);
+  });
+
+  test("writes a number in the ink that reads on its paint, and the layers apart", () => {
+    const scene = read({
+      sheet: {
+        rows: 1,
+        cols: 3,
+        marks: { A1: { color: "yellow", number: 3 }, A2: { number: 8 }, A3: { color: "red" } },
+      },
+      operations: { paint: { color: "red" } },
+    });
+    const [a1, a2, a3] = picture(scene, cells.start(scene)).places;
+    expect(numberLook(a1 as never)).toEqual({ text: "3", kind: "number on-yellow" });
+    expect(numberLook(a2 as never)).toEqual({ text: "8", kind: "number" });
+    expect(numberLook(a3 as never)).toBeUndefined();
+    expect(layersText(2)).toBe("×2");
+    expect(goalKinds("blue")).toEqual(["goal-under g-blue", "goal g-blue"]);
+    expect(goalKinds(undefined)).toEqual(["goal-under", "goal"]);
   });
 
   test("gives a place a look that changes with what it shows", () => {
