@@ -5,13 +5,14 @@
 //
 //   node scripts/bundle.ts [folder]
 //
-// From the repository's root; just bundle writes dist/<kind>.html for each folder of drawing/. The
+// From the repository's root; just bundle writes dist/<kind>.html for each folder of drawing/, and
+// a folder given is one inside the repository. The
 // script is drawing/<kind>/main.ts with what it imports, bundled by Rolldown into one function that
 // runs at once, minified; the look is drawing/<kind>/style.css. A warning of the bundler fails it.
 
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -99,7 +100,18 @@ export function policy(b: Bundle): string {
   ].join("; ");
 }
 
-async function main(folder: string): Promise<void> {
+/** The folder the bundles go to: one inside the repository, never a path that leaves it. */
+export function outputFolder(given: string, repository: string = root): string {
+  const folder = resolve(repository, given);
+  const inside = relative(repository, folder);
+  if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) {
+    throw new Error(`the bundles go to a folder inside the repository, not ${given}`);
+  }
+  return folder;
+}
+
+async function main(given: string): Promise<void> {
+  const folder = outputFolder(given);
   mkdirSync(folder, { recursive: true });
   for (const kind of kinds()) {
     const b = await bundle(kind);
@@ -109,5 +121,5 @@ async function main(folder: string): Promise<void> {
 }
 
 if (import.meta.main) {
-  await main(process.argv[2] ?? join(root, "dist"));
+  await main(process.argv[2] ?? "dist");
 }

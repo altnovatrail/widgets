@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { describe, expect, test } from "vitest";
-import { type Bundle, bundle, documentOf, kinds, policy } from "./bundle.ts";
+import { type Bundle, bundle, documentOf, kinds, outputFolder, policy } from "./bundle.ts";
 import { answer, HOST, hostPage, serve, vectorScenes, WIDGETS } from "./look.ts";
 
 let built: Bundle | undefined;
@@ -20,8 +20,8 @@ describe("a kind's bundle", () => {
 
   test("is one document that loads nothing: one script and one look, inline", async () => {
     const { html, script, style } = await cells();
-    expect(html.match(/<script>/g)).toHaveLength(1);
-    expect(html.match(/<style>/g)).toHaveLength(1);
+    expect(html.match(/<script\b/gi)).toHaveLength(1);
+    expect(html.match(/<style\b/gi)).toHaveLength(1);
     expect(html).toContain(`<script>${script}</script>`);
     expect(html).toContain(`<style>${style}</style>`);
     expect(html).not.toMatch(/\s(src|href)=|@import|url\(/);
@@ -36,6 +36,14 @@ describe("a kind's bundle", () => {
     expect(csp).toContain("default-src 'none'");
     expect(csp).toContain(`script-src 'sha256-${digest(b.script)}'`);
     expect(csp).toContain(`style-src 'sha256-${digest(b.style)}'`);
+  });
+
+  test("goes to a folder inside the repository alone", () => {
+    expect(outputFolder("dist", "/r")).toBe("/r/dist");
+    expect(outputFolder("/r/out/a", "/r")).toBe("/r/out/a");
+    expect(() => outputFolder("../elsewhere", "/r")).toThrow(/inside the repository/);
+    expect(() => outputFolder("/tmp/x", "/r")).toThrow(/inside the repository/);
+    expect(() => outputFolder(".", "/r")).toThrow(/inside the repository/);
   });
 
   test("refuses a script or a look that would end its element", () => {
