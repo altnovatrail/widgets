@@ -166,3 +166,18 @@ look folder *vectors: _install
 # runs times in a row, and the median printed as a row of its table.
 graphs runs="5": build
     node scripts/graphs.ts {{ runs }}
+
+# Compare the frames of a fold of the sheet of 4 × 4 with A1 painted, on the table in the dark
+# theme, as the widget's canvas draws them, with the prototype's, pixel by pixel in Chromium, as
+# docs/measurements.md records it: the share of pixels that differ in each frame is printed, and the
+# frames, the maps of what differs and a collage go into the folder. A measurement run by hand, not
+# part of ci-test; it fails where a frame differs in more than its limit.
+compare-prototype folder: _install
+    node scripts/compare-prototype.ts {{ quote(folder) }}
+
+# Measure how long the canvas of cells takes to draw a frame — at rest, in a fold and in the eye's
+# move — on the stand-in for a phone, Chromium with its processor slowed six times, sheets from 4 × 4
+# to 26 × 26 from both places of the eye, as docs/measurements.md records it: ten minutes or so, not
+# part of ci-test. The whole is run rounds times and the median of each figure printed.
+frame-time rounds="3": _install
+    node scripts/frame-time.ts {{ rounds }}

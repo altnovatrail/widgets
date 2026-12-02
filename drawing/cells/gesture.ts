@@ -1,81 +1,14 @@
-// The learner's touches as moves of the kind, worked out apart from the document: a tap on a cell
-// paints it, moves a piece there or punches the paper; a tap on a line's tab folds along it; a drag
-// across a line folds the part it starts on over the line, as the prototype of folds has it; a
-// piece dragged onto a cell goes there. The rules then take the move or refuse it: the drawing
-// never judges one.
+// The learner's touches as moves of the kind, worked out apart from the document once the canvas
+// has found what they fall on: a tap on a cell paints it, moves a piece there or punches the
+// paper; a fold along a line, by its tab, a key or a drag, folds the sheet or lays a side of the
+// paper over; a piece dragged onto a cell goes there; the arrows take the keyboard's cursor from
+// cell to cell. The rules then take the move or refuse it: the drawing never judges one.
 import type { Move } from "../../kinds/cells/kind.js";
-import {
-  cellRect,
-  type GridLine,
-  linePosition,
-  type Point,
-  type Rect,
-  TAB,
-  tabCentre,
-  UNIT,
-} from "./geometry.js";
-import { type Picture, type Place, paperExtent } from "./picture.js";
-
-/** What a point of the drawing falls on: a line's tab, a cell, or neither. */
-export type Hit =
-  | { readonly kind: "line"; readonly line: GridLine }
-  | { readonly kind: "cell"; readonly index: number }
-  | { readonly kind: "none" };
+import type { GridLine } from "./geometry.js";
+import { type Picture, paperExtent } from "./picture.js";
 
 /** A side of a line: "a", left or top; "b", right or bottom. */
 export type Side = "a" | "b";
-
-/** What a point of the drawing, in its units, falls on. */
-export function hit(picture: Picture, point: Point): Hit {
-  for (const line of picture.lines) {
-    const centre = tabCentre(line, picture.cols);
-    if (Math.hypot(point.x - centre.x, point.y - centre.y) <= TAB * 1.4)
-      return { kind: "line", line };
-  }
-  const col = Math.floor(point.x / UNIT);
-  const row = Math.floor(point.y / UNIT);
-  if (row < 0 || row >= picture.rows || col < 0 || col >= picture.cols) return { kind: "none" };
-  return { kind: "cell", index: row * picture.cols + col };
-}
-
-/** Where a piece is drawn on its place: alone in the middle, or two to a cell side by side. */
-export function pieceRect(picture: Picture, name: string, place: Place): Rect {
-  const here = picture.pieces.filter((piece) => piece.cell === place.index);
-  const size = here.length > 1 ? 0.5 * UNIT : 0.72 * UNIT;
-  const index = Math.max(
-    0,
-    here.findIndex((piece) => piece.name === name),
-  );
-  const shift = here.length > 1 ? (index % 2 === 0 ? -0.22 : 0.22) * UNIT : 0;
-  const { x, y } = cellRect(place.row, place.col);
-  return {
-    x: x + UNIT / 2 + shift - size / 2,
-    y: y + UNIT / 2 + shift - size / 2,
-    width: size,
-    height: size,
-  };
-}
-
-/**
- * The piece a point on a cell touches: the one whose glyph is nearest it, so that of two pieces
- * on one cell the learner takes the one they touched.
- */
-export function pieceAt(picture: Picture, index: number, point: Point): string | undefined {
-  const place = picture.places[index];
-  if (place === undefined) return undefined;
-  let nearest: string | undefined;
-  let distance = Number.POSITIVE_INFINITY;
-  for (const piece of picture.pieces) {
-    if (piece.cell !== index) continue;
-    const r = pieceRect(picture, piece.name, place);
-    const d = Math.hypot(point.x - (r.x + r.width / 2), point.y - (r.y + r.height / 2));
-    if (d < distance) {
-      distance = d;
-      nearest = piece.name;
-    }
-  }
-  return nearest;
-}
 
 /** A cell's name, counted from 0. */
 function cell(picture: Picture, index: number): string {
@@ -170,39 +103,18 @@ export function tabSide(picture: Picture, line: GridLine): Side {
   return picture.operations.has("fold") ? smaller(picture, line) : narrower(picture, line);
 }
 
-/** A fold the learner drags: its line, the side laid over, and how far, from 0 to 1. */
-export interface Dragged {
-  readonly line: GridLine;
-  readonly side: Side;
-  readonly progress: number;
-}
+const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1],
+};
 
-/**
- * A drag across the sheet as a fold: across the vertical lines where it goes more across than
- * down, the line nearest the drag's middle in its direction, the side it starts on laid over; how
- * far, as the part laid over turns about the line, its edge at the drag's end. None where no line
- * lies that way.
- */
-export function dragged(picture: Picture, from: Point, to: Point): Dragged | undefined {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const vertical = Math.abs(dx) >= Math.abs(dy);
-  const [start, move] = vertical ? [from.x, dx] : [from.y, dy];
-  if (move === 0) return undefined;
-  const middle = start + move / 2;
-  let best: GridLine | undefined;
-  for (const line of picture.lines) {
-    if (line.vertical !== vertical) continue;
-    const at = linePosition(line);
-    if (Math.abs(at - start) < 0.08 * UNIT || Math.sign(at - start) !== Math.sign(move)) continue;
-    if (best === undefined || Math.abs(at - middle) < Math.abs(linePosition(best) - middle))
-      best = line;
-  }
-  if (best === undefined) return undefined;
-  const at = linePosition(best);
-  const progress = Math.min(
-    1,
-    Math.max(0, (move * Math.sign(at - start)) / (2 * Math.abs(at - start))),
-  );
-  return { line: best, side: start < at ? "a" : "b", progress };
+/** The cell an arrow key takes the keyboard's cursor to from a cell, kept on the sheet; undefined for any other key. */
+export function arrow(picture: Picture, index: number, key: string): number | undefined {
+  const step = ARROWS[key];
+  if (step === undefined) return undefined;
+  const row = Math.min(picture.rows - 1, Math.max(0, Math.floor(index / picture.cols) + step[0]));
+  const col = Math.min(picture.cols - 1, Math.max(0, (index % picture.cols) + step[1]));
+  return row * picture.cols + col;
 }

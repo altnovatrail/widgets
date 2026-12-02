@@ -32,3 +32,11 @@ Read 2026-12-02, for whether a widget could talk to an AI as an app of the Model
 - [the announcement](https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/), "Jan 26, 2026": "This is the first official MCP extension, and it's ready for production." Of [what they are](https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/#what-are-mcp-apps): "the host renders it in a sandboxed iframe"; of [how they work](https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/#how-it-works): "enables bidirectional communication via JSON-RPC over `postMessage`"; and "clients like ChatGPT, Claude, Goose and Visual Studio Code have shipped support for this capability";
 - [the extension's README](https://github.com/modelcontextprotocol/ext-apps#how-it-works): "The LLM calls the tool on your server", and "The host passes tool data to the UI via notifications, and the UI can call other tools through the host";
 - [its specification](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx), "**Status:** Stable (2026-01-26)": "**Security Model:** Mandatory iframe sandboxing with auditable communication".
+
+## 3. Accessibility
+
+### 3.1. The size of a pointer's target, WCAG 2.2, 2026-12-02
+
+Read 2026-12-02, the W3C's Web Content Accessibility Guidelines 2.2, "W3C Recommendation 12 December 2024", [this version](https://www.w3.org/TR/2024/REC-WCAG22-20241212/), for how large a cell of the sheet has to be laid for a finger to take it:
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum), Level AA: "The size of the target for pointer inputs is at least 24 by 24 CSS pixels, except when:", its exceptions Spacing, Equivalent, Inline, User Agent Control and Essential following;
+- [2.5.5 Target Size (Enhanced)](https://www.w3.org/TR/WCAG22/#target-size-enhanced), Level AAA: "The size of the target for pointer inputs is at least 44 by 44 CSS pixels except when:".

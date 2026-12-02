@@ -53,6 +53,7 @@ const words = {
   en: {
     undo: "Undo",
     reset: "Start again",
+    view: (to: "table" | "above") => (to === "above" ? "View from above" : "View on the table"),
     refused: "That move is not allowed.",
     hole: "hole",
     goal: "to paint",
@@ -74,6 +75,7 @@ const words = {
   ru: {
     undo: "Отменить",
     reset: "Заново",
+    view: (to: "table" | "above") => (to === "above" ? "Вид сверху" : "Вид на столе"),
     refused: "Так ходить нельзя.",
     hole: "дырка",
     goal: "закрасить",

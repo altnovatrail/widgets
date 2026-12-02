@@ -1,10 +1,10 @@
 // What the drawing shows of a scene and a state, worked out apart from the document: each place of
 // the sheet with what lies on it, the walls, the pieces, the lines a fold may follow, and the
-// scene's goal as the sheet shows it. The drawing lays this; the tests read it in Node.
+// scene's goal as the sheet shows it. The canvas draws this; the tests read it in Node.
 import { isObject } from "../../cores/json.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { cellAt, cellName, type Mark, marksOf, type State } from "../../kinds/cells/sheet.js";
-import { type GridLine, gridLines } from "./geometry.js";
+import { type Edge, type GridLine, gridLines } from "./geometry.js";
 
 /** A place of the sheet: a cell's own square, with what lies on it now. */
 export interface Place {
@@ -53,8 +53,13 @@ export interface Picture {
   readonly places: readonly Place[];
   readonly walls: readonly Wall[];
   readonly pieces: readonly Piece[];
-  /** The lines whose tabs the learner folds by: every line of the grid where the scene folds, none once the paper is opened. */
+  /**
+   * The lines whose tabs the learner folds by: every line of the grid where the scene folds and
+   * opens again; where it folds paper, those that cross the paper as it lies, none once it is opened.
+   */
   readonly lines: readonly GridLine[];
+  /** The paper's edge, beyond which the lines' tabs stand. */
+  readonly edge: Edge;
   /** The scene's operations, by name. */
   readonly operations: ReadonlySet<string>;
   /** The colour paint lays, where the scene paints. */
@@ -176,15 +181,31 @@ export function picture(scene: Scene, state: State): Picture {
   const paint = options("paint");
   const opened =
     punched.size > 0 || (isObject(state.paper) && Object.hasOwn(state.paper, "punched"));
-  const folds = operations.has("fold") || (operations.has("paper") && !opened);
   const mirror = goalName === "mirror_symmetric" ? (goal as Options).line?.name : undefined;
+  const extent = extentOf(places);
+  // A fold of paper the rules take crosses the paper: its line lies past the paper's first row or
+  // column and not past its last.
+  const crosses = (line: GridLine) => {
+    const [first, last] = line.vertical ? [extent.c0, extent.c1] : [extent.r0, extent.r1];
+    return line.k > first && line.k <= last;
+  };
+  const lines = operations.has("fold")
+    ? gridLines(sheet.rows, sheet.cols)
+    : operations.has("paper") && !opened
+      ? gridLines(sheet.rows, sheet.cols).filter(crosses)
+      : [];
   return {
     rows: sheet.rows,
     cols: sheet.cols,
     places,
     walls,
     pieces,
-    lines: folds ? gridLines(sheet.rows, sheet.cols) : [],
+    lines,
+    // Folded paper moves its edge; the sheet's own stays where it is, rows or columns of holes
+    // along it too.
+    edge: operations.has("paper")
+      ? { top: extent.r0, right: extent.c1 + 1 }
+      : { top: 0, right: sheet.cols },
     operations,
     ...(typeof paint === "string" ? { paint } : {}),
     ...(goalColor === undefined ? {} : { color: goalColor }),
@@ -211,17 +232,37 @@ export function placeLook(place: Place, pieces: readonly Piece[]): string {
  * The rows and columns, from first to last and counted from 0, that the paper covers now: the
  * places where paper lies. A sheet keeps a cell that is no hole, which lies on some place.
  */
-export function paperExtent(picture: Picture): {
+export function paperExtent(picture: Picture): Extent {
+  return extentOf(picture.places);
+}
+
+/** The rows and columns, from first to last and counted from 0, that a rectangle covers. */
+export interface Extent {
   readonly r0: number;
   readonly r1: number;
   readonly c0: number;
   readonly c1: number;
-} {
-  const laid = picture.places.filter((place) => place.layers > 0);
+}
+
+function extentOf(places: readonly Place[]): Extent {
+  const laid = places.filter((place) => place.layers > 0);
   return {
     r0: Math.min(...laid.map((p) => p.row)),
     r1: Math.max(...laid.map((p) => p.row)),
     c0: Math.min(...laid.map((p) => p.col)),
     c1: Math.max(...laid.map((p) => p.col)),
   };
+}
+
+/** The cells whose colour a change laid: those that carry a colour they did not carry before. */
+export function inked(before: Picture, after: Picture): ReadonlySet<number> {
+  return new Set(
+    after.places
+      .filter(
+        (place) =>
+          place.mark?.color !== undefined &&
+          place.mark.color !== before.places[place.index]?.mark?.color,
+      )
+      .map((place) => place.index),
+  );
 }

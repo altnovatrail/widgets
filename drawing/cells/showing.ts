@@ -4,7 +4,7 @@
 import { canonicalKey } from "../../cores/key.js";
 import type { Move } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
-import type { Answers, Outcome, Placed, Solver } from "../../shell/widget.js";
+import type { Answers, Lesson, Outcome, Placed, Solver } from "../../shell/widget.js";
 import type { Picture } from "./picture.js";
 
 /** A showing of the solver that a handle asks the drawing for. */
@@ -137,4 +137,53 @@ export function solverLines(
     lines.push(`${said.layered}: ${counts.join(" · ")}`);
   }
   return lines;
+}
+
+/** What the tutor showed of the solver at a version: its answers and which showings it asked. */
+export interface Tutor {
+  readonly answers: Answers<State, Move>;
+  readonly shows: ReadonlySet<Shown>;
+}
+
+/**
+ * Every mark the sheet shows, in the order it lays them, the last over the others: the lesson's
+ * parts, its next move where the step shows the best path, the solver's showings, the tutor's
+ * highlights, and the keyboard's cell.
+ */
+export function sheetMarks(
+  shown: Picture,
+  lesson: Lesson<State, Move> | undefined,
+  tutor: Tutor | undefined,
+  highlights: readonly string[],
+  cursor: string | undefined,
+): readonly Mark[] {
+  const marks: Mark[] = (lesson?.parts ?? []).map((id) => ({ id, kind: "lesson" }));
+  const next = lesson?.solver?.shows.includes("best_path")
+    ? lesson.solver.best[0]?.move
+    : undefined;
+  if (next !== undefined) {
+    for (const id of moveParts(shown, next)) marks.push({ id, kind: "hint" });
+  }
+  if (tutor !== undefined) marks.push(...solverMarks(shown, tutor.answers, tutor.shows));
+  for (const id of highlights) marks.push({ id, kind: "highlight" });
+  if (cursor !== undefined) marks.push({ id: cursor, kind: "cursor" });
+  return marks;
+}
+
+/**
+ * The layer of a graph the state of a view lies in, found once for each view and graph: a graph
+ * may hold the kind's limit of states, too many to key again at each frame.
+ */
+export function layerKeeper(): (
+  view: object,
+  state: State,
+  layers: Answers<State, Move>["layers"],
+) => number {
+  let kept: { view: object; layers: Answers<State, Move>["layers"]; index: number } | undefined;
+  return (view, state, layers) => {
+    if (kept?.view !== view || kept.layers !== layers) {
+      kept = { view, layers, index: layerOf(layers, state) };
+    }
+    return kept.index;
+  };
 }

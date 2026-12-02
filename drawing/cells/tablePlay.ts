@@ -1,0 +1,774 @@
+// The sheet on the canvas as it plays, worked out apart from the document: the place the eye stands
+// at and its move to the other, the framing, the flap a fold or a drag turns and the paint that
+// comes on, the pieces with the one chosen, dragged or going to its cell, what a pointer touches
+// through the inverse ray, and the parts' boxes. Time is the caller's, in milliseconds: the
+// canvas's module gives each frame the time it is drawn at and replays the list it gets back.
+import type { Move } from "../../kinds/cells/kind.js";
+import type { DrawnPart } from "../../shell/widget.js";
+import { type GridLine, gridLine } from "./geometry.js";
+import { type Side, tabSide, tap } from "./gesture.js";
+import { inked, type Picture, paperExtent, placeLook } from "./picture.js";
+import type { Mark } from "./showing.js";
+import { advance, dragFlap, type Flap, folding, inkProgress, release, SPRING } from "./spring.js";
+import {
+  type Area,
+  type Camera,
+  cameraOf,
+  cellArea,
+  cellAt,
+  centre,
+  chooseLine,
+  dragStarted,
+  easeFit,
+  eyeOf,
+  type Fit,
+  framing,
+  inset,
+  MOVE,
+  PRESETS,
+  type Preset,
+  presetAt,
+  project,
+  rayPaper,
+  sideCells,
+  TAB,
+  TAP_SLOP,
+  tabAt,
+  tabPoint,
+  type Vec2,
+  type Vec3,
+} from "./table.js";
+import {
+  type Item,
+  LIGHTING,
+  type Lighting,
+  markList,
+  type TableFlap,
+  type TablePiece,
+  type TableSheet,
+  tableList,
+  type Written,
+} from "./tableList.js";
+import { type Language, lineLabel, pieceLabel, placeLabel } from "./text.js";
+
+/** Where the eye stands: on the table, as the prototype has it, or straight above the sheet. */
+export type Position = keyof typeof PRESETS;
+
+/**
+ * The longer side, in cells, from which a sheet is first seen from above: on the table, at a
+ * phone's width, the far row of a larger sheet is laid smaller than a word at the drawing's least
+ * size. A frame takes as long from either place, so its time sets no bound of its own.
+ */
+export const ABOVE_FROM = 10;
+
+/** Where the eye first stands over a sheet. */
+export function firstPosition(rows: number, cols: number): Position {
+  return Math.max(rows, cols) >= ABOVE_FROM ? "above" : "table";
+}
+
+/** How long a piece takes to go to its cell, in milliseconds. */
+export const SLIDE = 280;
+
+// Slow at both ends.
+function ease(t: number): number {
+  const x = Math.min(1, Math.max(0, t));
+  return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+}
+
+/**
+ * Where each piece on a cell stands, on the plane: alone in the cell's middle, its disc 0.72 of
+ * a cell across, or two to a cell side by side, half a cell across, the first to the far left.
+ */
+export function pieceSpots(picture: Picture): ReadonlyMap<string, TablePiece> {
+  const spots = new Map<string, TablePiece>();
+  for (const piece of picture.pieces) {
+    if (piece.cell === undefined) continue;
+    const here = picture.pieces.filter((p) => p.cell === piece.cell);
+    const shift = here.length > 1 ? (here.indexOf(piece) % 2 === 0 ? -0.22 : 0.22) : 0;
+    const [x, y] = centre(picture.rows, picture.cols, piece.cell);
+    spots.set(piece.name, {
+      name: piece.name,
+      at: [x + shift, y - shift, 0],
+      size: here.length > 1 ? 0.5 : 0.72,
+      selected: false,
+    });
+  }
+  return spots;
+}
+
+/** The number a place shows, in the ink that reads on its paint; none where it has none. */
+export function written(picture: Picture, index: number): Written | undefined {
+  const mark = picture.places[index]?.mark;
+  if (mark?.number === undefined) return undefined;
+  return {
+    text: String(mark.number),
+    token: mark.color === undefined ? "paper-ink" : `on-${mark.color}`,
+  };
+}
+
+/** The canvas's box in CSS pixels, and its pixels to a CSS pixel. */
+export interface CanvasSize {
+  readonly width: number;
+  readonly height: number;
+  readonly dpr: number;
+}
+
+/**
+ * What a touch or a key asks of the sheet: a fold along a line with a side laid over; a tap on a
+ * cell, on the piece it touched where it touched one; a piece dragged onto a cell.
+ */
+export type Touch =
+  | { readonly kind: "fold"; readonly line: GridLine; readonly side: Side }
+  | { readonly kind: "cell"; readonly index: number; readonly piece?: string }
+  | { readonly kind: "drop"; readonly piece: string; readonly index: number };
+
+/** One frame: what the canvas draws, whether the parts move, and whether more frames are wanted. */
+export interface Frame {
+  readonly items: readonly Item[];
+  readonly moving: boolean;
+  readonly animating: boolean;
+}
+
+// A flap turning: the spring's flap, its cells and what they carried as it began, and the time of
+// its last frame.
+interface Turning {
+  readonly flap: Flap;
+  readonly cells: readonly number[];
+  readonly paint: ReadonlyMap<number, string>;
+  readonly back: ReadonlySet<number>;
+  readonly numbers: ReadonlyMap<number, Written>;
+  readonly last: number;
+  /** The learner let the drag go past half: the fold that follows along its line is this flap's. */
+  readonly letGo?: boolean;
+}
+
+// A pointer pressed on the sheet: where on the canvas and on the table it went down, the cell
+// there and the piece it took, when the flap last followed it, whether it has gone far enough to
+// be a drag, and where on the table it is now.
+interface Pressed {
+  readonly at: Vec2;
+  readonly from: Vec3;
+  readonly index: number;
+  readonly piece?: string;
+  t: number;
+  lifted: boolean;
+  to: Vec3;
+}
+
+/** A fit this near the one wanted is taken for it: a hundredth of a percent of its scale, a twentieth of a pixel. */
+function near(a: Fit, b: Fit): boolean {
+  return (
+    Math.abs(a.f - b.f) <= 1e-4 * b.f &&
+    Math.abs(a.cx - b.cx) * b.f <= 0.05 &&
+    Math.abs(a.cy - b.cy) * b.f <= 0.05
+  );
+}
+
+/** The sheet on the canvas: the state the shell gave, what the canvas shows of it, the eye and the flap. */
+export class TablePlay {
+  #picture: Picture;
+  // Whose paint the sheet shows: during a fold, the state before it until the flap is pressed.
+  #shown: Picture;
+  #after?: { readonly picture: Picture; readonly fresh: ReadonlySet<number> };
+  // When each cell's paint came on; a cell missing has had it all along.
+  #ink = new Map<number, number>();
+  #position: Position;
+  #move?: { readonly from: Preset; readonly began: number };
+  #fit?: Fit;
+  // Whether the framing drawn last is still on its way to the one wanted.
+  #gliding = true;
+  #areas: readonly Area[] = [];
+  #turning?: Turning;
+  #pressed?: Pressed;
+  #aim?: { readonly line: string; readonly side: Side };
+  #hover?: string;
+  #lit?: string;
+  // The piece the learner chose, which the next cell tapped sends there.
+  #selected?: string;
+  // A piece going to its cell, from where it was, and where the learner let a dragged one go.
+  #slide?: { readonly name: string; readonly from: Vec3; readonly began: number };
+  #dropped?: { readonly name: string; readonly at: Vec3 };
+  #screen: CanvasSize = { width: 0, height: 0, dpr: 1 };
+  /** Every change is laid at once: the eye jumps, the flap is pressed, the paint is on. */
+  reduced = false;
+  /** How the light falls on the flap, as the theme's look has it. */
+  lighting: Lighting = LIGHTING;
+
+  constructor(picture: Picture, position: Position = firstPosition(picture.rows, picture.cols)) {
+    this.#picture = picture;
+    this.#shown = picture;
+    this.#position = position;
+  }
+
+  /** The state the shell gave last. */
+  get picture(): Picture {
+    return this.#picture;
+  }
+
+  /** Where the eye stands, or goes to while it moves. */
+  get position(): Position {
+    return this.#position;
+  }
+
+  /** The piece the learner has chosen, if any. */
+  get selected(): string | undefined {
+    return this.#selected;
+  }
+
+  resize(screen: CanvasSize): void {
+    this.#screen = screen;
+    this.#gliding = true;
+  }
+
+  /**
+   * A new scene, laid at once: the flap, the paint's coming on, the piece chosen or going, the
+   * framing and the marked lines go, and the eye stands where the new sheet's size puts it.
+   */
+  restart(picture: Picture): void {
+    this.#picture = picture;
+    this.#shown = picture;
+    this.#after = undefined;
+    this.#turning = undefined;
+    this.#pressed = undefined;
+    this.#ink.clear();
+    this.#areas = [];
+    this.#fit = undefined;
+    this.#gliding = true;
+    this.#move = undefined;
+    this.#aim = undefined;
+    this.#hover = undefined;
+    this.#lit = undefined;
+    this.#selected = undefined;
+    this.#slide = undefined;
+    this.#dropped = undefined;
+    this.#position = firstPosition(picture.rows, picture.cols);
+  }
+
+  /**
+   * A new state, by the move that led to it, if any: a fold animated turns its flap — the one the
+   * learner let go past half, where it is this fold's — and shows the state before it until the
+   * flap is pressed, or, for paper, laid; a piece animated goes to its cell from where it stood or
+   * was let go; paint animated comes on; anything else is laid at once. The piece chosen is let go.
+   */
+  show(picture: Picture, move: Move | undefined, animate: boolean, now: number): void {
+    // A fold still in the air passes its paint first, coming on from now, so that the next state
+    // never takes it unseen.
+    if (this.#after !== undefined) this.#press(this.#after, now);
+    const before = this.#picture;
+    const fresh = inked(before, picture);
+    const aim = this.#aim;
+    const dropped = this.#dropped;
+    this.#aim = undefined;
+    this.#dropped = undefined;
+    this.#selected = undefined;
+    this.#slide = undefined;
+    this.#picture = picture;
+    this.#pressed = undefined;
+    const [name] = Object.keys(move ?? {});
+    const inner = (move as Record<string, Record<string, unknown>> | undefined)?.[name ?? ""];
+    const paper = inner?.fold as { line?: unknown; lay?: unknown } | undefined;
+    const named = name === "paper" ? paper?.line : name === "fold" ? inner?.line : undefined;
+    const line = typeof named === "string" ? gridLine(named) : undefined;
+    if (animate && name !== undefined && line === undefined) {
+      const from = pieceSpots(before).get(name);
+      if (from !== undefined && pieceSpots(picture).has(name)) {
+        this.#slide = { name, from: dropped?.name === name ? dropped.at : from.at, began: now };
+      }
+    }
+    if (!animate || line === undefined) {
+      this.#turning = undefined;
+      this.#after = undefined;
+      this.#shown = picture;
+      for (const i of fresh) {
+        if (animate) this.#ink.set(i, now);
+        else this.#ink.delete(i);
+      }
+      return;
+    }
+    const stays = name === "paper";
+    const released = this.#turning;
+    const kept =
+      released?.letGo === true &&
+      released.flap.line.name === line.name &&
+      released.flap.turn.phase === "fold"
+        ? released
+        : undefined;
+    this.#shown = before;
+    this.#after = { picture, fresh };
+    if (kept !== undefined) {
+      this.#turning = { ...kept, flap: { ...kept.flap, turn: { ...kept.flap.turn, stays } } };
+      return;
+    }
+    const laid: Side | undefined =
+      paper?.lay === "left" || paper?.lay === "top"
+        ? "a"
+        : paper?.lay === "right" || paper?.lay === "bottom"
+          ? "b"
+          : undefined;
+    const side = laid ?? (aim?.line === line.name ? aim.side : tabSide(before, line));
+    this.#turning = this.#flap(before, { line, side, turn: folding(stays) }, now);
+  }
+
+  /** Ends a fold and a piece's going at once, the state laid as it is. */
+  finish(): void {
+    this.#turning = undefined;
+    this.#slide = undefined;
+    if (this.#after !== undefined) this.#press(this.#after, Number.NEGATIVE_INFINITY);
+    this.#shown = this.#picture;
+  }
+
+  /** Sends the eye to the other place: in half a second, eased, or at once with reduced motion. */
+  toggle(now: number): void {
+    const from = this.#preset(now);
+    this.#position = this.#position === "table" ? "above" : "table";
+    this.#move = this.reduced ? undefined : { from, began: now };
+  }
+
+  /** Frames the parts named, the whole sheet where none of them is the sheet's. */
+  frameParts(parts: readonly string[]): void {
+    const shown = this.#picture;
+    const { rows, cols } = shown;
+    const spots = pieceSpots(shown);
+    const areas: Area[] = [];
+    for (const id of parts) {
+      const place = shown.places.find((p) => p.name === id);
+      const line = shown.lines.find((l) => l.name === id);
+      const piece = spots.get(id);
+      if (place !== undefined) areas.push(cellArea(rows, cols, place.index));
+      else if (line !== undefined) {
+        const [x, y] = tabPoint(rows, cols, line, shown.edge);
+        areas.push({ x: [x - 0.5, x + 0.5], y: [y - 0.5, y + 0.5] });
+      } else if (piece !== undefined) {
+        const [x, y] = piece.at;
+        areas.push({ x: [x - 0.5, x + 0.5], y: [y - 0.5, y + 0.5] });
+      }
+    }
+    this.#areas = areas;
+    this.#gliding = true;
+  }
+
+  /** The line a key has chosen, marked along its length, or none. */
+  light(line: string | undefined): void {
+    this.#lit = line;
+  }
+
+  /** What a fold along a line would lay over, for a tab or a key: so the flap turns that side. */
+  aim(line: GridLine, side: Side): void {
+    this.#aim = { line: line.name, side };
+  }
+
+  /**
+   * A line's tab taken by a key: the fold along it, the side a tap lays over — the sheet's smaller
+   * part, or the paper's narrower one —, or the other.
+   */
+  tab(line: GridLine, other: boolean): Touch {
+    const near = tabSide(this.#picture, line);
+    const side: Side = other === (near === "a") ? "b" : "a";
+    this.aim(line, side);
+    return { kind: "fold", line, side };
+  }
+
+  /**
+   * A tap on a cell, on the piece it touched where it touched one: the move it makes, or none, the
+   * piece chosen then kept for the next tap.
+   */
+  tapCell(index: number, piece?: string): Move | undefined {
+    const tapped = tap(this.#picture, this.#selected, index, piece);
+    this.#selected = tapped.move === undefined ? tapped.selected : undefined;
+    return tapped.move;
+  }
+
+  // The flap of a fold on a picture: its cells where paper lies, and what they carry.
+  #flap(on: Picture, flap: Flap, now: number): Turning {
+    const bare = new Set(on.places.filter((p) => p.hole || p.paper === "none").map((p) => p.index));
+    const cells = sideCells(on.rows, on.cols, bare, flap.line, flap.side);
+    const paint = new Map<number, string>();
+    const back = new Set<number>();
+    const numbers = new Map<number, Written>();
+    for (const i of cells) {
+      const color = on.places[i]?.mark?.color;
+      if (color !== undefined) paint.set(i, color);
+      if (on.places[i]?.paper === "back") back.add(i);
+      const number = written(on, i);
+      if (number !== undefined) numbers.set(i, number);
+    }
+    return { flap, cells, paint, back, numbers, last: now };
+  }
+
+  // The paint of a fold passes: the sheet shows the state after it, its new paint coming on.
+  #press(after: { readonly picture: Picture; readonly fresh: ReadonlySet<number> }, now: number) {
+    this.#shown = after.picture;
+    this.#after = undefined;
+    for (const i of after.fresh) {
+      if (now === Number.NEGATIVE_INFINITY || this.reduced) this.#ink.delete(i);
+      else this.#ink.set(i, now);
+    }
+  }
+
+  // Where the eye stands at a time; once its move is over, the place it went to.
+  #preset(now: number): Preset {
+    const move = this.#move;
+    const to = PRESETS[this.#position];
+    if (move === undefined) return to;
+    if (now - move.began >= MOVE) {
+      this.#move = undefined;
+      return to;
+    }
+    return presetAt(move.from, to, now - move.began);
+  }
+
+  // The eye, and the framing wanted, at a time, in CSS pixels.
+  #wanted(now: number): { readonly eye: ReturnType<typeof eyeOf>; readonly fit: Fit } {
+    const { rows, cols } = this.#picture;
+    const { width, height } = this.#screen;
+    const eye = eyeOf(rows, cols, this.#preset(now));
+    return { eye, fit: framing(eye, rows, cols, this.#areas, width, height) };
+  }
+
+  // The camera in CSS pixels as the canvas last drew it, the wanted one where it drew none.
+  #camera(now: number): Camera {
+    const { eye, fit } = this.#wanted(now);
+    return cameraOf(eye, this.#fit ?? fit, this.#screen.width, this.#screen.height);
+  }
+
+  /**
+   * Draws a frame at a time: the eye goes on along its move, the framing a step toward the one
+   * wanted — at once with reduced motion, on the first frame or while the eye moves —, the flap by
+   * the spring, a piece on its way, and the list is the sheet, its flap and the marks, in the
+   * canvas's own pixels.
+   */
+  draw(now: number, marks: readonly Mark[], names: boolean): Frame {
+    const { eye, fit } = this.#wanted(now);
+    const { width, height, dpr } = this.#screen;
+    // A canvas with no room, in a frame hidden or collapsed, takes no framing and asks for no
+    // frames: the next resize draws it, and the first framing it takes is then laid at once.
+    const sized = width > 0 && height > 0;
+    // The eye's move is eased already: the framing keeps to it, and glides only after a resize or
+    // a new framing.
+    const eased = this.reduced || this.#move !== undefined ? fit : easeFit(this.#fit, fit);
+    const drawn = near(eased, fit) ? fit : eased;
+    if (sized) {
+      this.#fit = drawn;
+      this.#gliding = drawn !== fit;
+    }
+    const turning = this.#turning;
+    if (turning !== undefined && turning.flap.turn.phase !== "drag") {
+      const stepped = advance(turning.flap.turn, (now - turning.last) / 1000);
+      if (stepped.pressed && this.#after !== undefined) this.#press(this.#after, now);
+      if (stepped.turn === undefined) {
+        this.#turning = undefined;
+        this.#shown = this.#picture;
+      } else {
+        this.#turning = { ...turning, flap: { ...turning.flap, turn: stepped.turn }, last: now };
+      }
+    }
+    if (this.#slide !== undefined && (this.reduced || now - this.#slide.began >= SLIDE)) {
+      this.#slide = undefined;
+    }
+    const moving = this.moving;
+    const inking = [...this.#ink.values()].some((t) => now - t < SPRING.ink);
+    if (!sized) return { items: [], moving, animating: false };
+    const camera = cameraOf(
+      eye,
+      { ...drawn, f: drawn.f * dpr },
+      Math.round(width * dpr),
+      Math.round(height * dpr),
+    );
+    const sheet = this.#sheet(now);
+    const items = [
+      ...tableList(sheet, this.#flapShown(), camera, dpr, this.lighting),
+      ...markList(
+        sheet,
+        this.#picture.places.map((p) => p.name),
+        marks,
+        names,
+        camera,
+        dpr,
+      ),
+    ];
+    return { items, moving, animating: moving || inking };
+  }
+
+  /**
+   * Whether the parts are moving: the eye going to its place, the framing gliding, a flap turning
+   * by itself, a piece on its way to its cell.
+   */
+  get moving(): boolean {
+    const phase = this.#turning?.flap.turn.phase;
+    return (
+      this.#move !== undefined ||
+      (phase !== undefined && phase !== "drag") ||
+      this.#slide !== undefined ||
+      this.#gliding ||
+      this.#screen.width <= 0
+    );
+  }
+
+  #sheet(now: number): TableSheet {
+    const shown = this.#shown;
+    const on = new Set<string>();
+    if (this.#hover !== undefined) on.add(this.#hover);
+    if (this.#lit !== undefined) on.add(this.#lit);
+    const color = shown.color;
+    const mirror = shown.mirror === undefined ? undefined : gridLine(shown.mirror);
+    const papered = shown.operations.has("paper");
+    return {
+      rows: shown.rows,
+      cols: shown.cols,
+      cells: shown.places.map((place) => {
+        const paint = place.mark?.color;
+        const since = this.#ink.get(place.index);
+        const number = written(shown, place.index);
+        return {
+          hole: place.hole,
+          ...(paint === undefined ? {} : { paint }),
+          ink: since === undefined || this.reduced ? 1 : inkProgress(now - since),
+          ...(place.goal
+            ? color === undefined
+              ? { goal: "violet" }
+              : { goal: color, goalUnder: `on-${color}` }
+            : {}),
+          paper: place.paper,
+          ...(number === undefined ? {} : { number }),
+          layers: place.layers,
+          punched: place.punched,
+          targets: place.targets,
+        };
+      }),
+      lines: shown.lines,
+      on,
+      edge: shown.edge,
+      // Folded paper keeps its shadow and border to the rows and columns it covers; the sheet
+      // that only folds and opens keeps its own, holes along its edge too.
+      ...(papered ? { extent: paperExtent(shown) } : {}),
+      walls: shown.walls,
+      ...(mirror === undefined ? {} : { mirror }),
+      turn: shown.turn,
+      pieces: this.#pieces(now),
+    };
+  }
+
+  // The pieces as they stand, the one chosen ringed, one dragged where the pointer is, one going
+  // to its cell on its way.
+  #pieces(now: number): TablePiece[] {
+    const pressed = this.#pressed;
+    const slide = this.#slide;
+    return [...pieceSpots(this.#picture).values()].map((spot) => {
+      let at = spot.at;
+      if (pressed?.lifted === true && pressed.piece === spot.name) at = pressed.to;
+      else if (slide?.name === spot.name) {
+        const k = 1 - ease((now - slide.began) / SLIDE);
+        at = [at[0] + (slide.from[0] - at[0]) * k, at[1] + (slide.from[1] - at[1]) * k, 0];
+      }
+      return { ...spot, at, selected: spot.name === this.#selected };
+    });
+  }
+
+  #flapShown(): TableFlap | undefined {
+    const turning = this.#turning;
+    if (turning === undefined) return undefined;
+    return {
+      line: turning.flap.line,
+      side: turning.flap.side,
+      phi: turning.flap.turn.phi,
+      cells: turning.cells,
+      paint: turning.paint,
+      back: turning.back,
+      numbers: turning.numbers,
+    };
+  }
+
+  /**
+   * Each part's box in CSS pixels, from the canvas's top left corner moved by origin: a cell's
+   * square as it lies, a line's tab, a piece's disc; undefined while they move.
+   */
+  parts(
+    lang: Language,
+    origin: { readonly x: number; readonly y: number },
+  ): DrawnPart[] | undefined {
+    if (this.moving) return undefined;
+    const shown = this.#picture;
+    const camera = this.#camera(Number.POSITIVE_INFINITY);
+    const box = (points: readonly Vec2[]) => {
+      const xs = points.map((p) => p[0]);
+      const ys = points.map((p) => p[1]);
+      const x = Math.min(...xs);
+      const y = Math.min(...ys);
+      return {
+        x: origin.x + x,
+        y: origin.y + y,
+        width: Math.max(...xs) - x,
+        height: Math.max(...ys) - y,
+      };
+    };
+    const parts: DrawnPart[] = shown.places.map((place) => ({
+      id: place.name,
+      label: placeLabel(place, shown, lang),
+      box: box(inset(shown.rows, shown.cols, place.index, 0).map((p) => project(camera, p))),
+      look: placeLook(place, shown.pieces),
+    }));
+    for (const line of shown.lines) {
+      const [x, y] = project(camera, tabPoint(shown.rows, shown.cols, line, shown.edge));
+      parts.push({
+        id: line.name,
+        label: lineLabel(line.vertical, line.k, lang),
+        box: box([
+          [x - TAB.radius, y - TAB.radius],
+          [x + TAB.radius, y + TAB.radius],
+        ]),
+        look: "",
+      });
+    }
+    for (const [name, spot] of pieceSpots(shown)) {
+      const cell = shown.places[shown.pieces.find((p) => p.name === name)?.cell ?? -1];
+      const r = spot.size / 2;
+      const [x, y] = spot.at;
+      parts.push({
+        id: name,
+        label: pieceLabel(name, cell?.name, lang),
+        box: box(
+          (
+            [
+              [x - r, y - r, 0],
+              [x + r, y - r, 0],
+              [x + r, y + r, 0],
+              [x - r, y + r, 0],
+            ] as const
+          ).map((p) => project(camera, p)),
+        ),
+        look: cell?.name ?? "",
+      });
+    }
+    return parts;
+  }
+
+  // The piece a point of the plane touches on a cell: the one whose disc's centre is nearest it,
+  // so that of two pieces on one cell the learner takes the one they touched.
+  #pieceAt(index: number, w: Vec3): string | undefined {
+    let nearest: string | undefined;
+    let distance = Number.POSITIVE_INFINITY;
+    for (const [name, spot] of pieceSpots(this.#picture)) {
+      if (this.#picture.pieces.find((p) => p.name === name)?.cell !== index) continue;
+      const d = Math.hypot(w[0] - spot.at[0], w[1] - spot.at[1]);
+      if (d < distance) {
+        distance = d;
+        nearest = name;
+      }
+    }
+    return nearest;
+  }
+
+  /**
+   * A pointer goes down at a point of the canvas, in CSS pixels: a fold turning and a piece going
+   * end at once; on a line's tab the fold along it, the side a tap lays over; on a cell the start
+   * of a tap or a drag, of the piece it touched where there is one.
+   */
+  down(point: Vec2, now: number): Touch | undefined {
+    if (this.#turning !== undefined || this.#slide !== undefined) this.finish();
+    const shown = this.#picture;
+    const camera = this.#camera(now);
+    const tab = tabAt(camera, shown.rows, shown.cols, shown.lines, point, 1, shown.edge);
+    if (tab !== undefined) return this.tab(tab, false);
+    const from = rayPaper(camera, point);
+    const index = cellAt(shown.rows, shown.cols, from);
+    if (from !== undefined && index !== undefined) {
+      const piece = this.#pieceAt(index, from);
+      this.#pressed = {
+        at: point,
+        from,
+        index,
+        ...(piece === undefined ? {} : { piece }),
+        t: now,
+        lifted: false,
+        to: from,
+      };
+    }
+    return undefined;
+  }
+
+  /**
+   * The pointer moves: unpressed, it marks the tab it is over; pressed, past a short way on the
+   * table it carries the piece it took, or lifts the flap of the line it crosses and turns it to
+   * follow. Whether the canvas has to be drawn anew.
+   */
+  move(point: Vec2, now: number): boolean {
+    const shown = this.#picture;
+    const camera = this.#camera(now);
+    const pressed = this.#pressed;
+    if (pressed === undefined) {
+      // The tabs as the frame draws them: during a fold of paper, the paper's before it lands.
+      const drawn = this.#shown;
+      const over = tabAt(camera, drawn.rows, drawn.cols, drawn.lines, point, 1, drawn.edge)?.name;
+      const changed = over !== this.#hover;
+      this.#hover = over;
+      return changed;
+    }
+    const to = rayPaper(camera, point);
+    if (to === undefined) return false;
+    // A finger drifts a few pixels in a tap, more than a small cell's share: the drag starts
+    // past both.
+    const drifted = Math.hypot(point[0] - pressed.at[0], point[1] - pressed.at[1]) >= TAP_SLOP;
+    if (!pressed.lifted && !(drifted && dragStarted(pressed.from, to))) return false;
+    pressed.lifted = true;
+    pressed.to = to;
+    if (pressed.piece !== undefined) return true;
+    const chosen = chooseLine(shown.rows, shown.cols, shown.lines, pressed.from, to);
+    const turning = this.#turning?.flap.turn.phase === "drag" ? this.#turning : undefined;
+    const dragged = dragFlap(turning?.flap, chosen, (now - pressed.t) / 1000);
+    if (dragged.moved) pressed.t = now;
+    const flap = dragged.flap;
+    if (flap === undefined) return false;
+    this.#turning =
+      turning !== undefined && turning.flap.line.name === flap.line.name
+        ? { ...turning, flap, last: now }
+        : this.#flap(shown, flap, now);
+    return true;
+  }
+
+  /**
+   * The pointer goes up: a press that never became a drag is a tap on its cell; a piece carried
+   * onto another cell goes there; a flap turned past half is the fold along its line, the flap laid
+   * on by the spring as the fold is shown; one short of half springs back, or goes at once with
+   * reduced motion.
+   */
+  up(now: number): Touch | undefined {
+    const pressed = this.#pressed;
+    this.#pressed = undefined;
+    if (pressed === undefined) return undefined;
+    if (!pressed.lifted) {
+      return pressed.piece === undefined
+        ? { kind: "cell", index: pressed.index }
+        : { kind: "cell", index: pressed.index, piece: pressed.piece };
+    }
+    if (pressed.piece !== undefined) {
+      const shown = this.#picture;
+      const index = cellAt(shown.rows, shown.cols, pressed.to);
+      const from = shown.pieces.find((p) => p.name === pressed.piece)?.cell;
+      if (index === undefined || index === from) return undefined;
+      this.#dropped = { name: pressed.piece, at: pressed.to };
+      return { kind: "drop", piece: pressed.piece, index };
+    }
+    const turning = this.#turning;
+    if (turning === undefined || turning.flap.turn.phase !== "drag") return undefined;
+    const turn = release(turning.flap.turn);
+    const flap = { ...turning.flap, turn };
+    if (turn.phase === "fold") {
+      this.#turning = { ...turning, flap, last: now, letGo: true };
+      this.aim(flap.line, flap.side);
+      return { kind: "fold", line: flap.line, side: flap.side };
+    }
+    this.#turning = this.reduced ? undefined : { ...turning, flap, last: now };
+    return undefined;
+  }
+
+  /** The pointer is lost: a drag's flap goes at once, a piece carried goes back. */
+  cancel(): void {
+    this.#pressed = undefined;
+    if (this.#turning?.flap.turn.phase === "drag") this.#turning = undefined;
+  }
+
+  /** The pointer left the canvas: no tab is marked for it. */
+  leave(): void {
+    this.#hover = undefined;
+  }
+}

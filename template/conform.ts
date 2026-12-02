@@ -9,7 +9,7 @@
 
 import { readFileSync } from "node:fs";
 import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
-import { refusals } from "../shell/handles.ts";
+import { refusals } from "../shell/refusals.ts";
 import type { Kept, Session } from "./host.ts";
 
 const read = (stem: string): { $id: string } =>

@@ -2,23 +2,10 @@
 // the place, and the check of a call's arguments by its handle's schema on the device.
 import type { Json } from "../cores/kind.js";
 import type { Mode } from "../protocol/messages.js";
+import { refusals } from "./refusals.js";
 import { Schemas } from "./schema.js";
 import { camera, clear, highlight, spec } from "./show.js";
 import type { Drawing, Handle, HandleClass, WidgetKind } from "./widget.js";
-
-/** The shell's codes of a call refused; a kind's handle may refuse with codes of its own. */
-export const refusals = {
-  /** The widget has no handle of the name. */
-  noHandle: "no-handle",
-  /** The arguments fail the handle's schema, or name a part the widget does not have. */
-  badArguments: "bad-arguments",
-  /** The handle's class is not allowed in this mode and place. */
-  notAllowed: "not-allowed",
-  /** A show handle changed the state. */
-  changedState: "changed-state",
-  /** A rewind handle reached no state of the history. */
-  notInHistory: "not-in-history",
-} as const;
 
 /** Where the widget stands: a task's scene — or a worked example's or an explanation's — or a lesson's segment interactive. */
 export type Place = "task" | "segment";

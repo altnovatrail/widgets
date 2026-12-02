@@ -13,6 +13,7 @@
       "*.json",
       "!package-lock.json",
       "!kinds/*/*.schema.json",
+      "!drawing/*/*.prototype.json",
       "!protocol/messages.ts"
     ]
   },
