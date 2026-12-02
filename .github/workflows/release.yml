@@ -7,9 +7,8 @@
 #
 # previous-file hands release-files the withdrawn-bundles.json of the release before, checked by
 # spec's release-verify, so that each list keeps every withdrawal before it; the first release gets
-# none. npm's step runs on a pull request alone for now, where it checks the package's archive and
-# tries its publishing without doing it: npm takes the first version of a package by hand, from the
-# release's archive, and a trusted publisher only once the package is there.
+# none. npm's step publishes the same archive to npm by trusted publishing, with no token; on a pull
+# request it checks the package's archive and tries its publishing without doing it.
 
 name: Release
 
@@ -88,4 +87,4 @@ jobs:
         .github/workflows/release.yml
       publish: ${{ github.event_name != 'pull_request' }}
       previous-file: withdrawn-bundles.json
-      npm-package: ${{ github.event_name == 'pull_request' && '@altnovatrail/widgets' || '' }}
+      npm-package: "@altnovatrail/widgets"
