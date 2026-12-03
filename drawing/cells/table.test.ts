@@ -36,6 +36,8 @@ import {
   inset,
   MOVE,
   mirrorCell,
+  ORBIT,
+  orbit,
   PRESETS,
   type Preset,
   presetAt,
@@ -48,6 +50,7 @@ import {
   tabPoint,
   tabSpots,
   tabsShown,
+  turned,
   type Vec2,
   type Vec3,
 } from "./table.ts";
@@ -354,6 +357,62 @@ describe("the eye's move between its places", () => {
         const at = project(camera, p);
         expect(Number.isFinite(at[0]) && Number.isFinite(at[1])).toBe(true);
         near(rayPaper(camera, at), p, 1e-9);
+      }
+    }
+  });
+});
+
+describe("the eye turned off its places", () => {
+  test("by a drag, as the prototype's: against the drag across, up as it goes down", () => {
+    const { table } = PRESETS;
+    const dragged = orbit(table, 50, 20);
+    near(dragged.azimuth, table.azimuth - 50 * 0.008);
+    near(dragged.elevation, table.elevation + 20 * 0.006);
+    expect(ORBIT).toEqual({ azimuth: 0.008, elevation: 0.006, low: 0.35, high: 1.45 });
+  });
+
+  test("keeps its elevation within the drag's limits, never pushing an eye beyond one further out", () => {
+    const { table, above } = PRESETS;
+    expect(orbit(table, 0, 1e4).elevation).toBe(ORBIT.high);
+    expect(orbit(table, 0, -1e4).elevation).toBe(ORBIT.low);
+    expect(orbit(above, 0, 100).elevation).toBe(above.elevation);
+    near(orbit(above, 0, -10).elevation, above.elevation - 0.06);
+    const low = turned(0, 0.3);
+    expect(orbit(low, 0, -100).elevation).toBe(0.3);
+    near(orbit(low, 0, 10).elevation, 0.36);
+  });
+
+  test("takes the azimuth round the circle", () => {
+    for (const dx of [-1e3, -400, 400, 1e3]) {
+      const { azimuth } = orbit(PRESETS.table, dx, 0);
+      expect(azimuth).toBeGreaterThan(-Math.PI);
+      expect(azimuth).toBeLessThanOrEqual(Math.PI);
+      near(Math.cos(azimuth), Math.cos(PRESETS.table.azimuth - dx * ORBIT.azimuth));
+      near(Math.sin(azimuth), Math.sin(PRESETS.table.azimuth - dx * ORBIT.azimuth));
+    }
+  });
+
+  test("frames as the table low down, as the place above at its height, and between them on the way", () => {
+    const { table, above } = PRESETS;
+    near(turned(table.azimuth, table.elevation).lift, table.lift);
+    near(turned(1, 0.4).lift, table.lift);
+    expect(turned(above.azimuth, above.elevation)).toEqual(above);
+    const half = turned(2, (table.elevation + above.elevation) / 2);
+    near(half.lift, (table.lift + above.lift) / 2);
+    near(half.azimuth, 2);
+  });
+
+  test("keeps the projection and the inverse ray true from every side", () => {
+    for (let az = -Math.PI; az < Math.PI; az += Math.PI / 6) {
+      for (const el of [ORBIT.low, 0.9, ORBIT.high]) {
+        const eye = eyeOf(5, 3, turned(az, el));
+        const camera = cameraOf(eye, fitOf(eye, sheetBox(5, 3), 480, 300), 480, 300);
+        for (const p of [
+          [-1.5, -2.5, 0],
+          [1.4, 2.4, 0],
+        ] as const) {
+          near(rayPaper(camera, project(camera, p)), p, 1e-9);
+        }
       }
     }
   });
@@ -1426,6 +1485,11 @@ describe("the list the canvas draws", () => {
   test("names every other row and column, larger, where a big sheet's names would be too small", () => {
     expect(labelSize(1.2, 1)).toEqual({ size: 26, every: 1 });
     expect(labelSize(0.11, 1)).toEqual({ size: 100, every: 2 });
+    // Numbers of two digits, wider than a letter, keep the same gap.
+    expect(labelSize(0.11, 1, 2)).toEqual({ size: 100, every: 2 });
+    expect(labelSize(0.0625, 1, 2)).toEqual({ size: 176, every: 3 });
+    expect(labelSize(0.0625, 1, 1)).toEqual({ size: 176, every: 3 });
+    expect(labelSize(0.075, 1, 2).every).toBeGreaterThan(labelSize(0.075, 1, 1).every);
     const camera = tableCamera(26, 26, 640, 400);
     const cells = Array.from({ length: 26 * 26 }, () => ({ hole: false, ink: 0 }));
     const words = tableList(

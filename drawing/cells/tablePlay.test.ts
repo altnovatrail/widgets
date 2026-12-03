@@ -13,7 +13,18 @@ import { arrow } from "./gesture.ts";
 import { inked, type Picture, type Place, picture, placeLook } from "./picture.ts";
 import { layerKeeper, sheetMarks } from "./showing.ts";
 import { advance, folding, SPRING, type Turn } from "./spring.ts";
-import { type Camera, cameraOf, eyeOf, fitOf, MOVE, PRESETS, sheetBox, TAP_SLOP } from "./table.ts";
+import {
+  type Camera,
+  cameraOf,
+  eyeOf,
+  fitOf,
+  MOVE,
+  ORBIT,
+  PRESETS,
+  sheetBox,
+  TAB,
+  TAP_SLOP,
+} from "./table.ts";
 import { cellNumber, corners, type Item, markList, PATH_END, ringed } from "./tableList.ts";
 import {
   aside,
@@ -716,6 +727,171 @@ describe("the eye's move and the framing", () => {
     play.restart(picture(paint3, cells.start(paint3)));
     settle(play, 0);
     expect(play.parts("en", origin)).toHaveLength(9);
+  });
+});
+
+describe("the eye turned", () => {
+  // The corner of the canvas: off the sheet and its tabs from any place, which the framing keeps
+  // within 94% of the canvas's width and 92% of its height.
+  const corner = [2, 2] as const;
+
+  test("by a drag begun off the sheet, past a tap's drift, the sheet following the finger at once", () => {
+    const play = laid(fold4);
+    const before = box(play.parts("en", origin), "A1");
+    expect(play.down(corner, 0)).toBeUndefined();
+    expect(play.move([corner[0] + TAP_SLOP - 1, corner[1]], 10)).toBe(false);
+    expect(play.moving).toBe(false);
+    expect(play.move([corner[0] + 60, corner[1] + 20], 20)).toEqual({ kind: "turn" });
+    expect(play.moving).toBe(true);
+    expect(play.turned).toBe(true);
+    expect(play.position).toBe("table");
+    expect(play.parts("en", origin)).toBeUndefined();
+    // A finger at rest mid-turn asks no frames: each of its moves draws one.
+    expect(play.draw(20, [], false)).toMatchObject({ moving: true, animating: false });
+    expect(play.move([corner[0] + 120, corner[1] + 40], 30)).toEqual({ kind: "turn" });
+    expect(play.up(40)).toBeUndefined();
+    // Let go, the eye stands where the drag turned it: the framing glides no more.
+    expect(play.draw(40, [], false).moving).toBe(false);
+    const after = box(play.parts("en", origin), "A1");
+    expect(after).not.toEqual(before);
+    // The same angles from the tutor give the same view.
+    const twin = laid(fold4);
+    twin.reduced = true;
+    twin.turnTo(
+      {
+        azimuth: PRESETS.table.azimuth - 120 * ORBIT.azimuth,
+        elevation: PRESETS.table.elevation + 40 * ORBIT.elevation,
+      },
+      0,
+    );
+    settle(twin, 0);
+    const same = box(twin.parts("en", origin), "A1");
+    expect(same.x).toBeCloseTo(after.x, 6);
+    expect(same.y).toBeCloseTo(after.y, 6);
+    expect(same.width).toBeCloseTo(after.width, 6);
+  });
+
+  test("a tap off the sheet is nothing, and a pointer lost leaves the eye where it was turned", () => {
+    const play = laid(fold4);
+    play.down(corner, 0);
+    expect(play.up(10)).toBeUndefined();
+    expect(play.turned).toBe(false);
+    play.down(corner, 20);
+    play.move([corner[0] + 50, corner[1]], 30);
+    play.cancel();
+    expect(play.turned).toBe(true);
+    expect(play.draw(40, [], false).moving).toBe(false);
+  });
+
+  test("the switch brings a turned eye back to its place, then to the other", () => {
+    const play = laid(fold4);
+    const before = box(play.parts("en", origin), "A1");
+    play.down(corner, 0);
+    play.move([corner[0] + 80, corner[1] + 30], 10);
+    play.up(20);
+    play.toggle(20);
+    expect(play.turned).toBe(false);
+    expect(play.position).toBe("table");
+    expect(play.moving).toBe(true);
+    const end = settle(play, 20);
+    expect(end).toBeGreaterThanOrEqual(20 + MOVE);
+    expect(box(play.parts("en", origin), "A1").x).toBeCloseTo(before.x, 3);
+    play.toggle(end);
+    expect(play.position).toBe("above");
+  });
+
+  test("by the tutor to a place, to angles kept from where it stands, and to a place's own angles", () => {
+    const play = laid(fold4);
+    play.turnTo({ azimuth: Math.PI / 2 }, 0);
+    expect(play.turned).toBe(true);
+    expect(play.moving).toBe(true);
+    const t = settle(play, 0);
+    expect(t).toBeGreaterThanOrEqual(MOVE);
+    // From the east the first column is the farthest: its cells lie higher on the canvas.
+    const parts = play.parts("en", origin);
+    expect(box(parts, "A1").y).toBeLessThan(box(parts, "A4").y);
+    play.turnTo({ place: "above" }, t);
+    expect(play.turned).toBe(false);
+    expect(play.position).toBe("above");
+    play.reduced = true;
+    play.turnTo({ place: "table", elevation: 0.5 }, t);
+    expect(play.position).toBe("table");
+    expect(play.turned).toBe(true);
+    expect(play.draw(t, [], false).moving).toBe(false);
+    // The place above's own angles are that place.
+    play.turnTo({ azimuth: 0, elevation: Math.PI / 2 }, t);
+    expect(play.turned).toBe(false);
+    expect(play.position).toBe("above");
+    // A new scene stands the eye where its size puts it, turned no more.
+    play.turnTo({ azimuth: 1 }, t);
+    play.restart(picture(fold4, cells.start(fold4)));
+    expect(play.turned).toBe(false);
+    expect(play.position).toBe("table");
+  });
+
+  test("on a large sheet seen aslant, the tabs drawn and the names keep apart and on the canvas, every line a part", () => {
+    const fold26 = read({
+      sheet: { rows: 26, cols: 26, marks: { A1: { color: "red" } } },
+      operations: { fold: { color: "red" } },
+    });
+    const play = laid(fold26, "above");
+    play.reduced = true;
+    play.turnTo({ azimuth: -0.96, elevation: 1.21 }, 0);
+    const items = play.draw(0, [], false).items;
+    const parts = play.parts("en", origin);
+    expect(parts?.filter((p) => /^[vh][0-9]+$/.test(p.id))).toHaveLength(50);
+    const discs = items.flatMap((i) => (i.kind === "disc" ? [i.centre] : []));
+    expect(discs.length).toBeGreaterThan(4);
+    for (const [i, a] of discs.entries()) {
+      expect(a[0]).toBeGreaterThan(0);
+      expect(a[1]).toBeGreaterThan(0);
+      expect(a[0]).toBeLessThan(SCREEN.width);
+      expect(a[1]).toBeLessThan(SCREEN.height);
+      for (const b of discs.slice(i + 1)) {
+        expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThanOrEqual(
+          2 * TAB.radius + TAB.gap - 1e-6,
+        );
+      }
+    }
+    // The names of rows and columns keep the least size, however far the far corner lies, and the
+    // numbers of the columns, shortened along an edge seen aslant, keep a gap of a fifth of their
+    // width between them.
+    for (const t of items) if (t.kind === "text") expect(t.size).toBeGreaterThanOrEqual(LEAST_TEXT);
+    const numbers = items.flatMap((t) => (t.kind === "text" && /^\d+$/.test(t.text) ? [t] : []));
+    expect(numbers.length).toBeGreaterThan(3);
+    for (const [i, a] of numbers.slice(1).entries()) {
+      const b = numbers[i] as (typeof numbers)[0];
+      const across = Math.max(
+        Math.hypot(a.matrix[0], a.matrix[1]),
+        Math.hypot(b.matrix[0], b.matrix[1]),
+      );
+      const wide = 0.62 * 2 * b.size * across;
+      expect(Math.hypot(a.matrix[4] - b.matrix[4], a.matrix[5] - b.matrix[5])).toBeGreaterThan(
+        1.2 * wide,
+      );
+    }
+  });
+
+  test("seen from the far side, a tab, a tap and a drag across a line still fold and paint as they did", () => {
+    const play = laid(fold4);
+    play.reduced = true;
+    play.turnTo({ azimuth: Math.PI, elevation: 0.6 }, 0);
+    settle(play, 0);
+    const parts = play.parts("en", origin);
+    const a1 = box(parts, "A1");
+    const a2 = box(parts, "A2");
+    // From the north, A1 lies to the right of A2.
+    expect(a1.x).toBeGreaterThan(a2.x);
+    expect(play.down(middle(box(parts, "v1")), 0)).toMatchObject({
+      kind: "fold",
+      line: { name: "v1" },
+    });
+    play.up(10);
+    play.down(middle(a1), 20);
+    expect(play.up(30)).toEqual({ kind: "cell", index: 0 });
+    play.down(middle(a1), 40);
+    expect(play.move(middle(a2), 50)).toBe(true);
+    expect(play.up(60)).toMatchObject({ kind: "fold", line: { name: "v1" }, side: "a" });
   });
 });
 

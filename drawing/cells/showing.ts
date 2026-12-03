@@ -7,6 +7,16 @@ import type { State } from "../../kinds/cells/sheet.js";
 import type { Answers, Lesson, Outcome, Placed, Solver } from "../../shell/widget.js";
 import type { Picture } from "./picture.js";
 
+/**
+ * Where the tutor turns the canvas's eye: to a place, on the table or above, then to an azimuth or
+ * an elevation, in radians.
+ */
+export interface TurnTo {
+  readonly place?: "table" | "above";
+  readonly azimuth?: number;
+  readonly elevation?: number;
+}
+
 /** A showing of the solver that a handle asks the drawing for. */
 export type Shown = "best_path" | "outcomes" | "distance" | "graph";
 
@@ -19,6 +29,8 @@ export interface Showings {
    * another version, and at clear.
    */
   solver(shown: Shown, answers: Answers<State, Move>, version: number): void;
+  /** Turns the eye, which stays where it is turned until the learner or the tutor turns it again. */
+  turn(to: TurnTo): void;
 }
 
 /** A mark on a part: what it says, as a class of the look, and a label written beside it. */

@@ -1,12 +1,27 @@
 // What just look shoots, apart from the browsers it drives: the moments of each scene vector — as
 // given, where its first sequence ends, and, for one vector, the frames of a fold and of the eye's
-// move between its places —, how each screenshot is named and the index of the folder.
+// move between its places —, the drag that turns the eye off its place, how each screenshot is
+// named and the index of the folder.
 
 import { MOVE } from "../drawing/cells/table.ts";
 import { FRAME_MS, FRAMES } from "./prototype-difference.ts";
 
 /** The places of the eye, as the canvas names them in its data-view. */
 export const VIEWS = ["table", "above"] as const;
+
+/**
+ * The learner's drag that turns the eye off its place, as a test or a screenshot makes it: from
+ * the canvas's lower left corner, which the framing keeps clear of the sheet and its tabs, so far
+ * right and up, in CSS pixels; the canvas names the eye so turned "turned" in its data-view.
+ */
+export const TURN = {
+  from: (canvas: {
+    readonly x: number;
+    readonly y: number;
+    readonly height: number;
+  }): readonly [number, number] => [canvas.x + 3, canvas.y + canvas.height - 3],
+  by: [120, -60] as const,
+};
 
 /** The vector whose fold and whose eye's move are shot frame by frame, and the line it folds along. */
 export const MOVING = { vector: "fold-4x4-a1", line: "v1" } as const;
@@ -70,7 +85,7 @@ export function gallery(files: readonly string[]): string {
   return [
     "# Screenshots of the drawing of cells",
     "",
-    "Each scene vector of `kinds/cells/vectors/` that the kind takes, as given and, with `+end`, where its first sequence ends, laid at once; from both places of the canvas's eye, `-table` and `-above`; in Chromium, WebKit and Firefox, light and dark, the interface in Russian.",
+    "Each scene vector of `kinds/cells/vectors/` that the kind takes, as given and, with `+end`, where its first sequence ends, laid at once; from both places of the canvas's eye, `-table` and `-above`, and turned off the place above by the learner's drag begun off the sheet, `-turned`; in Chromium, WebKit and Firefox, light and dark, the interface in Russian.",
     `With motion, \`${MOVING.vector}\`: \`+fold-<ms>-<phase>\`, frames of the fold along ${MOVING.line} from each place, in milliseconds since it began; \`+camera-<ms>\`, frames of the eye's move, named by the place it left.`,
     "Taken again by `just look <folder>`.",
     "",

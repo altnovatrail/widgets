@@ -1,15 +1,16 @@
 // The sheet on the canvas as it plays, worked out apart from the document: the place the eye stands
-// at and its move to the other, the framing, the flap a fold or a drag turns and the paint that
-// comes on, the pieces with the one chosen, dragged or going to its cell, the figures laid, carried
-// or being drawn, what a pointer touches through the inverse ray — a side to cut among them —, and
-// the parts' boxes. Time is the caller's, in milliseconds: the
-// canvas's module gives each frame the time it is drawn at and replays the list it gets back.
+// at, its move to the other and its turn by a drag off the sheet or by the tutor, the framing, the
+// flap a fold or a drag turns and the paint that comes on, the pieces with the one chosen, dragged
+// or going to its cell, the figures laid, carried or being drawn, what a pointer touches through
+// the inverse ray — a side to cut among them —, and the parts' boxes. Time is the caller's, in
+// milliseconds: the canvas's module gives each frame the time it is drawn at and replays the list
+// it gets back.
 import type { Move } from "../../kinds/cells/kind.js";
 import type { DrawnPart } from "../../shell/widget.js";
 import { type GridLine, gridLine } from "./geometry.js";
 import { type Side, type Toward, tabSide, tap } from "./gesture.js";
 import { inked, type Picture, paperExtent, placeLook } from "./picture.js";
-import type { Mark } from "./showing.js";
+import type { Mark, TurnTo } from "./showing.js";
 import { advance, dragFlap, type Flap, folding, inkProgress, release, SPRING } from "./spring.js";
 import {
   type Area,
@@ -26,6 +27,7 @@ import {
   framing,
   inset,
   MOVE,
+  orbit,
   PRESETS,
   type Preset,
   presetAt,
@@ -37,6 +39,7 @@ import {
   tabAt,
   tabPoint,
   tabSpots,
+  turned,
   type Vec2,
   type Vec3,
 } from "./table.js";
@@ -278,7 +281,7 @@ export interface CanvasSize {
  * flap, where the scene cuts; a drag across cells, where the scene lays figures; a figure carried
  * from a cell of it to another cell, or off the sheet; the path drawn on by a drag from its end,
  * step by step until the rules refuse one, or its last step, which this drag drew, taken back by
- * the shell's undo.
+ * the shell's undo; the eye turned by a drag begun off the sheet, which moves every part.
  */
 export type Touch =
   | { readonly kind: "fold"; readonly line: GridLine; readonly side: Side }
@@ -293,7 +296,8 @@ export type Touch =
   | { readonly kind: "path"; readonly to: readonly number[] }
   | { readonly kind: "back" }
   | { readonly kind: "lay"; readonly cells: readonly number[] }
-  | { readonly kind: "carry"; readonly from: number; readonly to?: number };
+  | { readonly kind: "carry"; readonly from: number; readonly to?: number }
+  | { readonly kind: "turn" };
 
 /** One frame: what the canvas draws, whether the parts move, and whether more frames are wanted. */
 export interface Frame {
@@ -378,7 +382,12 @@ export class TablePlay {
   // When each cell's paint came on; a cell missing has had it all along.
   #ink = new Map<number, number>();
   #position: Position;
+  // The eye turned off its place, by a drag or the tutor; none while it stands at its place.
+  #turn?: Preset;
   #move?: { readonly from: Preset; readonly began: number };
+  // A pointer pressed off the sheet and off the tabs: where it was last, and whether it has gone
+  // far enough to turn the eye.
+  #spin?: { last: Vec2; readonly at: Vec2; turning: boolean };
   #fit?: Fit;
   // Whether the framing drawn last is still on its way to the one wanted.
   #gliding = true;
@@ -421,9 +430,14 @@ export class TablePlay {
     return this.#picture;
   }
 
-  /** Where the eye stands, or goes to while it moves. */
+  /** The place the eye stands at, goes to while it moves, or was turned off. */
   get position(): Position {
     return this.#position;
+  }
+
+  /** Whether the eye stands, or goes, off its place, turned by a drag or the tutor. */
+  get turned(): boolean {
+    return this.#turn !== undefined;
   }
 
   /** The piece the learner has chosen, if any. */
@@ -451,6 +465,8 @@ export class TablePlay {
     this.#fit = undefined;
     this.#gliding = true;
     this.#move = undefined;
+    this.#turn = undefined;
+    this.#spin = undefined;
     this.#aim = undefined;
     this.#hover = undefined;
     this.#lit = undefined;
@@ -565,10 +581,40 @@ export class TablePlay {
     this.#shown = this.#picture;
   }
 
-  /** Sends the eye to the other place: in half a second, eased, or at once with reduced motion. */
+  /**
+   * Sends the eye to the other place, or, turned, back to the place it was turned off: in half a
+   * second, eased, or at once with reduced motion.
+   */
   toggle(now: number): void {
     const from = this.#preset(now);
-    this.#position = this.#position === "table" ? "above" : "table";
+    if (this.#turn === undefined) this.#position = this.#position === "table" ? "above" : "table";
+    this.#turn = undefined;
+    this.#move = this.reduced ? undefined : { from, began: now };
+  }
+
+  /**
+   * Turns the eye as the tutor asks: to the place named, then to the azimuth and the elevation
+   * given, each kept from where the eye stands, or from the place named, where not given; in half
+   * a second, eased, or at once with reduced motion. Angles that a place has are that place.
+   */
+  turnTo(to: TurnTo, now: number): void {
+    const from = this.#preset(now);
+    if (to.place !== undefined) {
+      this.#position = to.place;
+      this.#turn = undefined;
+    }
+    const base = this.#turn ?? PRESETS[this.#position];
+    const azimuth = to.azimuth ?? base.azimuth;
+    const elevation = to.elevation ?? base.elevation;
+    // The same angle, a whole turn apart or not, as degrees in radians come out.
+    const same = (a: number, b: number) => Math.abs(Math.sin((a - b) / 2)) < 1e-9;
+    const place = (Object.keys(PRESETS) as Position[]).find(
+      (p) => same(PRESETS[p].azimuth, azimuth) && same(PRESETS[p].elevation, elevation),
+    );
+    if (place !== undefined) {
+      this.#position = place;
+      this.#turn = undefined;
+    } else this.#turn = turned(azimuth, elevation);
     this.#move = this.reduced ? undefined : { from, began: now };
   }
 
@@ -675,7 +721,7 @@ export class TablePlay {
   // Where the eye stands at a time; once its move is over, the place it went to.
   #preset(now: number): Preset {
     const move = this.#move;
-    const to = PRESETS[this.#position];
+    const to = this.#turn ?? PRESETS[this.#position];
     if (move === undefined) return to;
     if (now - move.began >= MOVE) {
       this.#move = undefined;
@@ -759,14 +805,20 @@ export class TablePlay {
         dpr,
       ),
     ];
-    return { items, moving, animating: moving || inking };
+    return { items, moving, animating: this.#going || inking };
   }
 
   /**
-   * Whether the parts are moving: the eye going to its place, the framing gliding, a flap turning
-   * by itself, a piece on its way to its cell.
+   * Whether the parts are moving: the eye going to its place or turned by a drag, the framing
+   * gliding, a flap turning by itself, a piece on its way to its cell.
    */
   get moving(): boolean {
+    return this.#going || this.#spin?.turning === true;
+  }
+
+  // Whether something moves by itself, and wants frames: an eye turned by a drag moves only as the
+  // pointer does, and each of its moves draws a frame.
+  get #going(): boolean {
     const phase = this.#turning?.flap.turn.phase;
     return (
       this.#move !== undefined ||
@@ -1009,10 +1061,12 @@ export class TablePlay {
   /**
    * A pointer goes down at a point of the canvas, in CSS pixels: a fold turning and a piece going
    * end at once; on a line's tab the fold along it, the side a tap lays over; on a cell the start
-   * of a tap or a drag, of the piece it touched where there is one.
+   * of a tap or a drag, of the piece it touched where there is one; anywhere else the start of a
+   * drag that turns the eye.
    */
   down(point: Vec2, now: number): Touch | undefined {
     if (this.#turning !== undefined || this.#slide !== undefined) this.finish();
+    this.#spin = undefined;
     const shown = this.#picture;
     const camera = this.#camera(now);
     const tab = tabAt(
@@ -1046,7 +1100,7 @@ export class TablePlay {
         backing: false,
         passed: [index],
       };
-    }
+    } else this.#spin = { last: point, at: point, turning: false };
     return undefined;
   }
 
@@ -1054,10 +1108,24 @@ export class TablePlay {
    * The pointer moves: unpressed, it marks the tab it is over; pressed, past a short way on the
    * table it carries the piece or the figure it took, draws the path on from its end, draws a
    * figure through the cells it passes where the scene lays figures, or lifts the flap of the
-   * line it crosses and turns it to follow. Whether the canvas has to be drawn anew, or the steps
-   * of the path the drag asks.
+   * line it crosses and turns it to follow; pressed off the sheet, past a tap's drift it turns the
+   * eye. Whether the canvas has to be drawn anew, the steps of the path the drag asks, or the
+   * eye's turn.
    */
   move(point: Vec2, now: number): boolean | Touch {
+    const spin = this.#spin;
+    if (spin !== undefined) {
+      if (!spin.turning && Math.hypot(point[0] - spin.at[0], point[1] - spin.at[1]) < TAP_SLOP) {
+        return false;
+      }
+      spin.turning = true;
+      this.#turn = orbit(this.#preset(now), point[0] - spin.last[0], point[1] - spin.last[1]);
+      this.#move = undefined;
+      // The sheet follows the finger: the next frame takes its framing at once, with no glide.
+      this.#fit = undefined;
+      spin.last = point;
+      return { kind: "turn" };
+    }
     const shown = this.#picture;
     const camera = this.#camera(now);
     const pressed = this.#pressed;
@@ -1146,9 +1214,11 @@ export class TablePlay {
    * on by the spring as the fold is shown; one short of half springs back, or goes at once with
    * reduced motion; a drag that lifted no flap, where the scene lays figures, is a figure laid on
    * the cells it passed, and where it cuts, a cut from the cell it started on to the cell it ends
-   * on, or off the sheet. A tap where the scene cuts names the side it went down nearest.
+   * on, or off the sheet. A tap where the scene cuts names the side it went down nearest. A press
+   * off the sheet asks nothing: its drag turned the eye as it went, and its tap is none.
    */
   up(now: number): Touch | undefined {
+    this.#spin = undefined;
     const pressed = this.#pressed;
     this.#pressed = undefined;
     if (pressed === undefined) return undefined;
@@ -1208,9 +1278,13 @@ export class TablePlay {
     return undefined;
   }
 
-  /** The pointer is lost: a drag's flap goes at once, a piece carried goes back. */
+  /**
+   * The pointer is lost: a drag's flap goes at once, a piece carried goes back, the eye stays
+   * where its drag turned it.
+   */
   cancel(): void {
     this.#pressed = undefined;
+    this.#spin = undefined;
     if (this.#turning?.flap.turn.phase === "drag") this.#turning = undefined;
   }
 

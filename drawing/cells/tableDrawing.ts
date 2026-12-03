@@ -2,7 +2,8 @@
 // the bar and its switch of the view, transparent buttons over the lines' tabs for the keyboard and
 // a screen reader, and the learner's touches, drags and keys as moves. It only listens and plays
 // the list that tablePlay.ts works out for each frame; frames run while something moves, and stop.
-// The tutor's handles of cells lay their showings here: the cells' names and the solver's answers.
+// The tutor's handles of cells lay their showings here: the cells' names and the solver's answers,
+// and the eye turned.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Size } from "../../protocol/messages.js";
@@ -36,6 +37,7 @@ import {
   type Showings,
   type Shown,
   sheetMarks,
+  type TurnTo,
   type Tutor,
 } from "./showing.js";
 import { lightingOf, type Pen, replay } from "./tableList.js";
@@ -219,6 +221,12 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#draw();
   }
 
+  turn(to: TurnTo): void {
+    this.#play?.turnTo(to, performance.now());
+    this.#owed = true;
+    this.#lay();
+  }
+
   // The canvas's pixels to its box, and its box to the sheet's framing.
   #fit(): void {
     const canvas = this.#canvas;
@@ -247,9 +255,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
         ...(shown.operations.has("polyomino") ? [said.figureTurns] : []),
       ].join(" "),
     );
-    this.#bar?.view(said.view(play.position === "table" ? "above" : "table"));
-    // Where the eye stands, for whoever reads the document: the author's screenshots name it.
-    this.#canvas.dataset.view = play.position;
+    this.#layEye();
     const tabs = this.#tabs as HTMLElement;
     const names = shown.lines.map((line) => line.name);
     const buttons = [...tabs.children] as HTMLButtonElement[];
@@ -291,6 +297,17 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     }
     this.#laySolver();
     this.#draw();
+  }
+
+  // The switch names the place it sends the eye to — the other, or, turned, the one it was turned
+  // off —, and the canvas where the eye stands, for whoever reads the document: the author's
+  // screenshots name it.
+  #layEye(): void {
+    const play = this.#play;
+    if (play === undefined || this.#canvas === undefined) return;
+    const other = play.position === "table" ? "above" : "table";
+    this.#bar?.view(text(this.#lang).view(play.turned ? play.position : other));
+    this.#canvas.dataset.view = play.turned ? "turned" : play.position;
   }
 
   // Puts each tab's button over its disc, as the parts' boxes have it.
@@ -411,7 +428,10 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     } else if (touch?.kind === "path") {
       for (const index of touch.to) if (!this.#playMove(drop(play.picture, "path", index))) break;
     } else if (touch?.kind === "back") this.#act(() => this.#surface.undo());
-    else if (touch?.kind === "carry") {
+    else if (touch?.kind === "turn") {
+      this.#owed = true;
+      this.#layEye();
+    } else if (touch?.kind === "carry") {
       if (touch.to === undefined) {
         this.#playMove({ polyomino: { lift: { cell: shown.places[touch.from]?.name as string } } });
       } else this.#relay(touch.from, carried(shown, touch.from, touch.to));

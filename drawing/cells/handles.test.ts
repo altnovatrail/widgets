@@ -29,7 +29,7 @@ import type {
 import { cellsHandles } from "./handles.ts";
 import { picture } from "./picture.ts";
 import * as show from "./show.ts";
-import type { Showings, Shown } from "./showing.ts";
+import type { Showings, Shown, TurnTo } from "./showing.ts";
 import { cellsWidget } from "./widget.ts";
 
 type Node = { readonly [keyword: string]: unknown };
@@ -42,6 +42,7 @@ const specs = file.handles as readonly unknown[] as readonly HandleSpec[];
 class Stand implements Drawing<Scene, State, Move>, Showings {
   view?: View<Scene, State, Move>;
   named = 0;
+  readonly turned: TurnTo[] = [];
   readonly solved: { shown: Shown; answers: Answers<State, Move>; version: number }[] = [];
   start(view: View<Scene, State, Move>): void {
     this.view = view;
@@ -67,6 +68,9 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   camera(): void {}
   names(): void {
     this.named += 1;
+  }
+  turn(to: TurnTo): void {
+    this.turned.push(to);
   }
   solver(shown: Shown, answers: Answers<State, Move>, version: number): void {
     this.solved.push({ shown, answers, version });
@@ -212,7 +216,9 @@ describe("the file of handles of cells", () => {
     );
     const operations = registry.operations.map((operation) => operation.name);
     for (const operation of operations) expect(moved, operation).toContain(operation);
-    const moveHandles = cellsHandles.filter((handle) => !handle.name.startsWith("show_"));
+    const moveHandles = cellsHandles.filter(
+      (handle) => handle.class === "solve" && !handle.name.startsWith("show_"),
+    );
     expect(moveHandles.map((handle) => handle.name)).toEqual([
       ...operations.filter((name) => name !== "paper" && name !== "polyomino"),
       "polyomino_lay",
@@ -269,6 +275,7 @@ describe("the handles of cells through the shell", () => {
       polyomino_lift: { cell: "A1" },
       paper_fold: { line: "v2", lay: "left" },
       paper_punch: { cell: "A1" },
+      turn_camera: { place: "above" },
     };
     for (const handle of cellsHandles) {
       const answer = await widget.call(handle.name, args[handle.name] ?? {}, 0);
@@ -279,7 +286,46 @@ describe("the handles of cells through the shell", () => {
       );
     }
     expect(widget.stand().named).toBe(1);
+    expect(widget.stand().turned).toEqual([{ place: "above" }]);
     expect(widget.stand().solved).toEqual([]);
+  });
+
+  test("turn the camera to a place and to angles given in degrees, and refuse none or one out of range", async () => {
+    const scene = vector("fold-4x4-a1.json").scene as unknown as Json;
+    const widget = await opened({ scene, mode: "child" });
+    const given: readonly Json[] = [
+      { place: "table" },
+      { azimuth: 90 },
+      { place: "above", elevation: 45 },
+      { azimuth: -180, elevation: 20 },
+    ];
+    for (const args of given) {
+      expect(await widget.call("turn_camera", args, 0), JSON.stringify(args)).toMatchObject({
+        outcome: "done",
+        version: 0,
+      });
+    }
+    const turned = widget.stand().turned;
+    expect(turned.map((to) => Object.keys(to))).toEqual([
+      ["place"],
+      ["azimuth"],
+      ["place", "elevation"],
+      ["azimuth", "elevation"],
+    ]);
+    expect(turned[0]?.place).toBe("table");
+    expect(turned[1]?.azimuth).toBeCloseTo(Math.PI / 2, 12);
+    expect(turned[2]?.place).toBe("above");
+    expect(turned[2]?.elevation).toBeCloseTo(Math.PI / 4, 12);
+    expect(turned[3]?.azimuth).toBeCloseTo(-Math.PI, 12);
+    expect(turned[3]?.elevation).toBeCloseTo(Math.PI / 9, 12);
+    const wrong: readonly Json[] = [{}, { elevation: 10 }, { azimuth: 200 }, { place: "side" }];
+    for (const args of wrong) {
+      expect(await widget.call("turn_camera", args, 0), JSON.stringify(args)).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+    }
+    expect(widget.stand().turned).toHaveLength(4);
   });
 
   test("show the solver's answers at the state now, in grown-up mode", async () => {

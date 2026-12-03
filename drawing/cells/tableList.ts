@@ -252,12 +252,14 @@ export function labelAway(size: number): number {
  * The size and the spacing of the names of rows and columns where the least of their scales —
  * canvas pixels to a unit of their own — is so: the prototype's size while it shows them at the
  * least size of the drawing's words or more; else as large as that, and only every so many named,
- * so that the names never crowd.
+ * so that the names never crowd: a name, as long as its digits run where they are numbers of
+ * columns, takes no more than four fifths of the way to the next. An eye turned low along an edge
+ * shortens its names across, and so lays them large.
  */
-export function labelSize(scale: number, dpr: number): { size: number; every: number } {
+export function labelSize(scale: number, dpr: number, digits = 1): { size: number; every: number } {
   const least = (LEAST_TEXT * dpr) / scale;
   if (!(least > LABEL)) return { size: LABEL, every: 1 };
-  return { size: least, every: Math.ceil(least / 100 / 0.8) };
+  return { size: least, every: Math.ceil((least * Math.max(1, DIGIT * digits)) / 100 / 0.8) };
 }
 
 type Matrix = Text["matrix"];
@@ -858,10 +860,14 @@ export function tableList(
     ...[...first.columns, ...first.names].map(({ matrix: m }) => Math.hypot(m[0], m[1])),
   );
   const { size, every } = labelSize(scale, dpr);
+  const across = labelSize(scale, dpr, String(cols).length).every;
   const { columns, names } = size > LABEL ? labelled(labelAway(size)) : first;
-  for (const labels of [columns, names]) {
+  for (const [labels, step] of [
+    [columns, across],
+    [names, every],
+  ] as const) {
     labels.forEach((label, n) => {
-      if (n % every !== 0) return;
+      if (n % step !== 0) return;
       items.push({ kind: "text", ...label, size, weight: "700", tone: { token: "muted" } });
     });
   }

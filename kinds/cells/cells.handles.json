@@ -371,6 +371,36 @@
         "unevaluatedProperties": false
       },
       "class": "show"
+    },
+    {
+      "name": "turn_camera",
+      "description": "Turn the camera around the sheet, smoothly, so that the learner sees it from another side or from higher or lower: to one of its two places, on the table, a little west of the sheet's last row and high over it, or straight above the sheet; or to an azimuth and an elevation. What is not given is kept from where the camera stands, or from the place given. The camera stays where it is turned until the learner or you turn it again; the learner turns it by a drag begun off the sheet, and the switch in the bar brings it back to its place. The state does not change.",
+      "inputSchema": {
+        "description": "Where the camera goes: a place, an azimuth, an elevation, or a place with either angle.",
+        "type": "object",
+        "properties": {
+          "place": {
+            "description": "One of the camera's two places, \"table\" or \"above\".",
+            "type": "string",
+            "enum": ["table", "above"]
+          },
+          "azimuth": {
+            "description": "The side the camera looks from, in degrees: 0 from the side of the sheet's last row, 90 from the side of its last column, -90 from the side of its first column, 180 from the side of its first row.",
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "elevation": {
+            "description": "The camera's height over the table, in degrees: 20 low beside the sheet, 90 straight above it.",
+            "type": "number",
+            "minimum": 20,
+            "maximum": 90
+          }
+        },
+        "minProperties": 1,
+        "unevaluatedProperties": false
+      },
+      "class": "show"
     }
   ]
 }

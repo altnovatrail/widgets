@@ -1,5 +1,6 @@
 // The sheet in perspective, worked out apart from the document: the eye that looks at it from one
-// of two places, on the table or from above, and its move between them; how it frames the canvas;
+// of two places, on the table or from above, or turned off them by a drag, and its move between
+// them; how it frames the canvas;
 // where a point of the sheet's space falls on the canvas and where a point of the canvas falls
 // back on the sheet; the flap turning about its line; and the line a drag across the sheet folds
 // along. On the table the numbers are the prototype's, which the tests hold. The space has the
@@ -89,6 +90,49 @@ export const PRESETS: { readonly table: Preset; readonly above: Preset } = {
   table: { azimuth: -0.2, elevation: 1.05, reach: 1.7, base: 5, lift: 0.45 },
   above: { azimuth: 0, elevation: Math.PI / 2, reach: 1.7, base: 5, lift: 0.3 },
 };
+
+/**
+ * How a drag begun off the sheet turns the eye, as the prototype's does: its azimuth by so many
+ * radians a CSS pixel across, against the drag, so that the sheet turns with the finger; its
+ * elevation by so many a pixel down; the elevation kept between low and high.
+ */
+export const ORBIT = { azimuth: 0.008, elevation: 0.006, low: 0.35, high: 1.45 } as const;
+
+/**
+ * The eye turned off its two places, at an azimuth, taken round the circle, and an elevation: its
+ * reach, base and room for a lift go from the table's to the place above's as the elevation goes
+ * from the one's to the other's, so that the eye turned up from the table frames as the place
+ * above does once it gets there, and either place's angles give that place.
+ */
+export function turned(azimuth: number, elevation: number): Preset {
+  const { table, above } = PRESETS;
+  const t = clamp((elevation - table.elevation) / (above.elevation - table.elevation), 0, 1);
+  const at = (a: number, b: number) => a + (b - a) * t;
+  let az = azimuth % (2 * Math.PI);
+  if (az > Math.PI) az -= 2 * Math.PI;
+  if (az <= -Math.PI) az += 2 * Math.PI;
+  return {
+    azimuth: az,
+    elevation,
+    reach: at(table.reach, above.reach),
+    base: at(table.base, above.base),
+    lift: at(table.lift, above.lift),
+  };
+}
+
+/**
+ * The eye turned by a drag of dx and dy CSS pixels from where it stands. The elevation keeps
+ * within the drag's limits, but an eye that stands beyond one — straight above, or turned lower by
+ * the tutor — is never pushed further out, only brought back in.
+ */
+export function orbit(from: Preset, dx: number, dy: number): Preset {
+  const low = Math.min(ORBIT.low, from.elevation);
+  const high = Math.max(ORBIT.high, from.elevation);
+  return turned(
+    from.azimuth - dx * ORBIT.azimuth,
+    clamp(from.elevation + dy * ORBIT.elevation, low, high),
+  );
+}
 
 /** How long the eye takes to go from one place to the other, in milliseconds. */
 export const MOVE = 500;

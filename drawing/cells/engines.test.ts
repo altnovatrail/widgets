@@ -12,6 +12,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { canonicalKey } from "../../cores/key.ts";
 import type { Json } from "../../cores/kind.ts";
 import { type Bundle, bundle } from "../../scripts/bundle.ts";
+import { TURN } from "../../scripts/look-gallery.ts";
 import {
   type Box,
   conformance,
@@ -475,6 +476,80 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
       await open(scene, { resume: { state, version: 1 } });
       if (turned) await other();
       expect(await pixels()).toBe(folded);
+    },
+  );
+
+  // Turns the eye by a drag begun off the sheet, as the screenshots turn it; waits for the parts
+  // it moved.
+  async function turnByDrag(): Promise<void> {
+    const before = (await messages()).length;
+    const canvas = (await (await widgetFrame(tab)).locator("canvas").boundingBox()) as Box;
+    const [x, y] = TURN.from(canvas);
+    await tab.mouse.move(x, y);
+    await tab.mouse.down();
+    await tab.mouse.move(x + TURN.by[0], y + TURN.by[1], { steps: 8 });
+    await tab.mouse.up();
+    await tab.waitForFunction(
+      (n) => (globalThis as unknown as Page).host.messages.length > n,
+      before,
+    );
+    await settled(tab);
+    await quiet();
+  }
+
+  test.each([
+    "fold-4x4-a1.json",
+    "path-maze.json",
+    "cut-cases.json",
+    "polyomino-grid-56-d3-4.json",
+  ])(
+    "turns its camera by a drag off the sheet, and plays %s's moves by touch as before",
+    slow,
+    async (file) => {
+      const vector = named(file);
+      await open(vector.scene, { seed: vector.seed });
+      const before = (await parts()).get("A1") as Box;
+      const frame = await widgetFrame(tab);
+      const place = await frame.locator("canvas").getAttribute("data-view");
+      await turnByDrag();
+      expect(await frame.locator("canvas").getAttribute("data-view")).toBe("turned");
+      // Turned, the switch names the place it brings the eye back to.
+      expect(await (await switcher()).textContent()).toBe(
+        place === "table" ? "View on the table" : "View from above",
+      );
+      expect((await parts()).get("A1")).not.toEqual(before);
+      let version = 0;
+      for (const step of vector.sequences[0] ?? []) {
+        if (step.state === undefined) continue;
+        await touch(tab, vector.scene, step.move);
+        version += 1;
+        const state = await stateAt(version, `${file}: ${JSON.stringify(step.move)}`);
+        await quiet();
+        expect(canonicalKey(state), `${file}: ${JSON.stringify(step.move)}`).toBe(
+          canonicalKey(step.state),
+        );
+      }
+      expect(await frame.locator("canvas").getAttribute("data-view")).toBe("turned");
+      // The switch brings the eye back to its place.
+      await other();
+      expect(await frame.locator("canvas").getAttribute("data-view")).toBe(place);
+    },
+  );
+
+  test(
+    "with its camera turned, a drag across a line folds and a drag from the path's end draws it",
+    slow,
+    async () => {
+      await open(named("fold-4x4-a1.json").scene);
+      await turnByDrag();
+      let at = await parts();
+      await drag(tab, at.get("A1"), at.get("A2"));
+      expect(await stateAt(1)).toEqual({ marks: { A1: { color: "red" }, A2: { color: "red" } } });
+      await open(named("path-maze.json").scene);
+      await turnByDrag();
+      at = await parts();
+      await drag(tab, at.get("path"), at.get("B1"));
+      expect(await stateAt(1)).toEqual({ marks: {}, path: ["A1", "B1"] });
     },
   );
 
