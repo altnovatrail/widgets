@@ -4,7 +4,8 @@
 // that grows past what it needs.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { missed, SAMPLE, type Sampled, things } from "./sample.ts";
+import { PAGE_WIDTH } from "../../template/host.ts";
+import { missed, PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
 
 const folder = new URL("../../kinds/cells/vectors/", import.meta.url);
 const vectors = readdirSync(folder)
@@ -21,6 +22,10 @@ describe("the sample of the engines", () => {
     for (const file of SAMPLE) {
       expect(vectors.find((v) => v.file === file)?.vector.start, file).toBeDefined();
     }
+  });
+
+  test("reads the first place at the width the test host lays the iframe", () => {
+    expect(PLAYED_AT).toBe(PAGE_WIDTH);
   });
 
   test("draws each thing any vector draws", () => {

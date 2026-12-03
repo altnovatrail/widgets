@@ -2,7 +2,7 @@
 // drives: the sheets measured, the medians of a frame's work and of the time between frames, and
 // the table printed, with the least side of a cell as the sheet is laid.
 
-import { cameraOf, eyeOf, framing, inset, PRESETS, project } from "../drawing/cells/table.ts";
+import { leastSide, PRESETS } from "../drawing/cells/table.ts";
 
 /** A sheet measured, by its name in the table, and its scene, and the state it is resumed at, if any. */
 export interface Sheet {
@@ -115,27 +115,7 @@ export function leastCell(
   width: number,
   cols: number = rows,
 ): number {
-  const height = width / 1.6;
-  const eye = eyeOf(rows, cols, PRESETS[view]);
-  const camera = cameraOf(eye, framing(eye, rows, cols, [], width, height), width, height);
-  let least = Number.POSITIVE_INFINITY;
-  for (let i = 0; i < rows * cols; i++) {
-    const [a, b, c, d] = inset(rows, cols, i, 0).map((p) => project(camera, p)) as [
-      readonly [number, number],
-      readonly [number, number],
-      readonly [number, number],
-      readonly [number, number],
-    ];
-    for (const [p, q] of [
-      [a, b],
-      [b, c],
-      [c, d],
-      [d, a],
-    ] as const) {
-      least = Math.min(least, Math.hypot(q[0] - p[0], q[1] - p[1]));
-    }
-  }
-  return least;
+  return leastSide(rows, cols, PRESETS[view], width, width / 1.6);
 }
 
 /** One sheet from one place of the eye: a frame at rest, a fold's frames and the eye's move away. */

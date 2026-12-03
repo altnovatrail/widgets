@@ -81,13 +81,13 @@ export function ending(vector: {
 }
 
 /** The folder's index.md: what the screenshots are, how to take them again, and each by its link. */
-export function gallery(files: readonly string[]): string {
+export function gallery(files: readonly string[], phone = false): string {
   return [
     "# Screenshots of the drawing of cells",
     "",
-    "Each scene vector of `kinds/cells/vectors/` that the kind takes, as given and, with `+end`, where its first sequence ends, laid at once; from both places of the canvas's eye, `-table` and `-above`, and turned off the place above by the learner's drag begun off the sheet, `-turned`; in Chromium, WebKit and Firefox, light and dark, the interface in Russian.",
+    `Each scene vector of \`kinds/cells/vectors/\` that the kind takes, as given and, with \`+end\`, where its first sequence ends, laid at once; from both places of the canvas's eye, \`-table\` and \`-above\`, and turned off the place above by the learner's drag begun off the sheet, \`-turned\`; in Chromium, WebKit and Firefox, light and dark, the interface in Russian; the iframe ${phone ? "at a phone's width" : "at the test host's width"}, which sets where the eye first stands.`,
     `With motion, \`${MOVING.vector}\`: \`+fold-<ms>-<phase>\`, frames of the fold along ${MOVING.line} from each place, in milliseconds since it began; \`+camera-<ms>\`, frames of the eye's move, named by the place it left.`,
-    "Taken again by `just look <folder>`.",
+    `Taken again by \`just look <folder>${phone ? " --phone" : ""}\`, into a folder of their own: the shots at the other width take the same names.`,
     "",
     ...files.map((file) => `- [${file}](${file})`),
     "",

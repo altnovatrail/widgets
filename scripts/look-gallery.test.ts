@@ -88,6 +88,10 @@ test("the index lists each screenshot by its link", () => {
   const index = gallery(["a-table-chromium-light.png", "a+end-above-firefox-dark.png"]);
   expect(index.startsWith("# Screenshots of the drawing of cells\n")).toBe(true);
   expect(index).toContain("`just look <folder>`");
+  expect(index).toContain("at the test host's width");
+  const phone = gallery([], true);
+  expect(phone).toContain("`just look <folder> --phone`");
+  expect(phone).toContain("at a phone's width");
   expect(index).toContain(`\`${MOVING.vector}\``);
   expect(index.trimEnd().split("\n").slice(-2)).toEqual([
     "- [a-table-chromium-light.png](a-table-chromium-light.png)",

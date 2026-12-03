@@ -366,6 +366,30 @@ export function inset(rows: number, cols: number, index: number, k: number): Vec
   ];
 }
 
+/**
+ * The least side of a cell on a canvas of the size, the whole sheet framed from a preset: in the
+ * canvas's pixels, the far row's on the table.
+ */
+export function leastSide(
+  rows: number,
+  cols: number,
+  preset: Preset,
+  width: number,
+  height: number,
+): number {
+  const eye = eyeOf(rows, cols, preset);
+  const camera = cameraOf(eye, framing(eye, rows, cols, [], width, height), width, height);
+  let least = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < rows * cols; i++) {
+    const corners = inset(rows, cols, i, 0).map((p) => project(camera, p));
+    corners.forEach((p, k) => {
+      const q = corners[(k + 1) % corners.length] as Vec2;
+      least = Math.min(least, Math.hypot(q[0] - p[0], q[1] - p[1]));
+    });
+  }
+  return least;
+}
+
 /** Where a line lies on the plane: x for a vertical line, y for a horizontal one. */
 export function linePos(rows: number, cols: number, line: GridLine): number {
   return line.vertical ? line.k - cols / 2 : rows / 2 - line.k;

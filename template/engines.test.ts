@@ -23,7 +23,7 @@ import {
   testKind,
   widgetFrame,
 } from "./harness.ts";
-import { type OpenOptions, type Page, vectorScenes } from "./host.ts";
+import { type OpenOptions, PAGE_WIDTH, type Page, PHONE_WIDTH, vectorScenes } from "./host.ts";
 
 const slow = { timeout: 60_000 };
 
@@ -76,6 +76,24 @@ describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene
       expect(await phase()).toBe("ready");
       expect(await host.tab.locator("#widget .skeleton").count()).toBe(0);
       await quiet(host.tab);
+    },
+  );
+
+  test(
+    "lays the iframe as wide as asked, its height by the size the widget asks",
+    slow,
+    async () => {
+      const box = () => host.tab.locator("#widget iframe").boundingBox();
+      await open({}, { width: PHONE_WIDTH });
+      await quiet(host.tab);
+      const narrow = await box();
+      await open();
+      await quiet(host.tab);
+      const wide = await box();
+      expect(narrow?.width).toBe(PHONE_WIDTH);
+      expect(wide?.width).toBe(PAGE_WIDTH);
+      // The widget asks a proportion or a height at a width, so the narrow one is no taller.
+      expect(narrow?.height ?? 0).toBeLessThanOrEqual(wide?.height ?? 0);
     },
   );
 

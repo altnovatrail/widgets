@@ -99,9 +99,10 @@ const host = {
   next: 1,
   waiting: new Map(),
   timer: undefined,
-  // Lays a new iframe of a document at the widgets' origin, the place a skeleton, and resolves at
-  // the first load of its own document.
-  lay(name) {
+  width: config.width,
+  // Lays a new iframe of a document at the widgets' origin, as wide as asked, the place a
+  // skeleton, and resolves at the first load of its own document.
+  lay(name, width = config.width) {
     host.opened?.({ failed: "replaced" });
     host.opened = undefined;
     host.shut();
@@ -115,7 +116,8 @@ const host = {
     const frame = document.createElement("iframe");
     frame.setAttribute("sandbox", "allow-scripts");
     frame.title = "widget";
-    frame.style.width = config.width + "px";
+    host.width = width;
+    frame.style.width = width + "px";
     frame.style.height = "480px";
     frame.src = config.widgets + "/" + session.document;
     const skeleton = document.createElement("div");
@@ -139,7 +141,7 @@ const host = {
   // answer to init, or with the reason the widget failed before one came. The time for ready runs
   // from the moment the iframe goes into the page, even where the widget took the port.
   open(params, options = {}) {
-    const laid = host.lay(options.document);
+    const laid = host.lay(options.document, options.width);
     return new Promise((resolve) => {
       host.opened = resolve;
       host.timer = setTimeout(() => host.fail("silent"), options.readyWithin ?? config.readyWithin);
@@ -235,7 +237,7 @@ const host = {
     }
     const size = message.params?.size ?? message.result?.size;
     if (size !== undefined && host.frame !== undefined) {
-      const height = size.height !== undefined ? size.height * config.width / size.width : config.width / size.ratio;
+      const height = size.height !== undefined ? size.height * host.width / size.width : host.width / size.ratio;
       host.frame.style.height = Math.ceil(height) + "px";
     }
     if (message.id !== undefined && host.waiting.has(message.id)) {
@@ -314,7 +316,7 @@ if (form !== null) {
       language: form.language.value,
       theme,
       reduced_motion: form.reduced.checked,
-    });
+    }, { width: Number(form.width.value) });
   };
   form.addEventListener("change", open);
   open();
@@ -351,6 +353,12 @@ export function hostPolicy(widgets: string): string {
   ].join("; ");
 }
 
+/** The iframe's width in CSS pixels where the page is given none. */
+export const PAGE_WIDTH = 640;
+
+/** A phone's width in portrait, in CSS pixels, at which a person or a test may open a widget. */
+export const PHONE_WIDTH = 390;
+
 /** The host's page: a form to open a scene where `form` is true, and the widget's place. */
 export function hostPage(options: {
   readonly kind: string;
@@ -359,11 +367,15 @@ export function hostPage(options: {
   readonly form: boolean;
   readonly width?: number;
 }): string {
+  const width = options.width ?? PAGE_WIDTH;
+  const widths = [...new Set([width, PHONE_WIDTH])]
+    .map((w) => `<option value="${w}">${w} px${w === PHONE_WIDTH ? ", a phone" : ""}</option>`)
+    .join("");
   const config = JSON.stringify({
     kind: options.kind,
     widgets: options.widgets,
     protocol: protocolVersion,
-    width: options.width ?? 640,
+    width,
     readyWithin: READY_WITHIN,
     neighbour: NEIGHBOUR,
     scenes: options.form ? options.scenes : [],
@@ -374,6 +386,7 @@ export function hostPage(options: {
 <label>Theme <select name="theme"><option>light</option><option>dark</option></select></label>
 <label>Language <select name="language"><option>ru</option><option>en</option></select></label>
 <label>Mode <select name="mode"><option value="child">child</option><option value="grown_up">grown-up</option></select></label>
+<label>Width <select name="width">${widths}</select></label>
 <label><input type="checkbox" name="reduced"> Reduced motion</label>
 </form>`
     : "";
@@ -516,6 +529,8 @@ export interface OpenOptions {
   readonly document?: string;
   /** How long the host waits for ready, in milliseconds: at least `READY_AT_LEAST`. */
   readonly readyWithin?: number;
+  /** The iframe's width in CSS pixels, the page's by default. */
+  readonly width?: number;
 }
 
 /** A step of a case of the widget's side of spec's conformance tests, as its schema has it. */

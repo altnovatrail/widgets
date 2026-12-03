@@ -41,7 +41,7 @@ import {
   type Tutor,
 } from "./showing.js";
 import { lightingOf, type Pen, replay } from "./tableList.js";
-import { TablePlay, type Touch } from "./tablePlay.js";
+import { RATIO, TablePlay, type Touch } from "./tablePlay.js";
 import { type Language, language, lineLabel, placeLabel, refusal, text } from "./text.js";
 
 /** What the canvas reads of the window it is in, which the bundle's entry alone reaches. */
@@ -51,9 +51,6 @@ export interface Screen {
   /** The value of a custom property of the look on the document's root, as the theme sets it. */
   token(name: string): string;
 }
-
-/** The sheet's width to its height on the canvas, the prototype's. */
-const RATIO = 16 / 10;
 
 export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
   readonly #doc: Document;
@@ -125,13 +122,16 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     canvas.addEventListener("keydown", (event) => this.#key(event));
     canvas.addEventListener("focus", () => this.#draw());
     canvas.addEventListener("blur", () => this.#draw());
-    // Sized first, so that the first frame, which settings draws, takes the framing at once and
-    // the parts are ready for the shell's answer to init.
+    // Sized first, so that the first frame, which settings draws, takes the framing at once, the
+    // eye stands where the canvas's width puts it, and the parts are ready for the shell's answer
+    // to init.
     this.#fit();
     this.settings(settings);
     this.#asked = this.size().height ?? -1;
     const resized = new ResizeObserver(() => {
       this.#fit();
+      // A canvas with no room at the start takes the eye's first place at its first size.
+      this.#layEye();
       const height = this.size().height ?? -1;
       if (height !== this.#asked) {
         this.#asked = height;

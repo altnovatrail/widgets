@@ -1,10 +1,11 @@
 // The author's page of a kind: the test host of template/, with a form, for a person — a kind's
-// bundle opened in its sandboxed iframe with a scene, a theme, a language and a mode, and what the
-// widget sends shown below it — and screenshots of the kind cells on its scene vectors:
+// bundle opened in its sandboxed iframe with a scene, a theme, a language, a mode and a width, and
+// what the widget sends shown below it — and screenshots of the kind cells on its scene vectors:
 //
 //   node scripts/look.ts serve [port]        the page for a person, at http://localhost:<port>/
-//   node scripts/look.ts shots <folder> [vector…]
-//                                            screenshots of the kind cells on its scene vectors
+//   node scripts/look.ts shots <folder> [--phone] [vector…]
+//                                            screenshots of the kind cells on its scene vectors,
+//                                            the iframe at a phone's width with --phone
 //
 // From the repository's root; just author and just look run them. For the screenshots Playwright
 // answers the two origins by routes, with no server and no network; a person gets the page and the
@@ -21,6 +22,7 @@ import {
   hostPage,
   hostPolicy,
   type Page,
+  PHONE_WIDTH,
   route,
   vectorScenes,
   WIDGETS,
@@ -53,7 +55,7 @@ type Widget = {
   began?: number;
 };
 
-async function shots(folder: string, names: readonly string[]): Promise<void> {
+async function shots(folder: string, names: readonly string[], width?: number): Promise<void> {
   const playwright = await import("playwright");
   const built = await bundle("cells");
   const scenes = vectorScenes("cells").filter((s) => wanted(names, s.name));
@@ -64,7 +66,7 @@ async function shots(folder: string, names: readonly string[]): Promise<void> {
     ]),
   );
   mkdirSync(folder, { recursive: true });
-  const page = hostPage({ kind: "cells", widgets: WIDGETS, scenes, form: false });
+  const page = hostPage({ kind: "cells", widgets: WIDGETS, scenes, form: false, width });
   const written: string[] = [];
   for (const engine of ENGINES) {
     const browser = await playwright[engine].launch();
@@ -148,14 +150,14 @@ async function shots(folder: string, names: readonly string[]): Promise<void> {
         }
         await context.close();
         if (wanted(names, MOVING.vector)) {
-          written.push(...(await motion(browser, built, engine, theme, folder)));
+          written.push(...(await motion(browser, built, engine, theme, folder, width)));
         }
       }
     } finally {
       await browser.close();
     }
   }
-  writeFileSync(join(folder, "index.md"), gallery(written));
+  writeFileSync(join(folder, "index.md"), gallery(written, width !== undefined));
   console.log(`${written.length} screenshots in ${folder}`);
 }
 
@@ -168,6 +170,7 @@ async function motion(
   engine: Engine,
   theme: Theme,
   folder: string,
+  width: number | undefined,
 ): Promise<string[]> {
   const context = await browser.newContext({
     viewport: { width: 700, height: 900 },
@@ -176,7 +179,7 @@ async function motion(
   const scene = vectorScenes("cells").find((s) => s.name === MOVING.vector)?.scene;
   await route(
     context,
-    hostPage({ kind: "cells", widgets: WIDGETS, scenes: [], form: false }),
+    hostPage({ kind: "cells", widgets: WIDGETS, scenes: [], form: false, width }),
     built,
   );
   const tab = await context.newPage();
@@ -227,17 +230,21 @@ async function motion(
       written.push(file);
     }
   };
+  // Where the eye stands: its first place goes by the iframe's width.
+  const place = async () =>
+    (await (await widgetFrame(tab)).locator("canvas").getAttribute("data-view")) ?? "";
   for (const view of VIEWS) {
     await open();
-    if (view === "above") {
+    if ((await place()) !== view) {
       await press("button.view");
       await tab.clock.runFor(1000);
     }
     await shoot(await press(`button.tab-button[data-line="${MOVING.line}"]`), FOLD_MOMENTS, view);
   }
   await open();
-  for (const view of VIEWS) {
-    await shoot(await press("button.view"), CAMERA_MOMENTS, view);
+  for (const _ of VIEWS) {
+    const from = await place();
+    await shoot(await press("button.view"), CAMERA_MOMENTS, from);
     await tab.clock.runFor(1000);
   }
   await context.close();
@@ -270,12 +277,20 @@ export async function serve(port: number): Promise<import("node:http").Server> {
 if (import.meta.main) {
   const [command, ...rest] = process.argv.slice(2);
   if (command === "shots" && rest[0] !== undefined) {
-    await shots(rest[0], rest.slice(1));
+    const names = rest.slice(1);
+    const phone = names.includes("--phone");
+    await shots(
+      rest[0],
+      names.filter((n) => n !== "--phone"),
+      phone ? PHONE_WIDTH : undefined,
+    );
   } else if (command === "serve") {
     const server = await serve(Number(rest[0] ?? "8040"));
     const { port } = server.address() as import("node:net").AddressInfo;
     console.log(`The author's page of cells: http://localhost:${port}/ — Ctrl+C stops it.`);
   } else {
-    throw new Error("usage: node scripts/look.ts serve [port] | shots <folder> [vector…]");
+    throw new Error(
+      "usage: node scripts/look.ts serve [port] | shots <folder> [--phone] [vector…]",
+    );
   }
 }

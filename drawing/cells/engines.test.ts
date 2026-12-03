@@ -22,7 +22,7 @@ import {
   type TestHost,
   widgetFrame,
 } from "../../template/harness.ts";
-import type { Page } from "../../template/host.ts";
+import { PAGE_WIDTH, type Page, PHONE_WIDTH } from "../../template/host.ts";
 import { gridLines } from "./geometry.ts";
 import {
   centre,
@@ -59,6 +59,7 @@ import {
   type Vec2,
   type Vec3,
 } from "./table.ts";
+import { TARGET } from "./tablePlay.ts";
 
 // How long a fold's flap takes to lay over, be pressed and open again, frame by frame at 60 a
 // second, in milliseconds.
@@ -448,6 +449,36 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
       expect((await messages()).filter((m) => m.method === "size")).toHaveLength(sized);
       await open(named("limit.json").scene);
       expect(await (await switcher()).textContent()).toBe("View on the table");
+    },
+  );
+
+  test(
+    "stands the eye first above a small sheet at a phone's width, where the table lays its cells under a finger's size",
+    slow,
+    async () => {
+      const at = async (width: number) => {
+        await tab.evaluate(
+          ({ params, width }) => (globalThis as unknown as Page).host.open(params, { width }),
+          {
+            params: {
+              scene: named("fold-4x4-a1.json").scene,
+              mode: "grown_up",
+              seed: "0",
+              language: "en",
+              theme: "light",
+              reduced_motion: true,
+            },
+            width,
+          },
+        );
+        await quiet();
+        return (await widgetFrame(tab)).locator("canvas").getAttribute("data-view");
+      };
+      expect(await at(PHONE_WIDTH)).toBe("above");
+      expect(await (await switcher()).textContent()).toBe("View on the table");
+      const cell = ((await parts()).get("A1") as Box).width;
+      expect(cell).toBeGreaterThanOrEqual(TARGET);
+      expect(await at(PAGE_WIDTH)).toBe("table");
     },
   );
 

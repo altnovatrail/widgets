@@ -48,6 +48,12 @@ export const SAMPLE: readonly string[] = [
   "turn-hole.json",
 ];
 
+/**
+ * The width of the test host's iframe in CSS pixels, at which the engines play the vectors: where
+ * the eye first stands goes by it.
+ */
+export const PLAYED_AT = 640;
+
 const members = (value: unknown): Record<string, unknown> => (isObject(value) ? value : {});
 
 const empty = (value: unknown): boolean =>
@@ -91,7 +97,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
     for (const mark of Object.values(members(marks)))
       for (const name of Object.keys(members(mark))) found.add(`${what} ${name}`);
   }
-  found.add(`first ${firstPosition(Number(sheet.rows), Number(sheet.cols))}`);
+  found.add(`first ${firstPosition(Number(sheet.rows), Number(sheet.cols), PLAYED_AT)}`);
   const operations = Object.keys(members(scene.operations));
   for (const name of operations) found.add(`operation ${name}`);
   const state = members(members(vector.start).state);

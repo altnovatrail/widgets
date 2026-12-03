@@ -15,6 +15,8 @@ import {
   hostPolicy,
   type Kept,
   OUTSIDE,
+  PAGE_WIDTH,
+  PHONE_WIDTH,
   READY_AT_LEAST,
   READY_WITHIN,
   roguePolicy,
@@ -53,6 +55,16 @@ describe("the host's page", () => {
     const person = hostPage({ kind: "cells", widgets: "", scenes, form: true });
     expect(person).toContain('<form id="form">');
     expect(person).toContain("a\\u003c/script>");
+    // The page's width first, a phone's as the other choice.
+    expect(person).toContain(
+      `<select name="width"><option value="${PAGE_WIDTH}">${PAGE_WIDTH} px</option><option value="${PHONE_WIDTH}">${PHONE_WIDTH} px, a phone</option></select>`,
+    );
+    // A page as narrow as a phone offers its width once.
+    expect(
+      hostPage({ kind: "cells", widgets: "", scenes, form: true, width: PHONE_WIDTH }),
+    ).toContain(
+      `<select name="width"><option value="${PHONE_WIDTH}">${PHONE_WIDTH} px, a phone</option></select>`,
+    );
     expect(hostPage({ kind: "cells", widgets: WIDGETS, scenes, form: false })).not.toContain(
       "<form",
     );

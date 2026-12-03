@@ -196,14 +196,15 @@ bundle folder="dist": _install
     node scripts/bundle.ts {{ quote(folder) }}
 
 # Serve the author's page of cells on the loopback interface: a host that opens the bundle with a
-# scene vector, a theme, a language and a mode, at http://localhost:<port>/, which VS Code forwards
-# from the container. The bundle is built once, when the page starts.
+# scene vector, a theme, a language, a mode and a width, at http://localhost:<port>/, which VS Code
+# forwards from the container. The bundle is built once, when the page starts.
 author port="8040": _install
     node scripts/look.ts serve {{ port }}
 
 # Take screenshots of the drawing of cells on its scene vectors — as given, and where each first
 # sequence ends — in Chromium, WebKit and Firefox, light and dark, into a folder with its index.md;
-# vectors by name narrow it. A few minutes, not part of ci-test.
+# vectors by name narrow it, and --phone among them lays the iframe at a phone's width, 390 CSS
+# px. A few minutes, not part of ci-test.
 look folder *vectors: _install
     node scripts/look.ts shots {{ quote(folder) }} {{ vectors }}
 
