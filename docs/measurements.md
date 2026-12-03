@@ -92,6 +92,42 @@ The faster moves, the limit of 3 000:
 - The limit counts states, not the marks they carry: the sheet of 26 × 26 with a mark on every cell carries 676 marks a state, and its search stops at the limit after 0.7–1.7 s at full speed and 4.3 s on the stand-in.
 - Every time of Firefox and WebKit is whole milliseconds, their clock in this page being that coarse, so their times of a few milliseconds are rough; the times move by tens of percent from run to run on this laptop: the paint of the task took 30.0 ms in Chromium in one run of the same code and 85.9 ms in the next.
 
+### 2.3. State graphs of every operation of `cells`, at the limit of 3 000
+
+**The measurement.** As in 2.2, `just graphs`, by the same versions of Node, Playwright and the three browsers, on the same laptop, 2026-12-03, the median of five runs in a row, with the limit of 3 000 states that `kinds/cells/index.ts` sets: the scenes of 2.2 and, of each operation that came after them, its largest scene within the limit and scenes past it — paths, cuts along sides, along lines and through parts, dominoes and figures, the counter and the sieve on a table of numbers. The course's scenes are those of their vectors: the figure of four cells is `grid-56-d5-3`'s, one figure at a time; the path of 5 × 5 goes from A1 to E5 in all four directions; the tear is the sheet of stamps of `gaps-56-d3-1` torn into single stamps; the dominoes of 4 × 4 lie any number at once. The counter starts on A1 with the steps 1, −1, 26 and −26; the sieve counts out by every width from 2 to 12; the paper of 26 × 26 is folded at will, its state where each of its 676 cells lies; the figures of six cells take every shape of six cells, any number at once, and the first state has 121,136 moves to try. The load average was 2.0 as the run began and 1.5 as it ended; a run the same morning under a load of 9 to 19, which other work on the machine made, gave times up to three times longer in the browsers and is not recorded.
+
+| Scene | States | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|
+| fold, 4 × 4 — the task `grid-56-d5-2` | 36 | 2.8 | 0.7 | 2.0 | 2.0 | 7.3 |
+| paint, 4 × 4 — the task `grid-56-d3-5` | 2,048 | 105.3 | 31.0 | 46.0 | 67.0 | 264.1 |
+| fold, 6 × 6 | 576 | 48.6 | 16.3 | 41.0 | 42.0 | 145.2 |
+| fold, 7 × 7 | 2,116 | 195.0 | 93.0 | 169.0 | 152.0 | 876.9 |
+| fold, 8 × 8 | past the limit | 110.1 | 52.1 | 76.0 | 88.0 | 458.2 |
+| paper, 6 × 6 | 2,500 | 249.1 | 130.7 | 124.0 | 195.0 | 752.6 |
+| path right and down, 6 × 6 | 923 | 5.0 | 3.3 | 4.0 | 5.0 | 16.4 |
+| path across the sides, 4 × 4 | 2,305 | 11.1 | 7.2 | 11.0 | 10.0 | 38.2 |
+| cut along sides, 2 × 4 | 1,024 | 12.6 | 8.1 | 9.0 | 7.0 | 34.5 |
+| cut along lines, 6 × 7 | 2,048 | 81.9 | 46.7 | 53.0 | 61.0 | 238.0 |
+| cut along parts, 2 × 5 | 650 | 9.8 | 5.9 | 6.0 | 8.0 | 27.5 |
+| dominoes, 4 × 4 less two corners | 2,328 | 35.4 | 23.2 | 27.0 | 26.0 | 100.1 |
+| a figure of four cells, 4 × 4 — the task `grid-56-d5-3` | 114 | 0.9 | 1.8 | 0.0 | 1.0 | 3.0 |
+| counter by ±1 and ±26, 26 × 26 | 676 | 4.3 | 6.6 | 3.0 | 3.0 | 11.6 |
+| sieve of 11 widths, 26 × 26 | 2,048 | 21.7 | 9.0 | 14.0 | 15.0 | 56.4 |
+| fold, 9 × 9 | past the limit | 71.0 | 32.8 | 51.0 | 59.0 | 194.0 |
+| paper, 8 × 8 | past the limit | 223.4 | 106.1 | 116.0 | 154.0 | 649.0 |
+| paint, 26 × 26 | past the limit | 6.6 | 2.6 | 4.0 | 5.0 | 18.6 |
+| path across the sides, 5 × 5 | past the limit | 12.3 | 7.6 | 12.0 | 16.0 | 44.8 |
+| tear, 5 × 8 — the stamps of `gaps-56-d3-1` | past the limit | 42.5 | 20.3 | 29.0 | 29.0 | 118.0 |
+| cut along lines, 26 × 26 | past the limit | 71.4 | 32.8 | 43.0 | 57.0 | 209.1 |
+| dominoes, 4 × 4 | past the limit | 28.6 | 14.0 | 22.0 | 22.0 | 79.0 |
+| fold, 26 × 26, a number in every cell | past the limit | 1,648.5 | 632.3 | 908.0 | 1,115.0 | 3,796.9 |
+| paper, 26 × 26 | past the limit | 446.6 | 300.7 | 292.0 | 346.0 | 1,804.4 |
+| figures of six cells, 26 × 26 | past the limit | 222.7 | 193.8 | 169.0 | 129.0 | 1,023.7 |
+
+- Every graph within the limit ends under a second on the stand-in for a phone, the slowest still folds on 7 × 7, 0.9 s, and paper on 6 × 6, 0.8 s. Of the operations that came after, the slowest within the limit is the cut along the lines of 6 × 7, 0.24 s, then the course's dominoes, 0.10 s; a path, a cut along sides or through parts, a figure, the counter and the sieve take tens of milliseconds. Their states carry a few names each — a path's cells, the sides cut, the figures laid, the widths counted —, where a state of folds carries every mark of the sheet.
+- Every search of theirs past the limit stops within 0.21 s on the stand-in, the course's sheet of stamps in 0.12 s. Past the limit three large sheets do not stop within a second, each by the work of a state, not by the count of states: the sheet with a number in every cell, 3.8 s, as in 2.2; paper of 26 × 26, 1.8 s, each state holding where 676 cells lie; and figures of six cells on 26 × 26, 1.0 s, its first state trying 121,136 moves.
+- Node is no faster than the browsers, as in 2.2, and in this run slower than Chromium at full speed on most scenes.
+
 ## 3. The canvas of `cells` against the prototype
 
 ### 3.1. A fold of the sheet of 4 × 4 on the table, frame by frame
@@ -148,22 +184,16 @@ As the script prints it — the frames in flight below upright, past upright, at
 
 ### 4.2. Frames of the sheet of 26 × 26 covered with figures
 
-**The measurement.** As in 4.1, by `just frame-time` restricted to the sheets of 26 × 26 by its third argument, `node scripts/frame-time.ts 3 6 "26 × 26"`: the sheet of folds, the same with a number in every cell, and the same that lays dominoes too, opened at a state with every cell covered, each row by 13 dominoes side by side — 338 cards, a figure's card for every two cells, the most a sheet of 26 × 26 holds. Two runs, one after the other, on the same laptop and browser as 4.1, 2026-12-03, each the median of three rounds; the machine's load moved through both, the load average 12.2 as the first began and 5.2 as it ended, 4.8 and 12.8 for the second.
+**The measurement.** As in 4.1, by `just frame-time` restricted to the sheets of 26 × 26 by its third argument, `node scripts/frame-time.ts 3 6 "26 × 26"`: the sheet of folds, the same with a number in every cell, and the same that lays dominoes too, opened at a state with every cell covered, each row by 13 dominoes side by side — 338 cards, a figure's card for every two cells, the most a sheet of 26 × 26 holds. On the same laptop and browser as 4.1, 2026-12-03, the median of three rounds, the load average 1.3 as the run began and 2.6 as it ended.
 
-| Run | Sheet | Place | A frame at rest, ms | Fold: a frame's work, median / 90%, ms | Fold: between frames, ms | The eye's move: a frame's work, median / 90%, ms | The eye's move: between frames, ms |
+| Sheet | Place | A frame at rest, ms | Fold: a frame's work, median / 90%, ms | Fold: between frames, ms | Fold: frames a second | The eye's move: a frame's work, median / 90%, ms | The eye's move: between frames, ms |
 |---|---|---|---|---|---|---|---|
-| 1 | fold | table | 26.0 | 13.6 / 25.6 | 64.8 | 15.2 / 27.8 | 66.2 |
-| 1 | fold | above | 34.0 | 17.9 / 33.5 | 68.2 | 15.0 / 28.9 | 65.9 |
-| 1 | a number in every cell | table | 46.6 | 27.2 / 50.0 | 100.8 | 27.4 / 39.7 | 105.7 |
-| 1 | a number in every cell | above | 43.7 | 24.1 / 42.2 | 75.2 | 25.3 / 44.4 | 118.5 |
-| 1 | a domino on every two cells | table | 38.9 | 19.1 / 31.9 | 68.2 | 27.2 / 41.5 | 74.5 |
-| 1 | a domino on every two cells | above | 48.3 | 20.0 / 33.1 | 61.7 | 27.4 / 65.1 | 84.7 |
-| 2 | fold | table | 21.2 | 11.4 / 22.0 | 51.5 | 14.8 / 34.2 | 66.3 |
-| 2 | fold | above | 22.2 | 13.0 / 24.4 | 57.8 | 14.4 / 33.8 | 60.9 |
-| 2 | a number in every cell | table | 38.7 | 20.5 / 35.1 | 73.1 | 28.0 / 40.1 | 110.4 |
-| 2 | a number in every cell | above | 41.0 | 21.3 / 32.8 | 65.0 | 25.0 / 52.7 | 105.6 |
-| 2 | a domino on every two cells | table | 54.0 | 27.4 / 47.8 | 96.9 | 32.5 / 56.1 | 85.7 |
-| 2 | a domino on every two cells | above | 40.7 | 23.3 / 31.5 | 69.6 | 52.0 / 69.4 | 143.4 |
+| fold | table | 22.8 | 10.8 / 21.2 | 45.2 | 22 | 11.6 / 15.4 | 43.4 |
+| fold | above | 20.4 | 11.0 / 14.3 | 41.1 | 24 | 10.7 / 14.9 | 43.8 |
+| a number in every cell | table | 29.2 | 19.0 / 24.3 | 72.6 | 14 | 20.5 / 33.4 | 51.4 |
+| a number in every cell | above | 28.4 | 17.4 / 22.0 | 50.8 | 20 | 23.3 / 34.0 | 84.1 |
+| a domino on every two cells | table | 32.3 | 16.4 / 24.4 | 56.6 | 18 | 22.2 / 25.1 | 51.0 |
+| a domino on every two cells | above | 35.2 | 16.8 / 21.4 | 47.6 | 21 | 24.6 / 41.6 | 64.3 |
 
-- A sheet covered with figures draws a frame in about the time the sheet with a number in every cell does, the slowest sheet of 4.1: the two change places between the runs, by as much as the load moves either, and both stay above the plain sheet. A card is three fills and no word; a frame of the covered sheet draws about 1,000 fills more than the plain sheet, where the numbered one draws 676 words more.
-- The time between frames of a fold of the covered sheet, 62–97 ms, 10–16 frames a second, lies within that of the numbered sheet, 65–101 ms; of the eye's move, 75–143 ms against 106–119. The load of this machine moved the numbers of the same sheet by up to half between the runs.
+- A sheet covered with figures draws a frame in about the time the sheet with a number in every cell does, the slowest sheet of 4.1, and both stay above the plain sheet: a frame's work in a fold is 16–17 ms against 17–19 ms and 11 ms, and a frame at rest 32–35 ms against 28–29 ms and 20–23 ms. A card is three fills and no word; a frame of the covered sheet draws about 1,000 fills more than the plain sheet, where the numbered one draws 676 words more.
+- The time between frames of a fold of the covered sheet, 48–57 ms, 18–21 frames a second, lies within that of the numbered sheet, 51–73 ms, 14–20 frames a second; of the eye's move, 51–64 ms against 51–84 ms. A second run right after, as the machine's load began to rise, gave times up to two thirds longer and is not recorded.

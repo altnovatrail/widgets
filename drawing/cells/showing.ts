@@ -30,11 +30,16 @@ export interface Mark {
 
 /**
  * The parts a move acts on: the line a fold follows, the cell painted, punched or gone to, the
- * cells a figure is laid on or the cell it is lifted off, the two cells either side of a side cut.
+ * cells a figure is laid on or the cell it is lifted off, the two cells either side of a side cut,
+ * the cell whose number a sieve counts out by, which a tap on it plays.
  */
 export function moveParts(shown: Picture, move: Move): readonly string[] {
   const [name] = Object.keys(move);
   const inner = (move as Record<string, Record<string, unknown>>)[name as string] ?? {};
+  if (typeof inner.by === "number") {
+    const width = shown.first === undefined ? undefined : shown.places[inner.by - shown.first];
+    return width === undefined ? [] : [width.name];
+  }
   const lay = inner.lay as { cells?: unknown } | undefined;
   if (Array.isArray(lay?.cells)) {
     return lay.cells.filter(

@@ -41,6 +41,19 @@ test("a move acts on the line it folds along, the cell it paints, punches or goe
   expect(moveParts(shown, { cut: { side: "v3:A" } })).toEqual(["A3"]);
 });
 
+test("a sieve's move acts on the cell whose number it counts out by, on a table alone", () => {
+  const table = cells.read({
+    sheet: { rows: 2, cols: 3, numbers: { first: 5 } },
+    operations: { sieve: { by: [6, 10] } },
+  });
+  if (!table.ok) throw new Error("the table of the test is the kind's");
+  const numbered = picture(table.scene, blank);
+  expect(moveParts(numbered, { sieve: { by: 6 } })).toEqual(["A2"]);
+  expect(moveParts(numbered, { sieve: { by: 10 } })).toEqual(["B3"]);
+  expect(moveParts(numbered, { sieve: { by: 11 } })).toEqual([]);
+  expect(moveParts(shown, { sieve: { by: 6 } })).toEqual([]);
+});
+
 const answers: Answers<State, Move> = {
   distance: 2,
   next: [
