@@ -59,7 +59,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [x] | T44 | Д20: разбор `just ci` | Claude | да | — |
 | [x] | T45 | Д20: быстрый `just ci` | Claude | да | T44 |
 | [ ] | T43 | Анализ по порогу замера: повышения бюджетов и длинная сессия-оркестратор | Claude | да | — |
-| [ ] | T15 | Д1: удалить черновики `docs/draft/` | Claude | — | — |
+| [x] | T15 | Д1: удалить черновики `docs/draft/` | Claude | — | — |
 | [x] | T46 | Переход на тег spec v0.26.0 | Claude | — | тег v0.26.0 spec |
 | [x] | T47 | В1: оболочка на протоколе виджета spec 1.0 | Claude | да | T46 |
 | [x] | T48 | В13: тестовый хост и тесты соответствия spec | Claude | да | T47 |
@@ -89,20 +89,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
   - итог — раздел `docs/measurements.md` и, где нужно, правки бюджетов, документов или порядка работы оркестратора; что выходит за репозиторий — строкой «В реестр spec».
 - **Как проверить:** `docs-check-repo` зелёный; раздел анализа называет по каждому условию порога его причину и решение.
 - **Разделы:** measurements 1.1; `docs-budgets.json`; `run/QUESTIONS.md`; docs/architecture.md 3.9–3.11.
-
-#### T15. Д1: удалить черновики `docs/draft/`
-
-- **Цель:** в репозитории нет черновиков, которые сессия может принять за устройство; что ссылалось на них, ведёт на них в git.
-- **Сделать:**
-  - удалить `docs/draft/` целиком;
-  - ссылки на страницы черновика — на коммит `503200d`, как их уже даёт журнал (`https://github.com/altnovatrail/widgets/blob/503200db77d0493d4f7dd40d98a06d9eb9064339/docs/draft/<страница>`): docs/architecture.md 3.9 (`widget-kinds.html`) и всё, что найдёт `grep -rn 'draft/' --include='*.md' --exclude-dir=spec --exclude-dir=node_modules .`; в архивах `docs/plan/` — только относительные ссылки (правило 9);
-  - строку `draft/` в docs/README.md; «but `docs/draft/`» в docs/architecture.md 3.8;
-  - исключения `docs/draft/**` в `.sonarcloud.properties` и `paths-ignore` в `.github/workflows/codeql.yml`; упоминания в `biome.json`, `vitest.config.ts`, `tsconfig*.json`, `.claude/settings.json` и правиле TypeScript, если есть;
-  - `scripts/compare-prototype.ts` читает прототип из git на `503200d` (`git show 503200d:docs/draft/widgets-prototype.html`); правило `drawing.md` и docs/architecture.md 3.11 говорят так же;
-  - строку Д1 в run/DEBT.md удалить.
-- **Не делать:** переносить содержание черновиков в документы — его берут из git на `503200d` задачи, которым оно нужно.
-- **Как проверить:** поиск `draft/` вне `spec/` и `node_modules/` находит только ссылки на коммит и текст архивов; `docs-check-repo` и `just ci` зелёные; CI PR зелёный — SonarCloud и CodeQL уже без исключения.
-- **Разделы:** Д1; docs/README.md; docs/architecture.md 3.8, 3.9, 3.11; `scripts/compare-prototype.ts`.
 
 #### T50. В17: где камера сначала встаёт на телефоне
 

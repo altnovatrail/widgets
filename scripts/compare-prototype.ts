@@ -1,10 +1,11 @@
 // A measurement run by hand, not by CI: the frames of a fold of the sheet of 4 × 4 with A1 painted,
 // on the table in the dark theme, as the widget's canvas draws them and as the prototype's does,
-// docs/draft/widgets-prototype.html, in Chromium, pixel by pixel:
+// in Chromium, pixel by pixel:
 //
 //   node scripts/compare-prototype.ts <folder>
 //
-// From the repository's root; just compare-prototype runs it. Each page runs by Playwright's clock:
+// From the repository's root, in a clone that holds the commit of PROTOTYPE_PAGE, which a shallow
+// one may not; just compare-prototype runs it. Each page runs by Playwright's clock:
 // the fold along v1, its smaller part laid over, starts in a frame of each, and the frames named in
 // FRAMES are read by getImageData from both canvases, one size, a device pixel to a CSS pixel; the
 // names of rows and columns are hidden in both, their colour made transparent, since the prototype
@@ -14,7 +15,8 @@
 // pixels that differ and a collage of them all. The light theme is left out: there the widget's
 // flap is lit apart from the prototype's on purpose, to read on the light stage.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { quiet, widgetFrame } from "../template/harness.ts";
@@ -37,6 +39,12 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 
 /** The origin the prototype is served at by Playwright's routes; nothing there reaches the network. */
 export const PROTOTYPE = "http://prototype.localhost";
+
+/**
+ * The prototype's page as git names it: the repository keeps it in its history alone, at a commit
+ * that still had the research and prototype pages it was set up from.
+ */
+const PROTOTYPE_PAGE = "503200db77d0493d4f7dd40d98a06d9eb9064339:docs/draft/widgets-prototype.html";
 
 /** The time both clocks start at, in milliseconds. */
 const START = 1_000_000;
@@ -183,7 +191,11 @@ async function prototype(
   browser: import("playwright").Browser,
   size: { readonly width: number; readonly height: number },
 ): Promise<Shot[]> {
-  const html = readFileSync(join(root, "docs/draft/widgets-prototype.html"), "utf8");
+  const html = execFileSync("git", ["show", PROTOTYPE_PAGE], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 16 * 1024 * 1024,
+  });
   const context = await browser.newContext({
     viewport: { width: 1600, height: 1000 },
     deviceScaleFactor: 1,
