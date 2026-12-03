@@ -18,8 +18,13 @@ describe("the scenes", () => {
   });
 });
 
+// Building whole graphs slows several times over when the engines' tests share the processor in
+// the same run, past Vitest's default timeout: one of its own, far past the time it takes alone,
+// still catches a hang.
+const graphs = { timeout: 30_000 };
+
 describe("the measuring", () => {
-  test("counts each graph's states, or the limit, by the built package", async () => {
+  test("counts each graph's states, or the limit, by the built package", graphs, async () => {
     const measured = scenes().filter((s) => /^(fold, 4 × 4|paint, )/.test(s.name));
     const timings = await measure({ measured, runs: 3 });
     expect(timings.map((t) => [t.name, t.states])).toEqual([

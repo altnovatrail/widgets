@@ -1,10 +1,12 @@
 // The bundle of cells in Chromium, WebKit and Firefox, opened by the test host as the platform's
 // host opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look
-// alone run —, played by touch: each move of every scene vector the kind takes is a tap or a drag
-// on the parts the widget reports, and each state the widget then sends is the vector's; every
-// scene is played from both places of the canvas's eye, and with its motion run by Playwright's
-// clock. Every message the widget sends is held to the protocol by the test host. The engines are
-// those the environment's ENGINES names, all three without it.
+// alone run —, played by touch: each move of a scene vector the kind takes is a tap or a drag on
+// the parts the widget reports, and each state the widget then sends is the vector's; a scene is
+// played from both places of the canvas's eye, and with its motion run by Playwright's clock.
+// Chromium plays every vector; WebKit and Firefox play the sample of sample.ts, whose vectors
+// between them draw each thing any vector draws, at a fraction of the time. Every message the
+// widget sends is held to the protocol by the test host. The engines are those the environment's
+// ENGINES names, all three without it.
 import { readdirSync, readFileSync } from "node:fs";
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { canonicalKey } from "../../cores/key.ts";
@@ -24,6 +26,7 @@ import {
 } from "../../template/harness.ts";
 import type { Page } from "../../template/host.ts";
 import { gridLines } from "./geometry.ts";
+import { SAMPLE } from "./sample.ts";
 import { advance, folding, type Turn } from "./spring.ts";
 import {
   cameraOf,
@@ -146,6 +149,10 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
   let host: TestHost;
   let tab: import("playwright").Page;
 
+  // Every vector in Chromium, the sample in the other engines.
+  const played =
+    engine === "chromium" ? vectors : vectors.filter(({ file }) => SAMPLE.includes(file));
+
   beforeAll(async () => {
     host = await launch(engine, built);
     tab = host.tab;
@@ -247,8 +254,8 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     expect(at.get("A1")?.width).toBeGreaterThan(10);
   });
 
-  test("plays every vector's moves by touch, from both places of the eye, and reports the vectors' states", async () => {
-    for (const { file, vector } of vectors) {
+  test("plays the vectors' moves by touch, from both places of the eye, and reports the vectors' states", async () => {
+    for (const { file, vector } of played) {
       for (const [sequence, turned] of vector.sequences.flatMap((q) =>
         [false, true].map((p) => [q, p] as const),
       )) {
@@ -635,9 +642,9 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
       ["on the table", false],
       ["from above", true],
     ])(
-      "plays every vector's moves with their motion, %s",
+      "plays the vectors' moves with their motion, %s",
       async (_, turned) => {
-        for (const { file, vector } of vectors) {
+        for (const { file, vector } of played) {
           for (const sequence of vector.sequences) {
             await openPaused(vector.scene, turned);
             let version = 0;

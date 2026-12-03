@@ -1,0 +1,93 @@
+// The sample of scene vectors that the engines' tests play in WebKit and Firefox, where Chromium
+// plays every vector: a few vectors that between them still draw each thing any vector draws, so
+// that an engine's own way with the canvas or with a touch shows on each thing at least once, from
+// each place of the eye, at a fraction of the time. What a vector draws is read from its scene and
+// from the moves it plays, so a new operation, goal or kind of move counts here with no change.
+import { isObject } from "../../cores/json.js";
+import { firstPosition } from "./tablePlay.js";
+
+/** A scene vector as far as the sample reads it. */
+export interface Sampled {
+  readonly scene: unknown;
+  readonly start?: unknown;
+  readonly sequences: readonly (readonly { readonly move: unknown; readonly state?: unknown }[])[];
+}
+
+/** The vectors of the sample, by their files in `kinds/cells/vectors/`. */
+export const SAMPLE: readonly string[] = [
+  "bishop-grid-56-d1-1.json",
+  "fold-4x4-a1.json",
+  "goal-some-cells.json",
+  "limit.json",
+  "maze-enum-34-d3-8.json",
+  "mirror-grid-56-d3-5.json",
+  "paper-grid-56-d1-2.json",
+  "pieces-hole.json",
+  "turn-hole.json",
+];
+
+const members = (value: unknown): Record<string, unknown> => (isObject(value) ? value : {});
+
+const empty = (value: unknown): boolean =>
+  value === undefined ||
+  value === null ||
+  value === false ||
+  (Array.isArray(value) && value.length === 0) ||
+  (isObject(value) && Object.keys(value).length === 0);
+
+// A move's things: its name; the direction of a line it names, since a fold's tab stands on
+// another edge and a drag across it goes the other way; the side it lays over; and each part that
+// is a move of its own, as the paper's fold and punch, with its own things.
+function moveThings(name: string, move: unknown, found: Set<string>): void {
+  found.add(`move ${name}`);
+  for (const [key, value] of Object.entries(members(move))) {
+    if (key === "line" && typeof value === "string") found.add(`move ${name} line ${value[0]}`);
+    else if (key === "lay" && typeof value === "string") found.add(`move ${name} lay ${value}`);
+    else if (isObject(value)) moveThings(`${name} ${key}`, value, found);
+  }
+}
+
+/**
+ * What a vector draws and plays, each thing a few words: the sheet's members beyond its size —
+ * holes, walls, marks — and what a mark carries; the place the eye first stands in; each
+ * operation, and a piece chosen by a tap before its move, where the scene has more than one piece
+ * or a piece beside paint; the goal; and the things of each move the vector plays to a state. A
+ * vector the kind does not take, with no start, draws nothing.
+ */
+export function things(vector: Sampled): ReadonlySet<string> {
+  const found = new Set<string>();
+  if (vector.start === undefined) return found;
+  const scene = members(vector.scene);
+  const sheet = members(scene.sheet);
+  for (const [name, value] of Object.entries(sheet))
+    if (name !== "rows" && name !== "cols" && !empty(value)) found.add(`sheet ${name}`);
+  for (const mark of Object.values(members(sheet.marks)))
+    for (const name of Object.keys(members(mark))) found.add(`mark ${name}`);
+  found.add(`first ${firstPosition(Number(sheet.rows), Number(sheet.cols))}`);
+  const operations = Object.keys(members(scene.operations));
+  for (const name of operations) found.add(`operation ${name}`);
+  const state = members(members(vector.start).state);
+  const pieces = operations.filter((name) => Object.hasOwn(state, `${name}_at`));
+  if (pieces.length > 1 || (pieces.length > 0 && operations.includes("paint")))
+    found.add("piece chosen by a tap");
+  for (const name of Object.keys(members(scene.goal))) found.add(`goal ${name}`);
+  for (const step of vector.sequences.flat()) {
+    if (step.state === undefined) continue;
+    for (const [name, move] of Object.entries(members(step.move))) moveThings(name, move, found);
+  }
+  return found;
+}
+
+/** The things that some vector draws and no vector of the sample does, in order. */
+export function missed(
+  vectors: readonly { readonly file: string; readonly vector: Sampled }[],
+  sample: readonly string[],
+): string[] {
+  const drawn = new Set(
+    vectors
+      .filter(({ file }) => sample.includes(file))
+      .flatMap(({ vector }) => [...things(vector)]),
+  );
+  const all = new Set(vectors.flatMap(({ vector }) => [...things(vector)]));
+  return [...all].filter((thing) => !drawn.has(thing)).sort();
+}
