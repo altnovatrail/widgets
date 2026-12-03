@@ -1,0 +1,31 @@
+{
+  "description": "A scene the kind refuses: its goal asks for the knight on a cell after an odd count of moves, but the knight's parameters keep no parity of its moves, so no state could tell an odd count from an even one; an author's slip, never a key that the goal cannot be reached.",
+  "scene": {
+    "sheet": {
+      "rows": 8,
+      "cols": 8
+    },
+    "operations": {
+      "knight": {
+        "cell": "A1"
+      }
+    },
+    "goal": {
+      "knight_on": {
+        "cell": "A1",
+        "after": "odd"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/knight_on/after",
+        "message": "the operation knight keeps no parity of the piece's moves: give it \"parity\": true"
+      }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "description": "The knight of the course's task par-56-d2-2 on A1 of a chessboard. The scene has no goal: each move changes the colour of its cell, so it is back on A1 after an even number of moves only, after 2 already. A move that is no knight's, and a cell off the board, are refused.",
+  "description": "The knight of the course's task par-56-d2-2 on A1 of a chessboard, the state keeping whether it has made an even or an odd count of moves; the goal is the knight back on A1 after an odd count. Each move changes the colour of its cell, so it is back on A1 after an even count only, after 2 already, and the goal cannot be met: the whole graph of 64 states is the witness. A move that is no knight's, and a cell off the board, are refused, the parity as it was.",
   "scene": {
     "sheet": {
       "rows": 8,
@@ -7,7 +7,14 @@
     },
     "operations": {
       "knight": {
-        "cell": "A1"
+        "cell": "A1",
+        "parity": true
+      }
+    },
+    "goal": {
+      "knight_on": {
+        "cell": "A1",
+        "after": "odd"
       }
     }
   },
@@ -15,7 +22,8 @@
   "start": {
     "state": {
       "marks": {},
-      "knight_at": "A1"
+      "knight_at": "A1",
+      "knight_parity": "even"
     },
     "goal": false
   },
@@ -29,7 +37,8 @@
         },
         "state": {
           "marks": {},
-          "knight_at": "B3"
+          "knight_at": "B3",
+          "knight_parity": "odd"
         },
         "goal": false
       },
@@ -41,7 +50,8 @@
         },
         "state": {
           "marks": {},
-          "knight_at": "A1"
+          "knight_at": "A1",
+          "knight_parity": "even"
         },
         "goal": false
       },
@@ -61,9 +71,54 @@
         },
         "refused": "no-cell"
       }
+    ],
+    [
+      {
+        "move": {
+          "knight": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "knight_at": "C2",
+          "knight_parity": "odd"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "knight": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "knight_at": "A3",
+          "knight_parity": "even"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "knight": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "knight_at": "B1",
+          "knight_parity": "odd"
+        },
+        "goal": false
+      }
     ]
   ],
   "proof": {
-    "undecided": "no-goal"
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 2, 9, 20, 21, 10, 1]
+    },
+    "ends": []
   }
 }

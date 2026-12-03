@@ -138,6 +138,125 @@ describe("a knight", () => {
   });
 });
 
+describe("the parity of a piece's moves", () => {
+  const errorsOf = (input: unknown) => {
+    const r = cells.read(input);
+    return r.ok ? [] : r.errors;
+  };
+  const sheet = { rows: 3, cols: 3 };
+  const scene = read({
+    sheet,
+    operations: { bishop: { cell: "A1", parity: true } },
+    goal: { bishop_on: { cell: "A1", after: "odd" } },
+  });
+  const start = cells.start(scene);
+
+  test("is kept only where the scene asks for it, even at the start", () => {
+    expect(start).toEqual({ marks: {}, bishop_at: "A1", bishop_parity: "even" });
+    for (const parity of [undefined, false]) {
+      const plain = read({ sheet, operations: { bishop: { cell: "A1", parity } } });
+      expect(cells.start(plain)).toEqual({ marks: {}, bishop_at: "A1" });
+      expect(moved(plain, cells.start(plain), { bishop: { to: "B2" } })).toEqual({
+        marks: {},
+        bishop_at: "B2",
+      });
+    }
+  });
+
+  test("turns with each move, a refusal leaving it as it was", () => {
+    const one = moved(scene, start, { bishop: { to: "B2" } });
+    expect(one).toEqual({ marks: {}, bishop_at: "B2", bishop_parity: "odd" });
+    expect(cells.meets(scene, one)).toBe(false);
+    const two = moved(scene, one, { bishop: { to: "C3" } });
+    expect(two).toEqual({ marks: {}, bishop_at: "C3", bishop_parity: "even" });
+    expect(play(scene, two, { bishop: { to: "C2" } })).toEqual({
+      ok: false,
+      reason: "not-its-move",
+    });
+    const three = moved(scene, two, { bishop: { to: "A1" } });
+    expect(three).toEqual({ marks: {}, bishop_at: "A1", bishop_parity: "odd" });
+    expect(cells.meets(scene, three)).toBe(true);
+    expect(cells.meets(scene, start)).toBe(false);
+  });
+
+  test("a state that keeps no parity, or another value, plays no move", () => {
+    for (const parity of [undefined, "odd ", 1]) {
+      const state: State = {
+        marks: {},
+        bishop_at: "A1",
+        ...(parity === undefined ? {} : { bishop_parity: parity }),
+      };
+      expect(play(scene, state, { bishop: { to: "B2" } })).toEqual({
+        ok: false,
+        reason: "no-parity",
+      });
+      expect(targets(scene, state)).toEqual([]);
+      expect(cells.meets(scene, state)).toBe(false);
+    }
+  });
+
+  test("names a parity that is no true or false, and an after that is no parity", () => {
+    expect(
+      errorsOf({
+        sheet,
+        operations: { knight: { cell: "A1", parity: "yes" } },
+        goal: { knight_on: { cell: "A1", after: 1 } },
+      }),
+    ).toEqual([
+      { path: "/operations/knight/parity", message: "true or false" },
+      { path: "/goal/knight_on/after", message: "even or odd" },
+    ]);
+    expect(
+      errorsOf({
+        sheet,
+        operations: { knight: { cell: "A1" } },
+        goal: { knight_on: { cell: "A1", after: 1 } },
+      }),
+    ).toEqual([{ path: "/goal/knight_on/after", message: "even or odd" }]);
+  });
+
+  test("a goal after a parity refuses a piece that keeps none, unless its parameters fail", () => {
+    for (const parity of [undefined, false]) {
+      expect(
+        errorsOf({
+          sheet,
+          operations: { knight: { cell: "A1", parity } },
+          goal: { knight_on: { cell: "A1", after: "even" } },
+        }),
+      ).toEqual([
+        {
+          path: "/goal/knight_on/after",
+          message:
+            'the operation knight keeps no parity of the piece\'s moves: give it "parity": true',
+        },
+      ]);
+    }
+    expect(
+      errorsOf({
+        sheet,
+        operations: { knight: { cell: "D1" } },
+        goal: { knight_on: { cell: "A1", after: "even" } },
+      }),
+    ).toEqual([{ path: "/operations/knight/cell", message: "no cell D1 on a sheet of 3 × 3" }]);
+  });
+
+  test("a reach refuses a piece that keeps it, whose cells would be counted twice", () => {
+    expect(
+      errorsOf({
+        sheet,
+        operations: { bishop: { cell: "A1", parity: true } },
+        goal: { bishop_reach: {} },
+      }),
+    ).toEqual([
+      {
+        path: "/goal/bishop_reach",
+        message:
+          "the operation bishop keeps the parity of its moves: a count of the cells reached counts the piece's cells alone",
+      },
+    ]);
+  });
+});
+
 describe("a bishop", () => {
   const scene = read({
     sheet: {
@@ -281,12 +400,17 @@ describe("the keys of the course's tasks, off the vectors' state graphs", () => 
       const cell = (node.state as State).knight_at as string;
       return (cell.charCodeAt(0) + Number(cell.slice(1))) % 2;
     };
+    // Each move changes the colour, so the parity kept is the colour's change from A1, and the
+    // knight on A1 after an odd count is a state no move reaches.
     expect(g.nodes).toHaveLength(64);
     for (const node of g.nodes) {
+      const odd = (node.state as State).knight_parity === "odd";
+      expect(colour(node) !== colour(g.nodes[0] ?? node)).toBe(odd);
       for (const edge of node.next) {
         expect(colour(g.nodes[edge.to] ?? node)).not.toBe(colour(node));
       }
     }
+    expect(g.nodes.some((node) => node.goal)).toBe(false);
     const first = g.layers[1] ?? [];
     expect(first.some((i) => g.nodes[i]?.next.some((edge) => edge.to === 0))).toBe(true);
   });

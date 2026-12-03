@@ -43,11 +43,18 @@ function check(registry: Registry): void {
         `the operation ${op.name} keeps a member of the state and starts it, or neither`,
       );
     }
-    if (state !== undefined && (!name.test(state.member) || members.has(state.member))) {
-      throw new Error(`a member of the state is new and in snake_case: ${state.member}`);
+    if ((state?.beside === undefined) !== (op.startBeside === undefined)) {
+      throw new Error(
+        `the operation ${op.name} keeps a second member of the state and starts it, or neither`,
+      );
     }
-    if (state !== undefined) {
-      members.add(state.member);
+    for (const member of [state?.member, state?.beside?.member]) {
+      if (member !== undefined && (!name.test(member) || members.has(member))) {
+        throw new Error(`a member of the state is new and in snake_case: ${member}`);
+      }
+      if (member !== undefined) {
+        members.add(member);
+      }
     }
   }
 }
@@ -156,6 +163,11 @@ export function cellsKind(registry: Registry, limit: number): Kind<Scene, State,
       for (const { op, options } of scene.operations) {
         if (op.schema.state !== undefined && op.start !== undefined) {
           state[op.schema.state.member] = op.start(scene.sheet, options);
+        }
+        const beside = op.schema.state?.beside;
+        const second = beside === undefined ? undefined : op.startBeside?.(scene.sheet, options);
+        if (beside !== undefined && second !== undefined) {
+          state[beside.member] = second;
         }
       }
       return state;

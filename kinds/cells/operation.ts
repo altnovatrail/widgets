@@ -19,8 +19,15 @@ export interface Operation<Options = unknown> {
     readonly options: Schema;
     /** What a move of the operation holds, under the operation's name. */
     readonly move: Schema;
-    /** The member of the state the operation keeps besides the cells' marks, if it keeps one. */
-    readonly state?: { readonly member: string; readonly schema: Schema };
+    /**
+     * The member of the state the operation keeps besides the cells' marks, if it keeps one, and a
+     * second member beside it, which a state holds only where the scene's parameters ask for it.
+     */
+    readonly state?: {
+      readonly member: string;
+      readonly schema: Schema;
+      readonly beside?: { readonly member: string; readonly schema: Schema };
+    };
   };
   /**
    * The parameters, read as schema.options has them, by the sheet the scene has; undefined where
@@ -29,6 +36,8 @@ export interface Operation<Options = unknown> {
   read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]): Options | undefined;
   /** The value of the operation's own member of the state at the scene's start. */
   start?(sheet: Sheet, options: Options): Json;
+  /** The value of the second member at the scene's start, or undefined where the state holds none. */
+  startBeside?(sheet: Sheet, options: Options): Json | undefined;
   /** A move, given what it holds under the operation's name, or the rules' short reason to refuse it. */
   play(sheet: Sheet, options: Options, state: State, move: Json): Played<State>;
   /** What every move of the operation to try from the state holds, in a fixed order. */

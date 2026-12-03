@@ -228,6 +228,31 @@ describe("a registry", () => {
     expect(() => cellsKind({ ...testRegistry, operations: [marks] }, 1)).toThrow(/marks/);
     const again = { ...tally, name: "tally_again" };
     expect(() => cellsKind({ ...testRegistry, operations: [tally, again] }, 1)).toThrow(/count/);
+    const beside = (member: string) => ({
+      ...tally,
+      schema: {
+        ...tally.schema,
+        state: { member: "count", schema: {}, beside: { member, schema: {} } },
+      },
+      startBeside: () => undefined,
+    });
+    expect(() => cellsKind({ ...testRegistry, operations: [beside("count")] }, 1)).toThrow(/count/);
+    expect(() => cellsKind({ ...testRegistry, operations: [beside("Odd")] }, 1)).toThrow(/Odd/);
+    expect(() => cellsKind({ ...testRegistry, operations: [beside("odd")] }, 1)).not.toThrow();
+  });
+
+  test("refuses a second member of the state that is not started, or started and not kept", () => {
+    const { startBeside: _, ...unstarted } = {
+      ...tally,
+      schema: {
+        ...tally.schema,
+        state: { member: "count", schema: {}, beside: { member: "odd", schema: {} } },
+      },
+      startBeside: () => undefined,
+    };
+    expect(() => cellsKind({ ...testRegistry, operations: [unstarted] }, 1)).toThrow(/second/);
+    const started = { ...tally, startBeside: () => true };
+    expect(() => cellsKind({ ...testRegistry, operations: [started] }, 1)).toThrow(/second/);
   });
 
   test("refuses an operation that keeps a member and does not start it, or the other way", () => {

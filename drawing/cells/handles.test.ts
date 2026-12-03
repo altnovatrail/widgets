@@ -359,7 +359,7 @@ describe("the handles of cells through the shell", () => {
 
   test("refuse a showing of the solver where the scene has no goal, or a move the rules refuse", async () => {
     const widget = await opened({
-      scene: vector("knight-par-56-d2-2.json").scene as unknown as Json,
+      scene: { sheet: { rows: 8, cols: 8 }, operations: { knight: { cell: "A1" } } },
     });
     expect(await widget.call("show_best_path", {}, 0)).toMatchObject({
       outcome: "refused",
