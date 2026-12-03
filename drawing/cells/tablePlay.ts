@@ -44,6 +44,7 @@ import {
   LIGHTING,
   type Lighting,
   markList,
+  ringed,
   type TableFlap,
   type TablePiece,
   type TableSheet,
@@ -77,8 +78,43 @@ function ease(t: number): number {
 }
 
 /**
+ * How long the counter takes to count its way along a table, by the cells it counts: a piece's
+ * time for one, longer by a step's time for each one more, and never longer than the longest.
+ */
+export const COUNT_STEP = 60;
+export const COUNT_LONGEST = 1000;
+
+/** The piece that counts its way along a table, in the reading order, as it goes to its cell. */
+const COUNTER = "counter";
+
+/** How long a piece takes to go from a cell to another, in milliseconds. */
+export function slideTime(counts: boolean, from: number, to: number): number {
+  if (!counts) return SLIDE;
+  return Math.min(COUNT_LONGEST, SLIDE + COUNT_STEP * Math.max(0, Math.abs(to - from) - 1));
+}
+
+/**
+ * Where the counter stands on its way from a cell to another, at t from 0 to 1, on the plane: it
+ * counts along the reading order through each cell between, and where it passes a row's end it
+ * goes on until its middle is half a cell past the sheet's right edge, and comes in from half a
+ * cell before the left edge to the next row's first cell — back the other way where it counts
+ * back —, so that the learner sees the count carried into the next row.
+ */
+export function countedAt(rows: number, cols: number, from: number, to: number, t: number): Vec3 {
+  const s = from + (to - from) * Math.min(1, Math.max(0, t));
+  const row = Math.floor(s / cols);
+  const along = s - row * cols;
+  const [x0, y0] = centre(rows, cols, row * cols);
+  if (along <= cols - 1) return [x0 + along, y0, 0];
+  // Past the row's last cell, a cell's way in each half: out of this row, then into the next.
+  const past = along - (cols - 1);
+  return past < 0.5 ? [x0 + cols - 1 + 2 * past, y0, 0] : [x0 - 2 + 2 * past, y0 - 1, 0];
+}
+
+/**
  * Where each piece on a cell stands, on the plane: alone in the cell's middle, its disc 0.72 of
- * a cell across, or two to a cell side by side, half a cell across, the first to the far left.
+ * a cell across, the counter's ring 0.9 round the cell's number, or two to a cell side by side,
+ * half a cell across, the first to the far left.
  */
 export function pieceSpots(picture: Picture): ReadonlyMap<string, TablePiece> {
   const spots = new Map<string, TablePiece>();
@@ -90,21 +126,42 @@ export function pieceSpots(picture: Picture): ReadonlyMap<string, TablePiece> {
     spots.set(piece.name, {
       name: piece.name,
       at: [x + shift, y - shift, 0],
-      size: here.length > 1 ? 0.5 : 0.72,
+      size: here.length > 1 ? 0.5 : ringed(piece.name) ? 0.9 : 0.72,
       selected: false,
     });
   }
   return spots;
 }
 
-/** The number a place shows, in the ink that reads on its paint; none where it has none. */
+/**
+ * The number a place shows in its middle, in the ink that reads on its paint: a table's own number,
+ * the ink muted and a stroke across where the sieve crossed it out, else its mark's; none where it
+ * has neither.
+ */
 export function written(picture: Picture, index: number): Written | undefined {
-  const mark = picture.places[index]?.mark;
-  if (mark?.number === undefined) return undefined;
-  return {
-    text: String(mark.number),
-    token: mark.color === undefined ? "paper-ink" : `on-${mark.color}`,
-  };
+  const place = picture.places[index];
+  const color = place?.mark?.color;
+  const ink = color === undefined ? "paper-ink" : `on-${color}`;
+  if (place?.number !== undefined) {
+    return place.crossed
+      ? {
+          text: String(place.number),
+          token: color === undefined ? "paper-muted" : ink,
+          crossed: true,
+        }
+      : { text: String(place.number), token: ink };
+  }
+  const number = place?.mark?.number;
+  return number === undefined ? undefined : { text: String(number), token: ink };
+}
+
+/** A mark's number on a cell of a table, which the table's own number leaves to its corner. */
+export function aside(picture: Picture, index: number): Written | undefined {
+  const place = picture.places[index];
+  const number = place?.mark?.number;
+  if (place?.number === undefined || number === undefined) return undefined;
+  const color = place.mark?.color;
+  return { text: String(number), token: color === undefined ? "paper-ink" : `on-${color}` };
 }
 
 /** The canvas's box in CSS pixels, and its pixels to a CSS pixel. */
@@ -188,8 +245,15 @@ export class TablePlay {
   #marked: ReadonlySet<string> = new Set();
   // The piece the learner chose, which the next cell tapped sends there.
   #selected?: string;
-  // A piece going to its cell, from where it was, and where the learner let a dragged one go.
-  #slide?: { readonly name: string; readonly from: Vec3; readonly began: number };
+  // A piece going to its cell, from where it was, and where the learner let a dragged one go; the
+  // counter counting its way, the cells it goes from and to, unless it was dragged there.
+  #slide?: {
+    readonly name: string;
+    readonly from: Vec3;
+    readonly began: number;
+    readonly time: number;
+    readonly counts?: { readonly from: number; readonly to: number };
+  };
   #dropped?: { readonly name: string; readonly at: Vec3 };
   #screen: CanvasSize = { width: 0, height: 0, dpr: 1 };
   /** Every change is laid at once: the eye jumps, the flap is pressed, the paint is on. */
@@ -274,8 +338,17 @@ export class TablePlay {
     const line = typeof named === "string" ? gridLine(named) : undefined;
     if (animate && name !== undefined && line === undefined) {
       const from = pieceSpots(before).get(name);
-      if (from !== undefined && pieceSpots(picture).has(name)) {
-        this.#slide = { name, from: dropped?.name === name ? dropped.at : from.at, began: now };
+      const a = before.pieces.find((p) => p.name === name)?.cell;
+      const b = picture.pieces.find((p) => p.name === name)?.cell;
+      if (from !== undefined && a !== undefined && b !== undefined) {
+        const counts = name === COUNTER && dropped?.name !== name ? { from: a, to: b } : undefined;
+        this.#slide = {
+          name,
+          from: dropped?.name === name ? dropped.at : from.at,
+          began: now,
+          time: slideTime(counts !== undefined, a, b),
+          ...(counts === undefined ? {} : { counts }),
+        };
       }
     }
     if (!animate || line === undefined) {
@@ -473,7 +546,10 @@ export class TablePlay {
         this.#turning = { ...turning, flap: { ...turning.flap, turn: stepped.turn }, last: now };
       }
     }
-    if (this.#slide !== undefined && (this.reduced || now - this.#slide.began >= SLIDE)) {
+    if (
+      this.#slide !== undefined &&
+      (this.reduced || now - this.#slide.began >= this.#slide.time)
+    ) {
       this.#slide = undefined;
     }
     const moving = this.moving;
@@ -542,6 +618,7 @@ export class TablePlay {
         const paint = place.mark?.color;
         const since = this.#ink.get(place.index);
         const number = written(shown, place.index);
+        const beside = aside(shown, place.index);
         return {
           hole: place.hole,
           ...(paint === undefined ? {} : { paint }),
@@ -553,6 +630,8 @@ export class TablePlay {
             : {}),
           paper: place.paper,
           ...(number === undefined ? {} : { number }),
+          ...(beside === undefined ? {} : { aside: beside }),
+          ...(place.width === undefined ? {} : { width: place.width }),
           layers: place.layers,
           punched: place.punched,
           targets: place.targets,
@@ -580,8 +659,16 @@ export class TablePlay {
     return [...pieceSpots(this.#picture).values()].map((spot) => {
       let at = spot.at;
       if (pressed?.lifted === true && pressed.piece === spot.name) at = pressed.to;
-      else if (slide?.name === spot.name) {
-        const k = 1 - ease((now - slide.began) / SLIDE);
+      else if (slide?.counts !== undefined && slide.name === spot.name) {
+        const { rows, cols } = this.#picture;
+        const { from, to } = slide.counts;
+        const t = ease((now - slide.began) / slide.time);
+        // Its spot's place off the cell's middle, where it shares the cell, kept on the way.
+        const [cx, cy] = centre(rows, cols, to);
+        const [x, y] = countedAt(rows, cols, from, to, t);
+        at = [x + at[0] - cx, y + at[1] - cy, 0];
+      } else if (slide?.name === spot.name) {
+        const k = 1 - ease((now - slide.began) / slide.time);
         at = [at[0] + (slide.from[0] - at[0]) * k, at[1] + (slide.from[1] - at[1]) * k, 0];
       }
       return { ...spot, at, selected: spot.name === this.#selected };

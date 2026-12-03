@@ -93,6 +93,8 @@ export type Item = Fill | Stroke | Text | Disc;
 export interface Written {
   readonly text: string;
   readonly token: string;
+  /** The sieve crossed it out: a stroke runs across it. */
+  readonly crossed?: boolean;
 }
 
 /** A cell as the canvas shows it. */
@@ -112,8 +114,12 @@ export interface TableCell {
    * there; its own face where not given.
    */
   readonly paper?: "flat" | "back" | "none";
-  /** The number written in it. */
+  /** The number written in its middle: a table's own, else its mark's. */
   readonly number?: Written;
+  /** A mark's number on a cell of a table, written smaller in its near right corner. */
+  readonly aside?: Written;
+  /** Its number is a width the sieve counts out by, ringed: dashed while still to count, whole once counted. */
+  readonly width?: "open" | "counted";
   /** How many layers of paper lie on it; more than one shows in a badge. */
   readonly layers?: number;
   /** A punch went through the paper here. */
@@ -258,6 +264,52 @@ function leastSize(matrix: Matrix, dpr: number): number {
 function lyingSize(matrix: Matrix, base: number, dpr: number): number {
   return Math.min(50, Math.max(base, leastSize(matrix, dpr)));
 }
+
+/**
+ * The width of a digit of the words' bold face, in its size: the system's faces give digits of one
+ * width, a little over half their size; the widest is taken, so that a number never runs wider.
+ */
+const DIGIT = 0.62;
+
+/** The room a number takes across its cell, in a hundredth of a cell: a gap on either side. */
+const NUMBER_ROOM = 86;
+
+/** Where a mark's number on a table lies off its cell's middle, in cells, and its room about it. */
+const ASIDE: Vec3 = [0.27, -0.3, 0];
+const ASIDE_ROOM = 42;
+
+/**
+ * A number written in a cell at its base size, kept to the least size and to half a cell, and,
+ * where it would run wider than its room — the long numbers of a table on small cells —, narrowed
+ * to its room, its height kept, so that it never reaches its neighbour's.
+ */
+export function cellNumber(
+  text: string,
+  matrix: Matrix,
+  base: number,
+  dpr: number,
+  room: number = NUMBER_ROOM,
+): { readonly matrix: Matrix; readonly size: number } {
+  const size = lyingSize(matrix, base, dpr);
+  const wide = DIGIT * text.length * size;
+  if (wide <= room) return { matrix, size };
+  const k = room / wide;
+  return {
+    matrix: [matrix[0] * k, matrix[1] * k, matrix[2], matrix[3], matrix[4], matrix[5]],
+    size,
+  };
+}
+
+/** The pieces drawn as a ring round their cell's number, so that the number reads through them. */
+const RINGED: ReadonlySet<string> = new Set(["counter"]);
+
+/** Whether a piece is drawn as a ring round its cell's number: the counter of a table. */
+export function ringed(name: string): boolean {
+  return RINGED.has(name);
+}
+
+/** The width of a ringed piece's band, in cells. */
+const RING = 0.12;
 
 /** A circle of the plane about a centre, as points, from its right going round toward the far edge. */
 function circle(at: Vec3, radius: number, n = 32): Vec3[] {
@@ -500,6 +552,18 @@ export function tableList(
     weight,
     tone,
   });
+  // The stroke across a number the sieve crossed out, about its cell's middle, carried by xf
+  // where it lies on a flap.
+  const strike = (at: Vec3, token: string, xf: (v: Vec3) => Vec3 = (v) => v): Stroke => {
+    const [x, y] = at;
+    return stroke(
+      [xf([x - 0.32, y - 0.2, 0]), xf([x + 0.32, y + 0.2, 0])],
+      { token },
+      1.6,
+      undefined,
+      false,
+    );
+  };
 
   const turning = flap !== undefined && flap.phi > 0.001;
   const moving = new Set(flap?.cells ?? []);
@@ -608,11 +672,28 @@ export function tableList(
       );
     }
     if (cell.number !== undefined) {
-      const matrix = wordMatrix(camera, middle);
+      const laid = cellNumber(cell.number.text, wordMatrix(camera, middle), NUMBER, dpr);
       items.push(
-        word(cell.number.text, matrix, lyingSize(matrix, NUMBER, dpr), "700", {
-          token: cell.number.token,
-        }),
+        word(cell.number.text, laid.matrix, laid.size, "700", { token: cell.number.token }),
+      );
+      if (cell.number.crossed === true) items.push(strike(middle, cell.number.token));
+    }
+    if (cell.aside !== undefined) {
+      const laid = cellNumber(
+        cell.aside.text,
+        wordMatrix(camera, add(middle, ASIDE)),
+        IN_CELL,
+        dpr,
+        ASIDE_ROOM,
+      );
+      items.push(word(cell.aside.text, laid.matrix, laid.size, "700", { token: cell.aside.token }));
+    }
+    if (cell.width !== undefined) {
+      const ring = circle(middle, 0.42);
+      items.push(
+        cell.width === "counted"
+          ? stroke(ring, { token: "piece" }, 2.2)
+          : stroke(ring, { token: "piece" }, 1.4, [3, 3]),
       );
     }
     if (cell.punched === true) {
@@ -756,10 +837,14 @@ export function tableList(
       }
       const number = flap.numbers?.get(i);
       if (number !== undefined && front) {
-        const matrix = wordMatrix(camera, centre(rows, cols, i), xf);
-        items.push(
-          word(number.text, matrix, lyingSize(matrix, NUMBER, dpr), "700", { token: number.token }),
+        const laid = cellNumber(
+          number.text,
+          wordMatrix(camera, centre(rows, cols, i), xf),
+          NUMBER,
+          dpr,
         );
+        items.push(word(number.text, laid.matrix, laid.size, "700", { token: number.token }));
+        if (number.crossed === true) items.push(strike(centre(rows, cols, i), number.token, xf));
       }
       items.push(
         stroke(quad, front ? { token: "flap-line" } : { token: "paper-back", shade: 0.85 }, 1),
@@ -769,6 +854,18 @@ export function tableList(
 
   for (const piece of sheet.pieces ?? []) {
     const disc = circle(piece.at, piece.size / 2);
+    if (ringed(piece.name)) {
+      // A band whose inner edge runs back the other way, so that the fill leaves the middle open.
+      const inner = circle(piece.at, Math.max(0, piece.size / 2 - RING));
+      const back = [inner[0] as Vec3, ...inner.slice(1).reverse(), inner[0] as Vec3];
+      items.push(fill([...disc, disc[0] as Vec3, ...back], { token: "piece" }));
+      items.push(
+        piece.selected
+          ? stroke(disc, { token: "amber" }, 3)
+          : stroke(disc, { token: "surface" }, 1.5),
+      );
+      continue;
+    }
     items.push(fill(disc, { token: "piece" }));
     items.push(
       piece.selected

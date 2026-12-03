@@ -117,10 +117,17 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowRight: [0, 1],
 };
 
-/** The cell an arrow key takes the keyboard's cursor to from a cell, kept on the sheet; undefined for any other key. */
+/**
+ * The cell an arrow key takes the keyboard's cursor to from a cell, kept on the sheet; undefined
+ * for any other key. On a table of numbers the left and right arrows go on in the reading order,
+ * as the numbers do, past a row's end into the next row and before its start into the row above.
+ */
 export function arrow(picture: Picture, index: number, key: string): number | undefined {
   const step = ARROWS[key];
   if (step === undefined) return undefined;
+  if (picture.first !== undefined && step[1] !== 0) {
+    return Math.min(picture.rows * picture.cols - 1, Math.max(0, index + step[1]));
+  }
   const row = Math.min(picture.rows - 1, Math.max(0, Math.floor(index / picture.cols) + step[0]));
   const col = Math.min(picture.cols - 1, Math.max(0, (index % picture.cols) + step[1]));
   return row * picture.cols + col;

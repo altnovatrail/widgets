@@ -74,12 +74,15 @@ const words = {
     view: (to: "table" | "above") => (to === "above" ? "View from above" : "View on the table"),
     refused: "That move is not allowed.",
     hole: "hole",
-    goal: "to paint",
+    aim: { paint: "to paint", punch: "to punch through", number: "the cell asked" },
     target: (piece: string) => `${piece}'s goal`,
     punched: "punched",
     folded: "folded over",
     off: "no paper",
     layers: (n: number) => `${n} layers`,
+    number: (n: number) => `number ${n}`,
+    crossed: "crossed out",
+    width: (counted: boolean) => (counted ? "counted out by it" : "the sieve counts out by it"),
     on: (piece: string, cell: string) => `${piece} on ${cell}`,
     nowhere: (piece: string) => `${piece}, off the sheet`,
     vertical: (k: number) => `Fold line between columns ${k} and ${k + 1}`,
@@ -96,12 +99,15 @@ const words = {
     view: (to: "table" | "above") => (to === "above" ? "Вид сверху" : "Вид на столе"),
     refused: "Так ходить нельзя.",
     hole: "дырка",
-    goal: "закрасить",
+    aim: { paint: "закрасить", punch: "проколоть", number: "искомая клетка" },
     target: (piece: string) => `цель: ${piece.toLowerCase()}`,
     punched: "проколота",
     folded: "сверху сложенная часть",
     off: "нет бумаги",
     layers: (n: number) => `слоёв: ${n}`,
+    number: (n: number) => `число ${n}`,
+    crossed: "вычеркнуто",
+    width: (counted: boolean) => (counted ? "по нему уже отсчитано" : "решето отсчитывает по нему"),
     on: (piece: string, cell: string) => `${piece} на ${cell}`,
     nowhere: (piece: string) => `${piece} не на листе`,
     vertical: (k: number) => `Линия сгиба между столбцами ${k} и ${k + 1}`,
@@ -128,11 +134,14 @@ export function placeLabel(place: Place, picture: Picture, lang: Language): stri
   if (place.hole) parts.push(said.hole);
   else if (place.paper === "none") parts.push(said.off);
   else if (place.paper === "back") parts.push(said.folded);
+  if (place.number !== undefined) parts.push(said.number(place.number));
+  if (place.crossed) parts.push(said.crossed);
+  if (place.width !== undefined) parts.push(said.width(place.width === "counted"));
   if (place.layers > 1) parts.push(said.layers(place.layers));
   if (place.mark?.color !== undefined) parts.push(colors[lang][place.mark.color] as string);
   if (place.mark?.number !== undefined) parts.push(String(place.mark.number));
   if (place.punched) parts.push(said.punched);
-  if (place.goal) parts.push(said.goal);
+  if (place.goal) parts.push(said.aim[picture.aim]);
   for (const name of place.targets) parts.push(said.target(pieceName(name, lang)));
   for (const piece of picture.pieces) {
     if (piece.cell === place.index) parts.push(pieceName(piece.name, lang));

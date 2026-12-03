@@ -24,7 +24,7 @@ function refuse(reason: string): Played<State> {
  * The widths the state has counted out by, ascending, or undefined where its member is no such
  * list of the scene's widths: a state reported from outside the kind may hold one.
  */
-function countedOf(options: SieveOptions, state: State): readonly number[] | undefined {
+export function countedOf(options: SieveOptions, state: State): readonly number[] | undefined {
   const value = state[member];
   if (!Array.isArray(value)) {
     return undefined;
@@ -40,7 +40,7 @@ function countedOf(options: SieveOptions, state: State): readonly number[] | und
 }
 
 /** Whether a number is left, not crossed out by any width counted out. */
-function isLeft(options: SieveOptions, counted: readonly number[], number: number): boolean {
+export function isLeft(options: SieveOptions, counted: readonly number[], number: number): boolean {
   return counted.every((width) => number % width === options.left);
 }
 

@@ -210,6 +210,14 @@ describe("the drawing's words", () => {
     });
     const g = picture(goal, cells.start(goal));
     expect(placeLabel(g.places[1] as never, g, "en")).toBe("A2, to paint");
+    const punch = read({
+      sheet: { rows: 1, cols: 2 },
+      operations: { paper: {} },
+      goal: { paper_holes: { cell: "A2" } },
+    });
+    const p = picture(punch, cells.start(punch));
+    expect(placeLabel(p.places[1] as never, p, "en")).toBe("A2, to punch through");
+    expect(placeLabel(p.places[1] as never, p, "ru")).toBe("A2, проколоть");
   });
 
   test("label pieces, lines and refusals, and say the solver's numbers", () => {
