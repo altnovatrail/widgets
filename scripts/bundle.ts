@@ -59,18 +59,14 @@ export function documentOf(kind: string, script: string, style: string): string 
 }
 
 /**
- * A kind's bundle, built from the sources in the repository: its drawing's folder, drawing/<kind>
- * unless another is given, holds the entry main.ts and the look style.css.
+ * A script of the browser, built from an entry in the repository with what it imports, as one
+ * function that runs at once, minified; a warning of the bundler fails it.
  */
-export async function bundle(
-  kind: string,
-  repository: string = root,
-  folder: string = join(repository, "drawing", kind),
-): Promise<Bundle> {
+export async function scriptOf(entry: string, repository: string = root): Promise<string> {
   const { rolldown } = await import("rolldown");
   const warnings: string[] = [];
   const build = await rolldown({
-    input: join(folder, "main.ts"),
+    input: entry,
     platform: "browser",
     cwd: repository,
     onLog: (level, log) => {
@@ -80,16 +76,28 @@ export async function bundle(
   try {
     const { output } = await build.generate({ format: "iife", minify: true });
     if (warnings.length > 0)
-      throw new Error(`the bundler warned on ${kind}:\n${warnings.join("\n")}`);
+      throw new Error(`the bundler warned on ${entry}:\n${warnings.join("\n")}`);
     if (output.length !== 1 || output[0].type !== "chunk") {
-      throw new Error(`the bundle of ${kind} is not one script`);
+      throw new Error(`the build of ${entry} is not one script`);
     }
-    const script = output[0].code.trim();
-    const style = readFileSync(join(folder, "style.css"), "utf8").trim();
-    return { kind, html: documentOf(kind, script, style), script, style };
+    return output[0].code.trim();
   } finally {
     await build.close();
   }
+}
+
+/**
+ * A kind's bundle, built from the sources in the repository: its drawing's folder, drawing/<kind>
+ * unless another is given, holds the entry main.ts and the look style.css.
+ */
+export async function bundle(
+  kind: string,
+  repository: string = root,
+  folder: string = join(repository, "drawing", kind),
+): Promise<Bundle> {
+  const script = await scriptOf(join(folder, "main.ts"), repository);
+  const style = readFileSync(join(folder, "style.css"), "utf8").trim();
+  return { kind, html: documentOf(kind, script, style), script, style };
 }
 
 const digest = (text: string) => `'sha256-${createHash("sha256").update(text).digest("base64")}'`;

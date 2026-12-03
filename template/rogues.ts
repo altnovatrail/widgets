@@ -1,25 +1,22 @@
-// Widgets that break the protocol on purpose, which the test host opens at the widgets' origin to
-// hold itself to the host's side of it: no kind's bundle would do what they do. Each is a
-// document with one script, which its CSP names by its digest, as a bundle's.
+// Widgets that break the protocol on purpose, which the test host opens at the widgets' origin:
+// no kind's bundle would do what they do. They are spec's documents of the host's conformance
+// tests, served from the copy of the protocol under conformance/, and the test host's own under
+// rogue/, for what spec's documents do not hold: a neighbour, which spec's widget's cases need, and
+// a widget that reports it has failed. Each holds one script, which its CSP names by its digest,
+// as a bundle's.
 
-import { OUTSIDE, WIDGETS } from "./origins.ts";
+import { readdirSync, readFileSync } from "node:fs";
+import { basename } from "node:path";
+import { WIDGETS } from "./origins.ts";
 
-/** Where a widget that navigates goes inside the widgets' domain. */
-export const INSIDE_TARGET = `${WIDGETS}/rogue/landing.html?carried=moves`;
+/** Where spec's document that navigates inside the widgets' domain lands, beside it. */
+export const INSIDE_TARGET = `${WIDGETS}/conformance/landing.html?carried=moves`;
 
-/** Where a widget that navigates goes outside the widgets' domain. */
-export const OUTSIDE_TARGET = `${OUTSIDE}/?carried=moves`;
+/** The path of the neighbour, a second frame of the host's page beside the widget. */
+export const NEIGHBOUR = "/rogue/neighbour.html";
 
-// The port its parent passed with connect, as a bundle's shell takes it.
-const connected = `
-const connected = new Promise((resolve) => {
-  addEventListener("message", (event) => {
-    if (event.source === parent && event.data?.method === "connect" && event.ports[0] !== undefined) {
-      resolve(event.ports[0]);
-    }
-  });
-});
-`;
+/** The path of a widget that answers ready, then reports it has failed. */
+export const FAILING = "/rogue/failing.html";
 
 /** A document of the widgets' origin with its script. */
 export interface Rogue {
@@ -27,60 +24,68 @@ export interface Rogue {
   readonly script: string;
 }
 
-function rogue(title: string, script: string): Rogue {
+/** The one script of a document; throws where it holds another number of them. */
+export function scriptIn(html: string): string {
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  if (scripts.length !== 1 || /<script\b/.test(html.replace(/<script>[\s\S]*?<\/script>/, ""))) {
+    throw new Error("a misbehaving widget holds one script, written <script>…</script>");
+  }
+  return scripts[0]?.[1] ?? "";
+}
+
+const documents = new URL("../widget-protocol/conformance/documents/", import.meta.url);
+
+/** spec's documents of the host's cases, by their paths at the widgets' origin. */
+export const specDocuments: ReadonlyMap<string, Rogue> = new Map(
+  readdirSync(documents)
+    .filter((file) => file.endsWith(".html"))
+    .sort()
+    .map((file) => {
+      const html = readFileSync(new URL(file, documents), "utf8");
+      return [`/conformance/${basename(file)}`, { html, script: scriptIn(html) }];
+    }),
+);
+
+// The neighbour, told by its parent, posts a step of a case to the other frame of the page, the
+// widget: to its window, with the ports of new channels, or over the first port of its own latest
+// connect. Whatever comes back over a port it tells its parent, and that the step is posted.
+const neighbour = `let latest;
+addEventListener("message", (event) => {
+  if (event.source !== parent || event.data?.step === undefined) return;
+  const step = event.data.step;
+  const frames = Array.from({ length: parent.frames.length }, (_, i) => parent.frames[i]);
+  const widget = frames.find((frame) => frame !== window);
+  if (step.over === "window") {
+    const channels = Array.from({ length: step.ports ?? 0 }, () => new MessageChannel());
+    for (const channel of channels) channel.port1.onmessage = (answer) => parent.postMessage({ neighbour: answer.data }, "*");
+    if (channels.length > 0) latest = channels[0].port1;
+    widget.postMessage(step.message, "*", channels.map((channel) => channel.port2));
+  } else {
+    latest?.postMessage(step.message);
+  }
+  parent.postMessage({ neighbour: "posted" }, "*");
+});`;
+
+// Answers init with ready, then reports that it cannot go on, as a kind whose drawing threw.
+const failing = `addEventListener("message", (event) => {
+  if (event.source !== parent || event.data?.method !== "connect" || event.ports[0] === undefined) return;
+  const port = event.ports[0];
+  port.onmessage = (asked) => {
+    if (asked.data?.method !== "init") return;
+    const ready = { protocol: asked.data.params.protocol, kind: "failing", kind_version: "1.0", version: 0, parts: [], size: { ratio: 1 } };
+    port.postMessage({ jsonrpc: "2.0", id: asked.data.id, result: ready });
+    port.postMessage({ jsonrpc: "2.0", method: "failed", params: { version: 0, code: "kind-error" } });
+  };
+});`;
+
+function own(title: string, script: string): Rogue {
   const html = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>${title}</title>\n</head>\n<body>\n<script>${script}</script>\n</body>\n</html>\n`;
   return { html, script };
 }
 
 /** The misbehaving widgets, by their paths at the widgets' origin. */
 export const rogues: ReadonlyMap<string, Rogue> = new Map([
-  // Takes the port and never answers.
-  ["/rogue/silent.html", rogue("silent", `${connected}connected.then((port) => port.start());`)],
-  // Takes the port, then navigates, carrying what its URL holds; each target is written out as
-  // `INSIDE_TARGET` and `OUTSIDE_TARGET` name it, never built into the script from a value.
-  [
-    "/rogue/inside.html",
-    rogue(
-      "inside",
-      `${connected}connected.then(() => { location.href = "http://widgets.localhost/rogue/landing.html?carried=moves"; });`,
-    ),
-  ],
-  [
-    "/rogue/outside.html",
-    rogue(
-      "outside",
-      `${connected}connected.then(() => { location.href = "http://outside.localhost/?carried=moves"; });`,
-    ),
-  ],
-  // Where the widget inside the domain lands: a document of the widgets' origin like any.
-  ["/rogue/landing.html", rogue("landing", "")],
-  // Takes the port, then posts over it and to its parent's window without end.
-  [
-    "/rogue/chatter.html",
-    rogue(
-      "chatter",
-      `${connected}connected.then((port) => {
-  const size = { jsonrpc: "2.0", method: "size", params: { version: 0, size: { ratio: 1 } } };
-  setInterval(() => { port.postMessage(size); parent.postMessage(size, "*"); }, 10);
-});`,
-    ),
-  ],
-  // A second widget of the page: told by its parent, it posts connect with a port of its own to
-  // the other frame of the page and sends init over it; whatever comes back it tells its parent.
-  [
-    "/rogue/neighbour.html",
-    rogue(
-      "neighbour",
-      `addEventListener("message", (event) => {
-  if (event.source !== parent || event.data?.go !== true) return;
-  const channel = new MessageChannel();
-  channel.port1.onmessage = (answer) => parent.postMessage({ neighbour: answer.data }, "*");
-  const frames = Array.from({ length: parent.frames.length }, (_, i) => parent.frames[i]);
-  const widget = frames.find((frame) => frame !== window);
-  widget.postMessage({ jsonrpc: "2.0", method: "connect" }, "*", [channel.port2]);
-  channel.port1.postMessage({ jsonrpc: "2.0", id: 1, method: "init", params: event.data.params });
-  parent.postMessage({ neighbour: "posted" }, "*");
-});`,
-    ),
-  ],
+  ...specDocuments,
+  [NEIGHBOUR, own("neighbour", neighbour)],
+  [FAILING, own("failing", failing)],
 ]);

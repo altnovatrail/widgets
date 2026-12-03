@@ -64,7 +64,10 @@ describe("the author's page", () => {
       const widget = await fetch(`http://127.0.0.1:${port}/cells.html`);
       expect(widget.headers.get("content-security-policy")).toContain("default-src 'none'");
       expect((await fetch(`http://127.0.0.1:${port}/other`)).status).toBe(404);
-      expect((await fetch(`http://127.0.0.1:${port}/rogue/silent.html`)).status).toBe(404);
+      // The misbehaving widgets are the tests', never a person's.
+      for (const path of ["/conformance/silent.html", "/rogue/neighbour.html"]) {
+        expect((await fetch(`http://127.0.0.1:${port}${path}`)).status).toBe(404);
+      }
     } finally {
       server.close();
     }

@@ -1,6 +1,7 @@
-// The test host in the engines: each kind's bundle opened as the platform's host opens it, and the
-// host's own side of the protocol held against widgets that break it. Every message a kind's widget
-// sends in every test is held to the protocol's schemas and versions.
+// The test host in the engines: each kind's bundle opened as the platform's host opens it, the
+// handles and a lesson on cells, and the seed and a kind's failure on the test kind. Every message
+// a kind's widget sends in every test is held to the protocol's schemas and versions. spec's
+// conformance tests of both sides are in cases.engines.test.ts.
 import { readFileSync } from "node:fs";
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import type { At, Json, Kind } from "../cores/kind.ts";
@@ -22,8 +23,7 @@ import {
   testKind,
   widgetFrame,
 } from "./harness.ts";
-import { type OpenOptions, OUTSIDE, type Page, vectorScenes } from "./host.ts";
-import { INSIDE_TARGET } from "./rogues.ts";
+import { type OpenOptions, type Page, vectorScenes } from "./host.ts";
 
 const slow = { timeout: 60_000 };
 
@@ -64,10 +64,7 @@ describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene
     );
 
   // The host page runs no code compiled from text, by its CSP: each read is a function of its own.
-  const read = (key: "phase" | "strays" | "neighbourSaw"): Promise<unknown> =>
-    host.tab.evaluate((k) => (globalThis as unknown as Page).host[k], key);
-
-  const phase = () => read("phase");
+  const phase = () => host.tab.evaluate(() => (globalThis as unknown as Page).host.phase);
 
   test(
     "sends init at the widget's load and takes ready, the place a skeleton until then",
@@ -82,16 +79,16 @@ describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene
     },
   );
 
+  // spec's cases of the widget's side refuse another major version and the draft's; another minor
+  // one is the widget's rule as much, and the host fails the place at the refusal.
   test(
-    "is refused by a widget of another protocol version, which names its own",
+    "is refused by a widget of another minor version, which names its own, and fails the place",
     slow,
     async () => {
-      for (const protocol of ["2.0", "1.1", "0.3"]) {
-        const answer = await open({ protocol });
-        expect(answer.error).toMatchObject({ code: -32001, data: { protocol: protocolVersion } });
-        expect(await phase()).toBe("failed");
-        expect((await messages(host.tab)).filter((m) => m.method !== undefined)).toEqual([]);
-      }
+      const answer = await open({ protocol: "1.1" });
+      expect(answer.error).toMatchObject({ code: -32001, data: { protocol: protocolVersion } });
+      expect(await phase()).toBe("failed");
+      expect((await messages(host.tab)).filter((m) => m.method !== undefined)).toEqual([]);
     },
   );
 
@@ -115,93 +112,41 @@ describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene
     },
   );
 
-  test(
-    "is heard over its own port alone: not a neighbour's connect, a second port or the window",
-    slow,
-    async () => {
-      await host.tab.evaluate(() => (globalThis as unknown as Page).host.neighbour());
-      const ready = await open({}, { neighbour: true, ports: 2 });
-      expect(ready.result).toMatchObject({ kind, version: 0 });
-      await host.tab.evaluate(() => {
-        const { host } = globalThis as unknown as Page;
-        host.connectAgain();
-        host.postWindow({ jsonrpc: "2.0", id: "window", method: "init", params: {} });
-        host.notify("settings", { theme: "dark" });
-      });
-      await quiet(host.tab);
-      await host.tab.waitForTimeout(300);
-      expect(await read("neighbourSaw")).toEqual([]);
-      expect(await read("strays")).toEqual([]);
-      expect((await messages(host.tab)).filter((m) => m.id === "window")).toEqual([]);
-      expect(await phase()).toBe("ready");
-    },
-  );
-
-  test(
-    "shows the skeleton while a widget loads slowly, and fails one that never answers",
-    slow,
-    async () => {
-      host.delays.set(`/${kind}.html`, 1500);
-      try {
-        const opening = open();
-        await host.tab.waitForTimeout(500);
-        expect(await phase()).toBe("loading");
-        expect(await host.tab.locator("#widget .skeleton").count()).toBe(1);
-        expect((await opening).result).toMatchObject({ kind, version: 0 });
-        expect(await host.tab.locator("#widget .skeleton").count()).toBe(0);
-      } finally {
-        host.delays.clear();
-      }
-      const silent = await open({}, { document: "rogue/silent.html", readyWithin: 1000 });
-      expect(silent).toEqual({ failed: "silent" });
-      expect(await phase()).toBe("failed");
-      expect(await host.tab.locator("#widget iframe").count()).toBe(0);
-    },
-  );
-
-  test("takes a widget that navigates within the widgets' domain for gone", slow, async () => {
-    const answer = await open({}, { document: "rogue/inside.html" });
-    expect(answer).toEqual({ failed: "navigated" });
-    expect(host.requested).toContain(INSIDE_TARGET);
-    expect(await phase()).toBe("failed");
-    expect(
-      await host.tab.evaluate(() => (globalThis as unknown as Page).host.request("call", {})),
-    ).toEqual({ failed: "navigated" });
+  test("shows the skeleton while a kind's document loads slowly", slow, async () => {
+    host.delays.set(`/${kind}.html`, 1500);
+    try {
+      const opening = open();
+      await host.tab.waitForTimeout(500);
+      expect(await phase()).toBe("loading");
+      expect(await host.tab.locator("#widget .skeleton").count()).toBe(1);
+      expect((await opening).result).toMatchObject({ kind, version: 0 });
+      expect(await host.tab.locator("#widget .skeleton").count()).toBe(0);
+    } finally {
+      host.delays.clear();
+    }
   });
 
-  // The page's CSP refuses the navigation before any request leaves: Chromium and WebKit then load
-  // an error document in the iframe, which the host takes for the widget gone, and Firefox leaves
-  // the widget's document where it was, so that it fails for its silence.
-  test("lets no widget navigate outside the widgets' domain", slow, async () => {
-    const opening = open({}, { document: "rogue/outside.html", readyWithin: 3000 });
-    const answer = await opening;
-    expect(host.requested.filter((url) => url.startsWith(OUTSIDE))).toEqual([]);
-    expect(["navigated", "silent"]).toContain(answer.failed);
-    expect(await phase()).toBe("failed");
+  // spec's host cases hold no widget that reports it has failed: the test host's own does.
+  test("fails a widget that reports it cannot go on", slow, async () => {
+    expect((await open({}, { document: "rogue/failing.html" })).result).toMatchObject({
+      kind: "failing",
+    });
+    await host.tab.waitForFunction(() => (globalThis as unknown as Page).host.phase === "failed");
+    expect(await host.tab.evaluate(() => (globalThis as unknown as Page).host.failure)).toBe(
+      "failed",
+    );
+    expect(await host.tab.locator("#widget iframe").count()).toBe(0);
+    expect(await host.tab.locator("#widget .note").textContent()).toMatch(/could not be shown/);
   });
 
-  test(
-    "closes a widget at once, which then reaches it no more however it posts",
-    slow,
-    async () => {
-      await open();
-      await quiet(host.tab);
-      await host.tab.evaluate(() => (globalThis as unknown as Page).host.close());
-      expect(await phase()).toBe("closed");
-      expect(await host.tab.locator("#widget iframe").count()).toBe(0);
-      expect(await host.tab.locator("#widget .note").textContent()).toMatch(/no longer be checked/);
-
-      void open({}, { document: "rogue/chatter.html", readyWithin: 30_000 });
-      await host.tab.waitForFunction(
-        () => (globalThis as unknown as Page).host.messages.length > 3,
-      );
-      await host.tab.evaluate(() => (globalThis as unknown as Page).host.close());
-      const count = (await messages(host.tab)).length;
-      await host.tab.waitForTimeout(300);
-      expect((await messages(host.tab)).length).toBe(count);
-      expect(await host.tab.locator("#widget iframe").count()).toBe(0);
-    },
-  );
+  test("closes a widget at once, as for a withdrawn bundle", slow, async () => {
+    await open();
+    await quiet(host.tab);
+    await host.tab.evaluate(() => (globalThis as unknown as Page).host.close());
+    expect(await phase()).toBe("closed");
+    expect(await host.tab.locator("#widget iframe").count()).toBe(0);
+    expect(await host.tab.locator("#widget .note").textContent()).toMatch(/no longer be checked/);
+  });
 });
 
 // A move of a kind by its rules in Node, at the version it is played at, as the widget plays it.

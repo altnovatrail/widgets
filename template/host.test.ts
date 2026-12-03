@@ -1,12 +1,12 @@
 // The test host but for the browsers: its page and what each origin answers, under which CSP; the
 // routes that refuse everything else; the engines a run takes; and the check of a widget's messages
 // against the protocol.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { parse } from "yaml";
 import { type Bundle, bundle, kinds, policy } from "../scripts/bundle.ts";
-import { conform } from "./conform.ts";
-import { ENGINES, engines, reply, TEST_KIND, testKind } from "./harness.ts";
+import { Conformance, conform, type Session } from "./conform.ts";
+import { answersOf, cases, ENGINES, engines, reply, TEST_KIND, testKind } from "./harness.ts";
 import {
   answer,
   digest,
@@ -15,12 +15,16 @@ import {
   hostPolicy,
   type Kept,
   OUTSIDE,
+  READY_AT_LEAST,
+  READY_WITHIN,
+  roguePolicy,
   route,
   routeOrigins,
   vectorScenes,
   WIDGETS,
 } from "./host.ts";
-import { INSIDE_TARGET, OUTSIDE_TARGET, rogues } from "./rogues.ts";
+import { FAILING, INSIDE_TARGET, NEIGHBOUR, rogues, scriptIn, specDocuments } from "./rogues.ts";
+import { caseErrors, check } from "./schemas.ts";
 
 let built: Bundle | undefined;
 const cells = async () => {
@@ -54,13 +58,14 @@ describe("the host's page", () => {
     );
   });
 
-  test("runs its own script and look alone, and lets an iframe load from the widgets' origin alone", () => {
+  test("runs its own two scripts and look alone, and lets an iframe load from the widgets' origin alone", () => {
     const page = hostPage({ kind: "cells", widgets: WIDGETS, scenes: [], form: false });
     const csp = hostPolicy(WIDGETS);
     expect(csp).toContain("default-src 'none'");
     expect(csp).toContain(`frame-src ${WIDGETS};`);
     expect(hostPolicy("")).toContain("frame-src 'self';");
-    // The page's own markup, cut by its exact tags: one script that runs and one look.
+    // The page's own markup, cut by its exact tags: the reading of the messages and the host's
+    // script, which run, and one look.
     const inner = (open: string, close: string) =>
       page
         .split(open)
@@ -68,10 +73,16 @@ describe("the host's page", () => {
         .map((s) => s.split(close)[0] ?? "");
     const scripts = inner("<script>", "</script>");
     const styles = inner("<style>", "</style>");
-    expect(scripts).toHaveLength(1);
+    expect(scripts).toHaveLength(2);
     expect(styles).toHaveLength(1);
-    expect(csp).toContain(`script-src ${digest(scripts[0] ?? "")};`);
+    expect(scripts[0]).toContain("conformance");
+    expect(csp).toContain(`script-src ${digest(scripts[0] ?? "")} ${digest(scripts[1] ?? "")};`);
     expect(csp).toContain(`style-src ${digest(styles[0] ?? "")};`);
+  });
+
+  test("waits for ready at least as long as the protocol lets a host", () => {
+    expect(READY_AT_LEAST).toBe(5_000);
+    expect(READY_WITHIN).toBeGreaterThanOrEqual(READY_AT_LEAST);
   });
 });
 
@@ -89,18 +100,42 @@ describe("the origins", () => {
       const given = answer(WIDGETS, path, "page", b);
       expect(given.body).toBe(rogue.html);
       expect(given.body).toContain(`<script>${rogue.script}</script>`);
-      if (path.includes("side")) {
-        expect(rogue.script).toContain(
-          path === "/rogue/inside.html" ? INSIDE_TARGET : OUTSIDE_TARGET,
-        );
-      }
-      expect(given.headers["content-security-policy"]).toBe(
-        `default-src 'none'; script-src ${digest(rogue.script)}`,
+      expect(given.headers["content-security-policy"]).toBe(roguePolicy(rogue));
+      expect(roguePolicy(rogue)).toBe(
+        `default-src 'none'; script-src ${digest(rogue.script)}; base-uri 'none'; form-action 'none'`,
       );
     }
     expect(answer(WIDGETS, "/", "page", b).status).toBe(404);
     expect(answer(HOST, "/cells.html", "page", b).status).toBe(404);
-    expect(answer(OUTSIDE, "/rogue/silent.html", "page", b).status).toBe(404);
+    expect(answer(OUTSIDE, "/conformance/silent.html", "page", b).status).toBe(404);
+  });
+
+  test("serve spec's documents beside one another, and the neighbour of the tests' own", () => {
+    const names = readdirSync(
+      new URL("../widget-protocol/conformance/documents/", import.meta.url),
+    );
+    expect([...specDocuments.keys()]).toEqual(names.sort().map((name) => `/conformance/${name}`));
+    expect([...rogues.keys()]).toEqual([...specDocuments.keys(), NEIGHBOUR, FAILING]);
+    // Where spec's documents navigate: beside them, and outside the widgets' domain.
+    expect(INSIDE_TARGET).toBe(`${WIDGETS}/conformance/landing.html?carried=moves`);
+    expect(specDocuments.get("/conformance/inside.html")?.script).toContain(
+      '"landing.html?carried=moves"',
+    );
+    expect(specDocuments.get("/conformance/outside.html")?.script).toContain(`"${OUTSIDE}/`);
+    // Every case of the host's side opens one of them.
+    for (const c of cases("host")) {
+      expect(specDocuments.has(`/conformance/${c.document}.html`)).toBe(true);
+    }
+  });
+
+  test("take the one script of a document, and refuse a document of another number", () => {
+    expect(scriptIn("<p></p><script>a()</script>")).toBe("a()");
+    expect(scriptIn("<script></script>")).toBe("");
+    expect(() => scriptIn("<p></p>")).toThrow(/one script/);
+    expect(() => scriptIn("<script>a()</script><script>b()</script>")).toThrow(/one script/);
+    expect(() => scriptIn('<script>a()</script><script src="b.js"></script>')).toThrow(
+      /one script/,
+    );
   });
 
   test("are answered by routes that refuse every other request, after the delay of a path", async () => {
@@ -205,6 +240,7 @@ describe("a tutor's reply", () => {
 });
 
 describe("the conformance of a widget's messages", () => {
+  const conformed = (session: Session) => conform(session, check);
   const init = { jsonrpc: "2.0", id: 1, method: "init", params: {} };
   const call = { jsonrpc: "2.0", id: 2, method: "call", params: {} };
   const ready = { ...example("ready-response"), id: 1 };
@@ -224,7 +260,7 @@ describe("the conformance of a widget's messages", () => {
   test("takes a widget that keeps the protocol", () => {
     const done = { ...example("done-response"), id: 2, result: { outcome: "done", version: 2 } };
     expect(
-      conform({
+      conformed({
         document: "cells.html",
         sent: [init, call],
         received: [ready, state(1), parts(1, 1), state(2), parts(2, 0), done],
@@ -234,7 +270,7 @@ describe("the conformance of a widget's messages", () => {
 
   test("names a message the schemas refuse, an answer to nothing, and a wrong answer", () => {
     expect(
-      conform({
+      conformed({
         document: "cells.html",
         sent: [init, call],
         received: [
@@ -253,7 +289,7 @@ describe("the conformance of a widget's messages", () => {
 
   test("names a version that skips, one that is not the version now, and a part changed later", () => {
     expect(
-      conform({
+      conformed({
         document: "cells.html",
         sent: [init],
         received: [ready, state(2), parts(1, 1), parts(2, 3)],
@@ -267,10 +303,10 @@ describe("the conformance of a widget's messages", () => {
 
   test("names a message before ready, and a request never answered while the host kept the widget", () => {
     expect(
-      conform({ document: "cells.html", sent: [init, call], received: [state(1), ready] }),
+      conformed({ document: "cells.html", sent: [init, call], received: [state(1), ready] }),
     ).toEqual(["message 0 (state) comes before ready", "call 2 is never answered"]);
     expect(
-      conform({ document: "cells.html", ended: "closed", sent: [init, call], received: [ready] }),
+      conformed({ document: "cells.html", ended: "closed", sent: [init, call], received: [ready] }),
     ).toEqual([]);
   });
 
@@ -282,14 +318,14 @@ describe("the conformance of a widget's messages", () => {
       result: { outcome: "refused", version: 0, reason },
     });
     expect(
-      conform({
+      conformed({
         document: "dice.html",
         sent: [init, peek],
         received: [ready, refused("changed-state")],
       }),
     ).toEqual(["message 1 (answer to 2): the handle peek was refused for changing the state"]);
     expect(
-      conform({
+      conformed({
         document: "dice.html",
         sent: [init, peek],
         received: [ready, refused("not-allowed")],
@@ -303,6 +339,88 @@ describe("the conformance of a widget's messages", () => {
       id: 1,
       error: { code: -32001, message: "no", data: { protocol: "1.0" } },
     };
-    expect(conform({ document: "cells.html", sent: [init], received: [error] })).toEqual([]);
+    expect(conformed({ document: "cells.html", sent: [init], received: [error] })).toEqual([]);
+  });
+});
+
+describe("the reading of a widget's messages as they come", () => {
+  const init = { jsonrpc: "2.0", id: 1, method: "init", params: {} };
+  const ready = { ...example("ready-response"), id: 1 };
+
+  test("fails the widget at a message its schema or its order refuses, and at nothing else", () => {
+    const reading = new Conformance(check);
+    reading.sent(init);
+    expect(reading.received({ jsonrpc: "2.0", method: "size", params: { version: 0 } })).toEqual([
+      { text: expect.stringMatching(/^message 0 \(size\) fails the schema/), fails: true },
+    ]);
+    expect(reading.received({ ...example("size-notification") })).toEqual([
+      { text: "message 1 (size) comes before ready", fails: true },
+    ]);
+    expect(reading.received({ ...ready, id: 3 })).toEqual([
+      { text: "message 2 (answer to 3) answers no request the host sent", fails: true },
+    ]);
+    expect(reading.received(ready)).toEqual([]);
+    // A version the runner holds the widget to, which the host does not fail it at.
+    const state = example("state-notification");
+    expect(reading.received({ ...state, params: { ...state.params, version: 5 } })).toEqual([
+      { text: "message 4 (state) is version 5 after version 0", fails: false },
+    ]);
+    expect(reading.received("no object")).toEqual([
+      {
+        text: expect.stringMatching(/^message 5 \(answer to undefined\) fails the schema/),
+        fails: true,
+      },
+    ]);
+  });
+
+  test("takes an error with an ID of null for the answer to a request whose ID cannot be read", () => {
+    const unreadable = { jsonrpc: "2.0", id: { of: 8 }, method: "init" };
+    const error = (id: unknown) => ({
+      jsonrpc: "2.0",
+      id,
+      error: { code: -32600, message: "unreadable" },
+    });
+    expect(
+      conform(
+        {
+          document: "cells.html",
+          sent: [{ jsonrpc: "1.0", id: 7, method: "init" }, unreadable, "not an object"],
+          received: [error(7), error(null)],
+        },
+        check,
+      ),
+    ).toEqual([]);
+    expect(conform({ document: "cells.html", sent: [], received: [error(null)] }, check)).toEqual([
+      "message 0 (answer to null) answers no request the host sent",
+    ]);
+    expect(conform({ document: "cells.html", sent: [unreadable], received: [] }, check)).toEqual([
+      "init of an unreadable ID is never answered",
+    ]);
+  });
+});
+
+describe("spec's conformance tests", () => {
+  test("are cases its schema takes, the host's each naming a document", () => {
+    expect(cases("host").length).toBeGreaterThan(0);
+    expect(cases("widget").length).toBeGreaterThan(0);
+    for (const { name, ...given } of [...cases("host"), ...cases("widget")]) {
+      expect(caseErrors(given), name).toEqual([]);
+    }
+    expect(caseErrors({ side: "host", title: "No document.", must: ["Nothing."] })).not.toEqual([]);
+  });
+
+  test("read the widget's answers as a case lists them", () => {
+    expect(
+      answersOf([
+        { jsonrpc: "2.0", id: 1, result: { protocol: "1.0" } },
+        { jsonrpc: "2.0", method: "parts", params: {} },
+        { jsonrpc: "2.0", id: 2, result: { outcome: "stale", version: 0 } },
+        { jsonrpc: "2.0", id: null, error: { code: -32600, message: "no" } },
+      ]),
+    ).toEqual([
+      { id: 1, outcome: "ready" },
+      { id: 2, outcome: "stale" },
+      { id: null, error: -32600 },
+    ]);
   });
 });
