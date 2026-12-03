@@ -43,8 +43,11 @@ import {
   rayPaper,
   sheetBox,
   sideCells,
+  TAB,
   tabAt,
   tabPoint,
+  tabSpots,
+  tabsShown,
   type Vec2,
   type Vec3,
 } from "./table.ts";
@@ -718,6 +721,158 @@ describe("what the canvas draws beyond the prototype", () => {
     const beyond = project(camera, tabPoint(4, 4, v1));
     expect(tabAt(camera, 4, 4, [v1], off(beyond), 1)).toBe(v1);
   });
+});
+
+describe("the tabs of a large sheet", () => {
+  // The camera that frames a whole sheet from a place on a canvas of a width, the widget's 16 to 10.
+  const placed = (side: number, view: "table" | "above", width: number, dpr = 1): Camera => {
+    const eye = eyeOf(side, side, PRESETS[view]);
+    const [w, h] = [width * dpr, (width / 1.6) * dpr];
+    return cameraOf(eye, framing(eye, side, side, [], w, h), w, h);
+  };
+  const shownOf = (centres: readonly Vec2[], need: number) =>
+    tabsShown(centres, need)
+      .map((shown, i) => (shown ? i : -1))
+      .filter((i) => i >= 0);
+  const row = (n: number, gap: number): Vec2[] => Array.from({ length: n }, (_, i) => [i * gap, 0]);
+
+  test("draws every tab where the discs keep apart, else every so many out from the middle line", () => {
+    expect(shownOf(row(5, 30), 24)).toEqual([0, 1, 2, 3, 4]);
+    expect(shownOf(row(5, 24), 24)).toEqual([0, 1, 2, 3, 4]);
+    // An odd count counts from its middle line, an even one from the first of the two middle ones.
+    expect(shownOf(row(5, 13), 24)).toEqual([0, 2, 4]);
+    expect(shownOf(row(4, 13), 24)).toEqual([1, 3]);
+    expect(shownOf(row(25, 6.8), 24)).toEqual([0, 4, 8, 12, 16, 20, 24]);
+    // The closest neighbours set the step where the perspective lays them unevenly.
+    expect(
+      shownOf(
+        [
+          [0, 0],
+          [30, 0],
+          [42, 0],
+          [70, 0],
+          [100, 0],
+        ],
+        24,
+      ),
+    ).toEqual([0, 2, 4]);
+    expect(shownOf([[0, 0]], 24)).toEqual([0]);
+    expect(shownOf([], 24)).toEqual([]);
+    expect(shownOf(row(3, 0), 24)).toEqual([1]);
+  });
+
+  test("keeps the drawn discs apart, and every disc off the paper's edge, on every sheet up to 26 by 26 from both places", () => {
+    for (const side of [4, 6, 9, 12, 14, 16, 20, 26]) {
+      for (const view of ["table", "above"] as const) {
+        for (const [width, dpr] of [
+          [390, 2],
+          [700, 1],
+        ] as const) {
+          const at = `${side} × ${side}, ${view}, ${width} px`;
+          const camera = placed(side, view, width, dpr);
+          const spots = tabSpots(camera, side, side, gridLines(side, side), dpr);
+          expect(
+            spots.map((s) => s.line.name),
+            at,
+          ).toEqual(gridLines(side, side).map((l) => l.name));
+          const h = side / 2;
+          for (const vertical of [true, false]) {
+            const edge = spots.filter((s) => s.line.vertical === vertical);
+            // The edge the tabs stand beyond, on the canvas: the far one or the right one.
+            const ends: readonly Vec3[] = vertical
+              ? [
+                  [-h, h, 0],
+                  [h, h, 0],
+                ]
+              : [
+                  [h, -h, 0],
+                  [h, h, 0],
+                ];
+            const [a, b] = ends.map((p) => project(camera, p)) as [Vec2, Vec2];
+            for (const spot of edge) {
+              const t = project(camera, spot.at);
+              const d =
+                Math.abs((b[0] - a[0]) * (t[1] - a[1]) - (b[1] - a[1]) * (t[0] - a[0])) /
+                Math.hypot(b[0] - a[0], b[1] - a[1]);
+              expect(d, `${at}, ${spot.line.name} from the edge`).toBeGreaterThanOrEqual(
+                (TAB.radius + TAB.gap) * dpr - 1e-3,
+              );
+            }
+            const drawn = edge.filter((s) => s.shown).map((s) => project(camera, s.at));
+            for (let i = 1; i < drawn.length; i++) {
+              const [p, q] = [drawn[i - 1] as Vec2, drawn[i] as Vec2];
+              expect(Math.hypot(q[0] - p[0], q[1] - p[1]), at).toBeGreaterThanOrEqual(
+                (2 * TAB.radius + TAB.gap) * dpr - 1e-6,
+              );
+            }
+            const middle = `${vertical ? "v" : "h"}${Math.floor(side / 2)}`;
+            expect(edge.find((s) => s.line.name === middle)?.shown, at).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  test("thins the tabs of folded paper the same at its own edge, off it by the gap", () => {
+    const camera = placed(26, "above", 390, 2);
+    const edge = { top: 0, right: 13 };
+    const lines = gridLines(26, 13);
+    const spots = tabSpots(camera, 26, 26, lines, 2, edge);
+    const across = spots.filter((s) => !s.line.vertical);
+    expect(across.filter((s) => s.shown).length).toBeLessThan(across.length);
+    const edgeX = project(camera, [0, 0, 0])[0];
+    for (const spot of across) {
+      expect(project(camera, spot.at)[0] - edgeX).toBeGreaterThanOrEqual(
+        (TAB.radius + TAB.gap) * 2 - 1e-3,
+      );
+    }
+    expect(spots.filter((s) => s.line.vertical && s.shown).map((s) => s.line.k)).toContain(6);
+  });
+
+  test("leaves a small sheet's tabs as the prototype's, every one where it lays it", () => {
+    const camera = tableCamera(4, 4, 640, 400);
+    for (const spot of tabSpots(camera, 4, 4, gridLines(4, 4), 1)) {
+      expect(spot.shown).toBe(true);
+      expect(spot.at).toEqual(tabPoint(4, 4, spot.line));
+    }
+  });
+
+  test("thins the tabs of a sheet of 26 by 26 to every other line or fewer, from both places", () => {
+    for (const view of ["table", "above"] as const) {
+      const spots = tabSpots(placed(26, view, 700), 26, 26, gridLines(26, 26), 1);
+      const shown = spots.filter((s) => s.shown && s.line.vertical).map((s) => s.line.k);
+      expect(shown.length, view).toBeLessThanOrEqual(13);
+      expect(shown, view).toContain(13);
+    }
+    const above = tabSpots(placed(26, "above", 700), 26, 26, gridLines(26, 26), 1);
+    expect(above.filter((s) => s.shown && !s.line.vertical).map((s) => s.line.k)).toEqual(
+      Array.from({ length: 13 }, (_, i) => 2 * i + 1),
+    );
+  });
+
+  test("takes a drawn tab alone, the nearest, and leaves the cells by the edge to the cells", () => {
+    const camera = placed(26, "above", 700);
+    const lines = gridLines(26, 26);
+    const spots = tabSpots(camera, 26, 26, lines, 1);
+    const spot = (name: string) => spots.find((s) => s.line.name === name) as (typeof spots)[0];
+    const centreOf = (name: string) => project(camera, spot(name).at);
+    expect(spot("v13").shown).toBe(true);
+    expect(spot("v12").shown).toBe(false);
+    expect(tabAt(camera, 26, 26, lines, centreOf("v13"), 1)?.name).toBe("v13");
+    // A left-out tab's place falls to the drawn tab nearest it.
+    expect(tabAt(camera, 26, 26, lines, centreOf("v12"), 1)?.name).not.toBe("v12");
+    // Between two drawn tabs, the nearer takes the point, though both reach it.
+    const [p, q] = [centreOf("v11"), centreOf("v13")];
+    const between: Vec2 = [p[0] + (q[0] - p[0]) * 0.6, p[1] + (q[1] - p[1]) * 0.6];
+    expect(Math.hypot(between[0] - p[0], between[1] - p[1])).toBeLessThan(TAB.reach);
+    expect(tabAt(camera, 26, 26, lines, between, 1)?.name).toBe("v13");
+    // Toward the sheet, past the disc and within the reach, a point on the far row is the cell's.
+    const inward: Vec2 = [q[0], q[1] + TAB.radius + TAB.gap + 1];
+    expect(cellAt(26, 26, rayPaper(camera, inward))).toBeDefined();
+    expect(tabAt(camera, 26, 26, lines, inward, 1)).toBeUndefined();
+    const outward: Vec2 = [q[0], q[1] - TAB.radius - TAB.gap - 1];
+    expect(tabAt(camera, 26, 26, lines, outward, 1)?.name).toBe("v13");
+  });
 
   test("keeps a goal's signs on a cell the paper left, and lays the badges of layers over every cell", () => {
     const camera = tableCamera(2, 2, 640, 400);
@@ -1037,6 +1192,24 @@ describe("the list the canvas draws", () => {
     );
     // Row A lies farthest from the eye, row D nearest.
     expect(drawn).toEqual([0, 4, 8, 12]);
+  });
+
+  test("draws the tabs tabSpots shows, and a left-out one while its line is lit", () => {
+    const camera = tableCamera(26, 26, 700, 437.5);
+    const cells = Array.from({ length: 26 * 26 }, () => ({ hole: false, ink: 0 }));
+    const lines = gridLines(26, 26);
+    const spots = tabSpots(camera, 26, 26, lines, 1);
+    const shown = spots.filter((s) => s.shown);
+    expect(shown.length).toBeLessThan(lines.length);
+    const discs = (on: ReadonlySet<string>) =>
+      tableList({ rows: 26, cols: 26, cells, lines, on }, undefined, camera, 1).filter(
+        (item) => item.kind === "disc",
+      );
+    expect(discs(new Set()).map((d) => d.centre)).toEqual(shown.map((s) => project(camera, s.at)));
+    const hidden = spots.find((s) => !s.shown) as (typeof spots)[0];
+    const lit = discs(new Set([hidden.line.name]));
+    expect(lit).toHaveLength(shown.length + 1);
+    expect(lit.map((d) => d.centre)).toContainEqual(project(camera, hidden.at));
   });
 
   test("names every other row and column, larger, where a big sheet's names would be too small", () => {

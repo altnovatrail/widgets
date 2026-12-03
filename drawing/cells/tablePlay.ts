@@ -35,6 +35,7 @@ import {
   TAP_SLOP,
   tabAt,
   tabPoint,
+  tabSpots,
   type Vec2,
   type Vec3,
 } from "./table.js";
@@ -183,6 +184,8 @@ export class TablePlay {
   #aim?: { readonly line: string; readonly side: Side };
   #hover?: string;
   #lit?: string;
+  // The lines the marks of the last frame drawn name.
+  #marked: ReadonlySet<string> = new Set();
   // The piece the learner chose, which the next cell tapped sends there.
   #selected?: string;
   // A piece going to its cell, from where it was, and where the learner let a dragged one go.
@@ -336,8 +339,16 @@ export class TablePlay {
       const piece = spots.get(id);
       if (place !== undefined) areas.push(cellArea(rows, cols, place.index));
       else if (line !== undefined) {
-        const [x, y] = tabPoint(rows, cols, line, shown.edge);
-        areas.push({ x: [x - 0.5, x + 0.5], y: [y - 0.5, y + 0.5] });
+        // From the tab's place at the prototype's distance to where the frame now lays it, which on
+        // small cells stands farther out; framed closer, it comes back toward the edge.
+        const camera = this.#camera(Number.POSITIVE_INFINITY);
+        const [spot] = tabSpots(camera, rows, cols, [line], 1, shown.edge);
+        const [x0, y0] = tabPoint(rows, cols, line, shown.edge);
+        const [x1, y1] = spot?.at ?? [x0, y0];
+        areas.push({
+          x: [Math.min(x0, x1) - 0.5, Math.max(x0, x1) + 0.5],
+          y: [Math.min(y0, y1) - 0.5, Math.max(y0, y1) + 0.5],
+        });
       } else if (piece !== undefined) {
         const [x, y] = piece.at;
         areas.push({ x: [x - 0.5, x + 0.5], y: [y - 0.5, y + 0.5] });
@@ -474,6 +485,9 @@ export class TablePlay {
       Math.round(width * dpr),
       Math.round(height * dpr),
     );
+    this.#marked = new Set(
+      marks.map((m) => m.id).filter((id) => this.#shown.lines.some((l) => l.name === id)),
+    );
     const sheet = this.#sheet(now);
     const items = [
       ...tableList(sheet, this.#flapShown(), camera, dpr, this.lighting),
@@ -502,6 +516,15 @@ export class TablePlay {
       this.#gliding ||
       this.#screen.width <= 0
     );
+  }
+
+  // The lines whose tabs show however they crowd, as the frame draws them: the one a key chose,
+  // those the marks name, and the one whose flap turns.
+  #kept(): ReadonlySet<string> {
+    const kept = new Set(this.#marked);
+    if (this.#lit !== undefined) kept.add(this.#lit);
+    if (this.#turning !== undefined) kept.add(this.#turning.flap.line.name);
+    return kept;
   }
 
   #sheet(now: number): TableSheet {
@@ -537,6 +560,7 @@ export class TablePlay {
       }),
       lines: shown.lines,
       on,
+      marked: this.#marked,
       edge: shown.edge,
       // Folded paper keeps its shadow and border to the rows and columns it covers; the sheet
       // that only folds and opens keeps its own, holes along its edge too.
@@ -607,8 +631,17 @@ export class TablePlay {
       box: box(inset(shown.rows, shown.cols, place.index, 0).map((p) => project(camera, p))),
       look: placeLook(place, shown.pieces),
     }));
-    for (const line of shown.lines) {
-      const [x, y] = project(camera, tabPoint(shown.rows, shown.cols, line, shown.edge));
+    // Every line is a part where its tab stands, drawn or left out: its button for the keys and a
+    // screen reader lies there, and a mark rings it there.
+    for (const { line, at } of tabSpots(
+      camera,
+      shown.rows,
+      shown.cols,
+      shown.lines,
+      1,
+      shown.edge,
+    )) {
+      const [x, y] = project(camera, at);
       parts.push({
         id: line.name,
         label: lineLabel(line.vertical, line.k, lang),
@@ -667,7 +700,16 @@ export class TablePlay {
     if (this.#turning !== undefined || this.#slide !== undefined) this.finish();
     const shown = this.#picture;
     const camera = this.#camera(now);
-    const tab = tabAt(camera, shown.rows, shown.cols, shown.lines, point, 1, shown.edge);
+    const tab = tabAt(
+      camera,
+      shown.rows,
+      shown.cols,
+      shown.lines,
+      point,
+      1,
+      shown.edge,
+      this.#kept(),
+    );
     if (tab !== undefined) return this.tab(tab, false);
     const from = rayPaper(camera, point);
     const index = cellAt(shown.rows, shown.cols, from);
@@ -698,7 +740,16 @@ export class TablePlay {
     if (pressed === undefined) {
       // The tabs as the frame draws them: during a fold of paper, the paper's before it lands.
       const drawn = this.#shown;
-      const over = tabAt(camera, drawn.rows, drawn.cols, drawn.lines, point, 1, drawn.edge)?.name;
+      const over = tabAt(
+        camera,
+        drawn.rows,
+        drawn.cols,
+        drawn.lines,
+        point,
+        1,
+        drawn.edge,
+        this.#kept(),
+      )?.name;
       const changed = over !== this.#hover;
       this.#hover = over;
       return changed;

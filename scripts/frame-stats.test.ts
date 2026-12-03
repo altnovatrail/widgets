@@ -50,6 +50,22 @@ test("a cell is laid larger from above than on the table, smaller on a larger sh
   expect(leastCell(26, "above", 390)).toBeLessThan(24);
 });
 
+test("from above at a phone's width a cell reaches a finger's 24 CSS px on a sheet whose longer side is 6 or less, and on none of 7", () => {
+  // A narrower sheet of the same longer side is laid no smaller than its square.
+  const least = (long: number) =>
+    Math.min(
+      ...Array.from({ length: long }, (_, n) => [
+        leastCell(long, "above", 390, n + 1),
+        leastCell(n + 1, "above", 390, long),
+      ]).flat(),
+    );
+  for (const long of [5, 6, 7]) expect(least(long)).toBeCloseTo(leastCell(long, "above", 390), 6);
+  expect(least(6)).toBeGreaterThanOrEqual(24);
+  expect(least(7)).toBeLessThan(24);
+  // On the table, where the eye first stands over such a sheet, not even 4 × 4 reaches it.
+  expect(leastCell(4, "table", 390)).toBeLessThan(24);
+});
+
 describe("a motion's frames", () => {
   test("take the nearest value under a share, and nothing of none", () => {
     expect(quantile([5, 1, 3, 2, 4], 0.5)).toBe(3);

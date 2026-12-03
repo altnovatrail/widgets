@@ -327,6 +327,9 @@ export function linePos(rows: number, cols: number, line: GridLine): number {
   return line.vertical ? line.k - cols / 2 : rows / 2 - line.k;
 }
 
+/** How far beyond the paper's edge a tab's centre stands, in cells, the prototype's. */
+const TAB_AWAY = 0.45;
+
 /**
  * The centre of a line's tab: beyond the paper's far edge for a vertical line, beyond its right
  * one for a horizontal, so that folded paper keeps the tabs at its own edge; the paper's edge is
@@ -336,20 +339,100 @@ export function tabPoint(rows: number, cols: number, line: GridLine, edge?: Edge
   const p = linePos(rows, cols, line);
   const far = rows / 2 - (edge?.top ?? 0);
   const right = (edge?.right ?? cols) - cols / 2;
-  return line.vertical ? [p, far + 0.45, 0] : [right + 0.45, p, 0];
+  return line.vertical ? [p, far + TAB_AWAY, 0] : [right + TAB_AWAY, p, 0];
 }
 
 /**
- * The radius of a tab, and how near its centre a pointer takes it, in CSS pixels: a tab beyond
- * the sheet a little past its disc, one over the sheet's cells, where folded paper leaves it, its
- * disc alone, so that the cells round it stay the cells'.
+ * The radius of a tab, how near its centre a pointer takes it, and the gap kept between its disc
+ * and the paper's edge or the next disc, in CSS pixels. A point within the reach is the tab's only
+ * where it falls on no cell of the sheet, so that the cells round a tab stay the cells'.
  */
-export const TAB = { radius: 11, reach: 16 } as const;
+export const TAB = { radius: 11, reach: 16, gap: 2 } as const;
+
+/** A line's tab as the camera lays it: its centre in the sheet's space, and whether it is drawn. */
+export interface TabSpot {
+  readonly line: GridLine;
+  readonly at: Vec3;
+  readonly shown: boolean;
+}
+
+// How far a point of the canvas lies from the line through a and b, in its pixels.
+function apart(p: Vec2, a: Vec2, b: Vec2): number {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  return Math.abs(dx * (p[1] - a[1]) - dy * (p[0] - a[0])) / (Math.hypot(dx, dy) || 1);
+}
 
 /**
- * The line whose tab a point of the canvas touches, the first of the lines in their order;
+ * Which tabs of one edge are drawn, their centres on the canvas given in the lines' order: every
+ * one where neighbours lie need apart or more; where they would crowd, every so many, the least
+ * step that keeps them need apart, counted out both ways from the edge's middle line — of two
+ * middle ones, the first —, so that the tabs lie evenly about the middle, where the course folds.
+ */
+export function tabsShown(centres: readonly Vec2[], need: number): boolean[] {
+  let least = Number.POSITIVE_INFINITY;
+  for (let i = 1; i < centres.length; i++) {
+    const [a, b] = [centres[i - 1] as Vec2, centres[i] as Vec2];
+    least = Math.min(least, Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
+  const step = least >= need ? 1 : least > 0 ? Math.ceil(need / least) : centres.length;
+  const middle = Math.floor((centres.length - 1) / 2);
+  return centres.map((_, i) => Math.abs(i - middle) % step === 0);
+}
+
+/**
+ * Each line's tab as the camera lays it: beyond the paper's edge by tabPoint's distance, or farther
+ * where that leaves its disc nearer the edge than the gap, as on a large sheet's small cells; and
+ * drawn by tabsShown, the tabs of the vertical lines and of the horizontal ones each along their
+ * own edge, or where kept names the line — one lit or marked, whose tab shows however it crowds.
+ * dpr is the camera's pixels to a CSS pixel.
+ */
+export function tabSpots(
+  camera: Camera,
+  rows: number,
+  cols: number,
+  lines: readonly GridLine[],
+  dpr: number,
+  edge?: Edge,
+  kept: ReadonlySet<string> = new Set(),
+): TabSpot[] {
+  const clear = (TAB.radius + TAB.gap) * dpr;
+  const placed = lines.map((line) => {
+    const base = tabPoint(rows, cols, line, edge);
+    const out: Vec3 = line.vertical ? [0, 1, 0] : [1, 0, 0];
+    const along: Vec3 = line.vertical ? [1, 0, 0] : [0, 1, 0];
+    // The point of the edge the tab stands beyond, and the edge's line on the canvas through it.
+    const foot = add(base, mul(out, -TAB_AWAY));
+    const a = project(camera, foot);
+    const b = project(camera, add(foot, along));
+    let away = TAB_AWAY;
+    // The perspective shrinks a step outward a little, so the distance is set again from where the
+    // first guess lays it.
+    for (let n = 0; n < 6; n++) {
+      const d = apart(project(camera, add(foot, mul(out, away))), a, b);
+      if (!(d > 0) || d >= clear - 1e-9) break;
+      away *= clear / d;
+    }
+    return { line, at: add(foot, mul(out, away)) };
+  });
+  const shown = new Map<GridLine, boolean>();
+  for (const vertical of [true, false]) {
+    const edgeOf = placed.filter((s) => s.line.vertical === vertical);
+    const drawn = tabsShown(
+      edgeOf.map((s) => project(camera, s.at)),
+      (2 * TAB.radius + TAB.gap) * dpr,
+    );
+    edgeOf.forEach((s, i) => {
+      shown.set(s.line, (drawn[i] as boolean) || kept.has(s.line.name));
+    });
+  }
+  return placed.map((s) => ({ ...s, shown: shown.get(s.line) as boolean }));
+}
+
+/**
+ * The line whose drawn tab a point of the canvas touches, the nearest where two reach it;
  * undefined where none. dpr is the canvas's pixels to a CSS pixel; edge the paper's, as tabPoint
- * takes it.
+ * takes it; kept the lines whose tabs show however they crowd, as tabSpots takes them.
  */
 export function tabAt(
   camera: Camera,
@@ -359,13 +442,21 @@ export function tabAt(
   at: Vec2,
   dpr: number,
   edge?: Edge,
+  kept?: ReadonlySet<string>,
 ): GridLine | undefined {
-  return lines.find((line) => {
-    const p = tabPoint(rows, cols, line, edge);
-    const over = Math.abs(p[0]) < cols / 2 && Math.abs(p[1]) < rows / 2;
-    const t = project(camera, p);
-    return Math.hypot(at[0] - t[0], at[1] - t[1]) < (over ? TAB.radius : TAB.reach) * dpr;
-  });
+  const onCell = cellAt(rows, cols, rayPaper(camera, at)) !== undefined;
+  let nearest: GridLine | undefined;
+  let least = Number.POSITIVE_INFINITY;
+  for (const spot of tabSpots(camera, rows, cols, lines, dpr, edge, kept)) {
+    if (!spot.shown) continue;
+    const t = project(camera, spot.at);
+    const d = Math.hypot(at[0] - t[0], at[1] - t[1]);
+    if (d < least && (d < TAB.radius * dpr || (d < TAB.reach * dpr && !onCell))) {
+      least = d;
+      nearest = spot.line;
+    }
+  }
+  return nearest;
 }
 
 /**

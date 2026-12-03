@@ -77,17 +77,22 @@ export function frames(drawn: readonly Drawn[]): Frames {
 }
 
 /**
- * The least side of a cell of a square sheet as the whole of it is laid from a place, on a canvas
- * of a width in CSS pixels and the widget's proportion, 16 to 10, in CSS pixels: the far row's, on
- * the table.
+ * The least side of a cell of a sheet of rows by cols, square where cols is not given, as the
+ * whole of it is laid from a place, on a canvas of a width in CSS pixels and the widget's
+ * proportion, 16 to 10, in CSS pixels: the far row's, on the table.
  */
-export function leastCell(side: number, view: keyof typeof PRESETS, width: number): number {
+export function leastCell(
+  rows: number,
+  view: keyof typeof PRESETS,
+  width: number,
+  cols: number = rows,
+): number {
   const height = width / 1.6;
-  const eye = eyeOf(side, side, PRESETS[view]);
-  const camera = cameraOf(eye, framing(eye, side, side, [], width, height), width, height);
+  const eye = eyeOf(rows, cols, PRESETS[view]);
+  const camera = cameraOf(eye, framing(eye, rows, cols, [], width, height), width, height);
   let least = Number.POSITIVE_INFINITY;
-  for (let i = 0; i < side * side; i++) {
-    const [a, b, c, d] = inset(side, side, i, 0).map((p) => project(camera, p)) as [
+  for (let i = 0; i < rows * cols; i++) {
+    const [a, b, c, d] = inset(rows, cols, i, 0).map((p) => project(camera, p)) as [
       readonly [number, number],
       readonly [number, number],
       readonly [number, number],

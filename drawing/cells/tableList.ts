@@ -29,7 +29,8 @@ import {
   project,
   sub,
   TAB,
-  tabPoint,
+  type TabSpot,
+  tabSpots,
   type Vec2,
   type Vec3,
 } from "./table.js";
@@ -140,6 +141,8 @@ export interface TableSheet {
   readonly lines: readonly GridLine[];
   /** The lines marked along their length: the one under the pointer, the one chosen by keys. */
   readonly on: ReadonlySet<string>;
+  /** The lines a mark of the lesson or the tutor names, whose tabs show however they crowd. */
+  readonly marked?: ReadonlySet<string>;
   /** The paper's edge, where the tabs stand; the sheet's where not given. */
   readonly edge?: Edge;
   /** The rows and columns the paper covers, which its shadow and border keep to; the sheet where not given. */
@@ -455,8 +458,9 @@ export function layersText(layers: number): string {
  * The list the canvas draws, in its order: the sheet's shadow, the names of the columns along the
  * near edge and of the rows along the left one, each cell with what lies on it, the paper under
  * the flap shaded, the paper's border, the walls, the mirror line or the turn's sign, each line's
- * mark and tab, the flap, opaque, lit by lighting, and the pieces. dpr is the canvas's pixels to
- * a CSS pixel, which widths, the least size of words and the tabs' radius go by.
+ * mark and tab — where tabs would crowd, a line's left out but while it is lit or marked —, the flap,
+ * opaque, lit by lighting, and the pieces. dpr is the canvas's pixels to a CSS pixel, which
+ * widths, the least size of words and the tabs' radius and gaps go by.
  */
 export function tableList(
   sheet: TableSheet,
@@ -668,7 +672,17 @@ export function tableList(
     );
   }
 
-  for (const line of sheet.lines) {
+  // A line whose tab crowded tabs leave out shows it while it is lit, marked or folding.
+  const kept = new Set([...sheet.on, ...(sheet.marked ?? []), ...(flap ? [flap.line.name] : [])]);
+  for (const { line, at: tab, shown } of tabSpots(
+    camera,
+    rows,
+    cols,
+    sheet.lines,
+    dpr,
+    sheet.edge,
+    kept,
+  )) {
     const lit = sheet.on.has(line.name) || flap?.line.name === line.name;
     const p = linePos(rows, cols, line);
     if (lit) {
@@ -690,7 +704,7 @@ export function tableList(
         dash: [6 * dpr, 5 * dpr],
       });
     }
-    const tab = tabPoint(rows, cols, line, sheet.edge);
+    if (!shown) continue;
     const t = project(camera, tab);
     const radius = TAB.radius * dpr;
     items.push({
@@ -867,7 +881,8 @@ export function markList(
         width: line.width,
         dash: [6 * dpr, 5 * dpr],
       });
-      const [tx, ty] = project(camera, tabPoint(rows, cols, grid, sheet.edge));
+      const spot = tabSpots(camera, rows, cols, [grid], dpr, sheet.edge)[0] as TabSpot;
+      const [tx, ty] = project(camera, spot.at);
       const r = (TAB.radius + 3) * dpr;
       items.push({
         kind: "stroke",

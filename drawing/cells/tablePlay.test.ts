@@ -297,6 +297,67 @@ describe("a fold on the canvas", () => {
       .items.filter((i) => i.kind === "fill" && i.tone.token === "paper");
     expect(flap.length).toBeGreaterThan(0);
   });
+
+  test("on a large sheet a tab only on every other line or fewer, every line a part, its key and a drag across it", () => {
+    const fold26 = read({
+      sheet: { rows: 26, cols: 26, marks: { A1: { color: "red" } } },
+      operations: { fold: { color: "red" } },
+    });
+    const play = laid(fold26, "above");
+    const parts = play.parts("en", origin);
+    const lines = parts?.map((p) => p.id).filter((id) => /^[vh][0-9]+$/.test(id));
+    expect(lines).toHaveLength(50);
+    expect(play.down(middle(box(parts, "v13")), 0)).toMatchObject({
+      kind: "fold",
+      line: { name: "v13" },
+    });
+    play.finish();
+    // v12's tab is left out: a tap where it would stand is no fold along it.
+    expect(play.down(middle(box(parts, "v12")), 10)).not.toMatchObject({ line: { name: "v12" } });
+    play.up(20);
+    play.finish();
+    expect(play.tab({ name: "v12", vertical: true, k: 12 }, false)).toMatchObject({
+      kind: "fold",
+      line: { name: "v12" },
+    });
+    const m12 = box(parts, "M12");
+    const m13 = box(parts, "M13");
+    play.down(middle(m12), 100);
+    play.move([m13.x + m13.width * 0.9, middle(m12)[1]], 120);
+    expect(play.up(130)).toMatchObject({ kind: "fold", line: { name: "v12" }, side: "a" });
+    play.finish();
+    // Lit by its key, or marked, a left-out tab is drawn and takes a tap.
+    const at = middle(box(parts, "v12"));
+    const discAt = (items: readonly Item[]) =>
+      items.some(
+        (i) => i.kind === "disc" && Math.hypot(i.centre[0] - at[0], i.centre[1] - at[1]) < 1,
+      );
+    expect(discAt(play.draw(200, [], false).items)).toBe(false);
+    play.light("v12");
+    expect(discAt(play.draw(210, [], false).items)).toBe(true);
+    expect(play.down(at, 220)).toMatchObject({ line: { name: "v12" } });
+    play.light(undefined);
+    expect(discAt(play.draw(230, [{ id: "v12", kind: "path", label: "1" }], false).items)).toBe(
+      true,
+    );
+    expect(play.down(at, 240)).toMatchObject({ line: { name: "v12" } });
+    play.draw(250, [], false);
+    expect(play.down(at, 260)).not.toMatchObject({ line: { name: "v12" } });
+  });
+
+  test("on a large sheet a camera framing a line keeps its tab on the canvas", () => {
+    const fold26 = read({
+      sheet: { rows: 26, cols: 26 },
+      operations: { fold: { color: "red" } },
+    });
+    const play = laid(fold26, "above");
+    play.frameParts(["v12", "Z1"]);
+    settle(play, 0);
+    const tab = box(play.parts("en", origin), "v12");
+    expect(tab.y).toBeGreaterThanOrEqual(0);
+    expect(tab.x).toBeGreaterThanOrEqual(0);
+    expect(tab.x + tab.width).toBeLessThanOrEqual(SCREEN.width);
+  });
 });
 
 describe("paint, taps and marks on the canvas", () => {

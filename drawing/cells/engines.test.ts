@@ -38,6 +38,8 @@ import {
   PRESETS,
   project,
   sheetBox,
+  TAB,
+  tabsShown,
   type Vec2,
   type Vec3,
 } from "./table.ts";
@@ -103,9 +105,33 @@ async function drag(page: Tab, from: Box | undefined, to: Box | undefined): Prom
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /**
- * A move of the kind as the learner makes it on the widget: a tab or a cell tapped, a piece tapped
- * and then its cell, or a fold of paper dragged across its line in the sheet's middle row or
- * column, from the cell beside the line on the side laid over to the cell across it.
+ * The lines whose tabs the widget draws, by its own rule from the boxes of the lines' parts it
+ * reports, which stand where each tab stands, drawn or left out: along each edge, the vertical
+ * lines' and the horizontal ones'.
+ */
+function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
+  const drawn = new Set<string>();
+  for (const pattern of [/^v[0-9]+$/, /^h[0-9]+$/]) {
+    const lines = [...at.keys()].filter((id) => pattern.test(id));
+    const shown = tabsShown(
+      lines.map((id) => {
+        const { x, y } = centre(at.get(id));
+        return [x, y] as Vec2;
+      }),
+      2 * TAB.radius + TAB.gap,
+    );
+    lines.forEach((id, i) => {
+      if (shown[i]) drawn.add(id);
+    });
+  }
+  return drawn;
+}
+
+/**
+ * A move of the kind as the learner makes it on the widget: a drawn tab or a cell tapped, a piece
+ * tapped and then its cell, a fold along a line whose tab is left out dragged across the line in
+ * the sheet's middle row or column, or a fold of paper dragged across its line there, from the
+ * cell beside the line on the side laid over to the cell across it.
  */
 async function touch(page: Tab, scene: Vector["scene"], move: Step["move"]): Promise<void> {
   const at = await partsOf(page);
@@ -114,17 +140,28 @@ async function touch(page: Tab, scene: Vector["scene"], move: Step["move"]): Pro
   const pieces = Object.keys(scene.operations).filter(
     (o) => !["fold", "paint", "paper"].includes(o),
   );
-  if (op === "fold") return click(page, at.get(inner.line as string));
+  const rows = [...at.keys()].filter((id) => /^[A-Z]1$/.test(id)).length;
+  const cols = [...at.keys()].filter((id) => /^A[0-9]+$/.test(id)).length;
+  const cell = (row: number, col: number) => at.get(`${letters[row]}${col + 1}`);
+  if (op === "fold") {
+    const line = inner.line as string;
+    if (drawnTabs(at).has(line)) return click(page, at.get(line));
+    // A line whose tab crowded tabs leave out: a drag across it in the middle row or column.
+    const k = Number(line.slice(1));
+    if (line.startsWith("v")) {
+      const row = Math.floor(rows / 2);
+      return drag(page, cell(row, k - 1), cell(row, k));
+    }
+    const col = Math.floor(cols / 2);
+    return drag(page, cell(k - 1, col), cell(k, col));
+  }
   if (op === "paint") return click(page, at.get(inner.cell as string));
   if (op === "paper") {
     const punch = inner.punch as { cell: string } | undefined;
     if (punch !== undefined) return click(page, at.get(punch.cell));
     const fold = inner.fold as { line: string; lay: string };
     const k = Number(fold.line.slice(1));
-    const rows = [...at.keys()].filter((id) => /^[A-Z]1$/.test(id)).length;
-    const cols = [...at.keys()].filter((id) => /^A[0-9]+$/.test(id)).length;
     const [near, far] = fold.lay === "left" || fold.lay === "top" ? [k - 1, k] : [k, k - 1];
-    const cell = (row: number, col: number) => at.get(`${letters[row]}${col + 1}`);
     if (fold.line.startsWith("v")) {
       const row = Math.floor(rows / 2);
       return drag(page, cell(row, near), cell(row, far));
@@ -533,6 +570,46 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
       await stateAt(2);
       await quiet();
       expect((await messages()).filter((m) => m.method === "state")).toHaveLength(2);
+    },
+  );
+
+  test(
+    "on a sheet of 26 by 26, from both places, folds by a drawn tab, and along a line whose tab is left out by its button and by a drag",
+    slow,
+    async () => {
+      const scene = {
+        sheet: { rows: 26, cols: 26, marks: { A1: { color: "red" } } },
+        operations: { fold: { color: "red" } },
+      };
+      for (const turned of [false, true]) {
+        await open(scene);
+        if (turned) await other();
+        const at = await parts();
+        const drawn = drawnTabs(at);
+        expect(drawn.has("v13"), `${turned}`).toBe(true);
+        expect(drawn.has("v12"), `${turned}`).toBe(false);
+        await click(tab, at.get("v13"));
+        expect(await stateAt(1)).toEqual({
+          marks: { A1: { color: "red" }, A26: { color: "red" } },
+        });
+        await quiet();
+        const button = (await widgetFrame(tab)).getByRole("button", {
+          name: "Fold line between columns 12 and 13",
+        });
+        await button.focus();
+        await tab.keyboard.press("Enter");
+        expect(await stateAt(2)).toEqual({
+          marks: { A1: { color: "red" }, A24: { color: "red" }, A26: { color: "red" } },
+        });
+        await open(scene);
+        if (turned) await other();
+        const fresh = await parts();
+        await drag(tab, fresh.get("M12"), fresh.get("M13"));
+        expect(await stateAt(1)).toEqual({
+          marks: { A1: { color: "red" }, A24: { color: "red" } },
+        });
+        await quiet();
+      }
     },
   );
 
