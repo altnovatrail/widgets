@@ -1,0 +1,10 @@
+# error: type at #/params
+# Parameters by position.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "init",
+  "params": [
+    1
+  ]
+}

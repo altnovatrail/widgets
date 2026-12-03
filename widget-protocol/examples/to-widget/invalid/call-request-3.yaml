@@ -1,0 +1,15 @@
+# error: type at #/params/arguments
+# Arguments as a list.
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "call",
+  "params": {
+    "handle": "fold",
+    "arguments": [
+      "v2"
+    ],
+    "version": 4,
+    "batch": 0
+  }
+}

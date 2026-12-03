@@ -1,0 +1,28 @@
+# error: minimum at #/result/parts/0/box/width
+# A part's box of negative width.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocol": "1.0",
+    "kind": "cells",
+    "kind_version": "2.0",
+    "version": 0,
+    "parts": [
+      {
+        "id": "B3",
+        "label": "Cell B3",
+        "box": {
+          "x": 0,
+          "y": 0,
+          "width": -1,
+          "height": 1
+        },
+        "changed": 0
+      }
+    ],
+    "size": {
+      "ratio": 1
+    }
+  }
+}

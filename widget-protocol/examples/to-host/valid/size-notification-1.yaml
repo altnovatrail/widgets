@@ -1,0 +1,12 @@
+# Its height at a width.
+{
+  "jsonrpc": "2.0",
+  "method": "size",
+  "params": {
+    "version": 0,
+    "size": {
+      "width": 320,
+      "height": 200
+    }
+  }
+}

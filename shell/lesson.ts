@@ -6,7 +6,7 @@
 import { canonicalKey } from "../cores/key.js";
 import type { Json, Kind } from "../cores/kind.js";
 import { type Edge, type StateGraph, type StateNode, stateGraph } from "../cores/search.js";
-import type { Segment, StepView } from "../protocol/messages.js";
+import type { Segment, StepView } from "./messages.js";
 import type {
   Answers,
   ForkStage,

@@ -1,0 +1,6 @@
+# error: minLength at #/method
+# An empty method.
+{
+  "jsonrpc": "2.0",
+  "method": ""
+}

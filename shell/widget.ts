@@ -3,7 +3,7 @@
 // state, its version and its history, plays the learner's moves by the kind's rules, and tells
 // the host. No type of the DOM stands here: the drawing holds its own document.
 import type { Ask, Json, Kind } from "../cores/kind.js";
-import type { Box, Mode, Size, Theme } from "../protocol/messages.js";
+import type { Box, Mode, Size, Theme } from "./messages.js";
 
 /** The interface's settings, as init gives them and the notification settings changes them. */
 export interface Settings {

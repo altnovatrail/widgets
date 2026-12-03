@@ -1,0 +1,10 @@
+# A solve handle refused in child mode.
+{
+  "jsonrpc": "2.0",
+  "id": 9,
+  "result": {
+    "outcome": "refused",
+    "version": 4,
+    "reason": "not-allowed"
+  }
+}

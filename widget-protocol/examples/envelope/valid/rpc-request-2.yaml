@@ -1,0 +1,6 @@
+# A request whose ID is a string, with no parameters.
+{
+  "jsonrpc": "2.0",
+  "id": "a1",
+  "method": "call"
+}

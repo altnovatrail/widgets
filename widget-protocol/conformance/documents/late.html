@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>late</title>
+</head>
+<body>
+<script>const connected = new Promise((resolve) => {
+  addEventListener("message", (event) => {
+    if (event.source === parent && event.data?.method === "connect" && event.ports[0] !== undefined) resolve(event.ports[0]);
+  });
+});
+connected.then((port) => {
+  port.onmessage = (event) => {
+    if (event.data?.method !== "init") return;
+    const ready = { protocol: event.data.params.protocol, kind: "late", kind_version: "1.0", version: 0, parts: [], size: { ratio: 1 } };
+    setTimeout(() => port.postMessage({ jsonrpc: "2.0", id: event.data.id, result: ready }), 2000);
+  };
+});</script>
+</body>
+</html>

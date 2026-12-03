@@ -1,0 +1,10 @@
+# error: required at #/result
+# Refused with no reason.
+{
+  "jsonrpc": "2.0",
+  "id": 9,
+  "result": {
+    "outcome": "refused",
+    "version": 4
+  }
+}

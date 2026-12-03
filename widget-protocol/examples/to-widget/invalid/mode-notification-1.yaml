@@ -1,0 +1,7 @@
+# error: required at #/params
+# No mode.
+{
+  "jsonrpc": "2.0",
+  "method": "mode",
+  "params": {}
+}

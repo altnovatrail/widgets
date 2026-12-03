@@ -1,0 +1,12 @@
+# An undo, with no arguments.
+{
+  "jsonrpc": "2.0",
+  "id": 8,
+  "method": "call",
+  "params": {
+    "handle": "undo",
+    "arguments": {},
+    "version": 4,
+    "batch": 0
+  }
+}

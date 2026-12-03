@@ -1,0 +1,6 @@
+# error: required at #
+# No result and no error.
+{
+  "jsonrpc": "2.0",
+  "id": 3
+}

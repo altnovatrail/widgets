@@ -1,0 +1,64 @@
+{
+  "side": "widget",
+  "title": "A widget refuses a second init.",
+  "steps": [
+    {
+      "over": "window",
+      "from": "parent",
+      "ports": 1,
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect"
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "scene": true,
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "init",
+        "params": {
+          "protocol": "1.0",
+          "mode": "child",
+          "seed": "42",
+          "language": "en",
+          "theme": "light",
+          "reduced_motion": false
+        }
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "scene": true,
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "init",
+        "params": {
+          "protocol": "1.0",
+          "mode": "child",
+          "seed": "42",
+          "language": "en",
+          "theme": "light",
+          "reduced_motion": false
+        }
+      }
+    }
+  ],
+  "answers": [
+    {
+      "id": 1,
+      "outcome": "ready"
+    },
+    {
+      "id": 2,
+      "error": -32600
+    }
+  ],
+  "must": [
+    "Keeps the state the first init laid."
+  ]
+}

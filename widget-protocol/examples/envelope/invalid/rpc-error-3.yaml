@@ -1,0 +1,11 @@
+# error: required at #/error/data
+# Data that names no protocol version.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "error": {
+    "code": -32001,
+    "message": "Another version.",
+    "data": {}
+  }
+}

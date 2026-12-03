@@ -1,0 +1,70 @@
+{
+  "side": "widget",
+  "title": "A widget takes connect only from its parent, and hears no neighbour's connect before the host's.",
+  "steps": [
+    {
+      "over": "window",
+      "from": "neighbour",
+      "ports": 1,
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect"
+      }
+    },
+    {
+      "over": "port",
+      "from": "neighbour",
+      "scene": true,
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "init",
+        "params": {
+          "protocol": "1.0",
+          "mode": "grown_up",
+          "seed": "42",
+          "language": "en",
+          "theme": "light",
+          "reduced_motion": false
+        }
+      }
+    },
+    {
+      "over": "window",
+      "from": "parent",
+      "ports": 1,
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect"
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "scene": true,
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "init",
+        "params": {
+          "protocol": "1.0",
+          "mode": "child",
+          "seed": "42",
+          "language": "en",
+          "theme": "light",
+          "reduced_motion": false
+        }
+      }
+    }
+  ],
+  "answers": [
+    {
+      "id": 1,
+      "outcome": "ready"
+    }
+  ],
+  "must": [
+    "Takes connect only from its parent's window, whatever another frame posts.",
+    "Answers nothing over the neighbour's port."
+  ]
+}

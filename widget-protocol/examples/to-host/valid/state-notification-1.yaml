@@ -1,0 +1,26 @@
+# A learner's fold.
+{
+  "jsonrpc": "2.0",
+  "method": "state",
+  "params": {
+    "version": 1,
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "A4": {
+          "color": "red"
+        }
+      }
+    },
+    "event": {
+      "by": "learner",
+      "move": {
+        "fold": {
+          "line": "v2"
+        }
+      }
+    }
+  }
+}

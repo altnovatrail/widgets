@@ -13,8 +13,8 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { protocolVersion } from "../protocol/messages.ts";
 import { type Bundle, policy } from "../scripts/bundle.ts";
+import { protocolVersion } from "../shell/messages.ts";
 import { HOST, WIDGETS } from "./origins.ts";
 import { rogues } from "./rogues.ts";
 

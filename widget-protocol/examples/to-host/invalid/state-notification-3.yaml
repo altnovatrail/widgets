@@ -1,0 +1,18 @@
+# error: oneOf at #/params/event
+# A move the walkthrough's.
+{
+  "jsonrpc": "2.0",
+  "method": "state",
+  "params": {
+    "version": 1,
+    "state": {},
+    "event": {
+      "by": "walkthrough",
+      "move": {
+        "fold": {
+          "line": "v1"
+        }
+      }
+    }
+  }
+}

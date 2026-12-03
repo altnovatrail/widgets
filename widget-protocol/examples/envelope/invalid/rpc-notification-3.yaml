@@ -1,0 +1,7 @@
+# error: unevaluatedProperties at #
+# A member JSON-RPC has not.
+{
+  "jsonrpc": "2.0",
+  "method": "mode",
+  "result": 1
+}

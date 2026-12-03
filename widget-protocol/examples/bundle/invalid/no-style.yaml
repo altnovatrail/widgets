@@ -1,0 +1,7 @@
+# error: required at #
+# A bundle has its one look, whose digest the policy names.
+kind: cells
+kind_version: "2.0"
+protocol: "1.0"
+digest: "sha256:1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc"
+script: "sha256-IaAnC39moeTCWTPxOh5aG7tHV1eAcpMMgYkTH5xqquE="

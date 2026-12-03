@@ -5,8 +5,8 @@ import { describe, expect, test } from "vitest";
 import type { Json } from "../cores/kind.ts";
 import { prove } from "../cores/search.ts";
 import { cells } from "../kinds/cells/index.ts";
-import type { Segment } from "../protocol/messages.ts";
 import { outcome, Walkthrough } from "./lesson.ts";
+import type { Segment } from "./messages.ts";
 import type { Lesson } from "./widget.ts";
 
 type State = Json;

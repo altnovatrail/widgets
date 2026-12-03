@@ -1,0 +1,12 @@
+# error: exclusiveMinimum at #/params/size/ratio
+# Proportions of zero.
+{
+  "jsonrpc": "2.0",
+  "method": "size",
+  "params": {
+    "version": 0,
+    "size": {
+      "ratio": 0
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# error: minLength at #/error/message
+# An error with an empty message.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "error": {
+    "code": -32603,
+    "message": ""
+  }
+}

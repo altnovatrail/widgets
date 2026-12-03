@@ -6,7 +6,7 @@
 // and the eye turned.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
-import type { Size } from "../../protocol/messages.js";
+import type { Size } from "../../shell/messages.js";
 import type {
   Answers,
   Change,

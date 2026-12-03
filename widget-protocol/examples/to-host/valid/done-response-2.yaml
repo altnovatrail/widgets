@@ -1,0 +1,12 @@
+# A call done, with what it gives back.
+{
+  "jsonrpc": "2.0",
+  "id": 8,
+  "result": {
+    "outcome": "done",
+    "version": 4,
+    "value": {
+      "distance": 3
+    }
+  }
+}

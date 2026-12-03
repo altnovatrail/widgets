@@ -1,0 +1,8 @@
+# error: pattern at #/script
+# A hash source is base64, as a Content Security Policy names it, not hexadecimal.
+kind: cells
+kind_version: "2.0"
+protocol: "1.0"
+digest: "sha256:1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc"
+script: "sha256-1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc"
+style: "sha256-PAHroRngDXnIK29l1wvF8QRNVoYYv0E3fm0UMgI/wrg="

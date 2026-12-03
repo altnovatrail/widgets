@@ -10,7 +10,6 @@
   "include": [
     "cores/**/*.test.ts",
     "kinds/**/*.test.ts",
-    "protocol/**/*.ts",
     "scripts/**/*.ts",
     "shell/**/*.test.ts",
     "drawing/**/*.test.ts",

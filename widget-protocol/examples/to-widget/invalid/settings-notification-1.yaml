@@ -1,0 +1,7 @@
+# error: minProperties at #/params
+# Nothing changed.
+{
+  "jsonrpc": "2.0",
+  "method": "settings",
+  "params": {}
+}

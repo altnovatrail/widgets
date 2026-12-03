@@ -1,0 +1,10 @@
+# error: const at #/params/moving
+# Moving as false.
+{
+  "jsonrpc": "2.0",
+  "method": "parts",
+  "params": {
+    "version": 1,
+    "moving": false
+  }
+}

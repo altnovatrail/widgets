@@ -1,0 +1,112 @@
+# A lesson's segment of two scenes and three steps, one with a fork of moves.
+{
+  "jsonrpc": "2.0",
+  "id": "init",
+  "method": "init",
+  "params": {
+    "protocol": "1.0",
+    "mode": "child",
+    "seed": "18446744073709551615",
+    "language": "en",
+    "theme": "light",
+    "reduced_motion": false,
+    "segment": {
+      "scenes": {
+        "strip": {
+          "sheet": {
+            "rows": 1,
+            "cols": 4,
+            "marks": {
+              "A1": {
+                "color": "red"
+              }
+            }
+          },
+          "operations": {
+            "fold": {
+              "color": "red"
+            }
+          },
+          "goal": {
+            "all_painted": {
+              "color": "red"
+            }
+          }
+        },
+        "square": {
+          "sheet": {
+            "rows": 2,
+            "cols": 2,
+            "marks": {
+              "A1": {
+                "color": "blue"
+              }
+            }
+          },
+          "operations": {
+            "fold": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      "steps": [
+        {
+          "scene": "strip",
+          "moves": []
+        },
+        {
+          "scene": "strip",
+          "moves": [
+            {
+              "fold": {
+                "line": "v1"
+              }
+            }
+          ],
+          "fork": [
+            {
+              "option": 0,
+              "move": {
+                "fold": {
+                  "line": "v2"
+                }
+              }
+            },
+            {
+              "option": 2,
+              "move": {
+                "fold": {
+                  "line": "v3"
+                }
+              }
+            }
+          ],
+          "solver": [
+            "distance"
+          ]
+        },
+        {
+          "scene": "square",
+          "moves": [],
+          "path": [
+            {
+              "fold": {
+                "line": "v1"
+              }
+            },
+            {
+              "fold": {
+                "line": "h1"
+              }
+            }
+          ],
+          "parts": [
+            "A1",
+            "B2"
+          ]
+        }
+      ]
+    }
+  }
+}

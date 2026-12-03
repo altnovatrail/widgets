@@ -1,0 +1,9 @@
+# An error of a request whose ID could not be read.
+{
+  "jsonrpc": "2.0",
+  "id": null,
+  "error": {
+    "code": -32600,
+    "message": "Not a request."
+  }
+}

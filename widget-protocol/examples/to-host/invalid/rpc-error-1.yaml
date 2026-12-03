@@ -1,0 +1,11 @@
+# error: unevaluatedProperties at #
+# An error with a result.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {},
+  "error": {
+    "code": -32603,
+    "message": "Internal error."
+  }
+}

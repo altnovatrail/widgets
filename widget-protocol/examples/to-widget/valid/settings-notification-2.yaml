@@ -1,0 +1,9 @@
+# The language and reduced motion changed.
+{
+  "jsonrpc": "2.0",
+  "method": "settings",
+  "params": {
+    "language": "ru",
+    "reduced_motion": true
+  }
+}

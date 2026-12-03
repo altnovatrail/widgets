@@ -1,0 +1,8 @@
+# The first step.
+{
+  "jsonrpc": "2.0",
+  "method": "view",
+  "params": {
+    "step": 0
+  }
+}

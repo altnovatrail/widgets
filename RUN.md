@@ -61,7 +61,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [ ] | T43 | Анализ по порогу замера: повышения бюджетов и длинная сессия-оркестратор | Claude | да | — |
 | [ ] | T15 | Д1: удалить черновики `docs/draft/` | Claude | — | — |
 | [x] | T46 | Переход на тег spec v0.26.0 | Claude | — | тег v0.26.0 spec |
-| [ ] | T47 | В1: оболочка на протоколе виджета spec 1.0 | Claude | да | T46 |
+| [x] | T47 | В1: оболочка на протоколе виджета spec 1.0 | Claude | да | T46 |
 | [ ] | T48 | В13: тестовый хост и тесты соответствия spec | Claude | да | T47 |
 | [ ] | T49 | В7, В12, В14: выпуск по spec | Claude | да | T47 |
 | [ ] | T50 | В17: где камера сначала встаёт на телефоне | я + Claude | да | — |
@@ -103,18 +103,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Не делать:** переносить содержание черновиков в документы — его берут из git на `503200d` задачи, которым оно нужно.
 - **Как проверить:** поиск `draft/` вне `spec/` и `node_modules/` находит только ссылки на коммит и текст архивов; `docs-check-repo` и `just ci` зелёные; CI PR зелёный — SonarCloud и CodeQL уже без исключения.
 - **Разделы:** Д1; docs/README.md; docs/architecture.md 3.8, 3.9, 3.11; `scripts/compare-prototype.ts`.
-
-#### T47. В1: оболочка на протоколе виджета spec 1.0
-
-- **Цель:** оболочка говорит протоколом виджета spec 1.0: её типы — из схем spec, она проверяет каждое сообщение по ним; черновика `protocol/` нет.
-- **Решить при планировании:** откуда `ci-test`, у которого нет `spec/`, берёт схемы протокола — копия из проверенного архива выпуска `widget-protocol-<version>.tar.gz`, как `format/`, или файлы пакета `@altnovatrail/spec` из npm, принятые `release-verify-npm`; что меняется в оболочке между черновиком и 1.0 — имена, `Mark.widget_part`, канал.
-- **Сделать:**
-  - схемы spec — в репозиторий выбранным путём, с проверкой, что копия равна выпуску;
-  - типы оболочки — из схем spec, `scripts/protocol-types.ts`; оболочка проверяет сообщения по ним; `ready` называет версию протокола 1.0, хост другой major отвергается;
-  - удалить `protocol/`, его правило `.claude/rules/protocol.md` и его строку в CLAUDE.md, его упоминания в правилах `typescript.md` и `shell.md`, `tsconfig*.json`, `biome.json`, `vitest.config.ts`;
-  - docs/architecture.md 3.1, 3.8 и вводная раздела 3 — по факту; В1 закрыть.
-- **Как проверить:** `just ci` и `docs-check-repo` зелёные; `grep -rn "protocol/" --exclude-dir=spec --exclude-dir=node_modules --exclude-dir=plan .` не находит черновика.
-- **Разделы:** В1, В2; docs/architecture.md 3.1, 3.8; `shell/`; `scripts/protocol-types.ts`; правила `protocol.md`, `shell.md`, `typescript.md`.
 
 #### T48. В13: тестовый хост и тесты соответствия spec
 

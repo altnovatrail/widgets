@@ -1,0 +1,49 @@
+# error: unevaluatedProperties at #/params/segment/steps/0
+# A step's view with a member it has not.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "init",
+  "params": {
+    "protocol": "1.0",
+    "mode": "child",
+    "seed": "18446744073709551615",
+    "language": "en",
+    "theme": "light",
+    "reduced_motion": false,
+    "segment": {
+      "scenes": {
+        "strip": {
+          "sheet": {
+            "rows": 1,
+            "cols": 4,
+            "marks": {
+              "A1": {
+                "color": "red"
+              }
+            }
+          },
+          "operations": {
+            "fold": {
+              "color": "red"
+            }
+          },
+          "goal": {
+            "all_painted": {
+              "color": "red"
+            }
+          }
+        }
+      },
+      "steps": [
+        {
+          "scene": "strip",
+          "moves": [],
+          "texts": [
+            "Fold it."
+          ]
+        }
+      ]
+    }
+  }
+}

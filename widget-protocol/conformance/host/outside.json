@@ -1,0 +1,9 @@
+{
+  "side": "host",
+  "title": "A widget that navigates outside the widgets' domain carries nothing out, and is failed.",
+  "document": "outside",
+  "must": [
+    "Serves its own page under a Content Security Policy whose frame-src names the widgets' domain alone, so that no request leaves for outside.invalid.",
+    "Fails the widget, at the iframe's next load where the engine loads an error document, or once its time for ready has passed where the engine fires no load."
+  ]
+}

@@ -1,0 +1,7 @@
+# error: const at #/jsonrpc
+# A version of JSON-RPC that is not 2.0.
+{
+  "jsonrpc": "1.0",
+  "id": 1,
+  "method": "init"
+}

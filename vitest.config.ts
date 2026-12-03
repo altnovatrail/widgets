@@ -9,7 +9,6 @@ export default defineConfig({
     include: [
       "cores/**/*.test.ts",
       "kinds/**/*.test.ts",
-      "protocol/**/*.test.ts",
       "scripts/**/*.test.ts",
       "shell/**/*.test.ts",
       "drawing/**/*.test.ts",

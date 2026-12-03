@@ -1,0 +1,13 @@
+# error: required at #/params
+# No state.
+{
+  "jsonrpc": "2.0",
+  "method": "state",
+  "params": {
+    "version": 1,
+    "event": {
+      "by": "learner",
+      "rewind": "reset"
+    }
+  }
+}

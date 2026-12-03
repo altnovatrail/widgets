@@ -14,14 +14,17 @@ import type { Kept, Session } from "./host.ts";
 
 const read = (stem: string): { $id: string } =>
   JSON.parse(
-    readFileSync(new URL(`../protocol/schemas/${stem}.schema.json`, import.meta.url), "utf8"),
+    readFileSync(
+      new URL(`../widget-protocol/schemas/${stem}.schema.json`, import.meta.url),
+      "utf8",
+    ),
   );
 
 const schemas = ["envelope", "common", "to-widget", "to-host"].map(read);
 const toHost = schemas[3]?.$id as string;
 const envelope = schemas[0]?.$id as string;
 
-// The schemas' own strictness is the protocol test's; here they only read the messages.
+// The schemas are spec's, which spec's own checks hold strictly; here they only read the messages.
 const ajv = new Ajv2020({ strict: false, allErrors: true });
 for (const schema of schemas) ajv.addSchema(schema);
 

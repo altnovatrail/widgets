@@ -1,0 +1,36 @@
+# error: pattern at #/params/language
+# A language tag in the wrong letter case.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "init",
+  "params": {
+    "protocol": "1.0",
+    "mode": "child",
+    "seed": "18446744073709551615",
+    "language": "pt-br",
+    "theme": "light",
+    "reduced_motion": false,
+    "scene": {
+      "sheet": {
+        "rows": 1,
+        "cols": 4,
+        "marks": {
+          "A1": {
+            "color": "red"
+          }
+        }
+      },
+      "operations": {
+        "fold": {
+          "color": "red"
+        }
+      },
+      "goal": {
+        "all_painted": {
+          "color": "red"
+        }
+      }
+    }
+  }
+}

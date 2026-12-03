@@ -1,0 +1,20 @@
+# error: type at #/params/event
+# Events as a list.
+{
+  "jsonrpc": "2.0",
+  "method": "state",
+  "params": {
+    "version": 1,
+    "state": {},
+    "event": [
+      {
+        "by": "learner",
+        "move": {
+          "fold": {
+            "line": "v1"
+          }
+        }
+      }
+    ]
+  }
+}

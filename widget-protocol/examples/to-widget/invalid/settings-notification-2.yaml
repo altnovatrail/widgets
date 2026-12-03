@@ -1,0 +1,9 @@
+# error: unevaluatedProperties at #/params
+# A setting the protocol has not.
+{
+  "jsonrpc": "2.0",
+  "method": "settings",
+  "params": {
+    "volume": 3
+  }
+}

@@ -71,10 +71,14 @@ ci-vuln:
 # release, by spec's release-verify-npm; the lock file holds none yet, and the check is there for
 # the first one. It installs spec/tools from spec's lock file and reads Sigstore, the registry and
 # GitHub, so spec/ has to be checked out, and the network reachable. spec's recipes run under this
-# same just.
+# same just. Last, as the one job that has spec/, fail while the copy widget-protocol/ differs from
+# spec's protocol at the tag spec/ is on, but for the text the copy leaves out: a copy edited by
+# hand, or left behind by a move of spec/.
 ci-licenses:
     {{ quote(just_executable()) }} -f spec/justfile licenses-check-repo package-lock.json licenses.json
     {{ quote(just_executable()) }} -f spec/justfile release-verify-npm package-lock.json
+    diff <(cd spec/widget-protocol && find . -type f ! -path ./README.md | sort | xargs sha256sum) \
+        <(cd widget-protocol && find . -type f | sort | xargs sha256sum)
 
 # Build the package into lib/: the layer's JavaScript and its declarations, by the layer's own
 # program. lib/ is emptied first, so that no file of an older build ships.
@@ -98,12 +102,43 @@ release-files version previous: build
 schemas: _install
     {{ bin }}/vitest run --update --exclude kinds/vectors.test.ts kinds
 
-# Write the types of the draft of the widget protocol anew from its schemas — protocol/messages.ts
-# from protocol/schemas/ by scripts/protocol-types.ts —, after a change of a schema: ci-test fails
-# while the file differs from what the schemas give. The file is written by a test, as Vitest writes
-# a file snapshot.
+# Write the types of the widget protocol anew from its schemas — shell/messages.ts from
+# widget-protocol/schemas/ by scripts/protocol-types.ts —, after just widget-protocol has copied
+# another version: ci-test fails while the file differs from what the schemas give. The file is
+# written by a test, as Vitest writes a file snapshot.
 protocol-types: _install
-    {{ bin }}/vitest run --update protocol/protocol.test.ts -t "the types"
+    {{ bin }}/vitest run --update shell/messages.test.ts -t "the types"
+
+# Copy the widget protocol anew from its file of spec's release at the tag spec/ is on — its
+# version, schemas, examples and conformance tests, all but its text —, after a move of spec/ to
+# another tag: each bundle carries the schemas, and the tests and the test host read the rest, where
+# ci-test and the release have no spec/. The archive enters only once spec's release-verify has
+# accepted it; git holds the copy from then on, byte for byte as the archive has it, and
+# ci-licenses fails while it differs from spec/. Needs gh, and the network for GitHub and Sigstore.
+widget-protocol:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tag="$(git -C spec describe --tags --exact-match --match 'v*')"
+    work="$(mktemp -d)"
+    trap 'rm -rf "$work"' EXIT
+    gh release download "$tag" --repo altnovatrail/spec --dir "$work" \
+        --pattern 'widget-protocol-*.tar.gz' --pattern 'widget-protocol-*.tar.gz.sigstore.json'
+    archives=("$work"/widget-protocol-*.tar.gz)
+    if [[ ${#archives[@]} -ne 1 ]]; then
+        echo "widget-protocol: spec's release $tag has ${#archives[@]} archives of the protocol, not one" >&2
+        exit 1
+    fi
+    {{ quote(just_executable()) }} -f spec/justfile release-verify spec "$tag" "${archives[0]}"
+    mkdir "$work/out"
+    tar -xzf "${archives[0]}" -C "$work/out" --strip-components=1 --wildcards '*/widget-protocol/*'
+    if [[ ! -f "$work/out/widget-protocol/VERSION" ]]; then
+        echo "widget-protocol: the archive of spec $tag holds no widget-protocol/ where the recipe looks" >&2
+        exit 1
+    fi
+    rm "$work/out/widget-protocol/README.md"
+    rm -rf widget-protocol
+    mv "$work/out/widget-protocol" widget-protocol
+    echo "widget-protocol: widget-protocol/ holds the protocol $(cat widget-protocol/VERSION) of spec $tag"
 
 # Copy the generator's vectors and their schema anew from the module format's file of spec's
 # release at the tag spec/ is on, after a move of spec/ to another tag: the tests read the copy in

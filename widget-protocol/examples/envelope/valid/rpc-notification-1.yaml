@@ -1,0 +1,8 @@
+# A notification with its parameters.
+{
+  "jsonrpc": "2.0",
+  "method": "mode",
+  "params": {
+    "mode": "child"
+  }
+}

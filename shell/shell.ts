@@ -7,6 +7,9 @@
 // is dropped.
 import { canonicalKey } from "../cores/key.js";
 import type { Json } from "../cores/kind.js";
+import type { Port } from "./channel.js";
+import { allowed, Handles, type Place } from "./handles.js";
+import { answersAt, type Graph, type Laid, sceneGraph, Walkthrough } from "./lesson.js";
 import type {
   CallParams,
   InitParams,
@@ -18,10 +21,7 @@ import type {
   StateParams,
   ToHost,
   ViewParams,
-} from "../protocol/messages.js";
-import type { Port } from "./channel.js";
-import { allowed, Handles, type Place } from "./handles.js";
-import { answersAt, type Graph, type Laid, sceneGraph, Walkthrough } from "./lesson.js";
+} from "./messages.js";
 import {
   envelopeRef,
   protocolVersion,

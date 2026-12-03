@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { protocolTypes, type SchemaFile } from "./protocol-types.ts";
 
 const id = (file: string, version = "0.1"): string =>
-  `https://altnovatrail.github.io/widgets/protocol/${version}/${file}`;
+  `https://altnovatrail.github.io/spec/widget-protocol/${version}/${file}`;
 const one = (defs: Record<string, unknown>, root: Record<string, unknown> = {}): SchemaFile[] => [
   { file: "a.schema.json", schema: { $id: id("a.schema.json"), ...root, $defs: defs } },
   { file: "other.schema.json", schema: { $id: id("other.schema.json"), $defs: { ext: {} } } },

@@ -3,6 +3,7 @@
 // against the protocol.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { parse } from "yaml";
 import { type Bundle, bundle, kinds, policy } from "../scripts/bundle.ts";
 import { conform } from "./conform.ts";
 import { ENGINES, engines, reply, TEST_KIND, testKind } from "./harness.ts";
@@ -27,10 +28,14 @@ const cells = async () => {
   return built;
 };
 
-const example = (file: string, index = 0): Kept =>
-  JSON.parse(
-    readFileSync(new URL(`../protocol/examples/to-host/${file}.json`, import.meta.url), "utf8"),
-  ).valid[index].message;
+// spec's first valid example of a message the host receives, by its definition in kebab-case.
+const example = (name: string): Kept =>
+  parse(
+    readFileSync(
+      new URL(`../widget-protocol/examples/to-host/valid/${name}-1.yaml`, import.meta.url),
+      "utf8",
+    ),
+  );
 
 describe("the host's page", () => {
   test("opens each scene vector the kind takes", () => {
@@ -202,10 +207,10 @@ describe("a tutor's reply", () => {
 describe("the conformance of a widget's messages", () => {
   const init = { jsonrpc: "2.0", id: 1, method: "init", params: {} };
   const call = { jsonrpc: "2.0", id: 2, method: "call", params: {} };
-  const ready = { ...example("ready_response"), id: 1 };
+  const ready = { ...example("ready-response"), id: 1 };
   const state = (version: number): Kept => ({
-    ...example("state_notification"),
-    params: { ...example("state_notification").params, version },
+    ...example("state-notification"),
+    params: { ...example("state-notification").params, version },
   });
   const parts = (version: number, changed: number): Kept => ({
     jsonrpc: "2.0",
@@ -217,7 +222,7 @@ describe("the conformance of a widget's messages", () => {
   });
 
   test("takes a widget that keeps the protocol", () => {
-    const done = { ...example("done_response"), id: 2, result: { outcome: "done", version: 2 } };
+    const done = { ...example("done-response"), id: 2, result: { outcome: "done", version: 2 } };
     expect(
       conform({
         document: "cells.html",
@@ -296,7 +301,7 @@ describe("the conformance of a widget's messages", () => {
     const error = {
       jsonrpc: "2.0",
       id: 1,
-      error: { code: -32001, message: "no", data: { protocol: "0.3" } },
+      error: { code: -32001, message: "no", data: { protocol: "1.0" } },
     };
     expect(conform({ document: "cells.html", sent: [init], received: [error] })).toEqual([]);
   });

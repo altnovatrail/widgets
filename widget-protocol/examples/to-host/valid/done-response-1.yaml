@@ -1,0 +1,9 @@
+# A call done, which changed the state.
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "result": {
+    "outcome": "done",
+    "version": 5
+  }
+}

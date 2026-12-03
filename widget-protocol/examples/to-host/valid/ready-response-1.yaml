@@ -1,0 +1,27 @@
+# ready at version 0, with its proportions.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocol": "1.0",
+    "kind": "cells",
+    "kind_version": "2.0",
+    "version": 0,
+    "parts": [
+      {
+        "id": "B3",
+        "label": "Cell B3",
+        "box": {
+          "x": 40,
+          "y": 80,
+          "width": 40,
+          "height": 40
+        },
+        "changed": 0
+      }
+    ],
+    "size": {
+      "ratio": 1.5
+    }
+  }
+}

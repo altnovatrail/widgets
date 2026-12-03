@@ -1,0 +1,9 @@
+# error: required at #/result
+# Done with no version.
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "result": {
+    "outcome": "done"
+  }
+}

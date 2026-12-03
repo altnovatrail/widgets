@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import type { At, Json, Kind } from "../cores/kind.ts";
 import { cells } from "../kinds/cells/index.ts";
-import { protocolVersion } from "../protocol/messages.ts";
 import { type Bundle, bundle, kinds } from "../scripts/bundle.ts";
+import { protocolVersion } from "../shell/messages.ts";
 import { dice } from "./dice/kind.ts";
 import {
   conformance,
@@ -86,7 +86,7 @@ describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene
     "is refused by a widget of another protocol version, which names its own",
     slow,
     async () => {
-      for (const protocol of ["1.0", "0.999"]) {
+      for (const protocol of ["2.0", "1.1", "0.3"]) {
         const answer = await open({ protocol });
         expect(answer.error).toMatchObject({ code: -32001, data: { protocol: protocolVersion } });
         expect(await phase()).toBe("failed");

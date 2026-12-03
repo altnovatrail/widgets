@@ -8,9 +8,9 @@ import type { Json, Kind } from "../cores/kind.ts";
 import { place, placeAt } from "../cores/random.ts";
 import { cells } from "../kinds/cells/index.ts";
 import { registry } from "../kinds/cells/registry.ts";
-import type { InitParams, ToHost } from "../protocol/messages.ts";
 import type { Port } from "./channel.ts";
 import { allowed } from "./handles.ts";
+import type { InitParams, ToHost } from "./messages.ts";
 import { protocolVersion, takes } from "./protocol.ts";
 import { errorCodes, failures, Shell } from "./shell.ts";
 import type {
@@ -36,11 +36,11 @@ const ajv = new Ajv2020({
 });
 for (const stem of ["envelope", "common", "to-widget", "to-host"]) {
   ajv.addSchema(
-    read(new URL(`../protocol/schemas/${stem}.schema.json`, import.meta.url)) as object,
+    read(new URL(`../widget-protocol/schemas/${stem}.schema.json`, import.meta.url)) as object,
   );
 }
 const toHost = ajv.getSchema(
-  `https://altnovatrail.github.io/widgets/protocol/${protocolVersion}/to-host.schema.json`,
+  `https://altnovatrail.github.io/spec/widget-protocol/${protocolVersion}/to-host.schema.json`,
 );
 
 // A kind for the tests: a counter up to the scene's most, by one or two at a move; a part for the
@@ -245,8 +245,8 @@ describe("init", () => {
     expect(h.shell.mode).toBe("child");
   });
 
-  test("of another major version is answered by an error that names the widget's own", async () => {
-    for (const protocol of ["1.0", "0.1", "0.0"]) {
+  test("of another version is answered by an error that names the widget's own", async () => {
+    for (const protocol of ["2.0", "1.1", "0.3", "0.0"]) {
       const h = harness(counterKind, counterParts);
       // A host of another version may send what this widget's schema refuses: its version decides.
       expect(await h.send(init({ protocol, seed: "x" } as Partial<InitParams>))).toEqual([
@@ -356,12 +356,13 @@ describe("init", () => {
 });
 
 describe("a protocol version", () => {
-  test("is taken by its major version, and while that is 0 by its minor version too", () => {
-    expect(takes("1.2", "1.0")).toBe(true);
+  test("is taken where it is the widget's own alone", () => {
+    expect(protocolVersion).toBe("1.0");
+    expect(takes("1.0", "1.0")).toBe(true);
+    expect(takes("1.0", "1.1")).toBe(false);
+    expect(takes("1.2", "1.0")).toBe(false);
     expect(takes("1.0", "2.0")).toBe(false);
-    expect(takes("0.1", "0.1")).toBe(true);
-    expect(takes("0.1", "0.2")).toBe(false);
-    expect(takes("0.1", "1.1")).toBe(false);
+    expect(takes("1.0", "0.3")).toBe(false);
   });
 });
 

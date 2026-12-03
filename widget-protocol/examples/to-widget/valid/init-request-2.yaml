@@ -1,0 +1,45 @@
+# A task's scene resumed at version 3, in grown-up mode.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "init",
+  "params": {
+    "protocol": "1.0",
+    "mode": "grown_up",
+    "seed": "0",
+    "language": "pt-BR",
+    "theme": "dark",
+    "reduced_motion": true,
+    "scene": {
+      "sheet": {
+        "rows": 1,
+        "cols": 4,
+        "marks": {
+          "A1": {
+            "color": "red"
+          }
+        }
+      },
+      "operations": {
+        "fold": {
+          "color": "red"
+        }
+      },
+      "goal": {
+        "all_painted": {
+          "color": "red"
+        }
+      }
+    },
+    "resume": {
+      "state": {
+        "marks": {
+          "A1": {
+            "color": "red"
+          }
+        }
+      },
+      "version": 3
+    }
+  }
+}
