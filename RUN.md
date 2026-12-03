@@ -1,6 +1,6 @@
 # RUN.md — work plan of widgets
 
-What widgets does, does not do and has still to decide — [docs/architecture.md](docs/architecture.md); why — [docs/decisions.md](docs/decisions.md). The platform is in `spec/`, a submodule at tag v0.24.1: the component's card — the one in `spec/docs/architecture.md` whose heading names `widgets`; the order of repositories — `spec/docs/repositories.md`; learners' data and law — `spec/docs/privacy.md`; the platform's decisions — `spec/docs/decisions.md`. Small tasks, one at a time, each reviewed by the author; only the current epic is in detail. The first epic details the component by its card: no code, it decides what to build. Other tables, each a file opening with its rules: 2, epics for later — [run/EPICS.md](run/EPICS.md); 3, questions to the author — [run/QUESTIONS.md](run/QUESTIONS.md); 4, debt — [run/DEBT.md](run/DEBT.md). Open tasks outside an epic — [run/TASKS.md](run/TASKS.md).
+What widgets does, does not do and has still to decide — [docs/architecture.md](docs/architecture.md); why — [docs/decisions.md](docs/decisions.md). The platform is in `spec/`, a submodule at tag v0.26.0: the component's card — the one in `spec/docs/architecture.md` whose heading names `widgets`; the order of repositories — `spec/docs/repositories.md`; learners' data and law — `spec/docs/privacy.md`; the platform's decisions — `spec/docs/decisions.md`. Small tasks, one at a time, each reviewed by the author; only the current epic is in detail. The first epic details the component by its card: no code, it decides what to build. Other tables, each a file opening with its rules: 2, epics for later — [run/EPICS.md](run/EPICS.md); 3, questions to the author — [run/QUESTIONS.md](run/QUESTIONS.md); 4, debt — [run/DEBT.md](run/DEBT.md). Open tasks outside an epic — [run/TASKS.md](run/TASKS.md).
 
 Language: rules and tables in English, terse, for the session; the bodies of tasks in table 1 and in `run/TASKS.md` in Russian — the author writes and reviews them.
 
@@ -60,7 +60,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [x] | T45 | Д20: быстрый `just ci` | Claude | да | T44 |
 | [ ] | T43 | Анализ по порогу замера: повышения бюджетов и длинная сессия-оркестратор | Claude | да | — |
 | [ ] | T15 | Д1: удалить черновики `docs/draft/` | Claude | — | — |
-| [ ] | T46 | Переход на тег spec v0.26.0 | Claude | — | тег v0.26.0 spec |
+| [x] | T46 | Переход на тег spec v0.26.0 | Claude | — | тег v0.26.0 spec |
 | [ ] | T47 | В1: оболочка на протоколе виджета spec 1.0 | Claude | да | T46 |
 | [ ] | T48 | В13: тестовый хост и тесты соответствия spec | Claude | да | T47 |
 | [ ] | T49 | В7, В12, В14: выпуск по spec | Claude | да | T47 |
@@ -103,19 +103,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Не делать:** переносить содержание черновиков в документы — его берут из git на `503200d` задачи, которым оно нужно.
 - **Как проверить:** поиск `draft/` вне `spec/` и `node_modules/` находит только ссылки на коммит и текст архивов; `docs-check-repo` и `just ci` зелёные; CI PR зелёный — SonarCloud и CodeQL уже без исключения.
 - **Разделы:** Д1; docs/README.md; docs/architecture.md 3.8, 3.9, 3.11; `scripts/compare-prototype.ts`.
-
-#### T46. Переход на тег spec v0.26.0
-
-- **Цель:** widgets стоит на теге spec v0.26.0, который несёт протокол виджета 1.0, тесты соответствия, файл бандла и схему списка отозванных бандлов.
-- **Сделать:**
-  - сабмодуль `spec/` — на v0.26.0; строки тега в CLAUDE.md и RUN.md;
-  - контейнер — шаблон spec для `typescript`, взятый заново, как требует устройство;
-  - `just random-vectors` — `format/` из проверенного файла выпуска нового тега;
-  - бюджеты, правила и проверки новой версии `docs-check-repo` — что в документах widgets им не отвечает, поправить;
-  - строки В1, В7, В12, В13 и В14 не закрывать: их закрывают задачи, которые берут решения spec в код, T47–T49.
-- **Не делать:** переводить оболочку, тестовый хост или выпуск на протокол spec — это T47–T49.
-- **Как проверить:** `just ci` и `docs-check-repo` зелёные; коммит говорит, зачем переход; записи в журнале нет.
-- **Разделы:** CLAUDE.md, RUN.md; docs/architecture.md 3.8; `.devcontainer/`.
 
 #### T47. В1: оболочка на протоколе виджета spec 1.0
 
