@@ -305,13 +305,13 @@ describe("the handles of cells through the shell", () => {
 
   test("refuse a showing of the solver where the scene has no goal, or a move the rules refuse", async () => {
     const widget = await opened({
-      scene: vector("bishop-grid-56-d1-1.json").scene as unknown as Json,
+      scene: vector("knight-par-56-d2-2.json").scene as unknown as Json,
     });
     expect(await widget.call("show_best_path", {}, 0)).toMatchObject({
       outcome: "refused",
       reason: "no-goal",
     });
-    expect(await widget.call("bishop", { to: "C4" }, 0)).toMatchObject({
+    expect(await widget.call("knight", { to: "B2" }, 0)).toMatchObject({
       outcome: "refused",
       reason: "not-its-move",
     });

@@ -1,12 +1,19 @@
 {
-  "description": "The course's task cube-12-d2-1: a sheet of 2 by 6 folded along v2, its left part over its right, and punched at A3, which opens it with 2 cells punched, A2 and A3. The scene has no goal. A fold off the middle lays the narrower part over the wider: the left part of v4 is wider and is refused, the right part is not.",
+  "description": "The course's task cube-12-d2-1: a sheet of 2 by 6 whose statement draws one line to fold along, v2, its left part laid over its right, and punched at A3, which opens it with 2 cells punched, A2 and A3. The goal asks the most holes of an open sheet punched through A3, 2, the task's key. A fold along a line the scene does not give is refused, and so is the wider part of v2 laid over the narrower; a punch at A1 of the sheet unfolded opens it with A1 alone, which does not meet the goal.",
   "scene": {
     "sheet": {
       "rows": 2,
       "cols": 6
     },
     "operations": {
-      "paper": {}
+      "paper": {
+        "lines": ["v2"]
+      }
+    },
+    "goal": {
+      "paper_holes": {
+        "cell": "A3"
+      }
     }
   },
   "seed": "0",
@@ -57,21 +64,10 @@
             "punched": ["A2", "A3"]
           }
         },
-        "goal": false
+        "goal": true
       }
     ],
     [
-      {
-        "move": {
-          "paper": {
-            "fold": {
-              "line": "v4",
-              "lay": "left"
-            }
-          }
-        },
-        "refused": "overhang"
-      },
       {
         "move": {
           "paper": {
@@ -81,18 +77,18 @@
             }
           }
         },
-        "state": {
-          "marks": {},
+        "refused": "not-given"
+      },
+      {
+        "move": {
           "paper": {
-            "folded": {
-              "A5": "A4",
-              "A6": "A3",
-              "B5": "B4",
-              "B6": "B3"
+            "fold": {
+              "line": "v2",
+              "lay": "right"
             }
           }
         },
-        "goal": false
+        "refused": "overhang"
       },
       {
         "move": {
@@ -113,6 +109,34 @@
     ]
   ],
   "proof": {
-    "undecided": "no-goal"
+    "key": 2,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "paper": {
+            "fold": {
+              "line": "v2",
+              "lay": "left"
+            }
+          }
+        },
+        {
+          "paper": {
+            "punch": {
+              "cell": "A3"
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "paper": {
+          "punched": ["A2", "A3"]
+        }
+      }
+    ]
   }
 }

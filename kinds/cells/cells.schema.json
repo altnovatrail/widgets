@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.0/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.1/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
   "type": "object",
@@ -95,8 +95,21 @@
           "unevaluatedProperties": false
         },
         "paper": {
-          "description": "Fold the sheet over in layers along lines of its grid, each fold laying the part on one side over the other, no wider than it; then punch a place through every layer, which opens the sheet. No parameters.",
+          "description": "Fold the sheet over in layers along lines of its grid, each fold laying the part on one side over the other, no wider than it; then punch a place through every layer, which opens the sheet.",
           "type": "object",
+          "properties": {
+            "lines": {
+              "description": "The lines the paper may be folded along, as the statement draws them on the open sheet, each moving with a part laid over; every line of the sheet where the scene gives none. Their order is no order of the folds.",
+              "type": "array",
+              "items": {
+                "description": "A line of the sheet, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+                "type": "string",
+                "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
           "unevaluatedProperties": false
         }
       },
@@ -237,6 +250,117 @@
           },
           "required": [
             "line",
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "step_reach": {
+          "description": "The piece step stands on a cell whose fewest moves from the cell it starts on are at least least and at most most; the key counts those cells. The scene allows the operation step alone, so that its states are the piece's cells.",
+          "type": "object",
+          "properties": {
+            "least": {
+              "description": "The fewest moves to a cell counted, 0 by default: the cell it starts on.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 676
+            },
+            "most": {
+              "description": "The most moves to a cell counted; any number by default.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 676
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "bishop_reach": {
+          "description": "The piece bishop stands on a cell whose fewest moves from the cell it starts on are at least least and at most most; the key counts those cells. The scene allows the operation bishop alone, so that its states are the piece's cells.",
+          "type": "object",
+          "properties": {
+            "least": {
+              "description": "The fewest moves to a cell counted, 0 by default: the cell it starts on.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 676
+            },
+            "most": {
+              "description": "The most moves to a cell counted; any number by default.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 676
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "paper_holes": {
+          "description": "The paper is punched and opened, through the cell where the goal names one; the key is the most holes the open sheet has. The scene allows the operation paper.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "A cell a hole is to go through, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "perimeter": {
+          "description": "The cells of the colour are joined by their sides into one figure, of as many cells as cells names where it names them; the key is the greatest perimeter of such a figure.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour of the figure's cells.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            },
+            "cells": {
+              "description": "How many cells the figure has; any number where it is left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 676
+            },
+            "side": {
+              "description": "How long a cell's side is, in the units of the key; 1 where it is left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "area": {
+          "description": "The cells of the colour are joined by their sides into one figure, of as many cells as cells names where it names them; the key is the greatest area of such a figure.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour of the figure's cells.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            },
+            "cells": {
+              "description": "How many cells the figure has; any number where it is left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 676
+            },
+            "side": {
+              "description": "How long a cell's side is, in the units of the key; 1 where it is left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "required": [
             "color"
           ],
           "unevaluatedProperties": false

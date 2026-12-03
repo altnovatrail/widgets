@@ -1,12 +1,19 @@
 {
-  "description": "The course's task cube-12-d5-1: a sheet of 4 by 4 folded along v2, left over right, then along h2, top over bottom, and punched at D4, which opens it with its 4 corner cells punched. The scene has no goal.",
+  "description": "The course's task cube-12-d5-1: a sheet of 4 by 4 folded along the lines its statement draws, v2, left over right, then h2, top over bottom, and punched at D4, which opens it with its 4 corner cells punched. The goal asks the most holes of an open sheet punched through D4, 4, the task's key.",
   "scene": {
     "sheet": {
       "rows": 4,
       "cols": 4
     },
     "operations": {
-      "paper": {}
+      "paper": {
+        "lines": ["v2", "h2"]
+      }
+    },
+    "goal": {
+      "paper_holes": {
+        "cell": "D4"
+      }
     }
   },
   "seed": "0",
@@ -91,11 +98,47 @@
             "punched": ["A1", "A4", "D1", "D4"]
           }
         },
-        "goal": false
+        "goal": true
       }
     ]
   ],
   "proof": {
-    "undecided": "no-goal"
+    "key": 4,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "paper": {
+            "fold": {
+              "line": "v2",
+              "lay": "left"
+            }
+          }
+        },
+        {
+          "paper": {
+            "fold": {
+              "line": "h2",
+              "lay": "top"
+            }
+          }
+        },
+        {
+          "paper": {
+            "punch": {
+              "cell": "D4"
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "paper": {
+          "punched": ["A1", "A4", "D1", "D4"]
+        }
+      }
+    ]
   }
 }

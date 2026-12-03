@@ -4,7 +4,11 @@
 import { piece } from "./piece.js";
 import type { Sheet } from "./sheet.js";
 
-export const { operation: bishop, goal: bishopOn } = piece({
+export const {
+  operation: bishop,
+  goal: bishopOn,
+  reach: bishopReach,
+} = piece({
   name: "bishop",
   description:
     "A chess bishop: it goes any number of cells along a diagonal, past walls, but never onto or past a hole.",

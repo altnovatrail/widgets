@@ -3,6 +3,7 @@
 // scene's goal as the sheet shows it. The canvas draws this; the tests read it in Node.
 import { isObject } from "../../cores/json.js";
 import type { Scene } from "../../kinds/cells/kind.js";
+import { foldLines, type PaperOptions } from "../../kinds/cells/paper.js";
 import { cellAt, cellName, type Mark, marksOf, type State } from "../../kinds/cells/sheet.js";
 import { type Edge, type GridLine, gridLines } from "./geometry.js";
 
@@ -26,7 +27,7 @@ export interface Place {
   readonly mark?: Mark;
   /** A hole the punch made through the paper here. */
   readonly punched: boolean;
-  /** The goal asks this cell to carry the goal's colour. */
+  /** The goal names this cell: to carry the goal's colour, or a punch to go through it. */
   readonly goal: boolean;
   /** The pieces whose goal is to stand here, by their operations' names. */
   readonly targets: readonly string[];
@@ -55,7 +56,8 @@ export interface Picture {
   readonly pieces: readonly Piece[];
   /**
    * The lines whose tabs the learner folds by: every line of the grid where the scene folds and
-   * opens again; where it folds paper, those that cross the paper as it lies, none once it is opened.
+   * opens again; where it folds paper, those of the scene's lines that cross the paper as it lies, none
+   * once it is opened.
    */
   readonly lines: readonly GridLine[];
   /** The paper's edge, beyond which the lines' tabs stand. */
@@ -79,6 +81,7 @@ export interface Picture {
 type Options = {
   readonly color?: string;
   readonly cells?: readonly number[];
+  readonly cell?: number;
   readonly line?: { readonly name: string };
 };
 
@@ -131,7 +134,14 @@ export function picture(scene: Scene, state: State): Picture {
     scene.operations.find(({ op }) => op.name === name)?.options as Options | string | undefined;
   const goalName = scene.goal?.goal.name;
   const goal = scene.goal?.options as Options | string | number | undefined;
-  const goalCells = new Set(goalName === "cells_painted" ? ((goal as Options).cells ?? []) : []);
+  // The cells a goal names: those to carry its colour, or the one a punch is to go through.
+  const goalCells = new Set(
+    goalName === "cells_painted"
+      ? ((goal as Options).cells ?? [])
+      : goalName === "paper_holes" && (goal as Options).cell !== undefined
+        ? [(goal as Options).cell as number]
+        : [],
+  );
   const marks = marksOf(sheet, state);
   const { at, punched } = lying(scene, state);
   const layers = new Array<number>(sheet.rows * sheet.cols).fill(0);
@@ -184,10 +194,14 @@ export function picture(scene: Scene, state: State): Picture {
   const mirror = goalName === "mirror_symmetric" ? (goal as Options).line?.name : undefined;
   const extent = extentOf(places);
   // A fold of paper the rules take crosses the paper: its line lies past the paper's first row or
-  // column and not past its last.
+  // column and not past its last; where the scene draws lines, it is one a drawn line lies along now.
+  const paperOptions = scene.operations.find(({ op }) => op.name === "paper")?.options as
+    | PaperOptions
+    | undefined;
+  const drawn = paperOptions === undefined ? undefined : foldLines(sheet, paperOptions, state);
   const crosses = (line: GridLine) => {
     const [first, last] = line.vertical ? [extent.c0, extent.c1] : [extent.r0, extent.r1];
-    return line.k > first && line.k <= last;
+    return (drawn?.has(line.name) ?? true) && line.k > first && line.k <= last;
   };
   const lines = operations.has("fold")
     ? gridLines(sheet.rows, sheet.cols)

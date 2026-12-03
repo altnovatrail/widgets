@@ -1,12 +1,17 @@
 {
-  "description": "The course's task grid-56-d1-2: a sheet of 4 by 4 folded in half, then in half at right angles, and one place punched through its four layers, which opens the sheet with 4 cells punched. The scene has no goal: the count is read off the punch. A fold of the wider part over the narrower, a side that is not the line's, a place off the folded paper, a move that is both a fold and a punch, and any move after the punch are refused.",
+  "description": "The course's task grid-56-d1-2: a sheet of 4 by 4 folded in half along v2, then in half at right angles along h2, the lines the scene gives, and one place punched through its four layers, which opens the sheet with 4 cells punched. The goal asks the most holes of the open sheet, 4, the task's key. A fold along a line the scene does not give, a side that is not the line's, a place off the folded paper, a move that is both a fold and a punch, and any move after the punch are refused.",
   "scene": {
     "sheet": {
       "rows": 4,
       "cols": 4
     },
     "operations": {
-      "paper": {}
+      "paper": {
+        "lines": ["v2", "h2"]
+      }
+    },
+    "goal": {
+      "paper_holes": {}
     }
   },
   "seed": "0",
@@ -91,7 +96,7 @@
             "punched": ["B2", "B3", "C2", "C3"]
           }
         },
-        "goal": false
+        "goal": true
       },
       {
         "move": {
@@ -115,7 +120,7 @@
             }
           }
         },
-        "refused": "overhang"
+        "refused": "not-given"
       },
       {
         "move": {
@@ -181,6 +186,42 @@
     ]
   ],
   "proof": {
-    "undecided": "no-goal"
+    "key": 4,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "paper": {
+            "fold": {
+              "line": "v2",
+              "lay": "left"
+            }
+          }
+        },
+        {
+          "paper": {
+            "fold": {
+              "line": "h2",
+              "lay": "top"
+            }
+          }
+        },
+        {
+          "paper": {
+            "punch": {
+              "cell": "C3"
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "paper": {
+          "punched": ["B2", "B3", "C2", "C3"]
+        }
+      }
+    ]
   }
 }

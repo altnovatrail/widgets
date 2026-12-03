@@ -1,5 +1,5 @@
 {
-  "description": "The bishop of the course's task grid-56-d1-1 on C3 of a board of 5 by 5. The scene has no goal: the cells it moves to in one move are the first layer of the state graph, 8, the task's key. A bishop's move goes along a diagonal as far as it likes; a move along a row is refused.",
+  "description": "The bishop of the course's task grid-56-d1-1 on C3 of a board of 5 by 5. The goal counts the cells the bishop reaches in at least one move and at most one, 8, the task's key: C3 itself is no move. A bishop's move goes along a diagonal as far as it likes; a move along a row is refused.",
   "scene": {
     "sheet": {
       "rows": 5,
@@ -8,6 +8,12 @@
     "operations": {
       "bishop": {
         "cell": "C3"
+      }
+    },
+    "goal": {
+      "bishop_reach": {
+        "least": 1,
+        "most": 1
       }
     }
   },
@@ -31,7 +37,7 @@
           "marks": {},
           "bishop_at": "A1"
         },
-        "goal": false
+        "goal": true
       },
       {
         "move": {
@@ -43,7 +49,7 @@
           "marks": {},
           "bishop_at": "E5"
         },
-        "goal": false
+        "goal": true
       },
       {
         "move": {
@@ -56,6 +62,101 @@
     ]
   ],
   "proof": {
-    "undecided": "no-goal"
+    "key": 8,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [
+          {
+            "bishop": {
+              "to": "A1"
+            }
+          }
+        ],
+        [
+          {
+            "bishop": {
+              "to": "A5"
+            }
+          }
+        ],
+        [
+          {
+            "bishop": {
+              "to": "B2"
+            }
+          }
+        ],
+        [
+          {
+            "bishop": {
+              "to": "B4"
+            }
+          }
+        ],
+        [
+          {
+            "bishop": {
+              "to": "D2"
+            }
+          }
+        ],
+        [
+          {
+            "bishop": {
+              "to": "D4"
+            }
+          }
+        ],
+        [
+          {
+            "bishop": {
+              "to": "E1"
+            }
+          }
+        ],
+        [
+          {
+            "bishop": {
+              "to": "E5"
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "bishop_at": "A1"
+      },
+      {
+        "marks": {},
+        "bishop_at": "A5"
+      },
+      {
+        "marks": {},
+        "bishop_at": "B2"
+      },
+      {
+        "marks": {},
+        "bishop_at": "B4"
+      },
+      {
+        "marks": {},
+        "bishop_at": "D2"
+      },
+      {
+        "marks": {},
+        "bishop_at": "D4"
+      },
+      {
+        "marks": {},
+        "bishop_at": "E1"
+      },
+      {
+        "marks": {},
+        "bishop_at": "E5"
+      }
+    ]
   }
 }

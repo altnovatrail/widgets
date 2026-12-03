@@ -2,7 +2,7 @@
 // registry alone: its parts of the kind's schema, the reading of its parameters in a scene, and
 // its rules or its test of a state. The kind reads the sheet, dispatches a move to the operation
 // it names, and lists the moves of the scene's operations in the registry's order.
-import type { Json, Played, SceneError } from "../../cores/kind.js";
+import type { Ask, Json, Played, SceneError } from "../../cores/kind.js";
 import type { Sheet, State } from "./sheet.js";
 
 /**
@@ -42,19 +42,25 @@ export interface Goal<Options = unknown> {
   readonly schema: Schema;
   /**
    * The parameters, or undefined with their errors added, as an operation's are read, by the sheet
-   * and by the names of the operations the scene allows that the kind has — each named whether or
-   * not its own parameters read, and every one the kind has where the scene's operations are no
-   * map —, so that a goal which reads an operation's member of the state
-   * refuses a scene without that operation; a goal that reads the marks alone ignores them.
+   * and by the operations the scene allows that the kind has, each by its name with its parameters
+   * as read: undefined where they do not read, and for every operation the kind has where the
+   * scene's operations are no map, the scene refused either way. So a goal which reads an
+   * operation's member of the state refuses a scene without that operation, and one that needs
+   * the operation's parameters reads them; a goal that reads the marks alone ignores them.
    */
   read(
     value: unknown,
     sheet: Sheet,
     path: string,
     errors: SceneError[],
-    operations: ReadonlySet<string>,
+    operations: ReadonlyMap<string, unknown>,
   ): Options | undefined;
   meets(sheet: Sheet, options: Options, state: State): boolean;
+  /**
+   * What the goal asks of the scene's state graph where it is not the fewest moves: a count of the
+   * states that meet it, or the greatest or least measure of one.
+   */
+  asks?(sheet: Sheet, options: Options): Ask<State>;
 }
 
 /** The operations and goals of the kind, and the version of its schema they make. */

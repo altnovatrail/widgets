@@ -1,5 +1,5 @@
 {
-  "description": "The goat of the course's task grid-56-d4-4: a field of 4 rows of 5, the shed B2 to B4 cut out, a piece that steps from the peg on A2. The scene has no goal: the cells within 5 steps are the first six layers of the state graph, 1 + 2 + 2 + 2 + 3 + 3 = 13, the task's key. A step into the shed is refused.",
+  "description": "The goat of the course's task grid-56-d4-4: a field of 4 rows of 5, the shed B2 to B4 cut out, a piece that steps from the peg on A2. The goal counts the cells within 5 steps, the peg's own too, 1 + 2 + 2 + 2 + 3 + 3 = 13, the task's key: C3, round the shed's left end, is 5 steps away and counted, C4 is 6 and is not. A step into the shed is refused.",
   "scene": {
     "sheet": {
       "rows": 4,
@@ -10,6 +10,11 @@
       "step": {
         "cell": "A2"
       }
+    },
+    "goal": {
+      "step_reach": {
+        "most": 5
+      }
     }
   },
   "seed": "0",
@@ -18,7 +23,7 @@
       "marks": {},
       "step_at": "A2"
     },
-    "goal": false
+    "goal": true
   },
   "sequences": [
     [
@@ -40,7 +45,7 @@
           "marks": {},
           "step_at": "A1"
         },
-        "goal": false
+        "goal": true
       },
       {
         "move": {
@@ -52,7 +57,7 @@
           "marks": {},
           "step_at": "B1"
         },
-        "goal": false
+        "goal": true
       },
       {
         "move": {
@@ -64,11 +69,326 @@
           "marks": {},
           "step_at": "C1"
         },
+        "goal": true
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C2"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C3"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C4"
+        },
         "goal": false
       }
     ]
   ],
   "proof": {
-    "undecided": "no-goal"
+    "key": 13,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [],
+        [
+          {
+            "step": {
+              "to": "A1"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "A3"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "A1"
+            }
+          },
+          {
+            "step": {
+              "to": "B1"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "A3"
+            }
+          },
+          {
+            "step": {
+              "to": "A4"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "A1"
+            }
+          },
+          {
+            "step": {
+              "to": "B1"
+            }
+          },
+          {
+            "step": {
+              "to": "C1"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "A3"
+            }
+          },
+          {
+            "step": {
+              "to": "A4"
+            }
+          },
+          {
+            "step": {
+              "to": "A5"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "A1"
+            }
+          },
+          {
+            "step": {
+              "to": "B1"
+            }
+          },
+          {
+            "step": {
+              "to": "C1"
+            }
+          },
+          {
+            "step": {
+              "to": "C2"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "A1"
+            }
+          },
+          {
+            "step": {
+              "to": "B1"
+            }
+          },
+          {
+            "step": {
+              "to": "C1"
+            }
+          },
+          {
+            "step": {
+              "to": "D1"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "A3"
+            }
+          },
+          {
+            "step": {
+              "to": "A4"
+            }
+          },
+          {
+            "step": {
+              "to": "A5"
+            }
+          },
+          {
+            "step": {
+              "to": "B5"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "A1"
+            }
+          },
+          {
+            "step": {
+              "to": "B1"
+            }
+          },
+          {
+            "step": {
+              "to": "C1"
+            }
+          },
+          {
+            "step": {
+              "to": "C2"
+            }
+          },
+          {
+            "step": {
+              "to": "C3"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "A1"
+            }
+          },
+          {
+            "step": {
+              "to": "B1"
+            }
+          },
+          {
+            "step": {
+              "to": "C1"
+            }
+          },
+          {
+            "step": {
+              "to": "C2"
+            }
+          },
+          {
+            "step": {
+              "to": "D2"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "A3"
+            }
+          },
+          {
+            "step": {
+              "to": "A4"
+            }
+          },
+          {
+            "step": {
+              "to": "A5"
+            }
+          },
+          {
+            "step": {
+              "to": "B5"
+            }
+          },
+          {
+            "step": {
+              "to": "C5"
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "step_at": "A2"
+      },
+      {
+        "marks": {},
+        "step_at": "A1"
+      },
+      {
+        "marks": {},
+        "step_at": "A3"
+      },
+      {
+        "marks": {},
+        "step_at": "B1"
+      },
+      {
+        "marks": {},
+        "step_at": "A4"
+      },
+      {
+        "marks": {},
+        "step_at": "C1"
+      },
+      {
+        "marks": {},
+        "step_at": "A5"
+      },
+      {
+        "marks": {},
+        "step_at": "C2"
+      },
+      {
+        "marks": {},
+        "step_at": "D1"
+      },
+      {
+        "marks": {},
+        "step_at": "B5"
+      },
+      {
+        "marks": {},
+        "step_at": "C3"
+      },
+      {
+        "marks": {},
+        "step_at": "D2"
+      },
+      {
+        "marks": {},
+        "step_at": "C5"
+      }
+    ]
   }
 }

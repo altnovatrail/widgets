@@ -124,6 +124,29 @@ describe("the picture of a scene", () => {
     expect(picture(scene, { marks: {}, paper: { punched: [] } }).opened).toBe(true);
   });
 
+  test("gives the tabs of the lines the scene's paper folds along alone, and outlines a punch's cell", () => {
+    const scene = read({
+      sheet: { rows: 4, cols: 4 },
+      operations: { paper: { lines: ["h2", "v2"] } },
+      goal: { paper_holes: { cell: "D4" } },
+    });
+    const shown = picture(scene, cells.start(scene));
+    expect(shown.lines.map((l) => l.name)).toEqual(["v2", "h2"]);
+    expect(shown.places.filter((p) => p.goal).map((p) => p.name)).toEqual(["D4"]);
+    expect(shown.color).toBeUndefined();
+    const anywhere = read({
+      sheet: { rows: 4, cols: 4 },
+      operations: { paper: {} },
+      goal: { paper_holes: {} },
+    });
+    expect(picture(anywhere, cells.start(anywhere)).places.some((p) => p.goal)).toBe(false);
+    // A drawn line on the part laid over moves with it: v5 lies along v3 once v4 is folded.
+    const strip = read(vector("paper-drawn-lines.json").scene);
+    const laid = { marks: {}, paper: { folded: { A5: "A4", A6: "A3" } } };
+    expect(picture(strip, laid).lines.map((l) => l.name)).toEqual(["v3"]);
+    expect(picture(strip, cells.start(strip)).lines.map((l) => l.name)).toEqual(["v4", "v5"]);
+  });
+
   test("names a goal of symmetry's line and turn", () => {
     const mirror = read(vector("mirror-grid-56-d3-5.json").scene);
     expect(picture(mirror, cells.start(mirror)).mirror).toMatch(/^[vh][0-9]+$/);
@@ -197,6 +220,8 @@ describe("the drawing's words", () => {
     expect(lineLabel(false, 1, "ru")).toBe("Линия сгиба между рядами A и B");
     expect(refusal("wall", "en")).toBe("A wall is in the way.");
     expect(refusal("unheard-of", "ru")).toBe("Так ходить нельзя.");
+    expect(refusal("not-given", "en")).toBe("The paper is not folded along that line here.");
+    expect(refusal("not-given", "ru")).toBe("По этой линии здесь не сгибают.");
     expect(rowLetter(25)).toBe("Z");
     expect(text("en").distance(0)).toBe("The goal is reached.");
     expect(text("ru").distance(3)).toBe("Ходов до цели: 3");
@@ -217,7 +242,7 @@ describe("the widget of cells", () => {
   test("gives the shell the kind, its schema's version and a camera", () => {
     const drawing = {};
     const widget = cellsWidget(() => drawing as never);
-    expect(widget).toMatchObject({ name: "cells", version: "2.0", camera: true });
+    expect(widget).toMatchObject({ name: "cells", version: "2.1", camera: true });
     expect(widget.rules).toBe(cells);
     expect(widget.drawing({} as never)).toBe(drawing);
   });

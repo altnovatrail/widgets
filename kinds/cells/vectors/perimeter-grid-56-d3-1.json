@@ -1,0 +1,102 @@
+{
+  "description": "The course's task grid-56-d3-1: a playground on seven squares of a grid of 3 by 3, every square but A2 and B2, the gap in the middle from the top. The goal asks the perimeter of the green figure, 16, the task's key: the sides along the gap count too.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "A1": {
+          "color": "green"
+        },
+        "B1": {
+          "color": "green"
+        },
+        "C1": {
+          "color": "green"
+        },
+        "C2": {
+          "color": "green"
+        },
+        "C3": {
+          "color": "green"
+        },
+        "B3": {
+          "color": "green"
+        },
+        "A3": {
+          "color": "green"
+        }
+      }
+    },
+    "operations": {},
+    "goal": {
+      "perimeter": {
+        "color": "green"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "green"
+        },
+        "A3": {
+          "color": "green"
+        },
+        "B1": {
+          "color": "green"
+        },
+        "B3": {
+          "color": "green"
+        },
+        "C1": {
+          "color": "green"
+        },
+        "C2": {
+          "color": "green"
+        },
+        "C3": {
+          "color": "green"
+        }
+      }
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 16,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {
+          "A1": {
+            "color": "green"
+          },
+          "A3": {
+            "color": "green"
+          },
+          "B1": {
+            "color": "green"
+          },
+          "B3": {
+            "color": "green"
+          },
+          "C1": {
+            "color": "green"
+          },
+          "C2": {
+            "color": "green"
+          },
+          "C3": {
+            "color": "green"
+          }
+        }
+      }
+    ]
+  }
+}
