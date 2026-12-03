@@ -20,7 +20,56 @@
 - The row of epic E1 is its window from its first day, 2026-12-01, to the start of the session that archived it, 2026-12-02T00:44. The epic was seven tasks of documents, with no code. With 342 main calls, at least the 300 a reference needs, it is the repository's reference: a later row is compared with its 132.9 thousand for a main call and its 132.5 among the first 80. No threshold of a new analysis is met.
 - The row of epic E2 starts where E1's ends, 2026-12-02T00:44, not at the start of its first day, which would count E1's last tasks again; so it holds the session that archived E1 and planned E2, and the sessions of its first six tasks, to the start of the session of its last task, which archived it, 2026-12-02T03:06. The epic was the repository's first code. Its 158.4 thousand for a main call are 19% above the reference, 132.9, and its 157.0 among the first 80 are 18% above 132.5: under the threshold's 25%. `docs-budgets.json` raises no budget, and the repository is not a quarter old. No threshold is met, so no analysis is set.
 - The row of epic E3 starts where E2's ends, 2026-12-02T03:06, though its first day is the same 2026-12-02, so as not to count E2 again; so it holds four sessions of their own — the one that archived E2, the planning of E3, the putting off of the deletion of the drafts and the epic's first task — and then one session, from 2026-12-02T04:16, that ran the other eleven tasks, each in a subagent of its own, to the start of the subagent that archived the epic, 2026-12-02T09:50. That session's 53 main calls only led the tasks, and its subagents' 1,461 calls did them: the tasks' work is in the subagents' 185.6 thousand a call, which the threshold does not count. The 137.3 thousand for a main call are 3% above the reference, 132.9, and the 132.9 among the first 80 are 0.3% above 132.5: under the threshold's 25%. `docs-budgets.json` raises no budget, and the repository is not a quarter old. No threshold is met, so no analysis is set.
-- The row of epic E4 starts where E3's ends, 2026-12-02T09:50, and ends at the start of its archive in the same session, 2026-12-03T16:58. It holds three sessions: the planning of E4, a short one, and one orchestrator session that led all fourteen tasks, each in a subagent of its own, two at a time, merged them into the epic's branch and ran its checks — its 519 main calls and 3 compactions; the subagents' 3,722 calls did the tasks. Both conditions of the threshold are met. The 193.1 thousand for a main call are 45% above the reference, 132.9, over 519 main calls; by the analysis's first step, the 114.0 among a session's first 80 are 14% below 132.5, so the excess is the length of the orchestrator's session, not what the sessions read. `docs-budgets.json` has had four raises since the repository's first — the questions' table once, a section of the architecture three times, which the epic's last summary split into three and took back —: the analysis is a task of epic E5.
+- The row of epic E4 starts where E3's ends, 2026-12-02T09:50, and ends at the start of its archive in the same session, 2026-12-03T16:58. It holds three sessions, each leading its tasks in subagents of their own: the end of E3's orchestrator session, which went on past E3's archive to lead the tasks outside an epic between the two epics, its one compaction of the main calls, two more in its subagents; the planning of E4, a short one; and E4's orchestrator session, which led all fourteen tasks, two at a time, merged them into the epic's branch and ran its checks, with no compaction. Both conditions of the threshold are met. The 193.1 thousand for a main call are 45% above the reference, 132.9, over 519 main calls; by the analysis's first step, the 114.0 among a session's first 80 are 14% below 132.5, so the excess is the length of the two orchestrator sessions, not what the sessions read. `docs-budgets.json` has had four raises since the repository's first — the questions' table once, a section of the architecture three times, which the epic's last summary split into three and took back. Its analysis is measurements 1.2.
+
+Last analysis: measurements 1.2, 2026-12-03.
+
+### 1.2. The threshold met at epic E4: the budgets and the orchestrator's session
+
+**The measurement.** The window of E4's row, 2026-12-02T09:50 to 2026-12-03T16:58, read again on 2026-12-03 by `just -f spec/justfile tokens-report --project=-workspaces-widgets --since 2026-12-02T09:50 --until 2026-12-03T16:58`: 512 main calls at 191.2 thousand, against the row's 519 at 193.1, read while the last session ran — under 2% apart, which changes no conclusion. Its `--classes` counts only the executors of spec's orchestrator, started by `claude -p`, and finds none here. So each orchestrator session's transcript was read by a script of the analysis, not kept, which counts only numbers: the context of each main call, as tokens-report sums it; and what entered the context between calls, by kind — a tool's result by the tool and, for Bash, by what the command did, a subagent's report, a notification, a prompt, the model's own output —, in characters, as tokens at the window's 2.41 characters a token, and as what it carried: its tokens times the main calls from its entry to the session's next compaction or end. The raises are `git log -p docs-budgets.json`, and the sizes of the files and sections at each commit are measured as the documents' check measures them, a section its own text to the next heading.
+
+**The sessions.**
+
+| Session | Main calls | Context of a main call, k | By its calls in the window, 1–80 / 81–160 / 161–240 / 241 on, k | Compactions | Subagents' calls |
+|---|---|---|---|---|---|
+| E3's orchestrator, past E3's archive | 222 | 211.8 | 194.7 / 293.7 / 128.2 | 1, at its call 151, at 368 thousand | 1,301 |
+| the planning of E4 | 41 | 116.7 | — | 0 | 0 |
+| E4's orchestrator | 249 | 185.1 | 101.8 / 178.8 / 259.6 / 318.9 | 0; its largest call 323.9 thousand | 2,421 |
+
+- E4's orchestrator starts below the reference and gathers about 1.1 thousand tokens a call, 19 thousand a task, never dropping: from 101.8 thousand over its first 80 calls to 318.9 over its last; a compaction comes at 400 thousand, so an epic a few tasks longer would have compacted in the middle of its runs. E3's orchestrator entered the window already long, its first 80 calls here at 194.7, and fell to 128.2 after its compaction.
+- What E4's orchestrator gathered and what it carried, of the 46.1 million tokens of context its calls read:
+
+| What entered | Count | Tokens, k | Carried, M | Share of its context |
+|---|---|---|---|---|
+| its own output — commands, words to the author, the agents' briefs, thinking | 249 calls | 116.6 | 14.06 | 30.5% |
+| the subagents' reports, as messages, about 1.9 thousand tokens each | 15 | 28.1 | 3.94 | 8.6% |
+| notifications of a subagent or a run in the background | 69 | 27.5 | 3.67 | 8.0% |
+| files read by `sed`, `cat`, `grep` and the like | 80 | 33.0 | 4.43 | 9.6% |
+| merges into the epic's branch and their conflicts | 36 | 18.9 | 2.82 | 6.1% |
+| the start: instructions, the lists of skills, agents and tools, the memory | — | 21.8 | 5.00 | 10.9% |
+| the lists of tools as they change | 148 | 7.4 | 0.92 | 2.0% |
+| the author's prompts | 17 | 2.9 | 0.55 | 1.2% |
+| `git log`, `status`, `commit`, `diff`, `show` and `gh` | 41 | 9.9 | 1.67 | 3.6% |
+| the checks: `just ci`, Vitest, the documents' check | 39 | 7.9 | 0.88 | 1.9% |
+| the subagents' results as tools | 14 | 6.1 | 0.93 | 2.0% |
+
+  The rest of its context is the system prompt and the tools' definitions every call carries. The checks cost little, their logs already in files; the reports and the merges, with the commands that resolved the merges, are about a fifth of what it gathered.
+- What the threshold misses. The orchestrators' main calls only lead: $35.09 of the window's $315.18 at API prices, and the excess over the reference, about 30 million tokens of cache read, about $6 of it. The tasks ran in subagents: the fourteen of E4's tasks took 98 to 192 calls each, 2,026 calls at 200.8 thousand a call, 147.3 among each one's first 80 — 11% above the reference's 132.5, which the threshold does not count. Their sessions read the drawing's largest modules again and again, a part at a time: `drawing/cells/tablePlay.ts` and `drawing/cells/tableList.ts`, 52 and 57 KB, about 140 times each across the window.
+
+**The raises.**
+
+| Raise | Limit | Grew by | Since |
+|---|---|---|---|
+| `run/QUESTIONS.md`, 24 → 32 KB | the file | the rows «В реестр spec» waiting for spec's answer, 1–3 KB each, to 25.9 KB | the move to spec's tag that answered them took it to 17.0 KB, under the default limit, and the raise is taken back |
+| `architecture 3.9`, 24 → 32, 36 and 38 KB | the section | the kind `cells`, one section for its sheet, its operations and goals, its drawing and its handles, 24.5 KB at E4's planning — within 0.1 KB of its limit —, which ten tasks of E4 each grew by an operation and its goals or by its drawing, 0.3–2.9 KB a task, two of them at a time, to 38.5 KB | split by E4's summary into the kind, its operations and goals, and its drawing and handles, 13.9, 16.2 and 12.9 KB now, with no cut and no limit of its own |
+
+- No text was too long: each raise held new content once — a question for spec, an operation and its drawing —, with no history and no repeat. A limit was raised where a section had to be split: under two tasks at a time, raising a number is the change least likely to clash with the other task's edit of the same section, and the split waited for the summary.
+- The section of the operations of `cells` holds a paragraph an operation, 1–2.5 KB each, and its drawing's section a paragraph each too: they grow with every operation and will reach their limits in a few more.
+
+**What changes.**
+- The budgets: a raise is kept for a text that cannot be split along its parts — one table, one entry, one row —; the planning of an epic splits first a file or a section its tasks will grow that stands within a fifth of its limit, and a task that would still pass a limit splits the text along its parts instead of raising it. `docs-budgets.json` drops the questions' limit. That the documents' check could list what stands near its limit is a question for spec, В19.
+- The orchestrator: each executor rebases its commit onto the epic's branch, resolves the conflicts and takes the next free numbers itself before it reports, so the orchestrator merges fast-forward and resolves nothing; a report is at most 15 lines, a check's log a file; the orchestrator keeps the epic's state in a file of its scratchpad, so a compaction or a new session loses nothing. By the shares above, that moves the merges and part of the reports and commands out — an estimate of a seventh to a fifth of what it gathers, to be measured at the archive of the first epic run this way.
+- The session's length is not capped: its excess costs about $6 of an epic's $315, and a new session every few tasks would need the author, who is away while an epic runs. Whether the threshold should hold an orchestrator's main calls to a task session's reference at all, and count the tasks run in subagents, is a question for spec, В18. The re-reading of the drawing's largest modules is Д24.
 
 ## 2. State graphs of the kind `cells`
 

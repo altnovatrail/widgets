@@ -43,7 +43,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 ## Epics
 
 - **Table 1** is the current epic: its tasks in detail, run one at a time.
-- **Next epic.** Once table 1 is all checked, the author picks the next epic from [run/EPICS.md](run/EPICS.md) and splits it with Claude in plan mode into tasks of one review each, into table 1 and this file.
+- **Next epic.** Once table 1 is all checked, the author picks the next epic from [run/EPICS.md](run/EPICS.md) and splits it with Claude in plan mode into tasks of one review each, into table 1 and this file. Budgets (R44): the split measures the files and sections the tasks will grow, as `docs-check-repo` does — a section its own text to the next heading —, and splits each within a fifth of its limit along its parts before the tasks run; a task whose addition would pass a limit splits the text instead of raising it; a raise is only for a text that cannot be split — one table, one entry, one row.
+- **An epic led by one session** (R45): a subagent a task, each in its own worktree from the epic's branch, its brief a file and its own folder in the session's scratchpad; the executor rebases its one commit onto the epic's branch, resolves the conflicts and takes the next free R, В, Д and schema minor there, then reports in at most 15 lines; the orchestrator merges `--ff-only`, sends the executor back to rebase when the branch has moved, reads a check by its status and the end of its log, and keeps the epic's state — tasks running by agent, merged by commit, what waits for the author — in a file of its scratchpad.
 - **A done epic** goes to `docs/plan/<epic>.md`: bodies and gist sentences are there already (rule 9); move its description and table of tasks verbatim; questions and debt stay in `run/`; until the next epic, table 1 reads «Current epic — none» and names it as the last done epic; measure the epic's sessions — `just -f spec/justfile tokens-report --since <first day of the epic> --row` — as a row of the table of measurements of `docs/measurements.md`, which the first measurement starts, by the model of `spec/docs/measurements.md`; a new analysis once the measurement passes spec's threshold for one. Never read an archive whole: take the task cited.
 
 
@@ -58,7 +59,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 |---|---|---|---|---|---|
 | [x] | T44 | Д20: разбор `just ci` | Claude | да | — |
 | [x] | T45 | Д20: быстрый `just ci` | Claude | да | T44 |
-| [ ] | T43 | Анализ по порогу замера: повышения бюджетов и длинная сессия-оркестратор | Claude | да | — |
+| [x] | T43 | Анализ по порогу замера: повышения бюджетов и длинная сессия-оркестратор | Claude | да | — |
 | [x] | T15 | Д1: удалить черновики `docs/draft/` | Claude | — | — |
 | [x] | T46 | Переход на тег spec v0.26.0 | Claude | — | тег v0.26.0 spec |
 | [x] | T47 | В1: оболочка на протоколе виджета spec 1.0 | Claude | да | T46 |
@@ -78,17 +79,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 **Почему эпик такой.** Строка E5 `run/EPICS.md`. spec решил строки В1, В7, В12, В13 и В14 и выпускает их тегом v0.26.0: протокол виджета `widget-protocol/` 1.0 с тестами соответствия обеих сторон, файл бандла `<kind>.bundle.json` с дайджестами CSP, схему `withdrawn-bundles.json` с `dangerous_bundle` и архив выпуска `widget-protocol-<version>.tar.gz`. Автор при закрытии E4 (2026-12-03): первой задачей — разбор и ускорение `just ci` (Д20); в эпик входят T43, T15 — автор согласился удалить черновики, — В17 и долги `cells` Д6, Д19, Д21, Д22. При развёртывании (2026-12-03): эпик развёрнут до тега spec, переход на тег — задачей, когда тег выйдет; эпик ведёт одна сессия-оркестратор, как E4: агент на задачу, не больше двух сразу, задачи с замером времени — поодиночке, шаги автора и разбор решений, принятых без него, — в конце. Одна ветка `e5` на весь эпик; черновик PR открыт с развёртывания.
 
 **Не входит:** В15 и В16 — spec отнёс их к малой версии формата с первым интерактивным уроком, тег v0.26.0 их не несёт; следующие виды (E6); ключи таблицы классов `cells` на потом (E7).
-
-#### T43. Анализ по порогу замера: повышения бюджетов и длинная сессия-оркестратор
-
-- **Цель:** понять, почему в E4 бюджеты документов поднимались четыре раза и почему контекст главного вызова на 45% выше эталона, и решить, что менять, — по модели анализа `spec/docs/measurements.md`.
-- **Почему:** замер E4 (measurements 1.1) перешёл оба условия порога нового анализа: четыре повышения `docs-budgets.json` с первого: однажды — таблица вопросов `run/QUESTIONS.md`, трижды — раздел 3.9 устройства, который итог эпика разделил на три и чьё повышение убрал и 193,1 тыс. на главный вызов против эталона 132,9. Первые 80 вызовов сессии — 114,0, ниже эталона 132,5: превышение — длина одной сессии-оркестратора эпика, а не то, что читают сессии.
-- **Сделать:**
-  - по каждому повышению бюджета: что выросло и почему, нужен ли бюджет выше или текст короче, разделён ли файл или раздел, — `git log -p docs-budgets.json`;
-  - сессия-оркестратор: что занимает её контекст (отчёты агентов, разрешение конфликтов слияния, вывод проверок), три сжатия; что вынести в файлы или в агентов, — `just -f spec/justfile tokens-report --since 2026-12-02T09:50 --until 2026-12-03T16:58` и `--classes`;
-  - итог — раздел `docs/measurements.md` и, где нужно, правки бюджетов, документов или порядка работы оркестратора; что выходит за репозиторий — строкой «В реестр spec».
-- **Как проверить:** `docs-check-repo` зелёный; раздел анализа называет по каждому условию порога его причину и решение.
-- **Разделы:** measurements 1.1; `docs-budgets.json`; `run/QUESTIONS.md`; docs/architecture.md 3.9–3.11.
 
 #### T50. В17: где камера сначала встаёт на телефоне
 

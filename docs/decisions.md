@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R44.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R46.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -952,3 +952,35 @@
 - the label naming Shift and Enter on every scene with figures, Enter's words dropped — the scenes where a tap draws a figure keep the words they had, which a finger and a key share.
 
 — *Consequence:* `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/gesture.test.ts`; `drawing/cells/tablePlay.test.ts`; `drawing/cells/engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## The budgets of the documents
+
+**R44. A limit of `docs-budgets.json` is raised only for a text that cannot be split along its parts — one table, one entry of the log, one row —; a file or a section that grows by a part at a time is split instead: by the planning of an epic, before its tasks run, where the epic's tasks will grow a text that stands within a fifth of its limit, and by a task whose addition would still pass a limit, along the parts the text already has. A raise is taken back once the text is under the default limit again.**
+- **At the planning.** The session that splits an epic into tasks measures the files and sections its tasks will grow, as the documents' check measures them — a section its own text to the next heading —, and splits each within a fifth of its limit along its parts, as the kind `cells` is one section for the kind, one for its operations and goals and one for its drawing and handles; a section of one paragraph a part, as an operation, is split by groups of parts.
+- **In a task.** A task whose addition passes a limit splits the text along its parts, under headings of their own, in the same change; it does not raise the limit to leave the split for later.
+
+— *Why:* in one epic a section that held a whole kind was raised three times, from its limit to 38 KB, by tasks that each added an operation and its drawing, two of them at a time, and the epic's summary then split it into three sections with no cut; the questions' table was raised by questions waiting for spec, and spec's answer took it under the default limit again (measurements 1.2). No raise held a text too long: each was content that belonged in its section, which needed a split, not a cut. The section stood within 0.1 KB of its limit when the epic was planned, so the planning could have seen it; and with two tasks at a time editing one section, a raise was the change least likely to clash, so the split waited — a split before the tasks run clashes with none. Each raise counts toward a new analysis of the sessions' tokens, which three raises call for.
+
+— *Rejected:*
+- a raise in a task, the split left to the epic's summary — three raises in one epic, an analysis called for by what a split settles, and the section read whole by each task meanwhile;
+- a cut of the text to fit — the operations' paragraphs hold what a session building one needs, once each, with no history;
+- higher default limits for this repository — a limit is what keeps a section readable in one part, and one section grew past it by a whole kind's content.
+
+— *Consequence:* `docs-budgets.json`; `RUN.md`; `docs/measurements.md`.
+
+## An epic led by one orchestrator session
+
+**R45. An epic led by one session of this repository, a subagent for each task in a worktree of its own: each executor, before its one commit, rebases its work onto the epic's branch as it then stands, resolves the conflicts and takes the next free numbers — R, В, Д, a schema's minor version — there, so the orchestrator merges it fast-forward and resolves nothing; where the branch has moved meanwhile, the orchestrator sends the executor back to rebase again. A report is at most 15 lines, a check's output a file of the executor's own folder of the scratchpad; the brief is a file there too. The orchestrator keeps the epic's state — the tasks running, by agent, the tasks merged, by commit, what waits for the author — in a file of its scratchpad, so that a compaction or a new session loses nothing. The session's length is not capped.**
+- **The rebase.** A worktree shares the clone's branches, so the executor runs `git rebase <epic branch>` on its own commit; a number it took that the branch has taken meanwhile it renumbers in every file that names it — its task's body, the rows of `run/`, the log's opening.
+- **The merge.** `git merge --ff-only` of the executor's branch; if it is not fast-forward, the orchestrator does not resolve it: it continues the executor by its ID and has it rebase again.
+- **What the orchestrator reads.** The executor's report and a check's exit status and the end of its log; not the task's body or the documents the task needs, which the brief names for the executor.
+
+— *Why:* an orchestrator session gathers what enters it and never drops it: one epic's grew by about 19 thousand tokens a task, to 324 thousand by its fourteenth, under the compaction at 400 thousand that a longer epic would meet in the middle of its runs; of what it gathered, the merges and their conflicts and the reports were about a fifth, with the commands that resolved the merges besides (measurements 1.2). Conflicts are the executor's to resolve: it knows the change and holds its own context for it, and the numbers it takes are free only on the branch as it stands when it commits. A state in a file survives a compaction, which keeps only a summary. The excess of the orchestrator's main calls over a task session's reference cost about $6 of an epic's $315, the tasks themselves the rest, so the length of the session is no reason to stop an epic the author leaves to run.
+
+— *Rejected:*
+- the orchestrator merging and renumbering, as it did until now — the conflicts and renumbering in the one context that leads every task;
+- a new orchestrator session every few tasks — each needs the author's prompt, while an epic runs with the author away, for a saving of a few dollars;
+- a compaction earlier for the orchestrator alone — the compaction at 400 thousand is set for every session of the repository, and an earlier one drops more of what the session knows; with the state in a file it can be tried later, as a question for spec;
+- reports longer than 15 lines — the details are in the executor's commit and files, where the orchestrator reads them when it needs them.
+
+— *Consequence:* `RUN.md`; `docs/measurements.md`.
