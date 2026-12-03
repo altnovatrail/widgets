@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.5/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.0/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
   "type": "object",
@@ -682,12 +682,12 @@
           "unevaluatedProperties": false
         },
         "polyomino_placings": {
-          "description": "One figure lies on the sheet; the key counts the places it may lie on, two places one where they cover the same cells. The scene allows the operation polyomino alone, so that its states are the figures.",
+          "description": "One figure lies on the sheet; the key counts the places it may lie on, two places one where they cover the same cells. The scene allows the operation polyomino alone with pieces 1, so that its states are the one figure's places.",
           "type": "object",
           "unevaluatedProperties": false
         },
         "polyomino_shapes": {
-          "description": "One figure lies on the sheet; the key counts its shapes, two figures one shape where one moved, turned or turned over lies on the other. The scene allows the operation polyomino alone, so that its states are the figures.",
+          "description": "One figure lies on the sheet; the key counts its shapes, two figures one shape where one moved, turned or turned over lies on the other. The scene allows the operation polyomino alone with pieces 1, so that its states are the one figure's places.",
           "type": "object",
           "unevaluatedProperties": false
         }

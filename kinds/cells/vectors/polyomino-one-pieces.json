@@ -1,0 +1,28 @@
+{
+  "description": "A count of one figure's places on a scene that lets more than one figure lie at once: dominoes on 4 by 4 with no pieces given. The goal counts one figure, so the kind names the goal and asks for pieces 1, rather than build states of two figures that it never counts.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "A2"]]
+      }
+    },
+    "goal": {
+      "polyomino_placings": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/polyomino_placings",
+        "message": "a count of one figure takes pieces 1 of the operation polyomino, so that no second figure lies at once"
+      }
+    ]
+  }
+}

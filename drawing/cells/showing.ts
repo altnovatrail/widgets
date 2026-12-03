@@ -133,7 +133,31 @@ export function layerOf(layers: readonly (readonly Placed<State>[])[], state: St
 export interface SolverWords {
   distance(n: number): string;
   readonly unreachable: string;
+  /** The moves to the nearest state a count counts, 0 on one. */
+  counted(n: number): string;
+  readonly noneCounted: string;
+  /** The moves to a state of a maximum's or a minimum's extreme measure, 0 on one. */
+  best(n: number): string;
+  /** The goal met on a maximum or a minimum where its extreme can no longer be reached. */
+  readonly metShort: string;
+  /** The goal still within reach on a maximum or a minimum, but only short of its extreme. */
+  readonly short: string;
   readonly layered: string;
+}
+
+/**
+ * What the bar says of the distance, in the words of what the key asks: a count leads to a state
+ * counted, a maximum or a minimum to its extreme, and where that is lost while the goal is met or
+ * still within reach, it says so rather than that the goal cannot be reached.
+ */
+export function distanceLine(said: SolverWords, answers: Answers<State, Move>): string {
+  const { asks, distance, nearest } = answers;
+  if (asks === "count") return distance === null ? said.noneCounted : said.counted(distance);
+  if (asks === "max" || asks === "min") {
+    if (distance !== null) return said.best(distance);
+    if (nearest !== null) return nearest === 0 ? said.metShort : said.short;
+  }
+  return distance === null ? said.unreachable : said.distance(distance);
 }
 
 /**
@@ -172,7 +196,7 @@ export function solverLines(
   if (answers === undefined) return [];
   const lines: string[] = [];
   if (say.distance) {
-    lines.push(answers.distance === null ? said.unreachable : said.distance(answers.distance));
+    lines.push(distanceLine(said, answers));
   }
   if (say.graph) {
     const counts = answers.layers.map((layer, i) =>

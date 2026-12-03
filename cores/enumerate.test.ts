@@ -258,6 +258,25 @@ describe("the graph's distances aim at the key", () => {
     expect(graph.at([0, 2])).toMatchObject({ goal: true, distance: 0 });
     // A state that meets the goal but cannot reach the greatest measure, moving right and down.
     expect(graph.at([1, 2])).toMatchObject({ goal: true, distance: null });
+    expect(graph.asks).toBe("max");
+  });
+
+  test("and the nearest state that meets the goal, whatever its measure, told apart", () => {
+    const goal: readonly Cell[] = [
+      [0, 2],
+      [2, 2],
+    ];
+    const result = stateGraph(walker(), { rows: 3, columns: 3, goal, asks: "max" }, seed);
+    if (!result.ok) throw new Error("undecided");
+    const { graph } = result;
+    expect(graph.at([0, 0])).toMatchObject({ distance: 2, nearest: 2 });
+    // Met short of the best, then short of it with the goal still ahead.
+    expect(graph.at([2, 2])).toMatchObject({ goal: true, distance: null, nearest: 0 });
+    expect(graph.at([1, 0])).toMatchObject({ goal: false, distance: null, nearest: 3 });
+    const fewest = stateGraph(walker(), { rows: 3, columns: 3, goal }, seed);
+    if (!fewest.ok) throw new Error("undecided");
+    expect(fewest.graph.asks).toBe("fewest");
+    expect(fewest.graph.nodes.every((node) => node.nearest === node.distance)).toBe(true);
   });
 
   test("toward every state that meets the goal where it asks a count", () => {
@@ -269,6 +288,7 @@ describe("the graph's distances aim at the key", () => {
     if (!result.ok) throw new Error("undecided");
     expect(result.graph.at([0, 0])?.distance).toBe(2);
     expect(result.graph.at([2, 0])?.distance).toBe(0);
+    expect(result.graph.asks).toBe("count");
   });
 });
 

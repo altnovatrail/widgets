@@ -153,7 +153,7 @@ describe("the solver at a state", () => {
     const laid = read.value.lay(0);
     if (laid === undefined) throw new Error("no such view");
     const solver = read.value.lesson(laid, laid.state).solver;
-    expect(solver?.distance).toBe(3);
+    expect(solver).toMatchObject({ asks: "max", distance: 3, nearest: 1 });
     expect(solver?.best.map((stage) => stage.move)).toEqual(
       ["A1", "A2", "A3"].map((cell) => ({ paint: { cell } })),
     );

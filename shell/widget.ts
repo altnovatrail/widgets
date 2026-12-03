@@ -2,7 +2,7 @@
 // written against these and never touches the port: the shell reads the messages, keeps the
 // state, its version and its history, plays the learner's moves by the kind's rules, and tells
 // the host. No type of the DOM stands here: the drawing holds its own document.
-import type { Json, Kind } from "../cores/kind.js";
+import type { Ask, Json, Kind } from "../cores/kind.js";
 import type { Box, Mode, Size, Theme } from "../protocol/messages.js";
 
 /** The interface's settings, as init gives them and the notification settings changes them. */
@@ -68,8 +68,22 @@ export type Showing = "best_path" | "graph" | "distance";
 
 /** What the solver computes at the current state, on a scene with a goal, from its whole state graph. */
 export interface Answers<State extends Json, Move extends Json> {
-  /** The fewest moves from the current state to the goal; null where none can be reached. */
+  /**
+   * What the scene's key asks, which the distances serve: on a count they lead to the nearest
+   * state counted, on a maximum or a minimum to a state of the extreme measure.
+   */
+  readonly asks: Ask<State>["key"];
+  /**
+   * The fewest moves from the current state to the goal — on a maximum or a minimum, to its
+   * extreme measure —; null where none can be reached.
+   */
   readonly distance: number | null;
+  /**
+   * The fewest moves from the current state to any state that meets the goal, whatever its
+   * measure; null where none can be reached. It differs from the distance only on a maximum or a
+   * minimum, where the goal can be met short of its extreme.
+   */
+  readonly nearest: number | null;
   /** Every move the rules take from the current state, in the kind's order, with its outcome. */
   readonly next: readonly Next<State, Move>[];
   /** The best path from the current state to the goal: none at the goal or where it cannot be reached. */

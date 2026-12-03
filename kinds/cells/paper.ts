@@ -89,19 +89,26 @@ function extentOf(sheet: Sheet, places: readonly number[]): Extent {
 
 /**
  * The places that a fold along the line, laying the given side over the other, gives the cells;
- * or the rules' short reason to refuse it: a line outside the paper, a side that is not the line's,
- * a part laid over that is wider than the other.
+ * or the rules' short reason to refuse it, read in the order of the move's parts, so that the
+ * reason named is one a change of that part alone may cure: the line — outside the paper, or where
+ * the scene draws lines, one that no drawn line lies along now —, then the side, not the line's,
+ * then the two together, a part laid over that is wider than the other. A side or a width named
+ * on a line no side of which folds would send the learner to the other side, refused again.
  */
 function folded(
   sheet: Sheet,
   places: readonly number[],
   line: PaperLine,
   lay: string,
+  drawn: ReadonlySet<string> | undefined,
 ): number[] | string {
   const e = extentOf(sheet, places);
   const [first, last] = line.vertical ? [e.c0, e.c1] : [e.r0, e.r1];
   if (line.k <= first || line.k > last) {
     return "no-line";
+  }
+  if (drawn !== undefined && !drawn.has(line.name)) {
+    return "not-given";
   }
   const [before, after] = line.vertical ? sides.vertical : sides.horizontal;
   if (lay !== before && lay !== after) {
@@ -336,14 +343,9 @@ export const paper: Operation<PaperOptions> = {
       const name = string(fold.line, "/fold/line", errors, linePattern, "");
       const line = options.lines.find((l) => l.name === name);
       const lay = typeof fold.lay === "string" ? fold.lay : "";
-      const after = line === undefined ? "no-line" : folded(sheet, places, line, lay);
-      // A line off the paper is no line wherever the scene draws; one on it that no drawn line
-      // lies along now is not the scene's.
       const drawn =
         options.drawn === undefined ? undefined : drawnNow(sheet, places, options.drawn);
-      if (after !== "no-line" && drawn !== undefined && !drawn.has(name ?? "")) {
-        return refuse("not-given");
-      }
+      const after = line === undefined ? "no-line" : folded(sheet, places, line, lay, drawn);
       return typeof after === "string"
         ? refuse(after)
         : { ok: true, state: { ...state, paper: foldedJson(sheet, after) } };
@@ -374,11 +376,8 @@ export const paper: Operation<PaperOptions> = {
     const moves: Json[] = [];
     const drawn = options.drawn === undefined ? undefined : drawnNow(sheet, places, options.drawn);
     for (const line of options.lines) {
-      if (drawn !== undefined && !drawn.has(line.name)) {
-        continue;
-      }
       for (const lay of line.vertical ? sides.vertical : sides.horizontal) {
-        if (typeof folded(sheet, places, line, lay) !== "string") {
+        if (typeof folded(sheet, places, line, lay, drawn) !== "string") {
           moves.push({ fold: { line: line.name, lay } });
         }
       }

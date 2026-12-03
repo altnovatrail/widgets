@@ -909,14 +909,16 @@ describe("what the two drawings share", () => {
       parts: ["B2"],
       solver: {
         shows: ["best_path" as const],
+        asks: "fewest" as const,
         distance: 4,
+        nearest: 4,
         next: [],
         best: [{ move: { fold: { line: "v1" } }, state: start }],
         layers: [],
       },
     };
     const tutor = {
-      answers: { distance: 4, next: [], best: [], layers: [] },
+      answers: { asks: "fewest" as const, distance: 4, nearest: 4, next: [], best: [], layers: [] },
       shows: new Set(["outcomes" as const]),
     };
     expect(sheetMarks(shown, lesson, tutor, ["C3"], "D4")).toEqual([

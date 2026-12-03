@@ -127,6 +127,12 @@ const words = {
       "Tap the figure's other cells, or press Enter on them, then once more on one of them to lay it.",
     distance: (n: number) => (n === 0 ? "The goal is reached." : `Moves to the goal: ${n}`),
     unreachable: "The goal can no longer be reached.",
+    counted: (n: number) =>
+      n === 0 ? "This state is one of those counted." : `Moves to a state counted: ${n}`,
+    noneCounted: "No state counted can be reached from here.",
+    best: (n: number) => (n === 0 ? "The best is reached." : `Moves to the best: ${n}`),
+    metShort: "The goal is met, but its best can no longer be reached.",
+    short: "The goal can still be met, but no longer at its best.",
     layered: "States by moves from the start",
   },
   ru: {
@@ -170,6 +176,14 @@ const words = {
       "Коснись остальных клеток фигуры или нажми на них Enter, потом ещё раз на одной из них, чтобы положить её.",
     distance: (n: number) => (n === 0 ? "Цель достигнута." : `Ходов до цели: ${n}`),
     unreachable: "Цели отсюда уже не достичь.",
+    counted: (n: number) =>
+      n === 0
+        ? "Это состояние — одно из тех, что считают."
+        : `Ходов до состояния, которое считают: ${n}`,
+    noneCounted: "Отсюда не достичь ни одного состояния, которое считают.",
+    best: (n: number) => (n === 0 ? "Лучшее достигнуто." : `Ходов до лучшего: ${n}`),
+    metShort: "Цель достигнута, но лучшего уже не достичь.",
+    short: "Цель ещё достижима, но уже не лучшим образом.",
     layered: "Состояния по числу ходов от начала",
   },
 } as const;

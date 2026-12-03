@@ -26,6 +26,13 @@ export interface StateNode<State, Move> {
    * the goal asks a maximum or a minimum, one of that measure —; null where none can be reached.
    */
   readonly distance: number | null;
+  /**
+   * The fewest moves from the state to any state that meets the goal, whatever its measure; null
+   * where none can be reached. It is the distance but where the goal asks a maximum or a minimum,
+   * so that a state met short of the extreme measure, or one that can still meet the goal only
+   * short of it, is told from one where the goal cannot be met at all.
+   */
+  readonly nearest: number | null;
   /** Every move the rules take from the state, in the kind's order, a move that changes nothing among them. */
   readonly next: readonly Edge<Move>[];
   /** The state and move it was first reached by; null for the scene's own state. */
@@ -33,6 +40,8 @@ export interface StateNode<State, Move> {
 }
 
 export interface StateGraph<State, Move> {
+  /** What the key asks, the fewest moves where the kind does not say: what the distances serve. */
+  readonly asks: Ask<State>["key"];
   readonly nodes: readonly StateNode<State, Move>[];
   /** The indices of the states of each layer, the scene's own state alone in layer 0. */
   readonly layers: readonly (readonly number[])[];
@@ -80,6 +89,7 @@ interface Building<State, Move> {
   readonly layer: number;
   readonly goal: boolean;
   distance: number | null;
+  nearest: number | null;
   readonly next: Edge<Move>[];
   readonly parent: { readonly from: number; readonly move: Move } | null;
 }
@@ -130,6 +140,7 @@ function search<Scene, State extends Json, Move extends Json>(
       layer,
       goal: kind.meets(scene, state),
       distance: null,
+      nearest: null,
       next: [],
       parent,
     });
@@ -176,12 +187,21 @@ function search<Scene, State extends Json, Move extends Json>(
   }
 
   const ask = asked(kind, scene);
-  const targets =
+  const before = movesInto(nodes);
+  const nearest = distances(
+    before,
+    nodes.filter((node) => node.goal).map((node) => node.index),
+  );
+  const distance =
     ask.key === "max" || ask.key === "min"
-      ? (extreme(nodes, ask.key, ask.measure)?.at ?? [])
-      : nodes.filter((node) => node.goal).map((node) => node.index);
-  distances(nodes, targets);
+      ? distances(before, extreme(nodes, ask.key, ask.measure)?.at ?? [])
+      : nearest;
+  for (const node of nodes) {
+    node.distance = distance[node.index] ?? null;
+    node.nearest = nearest[node.index] ?? null;
+  }
   const graph: StateGraph<State, Move> = {
+    asks: ask.key,
     nodes,
     layers,
     at: (state) => {
@@ -207,31 +227,41 @@ function asked<Scene, State extends Json, Move extends Json>(
   return (kind.hasGoal(scene) ? kind.asks?.(scene) : undefined) ?? { key: "fewest" };
 }
 
-// Each state's distance to the states the key aims at: a search by layers backwards from them.
-function distances<State, Move>(nodes: Building<State, Move>[], targets: readonly number[]): void {
+// The states each state is reached from by one move, by its index.
+function movesInto<State, Move>(nodes: readonly Building<State, Move>[]): number[][] {
   const before: number[][] = nodes.map(() => []);
   for (const node of nodes) {
     for (const edge of node.next) {
       (before[edge.to] as number[]).push(node.index);
     }
   }
+  return before;
+}
+
+// Each state's fewest moves to the targets, by its index, null where none can be reached: a search
+// by layers backwards from them.
+function distances(
+  before: readonly (readonly number[])[],
+  targets: readonly number[],
+): (number | null)[] {
+  const found: (number | null)[] = before.map(() => null);
   let current: number[] = [...targets];
   for (const index of current) {
-    (nodes[index] as Building<State, Move>).distance = 0;
+    found[index] = 0;
   }
   for (let distance = 1; current.length > 0; distance++) {
-    const found: number[] = [];
+    const next: number[] = [];
     for (const to of current) {
-      for (const from of before[to] as number[]) {
-        const node = nodes[from] as Building<State, Move>;
-        if (node.distance === null) {
-          node.distance = distance;
-          found.push(from);
+      for (const from of before[to] as readonly number[]) {
+        if (found[from] === null) {
+          found[from] = distance;
+          next.push(from);
         }
       }
     }
-    current = found;
+    current = next;
   }
+  return found;
 }
 
 // The moves by which the search first reached a state, from the scene: a path of the fewest moves.

@@ -324,7 +324,7 @@
     },
     {
       "name": "show_best_path",
-      "description": "Show on the sheet the solver's best path from the state now to the goal: the parts each move acts on, numbered in turn. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
+      "description": "Show on the sheet the solver's best path from the state now to the goal — where the key is a count, to the nearest state counted; a maximum or a minimum, to its best —: the parts each move acts on, numbered in turn. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -334,7 +334,7 @@
     },
     {
       "name": "show_outcomes",
-      "description": "Mark on the sheet each move the learner can make now by what it does to the fewest moves left to the goal: closer, as far, farther, or where the goal can no longer be reached. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
+      "description": "Mark on the sheet each move the learner can make now by what it does to the fewest moves left to the goal, as the best path leads: closer, as far, farther, or where the goal — on a maximum or a minimum, its best — can no longer be reached. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -344,7 +344,7 @@
     },
     {
       "name": "show_distance",
-      "description": "Say in the widget's bar the fewest moves left from the state now to the goal, or that it can no longer be reached. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
+      "description": "Say in the widget's bar the fewest moves left from the state now to the goal, as the best path leads, or that it can no longer be reached; on a maximum or a minimum whose best can no longer be reached, that the goal is met, or can still be met, short of its best. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

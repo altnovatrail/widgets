@@ -81,8 +81,9 @@ export function sceneGraph<Scene, State extends Json, Move extends Json>(
 }
 
 /**
- * What the solver computes at a state from its scene's whole graph: the distance to the goal, each
- * move with its outcome, the best path and the layers; undefined where the graph lacks the state.
+ * What the solver computes at a state from its scene's whole graph: what the key asks, the distance
+ * to the goal and to any state that meets it, each move with its outcome, the best path and the
+ * layers; undefined where the graph lacks the state.
  */
 export function answersAt<State extends Json, Move extends Json>(
   { graph, layers }: Graph<State, Move>,
@@ -111,7 +112,14 @@ export function answersAt<State extends Json, Move extends Json>(
     current = graph.nodes[edge.to] as StateNode<State, Move>;
     best.push({ move: edge.move, state: current.state });
   }
-  return { distance: node.distance, next, best, layers };
+  return {
+    asks: graph.asks,
+    distance: node.distance,
+    nearest: node.nearest,
+    next,
+    best,
+    layers,
+  };
 }
 
 /** A lesson's segment, read and played. */

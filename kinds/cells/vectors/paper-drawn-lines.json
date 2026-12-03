@@ -1,5 +1,5 @@
 {
-  "description": "Lines drawn on the open sheet move with the part laid over: a strip of 1 by 6 with the lines v4 and v5 drawn. Its right part folded over along v4 lays v5 along v3, where the paper then folds, and the punch at A3 goes through the 4 layers there, the most holes, the key; folded the other way round the strip takes 3 layers at most. A line on the paper that no drawn line lies along is refused, and so is v5 once it lies elsewhere, off the paper.",
+  "description": "Lines drawn on the open sheet move with the part laid over: a strip of 1 by 6 with the lines v4 and v5 drawn. Its right part folded over along v4 lays v5 along v3, where the paper then folds, and the punch at A3 goes through the 4 layers there, the most holes, the key; folded the other way round the strip takes 3 layers at most. A line on the paper that no drawn line lies along is refused, and so is v5 once it lies elsewhere, off the paper. A fold is refused by its parts in turn: v1, not drawn, though laying its right part over would lay the wider one; then a side not the line's; then the wider part laid over.",
   "scene": {
     "sheet": {
       "rows": 1,
@@ -104,6 +104,41 @@
           }
         },
         "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v1",
+              "lay": "right"
+            }
+          }
+        },
+        "refused": "not-given"
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v4",
+              "lay": "top"
+            }
+          }
+        },
+        "refused": "no-side"
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v5",
+              "lay": "left"
+            }
+          }
+        },
+        "refused": "overhang"
       }
     ]
   ],

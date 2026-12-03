@@ -130,6 +130,19 @@ describe("the lines a scene gives", () => {
     expect(refusal(scene, start, fold("v2", "left"))).toBe("played");
   });
 
+  test("refuse in the order of the move's parts: the line, then the side, then the part's width", () => {
+    const start = cells.start(scene);
+    // v1 laid right would lay the wider part over, and top is no side of it: the line is named.
+    expect(refusal(scene, start, fold("v1", "right"))).toBe("not-given");
+    expect(refusal(scene, start, fold("v1", "top"))).toBe("not-given");
+    expect(refusal(scene, start, fold("v9", "top"))).toBe("no-line");
+    const edge = read({ sheet: { rows: 4, cols: 4 }, operations: { paper: { lines: ["v1"] } } });
+    const open = cells.start(edge);
+    expect(refusal(edge, open, fold("v1", "top"))).toBe("no-side");
+    expect(refusal(edge, open, fold("v1", "right"))).toBe("overhang");
+    expect(refusal(edge, open, fold("v1", "left"))).toBe("played");
+  });
+
   test("are found past a hole beside them, and none where only holes lie along one", () => {
     const holed = read({
       sheet: { rows: 2, cols: 3, holes: ["A1", "B2"] },

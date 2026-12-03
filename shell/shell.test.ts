@@ -1233,7 +1233,9 @@ describe("a lesson's segment", () => {
       parts: [],
       solver: {
         shows: [],
+        asks: "fewest",
         distance: 2,
+        nearest: 2,
         next: [
           { move: { add: 1 }, state: { count: 1 }, distance: 2, outcome: "same" },
           { move: { add: 2 }, state: { count: 2 }, distance: 1, outcome: "closer" },
