@@ -304,12 +304,17 @@ export async function stood(page: Tab): Promise<void> {
  * Opens a scene with its motion on a page with the clock, at the eye's other place if turned, the
  * clock paused once the widget is ready and has its size.
  */
-export async function openPaused(page: Tab, scene: unknown, turned = false): Promise<void> {
+export async function openPaused(
+  page: Tab,
+  scene: unknown,
+  turned = false,
+  seed = "0",
+): Promise<void> {
   await page.clock.resume();
   await page.evaluate((params) => (globalThis as unknown as Page).host.open(params), {
     scene,
     mode: "grown_up",
-    seed: "0",
+    seed,
     language: "en",
     theme: "light",
     reduced_motion: false,
@@ -448,7 +453,7 @@ export function playShare(url: string): void {
           const page = clocked.tab;
           for (const sequence of vector.sequences) {
             for (const turned of [false, true]) {
-              await openPaused(page, vector.scene, turned);
+              await openPaused(page, vector.scene, turned, vector.seed);
               let version = 0;
               for (const step of sequence) {
                 if (step.state === undefined) continue;
