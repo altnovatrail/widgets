@@ -1,14 +1,18 @@
 // What the drawing shows of a scene and a state, worked out apart from the document: each place of
-// the sheet with what lies on it, the walls, the pieces, the lines a fold may follow, and the
-// scene's goal as the sheet shows it. The canvas draws this; the tests read it in Node.
+// the sheet with what lies on it, the walls, the sides cut, the marks of nodes and sides, the
+// pieces, the lines a fold may follow, and the scene's goal as the sheet shows it. The canvas draws
+// this; the tests read it in Node.
 import { isObject } from "../../cores/json.js";
+import { cutsOf } from "../../kinds/cells/cut.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { foldLines, type PaperOptions } from "../../kinds/cells/paper.js";
 import { isClosed, type PathEnd, type PathOptions, pathOf } from "../../kinds/cells/path.js";
 import { laidOf, type PolyominoOptions } from "../../kinds/cells/polyomino.js";
 import { cellAt, cellName, type Mark, marksOf, type State } from "../../kinds/cells/sheet.js";
+import { type GridNode, nodeAt, type Side, sideAt, sideCells } from "../../kinds/cells/side.js";
 import { countedOf, isLeft, type SieveOptions } from "../../kinds/cells/sieve.js";
 import { type Edge, type GridLine, gridLines } from "./geometry.js";
+import type { Toward } from "./gesture.js";
 
 /** A place of the sheet: a cell's own square, with what lies on it now. */
 export interface Place {
@@ -44,6 +48,14 @@ export interface Place {
   readonly crossed: boolean;
   /** The cell's number is a width the sieve counts out by: one still to count, or one counted. */
   readonly width?: "open" | "counted";
+  /** The cell's sides cut, from the top round to the left. */
+  readonly cut: readonly Toward[];
+}
+
+/** A node or a side of the grid with the mark the scene gives it. */
+export interface Marked<T> {
+  readonly at: T;
+  readonly mark: Mark;
 }
 
 /** A wall, between two cells side by side, as a segment of the grid in cells. */
@@ -69,6 +81,10 @@ export interface Picture {
   readonly cols: number;
   readonly places: readonly Place[];
   readonly walls: readonly Wall[];
+  /** The sides the state has cut, where the scene cuts, in the order of the lines. */
+  readonly cuts: readonly Side[];
+  readonly nodeMarks: readonly Marked<GridNode>[];
+  readonly sideMarks: readonly Marked<Side>[];
   readonly pieces: readonly Piece[];
   /** The path the state draws, its cells in order, where the scene draws one and the rules draw it. */
   readonly path?: { readonly cells: readonly number[]; readonly closed: boolean };
@@ -102,6 +118,9 @@ export interface Picture {
   /** The cells the figures laid cover, where the scene lays figures. */
   readonly covered?: ReadonlySet<number>;
 }
+
+/** A cell's sides, from the top round to the left. */
+const AROUND: readonly Toward[] = ["top", "right", "bottom", "left"];
 
 // What a scene's operation or goal holds, as the kind read it: a colour alone, a cell by its index,
 // or an object of its own form.
@@ -208,6 +227,17 @@ export function picture(scene: Scene, state: State): Picture {
     | SieveOptions
     | undefined;
   const counted = sieve === undefined ? [] : (countedOf(sieve, state) ?? []);
+  // The sides cut, as the rules read them: none where the state holds cuts they never make.
+  const cuts =
+    operations.has("cut") && cutsOf(sheet, state) !== undefined
+      ? (state.cut as readonly string[]).map((name) => sideAt(sheet, name) as Side)
+      : [];
+  const cutSides = new Map<number, Toward[]>();
+  for (const side of cuts) {
+    const [a, b] = sideCells(sheet, side) as [number, number];
+    cutSides.set(a, [...(cutSides.get(a) ?? []), side.vertical ? "right" : "bottom"]);
+    cutSides.set(b, [...(cutSides.get(b) ?? []), side.vertical ? "left" : "top"]);
+  }
   const places = Array.from({ length: sheet.rows * sheet.cols }, (_, index): Place => {
     const hole = sheet.holes.has(index);
     const count = layers[index] ?? 0;
@@ -239,6 +269,7 @@ export function picture(scene: Scene, state: State): Picture {
       ...(number === undefined ? {} : { number }),
       crossed: sieve !== undefined && number !== undefined && !isLeft(sieve, counted, number),
       ...(width === undefined ? {} : { width }),
+      cut: AROUND.filter((toward) => cutSides.get(index)?.includes(toward) === true),
     };
   });
   const walls: Wall[] = [];
@@ -282,6 +313,15 @@ export function picture(scene: Scene, state: State): Picture {
     cols: sheet.cols,
     places,
     walls,
+    cuts,
+    nodeMarks: [...(sheet.nodeMarks ?? [])].map(([name, mark]) => ({
+      at: nodeAt(sheet, name) as GridNode,
+      mark,
+    })),
+    sideMarks: [...(sheet.sideMarks ?? [])].map(([name, mark]) => ({
+      at: sideAt(sheet, name) as Side,
+      mark,
+    })),
     pieces,
     ...(path === undefined ? {} : { path }),
     lines,
@@ -322,6 +362,7 @@ export function placeLook(place: Place, pieces: readonly Piece[]): string {
     place.crossed,
     place.width ?? null,
     place.onPath,
+    place.cut,
   ]);
 }
 

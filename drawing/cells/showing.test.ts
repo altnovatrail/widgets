@@ -21,7 +21,7 @@ const red = (names: readonly string[]): State => ({
   marks: Object.fromEntries(names.map((cell) => [cell, { color: "red" }])),
 });
 
-test("a move acts on the line it folds along, or the cell it paints, punches or goes to", () => {
+test("a move acts on the line it folds along, the cell it paints, punches or goes to, or the cells a cut parts", () => {
   expect(moveParts(shown, { fold: { line: "v1" } })).toEqual(["v1"]);
   expect(moveParts(shown, { paint: { cell: "B2" } })).toEqual(["B2"]);
   expect(moveParts(shown, { paper: { fold: { line: "h1", lay: "top" } } })).toEqual(["h1"]);
@@ -34,6 +34,11 @@ test("a move acts on the line it folds along, or the cell it paints, punches or 
     "B1",
   ]);
   expect(moveParts(shown, { polyomino: { lift: { cell: "B2" } } })).toEqual(["B2"]);
+  // A cut acts on the cells either side of its side, those on the sheet.
+  expect(moveParts(shown, { cut: { side: "v1:B" } })).toEqual(["B1", "B2"]);
+  expect(moveParts(shown, { cut: { side: "h1:3" } })).toEqual(["A3", "B3"]);
+  expect(moveParts(shown, { cut: { side: "h0:2" } })).toEqual(["A2"]);
+  expect(moveParts(shown, { cut: { side: "v3:A" } })).toEqual(["A3"]);
 });
 
 const answers: Answers<State, Move> = {

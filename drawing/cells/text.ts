@@ -114,6 +114,11 @@ const words = {
     horizontal: (a: string, b: string) => `Fold line between rows ${a} and ${b}`,
     sheet: (rows: number, cols: number) =>
       `A sheet of ${rows} by ${cols} cells. Arrows move between cells, Enter acts on a cell; the lines' tabs fold.`,
+    cutKeys: "Shift and an arrow cut the cell's side that way.",
+    cutHow:
+      "To cut a side, tap near it, drag across it onto the next cell, or press Shift and an arrow.",
+    cut: "cut",
+    toward: { top: "above", right: "right", bottom: "below", left: "left" },
     distance: (n: number) => (n === 0 ? "The goal is reached." : `Moves to the goal: ${n}`),
     unreachable: "The goal can no longer be reached.",
     layered: "States by moves from the start",
@@ -146,6 +151,11 @@ const words = {
     horizontal: (a: string, b: string) => `Линия сгиба между рядами ${a} и ${b}`,
     sheet: (rows: number, cols: number) =>
       `Лист ${rows} на ${cols} клеток. Стрелки — по клеткам, Enter — действие с клеткой; кружки у линий складывают лист.`,
+    cutKeys: "Shift со стрелкой режет сторону клетки в ту сторону.",
+    cutHow:
+      "Чтобы разрезать сторону, коснись её, протяни через неё на соседнюю клетку или нажми Shift со стрелкой.",
+    cut: "разрез",
+    toward: { top: "сверху", right: "справа", bottom: "снизу", left: "слева" },
     distance: (n: number) => (n === 0 ? "Цель достигнута." : `Ходов до цели: ${n}`),
     unreachable: "Цели отсюда уже не достичь.",
     layered: "Состояния по числу ходов от начала",
@@ -172,6 +182,9 @@ export function placeLabel(place: Place, picture: Picture, lang: Language): stri
   if (place.layers > 1) parts.push(said.layers(place.layers));
   if (place.mark?.color !== undefined) parts.push(colors[lang][place.mark.color] as string);
   if (place.mark?.number !== undefined) parts.push(String(place.mark.number));
+  if (place.cut.length > 0) {
+    parts.push(`${said.cut}: ${place.cut.map((toward) => said.toward[toward]).join(", ")}`);
+  }
   if (place.punched) parts.push(said.punched);
   if (place.onPath) parts.push(said.onPath);
   if (place.goal) parts.push(said.aim[picture.aim]);

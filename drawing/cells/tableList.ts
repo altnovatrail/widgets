@@ -1,7 +1,7 @@
 // What the canvas draws of the sheet in perspective, worked out apart from the document as a list
 // in the order it is drawn — the sheet's shadow, the names of its rows and columns lying on the
-// table, its cells with what lies on them, its walls, the mirror line or the centre of a turn, the
-// path, the tabs of its lines, the flap turning over a line, farthest cell first, and the pieces —, and over
+// table, its cells with what lies on them, its walls, its sides cut, the marks of its nodes and
+// sides, the mirror line or the centre of a turn, the path, the tabs of its lines, the flap turning over a line, farthest cell first, and the pieces —, and over
 // it the marks and the cells' names, each item with its points already on the canvas and its
 // colour a token of the look with a shade. The canvas only plays the list through `replay`. A sheet
 // that folds and is painted is the prototype's, in its order, numbers and tones, which the tests
@@ -9,10 +9,12 @@
 // light stage the flap reads apart, and for a hole and a goal's cells, which read on either stage
 // as the rest of what the prototype lacks does: a hole dark with a whole edge, a goal outlined in
 // its colour over a band of the ink that reads on it.
+import type { Mark } from "../../kinds/cells/sheet.js";
+import type { GridNode, Side as GridSide } from "../../kinds/cells/side.js";
 import type { Edge, GridLine } from "./geometry.js";
 import { LEAST_TEXT } from "./geometry.js";
 import type { Side } from "./gesture.js";
-import type { Extent, Wall } from "./picture.js";
+import type { Extent, Marked, Wall } from "./picture.js";
 import {
   type Area,
   add,
@@ -163,6 +165,10 @@ export interface TableSheet {
   /** The rows and columns the paper covers, which its shadow and border keep to; the sheet where not given. */
   readonly extent?: Extent;
   readonly walls?: readonly Wall[];
+  /** The sides cut, each a slit through the paper. */
+  readonly cuts?: readonly GridSide[];
+  readonly nodeMarks?: readonly Marked<GridNode>[];
+  readonly sideMarks?: readonly Marked<GridSide>[];
   /** The mirror line a goal of symmetry names. */
   readonly mirror?: GridLine;
   /** The goal asks for a quarter turn about the sheet's centre. */
@@ -475,6 +481,74 @@ export function wallOutline(wall: Wall, rows: number, cols: number): Vec3[] {
 }
 
 /**
+ * The look of cuts and of the marks of nodes and sides, in cells: a cut's slit, narrower than a
+ * wall, so that the two read apart; a side's mark, a band along the middle of its side; a node's
+ * mark, a disc; and a mark's disc that holds its number, on a node or a side's middle.
+ */
+export const CUT = 0.1;
+export const SIDE_MARK = 0.64;
+const SIDE_BAND = 0.14;
+export const NODE_MARK = 0.26;
+export const MARK_DISC = 0.4;
+
+/** A side's ends on the plane: a vertical one's from its top, a horizontal one's from its left. */
+export function sideLine(rows: number, cols: number, side: GridSide): readonly [Vec3, Vec3] {
+  if (side.vertical) {
+    const x = side.k - cols / 2;
+    return [
+      [x, rows / 2 - side.at, 0],
+      [x, rows / 2 - side.at - 1, 0],
+    ];
+  }
+  const y = rows / 2 - side.k;
+  return [
+    [side.at - cols / 2, y, 0],
+    [side.at + 1 - cols / 2, y, 0],
+  ];
+}
+
+/** A node's point on the plane. */
+export function nodePoint(rows: number, cols: number, node: GridNode): Vec3 {
+  return [node.v - cols / 2, rows / 2 - node.h, 0];
+}
+
+// A slit in its side's own frame: s along the side from its first end, t across it, on the plane;
+// each end run on by half the slit's width where it lies inside the sheet, so that cuts meeting at
+// a node join with no notch, and kept flush with the sheet's border where it reaches it.
+function slitFrame(rows: number, cols: number, side: GridSide) {
+  const [a, b] = sideLine(rows, cols, side);
+  const r = CUT / 2;
+  const across = side.vertical ? rows : cols;
+  const inner = [side.at > 0, side.at + 1 < across] as const;
+  const s0 = inner[0] ? -r : 0;
+  const s1 = 1 + (inner[1] ? r : 0);
+  const on = (s: number, t: number): Vec3 =>
+    side.vertical ? [a[0] + t, a[1] - s, 0] : [a[0] + s, b[1] + t, 0];
+  return { r, inner, s0, s1, on };
+}
+
+/** A cut's slit on the plane: a rectangle of the slit's width along its side. */
+export function slitOutline(rows: number, cols: number, side: GridSide): Vec3[] {
+  const { r, s0, s1, on } = slitFrame(rows, cols, side);
+  return [on(s0, -r), on(s1, -r), on(s1, r), on(s0, r)];
+}
+
+/**
+ * A slit's edges, as lines of the plane: its two long sides, joined across an end inside the sheet
+ * and left open at the sheet's border, where the paper's own edge runs.
+ */
+export function slitEdges(rows: number, cols: number, side: GridSide): Vec3[][] {
+  const { r, inner, s0, s1, on } = slitFrame(rows, cols, side);
+  if (inner[0] && inner[1]) return [[on(s0, -r), on(s1, -r), on(s1, r), on(s0, r), on(s0, -r)]];
+  if (inner[1]) return [[on(s0, -r), on(s1, -r), on(s1, r), on(s0, r)]];
+  if (inner[0]) return [[on(s1, -r), on(s0, -r), on(s0, r), on(s1, r)]];
+  return [
+    [on(s0, -r), on(s1, -r)],
+    [on(s0, r), on(s1, r)],
+  ];
+}
+
+/**
  * A line's points where it turns, its ends among them: a run straight on is one band, since two
  * bands meeting edge to edge show a seam where the canvas smooths both edges.
  */
@@ -563,7 +637,8 @@ export function layersText(layers: number): string {
 /**
  * The list the canvas draws, in its order: the sheet's shadow, the names of the columns along the
  * near edge and of the rows along the left one, each cell with what lies on it, the paper under
- * the flap shaded, the paper's border, the walls, the mirror line or the turn's sign, the path, each line's
+ * the flap shaded, the paper's border, the walls, the cuts' slits, the marks of sides and nodes,
+ * the mirror line or the turn's sign, the path, each line's
  * mark and tab — where tabs would crowd, a line's left out but while it is lit or marked —, the flap,
  * opaque, lit by lighting, and the pieces. dpr is the canvas's pixels to a CSS pixel, which
  * widths, the least size of words and the tabs' radius and gaps go by.
@@ -788,6 +863,76 @@ export function tableList(
 
   for (const wall of sheet.walls ?? [])
     items.push(fill(wallOutline(wall, rows, cols), { token: "wall" }));
+  // A cut is a gap through the paper to the table, edged as the sheet's own edge is, where a wall is
+  // a band on it with no edge. Every slit's edge goes before any slit's gap, so that where cuts
+  // meet the gaps join, and the edge closes only round a cut's free end; the gap covers half of it.
+  // A cut or a mark beside a cell the flap lifts is left out while the flap turns, rather than
+  // stay over the table it left.
+  const lifted = (at: readonly (readonly [number, number])[]) =>
+    turning &&
+    at.some(([r, c]) => r >= 0 && r < rows && c >= 0 && c < cols && moving.has(r * cols + c));
+  const besideSide = (side: GridSide) =>
+    lifted(
+      side.vertical
+        ? [
+            [side.at, side.k - 1],
+            [side.at, side.k],
+          ]
+        : [
+            [side.k - 1, side.at],
+            [side.k, side.at],
+          ],
+    );
+  const cuts = (sheet.cuts ?? []).filter((side) => !besideSide(side));
+  for (const side of cuts) {
+    for (const edge of slitEdges(rows, cols, side)) {
+      items.push(stroke(edge, { token: "gridline", shade: 0.8 }, 2.4, undefined, false));
+    }
+  }
+  for (const side of cuts) items.push(fill(slitOutline(rows, cols, side), { token: "stage" }));
+  // A mark's disc on a node or a side's middle, in its colour, its number written in the ink that
+  // reads on it, the disc grown to hold the number at the words' least size.
+  const markDisc = (at: Vec3, mark: Mark, across: number) => {
+    const ink = mark.color === undefined ? "paper-ink" : `on-${mark.color}`;
+    let size = 0;
+    let wide = across;
+    const text = mark.number === undefined ? undefined : String(mark.number);
+    if (text !== undefined) {
+      size = lyingSize(wordMatrix(camera, at), IN_CELL, dpr);
+      wide = Math.max(across, (size * Math.max(1.3, DIGIT * text.length + 0.4)) / 100);
+    }
+    const disc = circle(at, wide / 2);
+    items.push(
+      fill(disc, { token: mark.color ?? "paper" }),
+      stroke(disc, { token: mark.color === undefined ? "paper-ink" : "surface" }, 1.2),
+    );
+    if (text !== undefined)
+      items.push(word(text, wordMatrix(camera, at), size, "700", { token: ink }));
+  };
+  // A side's colour is a band along it; a mark of a number alone is its disc, since a dark band
+  // would read as a wall.
+  for (const { at: side, mark } of sheet.sideMarks ?? []) {
+    if (besideSide(side)) continue;
+    const [a, b] = sideLine(rows, cols, side);
+    if (mark.color !== undefined) {
+      const k = (1 - SIDE_MARK) / 2;
+      const p: Vec3 = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, 0];
+      const q: Vec3 = [b[0] + (a[0] - b[0]) * k, b[1] + (a[1] - b[1]) * k, 0];
+      items.push(fill(bandOutline(p, q, SIDE_BAND), { token: mark.color }));
+    }
+    if (mark.number !== undefined) markDisc(mul(add(a, b), 0.5), mark, MARK_DISC);
+  }
+  for (const { at: node, mark } of sheet.nodeMarks ?? []) {
+    const { v, h } = node;
+    const around: readonly [number, number][] = [
+      [h - 1, v - 1],
+      [h - 1, v],
+      [h, v - 1],
+      [h, v],
+    ];
+    if (lifted(around)) continue;
+    markDisc(nodePoint(rows, cols, node), mark, mark.number === undefined ? NODE_MARK : MARK_DISC);
+  }
   if (sheet.mirror !== undefined) {
     const p = linePos(rows, cols, sheet.mirror);
     const ends: Vec3[] = sheet.mirror.vertical

@@ -1,5 +1,5 @@
 {
-  "description": "A cut's cases along single sides on a sheet of 3 by 3, C3 a hole and a wall between A1 and A2, with marks on a node and on a side. A side on the sheet's edge, one beside the hole, the wall and a side cut already are refused. The goal is every cell a part of its own, the fewest cuts the 9 sides between two cells that no hole or wall parts already.",
+  "description": "A cut's cases along single sides on a sheet of 3 by 3, C3 a hole and a wall between A1 and A2, with marks on nodes and sides: a colour, a number, or both. A side on the sheet's edge, one beside the hole, the wall and a side cut already are refused. The goal is every cell a part of its own, the fewest cuts the 9 sides between two cells that no hole or wall parts already.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -9,12 +9,21 @@
       "node_marks": {
         "v1:h1": {
           "color": "red"
+        },
+        "v2:h0": {
+          "number": 2
         }
       },
       "side_marks": {
         "h3:1": {
           "color": "blue",
           "number": 3
+        },
+        "h0:2": {
+          "color": "green"
+        },
+        "v0:B": {
+          "number": 5
         }
       }
     },

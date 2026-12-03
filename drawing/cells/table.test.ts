@@ -53,6 +53,7 @@ import {
 } from "./table.ts";
 import {
   badgeOutline,
+  CUT,
   glyph,
   type Item,
   LIGHTING,
@@ -60,9 +61,16 @@ import {
   labelSize,
   layersText,
   lightingOf,
+  MARK_DISC,
+  NODE_MARK,
+  nodePoint,
   type Pen,
   replay,
+  SIDE_MARK,
   shade,
+  sideLine,
+  slitEdges,
+  slitOutline,
   type TableCell,
   type TableFlap,
   tableList,
@@ -907,6 +915,121 @@ describe("the tabs of a large sheet", () => {
     expect(Math.min(...ys)).toBeCloseTo(-0.5 - WALL / 2, 9);
     expect(Math.max(...ys)).toBeCloseTo(0.5 + WALL / 2, 9);
     for (const p of inner) expect(Math.abs(p[0] - 0.5)).toBeLessThanOrEqual(WALL / 2 + 1e-9);
+  });
+
+  test("lays a cut as a slit along its side, run past an end inside the sheet, flush at its border", () => {
+    expect(CUT).toBeLessThan(WALL);
+    // v1:B of 3 by 3, between B1 and B2; h3:2, the bottom edge under C2.
+    expect(sideLine(3, 3, { vertical: true, k: 1, at: 1 })).toEqual([
+      [-0.5, 0.5, 0],
+      [-0.5, -0.5, 0],
+    ]);
+    expect(sideLine(3, 3, { vertical: false, k: 3, at: 1 })).toEqual([
+      [-0.5, -1.5, 0],
+      [0.5, -1.5, 0],
+    ]);
+    // Inside the sheet both ends run on, and its edge closes round them.
+    const slit = slitOutline(3, 3, { vertical: true, k: 1, at: 1 });
+    expect(Math.min(...slit.map((p) => p[0]))).toBeCloseTo(-0.5 - CUT / 2, 9);
+    expect(Math.max(...slit.map((p) => p[0]))).toBeCloseTo(-0.5 + CUT / 2, 9);
+    expect(Math.max(...slit.map((p) => p[1]))).toBeCloseTo(0.5 + CUT / 2, 9);
+    expect(Math.min(...slit.map((p) => p[1]))).toBeCloseTo(-0.5 - CUT / 2, 9);
+    expect(slitEdges(3, 3, { vertical: true, k: 1, at: 1 })).toEqual([[...slit, slit[0]]]);
+    // h1:1 reaches the left border: flush with it there, its edge open across it.
+    const border = slitOutline(3, 3, { vertical: false, k: 1, at: 0 });
+    expect(Math.min(...border.map((p) => p[0]))).toBeCloseTo(-1.5, 9);
+    expect(Math.max(...border.map((p) => p[0]))).toBeCloseTo(-0.5 + CUT / 2, 9);
+    const [open] = slitEdges(3, 3, { vertical: false, k: 1, at: 0 });
+    expect(open).toHaveLength(4);
+    expect(open?.[0]?.[0]).toBeCloseTo(-1.5, 9);
+    expect(open?.[3]?.[0]).toBeCloseTo(-1.5, 9);
+    // Across a sheet one cell wide, both ends at the border: two lines.
+    expect(slitEdges(1, 2, { vertical: true, k: 1, at: 0 })).toHaveLength(2);
+    expect(slitEdges(3, 1, { vertical: false, k: 1, at: 0 })).toHaveLength(2);
+    expect(slitEdges(3, 2, { vertical: false, k: 1, at: 1 })[0]?.[0]?.[0]).toBeCloseTo(1, 9);
+    expect(nodePoint(3, 3, { v: 0, h: 3 })).toEqual([-1.5, -1.5, 0]);
+  });
+
+  test("draws the cuts' edges before their gaps, and the marks of sides and nodes in their colours over them", () => {
+    const camera = tableCamera(2, 2, 640, 400);
+    const cells: TableCell[] = Array.from({ length: 4 }, () => ({ hole: false, ink: 0 }));
+    const items = tableList(
+      {
+        rows: 2,
+        cols: 2,
+        cells,
+        lines: [],
+        on: new Set(),
+        cuts: [
+          { vertical: true, k: 1, at: 0 },
+          { vertical: false, k: 1, at: 0 },
+        ],
+        sideMarks: [
+          { at: { vertical: false, k: 0, at: 1 }, mark: { color: "green" } },
+          { at: { vertical: true, k: 2, at: 1 }, mark: { number: 5 } },
+        ],
+        nodeMarks: [
+          { at: { v: 1, h: 1 }, mark: { color: "red" } },
+          { at: { v: 0, h: 0 }, mark: { color: "blue", number: 12 } },
+        ],
+      },
+      undefined,
+      camera,
+      1,
+    );
+    const at = (kind: string, token: string) =>
+      items.flatMap((item, n) =>
+        item.kind === kind && "tone" in item && item.tone.token === token ? [n] : [],
+      );
+    // The slits' edges, wider than the grid's lines.
+    const edges = items.flatMap((item, n) =>
+      item.kind === "stroke" && item.tone.token === "gridline" && item.width > 2 ? [n] : [],
+    );
+    const gaps = at("fill", "stage");
+    expect(edges).toHaveLength(2);
+    expect(gaps).toHaveLength(2);
+    expect(Math.max(...edges)).toBeLessThan(Math.min(...gaps));
+    // The green band, the paper's disc holding 5, the red disc, the blue one holding 12.
+    expect(at("fill", "green")).toHaveLength(1);
+    expect(at("fill", "red")).toHaveLength(1);
+    expect(at("fill", "blue")).toHaveLength(1);
+    expect(Math.min(...at("fill", "green"))).toBeGreaterThan(Math.max(...gaps));
+    const words = items.filter((i) => i.kind === "text");
+    expect(words.find((w) => w.text === "5")?.tone.token).toBe("paper-ink");
+    expect(words.find((w) => w.text === "12")?.tone.token).toBe("on-blue");
+    expect(SIDE_MARK).toBeLessThan(1);
+    expect(NODE_MARK).toBeLessThan(MARK_DISC);
+    // While a flap turns, the cuts and marks beside the cells it lifts are left out.
+    const turning = tableList(
+      {
+        rows: 2,
+        cols: 2,
+        cells,
+        lines: [],
+        on: new Set(),
+        cuts: [{ vertical: true, k: 1, at: 0 }],
+        sideMarks: [{ at: { vertical: false, k: 1, at: 1 }, mark: { color: "green" } }],
+        nodeMarks: [
+          { at: { v: 0, h: 0 }, mark: { color: "red" } },
+          { at: { v: 2, h: 2 }, mark: { color: "blue" } },
+        ],
+      },
+      {
+        line: { name: "v1", vertical: true, k: 1 },
+        side: "a",
+        phi: 0.5,
+        cells: [0, 2],
+        paint: new Map(),
+      },
+      camera,
+      1,
+    );
+    const toned = (token: string) =>
+      turning.filter((i) => i.kind === "fill" && i.tone.token === token).length;
+    expect(toned("stage")).toBe(0);
+    expect(toned("red")).toBe(0);
+    expect(toned("green")).toBe(1);
+    expect(toned("blue")).toBe(1);
   });
 
   test("signs a quarter turn by three quarters of a circle with its arrow's head where it ends", () => {

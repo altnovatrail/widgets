@@ -2,9 +2,10 @@
 // has found what they fall on: a tap on a cell paints it, counts the table out by its number,
 // moves a piece there, steps the path onto it or punches the paper; a fold along a line, by its
 // tab, a key or a drag, folds the sheet or lays a side of the paper over; a piece dragged onto a
-// cell goes there; a drag from a cell onto the next one cuts the side between them; a drag across
-// cells lays a figure on them, and a tap lifts it; the arrows take the keyboard's cursor from cell to
-// cell. The rules then take the move or refuse it: the drawing never judges one.
+// cell goes there; a cut parts the side a tap lies nearest, a drag crosses from a cell onto the
+// next one, or Shift and an arrow name; a drag across cells lays a figure on them, and a tap lifts
+// it; the arrows take the keyboard's cursor from cell to cell. The rules then take the move or
+// refuse it: the drawing never judges one.
 import type { Move } from "../../kinds/cells/kind.js";
 import type { GridLine } from "./geometry.js";
 import { type Picture, paperExtent } from "./picture.js";
@@ -17,10 +18,17 @@ function cell(picture: Picture, index: number): string {
   return picture.places[index]?.name as string;
 }
 
-/** What a tap on a cell does: the move it makes, and the piece chosen after it, if any. */
+/** A side of a cell, as a tap near it or an arrow names it. */
+export type Toward = "top" | "right" | "bottom" | "left";
+
+/**
+ * What a tap on a cell does: the move it makes, and the piece chosen after it, if any; on a scene
+ * that cuts, a tap that names no side asks how to cut.
+ */
 export interface Tapped {
   readonly move?: Move;
   readonly selected?: string;
+  readonly how?: true;
 }
 
 /**
@@ -30,14 +38,16 @@ export interface Tapped {
  * cell is painted
  * where the scene paints, the table's numbers are counted out by the cell's number where the scene
  * has a sieve, its one piece goes there where it has one, the path's end among them, and the paper
- * is punched there where it folds paper. The path's end is a piece of the picture: beside paint or
- * another piece it is chosen first, and alone it is the one piece.
+ * is punched there where it folds paper; else, where the scene cuts, the side the tap lies nearest
+ * is cut, where it names one. The path's end is a piece of the picture: beside paint or another
+ * piece it is chosen first, and alone it is the one piece.
  */
 export function tap(
   picture: Picture,
   selected: string | undefined,
   index: number,
   touched?: string,
+  near?: Toward,
 ): Tapped {
   const chosen = picture.pieces.find((piece) => piece.name === selected);
   const here = picture.pieces.filter((piece) => piece.cell === index);
@@ -71,6 +81,9 @@ export function tap(
   if (picture.operations.has("paper") && !picture.opened) {
     return { move: { paper: { punch: { cell: cell(picture, index) } } } };
   }
+  if (picture.operations.has("cut")) {
+    return near === undefined ? { how: true } : { move: cutAt(picture, index, near) };
+  }
   return {};
 }
 
@@ -82,21 +95,50 @@ export function drop(picture: Picture, piece: string, index: number): Move {
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /**
- * A drag from a cell onto a cell beside it, where the scene cuts: the cut from the side between
- * them, named by its line and the row or column it lies beside; undefined for cells apart.
+ * The cut of a side of a cell, named by its line and the row or column it lies beside; a side on
+ * the sheet's edge too, which the rules refuse.
  */
-export function cutMove(picture: Picture, from: number, to: number): Move | undefined {
+export function cutAt(picture: Picture, index: number, toward: Toward): Move {
+  const [row, col] = [Math.floor(index / picture.cols), index % picture.cols];
+  if (toward === "left" || toward === "right") {
+    return { cut: { side: `v${toward === "left" ? col : col + 1}:${letters[row]}` } };
+  }
+  return { cut: { side: `h${toward === "top" ? row : row + 1}:${col + 1}` } };
+}
+
+/**
+ * A drag from a cell onto a cell beside it, where the scene cuts: the cut of the side between
+ * them; undefined for cells apart, or for a drag that ends on no cell.
+ */
+export function cutMove(picture: Picture, from: number, to: number | undefined): Move | undefined {
+  if (to === undefined) return undefined;
   const [a, b] = [Math.min(from, to), Math.max(from, to)];
-  const [row, col] = [Math.floor(a / picture.cols), a % picture.cols];
-  if (b === a + 1 && col < picture.cols - 1)
-    return { cut: { side: `v${col + 1}:${letters[row]}` } };
-  if (b === a + picture.cols) return { cut: { side: `h${row + 1}:${col + 1}` } };
+  if (b === a + 1 && a % picture.cols < picture.cols - 1) return cutAt(picture, a, "right");
+  if (b === a + picture.cols) return cutAt(picture, a, "bottom");
   return undefined;
 }
 
 /** A drag across cells, where the scene lays figures: a figure laid on the cells it passed. */
 export function layMove(picture: Picture, cells: readonly number[]): Move {
   return { polyomino: { lay: { cells: cells.map((index) => cell(picture, index)) } } };
+}
+
+const TOWARD: Readonly<Record<string, Toward>> = {
+  ArrowUp: "top",
+  ArrowRight: "right",
+  ArrowDown: "bottom",
+  ArrowLeft: "left",
+};
+
+/**
+ * Shift and an arrow on a cell, where the scene cuts: the cut of the cell's side the arrow points
+ * to; undefined for any other key, or where the scene does not cut.
+ */
+export function cutKey(picture: Picture, index: number, key: string): Move | undefined {
+  const toward = TOWARD[key];
+  return toward === undefined || !picture.operations.has("cut")
+    ? undefined
+    : cutAt(picture, index, toward);
 }
 
 /** The name of a side of a line, as a fold of paper lays it. */

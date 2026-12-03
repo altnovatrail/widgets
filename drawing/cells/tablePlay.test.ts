@@ -21,6 +21,8 @@ import {
   COUNT_STEP,
   countedAt,
   firstPosition,
+  MIDDLE,
+  nearSide,
   type Position,
   pathSteps,
   pieceSpots,
@@ -89,6 +91,20 @@ const box = (parts: readonly DrawnPart[] | undefined, id: string) => {
 const middle = (b: { x: number; y: number; width: number; height: number }) =>
   [b.x + b.width / 2, b.y + b.height / 2] as const;
 const origin = { x: 0, y: 0 };
+
+test("a side a tap names: the nearest, the cell's square split by its diagonals, none in its middle", () => {
+  // B2 of 3 by 3, its middle at the plane's origin.
+  expect(nearSide(3, 3, 4, [0.4, 0.05, 0])).toBe("right");
+  expect(nearSide(3, 3, 4, [-0.3, -0.1, 0])).toBe("left");
+  expect(nearSide(3, 3, 4, [0.1, 0.4, 0])).toBe("top");
+  expect(nearSide(3, 3, 4, [-0.1, -0.4, 0])).toBe("bottom");
+  expect(nearSide(3, 3, 4, [MIDDLE - 0.01, MIDDLE - 0.01, 0])).toBeUndefined();
+  // A1 of 2 by 3, its middle at (-1, 0.5): near its top or left border its inner sides take it.
+  expect(nearSide(2, 3, 0, [-1.05, 0.95, 0])).toBe("right");
+  expect(nearSide(2, 3, 0, [-1.45, 0.4, 0])).toBe("bottom");
+  // A sheet of one cell has no side between two.
+  expect(nearSide(1, 1, 0, [0.4, 0, 0])).toBeUndefined();
+});
 
 describe("the eye's first place", () => {
   test("the eye first stands on the table over a small sheet, above a large one", () => {
@@ -305,11 +321,32 @@ describe("a fold on the canvas", () => {
     play.down(middle(a1), 0);
     expect(play.move(middle(a2), 20)).toBe(false);
     expect(play.up(30)).toEqual({ kind: "cut", from: 0, to: 1 });
-    // Back onto the cell it started on: no cut.
+    // Back onto the cell it started on: no side between, which the drawing answers with how to cut.
     play.down(middle(a1), 100);
     play.move(middle(a2), 120);
     play.move(middle(a1), 130);
-    expect(play.up(140)).toBeUndefined();
+    expect(play.up(140)).toEqual({ kind: "cut", from: 0, to: 0 });
+    // Off the sheet: a cut onto no cell, which the drawing answers with how to cut.
+    play.down(middle(a1), 200);
+    play.move([a1.x - a1.width * 3, a1.y + a1.height / 2], 220);
+    expect(play.up(230)).toEqual({ kind: "cut", from: 0 });
+  });
+
+  test("by a tap where the scene cuts: the side it went down nearest, none in the middle", () => {
+    const play = laid(read({ sheet: { rows: 2, cols: 3 }, operations: { cut: {} } }));
+    const b2 = box(play.parts("en", origin), "B2");
+    const [x, y] = middle(b2);
+    play.down([b2.x + b2.width * 0.9, y], 0);
+    expect(play.up(10)).toEqual({ kind: "cell", index: 4, near: "right" });
+    play.down([x, b2.y + b2.height * 0.12], 20);
+    expect(play.up(30)).toEqual({ kind: "cell", index: 4, near: "top" });
+    play.down([x, y], 40);
+    expect(play.up(50)).toEqual({ kind: "cell", index: 4 });
+    // A scene that does not cut names no side.
+    const folds = laid(fold4);
+    const a1 = box(folds.parts("en", origin), "A1");
+    folds.down([a1.x + a1.width * 0.9, middle(a1)[1]], 0);
+    expect(folds.up(10)).toEqual({ kind: "cell", index: 0 });
   });
 
   test("by a drag where the scene lays figures: a figure on every cell it passed, each once", () => {
@@ -709,13 +746,13 @@ describe("pieces on the canvas", () => {
     expect(play.down(middle(knight), 0)).toBeUndefined();
     const touch = play.up(10);
     expect(touch).toEqual({ kind: "cell", index: 0, piece: "knight" });
-    expect(play.tapCell(0, "knight")).toBeUndefined();
+    expect(play.tapCell(0, "knight")).toEqual({});
     expect(play.selected).toBe("knight");
     const ringed = play.draw(20, [], false).items;
     expect(ringed.some((i) => i.kind === "stroke" && i.tone.token === "amber" && i.closed)).toBe(
       true,
     );
-    expect(play.tapCell(7)).toEqual({ knight: { to: "C2" } });
+    expect(play.tapCell(7)).toEqual({ move: { knight: { to: "C2" } } });
     expect(play.selected).toBeUndefined();
     // The goal's circle holds the piece's own glyph, pale.
     expect(
@@ -984,7 +1021,7 @@ describe("the table of numbers on the canvas", () => {
     // The band's outer edge and its inner one, each closed.
     expect(ring?.kind === "fill" && ring.points.length).toBe(66);
     expect(items.some((i) => i.kind === "fill" && i.tone.token === "piece-glyph")).toBe(false);
-    expect(play.tapCell(0, "counter")).toBeUndefined();
+    expect(play.tapCell(0, "counter")).toEqual({});
     const chosen = play.draw(10, [], false).items;
     expect(chosen.some((i) => i.kind === "stroke" && i.tone.token === "amber")).toBe(true);
   });

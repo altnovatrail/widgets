@@ -639,6 +639,32 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
   );
 
   test(
+    "cuts a side by a tap near it and by Shift and an arrow, from both places, and says how where a tap names no side",
+    slow,
+    async () => {
+      const scene = { sheet: { rows: 3, cols: 3 }, operations: { cut: {} } };
+      for (const turned of [false, true]) {
+        await open(scene);
+        if (turned) await other();
+        const b2 = (await parts()).get("B2") as Box;
+        // Near B2's right side, a fifth of the cell in from it.
+        await tab.mouse.click(b2.x + b2.width * 0.8, b2.y + b2.height / 2);
+        expect(await stateAt(1), `${turned}`).toEqual({ marks: {}, cut: ["v2:B"] });
+        await quiet();
+        const frame = await widgetFrame(tab);
+        await tab.mouse.click(b2.x + b2.width / 2, b2.y + b2.height / 2);
+        expect(await frame.locator(".status").textContent()).toMatch(/^To cut a side/);
+        await frame.locator("canvas").focus();
+        // The cursor stands on the cell tapped last: Shift and down cut B2's bottom side.
+        await tab.keyboard.press("Shift+ArrowDown");
+        expect(await stateAt(2), `${turned}`).toEqual({ marks: {}, cut: ["v2:B", "h2:2"] });
+        expect(await frame.locator(".status").textContent()).toBe("B2, cut: right, below");
+        await quiet();
+      }
+    },
+  );
+
+  test(
     "on a sheet of 26 by 26, from both places, folds by a drawn tab, and along a line whose tab is left out by its button and by a drag",
     slow,
     async () => {

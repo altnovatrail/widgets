@@ -1,11 +1,22 @@
 // The learner's gestures as moves, in Node: the lines by their names, a tap on a cell, of one
-// piece or two, of a path, a cut dragged across a side, and the side a fold by a tab lays over.
+// piece or two, of a path, a cut dragged across a side, tapped near it or by a key, and the side a
+// fold by a tab lays over.
 import { describe, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { gridLine, gridLines } from "./geometry.ts";
-import { cutMove, drop, foldMove, layMove, narrower, smaller, tabSide, tap } from "./gesture.ts";
+import {
+  cutKey,
+  cutMove,
+  drop,
+  foldMove,
+  layMove,
+  narrower,
+  smaller,
+  tabSide,
+  tap,
+} from "./gesture.ts";
 import { type Picture, picture } from "./picture.ts";
 
 function shown(input: unknown, state?: State): Picture {
@@ -96,6 +107,36 @@ describe("a touch", () => {
     // From a row's end onto the next row's start, or onto a cell apart: no side between.
     expect(cutMove(cuts, 2, 3)).toBeUndefined();
     expect(cutMove(cuts, 0, 5)).toBeUndefined();
+    // Off the sheet, or back on the cell it started on: no side crossed.
+    expect(cutMove(cuts, 0, undefined)).toBeUndefined();
+    expect(cutMove(cuts, 0, 0)).toBeUndefined();
+  });
+
+  test("near a side of a cell, or by Shift and an arrow, cuts that side, the sheet's edge too", () => {
+    const cuts = shown({ sheet: { rows: 2, cols: 3 }, operations: { cut: {} } });
+    expect(tap(cuts, undefined, 4, undefined, "right")).toEqual({
+      move: { cut: { side: "v2:B" } },
+    });
+    expect(tap(cuts, undefined, 4, undefined, "left")).toEqual({ move: { cut: { side: "v1:B" } } });
+    expect(tap(cuts, undefined, 4, undefined, "top")).toEqual({ move: { cut: { side: "h1:2" } } });
+    expect(tap(cuts, undefined, 4, undefined, "bottom")).toEqual({
+      move: { cut: { side: "h2:2" } },
+    });
+    // In the middle no side is named: the drawing says how to cut.
+    expect(tap(cuts, undefined, 4)).toEqual({ how: true });
+    expect(cutKey(cuts, 0, "ArrowLeft")).toEqual({ cut: { side: "v0:A" } });
+    expect(cutKey(cuts, 0, "ArrowDown")).toEqual({ cut: { side: "h1:1" } });
+    expect(cutKey(cuts, 0, "Enter")).toBeUndefined();
+    // Where the scene paints too, a tap paints, and only a scene that cuts takes a key's cut.
+    const both = shown({
+      sheet: { rows: 1, cols: 2 },
+      operations: { paint: { color: "blue" }, cut: {} },
+    });
+    expect(tap(both, undefined, 0, undefined, "right")).toEqual({
+      move: { paint: { cell: "A1" } },
+    });
+    expect(cutKey(folds, 0, "ArrowRight")).toBeUndefined();
+    expect(tap(folds, undefined, 0, undefined, "right")).toEqual({});
   });
 
   test("dragged across cells lays a figure on them, and a tap lifts the figure off a cell", () => {

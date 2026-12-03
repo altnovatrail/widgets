@@ -16,7 +16,7 @@ import type {
   View,
 } from "../../shell/widget.js";
 import { type Bar, bar } from "./bar.js";
-import { arrow, cutMove, drop, foldMove, layMove } from "./gesture.js";
+import { arrow, cutKey, cutMove, drop, foldMove, layMove } from "./gesture.js";
 import { type Place, picture } from "./picture.js";
 import {
   barLines,
@@ -226,7 +226,12 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     if (play === undefined || this.#canvas === undefined) return;
     const said = text(this.#lang);
     const shown = play.picture;
-    this.#canvas.setAttribute("aria-label", said.sheet(shown.rows, shown.cols));
+    this.#canvas.setAttribute(
+      "aria-label",
+      shown.operations.has("cut")
+        ? `${said.sheet(shown.rows, shown.cols)} ${said.cutKeys}`
+        : said.sheet(shown.rows, shown.cols),
+    );
     this.#bar?.view(said.view(play.position === "table" ? "above" : "table"));
     // Where the eye stands, for whoever reads the document: the author's screenshots name it.
     this.#canvas.dataset.view = play.position;
@@ -387,13 +392,15 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     else if (touch?.kind === "cut") {
       const move = cutMove(shown, touch.from, touch.to);
       if (move !== undefined) this.#playMove(move);
+      else this.#bar?.say(text(this.#lang).cutHow);
     } else if (touch?.kind === "path") {
       for (const index of touch.to) if (!this.#playMove(drop(play.picture, "path", index))) break;
     } else if (touch?.kind === "back") this.#act(() => this.#surface.undo());
     else if (touch?.kind === "cell") {
       this.#focus = touch.index;
-      const move = play.tapCell(touch.index, touch.piece);
-      if (move !== undefined) this.#playMove(move);
+      const tapped = play.tapCell(touch.index, touch.piece, touch.near);
+      if (tapped.move !== undefined) this.#playMove(tapped.move);
+      else if (tapped.how === true) this.#bar?.say(text(this.#lang).cutHow);
     }
   }
 
@@ -438,8 +445,20 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     const play = this.#play;
     if (play === undefined || event.target !== this.#canvas) return;
     const shown = play.picture;
+    // Shift alone with an arrow cuts: with another modifier the keys are the system's or a screen
+    // reader's, and a key held down would only be refused as cut already.
+    const alone = event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey;
+    const cut = alone ? cutKey(shown, this.#focus, event.key) : undefined;
     const to = arrow(shown, this.#focus, event.key);
-    if (to !== undefined) {
+    if (cut !== undefined) {
+      event.preventDefault();
+      // The cell's label, which names its sides cut, says a cut taken to whoever hears the bar.
+      if (!event.repeat && this.#playMove(cut)) {
+        const now = play.picture;
+        this.#bar?.say(placeLabel(now.places[this.#focus] as Place, now, this.#lang));
+      }
+      this.#draw();
+    } else if (to !== undefined) {
       event.preventDefault();
       this.#focus = to;
       this.#bar?.say(placeLabel(shown.places[this.#focus] as Place, shown, this.#lang));

@@ -1,12 +1,12 @@
 // The sheet on the canvas as it plays, worked out apart from the document: the place the eye stands
 // at and its move to the other, the framing, the flap a fold or a drag turns and the paint that
 // comes on, the pieces with the one chosen, dragged or going to its cell, what a pointer touches
-// through the inverse ray, and the parts' boxes. Time is the caller's, in milliseconds: the
+// through the inverse ray — a side to cut among them —, and the parts' boxes. Time is the caller's, in milliseconds: the
 // canvas's module gives each frame the time it is drawn at and replays the list it gets back.
 import type { Move } from "../../kinds/cells/kind.js";
 import type { DrawnPart } from "../../shell/widget.js";
 import { type GridLine, gridLine } from "./geometry.js";
-import { type Side, tabSide, tap } from "./gesture.js";
+import { type Side, type Toward, tabSide, tap } from "./gesture.js";
 import { inked, type Picture, paperExtent, placeLook } from "./picture.js";
 import type { Mark } from "./showing.js";
 import { advance, dragFlap, type Flap, folding, inkProgress, release, SPRING } from "./spring.js";
@@ -57,6 +57,38 @@ import { type Language, lineLabel, pieceLabel, placeLabel } from "./text.js";
 
 /** Where the eye stands: on the table, as the prototype has it, or straight above the sheet. */
 export type Position = keyof typeof PRESETS;
+
+/** How far from a cell's middle, in cells, a tap names none of its sides: a square of 0.3 about it. */
+export const MIDDLE = 0.15;
+
+/**
+ * The side of a cell a tap at a point of the plane lies nearest, where the scene cuts, of those
+ * between two cells: the cell's whole square is their targets, split by nearness — by its
+ * diagonals where all four lie between cells —, so that a side takes a share of both its cells
+ * however small they are laid, and a cell on the border gives its outer share to its inner sides;
+ * none in the middle, where the nearest is unsure, nor on a sheet of one cell.
+ */
+export function nearSide(rows: number, cols: number, index: number, w: Vec3): Toward | undefined {
+  const [x, y] = centre(rows, cols, index);
+  const [dx, dy] = [w[0] - x, w[1] - y];
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < MIDDLE) return undefined;
+  const [row, col] = [Math.floor(index / cols), index % cols];
+  const sides: readonly [Toward, boolean, number][] = [
+    ["right", col + 1 < cols, 0.5 - dx],
+    ["left", col > 0, 0.5 + dx],
+    ["top", row > 0, 0.5 - dy],
+    ["bottom", row + 1 < rows, 0.5 + dy],
+  ];
+  let nearest: Toward | undefined;
+  let distance = Number.POSITIVE_INFINITY;
+  for (const [toward, between, d] of sides) {
+    if (between && d < distance) {
+      nearest = toward;
+      distance = d;
+    }
+  }
+  return nearest;
+}
 
 /**
  * The longer side, in cells, from which a sheet is first seen from above: on the table, at a
@@ -239,16 +271,22 @@ export interface CanvasSize {
 
 /**
  * What a touch or a key asks of the sheet: a fold along a line with a side laid over; a tap on a
- * cell, on the piece it touched where it touched one; a piece dragged onto a cell; a drag from a
- * cell onto another that lifts no flap, where the scene cuts; a drag across cells, where the scene
- * lays figures; the path drawn on by a drag from its end, step by step until the rules refuse one,
- * or its last step, which this drag drew, taken back by the shell's undo.
+ * cell, on the piece it touched where it touched one, near the side it names where the scene cuts;
+ * a piece dragged onto a cell; a drag from a cell onto another, or off the sheet, that lifts no
+ * flap, where the scene cuts; a drag across cells, where the scene lays figures; the path drawn on
+ * by a drag from its end, step by step until the rules refuse one, or its last step, which this
+ * drag drew, taken back by the shell's undo.
  */
 export type Touch =
   | { readonly kind: "fold"; readonly line: GridLine; readonly side: Side }
-  | { readonly kind: "cell"; readonly index: number; readonly piece?: string }
+  | {
+      readonly kind: "cell";
+      readonly index: number;
+      readonly piece?: string;
+      readonly near?: Toward;
+    }
   | { readonly kind: "drop"; readonly piece: string; readonly index: number }
-  | { readonly kind: "cut"; readonly from: number; readonly to: number }
+  | { readonly kind: "cut"; readonly from: number; readonly to?: number }
   | { readonly kind: "path"; readonly to: readonly number[] }
   | { readonly kind: "back" }
   | { readonly kind: "lay"; readonly cells: readonly number[] };
@@ -564,13 +602,21 @@ export class TablePlay {
   }
 
   /**
-   * A tap on a cell, on the piece it touched where it touched one: the move it makes, or none, the
-   * piece chosen then kept for the next tap.
+   * A tap on a cell, on the piece it touched where it touched one, near the side it names: the move
+   * it makes, or none, the piece chosen then kept for the next tap; on a scene that cuts, whether
+   * the tap named no side, so that the drawing says how to cut.
    */
-  tapCell(index: number, piece?: string): Move | undefined {
-    const tapped = tap(this.#picture, this.#selected, index, piece);
+  tapCell(
+    index: number,
+    piece?: string,
+    near?: Toward,
+  ): { readonly move?: Move; readonly how?: true } {
+    const tapped = tap(this.#picture, this.#selected, index, piece, near);
     this.#selected = tapped.move === undefined ? tapped.selected : undefined;
-    return tapped.move;
+    return {
+      ...(tapped.move === undefined ? {} : { move: tapped.move }),
+      ...(tapped.how === undefined ? {} : { how: tapped.how }),
+    };
   }
 
   // The flap of a fold on a picture: its cells where paper lies, and what they carry.
@@ -759,6 +805,9 @@ export class TablePlay {
       // that only folds and opens keeps its own, holes along its edge too.
       ...(papered ? { extent: paperExtent(shown) } : {}),
       walls: shown.walls,
+      cuts: shown.cuts,
+      nodeMarks: shown.nodeMarks,
+      sideMarks: shown.sideMarks,
       ...(mirror === undefined ? {} : { mirror }),
       turn: shown.turn,
       pieces,
@@ -1038,16 +1087,24 @@ export class TablePlay {
    * onto another cell goes there; a flap turned past half is the fold along its line, the flap laid
    * on by the spring as the fold is shown; one short of half springs back, or goes at once with
    * reduced motion; a drag that lifted no flap, where the scene lays figures, is a figure laid on
-   * the cells it passed, and where it cuts, a cut from the cell it started on to the cell it ends on.
+   * the cells it passed, and where it cuts, a cut from the cell it started on to the cell it ends
+   * on, or off the sheet. A tap where the scene cuts names the side it went down nearest.
    */
   up(now: number): Touch | undefined {
     const pressed = this.#pressed;
     this.#pressed = undefined;
     if (pressed === undefined) return undefined;
     if (!pressed.lifted) {
-      return pressed.piece === undefined
-        ? { kind: "cell", index: pressed.index }
-        : { kind: "cell", index: pressed.index, piece: pressed.piece };
+      const { rows, cols, operations } = this.#picture;
+      const near = operations.has("cut")
+        ? nearSide(rows, cols, pressed.index, pressed.from)
+        : undefined;
+      return {
+        kind: "cell",
+        index: pressed.index,
+        ...(pressed.piece === undefined ? {} : { piece: pressed.piece }),
+        ...(near === undefined ? {} : { near }),
+      };
     }
     // The path was drawn step by step as the drag went; a drag that asked none was a tap.
     if (pressed.piece === PATH) {
@@ -1070,9 +1127,10 @@ export class TablePlay {
         return pressed.passed.length > 1 ? { kind: "lay", cells: pressed.passed } : undefined;
       }
       const index = cellAt(shown.rows, shown.cols, pressed.to);
-      return shown.operations.has("cut") && index !== undefined && index !== pressed.index
-        ? { kind: "cut", from: pressed.index, to: index }
-        : undefined;
+      if (!shown.operations.has("cut")) return undefined;
+      return index === undefined
+        ? { kind: "cut", from: pressed.index }
+        : { kind: "cut", from: pressed.index, to: index };
     }
     const turn = release(turning.flap.turn);
     const flap = { ...turning.flap, turn };

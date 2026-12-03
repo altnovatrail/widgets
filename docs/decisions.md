@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R35.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R36.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -764,3 +764,25 @@
 - a higher limit for dominoes on 8 by 8 — the limit is the kind's one, set by a hint's time on a phone, and the course's boards are smaller.
 
 — *Consequence:* `kinds/cells/polyomino.ts`; `kinds/cells/polyomino.test.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cells.handles.json`; `kinds/cells/vectors/`; `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/picture.ts`; `drawing/cells/showing.ts`; `drawing/cells/handles.ts`; `drawing/cells/text.ts`; `drawing/cells/sample.ts`; `drawing/cells/engines.test.ts`; `scripts/graphs.ts`; `docs/architecture.md`; `docs-budgets.json`; `run/DEBT.md`.
+
+## The drawing of cuts, nodes and sides
+
+**R35. A cut is drawn as a slit through the paper to the table, edged as the sheet's own edge is, so the parts it makes lie apart as pieces of paper; a side is cut by a tap on its cell nearest it, by a drag across it onto the next cell, or by Shift and an arrow; the marks of nodes and sides are discs and bands in their colours; a node takes no touch.**
+- **The cut** is a gap 0.1 of a cell wide along its side, in the table's tone, its edge the paper border's line; inside the sheet it runs on half its width past each end, so cuts meeting at a node join, and stays flush with the sheet's border, its edge open there. A wall stays a dark band with round ends standing on the paper, so a cut and a wall read apart in either theme.
+- **The marks.** A side's colour is a band 0.64 of the side long and 0.14 wide along its middle; a node's mark is a disc 0.26 of a cell across in its colour; a number lies in a disc 0.4 across, grown to hold it at the words' least size, in the ink that reads on its colour, on the node or the side's middle; a side's number alone is its disc, with no band.
+- **A tap** on a cell, where it does nothing else the scene allows, cuts the side between two cells it lies nearest: the cell's square split by nearness, by its diagonals inside the sheet, so each side takes a share of both its cells however small they are laid and a cell on the border gives its outer share to its inner sides; a square 0.3 of a cell about the middle names none. A tap there, a drag that ends on no cell beside, or Enter on a cell says in the bar how to cut. A scene that also folds keeps its drag for the fold; its cuts are tapped or keyed. While a flap turns, the cuts and marks beside the cells it lifts are left out.
+- **The keys.** Shift alone with an arrow cuts the side of the cursor's cell the arrow points to, a key held down once, the cursor staying, and the bar says the cell's label; the canvas's label says so where the scene cuts.
+- **Labels and showings.** A cell's label says which of its sides are cut; a cut acts, for the solver's showings, on the cells either side of its side.
+- **No new measurement**: the kind's limit keeps a sheet that cuts to 6 by 7 at most, at most 71 slits of two items each, less than the measured sheet of 26 by 26 with a number in every cell (measurements 4.1).
+
+— *Why:* the classes of cutting into parts and of grids and regions ask what the cuts make, so the learner must see the parts as pieces: a gap through to the table says the paper is parted there, as the sheet's own edge does, and a piece cut off lies apart from the rest without moving, so every part keeps its cells, its boxes and its taps. A tone for each part would read as paint, which the same sheets carry, and its count of tones would say how many parts there are. A side on a phone is a line: a band near it is a few pixels on a small cell, where the triangles of its two cells give the largest target any rule of nearness can, and the border's side is no move, so its share goes to the sides that are; the middle is left out, where the nearest is a guess. A drag across a side is the gesture the rules already took, and the keys give the same move to a keyboard and a screen reader. Shift with an arrow keeps the arrows for the cursor. A number on a dark band would not read, and a dark band reads as a wall. No move acts on a node, so a node needs no target.
+
+— *Rejected:*
+- the parts drawn apart, moved off their places — a cell's box and its taps would move with its part, a part could cover its neighbour on a small sheet, and a cut inside a part would show nothing;
+- each part in a tone of its own — it reads as paint, and the count of tones tells the key a count asks;
+- a cut as a dark band — it reads as a wall in the dark theme;
+- a tap within a band along the side — a band a fifth of a small cell wide is under the target a finger needs;
+- a drag along the side, as a knife — a finger on a line between two cells wanders onto either; the drag across it is the rules' own gesture;
+- a node as a part that takes a tap — no move acts on it, and its target would take the corners from the cells' sides.
+
+— *Consequence:* `drawing/cells/picture.ts`; `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableList.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/showing.ts`; `drawing/cells/text.ts`; `drawing/cells/sample.ts`; `drawing/cells/gesture.test.ts`; `drawing/cells/tablePlay.test.ts`; `drawing/cells/table.test.ts`; `drawing/cells/picture.test.ts`; `drawing/cells/showing.test.ts`; `drawing/cells/engines.test.ts`; `kinds/cells/vectors/cut-cases.json`; `docs/architecture.md`.

@@ -69,7 +69,7 @@ function moveThings(name: string, move: unknown, found: Set<string>): void {
 
 /**
  * What a vector draws and plays, each thing a few words: the sheet's members beyond its size —
- * holes, walls, marks — and what a mark carries; the place the eye first stands in; each
+ * holes, walls, marks — and what a mark of a cell, a node or a side carries; the place the eye first stands in; each
  * operation, and a piece chosen by a tap before its move, where the scene has more than one piece
  * or a piece beside paint, the path's end a piece; the goal; and the things of each move the vector plays to a state. A
  * vector the kind does not take, with no start, draws nothing.
@@ -81,8 +81,14 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const sheet = members(scene.sheet);
   for (const [name, value] of Object.entries(sheet))
     if (name !== "rows" && name !== "cols" && !empty(value)) found.add(`sheet ${name}`);
-  for (const mark of Object.values(members(sheet.marks)))
-    for (const name of Object.keys(members(mark))) found.add(`mark ${name}`);
+  for (const [what, marks] of [
+    ["mark", sheet.marks],
+    ["node mark", sheet.node_marks],
+    ["side mark", sheet.side_marks],
+  ] as const) {
+    for (const mark of Object.values(members(marks)))
+      for (const name of Object.keys(members(mark))) found.add(`${what} ${name}`);
+  }
   found.add(`first ${firstPosition(Number(sheet.rows), Number(sheet.cols))}`);
   const operations = Object.keys(members(scene.operations));
   for (const name of operations) found.add(`operation ${name}`);

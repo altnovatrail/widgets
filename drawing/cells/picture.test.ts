@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
-import { paperExtent, picture, placeLook } from "./picture.ts";
+import { type Place, paperExtent, picture, placeLook } from "./picture.ts";
 import { layersText } from "./tableList.ts";
 import { written } from "./tablePlay.ts";
 import { language, lineLabel, pieceLabel, placeLabel, refusal, rowLetter, text } from "./text.ts";
@@ -175,6 +175,33 @@ describe("the picture of a scene", () => {
     const start = picture(scene, cells.start(scene));
     const looks = start.places.map((p) => placeLook(p, start.pieces));
     expect(new Set(looks).size).toBeGreaterThan(1);
+  });
+
+  test("gives the sides cut, each place's from the top round, and the marks of nodes and sides", () => {
+    const { scene: input } = vector("cut-cases.json");
+    const scene = read(input);
+    const start = picture(scene, cells.start(scene));
+    expect(start.cuts).toEqual([]);
+    expect(start.nodeMarks).toContainEqual({ at: { v: 1, h: 1 }, mark: { color: "red" } });
+    expect(start.sideMarks).toContainEqual({
+      at: { vertical: false, k: 3, at: 0 },
+      mark: { color: "blue", number: 3 },
+    });
+    const cut = picture(scene, { marks: {}, cut: ["v1:B", "h1:2", "h2:1"] });
+    expect(cut.cuts).toEqual([
+      { vertical: true, k: 1, at: 1 },
+      { vertical: false, k: 1, at: 1 },
+      { vertical: false, k: 2, at: 0 },
+    ]);
+    // B1: v1:B on its right, h2:1 below it; A2: h1:2 below it.
+    expect(cut.places[3]?.cut).toEqual(["right", "bottom"]);
+    expect(cut.places[1]?.cut).toEqual(["bottom"]);
+    expect(cut.places[4]?.cut).toEqual(["top", "left"]);
+    expect(placeLook(cut.places[3] as Place, [])).not.toBe(placeLook(start.places[3] as Place, []));
+    expect(placeLabel(cut.places[4] as Place, cut, "en")).toBe("B2, cut: above, left");
+    expect(placeLabel(cut.places[4] as Place, cut, "ru")).toBe("B2, разрез: сверху, слева");
+    // Cuts the rules never make draw none.
+    expect(picture(scene, { marks: {}, cut: ["h1:2", "v1:B"] }).cuts).toEqual([]);
   });
 });
 
