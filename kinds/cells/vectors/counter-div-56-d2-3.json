@@ -1,0 +1,65 @@
+{
+  "description": "The course's task div-56-d2-3: a loop of 20 stations, the train on station 1 moving on 47 times. A table of numbers from 1 in rows of 20, the counter on 1 counting on by 1: after the 47 moves it stands on 48, the 8th of its row, the station. The scene has no goal: the place is read off the table. A step back is no step of the counter's.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 20,
+      "numbers": {
+        "first": 1
+      }
+    },
+    "operations": {
+      "counter": {
+        "cell": "A1",
+        "steps": [1]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "counter_at": "A1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "counter": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counter_at": "A2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "counter": {
+            "to": "A1"
+          }
+        },
+        "refused": "not-its-move"
+      },
+      {
+        "move": {
+          "counter": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counter_at": "A3"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

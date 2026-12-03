@@ -16,16 +16,19 @@ export interface Sampled {
 /** The vectors of the sample, by their files in `kinds/cells/vectors/`. */
 export const SAMPLE: readonly string[] = [
   "bishop-grid-56-d1-1.json",
+  "counter-div-56-d2-1.json",
+  "counter-div-56-d4-2.json",
   "fold-4x4-a1.json",
   "garden-enum-56-d3-4.json",
   "goal-some-cells.json",
-  "limit.json",
   "maze-enum-34-d3-8.json",
   "mirror-grid-56-d3-5.json",
   "mosaic-grid-56-d2-2.json",
+  "number-div-56-d2-2.json",
   "paper-grid-56-d1-2.json",
   "perimeter-grid-56-d2-1.json",
   "pieces-hole.json",
+  "sieve-div-56-d3-2.json",
   "turn-hole.json",
 ];
 

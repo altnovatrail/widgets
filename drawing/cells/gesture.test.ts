@@ -38,6 +38,16 @@ describe("a touch", () => {
     expect(drop(step, "step", 2)).toEqual({ step: { to: "A3" } });
   });
 
+  test("on a cell of a table of numbers counts it out by the cell's number, or moves the counter", () => {
+    const table = { rows: 2, cols: 3, numbers: { first: 1 } };
+    const sieve = shown({ sheet: table, operations: { sieve: { by: [2, 3] } } });
+    expect(sieve.first).toBe(1);
+    expect(tap(sieve, undefined, 2)).toEqual({ move: { sieve: { by: 3 } } });
+    const counter = shown({ sheet: table, operations: { counter: { cell: "A1", steps: [4] } } });
+    expect(tap(counter, undefined, 4)).toEqual({ move: { counter: { to: "B2" } } });
+    expect(folds.first).toBeUndefined();
+  });
+
   test("on a cell of two pieces chooses each in turn, then neither, or the one it touched", () => {
     const two = shown({
       sheet: { rows: 2, cols: 3 },

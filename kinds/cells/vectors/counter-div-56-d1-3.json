@@ -1,0 +1,57 @@
+{
+  "description": "The course's task div-56-d1-3: two numbers leave 5 and 7 divided by 9. A table of numbers from 0 in rows of 9, the counter on 5 counting on by 7: past the row's end it goes into the next row, to 12, whose column is the remainder of the sum, 3. The scene has no goal: the remainder is read off the table.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 9,
+      "numbers": {
+        "first": 0
+      }
+    },
+    "operations": {
+      "counter": {
+        "cell": "A6",
+        "steps": [7]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "counter_at": "A6"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "counter": {
+            "to": "B4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counter_at": "B4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "counter": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counter_at": "C2"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

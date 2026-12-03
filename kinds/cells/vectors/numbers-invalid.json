@@ -1,0 +1,56 @@
+{
+  "description": "An invalid scene of the number table's operations: a sheet with no numbers, a step of 0 and a step given twice, a remainder left no less than a width, and a goal whose least number is more than its greatest. The kind names every error by its JSON Pointer and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "counter": {
+        "cell": "A1",
+        "steps": [0, 2, 2]
+      },
+      "sieve": {
+        "by": [2, 3],
+        "left": 2
+      }
+    },
+    "goal": {
+      "counter_in": {
+        "least": 5,
+        "most": 3
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/counter",
+        "message": "the sheet gives no numbers: a counter counts along them"
+      },
+      {
+        "path": "/operations/counter/steps/0",
+        "message": "a step of no number moves nothing"
+      },
+      {
+        "path": "/operations/counter/steps/2",
+        "message": "a step given twice"
+      },
+      {
+        "path": "/operations/sieve",
+        "message": "the sheet gives no numbers: a sieve counts them out"
+      },
+      {
+        "path": "/operations/sieve/left",
+        "message": "less than every width: no remainder reaches it"
+      },
+      {
+        "path": "/goal/counter_in/least",
+        "message": "no more than the greatest number"
+      }
+    ]
+  }
+}

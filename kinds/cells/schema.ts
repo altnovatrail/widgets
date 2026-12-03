@@ -5,7 +5,7 @@
 // a schema cannot say — a cell off the sheet, a mark on a hole — may still match it.
 import type { Json } from "../../cores/kind.js";
 import type { Registry, Schema } from "./operation.js";
-import { cellPattern, colors, maxSide } from "./sheet.js";
+import { cellPattern, colors, maxFirst, maxSide } from "./sheet.js";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(version: string): string {
@@ -134,6 +134,21 @@ export function cellsSchema(registry: Registry): Schema {
           marks: {
             description: "The marks the cells carry at the scene's start, none on a hole.",
             $ref: "#/$defs/marks",
+          },
+          numbers: {
+            description:
+              "The sheet as a table of numbers: its cells numbered in reading order, A1 the first number, each next cell the next number, a hole too, though nothing lies on it; a row of the table is a row of the sheet.",
+            type: "object",
+            properties: {
+              first: {
+                description: "The number A1 holds.",
+                type: "integer",
+                minimum: 0,
+                maximum: maxFirst,
+              },
+            },
+            required: ["first"],
+            unevaluatedProperties: false,
           },
         },
         required: ["rows", "cols"],

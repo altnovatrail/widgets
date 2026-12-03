@@ -168,6 +168,43 @@
       "class": "solve"
     },
     {
+      "name": "counter",
+      "description": "Move the counter of a table of numbers on or back by one of the scene's steps, to the cell it lands on, as the learner would: past a row's end it goes on into the next row. Only where the scene has a counter; refused where the rules refuse the move. The learner can undo it.",
+      "inputSchema": {
+        "description": "Where the counter goes.",
+        "type": "object",
+        "properties": {
+          "to": {
+            "description": "The cell it goes to, named by its row's letter from the top and its column's number from the left, as \"B3\".",
+            "type": "string",
+            "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6])$"
+          }
+        },
+        "required": ["to"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "sieve",
+      "description": "Count out the numbers of a table of numbers by one of the scene's widths, crossing out each number whose remainder by it is not the one the scene leaves, as the learner would. Only where the scene has a sieve; refused where the width is not the scene's or was counted out already. The learner can undo it.",
+      "inputSchema": {
+        "description": "The width counted out by.",
+        "type": "object",
+        "properties": {
+          "by": {
+            "description": "The width, one the scene gives.",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10674
+          }
+        },
+        "required": ["by"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "paper_fold",
       "description": "Fold the paper over in layers along a line of its grid, laying the part on one side over the other, as the learner would. Only where the scene allows paper, before its punch; refused where the line is off the paper or the part laid over is wider than the other. The learner can undo it.",
       "inputSchema": {

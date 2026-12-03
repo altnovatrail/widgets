@@ -1,7 +1,9 @@
 // The sheet of the kind cells: rows and columns of cells, cells cut out, walls between cells, and
 // the marks a cell carries — a colour, a number. A cell is named as the tasks of the course name
 // it: its row by a letter from the top, A to Z, and its column by a number from the left, 1 to 26,
-// so "B3" is the third cell of the second row. Inside, a cell is its index in reading order.
+// so "B3" is the third cell of the second row. Inside, a cell is its index in reading order. A sheet
+// may be a table of numbers: its cells numbered in reading order from a first number, so that a row
+// of the table is a row of the sheet and the table's width the sheet's columns.
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 
@@ -11,6 +13,12 @@ export type Color = (typeof colors)[number];
 
 /** The most rows, as there are letters, and the most columns. */
 export const maxSide = 26;
+
+/** The greatest first number of a table of numbers: its numbers stay short enough to read in a cell. */
+export const maxFirst = 9_999;
+
+/** The greatest number a table of numbers holds, in its last cell. */
+export const maxNumber = maxFirst + maxSide * maxSide - 1;
 
 /** The whole form of a cell's name, as the schema has it. */
 export const cellPattern = /^[A-Z]([1-9]|1[0-9]|2[0-6])$/;
@@ -32,6 +40,11 @@ export interface Sheet {
   readonly walls: ReadonlySet<string>;
   /** The marks the scene gives its cells. */
   readonly marks: ReadonlyMap<number, Mark>;
+  /**
+   * The number of the first cell, A1, where the sheet is a table of numbers: each cell holds the
+   * number after the one before it in reading order, a hole too, though nothing lies on it.
+   */
+  readonly first?: number;
 }
 
 /** A state of the kind: the cells' marks under "marks", and a member for each operation that keeps one. */
@@ -71,6 +84,22 @@ export function cellName(sheet: Sheet, index: number): string {
 export function cellAt(sheet: Sheet, name: string): number | undefined {
   // The sheet's own names are the canonical ones: a name the pattern refuses, as "A01", is none.
   return namesOf(sheet).index.get(name);
+}
+
+/**
+ * The first number of a table of numbers, where the sheet is one; else undefined, with an error at
+ * path whose words end in what: why what is read there needs the numbers.
+ */
+export function readTable(
+  sheet: Sheet,
+  path: string,
+  errors: SceneError[],
+  what: string,
+): number | undefined {
+  if (sheet.first === undefined) {
+    errors.push({ path, message: `the sheet gives no numbers: ${what}` });
+  }
+  return sheet.first;
 }
 
 /** Whether two cells share a side. */
@@ -148,11 +177,12 @@ export function readMark(value: unknown, path: string, errors: SceneError[]): Ma
 
 /**
  * The sheet of a scene: its size, its holes — never every cell —, its walls between cells side by
- * side and off the holes, and the marks of its cells, none on a hole; no cell named twice.
+ * side and off the holes, and the marks of its cells, none on a hole; no cell named twice; and
+ * the first number, where it is a table of numbers.
  */
 export function readSheet(value: unknown, path: string, errors: SceneError[]): Sheet | undefined {
   const before = errors.length;
-  const o = object(value, path, errors, ["rows", "cols"], ["holes", "walls", "marks"]);
+  const o = object(value, path, errors, ["rows", "cols"], ["holes", "walls", "marks", "numbers"]);
   if (o === undefined) {
     return undefined;
   }
@@ -217,7 +247,22 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     }
   }
 
-  return errors.length > before ? undefined : { rows, cols, holes, walls, marks };
+  let first: number | undefined;
+  if (o.numbers !== undefined) {
+    const numbersPath = pointer(path, "numbers");
+    const numbers = object(o.numbers, numbersPath, errors, ["first"]);
+    first =
+      numbers === undefined
+        ? undefined
+        : integer(numbers.first, pointer(numbersPath, "first"), errors, 0, maxFirst);
+  }
+
+  if (errors.length > before) {
+    return undefined;
+  }
+  return first === undefined
+    ? { rows, cols, holes, walls, marks }
+    : { rows, cols, holes, walls, marks, first };
 }
 
 /** The marks as a state holds them: a member for each marked cell, by its name. */

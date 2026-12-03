@@ -64,6 +64,8 @@ export interface Picture {
   readonly edge: Edge;
   /** The scene's operations, by name. */
   readonly operations: ReadonlySet<string>;
+  /** The number A1 holds, where the sheet is a table of numbers. */
+  readonly first?: number;
   /** The colour paint lays, where the scene paints. */
   readonly paint?: string;
   /** The goal's colour, where it asks one. */
@@ -221,6 +223,7 @@ export function picture(scene: Scene, state: State): Picture {
       ? { top: extent.r0, right: extent.c1 + 1 }
       : { top: 0, right: sheet.cols },
     operations,
+    ...(sheet.first === undefined ? {} : { first: sheet.first }),
     ...(typeof paint === "string" ? { paint } : {}),
     ...(goalColor === undefined ? {} : { color: goalColor }),
     ...(mirror === undefined ? {} : { mirror }),

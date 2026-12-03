@@ -1,6 +1,6 @@
 // The learner's touches as moves of the kind, worked out apart from the document once the canvas
-// has found what they fall on: a tap on a cell paints it, moves a piece there or punches the
-// paper; a fold along a line, by its tab, a key or a drag, folds the sheet or lays a side of the
+// has found what they fall on: a tap on a cell paints it, counts the table out by its number,
+// moves a piece there or punches the paper; a fold along a line, by its tab, a key or a drag, folds the sheet or lays a side of the
 // paper over; a piece dragged onto a cell goes there; the arrows take the keyboard's cursor from
 // cell to cell. The rules then take the move or refuse it: the drawing never judges one.
 import type { Move } from "../../kinds/cells/kind.js";
@@ -25,8 +25,9 @@ export interface Tapped {
  * A tap on a cell. A piece chosen goes there, or is let go where it stands there; a tap on a
  * piece chooses it, or lets it go if it was chosen — the piece touched, where the tap names one,
  * else the next piece on the same cell on the next tap; else the cell is painted
- * where the scene paints, its one piece goes there where it has one, and the paper is punched
- * there where it folds paper.
+ * where the scene paints, the table's numbers are counted out by the cell's number where the scene
+ * has a sieve, its one piece goes there where it has one, and the paper is punched there where it
+ * folds paper.
  */
 export function tap(
   picture: Picture,
@@ -48,6 +49,10 @@ export function tap(
     return piece === undefined ? {} : { selected: piece.name };
   }
   if (picture.operations.has("paint")) return { move: { paint: { cell: cell(picture, index) } } };
+  // A sieve is only ever on a table of numbers, which the kind holds.
+  if (picture.operations.has("sieve")) {
+    return { move: { sieve: { by: (picture.first as number) + index } } };
+  }
   const [only] = picture.pieces;
   if (picture.pieces.length === 1 && only !== undefined) {
     return { move: { [only.name]: { to: cell(picture, index) } } };

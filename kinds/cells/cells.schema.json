@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.1/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.2/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
   "type": "object",
@@ -110,6 +110,64 @@
               "uniqueItems": true
             }
           },
+          "unevaluatedProperties": false
+        },
+        "counter": {
+          "description": "A counter on a table of numbers, which counts on or back along the numbers by the steps given, past a row's end into the next row; it lands on no hole and counts past one.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the counter stands on at the scene's start, not a hole.",
+              "$ref": "#/$defs/cell"
+            },
+            "steps": {
+              "description": "The steps the counter counts by, each a count of numbers, on where it is above 0 and back where it is below; none given twice.",
+              "type": "array",
+              "items": {
+                "description": "A step: a count of numbers, on or back.",
+                "type": "integer",
+                "minimum": -675,
+                "maximum": 675,
+                "not": {
+                  "const": 0
+                }
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "cell",
+            "steps"
+          ],
+          "unevaluatedProperties": false
+        },
+        "sieve": {
+          "description": "The numbers of a table of numbers counted out by a width, as things are counted out in twos or threes: each number whose remainder by the width is not left is crossed out.",
+          "type": "object",
+          "properties": {
+            "by": {
+              "description": "The widths the numbers may be counted out by, each a number of the table on no hole, which a tap counts out by, none given twice.",
+              "type": "array",
+              "items": {
+                "description": "A width, a count of numbers.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 10674
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "left": {
+              "description": "The remainder a number keeps, by each width counted out, to be left; 0 by default, and less than every width.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10674
+            }
+          },
+          "required": [
+            "by"
+          ],
           "unevaluatedProperties": false
         }
       },
@@ -364,6 +422,57 @@
             "color"
           ],
           "unevaluatedProperties": false
+        },
+        "number_at": {
+          "description": "The number a cell of a table of numbers holds, found by its row and its column; every state meets it, and the key is the number.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "counter_in": {
+          "description": "The counter stands on a number from least to most; the key counts the cells of those numbers it reaches. The scene allows the operation counter alone, so that its states are the counter's cells.",
+          "type": "object",
+          "properties": {
+            "least": {
+              "description": "The least number counted; the table's first by default.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10674
+            },
+            "most": {
+              "description": "The greatest number counted; the table's last by default.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10674
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "counter_missed": {
+          "description": "The counter stands on the number right after one it never stands on from its start; the key is the greatest number it never stands on, read before a number it does. The scene allows the operation counter alone, on a table with no hole whose last number the counter stands on.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "sieve_least": {
+          "description": "A number of the table above the given one is left, none on a hole; the key is the greatest the least such number grows to as the widths are counted out. The scene allows the operation sieve, and a number of the table is left once every width is counted out.",
+          "type": "object",
+          "properties": {
+            "above": {
+              "description": "The number the numbers left lie above; any number of the table by default.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10674
+            }
+          },
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -464,6 +573,22 @@
         "marks": {
           "description": "The marks the cells carry at the scene's start, none on a hole.",
           "$ref": "#/$defs/marks"
+        },
+        "numbers": {
+          "description": "The sheet as a table of numbers: its cells numbered in reading order, A1 the first number, each next cell the next number, a hole too, though nothing lies on it; a row of the table is a row of the sheet.",
+          "type": "object",
+          "properties": {
+            "first": {
+              "description": "The number A1 holds.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9999
+            }
+          },
+          "required": [
+            "first"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "required": [
@@ -593,6 +718,36 @@
           "minProperties": 1,
           "maxProperties": 1,
           "unevaluatedProperties": false
+        },
+        "counter": {
+          "description": "A move of the counter by one of its steps, to the cell it lands on.",
+          "type": "object",
+          "properties": {
+            "to": {
+              "description": "The cell the counter goes to.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "unevaluatedProperties": false
+        },
+        "sieve": {
+          "description": "The numbers counted out by one of the widths.",
+          "type": "object",
+          "properties": {
+            "by": {
+              "description": "The width.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 10674
+            }
+          },
+          "required": [
+            "by"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -647,6 +802,21 @@
           "minProperties": 1,
           "maxProperties": 1,
           "unevaluatedProperties": false
+        },
+        "counter_at": {
+          "description": "The cell the counter stands on.",
+          "$ref": "#/$defs/cell"
+        },
+        "sieve": {
+          "description": "The widths the numbers have been counted out by, ascending.",
+          "type": "array",
+          "items": {
+            "description": "A width.",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10674
+          },
+          "uniqueItems": true
         }
       },
       "required": [

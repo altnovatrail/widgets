@@ -1,0 +1,57 @@
+{
+  "description": "The course's task div-56-d4-1: nuts shared among 9 squirrels, as many left over as each one got. A table of numbers from 0 in rows of 9: counted from 0, a number's row is what each squirrel gets, and its column what is left over. The counter on 0 counts on by 10, a row down and a column on, along the diagonal where the two are equal, up to 80 on I9; the next step, to 90 on K1, leaves it. The scene has no goal: the largest number of the rule is read off the table.",
+  "scene": {
+    "sheet": {
+      "rows": 11,
+      "cols": 9,
+      "numbers": {
+        "first": 0
+      }
+    },
+    "operations": {
+      "counter": {
+        "cell": "A1",
+        "steps": [10]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "counter_at": "A1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "counter": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counter_at": "B2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "counter": {
+            "to": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counter_at": "C3"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

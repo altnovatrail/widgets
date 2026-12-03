@@ -54,7 +54,7 @@ type Message = {
 };
 type Step = { move: Record<string, Record<string, unknown>>; state?: Json; refused?: string };
 type Vector = {
-  scene: { operations: Record<string, unknown> };
+  scene: { sheet: unknown; operations: Record<string, unknown> };
   seed: string;
   start?: unknown;
   sequences: Step[][];
@@ -128,10 +128,11 @@ function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
 }
 
 /**
- * A move of the kind as the learner makes it on the widget: a drawn tab or a cell tapped, a piece
- * tapped and then its cell, a fold along a line whose tab is left out dragged across the line in
- * the sheet's middle row or column, or a fold of paper dragged across its line there, from the
- * cell beside the line on the side laid over to the cell across it.
+ * A move of the kind as the learner makes it on the widget: a drawn tab or a cell tapped, the cell
+ * of a width's number to count the table out by it, a piece tapped and then its cell, a fold along a
+ * line whose tab is left out dragged across the line in the sheet's middle row or column, or a fold
+ * of paper dragged across its line there, from the cell beside the line on the side laid over to the
+ * cell across it.
  */
 async function touch(page: Tab, scene: Vector["scene"], move: Step["move"]): Promise<void> {
   const at = await partsOf(page);
@@ -156,6 +157,12 @@ async function touch(page: Tab, scene: Vector["scene"], move: Step["move"]): Pro
     return drag(page, cell(k - 1, col), cell(k, col));
   }
   if (op === "paint") return click(page, at.get(inner.cell as string));
+  if (op === "sieve") {
+    // The cell that holds the width's number.
+    const { cols, numbers } = scene.sheet as { cols: number; numbers: { first: number } };
+    const index = (inner.by as number) - numbers.first;
+    return click(page, at.get(`${letters[Math.floor(index / cols)]}${(index % cols) + 1}`));
+  }
   if (op === "paper") {
     const punch = inner.punch as { cell: string } | undefined;
     if (punch !== undefined) return click(page, at.get(punch.cell));

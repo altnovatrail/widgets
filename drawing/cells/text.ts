@@ -16,8 +16,8 @@ const colors: Record<Language, Record<string, string>> = {
 };
 
 const pieces: Record<Language, Record<string, string>> = {
-  en: { step: "Piece", knight: "Knight", bishop: "Bishop" },
-  ru: { step: "Фишка", knight: "Конь", bishop: "Слон" },
+  en: { step: "Piece", knight: "Knight", bishop: "Bishop", counter: "Counter" },
+  ru: { step: "Фишка", knight: "Конь", bishop: "Слон", counter: "Счётчик" },
 };
 
 const reasons: Record<Language, Record<string, string>> = {
@@ -34,6 +34,9 @@ const reasons: Record<Language, Record<string, string>> = {
     overhang: "The part laid over may be no wider than the other.",
     "off-paper": "There is no paper there.",
     opened: "The paper is punched and opened: no more folds.",
+    "no-width": "The numbers are not counted out by that.",
+    counted: "The numbers are counted out by that already.",
+    "no-sieve": "The numbers counted out are not the table's.",
   },
   ru: {
     hole: "На дырку ничего не ложится.",
@@ -48,6 +51,9 @@ const reasons: Record<Language, Record<string, string>> = {
     overhang: "Сгибаемая часть не может быть шире другой.",
     "off-paper": "Здесь нет бумаги.",
     opened: "Бумага проколота и развёрнута: сгибать больше нельзя.",
+    "no-width": "На столько здесь не отсчитывают.",
+    counted: "На столько уже отсчитали.",
+    "no-sieve": "Отсчитанное — не из этой таблицы.",
   },
 };
 
