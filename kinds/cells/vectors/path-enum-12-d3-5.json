@@ -1,0 +1,187 @@
+{
+  "description": "The robot of the course's task enum-12-d3-5: a sheet of 2 by 3, a path from B1 that steps up and to the right alone, to A3. The goal counts the paths that end on A3, the orders of two steps right and one up: 3, the task's key. A step left is no step of the scene.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3
+    },
+    "operations": {
+      "path": {
+        "from": "B1",
+        "directions": ["up", "right"]
+      }
+    },
+    "goal": {
+      "path_count": {
+        "cell": "A3"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "path": ["B1"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "path": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["B1", "A1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["B1", "A1", "A2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["B1", "A1", "A2", "A3"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "path": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["B1", "B2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B1"
+          }
+        },
+        "refused": "not-a-step"
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["B1", "B2", "A2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["B1", "B2", "A2", "A3"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [
+          {
+            "path": {
+              "to": "A1"
+            }
+          },
+          {
+            "path": {
+              "to": "A2"
+            }
+          },
+          {
+            "path": {
+              "to": "A3"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "A2"
+            }
+          },
+          {
+            "path": {
+              "to": "A3"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "B3"
+            }
+          },
+          {
+            "path": {
+              "to": "A3"
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "path": ["B1", "A1", "A2", "A3"]
+      },
+      {
+        "marks": {},
+        "path": ["B1", "B2", "A2", "A3"]
+      },
+      {
+        "marks": {},
+        "path": ["B1", "B2", "B3", "A3"]
+      }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 // The learner's gestures as moves, in Node: the lines by their names, a tap on a cell, of one
-// piece or two, and the side a fold by a tab lays over.
+// piece or two, of a path, and the side a fold by a tab lays over.
 import { describe, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
@@ -24,7 +24,7 @@ test("names the lines of a sheet", () => {
 describe("a touch", () => {
   const folds = shown({ sheet: { rows: 2, cols: 4 }, operations: { fold: { color: "red" } } });
 
-  test("on a cell paints it, moves the one piece or punches the paper", () => {
+  test("on a cell paints it, moves the one piece, steps the path or punches the paper", () => {
     const paint = shown({ sheet: { rows: 1, cols: 2 }, operations: { paint: { color: "blue" } } });
     expect(tap(paint, undefined, 1)).toEqual({ move: { paint: { cell: "A2" } } });
     const step = shown({ sheet: { rows: 1, cols: 3 }, operations: { step: { cell: "A1" } } });
@@ -35,6 +35,8 @@ describe("a touch", () => {
     const paper = shown({ sheet: { rows: 1, cols: 2 }, operations: { paper: {} } });
     expect(tap(paper, undefined, 0)).toEqual({ move: { paper: { punch: { cell: "A1" } } } });
     expect(tap(folds, undefined, 0)).toEqual({});
+    const path = shown({ sheet: { rows: 1, cols: 2 }, operations: { path: { from: "A1" } } });
+    expect(tap(path, undefined, 1)).toEqual({ move: { path: { to: "A2" } } });
     expect(drop(step, "step", 2)).toEqual({ step: { to: "A3" } });
   });
 

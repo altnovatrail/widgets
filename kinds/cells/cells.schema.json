@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.2/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.3/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
   "type": "object",
@@ -167,6 +167,35 @@
           },
           "required": [
             "by"
+          ],
+          "unevaluatedProperties": false
+        },
+        "path": {
+          "description": "A path drawn from cell to cell across their sides, from the cell it starts on: never into a hole, through a wall or onto a cell it has visited, but back onto its first cell, which closes it into a route that takes no more steps.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The cell the path starts on, not a hole.",
+              "$ref": "#/$defs/cell"
+            },
+            "directions": {
+              "description": "The directions a step may go in, as the sheet lies: up, left, right, down; every one where left out.",
+              "type": "array",
+              "items": {
+                "description": "A direction a step may go in.",
+                "enum": [
+                  "up",
+                  "left",
+                  "right",
+                  "down"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "from"
           ],
           "unevaluatedProperties": false
         }
@@ -473,6 +502,59 @@
             }
           },
           "unevaluatedProperties": false
+        },
+        "path_to": {
+          "description": "The path ends on the cell, never the one it starts on, and passes every cell of through on its way; the key is the fewest steps. The scene allows the operation path.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the path ends on, not a hole.",
+              "$ref": "#/$defs/cell"
+            },
+            "through": {
+              "description": "The cells the path passes on its way, none of them a hole, none named twice.",
+              "type": "array",
+              "items": {
+                "description": "A cell the path passes.",
+                "$ref": "#/$defs/cell"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "path_count": {
+          "description": "The path ends on the cell, never the one it starts on, and passes every cell of through on its way; the key counts such paths. The scene allows the operation path alone, so that its states are the paths.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the path ends on, not a hole.",
+              "$ref": "#/$defs/cell"
+            },
+            "through": {
+              "description": "The cells the path passes on its way, none of them a hole, none named twice.",
+              "type": "array",
+              "items": {
+                "description": "A cell the path passes.",
+                "$ref": "#/$defs/cell"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "path_closed": {
+          "description": "The path is closed into a route, back on its first cell; the key is the most cells such a route visits. The scene allows the operation path.",
+          "type": "object",
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -748,6 +830,20 @@
             "by"
           ],
           "unevaluatedProperties": false
+        },
+        "path": {
+          "description": "A step of the path onto a cell beside its last one.",
+          "type": "object",
+          "properties": {
+            "to": {
+              "description": "The cell the path steps onto.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -817,6 +913,15 @@
             "maximum": 10674
           },
           "uniqueItems": true
+        },
+        "path": {
+          "description": "The cells the path visits, in order from its first; a route is closed where its last cell is its first.",
+          "type": "array",
+          "items": {
+            "description": "A cell the path visits.",
+            "$ref": "#/$defs/cell"
+          },
+          "minItems": 1
         }
       },
       "required": [

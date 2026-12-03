@@ -205,6 +205,24 @@
       "class": "solve"
     },
     {
+      "name": "path",
+      "description": "Draw the path one step on, onto a cell beside its last one, as the learner would; a step back onto its first cell closes it into a route. Only where the scene allows a path; refused where the step goes in a direction the scene does not allow, into a hole, through a wall, onto a cell the path has visited, or on from a closed route. The learner can undo it.",
+      "inputSchema": {
+        "description": "Where the path steps.",
+        "type": "object",
+        "properties": {
+          "to": {
+            "description": "The cell it steps onto, named by its row's letter from the top and its column's number from the left, as \"B3\".",
+            "type": "string",
+            "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6])$"
+          }
+        },
+        "required": ["to"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "paper_fold",
       "description": "Fold the paper over in layers along a line of its grid, laying the part on one side over the other, as the learner would. Only where the scene allows paper, before its punch; refused where the line is off the paper or the part laid over is wider than the other. The learner can undo it.",
       "inputSchema": {

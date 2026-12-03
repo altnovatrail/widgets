@@ -11,13 +11,14 @@ import type { Registry } from "./operation.js";
 import { paint } from "./paint.js";
 import { allPainted, cellsPainted } from "./painted.js";
 import { paper } from "./paper.js";
+import { path, pathClosed, pathCount, pathTo } from "./path.js";
 import { sieve, sieveLeast } from "./sieve.js";
 import { step, stepOn, stepReach } from "./step.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "2.2",
-  operations: [fold, paint, step, knight, bishop, paper, counter, sieve],
+  version: "2.3",
+  operations: [fold, paint, step, knight, bishop, paper, counter, sieve, path],
   goals: [
     allPainted,
     cellsPainted,
@@ -35,5 +36,8 @@ export const registry: Registry = {
     counterIn,
     counterMissed,
     sieveLeast,
+    pathTo,
+    pathCount,
+    pathClosed,
   ],
 };

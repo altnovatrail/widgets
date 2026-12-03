@@ -23,6 +23,7 @@ const pieces: Record<Language, Record<string, string>> = {
 const reasons: Record<Language, Record<string, string>> = {
   en: {
     hole: "Nothing lies on a hole.",
+    "no-cell": "There is no such cell on the sheet.",
     painted: "That cell is painted already.",
     wall: "A wall is in the way.",
     blocked: "A hole is in the way.",
@@ -37,9 +38,14 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-width": "The numbers are not counted out by that.",
     counted: "The numbers are counted out by that already.",
     "no-sieve": "The numbers counted out are not the table's.",
+    "not-a-step": "The path does not step there.",
+    visited: "The path has been on that cell already.",
+    closed: "The route is closed: no more steps.",
+    "no-path": "The path is not on the sheet.",
   },
   ru: {
     hole: "На дырку ничего не ложится.",
+    "no-cell": "Такой клетки на листе нет.",
     painted: "Эта клетка уже закрашена.",
     wall: "Мешает стенка.",
     blocked: "Мешает дырка.",
@@ -54,6 +60,10 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-width": "На столько здесь не отсчитывают.",
     counted: "На столько уже отсчитали.",
     "no-sieve": "Отсчитанное — не из этой таблицы.",
+    "not-a-step": "Путь туда не шагает.",
+    visited: "Путь уже был на этой клетке.",
+    closed: "Маршрут замкнут: шагать дальше нельзя.",
+    "no-path": "Пути нет на листе.",
   },
 };
 

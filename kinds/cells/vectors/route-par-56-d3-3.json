@@ -1,0 +1,245 @@
+{
+  "description": "The robot of the course's task par-56-d3-3: a board of 3 by 3, a path from A1 across the sides of cells, closed back on A1 without a cell visited twice. The goal is a closed route, and the key the most cells one visits: 8, the task's key, round the edge. A step onto a visited cell, the one just left among them, is refused, and a closed route takes no more steps.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "operations": {
+      "path": {
+        "from": "A1"
+      }
+    },
+    "goal": {
+      "path_closed": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "path": ["A1"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "path": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A1"
+          }
+        },
+        "refused": "visited"
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3", "B3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3", "B3", "C3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3", "B3", "C3", "C2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3", "B3", "C3", "C2", "C1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3", "B3", "C3", "C2", "C1", "B1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3", "B3", "C3", "C2", "C1", "B1", "A1"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B2"
+          }
+        },
+        "refused": "closed"
+      }
+    ],
+    [
+      {
+        "move": {
+          "path": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1", "B2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1", "B2", "A2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1", "B2", "A2", "A1"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "path": {
+            "to": "A2"
+          }
+        },
+        {
+          "path": {
+            "to": "A3"
+          }
+        },
+        {
+          "path": {
+            "to": "B3"
+          }
+        },
+        {
+          "path": {
+            "to": "B2"
+          }
+        },
+        {
+          "path": {
+            "to": "C2"
+          }
+        },
+        {
+          "path": {
+            "to": "C1"
+          }
+        },
+        {
+          "path": {
+            "to": "B1"
+          }
+        },
+        {
+          "path": {
+            "to": "A1"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "path": ["A1", "A2", "A3", "B3", "B2", "C2", "C1", "B1", "A1"]
+      }
+    ]
+  }
+}

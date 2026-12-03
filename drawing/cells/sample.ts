@@ -26,9 +26,12 @@ export const SAMPLE: readonly string[] = [
   "mosaic-grid-56-d2-2.json",
   "number-div-56-d2-2.json",
   "paper-grid-56-d1-2.json",
+  "path-enum-12-d3-5.json",
+  "path-maze.json",
   "perimeter-grid-56-d2-1.json",
   "pieces-hole.json",
   "sieve-div-56-d3-2.json",
+  "route-par-56-d3-3.json",
   "turn-hole.json",
 ];
 

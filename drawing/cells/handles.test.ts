@@ -261,6 +261,7 @@ describe("the handles of cells through the shell", () => {
       bishop: { to: "B2" },
       counter: { to: "A2" },
       sieve: { by: 2 },
+      path: { to: "A2" },
       paper_fold: { line: "v2", lay: "left" },
       paper_punch: { cell: "A1" },
     };

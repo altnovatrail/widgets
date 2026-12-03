@@ -62,9 +62,9 @@ const vectorScene = (file: string): unknown =>
     .scene;
 
 /**
- * The scenes measured: the course's largest of folds and of paint; sheets of folds and of paper
- * about the kind's limit; past it, sheets of folds, of paper and of paint, and the largest sheet
- * whose states carry a mark on every cell.
+ * The scenes measured: the course's largest of folds and of paint; sheets of folds, of paper and of
+ * paths about the kind's limit; past it, sheets of folds, of paper and of paint, and the largest
+ * sheet whose states carry a mark on every cell.
  */
 export function scenes(): Measured[] {
   return [
@@ -79,6 +79,14 @@ export function scenes(): Measured[] {
     {
       name: "paper, 6 × 6",
       scene: { sheet: { rows: 6, cols: 6 }, operations: { paper: {} } },
+    },
+    {
+      name: "path right and down, 6 × 6",
+      scene: vectorScene("path-6x6.json"),
+    },
+    {
+      name: "path across the sides, 4 × 4",
+      scene: { sheet: { rows: 4, cols: 4 }, operations: { path: { from: "A1" } } },
     },
     { name: "fold, 9 × 9", scene: fold(9) },
     {
