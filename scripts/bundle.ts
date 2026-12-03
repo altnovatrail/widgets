@@ -12,9 +12,10 @@
 // look is the folder's style.css. A warning of the bundler fails it.
 
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { protocolVersion } from "../shell/messages.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
@@ -96,24 +97,80 @@ export async function bundle(
   folder: string = join(repository, "drawing", kind),
 ): Promise<Bundle> {
   const script = await scriptOf(join(folder, "main.ts"), repository);
-  const style = readFileSync(join(folder, "style.css"), "utf8").trim();
+  // A browser reads every line's end in a document as LF before it hashes an element's text, so
+  // a look kept with CRLF would hash to a source the policy does not name.
+  const style = readFileSync(join(folder, "style.css"), "utf8").replace(/\r\n?/g, "\n").trim();
   return { kind, html: documentOf(kind, script, style), script, style };
 }
 
-const digest = (text: string) => `'sha256-${createHash("sha256").update(text).digest("base64")}'`;
+/** A text's hash source, as a CSP names it: sha256- and the base64 of its SHA-256. */
+export const hashSource = (text: string): string =>
+  `sha256-${createHash("sha256").update(text).digest("base64")}`;
 
 /**
  * The CSP a host serves the bundle with: nothing loads, and only its own script and look run, by
- * their digests. The CSP is the host's to set; the test host and the author's page set this one.
+ * their digests. The CSP is the host's to set; the test host and the author's page set this one,
+ * and the widgets' domain the same from the bundle's file.
  */
-export function policy(b: Bundle): string {
+export function policy(b: Pick<Bundle, "script" | "style">): string {
   return [
     "default-src 'none'",
-    `script-src ${digest(b.script)}`,
-    `style-src ${digest(b.style)}`,
+    `script-src '${hashSource(b.script)}'`,
+    `style-src '${hashSource(b.style)}'`,
     "base-uri 'none'",
     "form-action 'none'",
   ].join("; ");
+}
+
+/**
+ * The bundle's file of the widget protocol, <kind>.bundle.json, which a release carries beside the
+ * bundle: what a host and the widgets' domain read of it before it loads, so that none parses HTML.
+ */
+export interface BundleFile {
+  readonly kind: string;
+  readonly kind_version: string;
+  readonly protocol: string;
+  readonly digest: string;
+  readonly script: string;
+  readonly style: string;
+}
+
+/**
+ * The version of a kind's scene schema, MAJOR.MINOR, as the $id of kinds/<kind>/<kind>.schema.json
+ * names it: the kind's registry gives both it and the version the kind's ready names.
+ */
+export function kindVersion(kind: string, repository: string = root): string {
+  // The name goes into a pattern and a path, so it is a kind's name first.
+  if (!/^[a-z][a-z0-9_]{0,63}$/.test(kind)) throw new Error(`"${kind}" is no kind's name`);
+  const file = join(repository, "kinds", kind, `${kind}.schema.json`);
+  if (!existsSync(file)) throw new Error(`${kind} has a bundle and no ${file}`);
+  const { $id } = JSON.parse(readFileSync(file, "utf8")) as { $id?: unknown };
+  const named = new RegExp(
+    `/kinds/${kind}/((0|[1-9][0-9]{0,3})\\.(0|[1-9][0-9]{0,3}))/${kind}\\.schema\\.json$`,
+  );
+  const version = typeof $id === "string" ? named.exec($id)?.[1] : undefined;
+  if (version === undefined) {
+    throw new Error(
+      `${file}: its $id names no version, as …/kinds/${kind}/<MAJOR.MINOR>/${kind}.schema.json`,
+    );
+  }
+  return version;
+}
+
+/**
+ * The bundle's file: the kind and its version, the protocol version of the shell the bundle is
+ * built on, the digest of the document's bytes as a device part's listing names a file, and the
+ * hash sources its policy names.
+ */
+export function bundleFile(b: Bundle, version: string): BundleFile {
+  return {
+    kind: b.kind,
+    kind_version: version,
+    protocol: protocolVersion,
+    digest: `sha256:${createHash("sha256").update(b.html).digest("hex")}`,
+    script: hashSource(b.script),
+    style: hashSource(b.style),
+  };
 }
 
 /** The folder the bundles go to: one inside the repository, never a path that leaves it. */

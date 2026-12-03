@@ -6,16 +6,17 @@
 //
 // From the repository's root, after just build. Into a new dist/: the npm package's archive at the
 // release's number, which goes out only once the package's own check has passed on that very
-// archive; each kind's bundle, <kind>.html, and its handles, <kind>.handles.json; the cumulative
-// withdrawn-bundles.json; LICENSE; and SHA256SUMS, which it prints, so that whoever builds the same
-// commit again compares the sums.
+// archive; each kind's bundle, <kind>.html, its bundle's file of the widget protocol,
+// <kind>.bundle.json, and its handles, <kind>.handles.json; the cumulative withdrawn-bundles.json;
+// LICENSE; and SHA256SUMS, which it prints, so that whoever builds the same commit again compares
+// the sums.
 
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import { bundle, kinds } from "./bundle.ts";
+import { bundle, bundleFile, kinds, kindVersion } from "./bundle.ts";
 import { check } from "./package.ts";
 
 /** The withdrawals this repository has made, every one since the first release, in their order. */
@@ -50,8 +51,9 @@ const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**
- * The withdrawals of a list's text, read as its schema, release/withdrawn-bundles.schema.json, has
- * it, with each digest named once; throws, naming the file, on anything else.
+ * The withdrawals of a list's text, read as the widget protocol's schema of the list,
+ * widget-protocol/schemas/withdrawn-bundles.schema.json, has it, with each digest named once; throws,
+ * naming the file, on anything else.
  */
 export function withdrawals(text: string, file: string): Withdrawal[] {
   const fail = (why: string): never => {
@@ -114,7 +116,8 @@ const sha256 = (path: string): string =>
 
 /**
  * Write the release's files into the folder, emptied first, and give their names: the package's
- * archive, each kind's bundle and handles, the list of withdrawn bundles, LICENSE and SHA256SUMS.
+ * archive, each kind's bundle, its bundle's file and its handles, the list of withdrawn bundles,
+ * LICENSE and SHA256SUMS.
  * The previous list is a path, or "" at the first release. From the repository's root, whose files
  * it reads by their paths there.
  */
@@ -138,9 +141,12 @@ export async function releaseFiles(
   for (const kind of kinds()) {
     const handles = join("kinds", kind, `${kind}.handles.json`);
     if (!existsSync(handles)) throw new Error(`${kind} has a bundle and no ${handles}`);
-    writeFileSync(join(out, `${kind}.html`), (await bundle(kind)).html);
+    const built = await bundle(kind);
+    const file = bundleFile(built, kindVersion(kind));
+    writeFileSync(join(out, `${kind}.html`), built.html);
+    writeFileSync(join(out, `${kind}.bundle.json`), `${JSON.stringify(file, null, 2)}\n`);
     copyFileSync(handles, join(out, `${kind}.handles.json`));
-    files.push(`${kind}.html`, `${kind}.handles.json`);
+    files.push(`${kind}.html`, `${kind}.bundle.json`, `${kind}.handles.json`);
   }
   writeFileSync(join(out, LIST), `${JSON.stringify({ withdrawn: list }, null, 2)}\n`);
   copyFileSync("LICENSE", join(out, "LICENSE"));

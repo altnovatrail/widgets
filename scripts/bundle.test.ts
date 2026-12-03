@@ -2,9 +2,22 @@
 // loads nothing and holds one script and one look, which its CSP names by their digests; the
 // server for a person answers the test host's page and the bundle.
 import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { type Bundle, bundle, documentOf, kinds, outputFolder, policy } from "./bundle.ts";
+import { registry } from "../kinds/cells/registry.ts";
+import {
+  type Bundle,
+  bundle,
+  bundleFile,
+  documentOf,
+  kinds,
+  kindVersion,
+  outputFolder,
+  policy,
+} from "./bundle.ts";
 import { serve } from "./look.ts";
 
 let built: Bundle | undefined;
@@ -36,6 +49,71 @@ describe("a kind's bundle", () => {
     expect(csp).toContain("default-src 'none'");
     expect(csp).toContain(`script-src 'sha256-${digest(b.script)}'`);
     expect(csp).toContain(`style-src 'sha256-${digest(b.style)}'`);
+  });
+
+  test("has its file, whose hash sources are those its CSP names for the document's own script and look", async () => {
+    const b = await cells();
+    const file = bundleFile(b, kindVersion("cells"));
+    const element = (name: string) =>
+      new RegExp(`<${name}>([\\s\\S]*)</${name}>`).exec(b.html)?.[1] ?? "";
+    const base64 = (text: string) => createHash("sha256").update(text).digest("base64");
+    expect(file.script).toBe(`sha256-${base64(element("script"))}`);
+    expect(file.style).toBe(`sha256-${base64(element("style"))}`);
+    const csp = policy(b);
+    expect(csp).toContain(`script-src '${file.script}';`);
+    expect(csp).toContain(`style-src '${file.style}';`);
+    expect(file).toMatchObject({
+      kind: "cells",
+      kind_version: registry.version,
+      protocol: readFileSync(new URL("../widget-protocol/VERSION", import.meta.url), "utf8").trim(),
+      digest: `sha256:${createHash("sha256").update(b.html).digest("hex")}`,
+    });
+  });
+
+  test("names the version of the kind's scene schema that its $id names, or none at all", () => {
+    const repository = mkdtempSync(join(tmpdir(), "widgets-kind-version-"));
+    try {
+      mkdirSync(join(repository, "kinds", "dice"), { recursive: true });
+      const schema = (id: unknown) =>
+        writeFileSync(
+          join(repository, "kinds", "dice", "dice.schema.json"),
+          JSON.stringify({ $id: id }),
+        );
+      schema("https://example.org/widgets/kinds/dice/12.0/dice.schema.json");
+      expect(kindVersion("dice", repository)).toBe("12.0");
+      for (const wrong of [
+        "https://example.org/widgets/kinds/cells/1.0/dice.schema.json",
+        "https://example.org/widgets/kinds/dice/1/dice.schema.json",
+        "https://example.org/widgets/kinds/dice/01.0/dice.schema.json",
+        "https://example.org/widgets/kinds/dice/1.0/cells.schema.json",
+        7,
+        undefined,
+      ]) {
+        schema(wrong);
+        expect(() => kindVersion("dice", repository)).toThrow(/its \$id names no version/);
+      }
+      expect(() => kindVersion("coins", repository)).toThrow(
+        /coins has a bundle and no .*coins\.schema\.json/,
+      );
+      for (const name of ["d.ce", "Dice", "../dice", ""]) {
+        expect(() => kindVersion(name, repository)).toThrow(/is no kind's name/);
+      }
+    } finally {
+      rmSync(repository, { recursive: true, force: true });
+    }
+  });
+
+  test("hashes its look with every line's end as LF, as the browser reads the document", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "widgets-crlf-"));
+    try {
+      writeFileSync(join(folder, "main.ts"), "console.log(1);\n");
+      writeFileSync(join(folder, "style.css"), "a{color:red}\r\nb{color:blue}\rp{}\r\n");
+      const b = await bundle("dice", undefined, folder);
+      expect(b.style).toBe("a{color:red}\nb{color:blue}\np{}");
+      expect(b.html).not.toContain("\r");
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 
   test("goes to a folder inside the repository alone", () => {

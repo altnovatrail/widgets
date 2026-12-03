@@ -63,7 +63,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [x] | T46 | Переход на тег spec v0.26.0 | Claude | — | тег v0.26.0 spec |
 | [x] | T47 | В1: оболочка на протоколе виджета spec 1.0 | Claude | да | T46 |
 | [x] | T48 | В13: тестовый хост и тесты соответствия spec | Claude | да | T47 |
-| [ ] | T49 | В7, В12, В14: выпуск по spec | Claude | да | T47 |
+| [x] | T49 | В7, В12, В14: выпуск по spec | Claude | да | T47 |
 | [ ] | T50 | В17: где камера сначала встаёт на телефоне | я + Claude | да | — |
 | [x] | T51 | Д21: мелочи правил и решателя `cells` | Claude | да | — |
 | [ ] | T52 | Д22: фигура с клавиатуры рядом с краской | Claude | да | — |
@@ -103,18 +103,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Не делать:** переносить содержание черновиков в документы — его берут из git на `503200d` задачи, которым оно нужно.
 - **Как проверить:** поиск `draft/` вне `spec/` и `node_modules/` находит только ссылки на коммит и текст архивов; `docs-check-repo` и `just ci` зелёные; CI PR зелёный — SonarCloud и CodeQL уже без исключения.
 - **Разделы:** Д1; docs/README.md; docs/architecture.md 3.8, 3.9, 3.11; `scripts/compare-prototype.ts`.
-
-#### T49. В7, В12, В14: выпуск по spec
-
-- **Цель:** выпуск widgets несёт то, что spec записал: файл бандла с дайджестами CSP, список отозванных бандлов по схеме spec, имена файлов карточки.
-- **Решить при планировании:** нужна ли новая линия выпуска, `RELEASE_LINE`, для бандлов на протоколе 1.0.
-- **Сделать:**
-  - `<kind>.bundle.json` рядом с `<kind>.html` — два дайджеста CSP, скрипта и вида, по `bundle.schema.json` spec; тест сверяет их с CSP бандла;
-  - `withdrawn-bundles.json` — по схеме spec; `release/withdrawn-bundles.schema.json` удалить;
-  - имена файлов выпуска — как в карточке widgets spec; `paths` у `.github/workflows/release.yml`;
-  - правило `release.md`, docs/architecture.md 3.5 и 3.8 — по факту; В7, В12 и В14 закрыть.
-- **Как проверить:** `just ci` и `docs-check-repo` зелёные; `just release-files v0.1.0 ""` пишет все файлы карточки; CI PR пробует выпуск.
-- **Разделы:** В7, В12, В14; docs/architecture.md 3.5, 3.8; `release/`, `scripts/release.ts`.
 
 #### T50. В17: где камера сначала встаёт на телефоне
 
