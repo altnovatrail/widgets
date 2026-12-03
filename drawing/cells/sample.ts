@@ -118,5 +118,5 @@ export function missed(
       .flatMap(({ vector }) => [...things(vector)]),
   );
   const all = new Set(vectors.flatMap(({ vector }) => [...things(vector)]));
-  return [...all].filter((thing) => !drawn.has(thing)).sort();
+  return [...all].filter((thing) => !drawn.has(thing)).sort((a, b) => a.localeCompare(b));
 }
