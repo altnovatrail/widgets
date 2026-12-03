@@ -1,5 +1,5 @@
 {
-  "description": "The garden of the course's task enum-56-d3-4: a sheet of 6 by 6 with its walls, a piece that steps from A1. The scene has no goal: the walls close A1 into 6 cells, the task's key, which the state graph holds as its 6 states.",
+  "description": "The garden of the course's task enum-56-d3-4: a sheet of 6 by 6 with its walls, a piece that steps from A1. The goal counts every cell the piece reaches, its start too: the walls close A1 into 6 cells, the task's key. A step through a wall is refused.",
   "scene": {
     "sheet": {
       "rows": 6,
@@ -24,6 +24,9 @@
       "step": {
         "cell": "A1"
       }
+    },
+    "goal": {
+      "step_reach": {}
     }
   },
   "seed": "0",
@@ -32,7 +35,7 @@
       "marks": {},
       "step_at": "A1"
     },
-    "goal": false
+    "goal": true
   },
   "sequences": [
     [
@@ -46,7 +49,7 @@
           "marks": {},
           "step_at": "A2"
         },
-        "goal": false
+        "goal": true
       },
       {
         "move": {
@@ -66,7 +69,7 @@
           "marks": {},
           "step_at": "B2"
         },
-        "goal": false
+        "goal": true
       },
       {
         "move": {
@@ -78,7 +81,7 @@
           "marks": {},
           "step_at": "C2"
         },
-        "goal": false
+        "goal": true
       },
       {
         "move": {
@@ -91,6 +94,93 @@
     ]
   ],
   "proof": {
-    "undecided": "no-goal"
+    "key": 6,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [],
+        [
+          {
+            "step": {
+              "to": "A2"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "B1"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "A2"
+            }
+          },
+          {
+            "step": {
+              "to": "B2"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "B1"
+            }
+          },
+          {
+            "step": {
+              "to": "C1"
+            }
+          }
+        ],
+        [
+          {
+            "step": {
+              "to": "A2"
+            }
+          },
+          {
+            "step": {
+              "to": "B2"
+            }
+          },
+          {
+            "step": {
+              "to": "C2"
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "step_at": "A1"
+      },
+      {
+        "marks": {},
+        "step_at": "A2"
+      },
+      {
+        "marks": {},
+        "step_at": "B1"
+      },
+      {
+        "marks": {},
+        "step_at": "B2"
+      },
+      {
+        "marks": {},
+        "step_at": "C1"
+      },
+      {
+        "marks": {},
+        "step_at": "C2"
+      }
+    ]
   }
 }

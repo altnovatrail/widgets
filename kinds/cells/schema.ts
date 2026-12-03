@@ -5,7 +5,8 @@
 // a schema cannot say — a cell off the sheet, a mark on a hole — may still match it.
 import type { Json } from "../../cores/kind.js";
 import type { Registry, Schema } from "./operation.js";
-import { cellPattern, colors, maxSide } from "./sheet.js";
+import { cellPattern, colors, maxFirst, maxSide } from "./sheet.js";
+import { nodePattern, sidePattern } from "./side.js";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(version: string): string {
@@ -13,6 +14,18 @@ export function schemaId(version: string): string {
 }
 
 const cell = (description: string): Schema => ({ description, $ref: "#/$defs/cell" });
+
+/** The marks of the places a name of the pattern def names, as the sheet gives them. */
+const placeMarks = (description: string, def: string): Schema => ({
+  description,
+  type: "object",
+  propertyNames: { $ref: `#/$defs/${def}` },
+  additionalProperties: {
+    description: "The mark of the place.",
+    $ref: "#/$defs/mark",
+    unevaluatedProperties: false,
+  },
+});
 
 export function cellsSchema(registry: Registry): Schema {
   const options: Record<string, Json> = {};
@@ -70,8 +83,21 @@ export function cellsSchema(registry: Registry): Schema {
         type: "string",
         pattern: cellPattern.source,
       },
+      side: {
+        description:
+          "A side of a cell by its line and the row or column it lies beside: v0 to v26 the vertical lines from the sheet's left edge, a side on one named by its row's letter, as v2:B between B2 and B3; h0 to h26 the horizontal lines from its top edge, a side on one named by its column's number, as h1:3 between A3 and B3.",
+        type: "string",
+        pattern: sidePattern.source,
+      },
+      node: {
+        description:
+          "A node of the grid, where a vertical line crosses a horizontal one, by the two lines, as v2:h1, the corner A2, A3, B2 and B3 share; v0 is the sheet's left edge, h0 its top edge.",
+        type: "string",
+        pattern: nodePattern.source,
+      },
       mark: {
-        description: "What a cell carries: a colour, a whole number written in it, or both.",
+        description:
+          "What a cell, a node or a side carries: a colour, a whole number written in it, or both.",
         type: "object",
         properties: {
           color: { description: "A colour, by its name.", enum: [...colors] },
@@ -97,7 +123,7 @@ export function cellsSchema(registry: Registry): Schema {
       },
       sheet: {
         description:
-          "Rows and columns of cells, the cells cut out, the walls between cells, and the marks the cells carry.",
+          "Rows and columns of cells, the cells cut out, the walls between cells, and the marks the cells, the nodes of the grid and the sides of cells carry.",
         type: "object",
         properties: {
           rows: {
@@ -134,6 +160,29 @@ export function cellsSchema(registry: Registry): Schema {
           marks: {
             description: "The marks the cells carry at the scene's start, none on a hole.",
             $ref: "#/$defs/marks",
+          },
+          node_marks: placeMarks(
+            "The marks the scene gives nodes of the grid, each by the node's name, none at a node with only holes beside it; no move changes them.",
+            "node",
+          ),
+          side_marks: placeMarks(
+            "The marks the scene gives sides of cells, each by the side's name, none on a side with only holes beside it; no move changes them.",
+            "side",
+          ),
+          numbers: {
+            description:
+              "The sheet as a table of numbers: its cells numbered in reading order, A1 the first number, each next cell the next number, a hole too, though nothing lies on it; a row of the table is a row of the sheet.",
+            type: "object",
+            properties: {
+              first: {
+                description: "The number A1 holds.",
+                type: "integer",
+                minimum: 0,
+                maximum: maxFirst,
+              },
+            },
+            required: ["first"],
+            unevaluatedProperties: false,
           },
         },
         required: ["rows", "cols"],

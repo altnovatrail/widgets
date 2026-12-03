@@ -5,16 +5,16 @@ What the [README](../README.md) of the repository leaves out, which says only wh
 - [architecture.md](architecture.md) — the component: what it does and does not do, its data and links, what is still to decide, and its design as decided.
 - [decisions.md](decisions.md) — the decision log: what was decided, why, and what was rejected.
 - [sources.md](sources.md) — the records of the facts no run checks that the documents rest on, each with its address, the date read and a quote.
-- [measurements.md](measurements.md) — the results of the repository's measurements: the Claude Code sessions of each epic at its archive, and the state graphs of the kind `cells`.
+- [measurements.md](measurements.md) — the results of the repository's measurements: the Claude Code sessions of each epic at its archive, the state graphs of the kind `cells` on every operation, and the frames of its canvas, against the prototype and on a phone's stand-in.
 - [draft/](draft/README.md) — temporary: the research and prototype pages the repository was set up from, deleted once every widget kind has its first version.
-- [RUN.md](../RUN.md) — the work plan, in epics; the bodies of done tasks are in the epic archives, in Russian: [epic E1](plan/E1.md), [epic E2](plan/E2.md), [epic E3](plan/E3.md).
+- [RUN.md](../RUN.md) — the work plan, in epics; the bodies of done tasks are in the epic archives, in Russian: [epic E1](plan/E1.md), [epic E2](plan/E2.md), [epic E3](plan/E3.md), [epic E4](plan/E4.md).
 - `run/` — the plan's other tables: [the epics for later](../run/EPICS.md), [the open questions](../run/QUESTIONS.md), [the technical debt](../run/DEBT.md) and [the tasks outside an epic](../run/TASKS.md).
 
 ## Build and check
 
 Open the repository in VS Code and choose "Reopen in Container": the container has Node, just and every other tool the checks need, and the npm packages install themselves from `package-lock.json` on the first recipe that needs them.
 
-- `just ci` — the five checks CI runs on a pull request: formatting, lint and types; the package's build, the tests with their coverage, and the package checked from its archive, installed in a fresh folder, and the tests in Chromium — the test host's scenarios and each widget kind's bundle played —; the same tests in WebKit and Firefox; the advisories of what the package ships with; the licenses of every package. Run it before a pull request; the advisories, the licenses and the first install of the packages need the network.
+- `just ci` — the five checks CI runs on a pull request: formatting, lint and types; the package's build, the tests with their coverage, and the package checked from its archive, installed in a fresh folder, and the tests in Chromium — the test host's scenarios and each widget kind's bundle played on every scene vector —; the same tests in WebKit and Firefox, on a sample of the vectors; the advisories of what the package ships with; the licenses of every package. Run it before a pull request; the advisories, the licenses and the first install of the packages need the network.
 - `just build` — build the npm package `@altnovatrail/widgets` into `lib/`: the widget kinds' rules and solvers, which a module's build imports.
 - `just fmt` — format and fix the code the way the checks want it.
 - `just schemas` — write each widget kind's JSON Schema anew from its operations and goals, after a change of them.
@@ -22,7 +22,7 @@ Open the repository in VS Code and choose "Reopen in Container": the container h
 - `just bundle` — build each widget kind's bundle into `dist/<kind>.html`: the whole widget as one HTML file, its script and look inline, which a host serves under a Content Security Policy that names both by their digests.
 - `ENGINES=firefox just ci-engines` — the tests in the browsers in the engines named, by commas: `chromium`, `webkit`, `firefox`.
 - `just author` — open a widget kind's bundle on the author's page, the test host with a form, at http://127.0.0.1:8040/ by default: pick a scene vector, the mode, the theme, the language and the motion, and play it as a learner.
-- `just look <folder> [vector…]` — take screenshots of the `cells` drawing on every scene vector, or on those named, from both places of its eye, in Chromium, WebKit and Firefox, light and dark, with frames of a fold and of the eye's move between its places, into the folder, with an `index.md` listing them.
+- `just look <folder> [vector…]` — take screenshots of the `cells` drawing on every scene vector, or on those named, from both places of its eye and turned off the place above by a drag, in Chromium, WebKit and Firefox, light and dark, with frames of a fold and of the eye's move between its places, into the folder, with an `index.md` listing them.
 - `just compare-prototype <folder>` — compare a fold's frames on the table with the prototype's, pixel by pixel in Chromium, after a change of how the sheet is drawn on the table: it fails where a frame differs past its limit.
 - `just frame-time` — measure how long the `cells` canvas takes to draw a frame, at rest, in a fold and in the eye's move, from both places on sheets up to 26 × 26, on the phone's stand-in, after a change of the drawing: ten minutes or so, never part of `just ci`.
 - `just graphs` — measure how long the state graphs of `cells` take in Node and in the three browsers' engines, Chromium also slowed down as a phone's stand-in, after a change of a kind's rules or the search: a few minutes, never part of `just ci`.

@@ -51,8 +51,9 @@ type Target = string | { readonly types: string; readonly default: string };
 
 /**
  * The entry points of the package and their targets: its manifest, for the version a consumer
- * took; the interface of a kind, the canonical key, the search core and the generator, the schemas
- * of vectors and of handles; and for each kind its module, its schema, its handles and its vectors.
+ * took; the interface of a kind, the canonical key, the search core, the core of enumeration and
+ * the generator, the schemas of vectors and of handles; and for each kind its module, its schema,
+ * its handles and its vectors.
  */
 export function expectedExports(kinds: readonly string[]): Record<string, Target> {
   const module = (path: string): Target => ({
@@ -64,6 +65,7 @@ export function expectedExports(kinds: readonly string[]): Record<string, Target
     "./cores/kind": module("cores/kind"),
     "./cores/key": module("cores/key"),
     "./cores/search": module("cores/search"),
+    "./cores/enumerate": module("cores/enumerate"),
     "./cores/random": module("cores/random"),
     "./cores/vector.schema.json": "./cores/vector.schema.json",
     "./cores/handles.schema.json": "./cores/handles.schema.json",
@@ -213,6 +215,28 @@ export async function consumerProblems(
       problems.push(`${NAME}/cores/random throws: ${(error as Error).message}`);
     }
   }
+  const { counted, extreme, ways } = await load("cores/enumerate");
+  if (
+    typeof counted !== "function" ||
+    typeof extreme !== "function" ||
+    typeof ways !== "function"
+  ) {
+    problems.push(`${NAME}/cores/enumerate gives no counted, extreme and ways`);
+  } else {
+    const nodes = [3, 5, 4].map((state, index) => ({ index, goal: true, state }));
+    try {
+      const most = (extreme as (...a: unknown[]) => { value: number } | undefined)(
+        nodes,
+        "max",
+        (state: number) => state,
+      );
+      if (most?.value !== 5) {
+        problems.push(`${NAME}/cores/enumerate finds ${most?.value} the greatest of 3, 5 and 4`);
+      }
+    } catch (error) {
+      problems.push(`${NAME}/cores/enumerate throws: ${(error as Error).message}`);
+    }
+  }
   const { prove, proofJson, stateGraph } = await load("cores/search");
   if (typeof stateGraph !== "function") problems.push(`${NAME}/cores/search gives no stateGraph`);
   if (typeof prove !== "function" || typeof proofJson !== "function") {
@@ -265,11 +289,15 @@ export async function consumerProblems(
 /** A consumer in TypeScript of every entry point that has declarations. */
 export function typedConsumer(kinds: readonly string[]): string {
   const lines = [
-    `import type { Json, ProofJson } from "${NAME}/cores/kind";`,
+    `import type { Ask, Json, ProofJson } from "${NAME}/cores/kind";`,
     `import { canonicalKey } from "${NAME}/cores/key";`,
     `import { proofJson, prove, stateGraph } from "${NAME}/cores/search";`,
+    `import { counted, extreme, ways } from "${NAME}/cores/enumerate";`,
     `import { place, placeAt, type Stream, streamFrom } from "${NAME}/cores/random";`,
     ...kinds.map((kind, i) => `import * as kind${i} from "${NAME}/kinds/${kind}";`),
+    `export const asks: Ask<Json> = { key: "max", measure: () => 0 };`,
+    `export const most: number | undefined = extreme([{ index: 0, goal: true, state: 2 }], "max", (state: number) => state)?.value;`,
+    `export const enumerate: readonly unknown[] = [counted, ways];`,
     `export const key: string = canonicalKey(["scene", 0] satisfies Json);`,
     `export const stream: Stream = streamFrom({ high: 1n, low: 2n });`,
     `export const drawn: bigint = place("0", ["a"]).below(6n);`,

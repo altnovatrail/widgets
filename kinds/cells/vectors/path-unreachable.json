@@ -1,0 +1,76 @@
+{
+  "description": "A path to the right and down alone from A1 to C1 on a sheet of 3 by 3, through A3: no such path goes back left, so the goal cannot be met; the key is unreachable, the whole graph its witness.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "operations": {
+      "path": {
+        "from": "A1",
+        "directions": ["right", "down"]
+      }
+    },
+    "goal": {
+      "path_count": {
+        "cell": "C1",
+        "through": ["A3"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "path": ["A1"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "path": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3", "B3"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 2, 4, 6, 6]
+    },
+    "ends": []
+  }
+}

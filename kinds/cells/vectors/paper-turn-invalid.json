@@ -1,5 +1,5 @@
 {
-  "description": "A scene the kind refuses: paper takes no parameters, and a quarter turn is no symmetry of a sheet that is not square.",
+  "description": "A scene the kind refuses, though its schema takes it: a sheet of 2 by 3 has no line v3 for paper to fold along, and a quarter turn is no symmetry of a sheet that is not square.",
   "scene": {
     "sheet": {
       "rows": 2,
@@ -7,7 +7,7 @@
     },
     "operations": {
       "paper": {
-        "lines": 2
+        "lines": ["v3"]
       }
     },
     "goal": {
@@ -22,8 +22,8 @@
     "undecided": "invalid",
     "errors": [
       {
-        "path": "/operations/paper/lines",
-        "message": "no member of this name is allowed here"
+        "path": "/operations/paper/lines/0",
+        "message": "no line of the sheet"
       },
       {
         "path": "/goal/quarter_turn_symmetric",

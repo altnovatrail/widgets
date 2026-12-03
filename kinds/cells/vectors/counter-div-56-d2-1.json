@@ -1,0 +1,773 @@
+{
+  "description": "The course's task div-56-d2-1: the pages 40 to 100, a picture on every page whose number divides by 4. A table of numbers from 40 in rows of 4, the counter on 40 counting on by 4, down the first column. The goal counts the numbers from 40 to 100 the counter stands on, 16, the task's key: 104 is off the table. A step of 1 is no step of the counter's.",
+  "scene": {
+    "sheet": {
+      "rows": 16,
+      "cols": 4,
+      "numbers": {
+        "first": 40
+      }
+    },
+    "operations": {
+      "counter": {
+        "cell": "A1",
+        "steps": [4]
+      }
+    },
+    "goal": {
+      "counter_in": {
+        "least": 40,
+        "most": 100
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "counter_at": "A1"
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "counter": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counter_at": "B1"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "counter": {
+            "to": "B2"
+          }
+        },
+        "refused": "not-its-move"
+      },
+      {
+        "move": {
+          "counter": {
+            "to": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counter_at": "C1"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          },
+          {
+            "counter": {
+              "to": "D1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          },
+          {
+            "counter": {
+              "to": "D1"
+            }
+          },
+          {
+            "counter": {
+              "to": "E1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          },
+          {
+            "counter": {
+              "to": "D1"
+            }
+          },
+          {
+            "counter": {
+              "to": "E1"
+            }
+          },
+          {
+            "counter": {
+              "to": "F1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          },
+          {
+            "counter": {
+              "to": "D1"
+            }
+          },
+          {
+            "counter": {
+              "to": "E1"
+            }
+          },
+          {
+            "counter": {
+              "to": "F1"
+            }
+          },
+          {
+            "counter": {
+              "to": "G1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          },
+          {
+            "counter": {
+              "to": "D1"
+            }
+          },
+          {
+            "counter": {
+              "to": "E1"
+            }
+          },
+          {
+            "counter": {
+              "to": "F1"
+            }
+          },
+          {
+            "counter": {
+              "to": "G1"
+            }
+          },
+          {
+            "counter": {
+              "to": "H1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          },
+          {
+            "counter": {
+              "to": "D1"
+            }
+          },
+          {
+            "counter": {
+              "to": "E1"
+            }
+          },
+          {
+            "counter": {
+              "to": "F1"
+            }
+          },
+          {
+            "counter": {
+              "to": "G1"
+            }
+          },
+          {
+            "counter": {
+              "to": "H1"
+            }
+          },
+          {
+            "counter": {
+              "to": "I1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          },
+          {
+            "counter": {
+              "to": "D1"
+            }
+          },
+          {
+            "counter": {
+              "to": "E1"
+            }
+          },
+          {
+            "counter": {
+              "to": "F1"
+            }
+          },
+          {
+            "counter": {
+              "to": "G1"
+            }
+          },
+          {
+            "counter": {
+              "to": "H1"
+            }
+          },
+          {
+            "counter": {
+              "to": "I1"
+            }
+          },
+          {
+            "counter": {
+              "to": "J1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          },
+          {
+            "counter": {
+              "to": "D1"
+            }
+          },
+          {
+            "counter": {
+              "to": "E1"
+            }
+          },
+          {
+            "counter": {
+              "to": "F1"
+            }
+          },
+          {
+            "counter": {
+              "to": "G1"
+            }
+          },
+          {
+            "counter": {
+              "to": "H1"
+            }
+          },
+          {
+            "counter": {
+              "to": "I1"
+            }
+          },
+          {
+            "counter": {
+              "to": "J1"
+            }
+          },
+          {
+            "counter": {
+              "to": "K1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          },
+          {
+            "counter": {
+              "to": "D1"
+            }
+          },
+          {
+            "counter": {
+              "to": "E1"
+            }
+          },
+          {
+            "counter": {
+              "to": "F1"
+            }
+          },
+          {
+            "counter": {
+              "to": "G1"
+            }
+          },
+          {
+            "counter": {
+              "to": "H1"
+            }
+          },
+          {
+            "counter": {
+              "to": "I1"
+            }
+          },
+          {
+            "counter": {
+              "to": "J1"
+            }
+          },
+          {
+            "counter": {
+              "to": "K1"
+            }
+          },
+          {
+            "counter": {
+              "to": "L1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          },
+          {
+            "counter": {
+              "to": "D1"
+            }
+          },
+          {
+            "counter": {
+              "to": "E1"
+            }
+          },
+          {
+            "counter": {
+              "to": "F1"
+            }
+          },
+          {
+            "counter": {
+              "to": "G1"
+            }
+          },
+          {
+            "counter": {
+              "to": "H1"
+            }
+          },
+          {
+            "counter": {
+              "to": "I1"
+            }
+          },
+          {
+            "counter": {
+              "to": "J1"
+            }
+          },
+          {
+            "counter": {
+              "to": "K1"
+            }
+          },
+          {
+            "counter": {
+              "to": "L1"
+            }
+          },
+          {
+            "counter": {
+              "to": "M1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          },
+          {
+            "counter": {
+              "to": "D1"
+            }
+          },
+          {
+            "counter": {
+              "to": "E1"
+            }
+          },
+          {
+            "counter": {
+              "to": "F1"
+            }
+          },
+          {
+            "counter": {
+              "to": "G1"
+            }
+          },
+          {
+            "counter": {
+              "to": "H1"
+            }
+          },
+          {
+            "counter": {
+              "to": "I1"
+            }
+          },
+          {
+            "counter": {
+              "to": "J1"
+            }
+          },
+          {
+            "counter": {
+              "to": "K1"
+            }
+          },
+          {
+            "counter": {
+              "to": "L1"
+            }
+          },
+          {
+            "counter": {
+              "to": "M1"
+            }
+          },
+          {
+            "counter": {
+              "to": "N1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          },
+          {
+            "counter": {
+              "to": "D1"
+            }
+          },
+          {
+            "counter": {
+              "to": "E1"
+            }
+          },
+          {
+            "counter": {
+              "to": "F1"
+            }
+          },
+          {
+            "counter": {
+              "to": "G1"
+            }
+          },
+          {
+            "counter": {
+              "to": "H1"
+            }
+          },
+          {
+            "counter": {
+              "to": "I1"
+            }
+          },
+          {
+            "counter": {
+              "to": "J1"
+            }
+          },
+          {
+            "counter": {
+              "to": "K1"
+            }
+          },
+          {
+            "counter": {
+              "to": "L1"
+            }
+          },
+          {
+            "counter": {
+              "to": "M1"
+            }
+          },
+          {
+            "counter": {
+              "to": "N1"
+            }
+          },
+          {
+            "counter": {
+              "to": "O1"
+            }
+          }
+        ],
+        [
+          {
+            "counter": {
+              "to": "B1"
+            }
+          },
+          {
+            "counter": {
+              "to": "C1"
+            }
+          },
+          {
+            "counter": {
+              "to": "D1"
+            }
+          },
+          {
+            "counter": {
+              "to": "E1"
+            }
+          },
+          {
+            "counter": {
+              "to": "F1"
+            }
+          },
+          {
+            "counter": {
+              "to": "G1"
+            }
+          },
+          {
+            "counter": {
+              "to": "H1"
+            }
+          },
+          {
+            "counter": {
+              "to": "I1"
+            }
+          },
+          {
+            "counter": {
+              "to": "J1"
+            }
+          },
+          {
+            "counter": {
+              "to": "K1"
+            }
+          },
+          {
+            "counter": {
+              "to": "L1"
+            }
+          },
+          {
+            "counter": {
+              "to": "M1"
+            }
+          },
+          {
+            "counter": {
+              "to": "N1"
+            }
+          },
+          {
+            "counter": {
+              "to": "O1"
+            }
+          },
+          {
+            "counter": {
+              "to": "P1"
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "counter_at": "A1"
+      },
+      {
+        "marks": {},
+        "counter_at": "B1"
+      },
+      {
+        "marks": {},
+        "counter_at": "C1"
+      },
+      {
+        "marks": {},
+        "counter_at": "D1"
+      },
+      {
+        "marks": {},
+        "counter_at": "E1"
+      },
+      {
+        "marks": {},
+        "counter_at": "F1"
+      },
+      {
+        "marks": {},
+        "counter_at": "G1"
+      },
+      {
+        "marks": {},
+        "counter_at": "H1"
+      },
+      {
+        "marks": {},
+        "counter_at": "I1"
+      },
+      {
+        "marks": {},
+        "counter_at": "J1"
+      },
+      {
+        "marks": {},
+        "counter_at": "K1"
+      },
+      {
+        "marks": {},
+        "counter_at": "L1"
+      },
+      {
+        "marks": {},
+        "counter_at": "M1"
+      },
+      {
+        "marks": {},
+        "counter_at": "N1"
+      },
+      {
+        "marks": {},
+        "counter_at": "O1"
+      },
+      {
+        "marks": {},
+        "counter_at": "P1"
+      }
+    ]
+  }
+}

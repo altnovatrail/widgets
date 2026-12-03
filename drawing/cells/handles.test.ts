@@ -29,7 +29,7 @@ import type {
 import { cellsHandles } from "./handles.ts";
 import { picture } from "./picture.ts";
 import * as show from "./show.ts";
-import type { Showings, Shown } from "./showing.ts";
+import type { Showings, Shown, TurnTo } from "./showing.ts";
 import { cellsWidget } from "./widget.ts";
 
 type Node = { readonly [keyword: string]: unknown };
@@ -42,6 +42,7 @@ const specs = file.handles as readonly unknown[] as readonly HandleSpec[];
 class Stand implements Drawing<Scene, State, Move>, Showings {
   view?: View<Scene, State, Move>;
   named = 0;
+  readonly turned: TurnTo[] = [];
   readonly solved: { shown: Shown; answers: Answers<State, Move>; version: number }[] = [];
   start(view: View<Scene, State, Move>): void {
     this.view = view;
@@ -67,6 +68,9 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   camera(): void {}
   names(): void {
     this.named += 1;
+  }
+  turn(to: TurnTo): void {
+    this.turned.push(to);
   }
   solver(shown: Shown, answers: Answers<State, Move>, version: number): void {
     this.solved.push({ shown, answers, version });
@@ -133,11 +137,11 @@ async function opened(params: Record<string, unknown>) {
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const [operation] = Object.keys(move) as [string];
   const inner = move[operation] as { readonly [name: string]: Json };
-  if (operation === "paper") {
+  if (operation === "paper" || operation === "polyomino") {
     const parts = Object.keys(inner);
-    // A move of paper that is neither one fold nor one punch no handle makes.
+    // A move of paper or of a figure that is not one of its parts no handle makes.
     if (parts.length !== 1) return { name: "", args: {} };
-    return { name: `paper_${parts[0]}`, args: inner[parts[0] as string] as Json };
+    return { name: `${operation}_${parts[0]}`, args: inner[parts[0] as string] as Json };
   }
   return { name: operation, args: inner };
 }
@@ -189,8 +193,8 @@ describe("the file of handles of cells", () => {
     expect(() => show.spec("fly")).toThrow(/no handle fly/);
   });
 
-  test("names a cell and a line by the patterns of the kind's schema", () => {
-    const defs = kindSchema.$defs as { cell: { pattern: string } };
+  test("names a cell, a line and a side by the patterns of the kind's schema", () => {
+    const defs = kindSchema.$defs as { cell: { pattern: string }; side: { pattern: string } };
     const line = JSON.stringify(kindSchema).match(/"pattern":"(\^\[vh\][^"]*)"/)?.[1];
     const patterns = new Set<string>();
     const walk = (node: unknown): void => {
@@ -201,7 +205,7 @@ describe("the file of handles of cells", () => {
       }
     };
     for (const handle of cellsHandles) walk(handle.inputSchema);
-    expect([...patterns].sort()).toEqual([defs.cell.pattern, line].sort());
+    expect([...patterns].sort()).toEqual([defs.cell.pattern, line, defs.side.pattern].sort());
   });
 
   test("has a handle for the moves of every operation of the registry", () => {
@@ -212,9 +216,13 @@ describe("the file of handles of cells", () => {
     );
     const operations = registry.operations.map((operation) => operation.name);
     for (const operation of operations) expect(moved, operation).toContain(operation);
-    const moveHandles = cellsHandles.filter((handle) => !handle.name.startsWith("show_"));
+    const moveHandles = cellsHandles.filter(
+      (handle) => handle.class === "solve" && !handle.name.startsWith("show_"),
+    );
     expect(moveHandles.map((handle) => handle.name)).toEqual([
-      ...operations.filter((name) => name !== "paper"),
+      ...operations.filter((name) => name !== "paper" && name !== "polyomino"),
+      "polyomino_lay",
+      "polyomino_lift",
       "paper_fold",
       "paper_punch",
     ]);
@@ -259,8 +267,15 @@ describe("the handles of cells through the shell", () => {
       step: { to: "A2" },
       knight: { to: "B3" },
       bishop: { to: "B2" },
+      counter: { to: "A2" },
+      sieve: { by: 2 },
+      path: { to: "A2" },
+      cut: { side: "v1:A" },
+      polyomino_lay: { cells: ["A1", "A2"] },
+      polyomino_lift: { cell: "A1" },
       paper_fold: { line: "v2", lay: "left" },
       paper_punch: { cell: "A1" },
+      turn_camera: { place: "above" },
     };
     for (const handle of cellsHandles) {
       const answer = await widget.call(handle.name, args[handle.name] ?? {}, 0);
@@ -271,7 +286,46 @@ describe("the handles of cells through the shell", () => {
       );
     }
     expect(widget.stand().named).toBe(1);
+    expect(widget.stand().turned).toEqual([{ place: "above" }]);
     expect(widget.stand().solved).toEqual([]);
+  });
+
+  test("turn the camera to a place and to angles given in degrees, and refuse none or one out of range", async () => {
+    const scene = vector("fold-4x4-a1.json").scene as unknown as Json;
+    const widget = await opened({ scene, mode: "child" });
+    const given: readonly Json[] = [
+      { place: "table" },
+      { azimuth: 90 },
+      { place: "above", elevation: 45 },
+      { azimuth: -180, elevation: 20 },
+    ];
+    for (const args of given) {
+      expect(await widget.call("turn_camera", args, 0), JSON.stringify(args)).toMatchObject({
+        outcome: "done",
+        version: 0,
+      });
+    }
+    const turned = widget.stand().turned;
+    expect(turned.map((to) => Object.keys(to))).toEqual([
+      ["place"],
+      ["azimuth"],
+      ["place", "elevation"],
+      ["azimuth", "elevation"],
+    ]);
+    expect(turned[0]?.place).toBe("table");
+    expect(turned[1]?.azimuth).toBeCloseTo(Math.PI / 2, 12);
+    expect(turned[2]?.place).toBe("above");
+    expect(turned[2]?.elevation).toBeCloseTo(Math.PI / 4, 12);
+    expect(turned[3]?.azimuth).toBeCloseTo(-Math.PI, 12);
+    expect(turned[3]?.elevation).toBeCloseTo(Math.PI / 9, 12);
+    const wrong: readonly Json[] = [{}, { elevation: 10 }, { azimuth: 200 }, { place: "side" }];
+    for (const args of wrong) {
+      expect(await widget.call("turn_camera", args, 0), JSON.stringify(args)).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+    }
+    expect(widget.stand().turned).toHaveLength(4);
   });
 
   test("show the solver's answers at the state now, in grown-up mode", async () => {
@@ -305,13 +359,13 @@ describe("the handles of cells through the shell", () => {
 
   test("refuse a showing of the solver where the scene has no goal, or a move the rules refuse", async () => {
     const widget = await opened({
-      scene: vector("bishop-grid-56-d1-1.json").scene as unknown as Json,
+      scene: vector("knight-par-56-d2-2.json").scene as unknown as Json,
     });
     expect(await widget.call("show_best_path", {}, 0)).toMatchObject({
       outcome: "refused",
       reason: "no-goal",
     });
-    expect(await widget.call("bishop", { to: "C4" }, 0)).toMatchObject({
+    expect(await widget.call("knight", { to: "B2" }, 0)).toMatchObject({
       outcome: "refused",
       reason: "not-its-move",
     });

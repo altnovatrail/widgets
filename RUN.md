@@ -46,6 +46,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Next epic.** Once table 1 is all checked, the author picks the next epic from [run/EPICS.md](run/EPICS.md) and splits it with Claude in plan mode into tasks of one review each, into table 1 and this file.
 - **A done epic** goes to `docs/plan/<epic>.md`: bodies and gist sentences are there already (rule 9); move its description and table of tasks verbatim; questions and debt stay in `run/`; until the next epic, table 1 reads «Current epic — none» and names it as the last done epic; measure the epic's sessions — `just -f spec/justfile tokens-report --since <first day of the epic> --row` — as a row of the table of measurements of `docs/measurements.md`, which the first measurement starts, by the model of `spec/docs/measurements.md`; a new analysis once the measurement passes spec's threshold for one. Never read an archive whole: take the task cited.
 
+
 ## Table 1. Current epic — none
 
-The last done epic is E3, archived in [docs/plan/E3.md](docs/plan/E3.md). The next one the author picks from [run/EPICS.md](run/EPICS.md).
+The last done epic is E4, archived in [docs/plan/E4.md](docs/plan/E4.md). The next one the author picks from [run/EPICS.md](run/EPICS.md).

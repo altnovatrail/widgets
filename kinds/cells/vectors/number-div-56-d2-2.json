@@ -1,0 +1,49 @@
+{
+  "description": "The course's task div-56-d2-2: a number divided by 7 gives 12 with 5 left over. A table of numbers from 1 in rows of 7, only to look at: 12 whole rows end at 84, and the 5th number of the 13th row, M5, is the number. The goal reads the number of M5, 89, the task's key; every state meets it, and the scene's one state is the only one. A move of a counter is refused: the scene allows no operation.",
+  "scene": {
+    "sheet": {
+      "rows": 13,
+      "cols": 7,
+      "numbers": {
+        "first": 1
+      }
+    },
+    "operations": {},
+    "goal": {
+      "number_at": {
+        "cell": "M5"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "counter": {
+            "to": "A2"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 89,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {}
+      }
+    ]
+  }
+}

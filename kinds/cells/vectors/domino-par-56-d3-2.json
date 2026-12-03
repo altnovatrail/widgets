@@ -1,0 +1,194 @@
+{
+  "description": "The course's task par-56-d3-2: a board of 4 by 4 squares with two opposite corners cut off, A1 and D4, and dominoes that cover two squares sharing a side. The goal asks the most dominoes on the board at once, without overlapping: 6, the task's key. The sequence lays two dominoes along each middle row and one along each outer row; a domino on a cut corner is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "holes": ["A1", "D4"]
+    },
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "A2"]]
+      }
+    },
+    "goal": {
+      "polyomino_most": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2"]
+            }
+          }
+        },
+        "refused": "hole"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "A3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A2", "A3"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "B2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A2", "A3"], ["B1", "B2"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B3", "B4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A2", "A3"], ["B1", "B2"], ["B3", "B4"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "C2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A2", "A3"], ["B1", "B2"], ["B3", "B4"], ["C1", "C2"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C3", "C4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A2", "A3"], ["B1", "B2"], ["B3", "B4"], ["C1", "C2"], ["C3", "C4"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["D2", "D3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [
+            ["A2", "A3"],
+            ["B1", "B2"],
+            ["B3", "B4"],
+            ["C1", "C2"],
+            ["C3", "C4"],
+            ["D2", "D3"]
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "A3"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A4", "B4"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "B2"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["B3", "C3"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "C2"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["D1", "D2"]
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "polyomino": [
+          ["A2", "A3"],
+          ["A4", "B4"],
+          ["B1", "B2"],
+          ["B3", "C3"],
+          ["C1", "C2"],
+          ["D1", "D2"]
+        ]
+      }
+    ]
+  }
+}

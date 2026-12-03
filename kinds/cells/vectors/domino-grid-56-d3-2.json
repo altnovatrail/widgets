@@ -1,0 +1,238 @@
+{
+  "description": "The course's task grid-56-d3-2: a domino covers two squares of a 3 by 3 board that share a side, two placements different where they cover different squares. One domino; the goal counts the places it lies on: 12, the task's key. The sequence lays the domino across, lifts it and lays it standing up.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "A2"]],
+        "pieces": 1
+      }
+    },
+    "goal": {
+      "polyomino_placings": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B2", "B3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["B2", "B3"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "B3"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "B1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "B1"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A1", "A2"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A1", "B1"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A2", "A3"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A2", "B2"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A3", "B3"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["B1", "B2"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["B1", "C1"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["B2", "B3"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["B2", "C2"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["B3", "C3"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["C1", "C2"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["C2", "C3"]
+              }
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "polyomino": [["A1", "A2"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["A1", "B1"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["A2", "A3"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["A2", "B2"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["A3", "B3"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["B1", "B2"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["B1", "C1"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["B2", "B3"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["B2", "C2"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["B3", "C3"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["C1", "C2"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["C2", "C3"]]
+      }
+    ]
+  }
+}

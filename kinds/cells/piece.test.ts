@@ -340,3 +340,93 @@ describe("the schema of the kind", () => {
     ]);
   });
 });
+
+describe("the reach of a piece", () => {
+  const errorsOf = (input: unknown) => {
+    const r = cells.read(input);
+    return r.ok ? [] : r.errors;
+  };
+  const sheet = { rows: 3, cols: 3 };
+
+  test("is a goal of the step's and of the bishop's, which a count asks", () => {
+    expect(registry.goals.map((goal) => goal.name)).toEqual(
+      expect.arrayContaining(["step_reach", "bishop_reach"]),
+    );
+    const scene = read({ sheet, operations: { step: { cell: "A1" } }, goal: { step_reach: {} } });
+    expect(cells.asks?.(scene)).toEqual({ key: "count" });
+  });
+
+  test("meets a cell within the moves it gives, by the fewest moves, the start's own at 0", () => {
+    const scene = read({
+      sheet: { rows: 1, cols: 4, walls: [["A3", "A4"]] },
+      operations: { step: { cell: "A1" } },
+      goal: { step_reach: { least: 1, most: 2 } },
+    });
+    const on = (cell: string) => cells.meets(scene, { marks: {}, step_at: cell });
+    expect(["A1", "A2", "A3", "A4"].map(on)).toEqual([false, true, true, false]);
+    expect(cells.meets(scene, { marks: {}, step_at: "Z9" })).toBe(false);
+    const all = read({ sheet, operations: { step: { cell: "B2" } }, goal: { step_reach: {} } });
+    expect(cells.meets(all, { marks: {}, step_at: "C3" })).toBe(true);
+  });
+
+  test("names moves it cannot read, a least past the most, and a member more", () => {
+    const scene = (goal: unknown) => ({
+      sheet,
+      operations: { bishop: { cell: "B2" } },
+      goal: { bishop_reach: goal },
+    });
+    expect(errorsOf(scene({ least: 2, most: 1 }))).toEqual([
+      { path: "/goal/bishop_reach/least", message: "no more than the most moves" },
+    ]);
+    expect(errorsOf(scene({ least: -1, most: 1.5, far: 1 }))).toEqual([
+      { path: "/goal/bishop_reach/far", message: "no member of this name is allowed here" },
+      { path: "/goal/bishop_reach/least", message: "a whole number from 0 to 676" },
+      { path: "/goal/bishop_reach/most", message: "a whole number from 0 to 676" },
+    ]);
+    expect(errorsOf(scene("all")).map((e) => e.message)).toEqual(["an object"]);
+  });
+
+  test("refuses a scene without the piece, or with another operation beside it", () => {
+    expect(
+      errorsOf({ sheet, operations: { knight: { cell: "A1" } }, goal: { step_reach: {} } }),
+    ).toEqual([
+      {
+        path: "/goal/step_reach",
+        message: "the scene allows no operation step, so no piece reaches any cell",
+      },
+    ]);
+    expect(
+      errorsOf({
+        sheet,
+        operations: { step: { cell: "A1" }, paint: { color: "red" } },
+        goal: { step_reach: {} },
+      }),
+    ).toEqual([
+      {
+        path: "/goal/step_reach",
+        message:
+          "the scene allows paint beside step: a count of the cells reached counts the piece's states alone",
+      },
+    ]);
+  });
+
+  test("adds no error where the piece's parameters fail or the operations are no map", () => {
+    expect(
+      errorsOf({
+        sheet,
+        operations: { step: { cell: "D4" }, paint: { color: "red" } },
+        goal: { step_reach: { most: 1 } },
+      }),
+    ).toEqual([{ path: "/operations/step/cell", message: "no cell D4 on a sheet of 3 × 3" }]);
+    expect(
+      errorsOf({
+        sheet,
+        operations: { step: { cell: "A1" }, paint: { color: "pink" } },
+        goal: { step_reach: {} },
+      }).map((e) => e.path),
+    ).toEqual(["/operations/paint/color"]);
+    expect(
+      errorsOf({ sheet, operations: [], goal: { step_reach: {} } }).map((e) => e.path),
+    ).toEqual(["/operations"]);
+  });
+});

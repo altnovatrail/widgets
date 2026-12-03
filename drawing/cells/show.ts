@@ -1,5 +1,5 @@
-// The handles of cells of the class show: switches of what the drawing shows, which never change
-// the state. A module of show handles imports no solver, which a check of the repository's imports
+// The handles of cells of the class show: switches of what the drawing shows and the turn of its
+// eye, which never change the state. A module of show handles imports no solver, which a check of the repository's imports
 // holds: what a show handle lays, the learner may see in child mode on a task's scene.
 import file from "../../kinds/cells/cells.handles.json" with { type: "json" };
 import type { Move, Scene } from "../../kinds/cells/kind.js";
@@ -19,6 +19,27 @@ export function spec(name: string): HandleSpec {
   if (found === undefined) throw new Error(`the file of handles of cells has no handle ${name}`);
   return found;
 }
+
+/**
+ * Turns the canvas's eye to a place, then to an azimuth and an elevation given in degrees; it stays
+ * there past clear and the next reply, since where the learner looks from is no mark of the tutor's.
+ */
+export const turnCamera: CellsHandle = {
+  ...spec("turn_camera"),
+  run(args, hand) {
+    const radians = (degrees: unknown) =>
+      typeof degrees === "number" ? (degrees * Math.PI) / 180 : undefined;
+    const place = args.place === "table" || args.place === "above" ? args.place : undefined;
+    const azimuth = radians(args.azimuth);
+    const elevation = radians(args.elevation);
+    hand.drawing.turn({
+      ...(place === undefined ? {} : { place }),
+      ...(azimuth === undefined ? {} : { azimuth }),
+      ...(elevation === undefined ? {} : { elevation }),
+    });
+    return { ok: true };
+  },
+};
 
 /** Writes each cell's name in it, until clear or the next reply. */
 export const showNames: CellsHandle = {

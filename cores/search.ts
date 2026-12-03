@@ -1,9 +1,11 @@
 // The core of search over states: a scene's whole state graph by layers of moves, each state with
-// whether it meets the goal and its distance to it, and from the graph the scene's proof. It serves
-// a kind whose moves draw nothing at random — one state for each move —; a kind where a draw or an
-// adversary answers a move needs the core of games, whose witness is a strategy.
+// whether it meets the goal and its distance to it, and from the graph the scene's proof, a key the
+// goal asks read off it by the core of enumeration where it is a count, a maximum or a minimum. It
+// serves a kind whose moves draw nothing at random — one state for each move —; a kind where a draw
+// or an adversary answers a move needs the core of games, whose witness is a strategy.
+import { counted, extreme, ways } from "./enumerate.js";
 import { canonicalKey } from "./key.js";
-import type { Json, Kind, ProofJson, SceneError, Undecided } from "./kind.js";
+import type { Ask, Json, Kind, ProofJson, SceneError, Undecided } from "./kind.js";
 
 /** A move from a state and the index of the state it leads to. */
 export interface Edge<Move> {
@@ -19,7 +21,10 @@ export interface StateNode<State, Move> {
   /** The fewest moves from the scene to the state. */
   readonly layer: number;
   readonly goal: boolean;
-  /** The fewest moves from the state to a state that meets the goal; null where none can be reached. */
+  /**
+   * The fewest moves from the state to a state the key aims at — one that meets the goal, and where
+   * the goal asks a maximum or a minimum, one of that measure —; null where none can be reached.
+   */
   readonly distance: number | null;
   /** Every move the rules take from the state, in the kind's order, a move that changes nothing among them. */
   readonly next: readonly Edge<Move>[];
@@ -42,10 +47,22 @@ export type GraphResult<State, Move> =
       | { readonly undecided: "invalid"; readonly errors: readonly SceneError[] }
     ));
 
+/**
+ * A scene's proof with its whole state graph: the key the goal asks with its witness — the path to
+ * the state it ends in, or for a count a path to each state counted — and those states.
+ */
 export type Proof<State, Move> =
   | {
       readonly key: number;
+      readonly asks: "fewest" | "paths" | "max" | "min";
       readonly path: readonly Move[];
+      readonly ends: readonly State[];
+      readonly graph: StateGraph<State, Move>;
+    }
+  | {
+      readonly key: number;
+      readonly asks: "count";
+      readonly paths: readonly (readonly Move[])[];
       readonly ends: readonly State[];
       readonly graph: StateGraph<State, Move>;
     }
@@ -71,7 +88,9 @@ interface Building<State, Move> {
  * The whole state graph of a scene, read from its JSON by the kind's schema: every state the
  * scene's moves reach, layer by layer, states that are equal by their canonical key merged. A
  * graph with more states than the kind's limit is undecided, wherever its goal lies: the limit
- * holds every state a learner can reach, not only the search from the scene to the goal.
+ * holds every state a learner can reach, not only the search from the scene to the goal. A
+ * measure the goal asks that is no safe integer throws, as a state that is no JSON of integers
+ * does: either is a fault of the kind, not of the scene.
  */
 export function stateGraph<Scene, State extends Json, Move extends Json>(
   kind: Kind<Scene, State, Move>,
@@ -156,7 +175,12 @@ function search<Scene, State extends Json, Move extends Json>(
     current = found;
   }
 
-  distances(nodes);
+  const ask = asked(kind, scene);
+  const targets =
+    ask.key === "max" || ask.key === "min"
+      ? (extreme(nodes, ask.key, ask.measure)?.at ?? [])
+      : nodes.filter((node) => node.goal).map((node) => node.index);
+  distances(nodes, targets);
   const graph: StateGraph<State, Move> = {
     nodes,
     layers,
@@ -175,20 +199,25 @@ function search<Scene, State extends Json, Move extends Json>(
   return { ok: true, graph };
 }
 
-// Each state's distance to the goal: a search by layers backwards from every state that meets it.
-function distances<State, Move>(nodes: Building<State, Move>[]): void {
+/** What the scene's goal asks: the fewest moves where the kind does not say, or the scene has no goal. */
+function asked<Scene, State extends Json, Move extends Json>(
+  kind: Kind<Scene, State, Move>,
+  scene: Scene,
+): Ask<State> {
+  return (kind.hasGoal(scene) ? kind.asks?.(scene) : undefined) ?? { key: "fewest" };
+}
+
+// Each state's distance to the states the key aims at: a search by layers backwards from them.
+function distances<State, Move>(nodes: Building<State, Move>[], targets: readonly number[]): void {
   const before: number[][] = nodes.map(() => []);
   for (const node of nodes) {
     for (const edge of node.next) {
       (before[edge.to] as number[]).push(node.index);
     }
   }
-  let current: number[] = [];
-  for (const node of nodes) {
-    if (node.goal) {
-      node.distance = 0;
-      current.push(node.index);
-    }
+  let current: number[] = [...targets];
+  for (const index of current) {
+    (nodes[index] as Building<State, Move>).distance = 0;
   }
   for (let distance = 1; current.length > 0; distance++) {
     const found: number[] = [];
@@ -205,13 +234,26 @@ function distances<State, Move>(nodes: Building<State, Move>[]): void {
   }
 }
 
+// The moves by which the search first reached a state, from the scene: a path of the fewest moves.
+function pathTo<State, Move>(graph: StateGraph<State, Move>, end: StateNode<State, Move>): Move[] {
+  const path: Move[] = [];
+  for (let node = end; node.parent !== null; ) {
+    path.push(node.parent.move);
+    node = graph.nodes[node.parent.from] as StateNode<State, Move>;
+  }
+  return path.reverse();
+}
+
 /**
- * The proof of a scene, read from its JSON by the kind's schema. For a scene with a goal: its key,
- * the fewest moves to the goal, with the path of the first state in the graph's order that meets
- * it; or, where no state of the graph meets it, the key "unreachable", the whole graph its
- * witness. The order of the graph follows the kind's order of moves, so the same scene gives the
- * same path on every run. A scene with no goal has nothing to prove once its graph is within the
- * limit; past the limit it does not decide, as any scene.
+ * The proof of a scene, read from its JSON by the kind's schema. For a scene with a goal, the key
+ * it asks: the fewest moves to the goal, with the path of the first state in the graph's order that
+ * meets it; how many states meet it, with a path to each, the first of each class where the scene
+ * gives symmetries; how many ways of the fewest moves reach it, with the first; or the greatest or
+ * least measure of a state that meets it, with the path to the first state of it. Where no state of
+ * the graph meets the goal, the key is "unreachable", the whole graph its witness. The order of the
+ * graph follows the kind's order of moves, so the same scene gives the same proof on every run. A
+ * scene with no goal has nothing to prove once its graph is within the limit; past the limit it
+ * does not decide, as any scene, nor where a count of ways passes what a key holds exactly.
  */
 export function prove<Scene, State extends Json, Move extends Json>(
   kind: Kind<Scene, State, Move>,
@@ -230,17 +272,46 @@ export function prove<Scene, State extends Json, Move extends Json>(
     return { undecided: "no-goal" };
   }
   const graph = result.graph;
-  const end = graph.nodes.find((node) => node.goal);
-  if (end === undefined) {
+  const first = graph.nodes.find((node) => node.goal);
+  if (first === undefined) {
     return { key: "unreachable", ends: [], graph };
   }
-  const path: Move[] = [];
-  for (let node = end; node.parent !== null; ) {
-    path.push(node.parent.move);
-    node = graph.nodes[node.parent.from] as StateNode<State, Move>;
+  const ask = asked(kind, read.scene);
+  switch (ask.key) {
+    case "count": {
+      const ends = counted(graph, ask.images);
+      return {
+        key: ends.length,
+        asks: "count",
+        paths: ends.map((end) => pathTo(graph, end)),
+        ends: ends.map((end) => end.state),
+        graph,
+      };
+    }
+    case "paths": {
+      const { count, ends } = ways(graph) as NonNullable<ReturnType<typeof ways>>;
+      if (!Number.isSafeInteger(count)) {
+        return { undecided: "limit" };
+      }
+      const end = ends[0] as StateNode<State, Move>;
+      return { key: count, asks: "paths", path: pathTo(graph, end), ends: [end.state], graph };
+    }
+    case "max":
+    case "min": {
+      // The states of the extreme measure are the ones at distance 0.
+      const end = graph.nodes.find((node) => node.distance === 0) as StateNode<State, Move>;
+      const key = ask.measure(end.state);
+      return { key, asks: ask.key, path: pathTo(graph, end), ends: [end.state], graph };
+    }
+    default:
+      return {
+        key: first.layer,
+        asks: "fewest",
+        path: pathTo(graph, first),
+        ends: [first.state],
+        graph,
+      };
   }
-  path.reverse();
-  return { key: end.layer, path, ends: [end.state], graph };
 }
 
 /** A proof as JSON, as the scene vectors and a module's build take it. */
@@ -257,5 +328,12 @@ export function proofJson<State extends Json, Move extends Json>(
       ends: [],
     };
   }
-  return { key: proof.key, witness: { path: proof.path }, ends: proof.ends };
+  if (proof.asks === "count") {
+    return { key: proof.key, asks: "count", witness: { paths: proof.paths }, ends: proof.ends };
+  }
+  if (proof.asks === "fewest") {
+    // A key with no member asks is read as the fewest moves, so vectors written so stand.
+    return { key: proof.key, witness: { path: proof.path }, ends: proof.ends };
+  }
+  return { key: proof.key, asks: proof.asks, witness: { path: proof.path }, ends: proof.ends };
 }

@@ -10,6 +10,7 @@ import {
   gallery,
   MOVING,
   shotFile,
+  TURN,
   VIEWS,
   wanted,
 } from "./look-gallery.ts";
@@ -58,6 +59,13 @@ describe("a screenshot", () => {
     expect(shotFile({ ...shot, moment: "camera-0250" })).toBe(
       "hole+camera-0250-above-webkit-dark.png",
     );
+  });
+
+  test("turned is taken by a drag from the canvas's lower left corner, right and up", () => {
+    expect(TURN.from({ x: 10, y: 20, height: 300 })).toEqual([13, 317]);
+    expect(TURN.by[0]).toBeGreaterThan(0);
+    expect(TURN.by[1]).toBeLessThan(0);
+    expect(gallery([])).toContain("`-turned`");
   });
 
   test("is of the vectors named, or of all where none is", () => {

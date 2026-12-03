@@ -1,15 +1,18 @@
 // The bundle of cells in Chromium, WebKit and Firefox, opened by the test host as the platform's
 // host opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look
-// alone run —, played by touch: each move of every scene vector the kind takes is a tap or a drag
-// on the parts the widget reports, and each state the widget then sends is the vector's; every
-// scene is played from both places of the canvas's eye, and with its motion run by Playwright's
-// clock. Every message the widget sends is held to the protocol by the test host. The engines are
-// those the environment's ENGINES names, all three without it.
+// alone run —, played by touch: each move of a scene vector the kind takes is a tap or a drag on
+// the parts the widget reports, and each state the widget then sends is the vector's; a scene is
+// played from both places of the canvas's eye, and with its motion run by Playwright's clock.
+// Chromium plays every vector; WebKit and Firefox play the sample of sample.ts, whose vectors
+// between them draw each thing any vector draws, at a fraction of the time. Every message the
+// widget sends is held to the protocol by the test host. The engines are those the environment's
+// ENGINES names, all three without it.
 import { readdirSync, readFileSync } from "node:fs";
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { canonicalKey } from "../../cores/key.ts";
 import type { Json } from "../../cores/kind.ts";
 import { type Bundle, bundle } from "../../scripts/bundle.ts";
+import { TURN } from "../../scripts/look-gallery.ts";
 import {
   type Box,
   conformance,
@@ -24,6 +27,7 @@ import {
 } from "../../template/harness.ts";
 import type { Page } from "../../template/host.ts";
 import { gridLines } from "./geometry.ts";
+import { SAMPLE } from "./sample.ts";
 import { advance, folding, type Turn } from "./spring.ts";
 import {
   cameraOf,
@@ -35,6 +39,8 @@ import {
   PRESETS,
   project,
   sheetBox,
+  TAB,
+  tabsShown,
   type Vec2,
   type Vec3,
 } from "./table.ts";
@@ -49,7 +55,7 @@ type Message = {
 };
 type Step = { move: Record<string, Record<string, unknown>>; state?: Json; refused?: string };
 type Vector = {
-  scene: { operations: Record<string, unknown> };
+  scene: { sheet: unknown; operations: Record<string, unknown> };
   seed: string;
   start?: unknown;
   sequences: Step[][];
@@ -97,12 +103,76 @@ async function drag(page: Tab, from: Box | undefined, to: Box | undefined): Prom
   await page.mouse.up();
 }
 
+/** A drag through the boxes in turn, each from the one before to its centre. */
+async function trace(page: Tab, boxes: readonly (Box | undefined)[]): Promise<void> {
+  const [first, ...rest] = boxes.map(centre);
+  if (first === undefined) return;
+  await page.mouse.move(first.x, first.y);
+  await page.mouse.down();
+  for (const next of rest) await page.mouse.move(next.x, next.y, { steps: 8 });
+  await page.mouse.up();
+}
+
+/**
+ * A walk through every cell of a figure that never leaves it: from its first cell, on to a cell
+ * beside the last that it has not passed, else back the way it came.
+ */
+function walk(cells: readonly string[]): string[] {
+  const near = (a: string, b: string) =>
+    Math.abs(a.charCodeAt(0) - b.charCodeAt(0)) +
+      Math.abs(Number(a.slice(1)) - Number(b.slice(1))) ===
+    1;
+  const [start] = cells as [string];
+  const route = [start];
+  const back = [start];
+  const passed = new Set(route);
+  while (passed.size < cells.length) {
+    const here = back[back.length - 1] as string;
+    const next = cells.find((cell) => !passed.has(cell) && near(here, cell));
+    if (next === undefined) back.pop();
+    else {
+      passed.add(next);
+      back.push(next);
+    }
+    const now = back[back.length - 1];
+    if (now === undefined) throw new Error(`the cells of a figure are not joined: ${cells}`);
+    route.push(now);
+  }
+  return route;
+}
+
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /**
- * A move of the kind as the learner makes it on the widget: a tab or a cell tapped, a piece tapped
- * and then its cell, or a fold of paper dragged across its line in the sheet's middle row or
- * column, from the cell beside the line on the side laid over to the cell across it.
+ * The lines whose tabs the widget draws, by its own rule from the boxes of the lines' parts it
+ * reports, which stand where each tab stands, drawn or left out: along each edge, the vertical
+ * lines' and the horizontal ones'.
+ */
+function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
+  const drawn = new Set<string>();
+  for (const pattern of [/^v[0-9]+$/, /^h[0-9]+$/]) {
+    const lines = [...at.keys()].filter((id) => pattern.test(id));
+    const shown = tabsShown(
+      lines.map((id) => {
+        const { x, y } = centre(at.get(id));
+        return [x, y] as Vec2;
+      }),
+      2 * TAB.radius + TAB.gap,
+    );
+    lines.forEach((id, i) => {
+      if (shown[i]) drawn.add(id);
+    });
+  }
+  return drawn;
+}
+
+/**
+ * A move of the kind as the learner makes it on the widget: a drawn tab or a cell tapped, the cell
+ * of a width's number to count the table out by it, a piece tapped and then its cell, a fold along a
+ * line whose tab is left out dragged across the line in the sheet's middle row or column, or a fold
+ * of paper dragged across its line there, from the cell beside the line on the side laid over to the
+ * cell across it, or a cut dragged from a cell beside its side onto the cell across it, or a figure
+ * laid by a drag through each of its cells, and lifted by a tap on one.
  */
 async function touch(page: Tab, scene: Vector["scene"], move: Step["move"]): Promise<void> {
   const at = await partsOf(page);
@@ -111,17 +181,53 @@ async function touch(page: Tab, scene: Vector["scene"], move: Step["move"]): Pro
   const pieces = Object.keys(scene.operations).filter(
     (o) => !["fold", "paint", "paper"].includes(o),
   );
-  if (op === "fold") return click(page, at.get(inner.line as string));
+  const rows = [...at.keys()].filter((id) => /^[A-Z]1$/.test(id)).length;
+  const cols = [...at.keys()].filter((id) => /^A[0-9]+$/.test(id)).length;
+  const cell = (row: number, col: number) => at.get(`${letters[row]}${col + 1}`);
+  if (op === "fold") {
+    const line = inner.line as string;
+    if (drawnTabs(at).has(line)) return click(page, at.get(line));
+    // A line whose tab crowded tabs leave out: a drag across it in the middle row or column.
+    const k = Number(line.slice(1));
+    if (line.startsWith("v")) {
+      const row = Math.floor(rows / 2);
+      return drag(page, cell(row, k - 1), cell(row, k));
+    }
+    const col = Math.floor(cols / 2);
+    return drag(page, cell(k - 1, col), cell(k, col));
+  }
   if (op === "paint") return click(page, at.get(inner.cell as string));
+  if (op === "cut") {
+    // "v2:B" lies between B2 and B3, "h1:3" between A3 and B3.
+    const [line, place] = (inner.side as string).split(":") as [string, string];
+    const k = Number(line.slice(1));
+    if (line.startsWith("v")) {
+      const row = letters.indexOf(place);
+      return drag(page, cell(row, k - 1), cell(row, k));
+    }
+    return drag(page, cell(k - 1, Number(place) - 1), cell(k, Number(place) - 1));
+  }
+  if (op === "polyomino") {
+    const lift = inner.lift as { cell: string } | undefined;
+    if (lift !== undefined) return click(page, at.get(lift.cell));
+    const { cells } = inner.lay as { cells: string[] };
+    return trace(
+      page,
+      walk(cells).map((name) => at.get(name)),
+    );
+  }
+  if (op === "sieve") {
+    // The cell that holds the width's number.
+    const { cols, numbers } = scene.sheet as { cols: number; numbers: { first: number } };
+    const index = (inner.by as number) - numbers.first;
+    return click(page, at.get(`${letters[Math.floor(index / cols)]}${(index % cols) + 1}`));
+  }
   if (op === "paper") {
     const punch = inner.punch as { cell: string } | undefined;
     if (punch !== undefined) return click(page, at.get(punch.cell));
     const fold = inner.fold as { line: string; lay: string };
     const k = Number(fold.line.slice(1));
-    const rows = [...at.keys()].filter((id) => /^[A-Z]1$/.test(id)).length;
-    const cols = [...at.keys()].filter((id) => /^A[0-9]+$/.test(id)).length;
     const [near, far] = fold.lay === "left" || fold.lay === "top" ? [k - 1, k] : [k, k - 1];
-    const cell = (row: number, col: number) => at.get(`${letters[row]}${col + 1}`);
     if (fold.line.startsWith("v")) {
       const row = Math.floor(rows / 2);
       return drag(page, cell(row, near), cell(row, far));
@@ -145,6 +251,10 @@ const slow = { timeout: 60_000 };
 describe.each(engines())("the bundle of cells in %s", (engine) => {
   let host: TestHost;
   let tab: import("playwright").Page;
+
+  // Every vector in Chromium, the sample in the other engines.
+  const played =
+    engine === "chromium" ? vectors : vectors.filter(({ file }) => SAMPLE.includes(file));
 
   beforeAll(async () => {
     host = await launch(engine, built);
@@ -247,8 +357,10 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     expect(at.get("A1")?.width).toBeGreaterThan(10);
   });
 
-  test("plays every vector's moves by touch, from both places of the eye, and reports the vectors' states", async () => {
-    for (const { file, vector } of vectors) {
+  // A test of its own for each vector, so that the time allowed holds for one vector, not for all
+  // of them, whose count grows with every operation.
+  for (const { file, vector } of played) {
+    test(`plays ${file}'s moves by touch, from both places of the eye, and reports its states`, async () => {
       for (const [sequence, turned] of vector.sequences.flatMap((q) =>
         [false, true].map((p) => [q, p] as const),
       )) {
@@ -267,8 +379,8 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
           );
         }
       }
-    }
-  }, 480_000);
+    }, 120_000);
+  }
 
   test("animates a fold, its parts moving until it settles", slow, async () => {
     await open(vectors.find((v) => v.file === "fold-4x4-a1.json")?.vector.scene, {
@@ -364,6 +476,80 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
       await open(scene, { resume: { state, version: 1 } });
       if (turned) await other();
       expect(await pixels()).toBe(folded);
+    },
+  );
+
+  // Turns the eye by a drag begun off the sheet, as the screenshots turn it; waits for the parts
+  // it moved.
+  async function turnByDrag(): Promise<void> {
+    const before = (await messages()).length;
+    const canvas = (await (await widgetFrame(tab)).locator("canvas").boundingBox()) as Box;
+    const [x, y] = TURN.from(canvas);
+    await tab.mouse.move(x, y);
+    await tab.mouse.down();
+    await tab.mouse.move(x + TURN.by[0], y + TURN.by[1], { steps: 8 });
+    await tab.mouse.up();
+    await tab.waitForFunction(
+      (n) => (globalThis as unknown as Page).host.messages.length > n,
+      before,
+    );
+    await settled(tab);
+    await quiet();
+  }
+
+  test.each([
+    "fold-4x4-a1.json",
+    "path-maze.json",
+    "cut-cases.json",
+    "polyomino-grid-56-d3-4.json",
+  ])(
+    "turns its camera by a drag off the sheet, and plays %s's moves by touch as before",
+    slow,
+    async (file) => {
+      const vector = named(file);
+      await open(vector.scene, { seed: vector.seed });
+      const before = (await parts()).get("A1") as Box;
+      const frame = await widgetFrame(tab);
+      const place = await frame.locator("canvas").getAttribute("data-view");
+      await turnByDrag();
+      expect(await frame.locator("canvas").getAttribute("data-view")).toBe("turned");
+      // Turned, the switch names the place it brings the eye back to.
+      expect(await (await switcher()).textContent()).toBe(
+        place === "table" ? "View on the table" : "View from above",
+      );
+      expect((await parts()).get("A1")).not.toEqual(before);
+      let version = 0;
+      for (const step of vector.sequences[0] ?? []) {
+        if (step.state === undefined) continue;
+        await touch(tab, vector.scene, step.move);
+        version += 1;
+        const state = await stateAt(version, `${file}: ${JSON.stringify(step.move)}`);
+        await quiet();
+        expect(canonicalKey(state), `${file}: ${JSON.stringify(step.move)}`).toBe(
+          canonicalKey(step.state),
+        );
+      }
+      expect(await frame.locator("canvas").getAttribute("data-view")).toBe("turned");
+      // The switch brings the eye back to its place.
+      await other();
+      expect(await frame.locator("canvas").getAttribute("data-view")).toBe(place);
+    },
+  );
+
+  test(
+    "with its camera turned, a drag across a line folds and a drag from the path's end draws it",
+    slow,
+    async () => {
+      await open(named("fold-4x4-a1.json").scene);
+      await turnByDrag();
+      let at = await parts();
+      await drag(tab, at.get("A1"), at.get("A2"));
+      expect(await stateAt(1)).toEqual({ marks: { A1: { color: "red" }, A2: { color: "red" } } });
+      await open(named("path-maze.json").scene);
+      await turnByDrag();
+      at = await parts();
+      await drag(tab, at.get("path"), at.get("B1"));
+      expect(await stateAt(1)).toEqual({ marks: {}, path: ["A1", "B1"] });
     },
   );
 
@@ -529,6 +715,154 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     },
   );
 
+  test(
+    "cuts a side by a tap near it and by Shift and an arrow, from both places, and says how where a tap names no side",
+    slow,
+    async () => {
+      const scene = { sheet: { rows: 3, cols: 3 }, operations: { cut: {} } };
+      for (const turned of [false, true]) {
+        await open(scene);
+        if (turned) await other();
+        const b2 = (await parts()).get("B2") as Box;
+        // Near B2's right side, a fifth of the cell in from it.
+        await tab.mouse.click(b2.x + b2.width * 0.8, b2.y + b2.height / 2);
+        expect(await stateAt(1), `${turned}`).toEqual({ marks: {}, cut: ["v2:B"] });
+        await quiet();
+        const frame = await widgetFrame(tab);
+        await tab.mouse.click(b2.x + b2.width / 2, b2.y + b2.height / 2);
+        expect(await frame.locator(".status").textContent()).toMatch(/^To cut a side/);
+        await frame.locator("canvas").focus();
+        // The cursor stands on the cell tapped last: Shift and down cut B2's bottom side.
+        await tab.keyboard.press("Shift+ArrowDown");
+        expect(await stateAt(2), `${turned}`).toEqual({ marks: {}, cut: ["v2:B", "h2:2"] });
+        expect(await frame.locator(".status").textContent()).toBe("B2, cut: right, below");
+        await quiet();
+      }
+    },
+  );
+
+  test(
+    "on a sheet of 26 by 26, from both places, folds by a drawn tab, and along a line whose tab is left out by its button and by a drag",
+    slow,
+    async () => {
+      const scene = {
+        sheet: { rows: 26, cols: 26, marks: { A1: { color: "red" } } },
+        operations: { fold: { color: "red" } },
+      };
+      for (const turned of [false, true]) {
+        await open(scene);
+        if (turned) await other();
+        const at = await parts();
+        const drawn = drawnTabs(at);
+        expect(drawn.has("v13"), `${turned}`).toBe(true);
+        expect(drawn.has("v12"), `${turned}`).toBe(false);
+        await click(tab, at.get("v13"));
+        expect(await stateAt(1)).toEqual({
+          marks: { A1: { color: "red" }, A26: { color: "red" } },
+        });
+        await quiet();
+        const button = (await widgetFrame(tab)).getByRole("button", {
+          name: "Fold line between columns 12 and 13",
+        });
+        await button.focus();
+        await tab.keyboard.press("Enter");
+        expect(await stateAt(2)).toEqual({
+          marks: { A1: { color: "red" }, A24: { color: "red" }, A26: { color: "red" } },
+        });
+        await open(scene);
+        if (turned) await other();
+        const fresh = await parts();
+        await drag(tab, fresh.get("M12"), fresh.get("M13"));
+        expect(await stateAt(1)).toEqual({
+          marks: { A1: { color: "red" }, A24: { color: "red" } },
+        });
+        await quiet();
+      }
+    },
+  );
+
+  test(
+    "draws a path by a drag from its end, from both places, and drawn back takes back the drag's own step",
+    slow,
+    async () => {
+      const scene = named("route-par-56-d3-3.json").scene;
+      for (const turned of [false, true]) {
+        await open(scene);
+        if (turned) await other();
+        const at = await parts();
+        const [a1, a3, b3] = [centre(at.get("A1")), centre(at.get("A3")), centre(at.get("B3"))];
+        await tab.mouse.move(a1.x, a1.y);
+        await tab.mouse.down();
+        await tab.mouse.move(a3.x, a3.y, { steps: 8 });
+        await tab.mouse.move(b3.x, b3.y, { steps: 8 });
+        await tab.mouse.move(a3.x, a3.y, { steps: 8 });
+        await tab.mouse.up();
+        // A2, A3 and B3 drawn, then B3 taken back by the shell's undo.
+        expect(await stateAt(4), `${turned}`).toEqual({ marks: {}, path: ["A1", "A2", "A3"] });
+        await quiet();
+        expect((await messages()).filter((m) => m.method === "state")).toHaveLength(4);
+      }
+    },
+  );
+
+  test(
+    "lays a figure by taps, carries it by a drag and off the sheet, and turns it by a key, from both places",
+    slow,
+    async () => {
+      // An S of four cells, turned but never turned over.
+      const scene = {
+        sheet: { rows: 3, cols: 3 },
+        operations: { polyomino: { shapes: [["A1", "B1", "B2", "C2"]], flip: false } },
+      };
+      for (const turned of [false, true]) {
+        await open(scene);
+        if (turned) await other();
+        const at = await parts();
+        const frame = await widgetFrame(tab);
+        await click(tab, at.get("A1"));
+        expect(await frame.locator(".status").textContent()).toMatch(/^Tap the figure's other/);
+        for (const cell of ["B1", "B2", "C2", "A1"]) await click(tab, at.get(cell));
+        expect(await stateAt(1), `${turned}`).toEqual({
+          marks: {},
+          polyomino: [["A1", "B1", "B2", "C2"]],
+        });
+        await quiet();
+        // Carried from B1 to B2: lifted, then laid a column to the right.
+        await drag(tab, at.get("B1"), at.get("B2"));
+        expect(await stateAt(3), `${turned}`).toEqual({
+          marks: {},
+          polyomino: [["A2", "B2", "B3", "C3"]],
+        });
+        await quiet();
+        // Turned a quarter clockwise about B2 by R, the cursor taken there from A1, tapped last.
+        await frame.locator("canvas").focus();
+        await tab.keyboard.press("ArrowDown");
+        await tab.keyboard.press("ArrowRight");
+        await tab.keyboard.press("r");
+        expect(await stateAt(5), `${turned}`).toEqual({
+          marks: {},
+          polyomino: [["B2", "B3", "C1", "C2"]],
+        });
+        await quiet();
+        // F turns it over, which the scene does not allow: said, and nothing played.
+        await tab.keyboard.press("f");
+        expect(await frame.locator(".status").textContent()).toBe(
+          "Those cells make no figure of the shapes here.",
+        );
+        // Carried off the sheet, past its left edge and still on the canvas, it is lifted.
+        const { x, y } = centre(at.get("B2"));
+        const a1 = at.get("A1") as Box;
+        await tab.mouse.move(x, y);
+        await tab.mouse.down();
+        await tab.mouse.move(a1.x - a1.width * 0.8, y, { steps: 8 });
+        await tab.mouse.up();
+        expect(await stateAt(6), `${turned}`).toEqual({ marks: {}, polyomino: [] });
+        await quiet();
+        expect((await messages()).filter((m) => m.method === "state")).toHaveLength(6);
+      }
+    },
+  );
+
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(vectors[0]?.vector.scene);
     const frame = await widgetFrame(tab);
@@ -635,9 +969,9 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
       ["on the table", false],
       ["from above", true],
     ])(
-      "plays every vector's moves with their motion, %s",
+      "plays the vectors' moves with their motion, %s",
       async (_, turned) => {
-        for (const { file, vector } of vectors) {
+        for (const { file, vector } of played) {
           for (const sequence of vector.sequences) {
             await openPaused(vector.scene, turned);
             let version = 0;

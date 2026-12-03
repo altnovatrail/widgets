@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.0/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.5/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
   "type": "object",
@@ -95,8 +95,165 @@
           "unevaluatedProperties": false
         },
         "paper": {
-          "description": "Fold the sheet over in layers along lines of its grid, each fold laying the part on one side over the other, no wider than it; then punch a place through every layer, which opens the sheet. No parameters.",
+          "description": "Fold the sheet over in layers along lines of its grid, each fold laying the part on one side over the other, no wider than it; then punch a place through every layer, which opens the sheet.",
           "type": "object",
+          "properties": {
+            "lines": {
+              "description": "The lines the paper may be folded along, as the statement draws them on the open sheet, each moving with a part laid over; every line of the sheet where the scene gives none. Their order is no order of the folds.",
+              "type": "array",
+              "items": {
+                "description": "A line of the sheet, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+                "type": "string",
+                "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "counter": {
+          "description": "A counter on a table of numbers, which counts on or back along the numbers by the steps given, past a row's end into the next row; it lands on no hole and counts past one.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the counter stands on at the scene's start, not a hole.",
+              "$ref": "#/$defs/cell"
+            },
+            "steps": {
+              "description": "The steps the counter counts by, each a count of numbers, on where it is above 0 and back where it is below; none given twice.",
+              "type": "array",
+              "items": {
+                "description": "A step: a count of numbers, on or back.",
+                "type": "integer",
+                "minimum": -675,
+                "maximum": 675,
+                "not": {
+                  "const": 0
+                }
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "cell",
+            "steps"
+          ],
+          "unevaluatedProperties": false
+        },
+        "sieve": {
+          "description": "The numbers of a table of numbers counted out by a width, as things are counted out in twos or threes: each number whose remainder by the width is not left is crossed out.",
+          "type": "object",
+          "properties": {
+            "by": {
+              "description": "The widths the numbers may be counted out by, each a number of the table on no hole, which a tap counts out by, none given twice.",
+              "type": "array",
+              "items": {
+                "description": "A width, a count of numbers.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 10674
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "left": {
+              "description": "The remainder a number keeps, by each width counted out, to be left; 0 by default, and less than every width.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10674
+            }
+          },
+          "required": [
+            "by"
+          ],
+          "unevaluatedProperties": false
+        },
+        "path": {
+          "description": "A path drawn from cell to cell across their sides, from the cell it starts on: never into a hole, through a wall or onto a cell it has visited, but back onto its first cell, which closes it into a route that takes no more steps.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The cell the path starts on, not a hole.",
+              "$ref": "#/$defs/cell"
+            },
+            "directions": {
+              "description": "The directions a step may go in, as the sheet lies: up, left, right, down; every one where left out.",
+              "type": "array",
+              "items": {
+                "description": "A direction a step may go in.",
+                "enum": [
+                  "up",
+                  "left",
+                  "right",
+                  "down"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "from"
+          ],
+          "unevaluatedProperties": false
+        },
+        "cut": {
+          "description": "Cuts along the sides between cells, which part the sheet: a part is the cells joined across sides that no cut, no wall and no hole parts.",
+          "type": "object",
+          "properties": {
+            "along": {
+              "description": "How far a cut runs from the side a move names: side, that side alone; part, along its line through the part it lies in, from edge to edge of the part, as a sheet of stamps is torn; line, along its whole line across the sheet. side where left out.",
+              "enum": [
+                "side",
+                "part",
+                "line"
+              ]
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "polyomino": {
+          "description": "Figures of cells joined by their sides laid on the sheet and lifted off it: the shapes given, or every shape of a count of cells, one of them, the count with no turn and no flip. A figure covers whole cells, never a hole or another figure; it lies over a wall and over paint.",
+          "type": "object",
+          "properties": {
+            "shapes": {
+              "description": "The shapes of the figures, a domino or any other.",
+              "type": "array",
+              "items": {
+                "description": "A shape, by the cells it covers on a grid of its own, as A1, A2 and B2 for an L of three cells; where on that grid does not matter. Its cells are joined by their sides.",
+                "type": "array",
+                "items": {
+                  "description": "A cell of the shape.",
+                  "$ref": "#/$defs/cell"
+                },
+                "minItems": 2,
+                "uniqueItems": true
+              },
+              "minItems": 1
+            },
+            "cells": {
+              "description": "Every shape of so many cells joined by their sides, from 2 to 6, in every way it may lie.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 6
+            },
+            "turn": {
+              "description": "Whether a figure of the shapes given may be turned by a quarter, a half or three quarters; true where left out.",
+              "type": "boolean"
+            },
+            "flip": {
+              "description": "Whether a figure of the shapes given may be turned over, its left and right changed; true where left out.",
+              "type": "boolean"
+            },
+            "pieces": {
+              "description": "How many figures may lie on the sheet at once; as many as fit where left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 676
+            }
+          },
           "unevaluatedProperties": false
         }
       },
@@ -240,6 +397,299 @@
             "color"
           ],
           "unevaluatedProperties": false
+        },
+        "step_reach": {
+          "description": "The piece step stands on a cell whose fewest moves from the cell it starts on are at least least and at most most; the key counts those cells. The scene allows the operation step alone, so that its states are the piece's cells.",
+          "type": "object",
+          "properties": {
+            "least": {
+              "description": "The fewest moves to a cell counted, 0 by default: the cell it starts on.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 676
+            },
+            "most": {
+              "description": "The most moves to a cell counted; any number by default.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 676
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "bishop_reach": {
+          "description": "The piece bishop stands on a cell whose fewest moves from the cell it starts on are at least least and at most most; the key counts those cells. The scene allows the operation bishop alone, so that its states are the piece's cells.",
+          "type": "object",
+          "properties": {
+            "least": {
+              "description": "The fewest moves to a cell counted, 0 by default: the cell it starts on.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 676
+            },
+            "most": {
+              "description": "The most moves to a cell counted; any number by default.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 676
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "paper_holes": {
+          "description": "The paper is punched and opened, through the cell where the goal names one; the key is the most holes the open sheet has. The scene allows the operation paper.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "A cell a hole is to go through, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "perimeter": {
+          "description": "The cells of the colour are joined by their sides into one figure, of as many cells as cells names where it names them; the key is the greatest perimeter of such a figure.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour of the figure's cells.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            },
+            "cells": {
+              "description": "How many cells the figure has; any number where it is left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 676
+            },
+            "side": {
+              "description": "How long a cell's side is, in the units of the key; 1 where it is left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "area": {
+          "description": "The cells of the colour are joined by their sides into one figure, of as many cells as cells names where it names them; the key is the greatest area of such a figure.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour of the figure's cells.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            },
+            "cells": {
+              "description": "How many cells the figure has; any number where it is left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 676
+            },
+            "side": {
+              "description": "How long a cell's side is, in the units of the key; 1 where it is left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "number_at": {
+          "description": "The number a cell of a table of numbers holds, found by its row and its column; every state meets it, and the key is the number.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell, not a hole.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "counter_in": {
+          "description": "The counter stands on a number from least to most; the key counts the cells of those numbers it reaches. The scene allows the operation counter alone, so that its states are the counter's cells.",
+          "type": "object",
+          "properties": {
+            "least": {
+              "description": "The least number counted; the table's first by default.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10674
+            },
+            "most": {
+              "description": "The greatest number counted; the table's last by default.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10674
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "counter_missed": {
+          "description": "The counter stands on the number right after one it never stands on from its start; the key is the greatest number it never stands on, read before a number it does. The scene allows the operation counter alone, on a table with no hole whose last number the counter stands on.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "sieve_least": {
+          "description": "A number of the table above the given one is left, none on a hole; the key is the greatest the least such number grows to as the widths are counted out. The scene allows the operation sieve, and a number of the table is left once every width is counted out.",
+          "type": "object",
+          "properties": {
+            "above": {
+              "description": "The number the numbers left lie above; any number of the table by default.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10674
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "path_to": {
+          "description": "The path ends on the cell, never the one it starts on, and passes every cell of through on its way; the key is the fewest steps. The scene allows the operation path.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the path ends on, not a hole.",
+              "$ref": "#/$defs/cell"
+            },
+            "through": {
+              "description": "The cells the path passes on its way, none of them a hole, none named twice.",
+              "type": "array",
+              "items": {
+                "description": "A cell the path passes.",
+                "$ref": "#/$defs/cell"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "path_count": {
+          "description": "The path ends on the cell, never the one it starts on, and passes every cell of through on its way; the key counts such paths. The scene allows the operation path alone, so that its states are the paths.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the path ends on, not a hole.",
+              "$ref": "#/$defs/cell"
+            },
+            "through": {
+              "description": "The cells the path passes on its way, none of them a hole, none named twice.",
+              "type": "array",
+              "items": {
+                "description": "A cell the path passes.",
+                "$ref": "#/$defs/cell"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "path_closed": {
+          "description": "The path is closed into a route, back on its first cell; the key is the most cells such a route visits. The scene allows the operation path.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "parts": {
+          "description": "Met by every state; the key is the most parts the sheet is in, a part the cells joined across sides that no cut, no wall and no hole parts. On a sheet only to look at, its one state's parts.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "cut_ways": {
+          "description": "The sheet is cut into as many parts as named, each of as many cells, every side cut lying between two parts; the key counts the ways, two ways one where they part the same cells. The scene allows the operation cut alone, so that its states are the ways.",
+          "type": "object",
+          "properties": {
+            "parts": {
+              "description": "How many parts, at least 2; the cells that are no hole divide by it.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 676
+            }
+          },
+          "required": [
+            "parts"
+          ],
+          "unevaluatedProperties": false
+        },
+        "cells_apart": {
+          "description": "Every cell that is no hole is a part of its own; the key is the fewest cuts. The scene allows the operation cut.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "nodes": {
+          "description": "Met by every state; the key is the count of the nodes of the grid, the corners of the cells that are no hole, each once, the most there are. On a sheet only to look at, its one state's.",
+          "type": "object",
+          "properties": {
+            "edge": {
+              "description": "Only those on an edge: the sheet's own, a hole's, a wall or a side cut. Every one where left out.",
+              "type": "boolean"
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "sides": {
+          "description": "Met by every state; the key is the count of the sides of the cells that are no hole, each once, the most there are. On a sheet only to look at, its one state's.",
+          "type": "object",
+          "properties": {
+            "edge": {
+              "description": "Only those on an edge: the sheet's own, a hole's, a wall or a side cut. Every one where left out.",
+              "type": "boolean"
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "polyomino_cover": {
+          "description": "The figures cover every cell that is no hole; the key is the fewest figures laid. The scene allows the operation polyomino.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "polyomino_tilings": {
+          "description": "The figures cover every cell that is no hole; the key counts the ways, two ways one where their figures cover the same cells. The scene allows the operation polyomino alone, so that its states are the figures.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "polyomino_most": {
+          "description": "Met by every state; the key is the most figures that lie on the sheet at once. The scene allows the operation polyomino.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "polyomino_empty": {
+          "description": "Met by every state; the key is the fewest cells that are no hole and no figure covers. The scene allows the operation polyomino.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "polyomino_placings": {
+          "description": "One figure lies on the sheet; the key counts the places it may lie on, two places one where they cover the same cells. The scene allows the operation polyomino alone, so that its states are the figures.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "polyomino_shapes": {
+          "description": "One figure lies on the sheet; the key counts its shapes, two figures one shape where one moved, turned or turned over lies on the other. The scene allows the operation polyomino alone, so that its states are the figures.",
+          "type": "object",
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -258,8 +708,18 @@
       "type": "string",
       "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6])$"
     },
+    "side": {
+      "description": "A side of a cell by its line and the row or column it lies beside: v0 to v26 the vertical lines from the sheet's left edge, a side on one named by its row's letter, as v2:B between B2 and B3; h0 to h26 the horizontal lines from its top edge, a side on one named by its column's number, as h1:3 between A3 and B3.",
+      "type": "string",
+      "pattern": "^(v(0|[1-9]|1[0-9]|2[0-6]):[A-Z]|h(0|[1-9]|1[0-9]|2[0-6]):([1-9]|1[0-9]|2[0-6]))$"
+    },
+    "node": {
+      "description": "A node of the grid, where a vertical line crosses a horizontal one, by the two lines, as v2:h1, the corner A2, A3, B2 and B3 share; v0 is the sheet's left edge, h0 its top edge.",
+      "type": "string",
+      "pattern": "^v(0|[1-9]|1[0-9]|2[0-6]):h(0|[1-9]|1[0-9]|2[0-6])$"
+    },
     "mark": {
-      "description": "What a cell carries: a colour, a whole number written in it, or both.",
+      "description": "What a cell, a node or a side carries: a colour, a whole number written in it, or both.",
       "type": "object",
       "properties": {
         "color": {
@@ -293,7 +753,7 @@
       }
     },
     "sheet": {
-      "description": "Rows and columns of cells, the cells cut out, the walls between cells, and the marks the cells carry.",
+      "description": "Rows and columns of cells, the cells cut out, the walls between cells, and the marks the cells, the nodes of the grid and the sides of cells carry.",
       "type": "object",
       "properties": {
         "rows": {
@@ -340,6 +800,46 @@
         "marks": {
           "description": "The marks the cells carry at the scene's start, none on a hole.",
           "$ref": "#/$defs/marks"
+        },
+        "node_marks": {
+          "description": "The marks the scene gives nodes of the grid, each by the node's name, none at a node with only holes beside it; no move changes them.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/node"
+          },
+          "additionalProperties": {
+            "description": "The mark of the place.",
+            "$ref": "#/$defs/mark",
+            "unevaluatedProperties": false
+          }
+        },
+        "side_marks": {
+          "description": "The marks the scene gives sides of cells, each by the side's name, none on a side with only holes beside it; no move changes them.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/side"
+          },
+          "additionalProperties": {
+            "description": "The mark of the place.",
+            "$ref": "#/$defs/mark",
+            "unevaluatedProperties": false
+          }
+        },
+        "numbers": {
+          "description": "The sheet as a table of numbers: its cells numbered in reading order, A1 the first number, each next cell the next number, a hole too, though nothing lies on it; a row of the table is a row of the sheet.",
+          "type": "object",
+          "properties": {
+            "first": {
+              "description": "The number A1 holds.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9999
+            }
+          },
+          "required": [
+            "first"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "required": [
@@ -469,6 +969,107 @@
           "minProperties": 1,
           "maxProperties": 1,
           "unevaluatedProperties": false
+        },
+        "counter": {
+          "description": "A move of the counter by one of its steps, to the cell it lands on.",
+          "type": "object",
+          "properties": {
+            "to": {
+              "description": "The cell the counter goes to.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "unevaluatedProperties": false
+        },
+        "sieve": {
+          "description": "The numbers counted out by one of the widths.",
+          "type": "object",
+          "properties": {
+            "by": {
+              "description": "The width.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 10674
+            }
+          },
+          "required": [
+            "by"
+          ],
+          "unevaluatedProperties": false
+        },
+        "path": {
+          "description": "A step of the path onto a cell beside its last one.",
+          "type": "object",
+          "properties": {
+            "to": {
+              "description": "The cell the path steps onto.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "unevaluatedProperties": false
+        },
+        "cut": {
+          "description": "A cut from a side between two cells, run as the scene has it.",
+          "type": "object",
+          "properties": {
+            "side": {
+              "description": "The side the cut starts from.",
+              "$ref": "#/$defs/side"
+            }
+          },
+          "required": [
+            "side"
+          ],
+          "unevaluatedProperties": false
+        },
+        "polyomino": {
+          "description": "A figure laid, or a figure lifted.",
+          "type": "object",
+          "properties": {
+            "lay": {
+              "description": "A figure laid on the cells it covers.",
+              "type": "object",
+              "properties": {
+                "cells": {
+                  "description": "The cells the figure covers, in any order.",
+                  "type": "array",
+                  "items": {
+                    "description": "A cell the figure covers.",
+                    "$ref": "#/$defs/cell"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "cells"
+              ],
+              "unevaluatedProperties": false
+            },
+            "lift": {
+              "description": "The figure lifted off the cell it covers.",
+              "type": "object",
+              "properties": {
+                "cell": {
+                  "description": "A cell the figure covers.",
+                  "$ref": "#/$defs/cell"
+                }
+              },
+              "required": [
+                "cell"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -523,6 +1124,53 @@
           "minProperties": 1,
           "maxProperties": 1,
           "unevaluatedProperties": false
+        },
+        "counter_at": {
+          "description": "The cell the counter stands on.",
+          "$ref": "#/$defs/cell"
+        },
+        "sieve": {
+          "description": "The widths the numbers have been counted out by, ascending.",
+          "type": "array",
+          "items": {
+            "description": "A width.",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10674
+          },
+          "uniqueItems": true
+        },
+        "path": {
+          "description": "The cells the path visits, in order from its first; a route is closed where its last cell is its first.",
+          "type": "array",
+          "items": {
+            "description": "A cell the path visits.",
+            "$ref": "#/$defs/cell"
+          },
+          "minItems": 1
+        },
+        "cut": {
+          "description": "The sides cut, each once: the vertical lines' from the left, each from the top, then the horizontal lines' from the top, each from the left.",
+          "type": "array",
+          "items": {
+            "description": "A side cut.",
+            "$ref": "#/$defs/side"
+          },
+          "uniqueItems": true
+        },
+        "polyomino": {
+          "description": "The figures laid, each by the cells it covers in reading order, ordered by their first cells.",
+          "type": "array",
+          "items": {
+            "description": "A figure laid.",
+            "type": "array",
+            "items": {
+              "description": "A cell the figure covers.",
+              "$ref": "#/$defs/cell"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
         }
       },
       "required": [

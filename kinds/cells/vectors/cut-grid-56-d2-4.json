@@ -1,0 +1,45 @@
+{
+  "description": "The course's task grid-56-d2-4: a sheet of 4 by 4 cells, one cut from top to bottom down the middle and one from the left edge to it, halfway down. The cuts the statement draws are walls of the sheet, which part it as cuts do, and the sheet is only to look at. The goal asks the most parts, the sheet's own 3, the task's key. A cut is refused: the scene allows none.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "walls": [["A2", "A3"], ["B2", "B3"], ["C2", "C3"], ["D2", "D3"], ["B1", "C1"], ["B2", "C2"]]
+    },
+    "operations": {},
+    "goal": {
+      "parts": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v1:A"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {}
+      }
+    ]
+  }
+}

@@ -34,6 +34,7 @@ import {
   MOVING,
   type Moment,
   shotFile,
+  TURN,
   VIEWS,
   wanted,
 } from "./look-gallery.ts";
@@ -100,22 +101,45 @@ async function shots(folder: string, names: readonly string[]): Promise<void> {
               { scene, theme, resume },
             );
             await settled(tab);
-            // From both places of the canvas's eye; the switch moves the eye at once with reduced
-            // motion.
+            // From both places of the canvas's eye, and turned off the place above by a drag begun
+            // off the sheet, at its lower left corner, as the learner turns it; the switch moves
+            // the eye at once with reduced motion.
             const frame = tab.frameLocator("#widget iframe");
-            for (const turn of [false, true]) {
-              if (turn) {
-                const count = await tab.evaluate(
-                  () => (globalThis as unknown as Page).host.messages.length,
-                );
-                await frame.locator("button.view").click();
-                await tab.waitForFunction(
-                  (n) => (globalThis as unknown as Page).host.messages.length > n,
-                  count,
-                );
-                await settled(tab);
+            const seen = async () =>
+              (await frame.locator("canvas").getAttribute("data-view")) ?? "";
+            // Acts on the widget and waits until the parts it sends again stand.
+            const acted = async (act: () => Promise<void>) => {
+              const count = await tab.evaluate(
+                () => (globalThis as unknown as Page).host.messages.length,
+              );
+              await act();
+              await tab.waitForFunction(
+                (n) => (globalThis as unknown as Page).host.messages.length > n,
+                count,
+              );
+              await settled(tab);
+            };
+            const toggle = () => frame.locator("button.view").click();
+            for (const step of ["place", "switch", "drag"] as const) {
+              if (step === "switch") await acted(toggle);
+              if (step === "drag") {
+                // A large sheet's eye stands above first, and on the table after the switch.
+                if ((await seen()) !== "above") await acted(toggle);
+                await acted(async () => {
+                  const canvas = await frame.locator("canvas").boundingBox();
+                  if (canvas === null) throw new Error("the widget shows no canvas");
+                  const [x, y] = TURN.from(canvas);
+                  await tab.mouse.move(x, y);
+                  await tab.mouse.down();
+                  await tab.mouse.move(x + TURN.by[0], y + TURN.by[1], { steps: 8 });
+                  await tab.mouse.up();
+                  await tab.mouse.move(0, 0);
+                });
+                if ((await seen()) !== "turned") {
+                  throw new Error(`${name}: the drag off the sheet did not turn the eye`);
+                }
               }
-              const view = (await frame.locator("canvas").getAttribute("data-view")) ?? "";
+              const view = await seen();
               const file = shotFile({ vector: name, moment, view, engine, theme });
               await tab.locator("#widget iframe").screenshot({ path: join(folder, file) });
               written.push(file);

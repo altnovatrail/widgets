@@ -62,9 +62,12 @@ const vectorScene = (file: string): unknown =>
     .scene;
 
 /**
- * The scenes measured: the course's largest of folds and of paint; sheets of folds and of paper
- * about the kind's limit; past it, sheets of folds, of paper and of paint, and the largest sheet
- * whose states carry a mark on every cell.
+ * The scenes measured: the course's largest of folds, of paint and of one figure; sheets of folds,
+ * of paper, of paths, of cuts, of dominoes and of the table of numbers about the kind's limit; past
+ * it, the course's sheet of stamps and sheets of folds, of paper, of paint, of paths, of cuts and
+ * of dominoes, the largest sheet whose states carry a mark on every cell, the largest paper, whose
+ * states carry where every cell lies, and the largest sheet of figures of six cells, whose first
+ * state has the most moves to try.
  */
 export function scenes(): Measured[] {
   return [
@@ -80,6 +83,51 @@ export function scenes(): Measured[] {
       name: "paper, 6 × 6",
       scene: { sheet: { rows: 6, cols: 6 }, operations: { paper: {} } },
     },
+    {
+      name: "path right and down, 6 × 6",
+      scene: vectorScene("path-6x6.json"),
+    },
+    {
+      name: "path across the sides, 4 × 4",
+      scene: { sheet: { rows: 4, cols: 4 }, operations: { path: { from: "A1" } } },
+    },
+    {
+      name: "cut along sides, 2 × 4",
+      scene: { sheet: { rows: 2, cols: 4 }, operations: { cut: {} } },
+    },
+    {
+      name: "cut along lines, 6 × 7",
+      scene: { sheet: { rows: 6, cols: 7 }, operations: { cut: { along: "line" } } },
+    },
+    {
+      name: "cut along parts, 2 × 5",
+      scene: { sheet: { rows: 2, cols: 5 }, operations: { cut: { along: "part" } } },
+    },
+    {
+      name: "dominoes, 4 × 4 less two corners",
+      scene: {
+        sheet: { rows: 4, cols: 4, holes: ["A1", "D4"] },
+        operations: { polyomino: { shapes: [["A1", "A2"]] } },
+      },
+    },
+    {
+      name: "a figure of four cells, 4 × 4 — the task `grid-56-d5-3`",
+      scene: vectorScene("polyomino-grid-56-d5-3.json"),
+    },
+    {
+      name: "counter by ±1 and ±26, 26 × 26",
+      scene: {
+        sheet: { rows: 26, cols: 26, numbers: { first: 1 } },
+        operations: { counter: { cell: "A1", steps: [1, -1, 26, -26] } },
+      },
+    },
+    {
+      name: "sieve of 11 widths, 26 × 26",
+      scene: {
+        sheet: { rows: 26, cols: 26, numbers: { first: 1 } },
+        operations: { sieve: { by: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] } },
+      },
+    },
     { name: "fold, 9 × 9", scene: fold(9) },
     {
       name: "paper, 8 × 8",
@@ -89,7 +137,28 @@ export function scenes(): Measured[] {
       name: "paint, 26 × 26",
       scene: { sheet: { rows: 26, cols: 26 }, operations: { paint: { color: "red" } } },
     },
+    {
+      name: "path across the sides, 5 × 5",
+      scene: vectorScene("path-limit.json"),
+    },
+    {
+      name: "tear, 5 × 8 — the stamps of `gaps-56-d3-1`",
+      scene: vectorScene("tear-limit.json"),
+    },
+    {
+      name: "cut along lines, 26 × 26",
+      scene: { sheet: { rows: 26, cols: 26 }, operations: { cut: { along: "line" } } },
+    },
+    { name: "dominoes, 4 × 4", scene: vectorScene("domino-limit.json") },
     { name: "fold, 26 × 26, a number in every cell", scene: numbered(26) },
+    {
+      name: "paper, 26 × 26",
+      scene: { sheet: { rows: 26, cols: 26 }, operations: { paper: {} } },
+    },
+    {
+      name: "figures of six cells, 26 × 26",
+      scene: { sheet: { rows: 26, cols: 26 }, operations: { polyomino: { cells: 6 } } },
+    },
   ];
 }
 

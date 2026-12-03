@@ -1,0 +1,37 @@
+{
+  "description": "A scene the kind refuses: its goal counts the paths to the cell the path starts on, and the scene allows paint beside the path, so the count would count each path once for every cell painted.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "operations": {
+      "paint": {
+        "color": "red"
+      },
+      "path": {
+        "from": "A1"
+      }
+    },
+    "goal": {
+      "path_count": {
+        "cell": "A1"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/path_count/cell",
+        "message": "the path starts on it: a path that ends there is no way"
+      },
+      {
+        "path": "/goal/path_count",
+        "message": "the scene allows paint beside path: a count of paths counts the path's states alone"
+      }
+    ]
+  }
+}

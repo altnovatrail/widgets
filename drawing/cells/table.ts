@@ -1,5 +1,6 @@
 // The sheet in perspective, worked out apart from the document: the eye that looks at it from one
-// of two places, on the table or from above, and its move between them; how it frames the canvas;
+// of two places, on the table or from above, or turned off them by a drag, and its move between
+// them; how it frames the canvas;
 // where a point of the sheet's space falls on the canvas and where a point of the canvas falls
 // back on the sheet; the flap turning about its line; and the line a drag across the sheet folds
 // along. On the table the numbers are the prototype's, which the tests hold. The space has the
@@ -89,6 +90,49 @@ export const PRESETS: { readonly table: Preset; readonly above: Preset } = {
   table: { azimuth: -0.2, elevation: 1.05, reach: 1.7, base: 5, lift: 0.45 },
   above: { azimuth: 0, elevation: Math.PI / 2, reach: 1.7, base: 5, lift: 0.3 },
 };
+
+/**
+ * How a drag begun off the sheet turns the eye, as the prototype's does: its azimuth by so many
+ * radians a CSS pixel across, against the drag, so that the sheet turns with the finger; its
+ * elevation by so many a pixel down; the elevation kept between low and high.
+ */
+export const ORBIT = { azimuth: 0.008, elevation: 0.006, low: 0.35, high: 1.45 } as const;
+
+/**
+ * The eye turned off its two places, at an azimuth, taken round the circle, and an elevation: its
+ * reach, base and room for a lift go from the table's to the place above's as the elevation goes
+ * from the one's to the other's, so that the eye turned up from the table frames as the place
+ * above does once it gets there, and either place's angles give that place.
+ */
+export function turned(azimuth: number, elevation: number): Preset {
+  const { table, above } = PRESETS;
+  const t = clamp((elevation - table.elevation) / (above.elevation - table.elevation), 0, 1);
+  const at = (a: number, b: number) => a + (b - a) * t;
+  let az = azimuth % (2 * Math.PI);
+  if (az > Math.PI) az -= 2 * Math.PI;
+  if (az <= -Math.PI) az += 2 * Math.PI;
+  return {
+    azimuth: az,
+    elevation,
+    reach: at(table.reach, above.reach),
+    base: at(table.base, above.base),
+    lift: at(table.lift, above.lift),
+  };
+}
+
+/**
+ * The eye turned by a drag of dx and dy CSS pixels from where it stands. The elevation keeps
+ * within the drag's limits, but an eye that stands beyond one — straight above, or turned lower by
+ * the tutor — is never pushed further out, only brought back in.
+ */
+export function orbit(from: Preset, dx: number, dy: number): Preset {
+  const low = Math.min(ORBIT.low, from.elevation);
+  const high = Math.max(ORBIT.high, from.elevation);
+  return turned(
+    from.azimuth - dx * ORBIT.azimuth,
+    clamp(from.elevation + dy * ORBIT.elevation, low, high),
+  );
+}
 
 /** How long the eye takes to go from one place to the other, in milliseconds. */
 export const MOVE = 500;
@@ -327,6 +371,9 @@ export function linePos(rows: number, cols: number, line: GridLine): number {
   return line.vertical ? line.k - cols / 2 : rows / 2 - line.k;
 }
 
+/** How far beyond the paper's edge a tab's centre stands, in cells, the prototype's. */
+const TAB_AWAY = 0.45;
+
 /**
  * The centre of a line's tab: beyond the paper's far edge for a vertical line, beyond its right
  * one for a horizontal, so that folded paper keeps the tabs at its own edge; the paper's edge is
@@ -336,20 +383,100 @@ export function tabPoint(rows: number, cols: number, line: GridLine, edge?: Edge
   const p = linePos(rows, cols, line);
   const far = rows / 2 - (edge?.top ?? 0);
   const right = (edge?.right ?? cols) - cols / 2;
-  return line.vertical ? [p, far + 0.45, 0] : [right + 0.45, p, 0];
+  return line.vertical ? [p, far + TAB_AWAY, 0] : [right + TAB_AWAY, p, 0];
 }
 
 /**
- * The radius of a tab, and how near its centre a pointer takes it, in CSS pixels: a tab beyond
- * the sheet a little past its disc, one over the sheet's cells, where folded paper leaves it, its
- * disc alone, so that the cells round it stay the cells'.
+ * The radius of a tab, how near its centre a pointer takes it, and the gap kept between its disc
+ * and the paper's edge or the next disc, in CSS pixels. A point within the reach is the tab's only
+ * where it falls on no cell of the sheet, so that the cells round a tab stay the cells'.
  */
-export const TAB = { radius: 11, reach: 16 } as const;
+export const TAB = { radius: 11, reach: 16, gap: 2 } as const;
+
+/** A line's tab as the camera lays it: its centre in the sheet's space, and whether it is drawn. */
+export interface TabSpot {
+  readonly line: GridLine;
+  readonly at: Vec3;
+  readonly shown: boolean;
+}
+
+// How far a point of the canvas lies from the line through a and b, in its pixels.
+function apart(p: Vec2, a: Vec2, b: Vec2): number {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  return Math.abs(dx * (p[1] - a[1]) - dy * (p[0] - a[0])) / (Math.hypot(dx, dy) || 1);
+}
 
 /**
- * The line whose tab a point of the canvas touches, the first of the lines in their order;
+ * Which tabs of one edge are drawn, their centres on the canvas given in the lines' order: every
+ * one where neighbours lie need apart or more; where they would crowd, every so many, the least
+ * step that keeps them need apart, counted out both ways from the edge's middle line — of two
+ * middle ones, the first —, so that the tabs lie evenly about the middle, where the course folds.
+ */
+export function tabsShown(centres: readonly Vec2[], need: number): boolean[] {
+  let least = Number.POSITIVE_INFINITY;
+  for (let i = 1; i < centres.length; i++) {
+    const [a, b] = [centres[i - 1] as Vec2, centres[i] as Vec2];
+    least = Math.min(least, Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
+  const step = least >= need ? 1 : least > 0 ? Math.ceil(need / least) : centres.length;
+  const middle = Math.floor((centres.length - 1) / 2);
+  return centres.map((_, i) => Math.abs(i - middle) % step === 0);
+}
+
+/**
+ * Each line's tab as the camera lays it: beyond the paper's edge by tabPoint's distance, or farther
+ * where that leaves its disc nearer the edge than the gap, as on a large sheet's small cells; and
+ * drawn by tabsShown, the tabs of the vertical lines and of the horizontal ones each along their
+ * own edge, or where kept names the line — one lit or marked, whose tab shows however it crowds.
+ * dpr is the camera's pixels to a CSS pixel.
+ */
+export function tabSpots(
+  camera: Camera,
+  rows: number,
+  cols: number,
+  lines: readonly GridLine[],
+  dpr: number,
+  edge?: Edge,
+  kept: ReadonlySet<string> = new Set(),
+): TabSpot[] {
+  const clear = (TAB.radius + TAB.gap) * dpr;
+  const placed = lines.map((line) => {
+    const base = tabPoint(rows, cols, line, edge);
+    const out: Vec3 = line.vertical ? [0, 1, 0] : [1, 0, 0];
+    const along: Vec3 = line.vertical ? [1, 0, 0] : [0, 1, 0];
+    // The point of the edge the tab stands beyond, and the edge's line on the canvas through it.
+    const foot = add(base, mul(out, -TAB_AWAY));
+    const a = project(camera, foot);
+    const b = project(camera, add(foot, along));
+    let away = TAB_AWAY;
+    // The perspective shrinks a step outward a little, so the distance is set again from where the
+    // first guess lays it.
+    for (let n = 0; n < 6; n++) {
+      const d = apart(project(camera, add(foot, mul(out, away))), a, b);
+      if (!(d > 0) || d >= clear - 1e-9) break;
+      away *= clear / d;
+    }
+    return { line, at: add(foot, mul(out, away)) };
+  });
+  const shown = new Map<GridLine, boolean>();
+  for (const vertical of [true, false]) {
+    const edgeOf = placed.filter((s) => s.line.vertical === vertical);
+    const drawn = tabsShown(
+      edgeOf.map((s) => project(camera, s.at)),
+      (2 * TAB.radius + TAB.gap) * dpr,
+    );
+    edgeOf.forEach((s, i) => {
+      shown.set(s.line, (drawn[i] as boolean) || kept.has(s.line.name));
+    });
+  }
+  return placed.map((s) => ({ ...s, shown: shown.get(s.line) as boolean }));
+}
+
+/**
+ * The line whose drawn tab a point of the canvas touches, the nearest where two reach it;
  * undefined where none. dpr is the canvas's pixels to a CSS pixel; edge the paper's, as tabPoint
- * takes it.
+ * takes it; kept the lines whose tabs show however they crowd, as tabSpots takes them.
  */
 export function tabAt(
   camera: Camera,
@@ -359,13 +486,21 @@ export function tabAt(
   at: Vec2,
   dpr: number,
   edge?: Edge,
+  kept?: ReadonlySet<string>,
 ): GridLine | undefined {
-  return lines.find((line) => {
-    const p = tabPoint(rows, cols, line, edge);
-    const over = Math.abs(p[0]) < cols / 2 && Math.abs(p[1]) < rows / 2;
-    const t = project(camera, p);
-    return Math.hypot(at[0] - t[0], at[1] - t[1]) < (over ? TAB.radius : TAB.reach) * dpr;
-  });
+  const onCell = cellAt(rows, cols, rayPaper(camera, at)) !== undefined;
+  let nearest: GridLine | undefined;
+  let least = Number.POSITIVE_INFINITY;
+  for (const spot of tabSpots(camera, rows, cols, lines, dpr, edge, kept)) {
+    if (!spot.shown) continue;
+    const t = project(camera, spot.at);
+    const d = Math.hypot(at[0] - t[0], at[1] - t[1]);
+    if (d < least && (d < TAB.radius * dpr || (d < TAB.reach * dpr && !onCell))) {
+      least = d;
+      nearest = spot.line;
+    }
+  }
+  return nearest;
 }
 
 /**

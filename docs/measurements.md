@@ -15,10 +15,12 @@
 | `-workspaces-widgets` — epic E1, at its archive | 2026-12-01T00:00 … 2026-12-02T00:44 | 8 | 342 / 261 | 132.9 / 79.4 | 0 | $37.89 | 132.5 |
 | `-workspaces-widgets` — epic E2, at its archive | 2026-12-02T00:44 … 2026-12-02T03:06 | 7 | 478 / 124 | 158.4 / 67.0 | 0 | $43.36 | 157.0 |
 | `-workspaces-widgets` — epic E3, at its archive | 2026-12-02T03:06 … 2026-12-02T09:50 | 5 | 311 / 1,509 | 137.3 / 185.6 | 1 | $125.08 | 132.9 |
+| `-workspaces-widgets` — epic E4, at its archive | 2026-12-02T09:50 … 2026-12-03T16:58 | 3 | 519 / 3,722 | 193.1 / 182.9 | 3 | $315.76 | 114.0 |
 
 - The row of epic E1 is its window from its first day, 2026-12-01, to the start of the session that archived it, 2026-12-02T00:44. The epic was seven tasks of documents, with no code. With 342 main calls, at least the 300 a reference needs, it is the repository's reference: a later row is compared with its 132.9 thousand for a main call and its 132.5 among the first 80. No threshold of a new analysis is met.
 - The row of epic E2 starts where E1's ends, 2026-12-02T00:44, not at the start of its first day, which would count E1's last tasks again; so it holds the session that archived E1 and planned E2, and the sessions of its first six tasks, to the start of the session of its last task, which archived it, 2026-12-02T03:06. The epic was the repository's first code. Its 158.4 thousand for a main call are 19% above the reference, 132.9, and its 157.0 among the first 80 are 18% above 132.5: under the threshold's 25%. `docs-budgets.json` raises no budget, and the repository is not a quarter old. No threshold is met, so no analysis is set.
 - The row of epic E3 starts where E2's ends, 2026-12-02T03:06, though its first day is the same 2026-12-02, so as not to count E2 again; so it holds four sessions of their own — the one that archived E2, the planning of E3, the putting off of the deletion of the drafts and the epic's first task — and then one session, from 2026-12-02T04:16, that ran the other eleven tasks, each in a subagent of its own, to the start of the subagent that archived the epic, 2026-12-02T09:50. That session's 53 main calls only led the tasks, and its subagents' 1,461 calls did them: the tasks' work is in the subagents' 185.6 thousand a call, which the threshold does not count. The 137.3 thousand for a main call are 3% above the reference, 132.9, and the 132.9 among the first 80 are 0.3% above 132.5: under the threshold's 25%. `docs-budgets.json` raises no budget, and the repository is not a quarter old. No threshold is met, so no analysis is set.
+- The row of epic E4 starts where E3's ends, 2026-12-02T09:50, and ends at the start of its archive in the same session, 2026-12-03T16:58. It holds three sessions: the planning of E4, a short one, and one orchestrator session that led all fourteen tasks, each in a subagent of its own, two at a time, merged them into the epic's branch and ran its checks — its 519 main calls and 3 compactions; the subagents' 3,722 calls did the tasks. Both conditions of the threshold are met. The 193.1 thousand for a main call are 45% above the reference, 132.9, over 519 main calls; by the analysis's first step, the 114.0 among a session's first 80 are 14% below 132.5, so the excess is the length of the orchestrator's session, not what the sessions read. `docs-budgets.json` has had four raises since the repository's first — the questions' table once, a section of the architecture three times, which the epic's last summary split into three and took back —: the analysis is a task outside an epic in `run/TASKS.md`.
 
 ## 2. State graphs of the kind `cells`
 
@@ -92,6 +94,42 @@ The faster moves, the limit of 3 000:
 - The limit counts states, not the marks they carry: the sheet of 26 × 26 with a mark on every cell carries 676 marks a state, and its search stops at the limit after 0.7–1.7 s at full speed and 4.3 s on the stand-in.
 - Every time of Firefox and WebKit is whole milliseconds, their clock in this page being that coarse, so their times of a few milliseconds are rough; the times move by tens of percent from run to run on this laptop: the paint of the task took 30.0 ms in Chromium in one run of the same code and 85.9 ms in the next.
 
+### 2.3. State graphs of every operation of `cells`, at the limit of 3 000
+
+**The measurement.** As in 2.2, `just graphs`, by the same versions of Node, Playwright and the three browsers, on the same laptop, 2026-12-03, the median of five runs in a row, with the limit of 3 000 states that `kinds/cells/index.ts` sets: the scenes of 2.2 and, of each operation that came after them, its largest scene within the limit and scenes past it — paths, cuts along sides, along lines and through parts, dominoes and figures, the counter and the sieve on a table of numbers. The course's scenes are those of their vectors: the figure of four cells is `grid-56-d5-3`'s, one figure at a time; the path of 5 × 5 goes from A1 to E5 in all four directions; the tear is the sheet of stamps of `gaps-56-d3-1` torn into single stamps; the dominoes of 4 × 4 lie any number at once. The counter starts on A1 with the steps 1, −1, 26 and −26; the sieve counts out by every width from 2 to 12; the paper of 26 × 26 is folded at will, its state where each of its 676 cells lies; the figures of six cells take every shape of six cells, any number at once, and the first state has 121,136 moves to try. The load average was 2.0 as the run began and 1.5 as it ended; a run the same morning under a load of 9 to 19, which other work on the machine made, gave times up to three times longer in the browsers and is not recorded.
+
+| Scene | States | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|
+| fold, 4 × 4 — the task `grid-56-d5-2` | 36 | 2.8 | 0.7 | 2.0 | 2.0 | 7.3 |
+| paint, 4 × 4 — the task `grid-56-d3-5` | 2,048 | 105.3 | 31.0 | 46.0 | 67.0 | 264.1 |
+| fold, 6 × 6 | 576 | 48.6 | 16.3 | 41.0 | 42.0 | 145.2 |
+| fold, 7 × 7 | 2,116 | 195.0 | 93.0 | 169.0 | 152.0 | 876.9 |
+| fold, 8 × 8 | past the limit | 110.1 | 52.1 | 76.0 | 88.0 | 458.2 |
+| paper, 6 × 6 | 2,500 | 249.1 | 130.7 | 124.0 | 195.0 | 752.6 |
+| path right and down, 6 × 6 | 923 | 5.0 | 3.3 | 4.0 | 5.0 | 16.4 |
+| path across the sides, 4 × 4 | 2,305 | 11.1 | 7.2 | 11.0 | 10.0 | 38.2 |
+| cut along sides, 2 × 4 | 1,024 | 12.6 | 8.1 | 9.0 | 7.0 | 34.5 |
+| cut along lines, 6 × 7 | 2,048 | 81.9 | 46.7 | 53.0 | 61.0 | 238.0 |
+| cut along parts, 2 × 5 | 650 | 9.8 | 5.9 | 6.0 | 8.0 | 27.5 |
+| dominoes, 4 × 4 less two corners | 2,328 | 35.4 | 23.2 | 27.0 | 26.0 | 100.1 |
+| a figure of four cells, 4 × 4 — the task `grid-56-d5-3` | 114 | 0.9 | 1.8 | 0.0 | 1.0 | 3.0 |
+| counter by ±1 and ±26, 26 × 26 | 676 | 4.3 | 6.6 | 3.0 | 3.0 | 11.6 |
+| sieve of 11 widths, 26 × 26 | 2,048 | 21.7 | 9.0 | 14.0 | 15.0 | 56.4 |
+| fold, 9 × 9 | past the limit | 71.0 | 32.8 | 51.0 | 59.0 | 194.0 |
+| paper, 8 × 8 | past the limit | 223.4 | 106.1 | 116.0 | 154.0 | 649.0 |
+| paint, 26 × 26 | past the limit | 6.6 | 2.6 | 4.0 | 5.0 | 18.6 |
+| path across the sides, 5 × 5 | past the limit | 12.3 | 7.6 | 12.0 | 16.0 | 44.8 |
+| tear, 5 × 8 — the stamps of `gaps-56-d3-1` | past the limit | 42.5 | 20.3 | 29.0 | 29.0 | 118.0 |
+| cut along lines, 26 × 26 | past the limit | 71.4 | 32.8 | 43.0 | 57.0 | 209.1 |
+| dominoes, 4 × 4 | past the limit | 28.6 | 14.0 | 22.0 | 22.0 | 79.0 |
+| fold, 26 × 26, a number in every cell | past the limit | 1,648.5 | 632.3 | 908.0 | 1,115.0 | 3,796.9 |
+| paper, 26 × 26 | past the limit | 446.6 | 300.7 | 292.0 | 346.0 | 1,804.4 |
+| figures of six cells, 26 × 26 | past the limit | 222.7 | 193.8 | 169.0 | 129.0 | 1,023.7 |
+
+- Every graph within the limit ends under a second on the stand-in for a phone, the slowest still folds on 7 × 7, 0.9 s, and paper on 6 × 6, 0.8 s. Of the operations that came after, the slowest within the limit is the cut along the lines of 6 × 7, 0.24 s, then the course's dominoes, 0.10 s; a path, a cut along sides or through parts, a figure, the counter and the sieve take tens of milliseconds. Their states carry a few names each — a path's cells, the sides cut, the figures laid, the widths counted —, where a state of folds carries every mark of the sheet.
+- Every search of theirs past the limit stops within 0.21 s on the stand-in, the course's sheet of stamps in 0.12 s. Past the limit three large sheets do not stop within a second, each by the work of a state, not by the count of states: the sheet with a number in every cell, 3.8 s, as in 2.2; paper of 26 × 26, 1.8 s, each state holding where 676 cells lie; and figures of six cells on 26 × 26, 1.0 s, its first state trying 121,136 moves.
+- Node is no faster than the browsers, as in 2.2, and in this run slower than Chromium at full speed on most scenes.
+
 ## 3. The canvas of `cells` against the prototype
 
 ### 3.1. A fold of the sheet of 4 × 4 on the table, frame by frame
@@ -145,3 +183,19 @@ As the script prints it — the frames in flight below upright, past upright, at
 - The still sheet is not cached on a canvas of its own: the slowest frames, a fold along the middle line and the eye's move, change every cell — the flap turns half the sheet and shades the half under it as it rises, the eye's move moves the whole —, and the canvas's own work is a third of the time between frames or less.
 - No framing lays the cells of a large sheet at a finger's size at the phone's width: WCAG 2.2 asks a pointer's target of at least 24 by 24 CSS px (sources 3.1), which the cells reach from above on sheets of 6 × 6 and less and on the table only nearly, on 4 × 4. The room the view keeps for a flap's lift costs the largest sheet most, so from above it is the least in which a fold of a sheet's smaller part keeps every corner of its flap on the canvas, on every sheet up to 26 × 26 — 0.3 of the longer side, where 0.25 lets the flap off the canvas on 24 × 24 and 26 × 26 —, against the prototype's 0.45, which the table keeps: a cell of 26 × 26 from above is 6.8 CSS px at the phone's width, not 6.2, and 12.2 at 700, not 11.0, reckoned the same way; with no room for the lift at all it would be 8.1 at the phone's width, a fold's flap leaving the canvas. A fold of a sheet's larger part, by a drag from it or Shift on a tab, leaves the canvas from either place, as it does on the table with the prototype's room.
 - The measurement is no test of CI: it is run again by hand, `just frame-time [rounds]`, after a change of what a frame draws.
+
+### 4.2. Frames of the sheet of 26 × 26 covered with figures
+
+**The measurement.** As in 4.1, by `just frame-time` restricted to the sheets of 26 × 26 by its third argument, `node scripts/frame-time.ts 3 6 "26 × 26"`: the sheet of folds, the same with a number in every cell, and the same that lays dominoes too, opened at a state with every cell covered, each row by 13 dominoes side by side — 338 cards, a figure's card for every two cells, the most a sheet of 26 × 26 holds. On the same laptop and browser as 4.1, 2026-12-03, the median of three rounds, the load average 1.3 as the run began and 2.6 as it ended.
+
+| Sheet | Place | A frame at rest, ms | Fold: a frame's work, median / 90%, ms | Fold: between frames, ms | Fold: frames a second | The eye's move: a frame's work, median / 90%, ms | The eye's move: between frames, ms |
+|---|---|---|---|---|---|---|---|
+| fold | table | 22.8 | 10.8 / 21.2 | 45.2 | 22 | 11.6 / 15.4 | 43.4 |
+| fold | above | 20.4 | 11.0 / 14.3 | 41.1 | 24 | 10.7 / 14.9 | 43.8 |
+| a number in every cell | table | 29.2 | 19.0 / 24.3 | 72.6 | 14 | 20.5 / 33.4 | 51.4 |
+| a number in every cell | above | 28.4 | 17.4 / 22.0 | 50.8 | 20 | 23.3 / 34.0 | 84.1 |
+| a domino on every two cells | table | 32.3 | 16.4 / 24.4 | 56.6 | 18 | 22.2 / 25.1 | 51.0 |
+| a domino on every two cells | above | 35.2 | 16.8 / 21.4 | 47.6 | 21 | 24.6 / 41.6 | 64.3 |
+
+- A sheet covered with figures draws a frame in about the time the sheet with a number in every cell does, the slowest sheet of 4.1, and both stay above the plain sheet: a frame's work in a fold is 16–17 ms against 17–19 ms and 11 ms, and a frame at rest 32–35 ms against 28–29 ms and 20–23 ms. A card is three fills and no word; a frame of the covered sheet draws about 1,000 fills more than the plain sheet, where the numbered one draws 676 words more.
+- The time between frames of a fold of the covered sheet, 48–57 ms, 18–21 frames a second, lies within that of the numbered sheet, 51–73 ms, 14–20 frames a second; of the eye's move, 51–64 ms against 51–84 ms. A second run right after, as the machine's load began to rise, gave times up to two thirds longer and is not recorded.

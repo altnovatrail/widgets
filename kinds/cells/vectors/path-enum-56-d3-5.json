@@ -1,0 +1,351 @@
+{
+  "description": "The squared paper of the course's task enum-56-d3-5: 3 rows by 4 columns, a path from S, A1, to the right and down alone, to F, C4, through M, B2. The goal counts the routes through M: 2 to M times 3 from it, 6, the task's key. A route past M ends on C4 and meets no goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4
+    },
+    "operations": {
+      "path": {
+        "from": "A1",
+        "directions": ["right", "down"]
+      }
+    },
+    "goal": {
+      "path_count": {
+        "cell": "C4",
+        "through": ["B2"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "path": ["A1"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "path": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3", "A4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3", "A4", "B4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "C4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "A2", "A3", "A4", "B4", "C4"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "path": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1", "B2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1", "B2", "C2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1", "B2", "C2", "C3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "C4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1", "B2", "C2", "C3", "C4"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [
+          {
+            "path": {
+              "to": "A2"
+            }
+          },
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "B3"
+            }
+          },
+          {
+            "path": {
+              "to": "B4"
+            }
+          },
+          {
+            "path": {
+              "to": "C4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "A2"
+            }
+          },
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "B3"
+            }
+          },
+          {
+            "path": {
+              "to": "C3"
+            }
+          },
+          {
+            "path": {
+              "to": "C4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "A2"
+            }
+          },
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "C2"
+            }
+          },
+          {
+            "path": {
+              "to": "C3"
+            }
+          },
+          {
+            "path": {
+              "to": "C4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "B1"
+            }
+          },
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "B3"
+            }
+          },
+          {
+            "path": {
+              "to": "B4"
+            }
+          },
+          {
+            "path": {
+              "to": "C4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "B1"
+            }
+          },
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "B3"
+            }
+          },
+          {
+            "path": {
+              "to": "C3"
+            }
+          },
+          {
+            "path": {
+              "to": "C4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "B1"
+            }
+          },
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "C2"
+            }
+          },
+          {
+            "path": {
+              "to": "C3"
+            }
+          },
+          {
+            "path": {
+              "to": "C4"
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "path": ["A1", "A2", "B2", "B3", "B4", "C4"]
+      },
+      {
+        "marks": {},
+        "path": ["A1", "A2", "B2", "B3", "C3", "C4"]
+      },
+      {
+        "marks": {},
+        "path": ["A1", "A2", "B2", "C2", "C3", "C4"]
+      },
+      {
+        "marks": {},
+        "path": ["A1", "B1", "B2", "B3", "B4", "C4"]
+      },
+      {
+        "marks": {},
+        "path": ["A1", "B1", "B2", "B3", "C3", "C4"]
+      },
+      {
+        "marks": {},
+        "path": ["A1", "B1", "B2", "C2", "C3", "C4"]
+      }
+    ]
+  }
+}

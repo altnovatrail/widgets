@@ -1,0 +1,154 @@
+{
+  "description": "The course's task grid-56-d4-1: a bar of 2 rows of 3 squares broken along its lines into two pieces of 3 squares, each holding together. Cuts along single sides; the goal counts the ways to cut the bar into 2 parts of as many cells, no side cut inside a part: 3, the task's key — the two rows, and the two corners. The sequence cuts the corner A1, B1, B2 off; a side cut already and a side on the edge are refused.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "cut_ways": {
+        "parts": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v1:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:A"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v1:A"
+          }
+        },
+        "refused": "cut"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:A", "h1:2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v3:B"
+          }
+        },
+        "refused": "not-between"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:B"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:A", "v2:B", "h1:2"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [
+          {
+            "cut": {
+              "side": "v1:A"
+            }
+          },
+          {
+            "cut": {
+              "side": "v2:B"
+            }
+          },
+          {
+            "cut": {
+              "side": "h1:2"
+            }
+          }
+        ],
+        [
+          {
+            "cut": {
+              "side": "v1:B"
+            }
+          },
+          {
+            "cut": {
+              "side": "v2:A"
+            }
+          },
+          {
+            "cut": {
+              "side": "h1:2"
+            }
+          }
+        ],
+        [
+          {
+            "cut": {
+              "side": "h1:1"
+            }
+          },
+          {
+            "cut": {
+              "side": "h1:2"
+            }
+          },
+          {
+            "cut": {
+              "side": "h1:3"
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "cut": ["v1:A", "v2:B", "h1:2"]
+      },
+      {
+        "marks": {},
+        "cut": ["v1:B", "v2:A", "h1:2"]
+      },
+      {
+        "marks": {},
+        "cut": ["h1:1", "h1:2", "h1:3"]
+      }
+    ]
+  }
+}

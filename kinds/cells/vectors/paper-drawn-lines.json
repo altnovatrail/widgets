@@ -1,0 +1,149 @@
+{
+  "description": "Lines drawn on the open sheet move with the part laid over: a strip of 1 by 6 with the lines v4 and v5 drawn. Its right part folded over along v4 lays v5 along v3, where the paper then folds, and the punch at A3 goes through the 4 layers there, the most holes, the key; folded the other way round the strip takes 3 layers at most. A line on the paper that no drawn line lies along is refused, and so is v5 once it lies elsewhere, off the paper.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 6
+    },
+    "operations": {
+      "paper": {
+        "lines": ["v4", "v5"]
+      }
+    },
+    "goal": {
+      "paper_holes": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folded": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v3",
+              "lay": "left"
+            }
+          }
+        },
+        "refused": "not-given"
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v4",
+              "lay": "right"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "A5": "A4",
+              "A6": "A3"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v5",
+              "lay": "right"
+            }
+          }
+        },
+        "refused": "no-line"
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v3",
+              "lay": "right"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "A4": "A3",
+              "A5": "A3",
+              "A6": "A3"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "A3"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["A3", "A4", "A5", "A6"]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "paper": {
+            "fold": {
+              "line": "v4",
+              "lay": "right"
+            }
+          }
+        },
+        {
+          "paper": {
+            "fold": {
+              "line": "v3",
+              "lay": "right"
+            }
+          }
+        },
+        {
+          "paper": {
+            "punch": {
+              "cell": "A3"
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "paper": {
+          "punched": ["A3", "A4", "A5", "A6"]
+        }
+      }
+    ]
+  }
+}

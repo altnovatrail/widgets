@@ -1,0 +1,86 @@
+{
+  "description": "The course's task grid-56-d2-1: tiles on A1, B1, C1 and C2 of a grid of 3 by 3, a figure of blue cells on a sheet only to look at. The goal asks the greatest perimeter of the blue figure; the sheet has one state, so it is the figure's own, 10, the task's key. The scene allows no operation, so paint is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "A1": {
+          "color": "blue"
+        },
+        "B1": {
+          "color": "blue"
+        },
+        "C1": {
+          "color": "blue"
+        },
+        "C2": {
+          "color": "blue"
+        }
+      }
+    },
+    "operations": {},
+    "goal": {
+      "perimeter": {
+        "color": "blue"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "blue"
+        },
+        "B1": {
+          "color": "blue"
+        },
+        "C1": {
+          "color": "blue"
+        },
+        "C2": {
+          "color": "blue"
+        }
+      }
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "A2"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {
+          "A1": {
+            "color": "blue"
+          },
+          "B1": {
+            "color": "blue"
+          },
+          "C1": {
+            "color": "blue"
+          },
+          "C2": {
+            "color": "blue"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "description": "The course's task grid-56-d4-1 by pieces laid rather than cuts: a bar of 2 rows of 3 squares broken into two pieces of 3 squares, each holding together by whole sides, laid as figures of three cells of every shape. The goal counts the ways the figures cover the bar: 3, the task's key — the two rows, and the two corners. The sequence lays the corner A1, B1, B2 and the other one.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3
+    },
+    "operations": {
+      "polyomino": {
+        "cells": 3
+      }
+    },
+    "goal": {
+      "polyomino_tilings": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "B1", "B2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "B1", "B2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3"]
+            }
+          }
+        },
+        "refused": "overlap"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "A3", "B3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "B1", "B2"], ["A2", "A3", "B3"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A1", "A2", "A3"]
+              }
+            }
+          },
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["B1", "B2", "B3"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A1", "A2", "B1"]
+              }
+            }
+          },
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A3", "B2", "B3"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A1", "B1", "B2"]
+              }
+            }
+          },
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A2", "A3", "B3"]
+              }
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "polyomino": [["A1", "A2", "A3"], ["B1", "B2", "B3"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["A1", "A2", "B1"], ["A3", "B2", "B3"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["A1", "B1", "B2"], ["A2", "A3", "B3"]]
+      }
+    ]
+  }
+}

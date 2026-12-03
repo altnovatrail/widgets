@@ -1,0 +1,44 @@
+{
+  "description": "The course's task gaps-56-d3-2: a window of 3 rows of 4 panes, a strip along each side of each pane, two panes sharing the strip between them. The strips are the sides of the cells; the goal counts them, 31, the task's key. The sheet is only to look at, so a cut is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4
+    },
+    "operations": {},
+    "goal": {
+      "sides": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "h1:1"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 31,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {}
+      }
+    ]
+  }
+}

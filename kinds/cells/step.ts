@@ -3,7 +3,11 @@
 import { piece } from "./piece.js";
 import { type Sheet, sideBySide, wallKey } from "./sheet.js";
 
-export const { operation: step, goal: stepOn } = piece({
+export const {
+  operation: step,
+  goal: stepOn,
+  reach: stepReach,
+} = piece({
   name: "step",
   description:
     "A piece that steps across a side of its cell into the next cell, never into a hole or through a wall.",

@@ -1,0 +1,112 @@
+{
+  "description": "The course's task grid-56-d3-3: a cake of 3 by 3 pieces with sides of 2 cm, the corner A1 eaten, the pieces left yellow. The goal asks the perimeter of the yellow figure with a cell's side of 2, 24, the task's key: 12 sides of cells, each 2 cm.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "A2": {
+          "color": "yellow"
+        },
+        "A3": {
+          "color": "yellow"
+        },
+        "B1": {
+          "color": "yellow"
+        },
+        "B2": {
+          "color": "yellow"
+        },
+        "B3": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "yellow"
+        },
+        "C2": {
+          "color": "yellow"
+        },
+        "C3": {
+          "color": "yellow"
+        }
+      }
+    },
+    "operations": {},
+    "goal": {
+      "perimeter": {
+        "color": "yellow",
+        "side": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A2": {
+          "color": "yellow"
+        },
+        "A3": {
+          "color": "yellow"
+        },
+        "B1": {
+          "color": "yellow"
+        },
+        "B2": {
+          "color": "yellow"
+        },
+        "B3": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "yellow"
+        },
+        "C2": {
+          "color": "yellow"
+        },
+        "C3": {
+          "color": "yellow"
+        }
+      }
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 24,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {
+          "A2": {
+            "color": "yellow"
+          },
+          "A3": {
+            "color": "yellow"
+          },
+          "B1": {
+            "color": "yellow"
+          },
+          "B2": {
+            "color": "yellow"
+          },
+          "B3": {
+            "color": "yellow"
+          },
+          "C1": {
+            "color": "yellow"
+          },
+          "C2": {
+            "color": "yellow"
+          },
+          "C3": {
+            "color": "yellow"
+          }
+        }
+      }
+    ]
+  }
+}

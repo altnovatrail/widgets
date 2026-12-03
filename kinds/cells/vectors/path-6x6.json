@@ -1,0 +1,119 @@
+{
+  "description": "A path to the right and down alone on a sheet of 6 by 6, from A1 to F6: its 923 states lie within the kind's limit, the largest sheet of such paths that does; the key is the fewest steps, 10, which every such path takes.",
+  "scene": {
+    "sheet": {
+      "rows": 6,
+      "cols": 6
+    },
+    "operations": {
+      "path": {
+        "from": "A1",
+        "directions": ["right", "down"]
+      }
+    },
+    "goal": {
+      "path_to": {
+        "cell": "F6"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "path": ["A1"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "path": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1", "B2"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "witness": {
+      "path": [
+        {
+          "path": {
+            "to": "A2"
+          }
+        },
+        {
+          "path": {
+            "to": "A3"
+          }
+        },
+        {
+          "path": {
+            "to": "A4"
+          }
+        },
+        {
+          "path": {
+            "to": "A5"
+          }
+        },
+        {
+          "path": {
+            "to": "A6"
+          }
+        },
+        {
+          "path": {
+            "to": "B6"
+          }
+        },
+        {
+          "path": {
+            "to": "C6"
+          }
+        },
+        {
+          "path": {
+            "to": "D6"
+          }
+        },
+        {
+          "path": {
+            "to": "E6"
+          }
+        },
+        {
+          "path": {
+            "to": "F6"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "path": ["A1", "A2", "A3", "A4", "A5", "A6", "B6", "C6", "D6", "E6", "F6"]
+      }
+    ]
+  }
+}

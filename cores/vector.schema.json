@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/cores/1.0/vector.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/cores/1.1/vector.schema.json",
   "title": "A scene vector of a widget kind",
   "description": "A scene of a kind, the seed of the widget, sequences of moves from the scene with the state each move leads to and whether it meets the scene's goal, and the proof the kind's solver gives. Written by hand in kinds/<kind>/vectors/, and passed by the kind's rules and solver on every change.",
   "type": "object",
@@ -89,10 +89,89 @@
               "maxItems": 1
             }
           },
-          "required": ["key", "witness", "ends"]
+          "required": ["key", "witness", "ends"],
+          "not": {
+            "properties": {
+              "asks": { "description": "What the key is, which the fewest moves never name." }
+            },
+            "required": ["asks"]
+          }
         },
         {
-          "description": "The goal cannot be met: the whole state graph, which no state of it meets, given by the count of states in each layer.",
+          "description": "How many states meet the goal, the first of each class where the scene gives symmetries, a path to each, and the states counted, in the graph's order.",
+          "type": "object",
+          "properties": {
+            "key": {
+              "description": "How many states meet the goal.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "asks": { "description": "The key is a count of states.", "const": "count" },
+            "witness": {
+              "description": "A path of the fewest moves to each state counted, in the order of the ends, as many as the key counts.",
+              "type": "object",
+              "properties": {
+                "paths": {
+                  "description": "The paths, each the moves in order.",
+                  "type": "array",
+                  "items": { "description": "A path.", "type": "array" },
+                  "minItems": 1
+                }
+              },
+              "required": ["paths"],
+              "unevaluatedProperties": false
+            },
+            "ends": {
+              "description": "The states counted, each meeting the goal.",
+              "type": "array",
+              "minItems": 1
+            }
+          },
+          "required": ["key", "asks", "witness", "ends"]
+        },
+        {
+          "description": "How many ways of the fewest moves reach the goal, or the greatest or least measure of a state that meets it; the first such way, or the path to the first state of that measure, and the state it ends in.",
+          "type": "object",
+          "properties": {
+            "key": {
+              "description": "The count of ways, a whole number from 1, or the measure.",
+              "type": "integer"
+            },
+            "asks": {
+              "description": "What the key is: a count of ways, a maximum or a minimum.",
+              "enum": ["paths", "max", "min"]
+            },
+            "witness": {
+              "description": "The first way counted, or the path to the first state of the measure.",
+              "type": "object",
+              "properties": {
+                "path": {
+                  "description": "The moves of the path, in order.",
+                  "type": "array"
+                }
+              },
+              "required": ["path"],
+              "unevaluatedProperties": false
+            },
+            "ends": {
+              "description": "The state the path ends in, which meets the goal.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1
+            }
+          },
+          "required": ["key", "asks", "witness", "ends"],
+          "if": {
+            "properties": { "asks": { "description": "A count of ways.", "const": "paths" } }
+          },
+          "then": {
+            "properties": {
+              "key": { "description": "A count of ways is a whole number from 1.", "minimum": 1 }
+            }
+          }
+        },
+        {
+          "description": "The goal cannot be met, whatever it asks: the whole state graph, which no state of it meets, given by the count of states in each layer.",
           "type": "object",
           "properties": {
             "key": { "description": "The goal cannot be met.", "const": "unreachable" },

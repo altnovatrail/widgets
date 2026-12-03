@@ -1,0 +1,70 @@
+{
+  "description": "The course's task gaps-56-d4-2: a square garden of 12 metres, a post every 3 metres along its fence and along two fences across its middle, one post where fences meet; laid as a sheet of 4 by 4 cells of 3 metres, the fences inside as walls. The goal counts the nodes on an edge, the sheet's own or a wall, 21, the task's key. The corner posts, which the statement gives, are marks on their nodes. The sheet is only to look at.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "walls": [
+        ["A2", "A3"],
+        ["B2", "B3"],
+        ["C2", "C3"],
+        ["D2", "D3"],
+        ["B1", "C1"],
+        ["B2", "C2"],
+        ["B3", "C3"],
+        ["B4", "C4"]
+      ],
+      "node_marks": {
+        "v0:h0": {
+          "color": "green"
+        },
+        "v4:h0": {
+          "color": "green"
+        },
+        "v0:h4": {
+          "color": "green"
+        },
+        "v4:h4": {
+          "color": "green"
+        }
+      }
+    },
+    "operations": {},
+    "goal": {
+      "nodes": {
+        "edge": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v1:A"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 21,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {}
+      }
+    ]
+  }
+}

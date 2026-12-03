@@ -7,6 +7,16 @@ import type { State } from "../../kinds/cells/sheet.js";
 import type { Answers, Lesson, Outcome, Placed, Solver } from "../../shell/widget.js";
 import type { Picture } from "./picture.js";
 
+/**
+ * Where the tutor turns the canvas's eye: to a place, on the table or above, then to an azimuth or
+ * an elevation, in radians.
+ */
+export interface TurnTo {
+  readonly place?: "table" | "above";
+  readonly azimuth?: number;
+  readonly elevation?: number;
+}
+
 /** A showing of the solver that a handle asks the drawing for. */
 export type Shown = "best_path" | "outcomes" | "distance" | "graph";
 
@@ -19,6 +29,8 @@ export interface Showings {
    * another version, and at clear.
    */
   solver(shown: Shown, answers: Answers<State, Move>, version: number): void;
+  /** Turns the eye, which stays where it is turned until the learner or the tutor turns it again. */
+  turn(to: TurnTo): void;
 }
 
 /** A mark on a part: what it says, as a class of the look, and a label written beside it. */
@@ -28,19 +40,51 @@ export interface Mark {
   readonly label?: string;
 }
 
-/** The parts a move acts on: the line a fold follows, the cell painted, punched or gone to. */
+/**
+ * The parts a move acts on: the line a fold follows, the cell painted, punched or gone to, the
+ * cells a figure is laid on or the cell it is lifted off, the two cells either side of a side cut,
+ * the cell whose number a sieve counts out by, which a tap on it plays.
+ */
 export function moveParts(shown: Picture, move: Move): readonly string[] {
   const [name] = Object.keys(move);
   const inner = (move as Record<string, Record<string, unknown>>)[name as string] ?? {};
+  if (typeof inner.by === "number") {
+    const width = shown.first === undefined ? undefined : shown.places[inner.by - shown.first];
+    return width === undefined ? [] : [width.name];
+  }
+  const lay = inner.lay as { cells?: unknown } | undefined;
+  if (Array.isArray(lay?.cells)) {
+    return lay.cells.filter(
+      (cell): cell is string =>
+        typeof cell === "string" && shown.places.some((p) => p.name === cell),
+    );
+  }
+  if (typeof inner.side === "string") return sideParts(shown, inner.side);
   const fold = inner.fold as { line?: unknown } | undefined;
   const punch = inner.punch as { cell?: unknown } | undefined;
-  const found = [inner.line, inner.cell, inner.to, fold?.line, punch?.cell].find(
+  const lift = inner.lift as { cell?: unknown } | undefined;
+  const found = [inner.line, inner.cell, inner.to, fold?.line, punch?.cell, lift?.cell].find(
     (value): value is string => typeof value === "string",
   );
   return found === undefined ||
     (!shown.places.some((p) => p.name === found) && !shown.lines.some((l) => l.name === found))
     ? []
     : [found];
+}
+
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+// The cells either side of a side by its name, "v2:B" between B2 and B3, those on the sheet.
+function sideParts(shown: Picture, side: string): readonly string[] {
+  const [line = "", place = ""] = side.split(":");
+  const k = Number(line.slice(1));
+  const [rows, cols] = [shown.rows, shown.cols];
+  const at = (row: number, col: number) =>
+    row >= 0 && row < rows && col >= 0 && col < cols ? [shown.places[row * cols + col]?.name] : [];
+  const cells = line.startsWith("v")
+    ? [...at(letters.indexOf(place), k - 1), ...at(letters.indexOf(place), k)]
+    : [...at(k - 1, Number(place) - 1), ...at(k, Number(place) - 1)];
+  return cells.filter((cell): cell is string => cell !== undefined);
 }
 
 // Best first: a part that several moves act on — a line folded either way, a cell painted or

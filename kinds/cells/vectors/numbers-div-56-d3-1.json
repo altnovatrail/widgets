@@ -1,0 +1,24 @@
+{
+  "description": "The course's task div-56-d3-1: seats numbered row by row, 18 in a row. A table of numbers from 1 in rows of 18, only to look at: seat 97 is in its 6th row. The scene has no goal: the row is read off the table.",
+  "scene": {
+    "sheet": {
+      "rows": 6,
+      "cols": 18,
+      "numbers": {
+        "first": 1
+      }
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

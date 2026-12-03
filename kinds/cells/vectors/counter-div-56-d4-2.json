@@ -1,0 +1,106 @@
+{
+  "description": "The course's task div-56-d4-2: darts of 3 and of 8 points. A table of numbers from 0 in rows of 3, the counter on 0 counting on by 3 or by 8, so each number it stands on is a total that can be scored. The goal asks the greatest number it never stands on, 13, the task's key, read where the counter stands on 14, 8 + 3 + 3: from 14 on, a whole row is reached, and threes reach every number after it. A step of 1 is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 10,
+      "cols": 3,
+      "numbers": {
+        "first": 0
+      }
+    },
+    "operations": {
+      "counter": {
+        "cell": "A1",
+        "steps": [3, 8]
+      }
+    },
+    "goal": {
+      "counter_missed": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "counter_at": "A1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "counter": {
+            "to": "A2"
+          }
+        },
+        "refused": "not-its-move"
+      },
+      {
+        "move": {
+          "counter": {
+            "to": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counter_at": "C3"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "counter": {
+            "to": "D3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counter_at": "D3"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "counter": {
+            "to": "E3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counter_at": "E3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 13,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "counter": {
+            "to": "B1"
+          }
+        },
+        {
+          "counter": {
+            "to": "C1"
+          }
+        },
+        {
+          "counter": {
+            "to": "E3"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "counter_at": "E3"
+      }
+    ]
+  }
+}

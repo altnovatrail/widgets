@@ -2,7 +2,7 @@
 // operations it allows with their parameters, and at most one goal. A move names one operation,
 // which plays it by its own rules; the kind only reads the sheet and dispatches.
 import { isObject, map, object, pointer } from "../../cores/json.js";
-import type { Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
+import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import type { Goal, Operation, Registry } from "./operation.js";
 import { marksJson, readSheet, type Sheet, type State } from "./sheet.js";
 
@@ -93,7 +93,9 @@ export function cellsKind(registry: Registry, limit: number): Kind<Scene, State,
       // map, which ones the scene meant is unknown: the goal reads them as all the kind's, and the
       // map's own error stands alone.
       const allowed = map(o.operations, "/operations", errors);
-      const allows = new Set<string>(allowed === undefined ? operations.keys() : []);
+      const allows = new Map<string, unknown>(
+        allowed === undefined ? [...operations.keys()].map((named) => [named, undefined]) : [],
+      );
       for (const [named, value] of Object.entries(allowed ?? {})) {
         const at = pointer("/operations", named);
         const op = operations.get(named);
@@ -101,11 +103,12 @@ export function cellsKind(registry: Registry, limit: number): Kind<Scene, State,
           errors.push({ path: at, message: "no operation of the kind has this name" });
           continue;
         }
-        allows.add(named);
+        allows.set(named, undefined);
         if (sheet !== undefined) {
           const read = part(op.read.bind(op), value, sheet, at, errors);
           if (read !== undefined) {
             chosen.set(named, read.options);
+            allows.set(named, read.options);
           }
         }
       }
@@ -182,5 +185,8 @@ export function cellsKind(registry: Registry, limit: number): Kind<Scene, State,
 
     meets: (scene: Scene, state: State) =>
       scene.goal?.goal.meets(scene.sheet, scene.goal.options, state) ?? false,
+
+    asks: (scene: Scene): Ask<State> =>
+      scene.goal?.goal.asks?.(scene.sheet, scene.goal.options) ?? { key: "fewest" },
   };
 }

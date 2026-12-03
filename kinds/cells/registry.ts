@@ -1,18 +1,34 @@
 // The operations and goals of the kind cells. A new operation or goal is a module of its own,
 // listed here, with the next minor version: nothing else of the kind changes for it.
-import { bishop, bishopOn } from "./bishop.js";
+import { bishop, bishopOn, bishopReach } from "./bishop.js";
+import { counter, counterIn, counterMissed } from "./counter.js";
+import { cellsApart, cut, cutWays, nodes, parts, sides } from "./cut.js";
+import { area, perimeter } from "./figure.js";
 import { fold } from "./fold.js";
+import { paperHoles } from "./holes.js";
 import { knight, knightOn } from "./knight.js";
+import { numberAt } from "./number.js";
 import type { Registry } from "./operation.js";
 import { paint } from "./paint.js";
 import { allPainted, cellsPainted } from "./painted.js";
 import { paper } from "./paper.js";
-import { step, stepOn } from "./step.js";
+import { path, pathClosed, pathCount, pathTo } from "./path.js";
+import {
+  polyomino,
+  polyominoCover,
+  polyominoEmpty,
+  polyominoMost,
+  polyominoPlacings,
+  polyominoShapes,
+  polyominoTilings,
+} from "./polyomino.js";
+import { sieve, sieveLeast } from "./sieve.js";
+import { step, stepOn, stepReach } from "./step.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "2.0",
-  operations: [fold, paint, step, knight, bishop, paper],
+  version: "2.5",
+  operations: [fold, paint, step, knight, bishop, paper, counter, sieve, path, cut, polyomino],
   goals: [
     allPainted,
     cellsPainted,
@@ -21,5 +37,28 @@ export const registry: Registry = {
     bishopOn,
     quarterTurnSymmetric,
     mirrorSymmetric,
+    stepReach,
+    bishopReach,
+    paperHoles,
+    perimeter,
+    area,
+    numberAt,
+    counterIn,
+    counterMissed,
+    sieveLeast,
+    pathTo,
+    pathCount,
+    pathClosed,
+    parts,
+    cutWays,
+    cellsApart,
+    nodes,
+    sides,
+    polyominoCover,
+    polyominoTilings,
+    polyominoMost,
+    polyominoEmpty,
+    polyominoPlacings,
+    polyominoShapes,
   ],
 };

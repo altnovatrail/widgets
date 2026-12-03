@@ -16,36 +16,72 @@ const colors: Record<Language, Record<string, string>> = {
 };
 
 const pieces: Record<Language, Record<string, string>> = {
-  en: { step: "Piece", knight: "Knight", bishop: "Bishop" },
-  ru: { step: "Фишка", knight: "Конь", bishop: "Слон" },
+  en: { step: "Piece", knight: "Knight", bishop: "Bishop", counter: "Counter", path: "Path's end" },
+  ru: { step: "Фишка", knight: "Конь", bishop: "Слон", counter: "Счётчик", path: "Конец пути" },
 };
 
 const reasons: Record<Language, Record<string, string>> = {
   en: {
     hole: "Nothing lies on a hole.",
+    "no-cell": "There is no such cell on the sheet.",
     painted: "That cell is painted already.",
     wall: "A wall is in the way.",
     blocked: "A hole is in the way.",
     "not-its-move": "The piece does not move there.",
     "no-piece": "The piece is not on the sheet.",
     "no-line": "That line is off the paper.",
+    "not-given": "The paper is not folded along that line here.",
     "no-side": "That side is not the line's.",
     overhang: "The part laid over may be no wider than the other.",
     "off-paper": "There is no paper there.",
     opened: "The paper is punched and opened: no more folds.",
+    "no-width": "The numbers are not counted out by that.",
+    counted: "The numbers are counted out by that already.",
+    "no-sieve": "The numbers counted out are not the table's.",
+    "not-a-step": "The path does not step there.",
+    visited: "The path has been on that cell already.",
+    closed: "The route is closed: no more steps.",
+    "no-path": "The path is not on the sheet.",
+    "not-between": "There is no side between two cells there.",
+    "beside-hole": "A hole lies there: no side to cut.",
+    cut: "That side is cut already.",
+    "no-cut": "The cuts are not on the sheet.",
+    "not-a-shape": "Those cells make no figure of the shapes here.",
+    overlap: "Another figure lies there.",
+    "all-laid": "Every figure is on the sheet already.",
+    "not-laid": "No figure lies on that cell.",
+    "no-figures": "The figures are not on the sheet.",
   },
   ru: {
     hole: "На дырку ничего не ложится.",
+    "no-cell": "Такой клетки на листе нет.",
     painted: "Эта клетка уже закрашена.",
     wall: "Мешает стенка.",
     blocked: "Мешает дырка.",
     "not-its-move": "Фигура так не ходит.",
     "no-piece": "Фигуры нет на листе.",
     "no-line": "Эта линия не на бумаге.",
+    "not-given": "По этой линии здесь не сгибают.",
     "no-side": "У этой линии нет такой стороны.",
     overhang: "Сгибаемая часть не может быть шире другой.",
     "off-paper": "Здесь нет бумаги.",
     opened: "Бумага проколота и развёрнута: сгибать больше нельзя.",
+    "no-width": "На столько здесь не отсчитывают.",
+    counted: "На столько уже отсчитали.",
+    "no-sieve": "Отсчитанное — не из этой таблицы.",
+    "not-a-step": "Путь туда не шагает.",
+    visited: "Путь уже был на этой клетке.",
+    closed: "Маршрут замкнут: шагать дальше нельзя.",
+    "no-path": "Пути нет на листе.",
+    "not-between": "Там нет стороны между двумя клетками.",
+    "beside-hole": "Там дырка: резать нечего.",
+    cut: "Эта сторона уже разрезана.",
+    "no-cut": "Разрезов нет на листе.",
+    "not-a-shape": "Из этих клеток не сложить здешнюю фигуру.",
+    overlap: "Там уже лежит фигура.",
+    "all-laid": "Все фигуры уже на листе.",
+    "not-laid": "На этой клетке нет фигуры.",
+    "no-figures": "Фигур нет на листе.",
   },
 };
 
@@ -56,18 +92,39 @@ const words = {
     view: (to: "table" | "above") => (to === "above" ? "View from above" : "View on the table"),
     refused: "That move is not allowed.",
     hole: "hole",
-    goal: "to paint",
+    aim: {
+      paint: "to paint",
+      punch: "to punch through",
+      number: "the cell asked",
+      end: "the path to end here",
+    },
+    through: "the path to pass here",
+    onPath: "on the path",
     target: (piece: string) => `${piece}'s goal`,
     punched: "punched",
     folded: "folded over",
     off: "no paper",
     layers: (n: number) => `${n} layers`,
+    number: (n: number) => `number ${n}`,
+    crossed: "crossed out",
+    width: (counted: boolean) => (counted ? "counted out by it" : "the sieve counts out by it"),
     on: (piece: string, cell: string) => `${piece} on ${cell}`,
     nowhere: (piece: string) => `${piece}, off the sheet`,
     vertical: (k: number) => `Fold line between columns ${k} and ${k + 1}`,
     horizontal: (a: string, b: string) => `Fold line between rows ${a} and ${b}`,
     sheet: (rows: number, cols: number) =>
       `A sheet of ${rows} by ${cols} cells. Arrows move between cells, Enter acts on a cell; the lines' tabs fold.`,
+    cutKeys: "Shift and an arrow cut the cell's side that way.",
+    cutHow:
+      "To cut a side, tap near it, drag across it onto the next cell, or press Shift and an arrow.",
+    cut: "cut",
+    toward: { top: "above", right: "right", bottom: "below", left: "left" },
+    covered: "under a figure",
+    figureKeys:
+      "Enter on free cells draws a figure, Enter again on one of them lays it, Escape lets it go.",
+    figureTurns: "Enter on a figure lifts it, R turns it, F turns it over.",
+    layHow:
+      "Tap the figure's other cells, or press Enter on them, then once more on one of them to lay it.",
     distance: (n: number) => (n === 0 ? "The goal is reached." : `Moves to the goal: ${n}`),
     unreachable: "The goal can no longer be reached.",
     layered: "States by moves from the start",
@@ -78,18 +135,39 @@ const words = {
     view: (to: "table" | "above") => (to === "above" ? "Вид сверху" : "Вид на столе"),
     refused: "Так ходить нельзя.",
     hole: "дырка",
-    goal: "закрасить",
+    aim: {
+      paint: "закрасить",
+      punch: "проколоть",
+      number: "искомая клетка",
+      end: "здесь путь кончается",
+    },
+    through: "здесь путь проходит",
+    onPath: "на пути",
     target: (piece: string) => `цель: ${piece.toLowerCase()}`,
     punched: "проколота",
     folded: "сверху сложенная часть",
     off: "нет бумаги",
     layers: (n: number) => `слоёв: ${n}`,
+    number: (n: number) => `число ${n}`,
+    crossed: "вычеркнуто",
+    width: (counted: boolean) => (counted ? "по нему уже отсчитано" : "решето отсчитывает по нему"),
     on: (piece: string, cell: string) => `${piece} на ${cell}`,
     nowhere: (piece: string) => `${piece} не на листе`,
     vertical: (k: number) => `Линия сгиба между столбцами ${k} и ${k + 1}`,
     horizontal: (a: string, b: string) => `Линия сгиба между рядами ${a} и ${b}`,
     sheet: (rows: number, cols: number) =>
       `Лист ${rows} на ${cols} клеток. Стрелки — по клеткам, Enter — действие с клеткой; кружки у линий складывают лист.`,
+    cutKeys: "Shift со стрелкой режет сторону клетки в ту сторону.",
+    cutHow:
+      "Чтобы разрезать сторону, коснись её, протяни через неё на соседнюю клетку или нажми Shift со стрелкой.",
+    cut: "разрез",
+    toward: { top: "сверху", right: "справа", bottom: "снизу", left: "слева" },
+    covered: "под фигурой",
+    figureKeys:
+      "Enter на свободных клетках рисует фигуру, Enter ещё раз на одной из них кладёт её, Escape отпускает.",
+    figureTurns: "Enter на фигуре снимает её, R поворачивает, F переворачивает.",
+    layHow:
+      "Коснись остальных клеток фигуры или нажми на них Enter, потом ещё раз на одной из них, чтобы положить её.",
     distance: (n: number) => (n === 0 ? "Цель достигнута." : `Ходов до цели: ${n}`),
     unreachable: "Цели отсюда уже не достичь.",
     layered: "Состояния по числу ходов от начала",
@@ -110,11 +188,20 @@ export function placeLabel(place: Place, picture: Picture, lang: Language): stri
   if (place.hole) parts.push(said.hole);
   else if (place.paper === "none") parts.push(said.off);
   else if (place.paper === "back") parts.push(said.folded);
+  if (place.number !== undefined) parts.push(said.number(place.number));
+  if (place.crossed) parts.push(said.crossed);
+  if (place.width !== undefined) parts.push(said.width(place.width === "counted"));
   if (place.layers > 1) parts.push(said.layers(place.layers));
   if (place.mark?.color !== undefined) parts.push(colors[lang][place.mark.color] as string);
   if (place.mark?.number !== undefined) parts.push(String(place.mark.number));
+  if (place.cut.length > 0) {
+    parts.push(`${said.cut}: ${place.cut.map((toward) => said.toward[toward]).join(", ")}`);
+  }
+  if (place.covered) parts.push(said.covered);
   if (place.punched) parts.push(said.punched);
-  if (place.goal) parts.push(said.goal);
+  if (place.onPath) parts.push(said.onPath);
+  if (place.goal) parts.push(said.aim[picture.aim]);
+  if (place.through) parts.push(said.through);
   for (const name of place.targets) parts.push(said.target(pieceName(name, lang)));
   for (const piece of picture.pieces) {
     if (piece.cell === place.index) parts.push(pieceName(piece.name, lang));

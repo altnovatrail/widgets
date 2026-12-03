@@ -1,0 +1,289 @@
+{
+  "description": "The course's task grid-56-d4-3: four tiles joined by whole sides, painted blue on a sheet of 3 by 3. The goal asks the greatest perimeter of a blue figure of 4 cells, 10, the task's key, which every figure of four but the square has. A square of four meets the goal with its perimeter of 8; four cells not joined do not meet it, nor do three, nor five.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "operations": {
+      "paint": {
+        "color": "blue"
+      }
+    },
+    "goal": {
+      "perimeter": {
+        "color": "blue",
+        "cells": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "A2"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A2": {
+              "color": "blue"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "B1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A2": {
+              "color": "blue"
+            },
+            "B1": {
+              "color": "blue"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "B2"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A2": {
+              "color": "blue"
+            },
+            "B1": {
+              "color": "blue"
+            },
+            "B2": {
+              "color": "blue"
+            }
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "C3"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A2": {
+              "color": "blue"
+            },
+            "B1": {
+              "color": "blue"
+            },
+            "B2": {
+              "color": "blue"
+            },
+            "C3": {
+              "color": "blue"
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "A2"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A2": {
+              "color": "blue"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "C1"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A2": {
+              "color": "blue"
+            },
+            "C1": {
+              "color": "blue"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "C2"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A2": {
+              "color": "blue"
+            },
+            "C1": {
+              "color": "blue"
+            },
+            "C2": {
+              "color": "blue"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "B2"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A2": {
+              "color": "blue"
+            },
+            "B2": {
+              "color": "blue"
+            },
+            "C1": {
+              "color": "blue"
+            },
+            "C2": {
+              "color": "blue"
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        {
+          "paint": {
+            "cell": "A2"
+          }
+        },
+        {
+          "paint": {
+            "cell": "A3"
+          }
+        },
+        {
+          "paint": {
+            "cell": "B1"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {
+          "A1": {
+            "color": "blue"
+          },
+          "A2": {
+            "color": "blue"
+          },
+          "A3": {
+            "color": "blue"
+          },
+          "B1": {
+            "color": "blue"
+          }
+        }
+      }
+    ]
+  }
+}

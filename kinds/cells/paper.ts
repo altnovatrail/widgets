@@ -6,15 +6,19 @@
 // reads it, and without it two folds that lay the same cells together reach one state. The punch
 // goes through every layer at a place and opens the sheet, which then holds the cells punched, and
 // no move of paper is played after it. Paper knows nothing of the scene's other operations, which
-// play on the sheet as it lies open, as two pieces know nothing of each other.
-import { isObject, object, pointer, string } from "../../cores/json.js";
+// play on the sheet as it lies open, as two pieces know nothing of each other. A scene may give the
+// lines the paper folds along, drawn on the open sheet as a statement draws them, so that the folds
+// it asks are the only ones: a line drawn on a part laid over moves with it, and is folded along
+// where it lies now. A statement's order of the folds is not kept, since the state keeps no count
+// of them.
+import { array, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { gridLines, linePattern } from "./line.js";
 import type { Operation } from "./operation.js";
 import { cellAt, cellName, readCell, type Sheet, type State } from "./sheet.js";
 
 /** A line of the grid: vertical between the columns k and k + 1, or horizontal between the rows. */
-interface PaperLine {
+export interface PaperLine {
   readonly name: string;
   readonly vertical: boolean;
   readonly k: number;
@@ -23,6 +27,8 @@ interface PaperLine {
 export interface PaperOptions {
   /** The sheet's lines, by the order of the moves, read once with the scene. */
   readonly lines: readonly PaperLine[];
+  /** The lines drawn on the open sheet, which alone the paper folds along, where the scene gives them. */
+  readonly drawn?: readonly PaperLine[];
 }
 
 const sides = { vertical: ["left", "right"], horizontal: ["top", "bottom"] } as const;
@@ -120,6 +126,55 @@ function folded(
   });
 }
 
+/**
+ * The names of the lines the drawn lines lie along now, the paper folded as the places say. A fold
+ * mirrors the part laid over, so two cells side by side across a drawn line lie side by side still,
+ * across the line it lies along now, or on one place once the paper was folded along it, which
+ * leaves it on the paper's edge. A pair with a hole tells nothing, and the next pair is read.
+ */
+function drawnNow(
+  sheet: Sheet,
+  places: readonly number[],
+  drawn: readonly PaperLine[],
+): ReadonlySet<string> {
+  const now = new Set<string>();
+  for (const line of drawn) {
+    for (let i = 0; i < (line.vertical ? sheet.rows : sheet.cols); i++) {
+      const [a, b] = line.vertical
+        ? [i * sheet.cols + line.k - 1, i * sheet.cols + line.k]
+        : [(line.k - 1) * sheet.cols + i, line.k * sheet.cols + i];
+      const [pa, pb] = [places[a] as number, places[b] as number];
+      if (pa === -1 || pb === -1) {
+        continue;
+      }
+      const [ra, rb] = [Math.floor(pa / sheet.cols), Math.floor(pb / sheet.cols)];
+      if (pa !== pb) {
+        now.add(
+          ra === rb ? `v${Math.max(pa % sheet.cols, pb % sheet.cols)}` : `h${Math.max(ra, rb)}`,
+        );
+      }
+      break;
+    }
+  }
+  return now;
+}
+
+/**
+ * The names of the lines the paper may be folded along at the state, as the scene draws them and
+ * the folds have laid them; undefined where the scene draws none, and every line of the sheet is
+ * one, or where the state's paper is no folded paper.
+ */
+export function foldLines(
+  sheet: Sheet,
+  options: PaperOptions,
+  state: State,
+): ReadonlySet<string> | undefined {
+  const places = placesOf(sheet, state);
+  return options.drawn === undefined || !Array.isArray(places)
+    ? undefined
+    : drawnNow(sheet, places, options.drawn);
+}
+
 /** The cells that lie on the place: those a punch there goes through. */
 const under = (places: readonly number[], place: number): number[] =>
   places.flatMap((at, cell) => (at === place ? [cell] : []));
@@ -147,8 +202,23 @@ export const paper: Operation<PaperOptions> = {
   schema: {
     options: {
       description:
-        "Fold the sheet over in layers along lines of its grid, each fold laying the part on one side over the other, no wider than it; then punch a place through every layer, which opens the sheet. No parameters.",
+        "Fold the sheet over in layers along lines of its grid, each fold laying the part on one side over the other, no wider than it; then punch a place through every layer, which opens the sheet.",
       type: "object",
+      properties: {
+        lines: {
+          description:
+            "The lines the paper may be folded along, as the statement draws them on the open sheet, each moving with a part laid over; every line of the sheet where the scene gives none. Their order is no order of the folds.",
+          type: "array",
+          items: {
+            description:
+              'A line of the sheet, "v<k>" between the columns k and k + 1, or "h<k>" between the rows k and k + 1, counted from 1.',
+            type: "string",
+            pattern: linePattern.source,
+          },
+          minItems: 1,
+          uniqueItems: true,
+        },
+      },
       unevaluatedProperties: false,
     },
     move: {
@@ -213,16 +283,33 @@ export const paper: Operation<PaperOptions> = {
 
   read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]) {
     const before = errors.length;
-    object(value, path, errors, []);
-    if (errors.length > before) {
-      return undefined;
-    }
+    const o = object(value, path, errors, [], ["lines"]);
     const lines = gridLines(sheet).map(({ name }) => ({
       name,
       vertical: name.startsWith("v"),
       k: Number(name.slice(1)),
     }));
-    return { lines };
+    if (o?.lines === undefined) {
+      return errors.length > before ? undefined : { lines };
+    }
+    const linesPath = pointer(path, "lines");
+    const given: string[] = [];
+    array(o.lines, linesPath, errors, 1)?.forEach((item, i) => {
+      const at = pointer(linesPath, i);
+      const name = string(item, at, errors, linePattern, "a line, v<k> or h<k>");
+      if (name === undefined) {
+        return;
+      }
+      if (given.includes(name)) {
+        errors.push({ path: at, message: "a line named twice" });
+      } else if (!lines.some((line) => line.name === name)) {
+        errors.push({ path: at, message: "no line of the sheet" });
+      }
+      given.push(name);
+    });
+    return errors.length > before
+      ? undefined
+      : { lines, drawn: lines.filter((line) => given.includes(line.name)) };
   },
 
   start: (): Json => ({ folded: {} }),
@@ -250,6 +337,13 @@ export const paper: Operation<PaperOptions> = {
       const line = options.lines.find((l) => l.name === name);
       const lay = typeof fold.lay === "string" ? fold.lay : "";
       const after = line === undefined ? "no-line" : folded(sheet, places, line, lay);
+      // A line off the paper is no line wherever the scene draws; one on it that no drawn line
+      // lies along now is not the scene's.
+      const drawn =
+        options.drawn === undefined ? undefined : drawnNow(sheet, places, options.drawn);
+      if (after !== "no-line" && drawn !== undefined && !drawn.has(name ?? "")) {
+        return refuse("not-given");
+      }
       return typeof after === "string"
         ? refuse(after)
         : { ok: true, state: { ...state, paper: foldedJson(sheet, after) } };
@@ -278,7 +372,11 @@ export const paper: Operation<PaperOptions> = {
       return [];
     }
     const moves: Json[] = [];
+    const drawn = options.drawn === undefined ? undefined : drawnNow(sheet, places, options.drawn);
     for (const line of options.lines) {
+      if (drawn !== undefined && !drawn.has(line.name)) {
+        continue;
+      }
       for (const lay of line.vertical ? sides.vertical : sides.horizontal) {
         if (typeof folded(sheet, places, line, lay) !== "string") {
           moves.push({ fold: { line: line.name, lay } });

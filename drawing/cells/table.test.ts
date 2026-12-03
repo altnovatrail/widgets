@@ -36,6 +36,8 @@ import {
   inset,
   MOVE,
   mirrorCell,
+  ORBIT,
+  orbit,
   PRESETS,
   type Preset,
   presetAt,
@@ -43,25 +45,41 @@ import {
   rayPaper,
   sheetBox,
   sideCells,
+  TAB,
   tabAt,
   tabPoint,
+  tabSpots,
+  tabsShown,
+  turned,
   type Vec2,
   type Vec3,
 } from "./table.ts";
 import {
   badgeOutline,
+  CUT,
+  FIGURE_INSET,
+  figureLoops,
   glyph,
   type Item,
+  joined,
   LIGHTING,
   labelAway,
   labelSize,
   layersText,
   lightingOf,
+  MARK_DISC,
+  NODE_MARK,
+  nodePoint,
   type Pen,
   replay,
+  SIDE_MARK,
   shade,
+  sideLine,
+  slitEdges,
+  slitOutline,
   type TableCell,
   type TableFlap,
+  type TableSheet,
   tableList,
   turnSign,
   WALL,
@@ -339,6 +357,62 @@ describe("the eye's move between its places", () => {
         const at = project(camera, p);
         expect(Number.isFinite(at[0]) && Number.isFinite(at[1])).toBe(true);
         near(rayPaper(camera, at), p, 1e-9);
+      }
+    }
+  });
+});
+
+describe("the eye turned off its places", () => {
+  test("by a drag, as the prototype's: against the drag across, up as it goes down", () => {
+    const { table } = PRESETS;
+    const dragged = orbit(table, 50, 20);
+    near(dragged.azimuth, table.azimuth - 50 * 0.008);
+    near(dragged.elevation, table.elevation + 20 * 0.006);
+    expect(ORBIT).toEqual({ azimuth: 0.008, elevation: 0.006, low: 0.35, high: 1.45 });
+  });
+
+  test("keeps its elevation within the drag's limits, never pushing an eye beyond one further out", () => {
+    const { table, above } = PRESETS;
+    expect(orbit(table, 0, 1e4).elevation).toBe(ORBIT.high);
+    expect(orbit(table, 0, -1e4).elevation).toBe(ORBIT.low);
+    expect(orbit(above, 0, 100).elevation).toBe(above.elevation);
+    near(orbit(above, 0, -10).elevation, above.elevation - 0.06);
+    const low = turned(0, 0.3);
+    expect(orbit(low, 0, -100).elevation).toBe(0.3);
+    near(orbit(low, 0, 10).elevation, 0.36);
+  });
+
+  test("takes the azimuth round the circle", () => {
+    for (const dx of [-1e3, -400, 400, 1e3]) {
+      const { azimuth } = orbit(PRESETS.table, dx, 0);
+      expect(azimuth).toBeGreaterThan(-Math.PI);
+      expect(azimuth).toBeLessThanOrEqual(Math.PI);
+      near(Math.cos(azimuth), Math.cos(PRESETS.table.azimuth - dx * ORBIT.azimuth));
+      near(Math.sin(azimuth), Math.sin(PRESETS.table.azimuth - dx * ORBIT.azimuth));
+    }
+  });
+
+  test("frames as the table low down, as the place above at its height, and between them on the way", () => {
+    const { table, above } = PRESETS;
+    near(turned(table.azimuth, table.elevation).lift, table.lift);
+    near(turned(1, 0.4).lift, table.lift);
+    expect(turned(above.azimuth, above.elevation)).toEqual(above);
+    const half = turned(2, (table.elevation + above.elevation) / 2);
+    near(half.lift, (table.lift + above.lift) / 2);
+    near(half.azimuth, 2);
+  });
+
+  test("keeps the projection and the inverse ray true from every side", () => {
+    for (let az = -Math.PI; az < Math.PI; az += Math.PI / 6) {
+      for (const el of [ORBIT.low, 0.9, ORBIT.high]) {
+        const eye = eyeOf(5, 3, turned(az, el));
+        const camera = cameraOf(eye, fitOf(eye, sheetBox(5, 3), 480, 300), 480, 300);
+        for (const p of [
+          [-1.5, -2.5, 0],
+          [1.4, 2.4, 0],
+        ] as const) {
+          near(rayPaper(camera, project(camera, p)), p, 1e-9);
+        }
       }
     }
   });
@@ -718,6 +792,158 @@ describe("what the canvas draws beyond the prototype", () => {
     const beyond = project(camera, tabPoint(4, 4, v1));
     expect(tabAt(camera, 4, 4, [v1], off(beyond), 1)).toBe(v1);
   });
+});
+
+describe("the tabs of a large sheet", () => {
+  // The camera that frames a whole sheet from a place on a canvas of a width, the widget's 16 to 10.
+  const placed = (side: number, view: "table" | "above", width: number, dpr = 1): Camera => {
+    const eye = eyeOf(side, side, PRESETS[view]);
+    const [w, h] = [width * dpr, (width / 1.6) * dpr];
+    return cameraOf(eye, framing(eye, side, side, [], w, h), w, h);
+  };
+  const shownOf = (centres: readonly Vec2[], need: number) =>
+    tabsShown(centres, need)
+      .map((shown, i) => (shown ? i : -1))
+      .filter((i) => i >= 0);
+  const row = (n: number, gap: number): Vec2[] => Array.from({ length: n }, (_, i) => [i * gap, 0]);
+
+  test("draws every tab where the discs keep apart, else every so many out from the middle line", () => {
+    expect(shownOf(row(5, 30), 24)).toEqual([0, 1, 2, 3, 4]);
+    expect(shownOf(row(5, 24), 24)).toEqual([0, 1, 2, 3, 4]);
+    // An odd count counts from its middle line, an even one from the first of the two middle ones.
+    expect(shownOf(row(5, 13), 24)).toEqual([0, 2, 4]);
+    expect(shownOf(row(4, 13), 24)).toEqual([1, 3]);
+    expect(shownOf(row(25, 6.8), 24)).toEqual([0, 4, 8, 12, 16, 20, 24]);
+    // The closest neighbours set the step where the perspective lays them unevenly.
+    expect(
+      shownOf(
+        [
+          [0, 0],
+          [30, 0],
+          [42, 0],
+          [70, 0],
+          [100, 0],
+        ],
+        24,
+      ),
+    ).toEqual([0, 2, 4]);
+    expect(shownOf([[0, 0]], 24)).toEqual([0]);
+    expect(shownOf([], 24)).toEqual([]);
+    expect(shownOf(row(3, 0), 24)).toEqual([1]);
+  });
+
+  test("keeps the drawn discs apart, and every disc off the paper's edge, on every sheet up to 26 by 26 from both places", () => {
+    for (const side of [4, 6, 9, 12, 14, 16, 20, 26]) {
+      for (const view of ["table", "above"] as const) {
+        for (const [width, dpr] of [
+          [390, 2],
+          [700, 1],
+        ] as const) {
+          const at = `${side} × ${side}, ${view}, ${width} px`;
+          const camera = placed(side, view, width, dpr);
+          const spots = tabSpots(camera, side, side, gridLines(side, side), dpr);
+          expect(
+            spots.map((s) => s.line.name),
+            at,
+          ).toEqual(gridLines(side, side).map((l) => l.name));
+          const h = side / 2;
+          for (const vertical of [true, false]) {
+            const edge = spots.filter((s) => s.line.vertical === vertical);
+            // The edge the tabs stand beyond, on the canvas: the far one or the right one.
+            const ends: readonly Vec3[] = vertical
+              ? [
+                  [-h, h, 0],
+                  [h, h, 0],
+                ]
+              : [
+                  [h, -h, 0],
+                  [h, h, 0],
+                ];
+            const [a, b] = ends.map((p) => project(camera, p)) as [Vec2, Vec2];
+            for (const spot of edge) {
+              const t = project(camera, spot.at);
+              const d =
+                Math.abs((b[0] - a[0]) * (t[1] - a[1]) - (b[1] - a[1]) * (t[0] - a[0])) /
+                Math.hypot(b[0] - a[0], b[1] - a[1]);
+              expect(d, `${at}, ${spot.line.name} from the edge`).toBeGreaterThanOrEqual(
+                (TAB.radius + TAB.gap) * dpr - 1e-3,
+              );
+            }
+            const drawn = edge.filter((s) => s.shown).map((s) => project(camera, s.at));
+            for (let i = 1; i < drawn.length; i++) {
+              const [p, q] = [drawn[i - 1] as Vec2, drawn[i] as Vec2];
+              expect(Math.hypot(q[0] - p[0], q[1] - p[1]), at).toBeGreaterThanOrEqual(
+                (2 * TAB.radius + TAB.gap) * dpr - 1e-6,
+              );
+            }
+            const middle = `${vertical ? "v" : "h"}${Math.floor(side / 2)}`;
+            expect(edge.find((s) => s.line.name === middle)?.shown, at).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  test("thins the tabs of folded paper the same at its own edge, off it by the gap", () => {
+    const camera = placed(26, "above", 390, 2);
+    const edge = { top: 0, right: 13 };
+    const lines = gridLines(26, 13);
+    const spots = tabSpots(camera, 26, 26, lines, 2, edge);
+    const across = spots.filter((s) => !s.line.vertical);
+    expect(across.filter((s) => s.shown).length).toBeLessThan(across.length);
+    const edgeX = project(camera, [0, 0, 0])[0];
+    for (const spot of across) {
+      expect(project(camera, spot.at)[0] - edgeX).toBeGreaterThanOrEqual(
+        (TAB.radius + TAB.gap) * 2 - 1e-3,
+      );
+    }
+    expect(spots.filter((s) => s.line.vertical && s.shown).map((s) => s.line.k)).toContain(6);
+  });
+
+  test("leaves a small sheet's tabs as the prototype's, every one where it lays it", () => {
+    const camera = tableCamera(4, 4, 640, 400);
+    for (const spot of tabSpots(camera, 4, 4, gridLines(4, 4), 1)) {
+      expect(spot.shown).toBe(true);
+      expect(spot.at).toEqual(tabPoint(4, 4, spot.line));
+    }
+  });
+
+  test("thins the tabs of a sheet of 26 by 26 to every other line or fewer, from both places", () => {
+    for (const view of ["table", "above"] as const) {
+      const spots = tabSpots(placed(26, view, 700), 26, 26, gridLines(26, 26), 1);
+      const shown = spots.filter((s) => s.shown && s.line.vertical).map((s) => s.line.k);
+      expect(shown.length, view).toBeLessThanOrEqual(13);
+      expect(shown, view).toContain(13);
+    }
+    const above = tabSpots(placed(26, "above", 700), 26, 26, gridLines(26, 26), 1);
+    expect(above.filter((s) => s.shown && !s.line.vertical).map((s) => s.line.k)).toEqual(
+      Array.from({ length: 13 }, (_, i) => 2 * i + 1),
+    );
+  });
+
+  test("takes a drawn tab alone, the nearest, and leaves the cells by the edge to the cells", () => {
+    const camera = placed(26, "above", 700);
+    const lines = gridLines(26, 26);
+    const spots = tabSpots(camera, 26, 26, lines, 1);
+    const spot = (name: string) => spots.find((s) => s.line.name === name) as (typeof spots)[0];
+    const centreOf = (name: string) => project(camera, spot(name).at);
+    expect(spot("v13").shown).toBe(true);
+    expect(spot("v12").shown).toBe(false);
+    expect(tabAt(camera, 26, 26, lines, centreOf("v13"), 1)?.name).toBe("v13");
+    // A left-out tab's place falls to the drawn tab nearest it.
+    expect(tabAt(camera, 26, 26, lines, centreOf("v12"), 1)?.name).not.toBe("v12");
+    // Between two drawn tabs, the nearer takes the point, though both reach it.
+    const [p, q] = [centreOf("v11"), centreOf("v13")];
+    const between: Vec2 = [p[0] + (q[0] - p[0]) * 0.6, p[1] + (q[1] - p[1]) * 0.6];
+    expect(Math.hypot(between[0] - p[0], between[1] - p[1])).toBeLessThan(TAB.reach);
+    expect(tabAt(camera, 26, 26, lines, between, 1)?.name).toBe("v13");
+    // Toward the sheet, past the disc and within the reach, a point on the far row is the cell's.
+    const inward: Vec2 = [q[0], q[1] + TAB.radius + TAB.gap + 1];
+    expect(cellAt(26, 26, rayPaper(camera, inward))).toBeDefined();
+    expect(tabAt(camera, 26, 26, lines, inward, 1)).toBeUndefined();
+    const outward: Vec2 = [q[0], q[1] - TAB.radius - TAB.gap - 1];
+    expect(tabAt(camera, 26, 26, lines, outward, 1)?.name).toBe("v13");
+  });
 
   test("keeps a goal's signs on a cell the paper left, and lays the badges of layers over every cell", () => {
     const camera = tableCamera(2, 2, 640, 400);
@@ -752,6 +978,205 @@ describe("what the canvas draws beyond the prototype", () => {
     expect(Math.min(...ys)).toBeCloseTo(-0.5 - WALL / 2, 9);
     expect(Math.max(...ys)).toBeCloseTo(0.5 + WALL / 2, 9);
     for (const p of inner) expect(Math.abs(p[0] - 0.5)).toBeLessThanOrEqual(WALL / 2 + 1e-9);
+  });
+
+  test("lays a cut as a slit along its side, run past an end inside the sheet, flush at its border", () => {
+    expect(CUT).toBeLessThan(WALL);
+    // v1:B of 3 by 3, between B1 and B2; h3:2, the bottom edge under C2.
+    expect(sideLine(3, 3, { vertical: true, k: 1, at: 1 })).toEqual([
+      [-0.5, 0.5, 0],
+      [-0.5, -0.5, 0],
+    ]);
+    expect(sideLine(3, 3, { vertical: false, k: 3, at: 1 })).toEqual([
+      [-0.5, -1.5, 0],
+      [0.5, -1.5, 0],
+    ]);
+    // Inside the sheet both ends run on, and its edge closes round them.
+    const slit = slitOutline(3, 3, { vertical: true, k: 1, at: 1 });
+    expect(Math.min(...slit.map((p) => p[0]))).toBeCloseTo(-0.5 - CUT / 2, 9);
+    expect(Math.max(...slit.map((p) => p[0]))).toBeCloseTo(-0.5 + CUT / 2, 9);
+    expect(Math.max(...slit.map((p) => p[1]))).toBeCloseTo(0.5 + CUT / 2, 9);
+    expect(Math.min(...slit.map((p) => p[1]))).toBeCloseTo(-0.5 - CUT / 2, 9);
+    expect(slitEdges(3, 3, { vertical: true, k: 1, at: 1 })).toEqual([[...slit, slit[0]]]);
+    // h1:1 reaches the left border: flush with it there, its edge open across it.
+    const border = slitOutline(3, 3, { vertical: false, k: 1, at: 0 });
+    expect(Math.min(...border.map((p) => p[0]))).toBeCloseTo(-1.5, 9);
+    expect(Math.max(...border.map((p) => p[0]))).toBeCloseTo(-0.5 + CUT / 2, 9);
+    const [open] = slitEdges(3, 3, { vertical: false, k: 1, at: 0 });
+    expect(open).toHaveLength(4);
+    expect(open?.[0]?.[0]).toBeCloseTo(-1.5, 9);
+    expect(open?.[3]?.[0]).toBeCloseTo(-1.5, 9);
+    // Across a sheet one cell wide, both ends at the border: two lines.
+    expect(slitEdges(1, 2, { vertical: true, k: 1, at: 0 })).toHaveLength(2);
+    expect(slitEdges(3, 1, { vertical: false, k: 1, at: 0 })).toHaveLength(2);
+    expect(slitEdges(3, 2, { vertical: false, k: 1, at: 1 })[0]?.[0]?.[0]).toBeCloseTo(1, 9);
+    expect(nodePoint(3, 3, { v: 0, h: 3 })).toEqual([-1.5, -1.5, 0]);
+  });
+
+  test("outlines a figure as one card kept in from its outer sides, a hole in it the other way round", () => {
+    const area = (loop: readonly Vec3[]) =>
+      loop.reduce((sum, [x, y], n) => {
+        const [u, v] = loop[(n + 1) % loop.length] as Vec3;
+        return sum + (x * v - u * y) / 2;
+      }, 0);
+    const i = FIGURE_INSET;
+    // A domino A1, A2 of 2 by 2: one loop of four corners, from x -1 to 1 and y 0 to 1.
+    const [domino, ...none] = figureLoops(2, 2, [0, 1], i);
+    expect(none).toEqual([]);
+    expect(domino).toHaveLength(4);
+    expect(Math.min(...(domino as Vec3[]).map((p) => p[0]))).toBeCloseTo(-1 + i, 9);
+    expect(Math.max(...(domino as Vec3[]).map((p) => p[1]))).toBeCloseTo(1 - i, 9);
+    expect(Math.abs(area(domino as Vec3[]))).toBeCloseTo((2 - 2 * i) * (1 - 2 * i), 9);
+    // An L of three: six corners, the inner one moved in too, so the notch stays square.
+    const [l] = figureLoops(2, 2, [0, 2, 3], i);
+    expect(l).toHaveLength(6);
+    expect(Math.abs(area(l as Vec3[]))).toBeCloseTo((1 - 2 * i) * (3 - 2 * i), 9);
+    // A ring of eight round a hole: two loops the other way round each other, joined into one fill
+    // that comes back to the first loop's start.
+    const ring = figureLoops(3, 3, [0, 1, 2, 3, 5, 6, 7, 8], i);
+    expect(ring).toHaveLength(2);
+    expect(Math.sign(area(ring[0] as Vec3[]))).toBe(-Math.sign(area(ring[1] as Vec3[])));
+    const fill = joined(ring);
+    expect(fill).toHaveLength(4 + 1 + 4 + 2);
+    expect(fill[fill.length - 1]).toEqual(ring[0]?.[0]);
+    expect(joined([])).toEqual([]);
+    // Two cells that meet only at a corner: a loop round each.
+    expect(figureLoops(2, 2, [0, 3], i).map((loop) => loop.length)).toEqual([4, 4]);
+    // A figure along a straight run from its first corner: no corner where it runs straight.
+    expect(figureLoops(1, 3, [0, 1, 2], 0)).toEqual([
+      [
+        [-1.5, 0.5, 0],
+        [1.5, 0.5, 0],
+        [1.5, -0.5, 0],
+        [-1.5, -0.5, 0],
+      ],
+    ]);
+  });
+
+  test("lays a figure's card over its cells, one carried farther with its shadow blurred, one being drawn dashed", () => {
+    const camera = tableCamera(2, 2, 640, 400);
+    const cells: TableCell[] = Array.from({ length: 4 }, () => ({ hole: false, ink: 0 }));
+    const sheet = { rows: 2, cols: 2, cells, lines: [], on: new Set<string>() };
+    const items = (figures: TableSheet["figures"], flap?: TableFlap) =>
+      tableList({ ...sheet, ...(figures === undefined ? {} : { figures }) }, flap, camera, 1);
+    const card = items([{ cells: [0, 1], look: "laid" }]);
+    const tokens = card.slice(-3).map((item) => (item as { tone: { token: string } }).tone.token);
+    expect(tokens).toEqual(["table-shadow", "figure-edge", "figure"]);
+    expect(
+      card.some(
+        (item) => item.kind === "fill" && item.blur !== undefined && item.tone.token === "figure",
+      ),
+    ).toBe(false);
+    const carried = items([{ cells: [0, 1], look: "carried", by: [0, -1, 0] }]);
+    const shadow = carried.find(
+      (item) =>
+        item.kind === "fill" && item.tone.token === "table-shadow" && item.blur !== undefined,
+    );
+    expect(shadow).toBeDefined();
+    // Carried a cell toward the near edge, its card lies lower on the canvas.
+    const low = (list: Item[]) =>
+      Math.max(
+        ...list.flatMap((item) =>
+          item.kind === "fill" && item.tone.token === "figure" ? item.points.map((p) => p[1]) : [],
+        ),
+      );
+    expect(low(carried)).toBeGreaterThan(low(card));
+    const hand = items([{ cells: [0, 2], look: "hand" }]);
+    expect(
+      hand.filter(
+        (item) => item.kind === "stroke" && item.dash !== undefined && item.tone.token === "amber",
+      ),
+    ).toHaveLength(1);
+    // A card on a cell a turning flap lifts is left out.
+    const v1 = lineNamed(2, 2, "v1");
+    const flap: TableFlap = { line: v1, side: "a", phi: 1, cells: [0, 2], paint: new Map() };
+    expect(
+      items([{ cells: [0, 1], look: "laid" }], flap).some(
+        (item) => item.kind === "fill" && item.tone.token === "figure",
+      ),
+    ).toBe(false);
+  });
+
+  test("draws the cuts' edges before their gaps, and the marks of sides and nodes in their colours over them", () => {
+    const camera = tableCamera(2, 2, 640, 400);
+    const cells: TableCell[] = Array.from({ length: 4 }, () => ({ hole: false, ink: 0 }));
+    const items = tableList(
+      {
+        rows: 2,
+        cols: 2,
+        cells,
+        lines: [],
+        on: new Set(),
+        cuts: [
+          { vertical: true, k: 1, at: 0 },
+          { vertical: false, k: 1, at: 0 },
+        ],
+        sideMarks: [
+          { at: { vertical: false, k: 0, at: 1 }, mark: { color: "green" } },
+          { at: { vertical: true, k: 2, at: 1 }, mark: { number: 5 } },
+        ],
+        nodeMarks: [
+          { at: { v: 1, h: 1 }, mark: { color: "red" } },
+          { at: { v: 0, h: 0 }, mark: { color: "blue", number: 12 } },
+        ],
+      },
+      undefined,
+      camera,
+      1,
+    );
+    const at = (kind: string, token: string) =>
+      items.flatMap((item, n) =>
+        item.kind === kind && "tone" in item && item.tone.token === token ? [n] : [],
+      );
+    // The slits' edges, wider than the grid's lines.
+    const edges = items.flatMap((item, n) =>
+      item.kind === "stroke" && item.tone.token === "gridline" && item.width > 2 ? [n] : [],
+    );
+    const gaps = at("fill", "stage");
+    expect(edges).toHaveLength(2);
+    expect(gaps).toHaveLength(2);
+    expect(Math.max(...edges)).toBeLessThan(Math.min(...gaps));
+    // The green band, the paper's disc holding 5, the red disc, the blue one holding 12.
+    expect(at("fill", "green")).toHaveLength(1);
+    expect(at("fill", "red")).toHaveLength(1);
+    expect(at("fill", "blue")).toHaveLength(1);
+    expect(Math.min(...at("fill", "green"))).toBeGreaterThan(Math.max(...gaps));
+    const words = items.filter((i) => i.kind === "text");
+    expect(words.find((w) => w.text === "5")?.tone.token).toBe("paper-ink");
+    expect(words.find((w) => w.text === "12")?.tone.token).toBe("on-blue");
+    expect(SIDE_MARK).toBeLessThan(1);
+    expect(NODE_MARK).toBeLessThan(MARK_DISC);
+    // While a flap turns, the cuts and marks beside the cells it lifts are left out.
+    const turning = tableList(
+      {
+        rows: 2,
+        cols: 2,
+        cells,
+        lines: [],
+        on: new Set(),
+        cuts: [{ vertical: true, k: 1, at: 0 }],
+        sideMarks: [{ at: { vertical: false, k: 1, at: 1 }, mark: { color: "green" } }],
+        nodeMarks: [
+          { at: { v: 0, h: 0 }, mark: { color: "red" } },
+          { at: { v: 2, h: 2 }, mark: { color: "blue" } },
+        ],
+      },
+      {
+        line: { name: "v1", vertical: true, k: 1 },
+        side: "a",
+        phi: 0.5,
+        cells: [0, 2],
+        paint: new Map(),
+      },
+      camera,
+      1,
+    );
+    const toned = (token: string) =>
+      turning.filter((i) => i.kind === "fill" && i.tone.token === token).length;
+    expect(toned("stage")).toBe(0);
+    expect(toned("red")).toBe(0);
+    expect(toned("green")).toBe(1);
+    expect(toned("blue")).toBe(1);
   });
 
   test("signs a quarter turn by three quarters of a circle with its arrow's head where it ends", () => {
@@ -1039,9 +1464,32 @@ describe("the list the canvas draws", () => {
     expect(drawn).toEqual([0, 4, 8, 12]);
   });
 
+  test("draws the tabs tabSpots shows, and a left-out one while its line is lit", () => {
+    const camera = tableCamera(26, 26, 700, 437.5);
+    const cells = Array.from({ length: 26 * 26 }, () => ({ hole: false, ink: 0 }));
+    const lines = gridLines(26, 26);
+    const spots = tabSpots(camera, 26, 26, lines, 1);
+    const shown = spots.filter((s) => s.shown);
+    expect(shown.length).toBeLessThan(lines.length);
+    const discs = (on: ReadonlySet<string>) =>
+      tableList({ rows: 26, cols: 26, cells, lines, on }, undefined, camera, 1).filter(
+        (item) => item.kind === "disc",
+      );
+    expect(discs(new Set()).map((d) => d.centre)).toEqual(shown.map((s) => project(camera, s.at)));
+    const hidden = spots.find((s) => !s.shown) as (typeof spots)[0];
+    const lit = discs(new Set([hidden.line.name]));
+    expect(lit).toHaveLength(shown.length + 1);
+    expect(lit.map((d) => d.centre)).toContainEqual(project(camera, hidden.at));
+  });
+
   test("names every other row and column, larger, where a big sheet's names would be too small", () => {
     expect(labelSize(1.2, 1)).toEqual({ size: 26, every: 1 });
     expect(labelSize(0.11, 1)).toEqual({ size: 100, every: 2 });
+    // Numbers of two digits, wider than a letter, keep the same gap.
+    expect(labelSize(0.11, 1, 2)).toEqual({ size: 100, every: 2 });
+    expect(labelSize(0.0625, 1, 2)).toEqual({ size: 176, every: 3 });
+    expect(labelSize(0.0625, 1, 1)).toEqual({ size: 176, every: 3 });
+    expect(labelSize(0.075, 1, 2).every).toBeGreaterThan(labelSize(0.075, 1, 1).every);
     const camera = tableCamera(26, 26, 640, 400);
     const cells = Array.from({ length: 26 * 26 }, () => ({ hole: false, ink: 0 }));
     const words = tableList(
@@ -1158,6 +1606,11 @@ describe("the list the canvas draws", () => {
         walls: [{ row: 0, col: 0, below: true }],
         mirror: v1,
         turn: true,
+        figures: [
+          { cells: [1, 2], look: "laid" },
+          { cells: [4, 5], look: "hand" },
+          { cells: [7, 8], look: "carried", by: [0.3, 0.2, 0] },
+        ],
         pieces: [
           { name: "bishop", at: [0, 0, 0], size: 0.5, selected: true },
           { name: "step", at: [1, 0, 0], size: 0.72, selected: false },
@@ -1185,6 +1638,8 @@ describe("the list the canvas draws", () => {
       "badge",
       "badge-ink",
       "blue",
+      "figure",
+      "figure-edge",
       "gridline",
       "hole",
       "hole-edge",

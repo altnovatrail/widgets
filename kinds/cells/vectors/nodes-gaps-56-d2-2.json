@@ -1,0 +1,44 @@
+{
+  "description": "The course's task gaps-56-d2-2: an orchard of 20 by 30 metres, a tree every 5 metres both ways and one in each corner, laid as a sheet of 4 rows of 6 cells of 5 metres. The trees stand on the nodes of the grid; the goal counts them, 35, the task's key. The sheet is only to look at, so a cut is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 6
+    },
+    "operations": {},
+    "goal": {
+      "nodes": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v1:A"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 35,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {}
+      }
+    ]
+  }
+}

@@ -1,7 +1,8 @@
 // What the canvas draws of the sheet in perspective, worked out apart from the document as a list
 // in the order it is drawn — the sheet's shadow, the names of its rows and columns lying on the
-// table, its cells with what lies on them, its walls, the mirror line or the centre of a turn, the
-// tabs of its lines, the flap turning over a line, farthest cell first, and the pieces —, and over
+// table, its cells with what lies on them, its walls, its sides cut, the marks of its nodes and
+// sides, the mirror line or the centre of a turn, the path, the figures, the tabs of its lines,
+// the flap turning over a line, farthest cell first, and the pieces —, and over
 // it the marks and the cells' names, each item with its points already on the canvas and its
 // colour a token of the look with a shade. The canvas only plays the list through `replay`. A sheet
 // that folds and is painted is the prototype's, in its order, numbers and tones, which the tests
@@ -9,10 +10,12 @@
 // light stage the flap reads apart, and for a hole and a goal's cells, which read on either stage
 // as the rest of what the prototype lacks does: a hole dark with a whole edge, a goal outlined in
 // its colour over a band of the ink that reads on it.
+import type { Mark } from "../../kinds/cells/sheet.js";
+import type { GridNode, Side as GridSide } from "../../kinds/cells/side.js";
 import type { Edge, GridLine } from "./geometry.js";
 import { LEAST_TEXT } from "./geometry.js";
 import type { Side } from "./gesture.js";
-import type { Extent, Wall } from "./picture.js";
+import type { Extent, Marked, Wall } from "./picture.js";
 import {
   type Area,
   add,
@@ -29,7 +32,8 @@ import {
   project,
   sub,
   TAB,
-  tabPoint,
+  type TabSpot,
+  tabSpots,
   type Vec2,
   type Vec3,
 } from "./table.js";
@@ -92,6 +96,8 @@ export type Item = Fill | Stroke | Text | Disc;
 export interface Written {
   readonly text: string;
   readonly token: string;
+  /** The sieve crossed it out: a stroke runs across it. */
+  readonly crossed?: boolean;
 }
 
 /** A cell as the canvas shows it. */
@@ -111,14 +117,27 @@ export interface TableCell {
    * there; its own face where not given.
    */
   readonly paper?: "flat" | "back" | "none";
-  /** The number written in it. */
+  /** The number written in its middle: a table's own, else its mark's. */
   readonly number?: Written;
+  /** A mark's number on a cell of a table, written smaller in its near right corner. */
+  readonly aside?: Written;
+  /** Its number is a width the sieve counts out by, ringed: dashed while still to count, whole once counted. */
+  readonly width?: "open" | "counted";
   /** How many layers of paper lie on it; more than one shows in a badge. */
   readonly layers?: number;
   /** A punch went through the paper here. */
   readonly punched?: boolean;
   /** The pieces whose goal is to stand here, each by its glyph's name. */
   readonly targets?: readonly string[];
+  /** The goal names it for the path to pass: outlined as a goal's cell, dashed. */
+  readonly through?: boolean;
+}
+
+/** The path as the canvas shows it: its points on the plane, through its cells' middles, in order. */
+export interface TablePath {
+  readonly points: readonly Vec3[];
+  /** Closed into a route: its last point is its first, and it has no end to draw on from. */
+  readonly closed: boolean;
 }
 
 /** A piece as the canvas shows it: its glyph's name, its centre on the plane and its diameter in cells. */
@@ -128,6 +147,15 @@ export interface TablePiece {
   readonly size: number;
   /** The learner has chosen it: the next cell tapped is where it goes. */
   readonly selected: boolean;
+}
+
+/** A figure as the canvas shows it: its cells, and how it lies. */
+export interface TableFigure {
+  readonly cells: readonly number[];
+  /** Laid on the paper; being drawn by a drag or taps; carried by the finger, moved by `by`. */
+  readonly look: "laid" | "hand" | "carried";
+  /** How far the finger has carried it on the plane, in cells. */
+  readonly by?: Vec3;
 }
 
 /** The sheet as the canvas shows it. */
@@ -140,16 +168,24 @@ export interface TableSheet {
   readonly lines: readonly GridLine[];
   /** The lines marked along their length: the one under the pointer, the one chosen by keys. */
   readonly on: ReadonlySet<string>;
+  /** The lines a mark of the lesson or the tutor names, whose tabs show however they crowd. */
+  readonly marked?: ReadonlySet<string>;
   /** The paper's edge, where the tabs stand; the sheet's where not given. */
   readonly edge?: Edge;
   /** The rows and columns the paper covers, which its shadow and border keep to; the sheet where not given. */
   readonly extent?: Extent;
   readonly walls?: readonly Wall[];
+  /** The sides cut, each a slit through the paper. */
+  readonly cuts?: readonly GridSide[];
+  readonly nodeMarks?: readonly Marked<GridNode>[];
+  readonly sideMarks?: readonly Marked<GridSide>[];
   /** The mirror line a goal of symmetry names. */
   readonly mirror?: GridLine;
   /** The goal asks for a quarter turn about the sheet's centre. */
   readonly turn?: boolean;
   readonly pieces?: readonly TablePiece[];
+  readonly path?: TablePath;
+  readonly figures?: readonly TableFigure[];
 }
 
 /** The flap turning over a line: its cells and what they carried as the fold began. */
@@ -216,12 +252,14 @@ export function labelAway(size: number): number {
  * The size and the spacing of the names of rows and columns where the least of their scales —
  * canvas pixels to a unit of their own — is so: the prototype's size while it shows them at the
  * least size of the drawing's words or more; else as large as that, and only every so many named,
- * so that the names never crowd.
+ * so that the names never crowd: a name, as long as its digits run where they are numbers of
+ * columns, takes no more than four fifths of the way to the next. An eye turned low along an edge
+ * shortens its names across, and so lays them large.
  */
-export function labelSize(scale: number, dpr: number): { size: number; every: number } {
+export function labelSize(scale: number, dpr: number, digits = 1): { size: number; every: number } {
   const least = (LEAST_TEXT * dpr) / scale;
   if (!(least > LABEL)) return { size: LABEL, every: 1 };
-  return { size: least, every: Math.ceil(least / 100 / 0.8) };
+  return { size: least, every: Math.ceil((least * Math.max(1, DIGIT * digits)) / 100 / 0.8) };
 }
 
 type Matrix = Text["matrix"];
@@ -255,6 +293,52 @@ function leastSize(matrix: Matrix, dpr: number): number {
 function lyingSize(matrix: Matrix, base: number, dpr: number): number {
   return Math.min(50, Math.max(base, leastSize(matrix, dpr)));
 }
+
+/**
+ * The width of a digit of the words' bold face, in its size: the system's faces give digits of one
+ * width, a little over half their size; the widest is taken, so that a number never runs wider.
+ */
+const DIGIT = 0.62;
+
+/** The room a number takes across its cell, in a hundredth of a cell: a gap on either side. */
+const NUMBER_ROOM = 86;
+
+/** Where a mark's number on a table lies off its cell's middle, in cells, and its room about it. */
+const ASIDE: Vec3 = [0.27, -0.3, 0];
+const ASIDE_ROOM = 42;
+
+/**
+ * A number written in a cell at its base size, kept to the least size and to half a cell, and,
+ * where it would run wider than its room — the long numbers of a table on small cells —, narrowed
+ * to its room, its height kept, so that it never reaches its neighbour's.
+ */
+export function cellNumber(
+  text: string,
+  matrix: Matrix,
+  base: number,
+  dpr: number,
+  room: number = NUMBER_ROOM,
+): { readonly matrix: Matrix; readonly size: number } {
+  const size = lyingSize(matrix, base, dpr);
+  const wide = DIGIT * text.length * size;
+  if (wide <= room) return { matrix, size };
+  const k = room / wide;
+  return {
+    matrix: [matrix[0] * k, matrix[1] * k, matrix[2], matrix[3], matrix[4], matrix[5]],
+    size,
+  };
+}
+
+/** The pieces drawn as a ring round their cell's number, so that the number reads through them. */
+const RINGED: ReadonlySet<string> = new Set(["counter"]);
+
+/** Whether a piece is drawn as a ring round its cell's number: the counter of a table. */
+export function ringed(name: string): boolean {
+  return RINGED.has(name);
+}
+
+/** The width of a ringed piece's band, in cells. */
+const RING = 0.12;
 
 /** A circle of the plane about a centre, as points, from its right going round toward the far edge. */
 function circle(at: Vec3, radius: number, n = 32): Vec3[] {
@@ -351,6 +435,36 @@ function glyphOn(name: string, at: Vec3, size: number): Vec3[][] {
 export const WALL = 0.125;
 
 /**
+ * The path's look, in cells: its line's width, about a wall's, though it crosses no side; the dot
+ * it starts from; the disc of its end, which a finger draws on from, and the hollow in it.
+ */
+export const PATH_LINE = 0.14;
+export const PATH_START = 0.15;
+export const PATH_END = 0.46;
+const PATH_HOLLOW = 0.07;
+
+/**
+ * A band of the plane from a point to another, of a width, with round ends: a segment of the
+ * path's line, whose round ends join the next one at their cell's middle. A segment of no length
+ * is a disc.
+ */
+export function bandOutline(a: Vec3, b: Vec3, width: number): Vec3[] {
+  const r = width / 2;
+  const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const points: Vec3[] = [];
+  for (const [at, from] of [
+    [b, angle - Math.PI / 2],
+    [a, angle + Math.PI / 2],
+  ] as const) {
+    for (let i = 0; i <= 8; i++) {
+      const t = from + (i * Math.PI) / 8;
+      points.push([at[0] + r * Math.cos(t), at[1] + r * Math.sin(t), 0]);
+    }
+  }
+  return points;
+}
+
+/**
  * A wall's outline on the plane, between two cells side by side — below the cell at row, col, or
  * to its right —: a band of the wall's width with round ends, an end at the sheet's border drawn in
  * by half the width, so that the wall keeps to the sheet; an end inside the sheet stays where it
@@ -377,6 +491,195 @@ export function wallOutline(wall: Wall, rows: number, cols: number): Vec3[] {
     points.push(on(b + r * Math.cos(angle), r * Math.sin(angle)));
   }
   return points;
+}
+
+/**
+ * The look of cuts and of the marks of nodes and sides, in cells: a cut's slit, narrower than a
+ * wall, so that the two read apart; a side's mark, a band along the middle of its side; a node's
+ * mark, a disc; and a mark's disc that holds its number, on a node or a side's middle.
+ */
+export const CUT = 0.1;
+export const SIDE_MARK = 0.64;
+const SIDE_BAND = 0.14;
+export const NODE_MARK = 0.26;
+export const MARK_DISC = 0.4;
+
+/** A side's ends on the plane: a vertical one's from its top, a horizontal one's from its left. */
+export function sideLine(rows: number, cols: number, side: GridSide): readonly [Vec3, Vec3] {
+  if (side.vertical) {
+    const x = side.k - cols / 2;
+    return [
+      [x, rows / 2 - side.at, 0],
+      [x, rows / 2 - side.at - 1, 0],
+    ];
+  }
+  const y = rows / 2 - side.k;
+  return [
+    [side.at - cols / 2, y, 0],
+    [side.at + 1 - cols / 2, y, 0],
+  ];
+}
+
+/** A node's point on the plane. */
+export function nodePoint(rows: number, cols: number, node: GridNode): Vec3 {
+  return [node.v - cols / 2, rows / 2 - node.h, 0];
+}
+
+// A slit in its side's own frame: s along the side from its first end, t across it, on the plane;
+// each end run on by half the slit's width where it lies inside the sheet, so that cuts meeting at
+// a node join with no notch, and kept flush with the sheet's border where it reaches it.
+function slitFrame(rows: number, cols: number, side: GridSide) {
+  const [a, b] = sideLine(rows, cols, side);
+  const r = CUT / 2;
+  const across = side.vertical ? rows : cols;
+  const inner = [side.at > 0, side.at + 1 < across] as const;
+  const s0 = inner[0] ? -r : 0;
+  const s1 = 1 + (inner[1] ? r : 0);
+  const on = (s: number, t: number): Vec3 =>
+    side.vertical ? [a[0] + t, a[1] - s, 0] : [a[0] + s, b[1] + t, 0];
+  return { r, inner, s0, s1, on };
+}
+
+/** A cut's slit on the plane: a rectangle of the slit's width along its side. */
+export function slitOutline(rows: number, cols: number, side: GridSide): Vec3[] {
+  const { r, s0, s1, on } = slitFrame(rows, cols, side);
+  return [on(s0, -r), on(s1, -r), on(s1, r), on(s0, r)];
+}
+
+/**
+ * A slit's edges, as lines of the plane: its two long sides, joined across an end inside the sheet
+ * and left open at the sheet's border, where the paper's own edge runs.
+ */
+export function slitEdges(rows: number, cols: number, side: GridSide): Vec3[][] {
+  const { r, inner, s0, s1, on } = slitFrame(rows, cols, side);
+  if (inner[0] && inner[1]) return [[on(s0, -r), on(s1, -r), on(s1, r), on(s0, r), on(s0, -r)]];
+  if (inner[1]) return [[on(s0, -r), on(s1, -r), on(s1, r), on(s0, r)]];
+  if (inner[0]) return [[on(s1, -r), on(s0, -r), on(s0, r), on(s1, r)]];
+  return [
+    [on(s0, -r), on(s1, -r)],
+    [on(s0, r), on(s1, r)],
+  ];
+}
+
+/** How far a figure's card keeps in from its cells' outer sides, in cells: two cards side by side lie apart. */
+export const FIGURE_INSET = 0.07;
+/** The width of a card's edge, in cells. */
+export const FIGURE_EDGE = 0.05;
+/** How far a card's shadow falls, on the plane, in cells: toward the near right, as the sheet's does. */
+const FIGURE_SHADOW: Vec3 = [0.04, -0.06, 0];
+/** How far a card the finger carries casts its shadow, lifted off the paper. */
+const CARRIED_SHADOW: Vec3 = [0.12, -0.18, 0];
+
+/**
+ * The outline of a figure's cells on the plane, kept in from its outer sides by inset and joined
+ * across the sides its own cells share: a loop round the figure, and one the other way round each
+ * hole in it. Each loop runs with the figure on its right as the grid's rows run down.
+ */
+export function figureLoops(
+  rows: number,
+  cols: number,
+  cells: readonly number[],
+  inset: number,
+): Vec3[][] {
+  const set = new Set(cells);
+  const has = (r: number, c: number) =>
+    r >= 0 && r < rows && c >= 0 && c < cols && set.has(r * cols + c);
+  // The sides of the figure's outline, each from a corner of the grid, x its column and y its row,
+  // to the next corner round its cell, kept by the corner it starts from.
+  const ends = new Map<string, Corner[]>();
+  const side = (from: Corner, to: Corner) => {
+    const key = `${from[0]},${from[1]}`;
+    ends.set(key, [...(ends.get(key) ?? []), to]);
+  };
+  for (const i of [...set].sort((a, b) => a - b)) {
+    const [r, c] = [Math.floor(i / cols), i % cols];
+    if (!has(r - 1, c)) side([c, r], [c + 1, r]);
+    if (!has(r, c + 1)) side([c + 1, r], [c + 1, r + 1]);
+    if (!has(r + 1, c)) side([c + 1, r + 1], [c, r + 1]);
+    if (!has(r, c - 1)) side([c, r + 1], [c, r]);
+  }
+  const loops: Vec3[][] = [];
+  for (const [key, left] of ends) {
+    // Where two of its cells meet only at a corner, the corner starts a side of each.
+    while (left.length > 0) {
+      const start = key.split(",").map(Number) as unknown as Corner;
+      loops.push(
+        insetLoop(loopFrom(ends, start), inset).map(([x, y]) => [x - cols / 2, rows / 2 - y, 0]),
+      );
+    }
+  }
+  return loops;
+}
+
+/** A corner of the grid: x its column, y its row, counted from the top left. */
+type Corner = readonly [number, number];
+
+// The corners where the outline turns, followed from a corner along the sides kept, each side
+// taken once: where two of the figure's cells meet only at a corner, the turn to the right keeps
+// each loop round its own cells.
+function loopFrom(ends: ReadonlyMap<string, Corner[]>, start: Corner): Corner[] {
+  const corners: Corner[] = [];
+  let at = start;
+  let into: Corner | undefined;
+  do {
+    const from = at;
+    const came = into;
+    const out = ends.get(`${from[0]},${from[1]}`) as Corner[];
+    const turn = (to: Corner) =>
+      came === undefined ? 0 : came[0] * (to[1] - from[1]) - came[1] * (to[0] - from[0]);
+    const pick = out.reduce((best, to, n) => (turn(to) > turn(out[best] as Corner) ? n : best), 0);
+    const [to] = out.splice(pick, 1) as [Corner];
+    const dir: Corner = [to[0] - from[0], to[1] - from[1]];
+    if (came === undefined || came[0] !== dir[0] || came[1] !== dir[1]) corners.push(from);
+    into = dir;
+    at = to;
+  } while (at[0] !== start[0] || at[1] !== start[1]);
+  // The start is a corner only where the outline turns there.
+  const [a, b, z] = [corners[0], corners[1], corners[corners.length - 1]] as [
+    Corner,
+    Corner,
+    Corner,
+  ];
+  if ((a[0] === b[0] && a[0] === z[0]) || (a[1] === b[1] && a[1] === z[1])) corners.shift();
+  return corners;
+}
+
+// Each corner moved in along the normals of its two sides, into the figure on their right.
+function insetLoop(corners: readonly Corner[], inset: number): Corner[] {
+  return corners.map((corner, n) => {
+    const before = corners[(n + corners.length - 1) % corners.length] as Corner;
+    const after = corners[(n + 1) % corners.length] as Corner;
+    const a = [Math.sign(corner[0] - before[0]), Math.sign(corner[1] - before[1])] as const;
+    const b = [Math.sign(after[0] - corner[0]), Math.sign(after[1] - corner[1])] as const;
+    return [corner[0] - inset * (a[1] + b[1]), corner[1] + inset * (a[0] + b[0])];
+  });
+}
+
+/**
+ * The loops of an outline as one list of points, each loop after the first reached from the first
+ * one's start and back, so that the fill's nonzero rule fills the figure and leaves its holes.
+ */
+export function joined(loops: readonly (readonly Vec3[])[]): Vec3[] {
+  const [first, ...rest] = loops;
+  if (first === undefined) return [];
+  const home = first[0] as Vec3;
+  const points: Vec3[] = [...first, home];
+  for (const loop of rest) points.push(...loop, loop[0] as Vec3, home);
+  return points;
+}
+
+/**
+ * A line's points where it turns, its ends among them: a run straight on is one band, since two
+ * bands meeting edge to edge show a seam where the canvas smooths both edges.
+ */
+export function corners(points: readonly Vec3[]): Vec3[] {
+  return points.filter((p, n) => {
+    const a = points[n - 1];
+    const b = points[n + 1];
+    if (a === undefined || b === undefined) return true;
+    const [ux, uy, vx, vy] = [p[0] - a[0], p[1] - a[1], b[0] - p[0], b[1] - p[1]];
+    return Math.abs(ux * vy - uy * vx) > 1e-9 || ux * vx + uy * vy <= 0;
+  });
 }
 
 /**
@@ -454,9 +757,11 @@ export function layersText(layers: number): string {
 /**
  * The list the canvas draws, in its order: the sheet's shadow, the names of the columns along the
  * near edge and of the rows along the left one, each cell with what lies on it, the paper under
- * the flap shaded, the paper's border, the walls, the mirror line or the turn's sign, each line's
- * mark and tab, the flap, opaque, lit by lighting, and the pieces. dpr is the canvas's pixels to
- * a CSS pixel, which widths, the least size of words and the tabs' radius go by.
+ * the flap shaded, the paper's border, the walls, the cuts' slits, the marks of sides and nodes,
+ * the mirror line or the turn's sign, the path, each line's
+ * mark and tab — where tabs would crowd, a line's left out but while it is lit or marked —, the flap,
+ * opaque, lit by lighting, and the pieces. dpr is the canvas's pixels to a CSS pixel, which
+ * widths, the least size of words and the tabs' radius and gaps go by.
  */
 export function tableList(
   sheet: TableSheet,
@@ -496,6 +801,18 @@ export function tableList(
     weight,
     tone,
   });
+  // The stroke across a number the sieve crossed out, about its cell's middle, carried by xf
+  // where it lies on a flap.
+  const strike = (at: Vec3, token: string, xf: (v: Vec3) => Vec3 = (v) => v): Stroke => {
+    const [x, y] = at;
+    return stroke(
+      [xf([x - 0.32, y - 0.2, 0]), xf([x + 0.32, y + 0.2, 0])],
+      { token },
+      1.6,
+      undefined,
+      false,
+    );
+  };
 
   const turning = flap !== undefined && flap.phi > 0.001;
   const moving = new Set(flap?.cells ?? []);
@@ -543,10 +860,14 @@ export function tableList(
     ...[...first.columns, ...first.names].map(({ matrix: m }) => Math.hypot(m[0], m[1])),
   );
   const { size, every } = labelSize(scale, dpr);
+  const across = labelSize(scale, dpr, String(cols).length).every;
   const { columns, names } = size > LABEL ? labelled(labelAway(size)) : first;
-  for (const labels of [columns, names]) {
+  for (const [labels, step] of [
+    [columns, across],
+    [names, every],
+  ] as const) {
     labels.forEach((label, n) => {
-      if (n % every !== 0) return;
+      if (n % step !== 0) return;
       items.push({ kind: "text", ...label, size, weight: "700", tone: { token: "muted" } });
     });
   }
@@ -560,6 +881,9 @@ export function tableList(
         items.push(stroke(outline, { token: cell.goalUnder }, 4.5));
         items.push(stroke(outline, { token: cell.goal }, 2, [4, 3]));
       } else items.push(stroke(outline, { token: cell.goal }, 1.2));
+    }
+    if (cell.through === true) {
+      items.push(stroke(inset(rows, cols, i, 0.12), { token: "violet" }, 1.2, [4, 3]));
     }
     for (const target of cell.targets ?? []) {
       for (const outline of glyphOn(target, middle, 0.62)) {
@@ -604,11 +928,28 @@ export function tableList(
       );
     }
     if (cell.number !== undefined) {
-      const matrix = wordMatrix(camera, middle);
+      const laid = cellNumber(cell.number.text, wordMatrix(camera, middle), NUMBER, dpr);
       items.push(
-        word(cell.number.text, matrix, lyingSize(matrix, NUMBER, dpr), "700", {
-          token: cell.number.token,
-        }),
+        word(cell.number.text, laid.matrix, laid.size, "700", { token: cell.number.token }),
+      );
+      if (cell.number.crossed === true) items.push(strike(middle, cell.number.token));
+    }
+    if (cell.aside !== undefined) {
+      const laid = cellNumber(
+        cell.aside.text,
+        wordMatrix(camera, add(middle, ASIDE)),
+        IN_CELL,
+        dpr,
+        ASIDE_ROOM,
+      );
+      items.push(word(cell.aside.text, laid.matrix, laid.size, "700", { token: cell.aside.token }));
+    }
+    if (cell.width !== undefined) {
+      const ring = circle(middle, 0.42);
+      items.push(
+        cell.width === "counted"
+          ? stroke(ring, { token: "piece" }, 2.2)
+          : stroke(ring, { token: "piece" }, 1.4, [3, 3]),
       );
     }
     if (cell.punched === true) {
@@ -646,6 +987,76 @@ export function tableList(
 
   for (const wall of sheet.walls ?? [])
     items.push(fill(wallOutline(wall, rows, cols), { token: "wall" }));
+  // A cut is a gap through the paper to the table, edged as the sheet's own edge is, where a wall is
+  // a band on it with no edge. Every slit's edge goes before any slit's gap, so that where cuts
+  // meet the gaps join, and the edge closes only round a cut's free end; the gap covers half of it.
+  // A cut or a mark beside a cell the flap lifts is left out while the flap turns, rather than
+  // stay over the table it left.
+  const lifted = (at: readonly (readonly [number, number])[]) =>
+    turning &&
+    at.some(([r, c]) => r >= 0 && r < rows && c >= 0 && c < cols && moving.has(r * cols + c));
+  const besideSide = (side: GridSide) =>
+    lifted(
+      side.vertical
+        ? [
+            [side.at, side.k - 1],
+            [side.at, side.k],
+          ]
+        : [
+            [side.k - 1, side.at],
+            [side.k, side.at],
+          ],
+    );
+  const cuts = (sheet.cuts ?? []).filter((side) => !besideSide(side));
+  for (const side of cuts) {
+    for (const edge of slitEdges(rows, cols, side)) {
+      items.push(stroke(edge, { token: "gridline", shade: 0.8 }, 2.4, undefined, false));
+    }
+  }
+  for (const side of cuts) items.push(fill(slitOutline(rows, cols, side), { token: "stage" }));
+  // A mark's disc on a node or a side's middle, in its colour, its number written in the ink that
+  // reads on it, the disc grown to hold the number at the words' least size.
+  const markDisc = (at: Vec3, mark: Mark, across: number) => {
+    const ink = mark.color === undefined ? "paper-ink" : `on-${mark.color}`;
+    let size = 0;
+    let wide = across;
+    const text = mark.number === undefined ? undefined : String(mark.number);
+    if (text !== undefined) {
+      size = lyingSize(wordMatrix(camera, at), IN_CELL, dpr);
+      wide = Math.max(across, (size * Math.max(1.3, DIGIT * text.length + 0.4)) / 100);
+    }
+    const disc = circle(at, wide / 2);
+    items.push(
+      fill(disc, { token: mark.color ?? "paper" }),
+      stroke(disc, { token: mark.color === undefined ? "paper-ink" : "surface" }, 1.2),
+    );
+    if (text !== undefined)
+      items.push(word(text, wordMatrix(camera, at), size, "700", { token: ink }));
+  };
+  // A side's colour is a band along it; a mark of a number alone is its disc, since a dark band
+  // would read as a wall.
+  for (const { at: side, mark } of sheet.sideMarks ?? []) {
+    if (besideSide(side)) continue;
+    const [a, b] = sideLine(rows, cols, side);
+    if (mark.color !== undefined) {
+      const k = (1 - SIDE_MARK) / 2;
+      const p: Vec3 = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, 0];
+      const q: Vec3 = [b[0] + (a[0] - b[0]) * k, b[1] + (a[1] - b[1]) * k, 0];
+      items.push(fill(bandOutline(p, q, SIDE_BAND), { token: mark.color }));
+    }
+    if (mark.number !== undefined) markDisc(mul(add(a, b), 0.5), mark, MARK_DISC);
+  }
+  for (const { at: node, mark } of sheet.nodeMarks ?? []) {
+    const { v, h } = node;
+    const around: readonly [number, number][] = [
+      [h - 1, v - 1],
+      [h - 1, v],
+      [h, v - 1],
+      [h, v],
+    ];
+    if (lifted(around)) continue;
+    markDisc(nodePoint(rows, cols, node), mark, mark.number === undefined ? NODE_MARK : MARK_DISC);
+  }
   if (sheet.mirror !== undefined) {
     const p = linePos(rows, cols, sheet.mirror);
     const ends: Vec3[] = sheet.mirror.vertical
@@ -668,7 +1079,58 @@ export function tableList(
     );
   }
 
-  for (const line of sheet.lines) {
+  // The path lies on the paper as a band of the plane, narrowing with the far rows as the cells
+  // and walls do, from the dot it starts on; its end is a piece, drawn with the pieces.
+  if (sheet.path !== undefined) {
+    const points = corners(sheet.path.points);
+    for (let n = 1; n < points.length; n++) {
+      items.push(
+        fill(bandOutline(points[n - 1] as Vec3, points[n] as Vec3, PATH_LINE), { token: "piece" }),
+      );
+    }
+    const [start] = points;
+    if (start !== undefined) items.push(fill(circle(start, PATH_START), { token: "piece" }));
+  }
+
+  // A figure is a card lying on the paper over its cells, in one piece with an edge and a shadow,
+  // over the walls, cuts, marks and path, under the pieces; one the finger carries casts its
+  // shadow farther, lifted, and one being drawn is the card's tone half through with a dashed
+  // outline. A card on a cell the flap lifts is left out while the flap turns.
+  for (const figure of sheet.figures ?? []) {
+    if (figure.look === "laid" && lifted(figure.cells.map((i) => [Math.floor(i / cols), i % cols])))
+      continue;
+    const by = figure.by ?? [0, 0, 0];
+    const loops = (inset: number) =>
+      figureLoops(rows, cols, figure.cells, inset).map((loop) => loop.map((p) => add(p, by)));
+    const outline = loops(FIGURE_INSET);
+    if (figure.look === "hand") {
+      items.push(fill(joined(outline), { token: "figure" }, 0.5));
+      for (const loop of outline) items.push(stroke(loop, { token: "amber" }, 2, [5, 4]));
+      continue;
+    }
+    const shadow = figure.look === "carried" ? CARRIED_SHADOW : FIGURE_SHADOW;
+    items.push({
+      ...fill(
+        joined(outline).map((p) => add(p, shadow)),
+        { token: "table-shadow" },
+      ),
+      ...(figure.look === "carried" ? { blur: Math.round(4 * dpr) } : {}),
+    });
+    items.push(fill(joined(outline), { token: "figure-edge" }));
+    items.push(fill(joined(loops(FIGURE_INSET + FIGURE_EDGE)), { token: "figure" }));
+  }
+
+  // A line whose tab crowded tabs leave out shows it while it is lit, marked or folding.
+  const kept = new Set([...sheet.on, ...(sheet.marked ?? []), ...(flap ? [flap.line.name] : [])]);
+  for (const { line, at: tab, shown } of tabSpots(
+    camera,
+    rows,
+    cols,
+    sheet.lines,
+    dpr,
+    sheet.edge,
+    kept,
+  )) {
     const lit = sheet.on.has(line.name) || flap?.line.name === line.name;
     const p = linePos(rows, cols, line);
     if (lit) {
@@ -690,7 +1152,7 @@ export function tableList(
         dash: [6 * dpr, 5 * dpr],
       });
     }
-    const tab = tabPoint(rows, cols, line, sheet.edge);
+    if (!shown) continue;
     const t = project(camera, tab);
     const radius = TAB.radius * dpr;
     items.push({
@@ -742,10 +1204,14 @@ export function tableList(
       }
       const number = flap.numbers?.get(i);
       if (number !== undefined && front) {
-        const matrix = wordMatrix(camera, centre(rows, cols, i), xf);
-        items.push(
-          word(number.text, matrix, lyingSize(matrix, NUMBER, dpr), "700", { token: number.token }),
+        const laid = cellNumber(
+          number.text,
+          wordMatrix(camera, centre(rows, cols, i), xf),
+          NUMBER,
+          dpr,
         );
+        items.push(word(number.text, laid.matrix, laid.size, "700", { token: number.token }));
+        if (number.crossed === true) items.push(strike(centre(rows, cols, i), number.token, xf));
       }
       items.push(
         stroke(quad, front ? { token: "flap-line" } : { token: "paper-back", shade: 0.85 }, 1),
@@ -755,12 +1221,28 @@ export function tableList(
 
   for (const piece of sheet.pieces ?? []) {
     const disc = circle(piece.at, piece.size / 2);
+    if (ringed(piece.name)) {
+      // A band whose inner edge runs back the other way, so that the fill leaves the middle open.
+      const inner = circle(piece.at, Math.max(0, piece.size / 2 - RING));
+      const back = [inner[0] as Vec3, ...inner.slice(1).reverse(), inner[0] as Vec3];
+      items.push(fill([...disc, disc[0] as Vec3, ...back], { token: "piece" }));
+      items.push(
+        piece.selected
+          ? stroke(disc, { token: "amber" }, 3)
+          : stroke(disc, { token: "surface" }, 1.5),
+      );
+      continue;
+    }
     items.push(fill(disc, { token: "piece" }));
     items.push(
       piece.selected
         ? stroke(disc, { token: "amber" }, 3)
         : stroke(disc, { token: "surface" }, 1.5),
     );
+    if (piece.name === "path") {
+      items.push(fill(circle(piece.at, PATH_HOLLOW), { token: "paper" }));
+      continue;
+    }
     for (const outline of glyphOn(piece.name, piece.at, piece.size)) {
       items.push(fill(outline, { token: "piece-glyph" }));
     }
@@ -867,7 +1349,8 @@ export function markList(
         width: line.width,
         dash: [6 * dpr, 5 * dpr],
       });
-      const [tx, ty] = project(camera, tabPoint(rows, cols, grid, sheet.edge));
+      const spot = tabSpots(camera, rows, cols, [grid], dpr, sheet.edge)[0] as TabSpot;
+      const [tx, ty] = project(camera, spot.at);
       const r = (TAB.radius + 3) * dpr;
       items.push({
         kind: "stroke",

@@ -45,8 +45,8 @@ test("a module of show handles that reaches the solver fails, through a helper t
   const through = sample("through.ts", ["./helper.ts"]);
   const clean = sample("clean.ts", ["cores/kind.ts", "cores/random.ts", "shell/show.ts"]);
   expect(check(root, [direct, through, clean])).toEqual([
-    `${direct} reaches the solver cores/search.ts`,
-    `${through} reaches the solver cores/search.ts`,
+    `${direct} reaches the solver cores/enumerate.ts, cores/search.ts`,
+    `${through} reaches the solver cores/enumerate.ts, cores/search.ts`,
   ]);
   expect(reached(root, clean)).toContain(path.join("shell", "handles.json"));
 });

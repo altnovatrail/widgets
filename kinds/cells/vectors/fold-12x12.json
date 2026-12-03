@@ -1,0 +1,79 @@
+{
+  "description": "A sheet of 12 by 12 with A1 painted, folded along its middle line and along a line beside the middle, whose tab is left out wherever the tabs would crowd: then a drag across it or its button folds it. The scene has no goal.",
+  "scene": {
+    "sheet": {
+      "rows": 12,
+      "cols": 12,
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "fold": {
+        "color": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fold": {
+            "line": "v6"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A12": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": {
+            "line": "h5"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "A12": {
+              "color": "red"
+            },
+            "J1": {
+              "color": "red"
+            },
+            "J12": {
+              "color": "red"
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "limit"
+  }
+}

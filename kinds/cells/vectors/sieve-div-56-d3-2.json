@@ -1,0 +1,140 @@
+{
+  "description": "The course's task div-56-d3-2: lemons counted out in twos, threes, fours, fives or sixes leave one over, and there is more than one lemon. A table of numbers from 1 to 100 in rows of 10, the sieve counting out by 2, 3, 4, 5 and 6 with 1 left. The goal asks the least number above 1 left, at its greatest, 61, the task's key: once by 3, by 4 and by 5, every number left is one more than a multiple of 60, and counting out by 2 or 6 then crosses out nothing more. A width counted twice, and one not given, are refused.",
+  "scene": {
+    "sheet": {
+      "rows": 10,
+      "cols": 10,
+      "numbers": {
+        "first": 1
+      }
+    },
+    "operations": {
+      "sieve": {
+        "by": [2, 3, 4, 5, 6],
+        "left": 1
+      }
+    },
+    "goal": {
+      "sieve_least": {
+        "above": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "sieve": []
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "sieve": {
+            "by": 2
+          }
+        },
+        "state": {
+          "marks": {},
+          "sieve": [2]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "sieve": {
+            "by": 2
+          }
+        },
+        "refused": "counted"
+      },
+      {
+        "move": {
+          "sieve": {
+            "by": 7
+          }
+        },
+        "refused": "no-width"
+      },
+      {
+        "move": {
+          "sieve": {
+            "by": 3
+          }
+        },
+        "state": {
+          "marks": {},
+          "sieve": [2, 3]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "sieve": {
+            "by": 4
+          }
+        },
+        "state": {
+          "marks": {},
+          "sieve": [2, 3, 4]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "sieve": {
+            "by": 5
+          }
+        },
+        "state": {
+          "marks": {},
+          "sieve": [2, 3, 4, 5]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "sieve": {
+            "by": 6
+          }
+        },
+        "state": {
+          "marks": {},
+          "sieve": [2, 3, 4, 5, 6]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 61,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "sieve": {
+            "by": 3
+          }
+        },
+        {
+          "sieve": {
+            "by": 4
+          }
+        },
+        {
+          "sieve": {
+            "by": 5
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "sieve": [3, 4, 5]
+      }
+    ]
+  }
+}

@@ -243,7 +243,7 @@ describe("stateGraph", () => {
     }
     const { graph } = result;
     const proof = prove(kind, scene, seed);
-    if (!("key" in proof) || typeof proof.key !== "number") {
+    if (!("path" in proof)) {
       throw new Error("no key");
     }
     expect(graph.at([0, 0])?.distance).toBe(proof.key);

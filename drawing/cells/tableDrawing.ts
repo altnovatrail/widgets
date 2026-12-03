@@ -2,7 +2,8 @@
 // the bar and its switch of the view, transparent buttons over the lines' tabs for the keyboard and
 // a screen reader, and the learner's touches, drags and keys as moves. It only listens and plays
 // the list that tablePlay.ts works out for each frame; frames run while something moves, and stop.
-// The tutor's handles of cells lay their showings here: the cells' names and the solver's answers.
+// The tutor's handles of cells lay their showings here: the cells' names and the solver's answers,
+// and the eye turned.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Size } from "../../protocol/messages.js";
@@ -16,7 +17,19 @@ import type {
   View,
 } from "../../shell/widget.js";
 import { type Bar, bar } from "./bar.js";
-import { arrow, drop, foldMove } from "./gesture.js";
+import {
+  arrow,
+  carried,
+  cutKey,
+  cutMove,
+  drawsByTaps,
+  drop,
+  figureKey,
+  foldMove,
+  layMove,
+  type Placing,
+  relay,
+} from "./gesture.js";
 import { type Place, picture } from "./picture.js";
 import {
   barLines,
@@ -24,6 +37,7 @@ import {
   type Showings,
   type Shown,
   sheetMarks,
+  type TurnTo,
   type Tutor,
 } from "./showing.js";
 import { lightingOf, type Pen, replay } from "./tableList.js";
@@ -207,6 +221,12 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#draw();
   }
 
+  turn(to: TurnTo): void {
+    this.#play?.turnTo(to, performance.now());
+    this.#owed = true;
+    this.#lay();
+  }
+
   // The canvas's pixels to its box, and its box to the sheet's framing.
   #fit(): void {
     const canvas = this.#canvas;
@@ -226,10 +246,16 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     if (play === undefined || this.#canvas === undefined) return;
     const said = text(this.#lang);
     const shown = play.picture;
-    this.#canvas.setAttribute("aria-label", said.sheet(shown.rows, shown.cols));
-    this.#bar?.view(said.view(play.position === "table" ? "above" : "table"));
-    // Where the eye stands, for whoever reads the document: the author's screenshots name it.
-    this.#canvas.dataset.view = play.position;
+    this.#canvas.setAttribute(
+      "aria-label",
+      [
+        said.sheet(shown.rows, shown.cols),
+        ...(shown.operations.has("cut") ? [said.cutKeys] : []),
+        ...(drawsByTaps(shown) ? [said.figureKeys] : []),
+        ...(shown.operations.has("polyomino") ? [said.figureTurns] : []),
+      ].join(" "),
+    );
+    this.#layEye();
     const tabs = this.#tabs as HTMLElement;
     const names = shown.lines.map((line) => line.name);
     const buttons = [...tabs.children] as HTMLButtonElement[];
@@ -271,6 +297,17 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     }
     this.#laySolver();
     this.#draw();
+  }
+
+  // The switch names the place it sends the eye to — the other, or, turned, the one it was turned
+  // off —, and the canvas where the eye stands, for whoever reads the document: the author's
+  // screenshots name it.
+  #layEye(): void {
+    const play = this.#play;
+    if (play === undefined || this.#canvas === undefined) return;
+    const other = play.position === "table" ? "above" : "table";
+    this.#bar?.view(text(this.#lang).view(play.turned ? play.position : other));
+    this.#canvas.dataset.view = play.turned ? "turned" : play.position;
   }
 
   // Puts each tab's button over its disc, as the parts' boxes have it.
@@ -366,7 +403,8 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     act();
   }
 
-  #playMove(move: Move): void {
+  // Plays a move, saying why where the rules refuse it: whether they took it.
+  #playMove(move: Move): boolean {
     this.#bar?.say("");
     const taken = this.#surface.play(move);
     if (!taken.ok) {
@@ -374,6 +412,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#play?.show(this.#play.picture, undefined, false, performance.now());
       this.#draw();
     }
+    return taken.ok;
   }
 
   #touch(touch: Touch | undefined): void {
@@ -381,11 +420,47 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     const shown = play.picture;
     if (touch?.kind === "fold") this.#playMove(foldMove(shown, touch.line, touch.side));
     else if (touch?.kind === "drop") this.#playMove(drop(shown, touch.piece, touch.index));
-    else if (touch?.kind === "cell") {
-      this.#focus = touch.index;
-      const move = play.tapCell(touch.index, touch.piece);
+    else if (touch?.kind === "lay") this.#playMove(layMove(shown, touch.cells));
+    else if (touch?.kind === "cut") {
+      const move = cutMove(shown, touch.from, touch.to);
       if (move !== undefined) this.#playMove(move);
+      else this.#bar?.say(text(this.#lang).cutHow);
+    } else if (touch?.kind === "path") {
+      for (const index of touch.to) if (!this.#playMove(drop(play.picture, "path", index))) break;
+    } else if (touch?.kind === "back") this.#act(() => this.#surface.undo());
+    else if (touch?.kind === "turn") {
+      this.#owed = true;
+      this.#layEye();
+    } else if (touch?.kind === "carry") {
+      if (touch.to === undefined) {
+        this.#playMove({ polyomino: { lift: { cell: shown.places[touch.from]?.name as string } } });
+      } else this.#relay(touch.from, carried(shown, touch.from, touch.to));
+    } else if (touch?.kind === "cell") {
+      this.#focus = touch.index;
+      const tapped = play.tapCell(touch.index, touch.piece, touch.near);
+      if (tapped.move !== undefined) this.#playMove(tapped.move);
+      else if (tapped.how === true) this.#bar?.say(text(this.#lang).cutHow);
+      else if (tapped.began === true) this.#bar?.say(text(this.#lang).layHow);
     }
+  }
+
+  // Lays the figure on a cell again where place takes its cells, the rules asked first: the lift
+  // and the lay they take, or their refusal said with the figure left where it lies.
+  #relay(index: number, place: Placing): boolean {
+    const view = this.#view as View<Scene, State, Move>;
+    const play = this.#play as TablePlay;
+    const relaid = relay(view.scene, view.state, play.picture, index, place);
+    if ("reason" in relaid) {
+      this.#bar?.say(refusal(relaid.reason, this.#lang));
+      play.show(play.picture, undefined, false, performance.now());
+      return false;
+    }
+    // The rules took both; a shell that refuses the lay all the same gets the lift taken back.
+    const [lift, lay] = relaid.moves;
+    if (lift === undefined || lay === undefined || !this.#playMove(lift)) return false;
+    if (this.#playMove(lay)) return true;
+    this.#surface.undo();
+    return false;
   }
 
   #tab(name: string, other: boolean): void {
@@ -412,7 +487,10 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
   }
 
   #move(event: PointerEvent): void {
-    if (event.isPrimary && this.#play?.move(this.#point(event), performance.now())) this.#draw();
+    if (!event.isPrimary || this.#play === undefined) return;
+    const moved = this.#play.move(this.#point(event), performance.now());
+    if (typeof moved === "object") this.#touch(moved);
+    if (moved !== false) this.#draw();
   }
 
   #up(event: PointerEvent): void {
@@ -426,8 +504,32 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     const play = this.#play;
     if (play === undefined || event.target !== this.#canvas) return;
     const shown = play.picture;
+    // Shift alone with an arrow cuts: with another modifier the keys are the system's or a screen
+    // reader's, and a key held down would only be refused as cut already.
+    const alone = event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey;
+    const cut = alone ? cutKey(shown, this.#focus, event.key) : undefined;
     const to = arrow(shown, this.#focus, event.key);
-    if (to !== undefined) {
+    const bare = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const turned = bare ? figureKey(shown, this.#focus, event.key) : undefined;
+    if (turned !== undefined) {
+      event.preventDefault();
+      // The cursor goes with its cell, which stays under the figure.
+      const [row, col] = turned(Math.floor(this.#focus / shown.cols), this.#focus % shown.cols);
+      if (!event.repeat && this.#relay(this.#focus, turned)) this.#focus = row * shown.cols + col;
+      this.#draw();
+    } else if (event.key === "Escape" && play.dropHand()) {
+      event.preventDefault();
+      this.#bar?.say("");
+      this.#draw();
+    } else if (cut !== undefined) {
+      event.preventDefault();
+      // The cell's label, which names its sides cut, says a cut taken to whoever hears the bar.
+      if (!event.repeat && this.#playMove(cut)) {
+        const now = play.picture;
+        this.#bar?.say(placeLabel(now.places[this.#focus] as Place, now, this.#lang));
+      }
+      this.#draw();
+    } else if (to !== undefined) {
       event.preventDefault();
       this.#focus = to;
       this.#bar?.say(placeLabel(shown.places[this.#focus] as Place, shown, this.#lang));

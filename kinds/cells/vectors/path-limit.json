@@ -1,0 +1,58 @@
+{
+  "description": "A path across the sides of cells on a sheet of 5 by 5: its states, every path of distinct cells from A1, pass the kind's limit, so the scene does not decide; its steps are still played.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 5
+    },
+    "operations": {
+      "path": {
+        "from": "A1"
+      }
+    },
+    "goal": {
+      "path_to": {
+        "cell": "E5"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "path": ["A1"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "path": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["A1", "B1", "B2"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "limit"
+  }
+}

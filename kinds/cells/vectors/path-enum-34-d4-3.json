@@ -1,0 +1,412 @@
+{
+  "description": "The robot of the course's task enum-34-d4-3: a sheet of 3 by 4, a path from C1 up and to the right alone, to A4. The goal counts the paths, the orders of three steps right and two up: 10, the task's key.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4
+    },
+    "operations": {
+      "path": {
+        "from": "C1",
+        "directions": ["up", "right"]
+      }
+    },
+    "goal": {
+      "path_count": {
+        "cell": "A4"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "path": ["C1"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "path": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["C1", "C2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["C1", "C2", "B2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["C1", "C2", "B2", "B3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["C1", "C2", "B2", "B3", "A3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "path": ["C1", "C2", "B2", "B3", "A3", "A4"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [
+          {
+            "path": {
+              "to": "B1"
+            }
+          },
+          {
+            "path": {
+              "to": "A1"
+            }
+          },
+          {
+            "path": {
+              "to": "A2"
+            }
+          },
+          {
+            "path": {
+              "to": "A3"
+            }
+          },
+          {
+            "path": {
+              "to": "A4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "B1"
+            }
+          },
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "A2"
+            }
+          },
+          {
+            "path": {
+              "to": "A3"
+            }
+          },
+          {
+            "path": {
+              "to": "A4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "B1"
+            }
+          },
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "B3"
+            }
+          },
+          {
+            "path": {
+              "to": "A3"
+            }
+          },
+          {
+            "path": {
+              "to": "A4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "B1"
+            }
+          },
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "B3"
+            }
+          },
+          {
+            "path": {
+              "to": "B4"
+            }
+          },
+          {
+            "path": {
+              "to": "A4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "C2"
+            }
+          },
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "A2"
+            }
+          },
+          {
+            "path": {
+              "to": "A3"
+            }
+          },
+          {
+            "path": {
+              "to": "A4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "C2"
+            }
+          },
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "B3"
+            }
+          },
+          {
+            "path": {
+              "to": "A3"
+            }
+          },
+          {
+            "path": {
+              "to": "A4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "C2"
+            }
+          },
+          {
+            "path": {
+              "to": "B2"
+            }
+          },
+          {
+            "path": {
+              "to": "B3"
+            }
+          },
+          {
+            "path": {
+              "to": "B4"
+            }
+          },
+          {
+            "path": {
+              "to": "A4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "C2"
+            }
+          },
+          {
+            "path": {
+              "to": "C3"
+            }
+          },
+          {
+            "path": {
+              "to": "B3"
+            }
+          },
+          {
+            "path": {
+              "to": "A3"
+            }
+          },
+          {
+            "path": {
+              "to": "A4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "C2"
+            }
+          },
+          {
+            "path": {
+              "to": "C3"
+            }
+          },
+          {
+            "path": {
+              "to": "B3"
+            }
+          },
+          {
+            "path": {
+              "to": "B4"
+            }
+          },
+          {
+            "path": {
+              "to": "A4"
+            }
+          }
+        ],
+        [
+          {
+            "path": {
+              "to": "C2"
+            }
+          },
+          {
+            "path": {
+              "to": "C3"
+            }
+          },
+          {
+            "path": {
+              "to": "C4"
+            }
+          },
+          {
+            "path": {
+              "to": "B4"
+            }
+          },
+          {
+            "path": {
+              "to": "A4"
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "path": ["C1", "B1", "A1", "A2", "A3", "A4"]
+      },
+      {
+        "marks": {},
+        "path": ["C1", "B1", "B2", "A2", "A3", "A4"]
+      },
+      {
+        "marks": {},
+        "path": ["C1", "B1", "B2", "B3", "A3", "A4"]
+      },
+      {
+        "marks": {},
+        "path": ["C1", "B1", "B2", "B3", "B4", "A4"]
+      },
+      {
+        "marks": {},
+        "path": ["C1", "C2", "B2", "A2", "A3", "A4"]
+      },
+      {
+        "marks": {},
+        "path": ["C1", "C2", "B2", "B3", "A3", "A4"]
+      },
+      {
+        "marks": {},
+        "path": ["C1", "C2", "B2", "B3", "B4", "A4"]
+      },
+      {
+        "marks": {},
+        "path": ["C1", "C2", "C3", "B3", "A3", "A4"]
+      },
+      {
+        "marks": {},
+        "path": ["C1", "C2", "C3", "B3", "B4", "A4"]
+      },
+      {
+        "marks": {},
+        "path": ["C1", "C2", "C3", "C4", "B4", "A4"]
+      }
+    ]
+  }
+}

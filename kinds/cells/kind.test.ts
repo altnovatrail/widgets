@@ -182,6 +182,22 @@ describe("a registry", () => {
     expect(() => cellsKind(registry, 1)).not.toThrow();
   });
 
+  test("asks what the scene's goal asks, the fewest moves where it says nothing or there is none", () => {
+    const kind = cellsKind(registry, 10);
+    const asks = (input: unknown) => {
+      const r = kind.read(input);
+      return r.ok ? kind.asks?.(r.scene).key : r.errors;
+    };
+    const sheet = { rows: 1, cols: 2 };
+    expect(asks({ sheet, operations: { step: { cell: "A1" } } })).toBe("fewest");
+    expect(
+      asks({ sheet, operations: { step: { cell: "A1" } }, goal: { step_on: { cell: "A2" } } }),
+    ).toBe("fewest");
+    expect(asks({ sheet, operations: { step: { cell: "A1" } }, goal: { step_reach: {} } })).toBe(
+      "count",
+    );
+  });
+
   test("takes an operation of its own without a change to the kind", () => {
     const more = cellsKind({ ...registry, operations: [...registry.operations, idle] }, 10);
     const scene = more.read({ sheet: { rows: 1, cols: 1 }, operations: { idle: {} } });

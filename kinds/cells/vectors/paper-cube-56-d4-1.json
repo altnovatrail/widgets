@@ -1,12 +1,19 @@
 {
-  "description": "The course's task cube-56-d4-1: a sheet of 4 by 4 folded along v2, h2 and v3, each time left over right or top over bottom, and punched at D4 through 8 layers, which opens it with 8 cells punched. The scene has no goal. A line outside the folded paper is refused.",
+  "description": "The course's task cube-56-d4-1: a sheet of 4 by 4 folded along the lines its statement draws, v2, h2 and v3, each time left over right or top over bottom, and punched at D4 through 8 layers, which opens it with 8 cells punched. The goal asks the most holes of an open sheet punched through D4, 8, the task's key. A line the paper was folded along already lies on its edge and is refused.",
   "scene": {
     "sheet": {
       "rows": 4,
       "cols": 4
     },
     "operations": {
-      "paper": {}
+      "paper": {
+        "lines": ["v2", "h2", "v3"]
+      }
+    },
+    "goal": {
+      "paper_holes": {
+        "cell": "D4"
+      }
     }
   },
   "seed": "0",
@@ -81,7 +88,7 @@
         "move": {
           "paper": {
             "fold": {
-              "line": "v1",
+              "line": "v2",
               "lay": "left"
             }
           }
@@ -134,11 +141,55 @@
             "punched": ["A1", "A2", "A3", "A4", "D1", "D2", "D3", "D4"]
           }
         },
-        "goal": false
+        "goal": true
       }
     ]
   ],
   "proof": {
-    "undecided": "no-goal"
+    "key": 8,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "paper": {
+            "fold": {
+              "line": "v2",
+              "lay": "left"
+            }
+          }
+        },
+        {
+          "paper": {
+            "fold": {
+              "line": "v3",
+              "lay": "left"
+            }
+          }
+        },
+        {
+          "paper": {
+            "fold": {
+              "line": "h2",
+              "lay": "top"
+            }
+          }
+        },
+        {
+          "paper": {
+            "punch": {
+              "cell": "D4"
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "paper": {
+          "punched": ["A1", "A2", "A3", "A4", "D1", "D2", "D3", "D4"]
+        }
+      }
+    ]
   }
 }

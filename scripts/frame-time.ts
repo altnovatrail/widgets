@@ -2,9 +2,10 @@
 // stand-in for a phone — Chromium with its processor slowed six times —, of each sheet of
 // frame-stats.ts from each place of the eye:
 //
-//   node scripts/frame-time.ts [rounds] [slowdown]
+//   node scripts/frame-time.ts [rounds] [slowdown] [words]
 //
-// From the repository's root; just frame-time runs it. The widget is opened by the test host at a
+// From the repository's root; just frame-time runs it. Words, where given, measure only the sheets
+// whose names hold them, a sheet new to the table among them. The widget is opened by the test host at a
 // phone's width, 390 CSS pixels at two device pixels to one, in the dark theme, with its motion.
 // From each place it measures a frame at rest — the canvas drawn again for its focus, the median
 // of a run of them —, the fold along the middle line by its tab's button, and the eye's move to the
@@ -87,7 +88,7 @@ function timeFrames(): void {
 
 async function measure(tab: import("playwright").Page, sheet: Sheet): Promise<readonly Row[]> {
   await tab.evaluate(
-    (scene) =>
+    ({ scene, resume }) =>
       (globalThis as unknown as Page).host.open({
         scene,
         mode: "child",
@@ -95,8 +96,9 @@ async function measure(tab: import("playwright").Page, sheet: Sheet): Promise<re
         language: "en",
         theme: "dark",
         reduced_motion: false,
+        ...(resume === undefined ? {} : { resume }),
       }),
-    sheet.scene,
+    { scene: sheet.scene, resume: sheet.resume },
   );
   await quiet(tab);
   const frame = await widgetFrame(tab);
@@ -138,7 +140,7 @@ async function measure(tab: import("playwright").Page, sheet: Sheet): Promise<re
   return rows.sort((a, b) => (a.view === "table" ? -1 : 0) - (b.view === "table" ? -1 : 0));
 }
 
-async function main(rounds: number, slowdown: number): Promise<void> {
+async function main(rounds: number, slowdown: number, words: string): Promise<void> {
   const { chromium } = await import("playwright");
   const browser = await chromium.launch();
   const load = loadavg()[0] as number;
@@ -160,9 +162,15 @@ async function main(rounds: number, slowdown: number): Promise<void> {
     // The widget's document runs in the page's process, which the slowdown takes whole.
     const session = await context.newCDPSession(tab);
     await session.send("Emulation.setCPUThrottlingRate", { rate: slowdown });
+    const sheets = SHEETS.filter((s) => s.name.includes(words));
+    if (sheets.length === 0) {
+      throw new RangeError(
+        `no sheet's name holds "${words}": ${SHEETS.map((s) => s.name).join("; ")}`,
+      );
+    }
     const measured = new Map<string, Row[]>();
     for (let round = 0; round < rounds; round++) {
-      for (const sheet of SHEETS) {
+      for (const sheet of sheets) {
         for (const row of await measure(tab, sheet)) {
           const key = `${row.sheet} ${row.view}`;
           measured.set(key, [...(measured.get(key) ?? []), row]);
@@ -182,7 +190,7 @@ if (import.meta.main) {
   const rounds = Number(process.argv[2] ?? "3");
   const slowdown = Number(process.argv[3] ?? String(SLOWDOWN));
   if (!Number.isSafeInteger(rounds) || rounds < 1 || !(slowdown >= 1)) {
-    throw new RangeError("usage: node scripts/frame-time.ts [rounds] [slowdown]");
+    throw new RangeError("usage: node scripts/frame-time.ts [rounds] [slowdown] [words]");
   }
-  await main(rounds, slowdown);
+  await main(rounds, slowdown, process.argv[4] ?? "");
 }

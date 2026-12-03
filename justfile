@@ -42,7 +42,8 @@ ci-test: build
 
 # Run the tests in the browsers — each file engines.test.ts, the test host's and each drawing's —
 # in WebKit and Firefox, without coverage: the wrapper runs it as the check "TypeScript / engines",
-# beside ci-test. They build each kind's bundle from the sources themselves.
+# beside ci-test. They build each kind's bundle from the sources themselves and play it on the
+# drawing's sample of scene vectors, where Chromium plays every one.
 ci-engines: _install
     ENGINES=webkit,firefox {{ bin }}/vitest run engines.test
 
