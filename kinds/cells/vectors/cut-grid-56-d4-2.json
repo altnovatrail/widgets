@@ -1,0 +1,136 @@
+{
+  "description": "The course's task grid-56-d4-2: a pond in the middle of 3 by 3 squares, a hole, and the 8 slabs round it shared 4 each, each gardener's joined by sides. Cuts along single sides; the goal counts the ways to cut the ring into 2 parts of 4 cells: 4, the task's key. The sequence cuts the ring between A1 and B1 and between B3 and C3; a side beside the pond is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "holes": ["B2"]
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "cut_ways": {
+        "parts": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v1:B"
+          }
+        },
+        "refused": "beside-hole"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["h1:1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["h1:1", "h2:3"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [
+          {
+            "cut": {
+              "side": "v1:A"
+            }
+          },
+          {
+            "cut": {
+              "side": "v2:C"
+            }
+          }
+        ],
+        [
+          {
+            "cut": {
+              "side": "v1:C"
+            }
+          },
+          {
+            "cut": {
+              "side": "v2:A"
+            }
+          }
+        ],
+        [
+          {
+            "cut": {
+              "side": "h1:1"
+            }
+          },
+          {
+            "cut": {
+              "side": "h2:3"
+            }
+          }
+        ],
+        [
+          {
+            "cut": {
+              "side": "h1:3"
+            }
+          },
+          {
+            "cut": {
+              "side": "h2:1"
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "cut": ["v1:A", "v2:C"]
+      },
+      {
+        "marks": {},
+        "cut": ["v1:C", "v2:A"]
+      },
+      {
+        "marks": {},
+        "cut": ["h1:1", "h2:3"]
+      },
+      {
+        "marks": {},
+        "cut": ["h1:3", "h2:1"]
+      }
+    ]
+  }
+}

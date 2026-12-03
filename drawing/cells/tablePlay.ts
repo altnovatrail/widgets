@@ -173,12 +173,14 @@ export interface CanvasSize {
 
 /**
  * What a touch or a key asks of the sheet: a fold along a line with a side laid over; a tap on a
- * cell, on the piece it touched where it touched one; a piece dragged onto a cell.
+ * cell, on the piece it touched where it touched one; a piece dragged onto a cell; a drag from a
+ * cell onto another that lifts no flap, where the scene cuts.
  */
 export type Touch =
   | { readonly kind: "fold"; readonly line: GridLine; readonly side: Side }
   | { readonly kind: "cell"; readonly index: number; readonly piece?: string }
-  | { readonly kind: "drop"; readonly piece: string; readonly index: number };
+  | { readonly kind: "drop"; readonly piece: string; readonly index: number }
+  | { readonly kind: "cut"; readonly from: number; readonly to: number };
 
 /** One frame: what the canvas draws, whether the parts move, and whether more frames are wanted. */
 export interface Frame {
@@ -867,7 +869,8 @@ export class TablePlay {
    * The pointer goes up: a press that never became a drag is a tap on its cell; a piece carried
    * onto another cell goes there; a flap turned past half is the fold along its line, the flap laid
    * on by the spring as the fold is shown; one short of half springs back, or goes at once with
-   * reduced motion.
+   * reduced motion; a drag that lifted no flap, where the scene cuts, is a cut from the cell it
+   * started on to the cell it ends on.
    */
   up(now: number): Touch | undefined {
     const pressed = this.#pressed;
@@ -887,7 +890,13 @@ export class TablePlay {
       return { kind: "drop", piece: pressed.piece, index };
     }
     const turning = this.#turning;
-    if (turning === undefined || turning.flap.turn.phase !== "drag") return undefined;
+    if (turning === undefined || turning.flap.turn.phase !== "drag") {
+      const shown = this.#picture;
+      const index = cellAt(shown.rows, shown.cols, pressed.to);
+      return shown.operations.has("cut") && index !== undefined && index !== pressed.index
+        ? { kind: "cut", from: pressed.index, to: index }
+        : undefined;
+    }
     const turn = release(turning.flap.turn);
     const flap = { ...turning.flap, turn };
     if (turn.phase === "fold") {

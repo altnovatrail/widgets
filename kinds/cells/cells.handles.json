@@ -223,6 +223,24 @@
       "class": "solve"
     },
     {
+      "name": "cut",
+      "description": "Cut from a side between two cells, as the learner would: the side alone, along its line through the part it lies in, or along its whole line, as the scene runs a cut. Only where the scene allows cuts; refused where the side is on the sheet's edge, beside a hole, a wall, or cut already. The learner can undo it.",
+      "inputSchema": {
+        "description": "Where the cut starts.",
+        "type": "object",
+        "properties": {
+          "side": {
+            "description": "The side between two cells, by its line and the row or column it lies beside: \"v2:B\" between B2 and B3, \"h1:3\" between A3 and B3; v2 is the line between the columns 2 and 3, h1 the line between the rows A and B.",
+            "type": "string",
+            "pattern": "^(v(0|[1-9]|1[0-9]|2[0-6]):[A-Z]|h(0|[1-9]|1[0-9]|2[0-6]):([1-9]|1[0-9]|2[0-6]))$"
+          }
+        },
+        "required": ["side"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "paper_fold",
       "description": "Fold the paper over in layers along a line of its grid, laying the part on one side over the other, as the learner would. Only where the scene allows paper, before its punch; refused where the line is off the paper or the part laid over is wider than the other. The learner can undo it.",
       "inputSchema": {

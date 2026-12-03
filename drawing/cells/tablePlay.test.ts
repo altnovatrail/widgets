@@ -297,6 +297,20 @@ describe("a fold on the canvas", () => {
     play.up(320);
   });
 
+  test("by a drag where the scene cuts: a cut from the cell it starts on to the one it ends on", () => {
+    const play = laid(read({ sheet: { rows: 2, cols: 3 }, operations: { cut: {} } }));
+    const parts = play.parts("en", origin);
+    const [a1, a2] = [box(parts, "A1"), box(parts, "A2")];
+    play.down(middle(a1), 0);
+    expect(play.move(middle(a2), 20)).toBe(false);
+    expect(play.up(30)).toEqual({ kind: "cut", from: 0, to: 1 });
+    // Back onto the cell it started on: no cut.
+    play.down(middle(a1), 100);
+    play.move(middle(a2), 120);
+    play.move(middle(a1), 130);
+    expect(play.up(140)).toBeUndefined();
+  });
+
   test("by a key: the tab's fold, its smaller side or the other", () => {
     const play = laid(fold4);
     const v1 = { name: "v1", vertical: true, k: 1 };

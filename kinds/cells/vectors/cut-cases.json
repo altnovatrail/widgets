@@ -1,0 +1,154 @@
+{
+  "description": "A cut's cases along single sides on a sheet of 3 by 3, C3 a hole and a wall between A1 and A2, with marks on a node and on a side. A side on the sheet's edge, one beside the hole, the wall and a side cut already are refused. The goal is every cell a part of its own, the fewest cuts the 9 sides between two cells that no hole or wall parts already.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "holes": ["C3"],
+      "walls": [["A1", "A2"]],
+      "node_marks": {
+        "v1:h1": {
+          "color": "red"
+        }
+      },
+      "side_marks": {
+        "h3:1": {
+          "color": "blue",
+          "number": 3
+        }
+      }
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "cells_apart": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "h3:1"
+          }
+        },
+        "refused": "not-between"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:C"
+          }
+        },
+        "refused": "beside-hole"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v1:A"
+          }
+        },
+        "refused": "wall"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["h1:1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:1"
+          }
+        },
+        "refused": "cut"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:B"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:B", "h1:1"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "side": "v1:B"
+          }
+        },
+        {
+          "cut": {
+            "side": "v1:C"
+          }
+        },
+        {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        {
+          "cut": {
+            "side": "v2:B"
+          }
+        },
+        {
+          "cut": {
+            "side": "h1:1"
+          }
+        },
+        {
+          "cut": {
+            "side": "h1:2"
+          }
+        },
+        {
+          "cut": {
+            "side": "h1:3"
+          }
+        },
+        {
+          "cut": {
+            "side": "h2:1"
+          }
+        },
+        {
+          "cut": {
+            "side": "h2:2"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "cut": ["v1:B", "v1:C", "v2:A", "v2:B", "h1:1", "h1:2", "h1:3", "h2:1", "h2:2"]
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.3/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.4/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
   "type": "object",
@@ -197,6 +197,21 @@
           "required": [
             "from"
           ],
+          "unevaluatedProperties": false
+        },
+        "cut": {
+          "description": "Cuts along the sides between cells, which part the sheet: a part is the cells joined across sides that no cut, no wall and no hole parts.",
+          "type": "object",
+          "properties": {
+            "along": {
+              "description": "How far a cut runs from the side a move names: side, that side alone; part, along its line through the part it lies in, from edge to edge of the part, as a sheet of stamps is torn; line, along its whole line across the sheet. side where left out.",
+              "enum": [
+                "side",
+                "part",
+                "line"
+              ]
+            }
+          },
           "unevaluatedProperties": false
         }
       },
@@ -555,6 +570,54 @@
           "description": "The path is closed into a route, back on its first cell; the key is the most cells such a route visits. The scene allows the operation path.",
           "type": "object",
           "unevaluatedProperties": false
+        },
+        "parts": {
+          "description": "Met by every state; the key is the most parts the sheet is in, a part the cells joined across sides that no cut, no wall and no hole parts. On a sheet only to look at, its one state's parts.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "cut_ways": {
+          "description": "The sheet is cut into as many parts as named, each of as many cells, every side cut lying between two parts; the key counts the ways, two ways one where they part the same cells. The scene allows the operation cut alone, so that its states are the ways.",
+          "type": "object",
+          "properties": {
+            "parts": {
+              "description": "How many parts, at least 2; the cells that are no hole divide by it.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 676
+            }
+          },
+          "required": [
+            "parts"
+          ],
+          "unevaluatedProperties": false
+        },
+        "cells_apart": {
+          "description": "Every cell that is no hole is a part of its own; the key is the fewest cuts. The scene allows the operation cut.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "nodes": {
+          "description": "Met by every state; the key is the count of the nodes of the grid, the corners of the cells that are no hole, each once, the most there are. On a sheet only to look at, its one state's.",
+          "type": "object",
+          "properties": {
+            "edge": {
+              "description": "Only those on an edge: the sheet's own, a hole's, a wall or a side cut. Every one where left out.",
+              "type": "boolean"
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "sides": {
+          "description": "Met by every state; the key is the count of the sides of the cells that are no hole, each once, the most there are. On a sheet only to look at, its one state's.",
+          "type": "object",
+          "properties": {
+            "edge": {
+              "description": "Only those on an edge: the sheet's own, a hole's, a wall or a side cut. Every one where left out.",
+              "type": "boolean"
+            }
+          },
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -573,8 +636,18 @@
       "type": "string",
       "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6])$"
     },
+    "side": {
+      "description": "A side of a cell by its line and the row or column it lies beside: v0 to v26 the vertical lines from the sheet's left edge, a side on one named by its row's letter, as v2:B between B2 and B3; h0 to h26 the horizontal lines from its top edge, a side on one named by its column's number, as h1:3 between A3 and B3.",
+      "type": "string",
+      "pattern": "^(v(0|[1-9]|1[0-9]|2[0-6]):[A-Z]|h(0|[1-9]|1[0-9]|2[0-6]):([1-9]|1[0-9]|2[0-6]))$"
+    },
+    "node": {
+      "description": "A node of the grid, where a vertical line crosses a horizontal one, by the two lines, as v2:h1, the corner A2, A3, B2 and B3 share; v0 is the sheet's left edge, h0 its top edge.",
+      "type": "string",
+      "pattern": "^v(0|[1-9]|1[0-9]|2[0-6]):h(0|[1-9]|1[0-9]|2[0-6])$"
+    },
     "mark": {
-      "description": "What a cell carries: a colour, a whole number written in it, or both.",
+      "description": "What a cell, a node or a side carries: a colour, a whole number written in it, or both.",
       "type": "object",
       "properties": {
         "color": {
@@ -608,7 +681,7 @@
       }
     },
     "sheet": {
-      "description": "Rows and columns of cells, the cells cut out, the walls between cells, and the marks the cells carry.",
+      "description": "Rows and columns of cells, the cells cut out, the walls between cells, and the marks the cells, the nodes of the grid and the sides of cells carry.",
       "type": "object",
       "properties": {
         "rows": {
@@ -655,6 +728,30 @@
         "marks": {
           "description": "The marks the cells carry at the scene's start, none on a hole.",
           "$ref": "#/$defs/marks"
+        },
+        "node_marks": {
+          "description": "The marks the scene gives nodes of the grid, each by the node's name, none at a node with only holes beside it; no move changes them.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/node"
+          },
+          "additionalProperties": {
+            "description": "The mark of the place.",
+            "$ref": "#/$defs/mark",
+            "unevaluatedProperties": false
+          }
+        },
+        "side_marks": {
+          "description": "The marks the scene gives sides of cells, each by the side's name, none on a side with only holes beside it; no move changes them.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/side"
+          },
+          "additionalProperties": {
+            "description": "The mark of the place.",
+            "$ref": "#/$defs/mark",
+            "unevaluatedProperties": false
+          }
         },
         "numbers": {
           "description": "The sheet as a table of numbers: its cells numbered in reading order, A1 the first number, each next cell the next number, a hole too, though nothing lies on it; a row of the table is a row of the sheet.",
@@ -844,6 +941,20 @@
             "to"
           ],
           "unevaluatedProperties": false
+        },
+        "cut": {
+          "description": "A cut from a side between two cells, run as the scene has it.",
+          "type": "object",
+          "properties": {
+            "side": {
+              "description": "The side the cut starts from.",
+              "$ref": "#/$defs/side"
+            }
+          },
+          "required": [
+            "side"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -922,6 +1033,15 @@
             "$ref": "#/$defs/cell"
           },
           "minItems": 1
+        },
+        "cut": {
+          "description": "The sides cut, each once: the vertical lines' from the left, each from the top, then the horizontal lines' from the top, each from the left.",
+          "type": "array",
+          "items": {
+            "description": "A side cut.",
+            "$ref": "#/$defs/side"
+          },
+          "uniqueItems": true
         }
       },
       "required": [

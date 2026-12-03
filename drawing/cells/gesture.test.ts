@@ -1,11 +1,11 @@
 // The learner's gestures as moves, in Node: the lines by their names, a tap on a cell, of one
-// piece or two, of a path, and the side a fold by a tab lays over.
+// piece or two, of a path, a cut dragged across a side, and the side a fold by a tab lays over.
 import { describe, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { gridLine, gridLines } from "./geometry.ts";
-import { drop, foldMove, narrower, smaller, tabSide, tap } from "./gesture.ts";
+import { cutMove, drop, foldMove, narrower, smaller, tabSide, tap } from "./gesture.ts";
 import { type Picture, picture } from "./picture.ts";
 
 function shown(input: unknown, state?: State): Picture {
@@ -63,6 +63,16 @@ describe("a touch", () => {
     expect(tap(two, undefined, 0, "bishop")).toEqual({ selected: "bishop" });
     expect(tap(two, "bishop", 0, "bishop")).toEqual({});
     expect(tap(two, "bishop", 0, "knight")).toEqual({ selected: "knight" });
+  });
+
+  test("dragged from a cell onto the next one cuts the side between them", () => {
+    const cuts = shown({ sheet: { rows: 2, cols: 3 }, operations: { cut: {} } });
+    expect(cutMove(cuts, 1, 2)).toEqual({ cut: { side: "v2:A" } });
+    expect(cutMove(cuts, 4, 3)).toEqual({ cut: { side: "v1:B" } });
+    expect(cutMove(cuts, 5, 2)).toEqual({ cut: { side: "h1:3" } });
+    // From a row's end onto the next row's start, or onto a cell apart: no side between.
+    expect(cutMove(cuts, 2, 3)).toBeUndefined();
+    expect(cutMove(cuts, 0, 5)).toBeUndefined();
   });
 
   test("on a tab folds the sheet, or lays the paper's narrower part over", () => {

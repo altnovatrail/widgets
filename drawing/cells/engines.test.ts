@@ -132,7 +132,7 @@ function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * of a width's number to count the table out by it, a piece tapped and then its cell, a fold along a
  * line whose tab is left out dragged across the line in the sheet's middle row or column, or a fold
  * of paper dragged across its line there, from the cell beside the line on the side laid over to the
- * cell across it.
+ * cell across it, or a cut dragged from a cell beside its side onto the cell across it.
  */
 async function touch(page: Tab, scene: Vector["scene"], move: Step["move"]): Promise<void> {
   const at = await partsOf(page);
@@ -157,6 +157,16 @@ async function touch(page: Tab, scene: Vector["scene"], move: Step["move"]): Pro
     return drag(page, cell(k - 1, col), cell(k, col));
   }
   if (op === "paint") return click(page, at.get(inner.cell as string));
+  if (op === "cut") {
+    // "v2:B" lies between B2 and B3, "h1:3" between A3 and B3.
+    const [line, place] = (inner.side as string).split(":") as [string, string];
+    const k = Number(line.slice(1));
+    if (line.startsWith("v")) {
+      const row = letters.indexOf(place);
+      return drag(page, cell(row, k - 1), cell(row, k));
+    }
+    return drag(page, cell(k - 1, Number(place) - 1), cell(k, Number(place) - 1));
+  }
   if (op === "sieve") {
     // The cell that holds the width's number.
     const { cols, numbers } = scene.sheet as { cols: number; numbers: { first: number } };

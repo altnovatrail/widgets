@@ -1,11 +1,12 @@
 // The sheet of the kind cells: rows and columns of cells, cells cut out, walls between cells, and
-// the marks a cell carries — a colour, a number. A cell is named as the tasks of the course name
-// it: its row by a letter from the top, A to Z, and its column by a number from the left, 1 to 26,
+// the marks a cell, a node or a side of the grid carries — a colour, a number. A cell is named as
+// the tasks of the course name it: its row by a letter from the top, A to Z, and its column by a number from the left, 1 to 26,
 // so "B3" is the third cell of the second row. Inside, a cell is its index in reading order. A sheet
 // may be a table of numbers: its cells numbered in reading order from a first number, so that a row
 // of the table is a row of the sheet and the table's width the sheet's columns.
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
+import { isSheetNode, isSheetSide, nodeAt, nodePattern, sideAt, sidePattern } from "./side.js";
 
 /** The colours a cell may carry, by name: the drawing gives each its tone. */
 export const colors = ["red", "blue", "green", "yellow"] as const;
@@ -40,6 +41,10 @@ export interface Sheet {
   readonly walls: ReadonlySet<string>;
   /** The marks the scene gives its cells. */
   readonly marks: ReadonlyMap<number, Mark>;
+  /** The marks the scene gives nodes of the grid, by their names; none where it gives none. */
+  readonly nodeMarks?: ReadonlyMap<string, Mark>;
+  /** The marks the scene gives sides of cells, by their names; none where it gives none. */
+  readonly sideMarks?: ReadonlyMap<string, Mark>;
   /**
    * The number of the first cell, A1, where the sheet is a table of numbers: each cell holds the
    * number after the one before it in reading order, a hole too, though nothing lies on it.
@@ -177,12 +182,18 @@ export function readMark(value: unknown, path: string, errors: SceneError[]): Ma
 
 /**
  * The sheet of a scene: its size, its holes — never every cell —, its walls between cells side by
- * side and off the holes, and the marks of its cells, none on a hole; no cell named twice; and
- * the first number, where it is a table of numbers.
+ * side and off the holes, and the marks of its cells, none on a hole, and of its nodes and sides,
+ * none beside holes alone; no cell named twice; and the first number, where it is a table of numbers.
  */
 export function readSheet(value: unknown, path: string, errors: SceneError[]): Sheet | undefined {
   const before = errors.length;
-  const o = object(value, path, errors, ["rows", "cols"], ["holes", "walls", "marks", "numbers"]);
+  const o = object(
+    value,
+    path,
+    errors,
+    ["rows", "cols"],
+    ["holes", "walls", "marks", "node_marks", "side_marks", "numbers"],
+  );
   if (o === undefined) {
     return undefined;
   }
@@ -247,6 +258,24 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     }
   }
 
+  const placed: Sheet = { ...bare, holes };
+  const nodeMarks = readPlaceMarks(o.node_marks, pointer(path, "node_marks"), errors, {
+    pattern: nodePattern,
+    what: "a node's name, as v1:h1",
+    on: (name) => {
+      const node = nodeAt(placed, name);
+      return node !== undefined && isSheetNode(placed, node);
+    },
+  });
+  const sideMarks = readPlaceMarks(o.side_marks, pointer(path, "side_marks"), errors, {
+    pattern: sidePattern,
+    what: "a side's name, as v1:A or h1:1",
+    on: (name) => {
+      const side = sideAt(placed, name);
+      return side !== undefined && isSheetSide(placed, side);
+    },
+  });
+
   let first: number | undefined;
   if (o.numbers !== undefined) {
     const numbersPath = pointer(path, "numbers");
@@ -260,9 +289,42 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
   if (errors.length > before) {
     return undefined;
   }
-  return first === undefined
-    ? { rows, cols, holes, walls, marks }
-    : { rows, cols, holes, walls, marks, first };
+  return {
+    rows,
+    cols,
+    holes,
+    walls,
+    marks,
+    ...(nodeMarks.size > 0 ? { nodeMarks } : {}),
+    ...(sideMarks.size > 0 ? { sideMarks } : {}),
+    ...(first === undefined ? {} : { first }),
+  };
+}
+
+/**
+ * The marks of nodes or of sides, by the place's name: each name matches the pattern, which
+ * admits one name for each place, and names a place on the sheet with a cell beside it that is no
+ * hole.
+ */
+function readPlaceMarks(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  places: { readonly pattern: RegExp; readonly what: string; on(name: string): boolean },
+): ReadonlyMap<string, Mark> {
+  const marks = new Map<string, Mark>();
+  const members = value === undefined ? {} : (map(value, path, errors) ?? {});
+  for (const [name, item] of Object.entries(members)) {
+    const at = pointer(path, name);
+    const mark = readMark(item, at, errors);
+    if (string(name, at, errors, places.pattern, places.what) === undefined) continue;
+    if (!places.on(name)) {
+      errors.push({ path: at, message: "off the sheet, or beside holes alone: a mark on nothing" });
+    } else if (mark !== undefined) {
+      marks.set(name, mark);
+    }
+  }
+  return marks;
 }
 
 /** The marks as a state holds them: a member for each marked cell, by its name. */

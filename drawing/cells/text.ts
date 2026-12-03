@@ -42,6 +42,10 @@ const reasons: Record<Language, Record<string, string>> = {
     visited: "The path has been on that cell already.",
     closed: "The route is closed: no more steps.",
     "no-path": "The path is not on the sheet.",
+    "not-between": "There is no side between two cells there.",
+    "beside-hole": "A hole lies there: no side to cut.",
+    cut: "That side is cut already.",
+    "no-cut": "The cuts are not on the sheet.",
   },
   ru: {
     hole: "На дырку ничего не ложится.",
@@ -64,6 +68,10 @@ const reasons: Record<Language, Record<string, string>> = {
     visited: "Путь уже был на этой клетке.",
     closed: "Маршрут замкнут: шагать дальше нельзя.",
     "no-path": "Пути нет на листе.",
+    "not-between": "Там нет стороны между двумя клетками.",
+    "beside-hole": "Там дырка: резать нечего.",
+    cut: "Эта сторона уже разрезана.",
+    "no-cut": "Разрезов нет на листе.",
   },
 };
 

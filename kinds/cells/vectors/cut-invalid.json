@@ -1,0 +1,48 @@
+{
+  "description": "An invalid scene of cuts: a way to run a cut that is none, a mark on a node beside holes alone and on a side off the sheet, and a goal of ways into parts that do not divide the cells, beside paint. The kind names every error by its JSON Pointer and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "holes": ["A1"],
+      "node_marks": {
+        "v0:h0": {
+          "color": "red"
+        }
+      },
+      "side_marks": {
+        "v3:A": {
+          "color": "blue"
+        }
+      }
+    },
+    "operations": {
+      "cut": {
+        "along": "edge"
+      },
+      "paint": {
+        "color": "red"
+      }
+    },
+    "goal": {
+      "cut_ways": {
+        "parts": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/node_marks/v0:h0",
+        "message": "off the sheet, or beside holes alone: a mark on nothing"
+      },
+      {
+        "path": "/sheet/side_marks/v3:A",
+        "message": "off the sheet, or beside holes alone: a mark on nothing"
+      }
+    ]
+  }
+}

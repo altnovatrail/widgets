@@ -1,0 +1,142 @@
+{
+  "description": "The course's task gaps-56-d2-1: a cake cut straight from edge to edge 3 times along and 4 times across, laid as a sheet of 4 rows of 5 whose lines are the places of the cuts. Each cut runs along its whole line; the goal asks the most pieces, 20, the task's key, once every line is cut. The sequence cuts a line each way; a line cut already is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 5
+    },
+    "operations": {
+      "cut": {
+        "along": "line"
+      }
+    },
+    "goal": {
+      "parts": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": []
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v2:C"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "v2:B", "v2:C", "v2:D"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "v2:B", "v2:C", "v2:D", "h1:1", "h1:2", "h1:3", "h1:4", "h1:5"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        "refused": "cut"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "side": "v1:A"
+          }
+        },
+        {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        {
+          "cut": {
+            "side": "v3:A"
+          }
+        },
+        {
+          "cut": {
+            "side": "v4:A"
+          }
+        },
+        {
+          "cut": {
+            "side": "h1:1"
+          }
+        },
+        {
+          "cut": {
+            "side": "h2:1"
+          }
+        },
+        {
+          "cut": {
+            "side": "h3:1"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "cut": [
+          "v1:A",
+          "v1:B",
+          "v1:C",
+          "v1:D",
+          "v2:A",
+          "v2:B",
+          "v2:C",
+          "v2:D",
+          "v3:A",
+          "v3:B",
+          "v3:C",
+          "v3:D",
+          "v4:A",
+          "v4:B",
+          "v4:C",
+          "v4:D",
+          "h1:1",
+          "h1:2",
+          "h1:3",
+          "h1:4",
+          "h1:5",
+          "h2:1",
+          "h2:2",
+          "h2:3",
+          "h2:4",
+          "h2:5",
+          "h3:1",
+          "h3:2",
+          "h3:3",
+          "h3:4",
+          "h3:5"
+        ]
+      }
+    ]
+  }
+}

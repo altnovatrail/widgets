@@ -189,8 +189,8 @@ describe("the file of handles of cells", () => {
     expect(() => show.spec("fly")).toThrow(/no handle fly/);
   });
 
-  test("names a cell and a line by the patterns of the kind's schema", () => {
-    const defs = kindSchema.$defs as { cell: { pattern: string } };
+  test("names a cell, a line and a side by the patterns of the kind's schema", () => {
+    const defs = kindSchema.$defs as { cell: { pattern: string }; side: { pattern: string } };
     const line = JSON.stringify(kindSchema).match(/"pattern":"(\^\[vh\][^"]*)"/)?.[1];
     const patterns = new Set<string>();
     const walk = (node: unknown): void => {
@@ -201,7 +201,7 @@ describe("the file of handles of cells", () => {
       }
     };
     for (const handle of cellsHandles) walk(handle.inputSchema);
-    expect([...patterns].sort()).toEqual([defs.cell.pattern, line].sort());
+    expect([...patterns].sort()).toEqual([defs.cell.pattern, line, defs.side.pattern].sort());
   });
 
   test("has a handle for the moves of every operation of the registry", () => {
@@ -262,6 +262,7 @@ describe("the handles of cells through the shell", () => {
       counter: { to: "A2" },
       sieve: { by: 2 },
       path: { to: "A2" },
+      cut: { side: "v1:A" },
       paper_fold: { line: "v2", lay: "left" },
       paper_punch: { cell: "A1" },
     };

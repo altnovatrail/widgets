@@ -2,6 +2,7 @@
 // listed here, with the next minor version: nothing else of the kind changes for it.
 import { bishop, bishopOn, bishopReach } from "./bishop.js";
 import { counter, counterIn, counterMissed } from "./counter.js";
+import { cellsApart, cut, cutWays, nodes, parts, sides } from "./cut.js";
 import { area, perimeter } from "./figure.js";
 import { fold } from "./fold.js";
 import { paperHoles } from "./holes.js";
@@ -17,8 +18,8 @@ import { step, stepOn, stepReach } from "./step.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "2.3",
-  operations: [fold, paint, step, knight, bishop, paper, counter, sieve, path],
+  version: "2.4",
+  operations: [fold, paint, step, knight, bishop, paper, counter, sieve, path, cut],
   goals: [
     allPainted,
     cellsPainted,
@@ -39,5 +40,10 @@ export const registry: Registry = {
     pathTo,
     pathCount,
     pathClosed,
+    parts,
+    cutWays,
+    cellsApart,
+    nodes,
+    sides,
   ],
 };

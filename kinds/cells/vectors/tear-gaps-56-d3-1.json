@@ -1,0 +1,84 @@
+{
+  "description": "The course's task gaps-56-d3-1 by its simpler case: a strip of 3 stamps torn into single stamps, each tear running along its line through the piece it splits. The goal is every cell a part of its own; the fewest tears, 2, one fewer than the stamps, as the task's 39 for 5 rows of 8, whose sheet passes the kind's limit. The sequence tears both lines; a tear along a line torn already is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3
+    },
+    "operations": {
+      "cut": {
+        "along": "part"
+      }
+    },
+    "goal": {
+      "cells_apart": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        "refused": "cut"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v1:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:A", "v2:A"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "side": "v1:A"
+          }
+        },
+        {
+          "cut": {
+            "side": "v2:A"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "cut": ["v1:A", "v2:A"]
+      }
+    ]
+  }
+}

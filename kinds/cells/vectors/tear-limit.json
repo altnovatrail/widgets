@@ -1,0 +1,56 @@
+{
+  "description": "The course's sheet of stamps of gaps-56-d3-1, 5 rows of 8, torn along its lines into single stamps: its states, every way the tears have split it, pass the kind's limit, so the scene does not decide; its tears are still played. The first tear splits the whole sheet down v4; the next, from the side h2:1, splits the left half alone.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 8
+    },
+    "operations": {
+      "cut": {
+        "along": "part"
+      }
+    },
+    "goal": {
+      "cells_apart": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v4:C"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v4:A", "v4:B", "v4:C", "v4:D", "v4:E"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v4:A", "v4:B", "v4:C", "v4:D", "v4:E", "h2:1", "h2:2", "h2:3", "h2:4"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "limit"
+  }
+}

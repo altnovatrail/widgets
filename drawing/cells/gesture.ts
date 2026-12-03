@@ -2,7 +2,7 @@
 // has found what they fall on: a tap on a cell paints it, counts the table out by its number,
 // moves a piece there, steps the path onto it or punches the paper; a fold along a line, by its
 // tab, a key or a drag, folds the sheet or lays a side of the paper over; a piece dragged onto a
-// cell goes there; the arrows take the keyboard's cursor from cell to cell. The rules then take the
+// cell goes there; a drag from a cell onto the next one cuts the side between them; the arrows take the keyboard's cursor from cell to cell. The rules then take the
 // move or refuse it: the drawing never judges one.
 import type { Move } from "../../kinds/cells/kind.js";
 import type { GridLine } from "./geometry.js";
@@ -68,6 +68,21 @@ export function tap(
 /** A piece dragged onto a cell. */
 export function drop(picture: Picture, piece: string, index: number): Move {
   return { [piece]: { to: cell(picture, index) } };
+}
+
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/**
+ * A drag from a cell onto a cell beside it, where the scene cuts: the cut from the side between
+ * them, named by its line and the row or column it lies beside; undefined for cells apart.
+ */
+export function cutMove(picture: Picture, from: number, to: number): Move | undefined {
+  const [a, b] = [Math.min(from, to), Math.max(from, to)];
+  const [row, col] = [Math.floor(a / picture.cols), a % picture.cols];
+  if (b === a + 1 && col < picture.cols - 1)
+    return { cut: { side: `v${col + 1}:${letters[row]}` } };
+  if (b === a + picture.cols) return { cut: { side: `h${row + 1}:${col + 1}` } };
+  return undefined;
 }
 
 /** The name of a side of a line, as a fold of paper lays it. */
