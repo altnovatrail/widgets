@@ -40,6 +40,29 @@ describe("a touch", () => {
     expect(drop(step, "step", 2)).toEqual({ step: { to: "A3" } });
   });
 
+  test("beside paint or a piece chooses the path's end first, as a piece; alone, a closed route is refused", () => {
+    const painted = shown({
+      sheet: { rows: 2, cols: 2 },
+      operations: { paint: { color: "red" }, path: { from: "A1" } },
+    });
+    expect(tap(painted, undefined, 1)).toEqual({ move: { paint: { cell: "A2" } } });
+    expect(tap(painted, undefined, 0)).toEqual({ selected: "path" });
+    expect(tap(painted, "path", 1)).toEqual({ move: { path: { to: "A2" } } });
+    const beside = shown({
+      sheet: { rows: 2, cols: 2 },
+      operations: { step: { cell: "B2" }, path: { from: "A1" } },
+    });
+    expect(tap(beside, undefined, 1)).toEqual({});
+    expect(tap(beside, "step", 1)).toEqual({ move: { step: { to: "A2" } } });
+    expect(tap(beside, "path", 2)).toEqual({ move: { path: { to: "B1" } } });
+    const closed = shown(
+      { sheet: { rows: 2, cols: 2 }, operations: { path: { from: "A1" } } },
+      { marks: {}, path: ["A1", "A2", "B2", "B1", "A1"] },
+    );
+    expect(closed.pieces).toEqual([]);
+    expect(tap(closed, undefined, 1)).toEqual({ move: { path: { to: "A2" } } });
+  });
+
   test("on a cell of a table of numbers counts it out by the cell's number, or moves the counter", () => {
     const table = { rows: 2, cols: 3, numbers: { first: 1 } };
     const sieve = shown({ sheet: table, operations: { sieve: { by: [2, 3] } } });

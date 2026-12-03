@@ -111,6 +111,10 @@ describe("what a vector draws", () => {
     expect(chosen({ step: {}, paint: {} }, { step_at: "A1" })).toBe(true);
     expect(chosen({ step: {} }, { step_at: "A1" })).toBe(false);
     expect(chosen({ paint: {}, fold: {} }, {})).toBe(false);
+    // The path's end is chosen as a piece is.
+    expect(chosen({ path: {}, paint: {} }, { path: ["A1"] })).toBe(true);
+    expect(chosen({ path: {}, step: {} }, { path: ["A1"], step_at: "A1" })).toBe(true);
+    expect(chosen({ path: {} }, { path: ["A1"] })).toBe(false);
   });
 
   test("is nothing for a vector the kind does not take", () => {

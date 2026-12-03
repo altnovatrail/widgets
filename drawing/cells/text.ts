@@ -16,8 +16,8 @@ const colors: Record<Language, Record<string, string>> = {
 };
 
 const pieces: Record<Language, Record<string, string>> = {
-  en: { step: "Piece", knight: "Knight", bishop: "Bishop", counter: "Counter" },
-  ru: { step: "Фишка", knight: "Конь", bishop: "Слон", counter: "Счётчик" },
+  en: { step: "Piece", knight: "Knight", bishop: "Bishop", counter: "Counter", path: "Path's end" },
+  ru: { step: "Фишка", knight: "Конь", bishop: "Слон", counter: "Счётчик", path: "Конец пути" },
 };
 
 const reasons: Record<Language, Record<string, string>> = {
@@ -82,7 +82,14 @@ const words = {
     view: (to: "table" | "above") => (to === "above" ? "View from above" : "View on the table"),
     refused: "That move is not allowed.",
     hole: "hole",
-    aim: { paint: "to paint", punch: "to punch through", number: "the cell asked" },
+    aim: {
+      paint: "to paint",
+      punch: "to punch through",
+      number: "the cell asked",
+      end: "the path to end here",
+    },
+    through: "the path to pass here",
+    onPath: "on the path",
     target: (piece: string) => `${piece}'s goal`,
     punched: "punched",
     folded: "folded over",
@@ -107,7 +114,14 @@ const words = {
     view: (to: "table" | "above") => (to === "above" ? "Вид сверху" : "Вид на столе"),
     refused: "Так ходить нельзя.",
     hole: "дырка",
-    aim: { paint: "закрасить", punch: "проколоть", number: "искомая клетка" },
+    aim: {
+      paint: "закрасить",
+      punch: "проколоть",
+      number: "искомая клетка",
+      end: "здесь путь кончается",
+    },
+    through: "здесь путь проходит",
+    onPath: "на пути",
     target: (piece: string) => `цель: ${piece.toLowerCase()}`,
     punched: "проколота",
     folded: "сверху сложенная часть",
@@ -149,7 +163,9 @@ export function placeLabel(place: Place, picture: Picture, lang: Language): stri
   if (place.mark?.color !== undefined) parts.push(colors[lang][place.mark.color] as string);
   if (place.mark?.number !== undefined) parts.push(String(place.mark.number));
   if (place.punched) parts.push(said.punched);
+  if (place.onPath) parts.push(said.onPath);
   if (place.goal) parts.push(said.aim[picture.aim]);
+  if (place.through) parts.push(said.through);
   for (const name of place.targets) parts.push(said.target(pieceName(name, lang)));
   for (const piece of picture.pieces) {
     if (piece.cell === place.index) parts.push(pieceName(piece.name, lang));

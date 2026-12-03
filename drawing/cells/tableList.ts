@@ -1,7 +1,7 @@
 // What the canvas draws of the sheet in perspective, worked out apart from the document as a list
 // in the order it is drawn — the sheet's shadow, the names of its rows and columns lying on the
 // table, its cells with what lies on them, its walls, the mirror line or the centre of a turn, the
-// tabs of its lines, the flap turning over a line, farthest cell first, and the pieces —, and over
+// path, the tabs of its lines, the flap turning over a line, farthest cell first, and the pieces —, and over
 // it the marks and the cells' names, each item with its points already on the canvas and its
 // colour a token of the look with a shade. The canvas only plays the list through `replay`. A sheet
 // that folds and is painted is the prototype's, in its order, numbers and tones, which the tests
@@ -126,6 +126,15 @@ export interface TableCell {
   readonly punched?: boolean;
   /** The pieces whose goal is to stand here, each by its glyph's name. */
   readonly targets?: readonly string[];
+  /** The goal names it for the path to pass: outlined as a goal's cell, dashed. */
+  readonly through?: boolean;
+}
+
+/** The path as the canvas shows it: its points on the plane, through its cells' middles, in order. */
+export interface TablePath {
+  readonly points: readonly Vec3[];
+  /** Closed into a route: its last point is its first, and it has no end to draw on from. */
+  readonly closed: boolean;
 }
 
 /** A piece as the canvas shows it: its glyph's name, its centre on the plane and its diameter in cells. */
@@ -159,6 +168,7 @@ export interface TableSheet {
   /** The goal asks for a quarter turn about the sheet's centre. */
   readonly turn?: boolean;
   readonly pieces?: readonly TablePiece[];
+  readonly path?: TablePath;
 }
 
 /** The flap turning over a line: its cells and what they carried as the fold began. */
@@ -406,6 +416,36 @@ function glyphOn(name: string, at: Vec3, size: number): Vec3[][] {
 export const WALL = 0.125;
 
 /**
+ * The path's look, in cells: its line's width, about a wall's, though it crosses no side; the dot
+ * it starts from; the disc of its end, which a finger draws on from, and the hollow in it.
+ */
+export const PATH_LINE = 0.14;
+export const PATH_START = 0.15;
+export const PATH_END = 0.46;
+const PATH_HOLLOW = 0.07;
+
+/**
+ * A band of the plane from a point to another, of a width, with round ends: a segment of the
+ * path's line, whose round ends join the next one at their cell's middle. A segment of no length
+ * is a disc.
+ */
+export function bandOutline(a: Vec3, b: Vec3, width: number): Vec3[] {
+  const r = width / 2;
+  const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const points: Vec3[] = [];
+  for (const [at, from] of [
+    [b, angle - Math.PI / 2],
+    [a, angle + Math.PI / 2],
+  ] as const) {
+    for (let i = 0; i <= 8; i++) {
+      const t = from + (i * Math.PI) / 8;
+      points.push([at[0] + r * Math.cos(t), at[1] + r * Math.sin(t), 0]);
+    }
+  }
+  return points;
+}
+
+/**
  * A wall's outline on the plane, between two cells side by side — below the cell at row, col, or
  * to its right —: a band of the wall's width with round ends, an end at the sheet's border drawn in
  * by half the width, so that the wall keeps to the sheet; an end inside the sheet stays where it
@@ -432,6 +472,20 @@ export function wallOutline(wall: Wall, rows: number, cols: number): Vec3[] {
     points.push(on(b + r * Math.cos(angle), r * Math.sin(angle)));
   }
   return points;
+}
+
+/**
+ * A line's points where it turns, its ends among them: a run straight on is one band, since two
+ * bands meeting edge to edge show a seam where the canvas smooths both edges.
+ */
+export function corners(points: readonly Vec3[]): Vec3[] {
+  return points.filter((p, n) => {
+    const a = points[n - 1];
+    const b = points[n + 1];
+    if (a === undefined || b === undefined) return true;
+    const [ux, uy, vx, vy] = [p[0] - a[0], p[1] - a[1], b[0] - p[0], b[1] - p[1]];
+    return Math.abs(ux * vy - uy * vx) > 1e-9 || ux * vx + uy * vy <= 0;
+  });
 }
 
 /**
@@ -509,7 +563,7 @@ export function layersText(layers: number): string {
 /**
  * The list the canvas draws, in its order: the sheet's shadow, the names of the columns along the
  * near edge and of the rows along the left one, each cell with what lies on it, the paper under
- * the flap shaded, the paper's border, the walls, the mirror line or the turn's sign, each line's
+ * the flap shaded, the paper's border, the walls, the mirror line or the turn's sign, the path, each line's
  * mark and tab — where tabs would crowd, a line's left out but while it is lit or marked —, the flap,
  * opaque, lit by lighting, and the pieces. dpr is the canvas's pixels to a CSS pixel, which
  * widths, the least size of words and the tabs' radius and gaps go by.
@@ -628,6 +682,9 @@ export function tableList(
         items.push(stroke(outline, { token: cell.goalUnder }, 4.5));
         items.push(stroke(outline, { token: cell.goal }, 2, [4, 3]));
       } else items.push(stroke(outline, { token: cell.goal }, 1.2));
+    }
+    if (cell.through === true) {
+      items.push(stroke(inset(rows, cols, i, 0.12), { token: "violet" }, 1.2, [4, 3]));
     }
     for (const target of cell.targets ?? []) {
       for (const outline of glyphOn(target, middle, 0.62)) {
@@ -753,6 +810,19 @@ export function tableList(
     );
   }
 
+  // The path lies on the paper as a band of the plane, narrowing with the far rows as the cells
+  // and walls do, from the dot it starts on; its end is a piece, drawn with the pieces.
+  if (sheet.path !== undefined) {
+    const points = corners(sheet.path.points);
+    for (let n = 1; n < points.length; n++) {
+      items.push(
+        fill(bandOutline(points[n - 1] as Vec3, points[n] as Vec3, PATH_LINE), { token: "piece" }),
+      );
+    }
+    const [start] = points;
+    if (start !== undefined) items.push(fill(circle(start, PATH_START), { token: "piece" }));
+  }
+
   // A line whose tab crowded tabs leave out shows it while it is lit, marked or folding.
   const kept = new Set([...sheet.on, ...(sheet.marked ?? []), ...(flap ? [flap.line.name] : [])]);
   for (const { line, at: tab, shown } of tabSpots(
@@ -872,6 +942,10 @@ export function tableList(
         ? stroke(disc, { token: "amber" }, 3)
         : stroke(disc, { token: "surface" }, 1.5),
     );
+    if (piece.name === "path") {
+      items.push(fill(circle(piece.at, PATH_HOLLOW), { token: "paper" }));
+      continue;
+    }
     for (const outline of glyphOn(piece.name, piece.at, piece.size)) {
       items.push(fill(outline, { token: "piece-glyph" }));
     }

@@ -27,8 +27,9 @@ export interface Tapped {
  * piece chooses it, or lets it go if it was chosen — the piece touched, where the tap names one,
  * else the next piece on the same cell on the next tap; else the cell is painted
  * where the scene paints, the table's numbers are counted out by the cell's number where the scene
- * has a sieve, its one piece goes there where it has one, the path steps onto it where the scene
- * draws one, and the paper is punched there where it folds paper.
+ * has a sieve, its one piece goes there where it has one, the path's end among them, and the paper
+ * is punched there where it folds paper. The path's end is a piece of the picture: beside paint or
+ * another piece it is chosen first, and alone it is the one piece.
  */
 export function tap(
   picture: Picture,
@@ -58,7 +59,10 @@ export function tap(
   if (picture.pieces.length === 1 && only !== undefined) {
     return { move: { [only.name]: { to: cell(picture, index) } } };
   }
-  if (picture.operations.has("path")) return { move: { path: { to: cell(picture, index) } } };
+  // A closed route has no end to choose: a step on is the rules' to refuse, where no piece is left.
+  if (picture.operations.has("path") && picture.pieces.length === 0) {
+    return { move: { path: { to: cell(picture, index) } } };
+  }
   if (picture.operations.has("paper") && !picture.opened) {
     return { move: { paper: { punch: { cell: cell(picture, index) } } } };
   }

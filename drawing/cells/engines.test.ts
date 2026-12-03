@@ -630,6 +630,30 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     },
   );
 
+  test(
+    "draws a path by a drag from its end, from both places, and drawn back takes back the drag's own step",
+    slow,
+    async () => {
+      const scene = named("route-par-56-d3-3.json").scene;
+      for (const turned of [false, true]) {
+        await open(scene);
+        if (turned) await other();
+        const at = await parts();
+        const [a1, a3, b3] = [centre(at.get("A1")), centre(at.get("A3")), centre(at.get("B3"))];
+        await tab.mouse.move(a1.x, a1.y);
+        await tab.mouse.down();
+        await tab.mouse.move(a3.x, a3.y, { steps: 8 });
+        await tab.mouse.move(b3.x, b3.y, { steps: 8 });
+        await tab.mouse.move(a3.x, a3.y, { steps: 8 });
+        await tab.mouse.up();
+        // A2, A3 and B3 drawn, then B3 taken back by the shell's undo.
+        expect(await stateAt(4), `${turned}`).toEqual({ marks: {}, path: ["A1", "A2", "A3"] });
+        await quiet();
+        expect((await messages()).filter((m) => m.method === "state")).toHaveLength(4);
+      }
+    },
+  );
+
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(vectors[0]?.vector.scene);
     const frame = await widgetFrame(tab);

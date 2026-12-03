@@ -44,8 +44,10 @@ import {
   LIGHTING,
   type Lighting,
   markList,
+  PATH_END,
   ringed,
   type TableFlap,
+  type TablePath,
   type TablePiece,
   type TableSheet,
   tableList,
@@ -87,6 +89,68 @@ export const COUNT_LONGEST = 1000;
 /** The piece that counts its way along a table, in the reading order, as it goes to its cell. */
 const COUNTER = "counter";
 
+/** The path's end, which a tap chooses as a piece and a drag from it draws the path on. */
+const PATH = "path";
+
+/**
+ * How far past a side of the path's end, in cells, a drag from it goes before it steps across:
+ * a finger wavering on the side steps no way and back.
+ */
+export const STEP_PAST = 0.2;
+
+/**
+ * The cells a drag from the path's end steps onto as it reaches a point of the plane, in order: along
+ * the row or the column the point lies in — the end's own, the point no farther across than half a
+ * cell —, to the cell the point lies in, each one once the point is STEP_PAST into it, so that a
+ * quick drag along a row steps through every cell it passed; none where the point lies off both,
+ * as it does past a corner, until it comes into a row or a column of the end.
+ */
+export function pathSteps(rows: number, cols: number, end: number, at: Vec3): readonly number[] {
+  const [x, y] = centre(rows, cols, end);
+  const dx = at[0] - x;
+  const dy = at[1] - y;
+  const across = Math.abs(dx) >= Math.abs(dy);
+  if (Math.abs(across ? dy : dx) >= 0.5) return [];
+  const along = across ? dx : dy;
+  const n = Math.floor(Math.abs(along) + 0.5 - STEP_PAST);
+  const [row, col] = [Math.floor(end / cols), end % cols];
+  const cells: number[] = [];
+  for (let k = 1; k <= n; k++) {
+    // The plane's y runs toward the far edge, the rows' the other way.
+    const r = across ? row : row - Math.sign(along) * k;
+    const c = across ? col + Math.sign(along) * k : col;
+    if (r < 0 || r >= rows || c < 0 || c >= cols) break;
+    cells.push(r * cols + c);
+  }
+  return cells;
+}
+
+/**
+ * Whether a change of the path is a drag's own — a step it asked, the step back it asked, or none,
+ * as a refusal lays the state again —, counting the steps it may take back; a step back lets its
+ * step be asked again.
+ */
+function follows(
+  pressed: Pressed,
+  before: readonly number[] | undefined,
+  after: readonly number[] | undefined,
+): boolean {
+  if (before === undefined || after === undefined) return false;
+  const [short, long] = before.length <= after.length ? [before, after] : [after, before];
+  if (long.length - short.length > 1 || short.some((cell, i) => long[i] !== cell)) return false;
+  const last = (cells: readonly number[]) => cells[cells.length - 1];
+  if (after.length > before.length) {
+    if (!pressed.asked.has(`${last(before)}>${last(after)}`)) return false;
+    pressed.drew += 1;
+  } else if (after.length < before.length) {
+    if (!pressed.backing) return false;
+    pressed.backing = false;
+    pressed.drew -= 1;
+    pressed.asked.delete(`${last(after)}>${last(before)}`);
+  }
+  return true;
+}
+
 /** How long a piece takes to go from a cell to another, in milliseconds. */
 export function slideTime(counts: boolean, from: number, to: number): number {
   if (!counts) return SLIDE;
@@ -113,8 +177,9 @@ export function countedAt(rows: number, cols: number, from: number, to: number, 
 
 /**
  * Where each piece on a cell stands, on the plane: alone in the cell's middle, its disc 0.72 of
- * a cell across, the counter's ring 0.9 round the cell's number, or two to a cell side by side,
- * half a cell across, the first to the far left.
+ * a cell across, the counter's ring 0.9 round the cell's number, the path's end smaller, so that
+ * the line reads into it, or two to a cell side by side, half a cell across at most, the first to
+ * the far left.
  */
 export function pieceSpots(picture: Picture): ReadonlyMap<string, TablePiece> {
   const spots = new Map<string, TablePiece>();
@@ -123,10 +188,11 @@ export function pieceSpots(picture: Picture): ReadonlyMap<string, TablePiece> {
     const here = picture.pieces.filter((p) => p.cell === piece.cell);
     const shift = here.length > 1 ? (here.indexOf(piece) % 2 === 0 ? -0.22 : 0.22) : 0;
     const [x, y] = centre(picture.rows, picture.cols, piece.cell);
+    const alone = ringed(piece.name) ? 0.9 : piece.name === PATH ? PATH_END : 0.72;
     spots.set(piece.name, {
       name: piece.name,
       at: [x + shift, y - shift, 0],
-      size: here.length > 1 ? 0.5 : ringed(piece.name) ? 0.9 : 0.72,
+      size: here.length > 1 ? Math.min(0.5, alone) : alone,
       selected: false,
     });
   }
@@ -174,13 +240,17 @@ export interface CanvasSize {
 /**
  * What a touch or a key asks of the sheet: a fold along a line with a side laid over; a tap on a
  * cell, on the piece it touched where it touched one; a piece dragged onto a cell; a drag from a
- * cell onto another that lifts no flap, where the scene cuts.
+ * cell onto another that lifts no flap, where the scene cuts; the path drawn on by a drag from its
+ * end, step by step until the rules refuse one, or its last step, which this drag drew, taken back
+ * by the shell's undo.
  */
 export type Touch =
   | { readonly kind: "fold"; readonly line: GridLine; readonly side: Side }
   | { readonly kind: "cell"; readonly index: number; readonly piece?: string }
   | { readonly kind: "drop"; readonly piece: string; readonly index: number }
-  | { readonly kind: "cut"; readonly from: number; readonly to: number };
+  | { readonly kind: "cut"; readonly from: number; readonly to: number }
+  | { readonly kind: "path"; readonly to: readonly number[] }
+  | { readonly kind: "back" };
 
 /** One frame: what the canvas draws, whether the parts move, and whether more frames are wanted. */
 export interface Frame {
@@ -204,7 +274,9 @@ interface Turning {
 
 // A pointer pressed on the sheet: where on the canvas and on the table it went down, the cell
 // there and the piece it took, when the flap last followed it, whether it has gone far enough to
-// be a drag, and where on the table it is now.
+// be a drag, and where on the table it is now; for a drag from the path's end, how many steps it
+// drew and may take back, each step it asked, by its cells, so that a refusal is said once, and
+// whether it asked a step back not yet taken.
 interface Pressed {
   readonly at: Vec2;
   readonly from: Vec3;
@@ -213,6 +285,9 @@ interface Pressed {
   t: number;
   lifted: boolean;
   to: Vec3;
+  drew: number;
+  readonly asked: Set<string>;
+  backing: boolean;
 }
 
 /** A fit this near the one wanted is taken for it: a hundredth of a percent of its scale, a twentieth of a pixel. */
@@ -327,18 +402,26 @@ export class TablePlay {
     const fresh = inked(before, picture);
     const aim = this.#aim;
     const dropped = this.#dropped;
+    // A drag drawing the path goes on through the steps it draws and takes back, and through a
+    // refusal, which lays the state as it was; any other change ends it.
+    const drawing =
+      this.#pressed?.piece === PATH && this.#pressed.lifted ? this.#pressed : undefined;
     this.#aim = undefined;
     this.#dropped = undefined;
     this.#selected = undefined;
     this.#slide = undefined;
     this.#picture = picture;
     this.#pressed = undefined;
+    if (drawing !== undefined && follows(drawing, before.path?.cells, picture.path?.cells)) {
+      this.#pressed = drawing;
+    }
     const [name] = Object.keys(move ?? {});
     const inner = (move as Record<string, Record<string, unknown>> | undefined)?.[name ?? ""];
     const paper = inner?.fold as { line?: unknown; lay?: unknown } | undefined;
     const named = name === "paper" ? paper?.line : name === "fold" ? inner?.line : undefined;
     const line = typeof named === "string" ? gridLine(named) : undefined;
-    if (animate && name !== undefined && line === undefined) {
+    // A step the drag draws is laid at once: the end keeps up with the finger.
+    if (animate && name !== undefined && line === undefined && this.#pressed === undefined) {
       const from = pieceSpots(before).get(name);
       const a = before.pieces.find((p) => p.name === name)?.cell;
       const b = picture.pieces.find((p) => p.name === name)?.cell;
@@ -613,6 +696,8 @@ export class TablePlay {
     const color = shown.color;
     const mirror = shown.mirror === undefined ? undefined : gridLine(shown.mirror);
     const papered = shown.operations.has("paper");
+    const pieces = this.#pieces(now);
+    const path = this.#line(pieces);
     return {
       rows: shown.rows,
       cols: shown.cols,
@@ -637,6 +722,7 @@ export class TablePlay {
           layers: place.layers,
           punched: place.punched,
           targets: place.targets,
+          ...(place.through ? { through: true } : {}),
         };
       }),
       lines: shown.lines,
@@ -649,8 +735,21 @@ export class TablePlay {
       walls: shown.walls,
       ...(mirror === undefined ? {} : { mirror }),
       turn: shown.turn,
-      pieces: this.#pieces(now),
+      pieces,
+      ...(path === undefined ? {} : { path }),
     };
+  }
+
+  // The path's line through its cells' middles, its last point where its end is drawn: on its way
+  // to its cell, or beside a piece that shares the cell.
+  #line(pieces: readonly TablePiece[]): TablePath | undefined {
+    const route = this.#picture.path;
+    if (route === undefined) return undefined;
+    const { rows, cols } = this.#picture;
+    const points = route.cells.map((i) => centre(rows, cols, i));
+    const at = pieces.find((p) => p.name === PATH)?.at;
+    if (at !== undefined) points[points.length - 1] = at;
+    return { points, closed: route.closed };
   }
 
   // The pieces as they stand, the one chosen ringed, one dragged where the pointer is, one going
@@ -660,8 +759,9 @@ export class TablePlay {
     const slide = this.#slide;
     return [...pieceSpots(this.#picture).values()].map((spot) => {
       let at = spot.at;
-      if (pressed?.lifted === true && pressed.piece === spot.name) at = pressed.to;
-      else if (slide?.counts !== undefined && slide.name === spot.name) {
+      if (pressed?.lifted === true && pressed.piece === spot.name && spot.name !== PATH) {
+        at = pressed.to;
+      } else if (slide?.counts !== undefined && slide.name === spot.name) {
         const { rows, cols } = this.#picture;
         const { from, to } = slide.counts;
         const t = ease((now - slide.began) / slide.time);
@@ -812,6 +912,9 @@ export class TablePlay {
         t: now,
         lifted: false,
         to: from,
+        drew: 0,
+        asked: new Set(),
+        backing: false,
       };
     }
     return undefined;
@@ -819,10 +922,11 @@ export class TablePlay {
 
   /**
    * The pointer moves: unpressed, it marks the tab it is over; pressed, past a short way on the
-   * table it carries the piece it took, or lifts the flap of the line it crosses and turns it to
-   * follow. Whether the canvas has to be drawn anew.
+   * table it carries the piece it took, draws the path on from its end, or lifts the flap of the
+   * line it crosses and turns it to follow. Whether the canvas has to be drawn anew, or the steps
+   * of the path the drag asks.
    */
-  move(point: Vec2, now: number): boolean {
+  move(point: Vec2, now: number): boolean | Touch {
     const shown = this.#picture;
     const camera = this.#camera(now);
     const pressed = this.#pressed;
@@ -848,6 +952,12 @@ export class TablePlay {
     // A finger drifts a few pixels in a tap, more than a small cell's share: the drag starts
     // past both.
     const drifted = Math.hypot(point[0] - pressed.at[0], point[1] - pressed.at[1]) >= TAP_SLOP;
+    if (pressed.piece === PATH) {
+      if (!pressed.lifted && !drifted) return false;
+      pressed.lifted = true;
+      pressed.to = to;
+      return this.#drawPath(pressed, to);
+    }
     if (!pressed.lifted && !(drifted && dragStarted(pressed.from, to))) return false;
     pressed.lifted = true;
     pressed.to = to;
@@ -865,6 +975,36 @@ export class TablePlay {
     return true;
   }
 
+  // The steps a drag from the path's end asks at a point of the plane: back onto the cell before
+  // the end, where this drag drew the end, or on toward the point; none it asked already.
+  #drawPath(pressed: Pressed, to: Vec3): Touch | false {
+    const cells = this.#picture.path?.cells;
+    const end = cells?.[cells.length - 1];
+    if (cells === undefined || end === undefined) return false;
+    const steps = pathSteps(this.#picture.rows, this.#picture.cols, end, to);
+    const [first] = steps;
+    if (first === undefined) return false;
+    if (pressed.drew > 0 && first === cells[cells.length - 2]) {
+      if (pressed.backing) return false;
+      pressed.backing = true;
+      return { kind: "back" };
+    }
+    // The steps up to the first it asked already: that one was refused, or is still to come.
+    const fresh: number[] = [];
+    let from = end;
+    for (const to of steps) {
+      if (pressed.asked.has(`${from}>${to}`)) break;
+      fresh.push(to);
+      from = to;
+    }
+    from = end;
+    for (const to of fresh) {
+      pressed.asked.add(`${from}>${to}`);
+      from = to;
+    }
+    return fresh.length === 0 ? false : { kind: "path", to: fresh };
+  }
+
   /**
    * The pointer goes up: a press that never became a drag is a tap on its cell; a piece carried
    * onto another cell goes there; a flap turned past half is the fold along its line, the flap laid
@@ -880,6 +1020,12 @@ export class TablePlay {
       return pressed.piece === undefined
         ? { kind: "cell", index: pressed.index }
         : { kind: "cell", index: pressed.index, piece: pressed.piece };
+    }
+    // The path was drawn step by step as the drag went; a drag that asked none was a tap.
+    if (pressed.piece === PATH) {
+      return pressed.asked.size > 0
+        ? undefined
+        : { kind: "cell", index: pressed.index, piece: PATH };
     }
     if (pressed.piece !== undefined) {
       const shown = this.#picture;

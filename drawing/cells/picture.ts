@@ -4,6 +4,7 @@
 import { isObject } from "../../cores/json.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { foldLines, type PaperOptions } from "../../kinds/cells/paper.js";
+import { isClosed, type PathEnd, type PathOptions, pathOf } from "../../kinds/cells/path.js";
 import { cellAt, cellName, type Mark, marksOf, type State } from "../../kinds/cells/sheet.js";
 import { countedOf, isLeft, type SieveOptions } from "../../kinds/cells/sieve.js";
 import { type Edge, type GridLine, gridLines } from "./geometry.js";
@@ -30,6 +31,10 @@ export interface Place {
   readonly punched: boolean;
   /** The goal names this cell: to carry the goal's colour, or a punch to go through it. */
   readonly goal: boolean;
+  /** The goal names this cell for the path to pass on its way. */
+  readonly through: boolean;
+  /** The path passes the cell, or starts or ends on it. */
+  readonly onPath: boolean;
   /** The pieces whose goal is to stand here, by their operations' names. */
   readonly targets: readonly string[];
   /** The number of a table of numbers the cell holds, shown while its own face is up. */
@@ -48,7 +53,10 @@ export interface Wall {
   readonly below: boolean;
 }
 
-/** A piece on the sheet, by its operation's name. */
+/**
+ * A piece on the sheet, by its operation's name: the path's end among them, named "path", which a
+ * tap chooses and a drag draws on from as a piece's.
+ */
 export interface Piece {
   readonly name: string;
   /** The cell it stands on; undefined where the state puts it on none. */
@@ -61,6 +69,8 @@ export interface Picture {
   readonly places: readonly Place[];
   readonly walls: readonly Wall[];
   readonly pieces: readonly Piece[];
+  /** The path the state draws, its cells in order, where the scene draws one and the rules draw it. */
+  readonly path?: { readonly cells: readonly number[]; readonly closed: boolean };
   /**
    * The lines whose tabs the learner folds by: every line of the grid where the scene folds and
    * opens again; where it folds paper, those of the scene's lines that cross the paper as it lies, none
@@ -81,8 +91,11 @@ export interface Picture {
   readonly mirror?: string;
   /** The goal asks the painted cells to be the same after a quarter turn. */
   readonly turn: boolean;
-  /** What the goal asks of the cells it names: paint, a punch through, or the number one holds. */
-  readonly aim: "paint" | "punch" | "number";
+  /**
+   * What the goal asks of the cells it names: paint, a punch through, the number one holds, or the
+   * path to end there.
+   */
+  readonly aim: "paint" | "punch" | "number" | "end";
   /** The paper was punched and opened: no fold of paper is played any more. */
   readonly opened: boolean;
 }
@@ -145,8 +158,9 @@ export function picture(scene: Scene, state: State): Picture {
     scene.operations.find(({ op }) => op.name === name)?.options as Options | string | undefined;
   const goalName = scene.goal?.goal.name;
   const goal = scene.goal?.options as Options | string | number | undefined;
-  // The cells a goal names: those to carry its colour, the one a punch is to go through, or the one
-  // whose number a table is read for — its number, so the cell's index past the table's first.
+  // The cells a goal names: those to carry its colour, the one a punch is to go through, the one
+  // whose number a table is read for — its number, so the cell's index past the table's first —,
+  // or the one the path is to end on.
   const asked = (goal as { readonly number?: number } | undefined)?.number;
   const goalCells = new Set(
     goalName === "cells_painted"
@@ -155,8 +169,18 @@ export function picture(scene: Scene, state: State): Picture {
         ? [(goal as Options).cell as number]
         : goalName === "number_at" && asked !== undefined && sheet.first !== undefined
           ? [asked - sheet.first]
-          : [],
+          : goalName === "path_to" || goalName === "path_count"
+            ? [(goal as PathEnd).cell]
+            : [],
   );
+  const through = new Set(
+    goalName === "path_to" || goalName === "path_count" ? (goal as PathEnd).through : [],
+  );
+  // The path as the rules draw it; none where the state holds one they never draw.
+  const pathOptions = options("path") as PathOptions | undefined;
+  const drawnPath = pathOptions === undefined ? undefined : pathOf(sheet, pathOptions, state);
+  const path =
+    drawnPath === undefined ? undefined : { cells: drawnPath, closed: isClosed(drawnPath) };
   const marks = marksOf(sheet, state);
   const { at, punched } = lying(scene, state);
   const layers = new Array<number>(sheet.rows * sheet.cols).fill(0);
@@ -171,6 +195,11 @@ export function picture(scene: Scene, state: State): Picture {
     const cell = typeof value === "string" ? cellAt(sheet, value) : undefined;
     return cell === undefined || sheet.holes.has(cell) ? { name } : { name, cell };
   });
+  // The path's end, which a closed route no longer has; off the sheet where the rules draw no path.
+  if (pathOptions !== undefined && path?.closed !== true) {
+    const end = path?.cells[path.cells.length - 1];
+    pieces.push(end === undefined ? { name: "path" } : { name: "path", cell: end });
+  }
   // The sieve's widths, and those counted out by: a state whose member is no list of them counts none.
   const sieve = scene.operations.find(({ op }) => op.name === "sieve")?.options as
     | SieveOptions
@@ -201,6 +230,8 @@ export function picture(scene: Scene, state: State): Picture {
       ...(mark === undefined ? {} : { mark }),
       punched: punched.has(index),
       goal: goalCells.has(index),
+      through: through.has(index),
+      onPath: path?.cells.includes(index) === true,
       targets,
       ...(number === undefined ? {} : { number }),
       crossed: sieve !== undefined && number !== undefined && !isLeft(sieve, counted, number),
@@ -245,6 +276,7 @@ export function picture(scene: Scene, state: State): Picture {
     places,
     walls,
     pieces,
+    ...(path === undefined ? {} : { path }),
     lines,
     // Folded paper moves its edge; the sheet's own stays where it is, rows or columns of holes
     // along it too.
@@ -257,7 +289,14 @@ export function picture(scene: Scene, state: State): Picture {
     ...(goalColor === undefined ? {} : { color: goalColor }),
     ...(mirror === undefined ? {} : { mirror }),
     turn: goalName === "quarter_turn_symmetric",
-    aim: goalName === "number_at" ? "number" : goalName === "paper_holes" ? "punch" : "paint",
+    aim:
+      goalName === "number_at"
+        ? "number"
+        : goalName === "paper_holes"
+          ? "punch"
+          : goalName === "path_to" || goalName === "path_count"
+            ? "end"
+            : "paint",
     opened,
   };
 }
@@ -274,6 +313,7 @@ export function placeLook(place: Place, pieces: readonly Piece[]): string {
     here,
     place.crossed,
     place.width ?? null,
+    place.onPath,
   ]);
 }
 

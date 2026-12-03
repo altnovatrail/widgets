@@ -1,0 +1,108 @@
+{
+  "description": "A path beside paint and a piece of the step, on a sheet of 2 by 2 with no goal: the path, from A1, and the piece, on B2, each take their own moves, as two pieces do, and the path steps onto the cell the piece left. On the widget a tap on the path's end chooses it, as a tap on the piece does, before the cell it steps onto.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "paint": {
+        "color": "red"
+      },
+      "step": {
+        "cell": "B2"
+      },
+      "path": {
+        "from": "A1"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "B2",
+      "path": ["A1"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "path": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B2",
+          "path": ["A1", "A2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "B1"
+          }
+        },
+        "state": {
+          "marks": {
+            "B1": {
+              "color": "red"
+            }
+          },
+          "step_at": "B2",
+          "path": ["A1", "A2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {
+            "B1": {
+              "color": "red"
+            }
+          },
+          "step_at": "B1",
+          "path": ["A1", "A2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {
+            "B1": {
+              "color": "red"
+            }
+          },
+          "step_at": "B1",
+          "path": ["A1", "A2", "B2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "path": {
+            "to": "A1"
+          }
+        },
+        "refused": "not-a-step"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

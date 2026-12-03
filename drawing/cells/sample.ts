@@ -65,7 +65,7 @@ function moveThings(name: string, move: unknown, found: Set<string>): void {
  * What a vector draws and plays, each thing a few words: the sheet's members beyond its size —
  * holes, walls, marks — and what a mark carries; the place the eye first stands in; each
  * operation, and a piece chosen by a tap before its move, where the scene has more than one piece
- * or a piece beside paint; the goal; and the things of each move the vector plays to a state. A
+ * or a piece beside paint, the path's end a piece; the goal; and the things of each move the vector plays to a state. A
  * vector the kind does not take, with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
@@ -81,7 +81,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const operations = Object.keys(members(scene.operations));
   for (const name of operations) found.add(`operation ${name}`);
   const state = members(members(vector.start).state);
-  const pieces = operations.filter((name) => Object.hasOwn(state, `${name}_at`));
+  // The path's end is chosen as a piece is.
+  const pieces = operations.filter(
+    (name) => Object.hasOwn(state, `${name}_at`) || (name === "path" && Object.hasOwn(state, name)),
+  );
   if (pieces.length > 1 || (pieces.length > 0 && operations.includes("paint")))
     found.add("piece chosen by a tap");
   for (const name of Object.keys(members(scene.goal))) found.add(`goal ${name}`);

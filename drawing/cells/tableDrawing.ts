@@ -366,7 +366,8 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     act();
   }
 
-  #playMove(move: Move): void {
+  // Plays a move, saying why where the rules refuse it: whether they took it.
+  #playMove(move: Move): boolean {
     this.#bar?.say("");
     const taken = this.#surface.play(move);
     if (!taken.ok) {
@@ -374,6 +375,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#play?.show(this.#play.picture, undefined, false, performance.now());
       this.#draw();
     }
+    return taken.ok;
   }
 
   #touch(touch: Touch | undefined): void {
@@ -384,7 +386,10 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     else if (touch?.kind === "cut") {
       const move = cutMove(shown, touch.from, touch.to);
       if (move !== undefined) this.#playMove(move);
-    } else if (touch?.kind === "cell") {
+    } else if (touch?.kind === "path") {
+      for (const index of touch.to) if (!this.#playMove(drop(play.picture, "path", index))) break;
+    } else if (touch?.kind === "back") this.#act(() => this.#surface.undo());
+    else if (touch?.kind === "cell") {
       this.#focus = touch.index;
       const move = play.tapCell(touch.index, touch.piece);
       if (move !== undefined) this.#playMove(move);
@@ -415,7 +420,10 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
   }
 
   #move(event: PointerEvent): void {
-    if (event.isPrimary && this.#play?.move(this.#point(event), performance.now())) this.#draw();
+    if (!event.isPrimary || this.#play === undefined) return;
+    const moved = this.#play.move(this.#point(event), performance.now());
+    if (typeof moved === "object") this.#touch(moved);
+    if (moved !== false) this.#draw();
   }
 
   #up(event: PointerEvent): void {
