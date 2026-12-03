@@ -14,6 +14,7 @@
     "scripts/**/*.ts",
     "shell/**/*.test.ts",
     "drawing/**/*.test.ts",
+    "drawing/**/*.engines.ts",
     "template/*.ts",
     "template/**/*.test.ts",
     "vitest.config.ts"

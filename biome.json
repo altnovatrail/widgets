@@ -77,6 +77,7 @@
         "template/dice/*.ts",
         "!template/dice/kind.ts",
         "!**/*.test.ts",
+        "!**/*.engines.ts",
         "!**/*.check.ts"
       ],
       "linter": {

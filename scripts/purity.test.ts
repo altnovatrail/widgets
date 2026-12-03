@@ -159,6 +159,7 @@ beforeAll(() => {
     write(`shell/sample/${name}.test.ts`, source);
     write(`drawing/sample/${name}.ts`, source);
     write(`drawing/sample/${name}.test.ts`, source);
+    write(`drawing/sample/${name}.engines.ts`, source);
     write(`template/dice/${name}.ts`, source);
     write(`template/dice/${name}.test.ts`, source);
   }
@@ -214,9 +215,10 @@ describe("the shell's sources", () => {
 
 describe("a kind's drawing", () => {
   for (const name of Object.keys(shellBanned)) {
-    test(`refuses ${name} as the shell does, which its tests may use`, () => {
+    test(`refuses ${name} as the shell does, which its tests and their shared modules may use`, () => {
       expect(of(`drawing/sample/${name}.ts`)).not.toEqual([]);
       expect(of(`drawing/sample/${name}.test.ts`)).toEqual([]);
+      expect(of(`drawing/sample/${name}.engines.ts`)).toEqual([]);
     });
   }
 });

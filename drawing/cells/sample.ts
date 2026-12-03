@@ -1,8 +1,9 @@
 // The sample of scene vectors that the engines' tests play in WebKit and Firefox, where Chromium
-// plays every vector: a few vectors that between them still draw each thing any vector draws, so
-// that an engine's own way with the canvas or with a touch shows on each thing at least once, from
-// each place of the eye, at a fraction of the time. What a vector draws is read from its scene and
-// from the moves it plays, so a new operation, goal or kind of move counts here with no change.
+// plays every vector from the eye's first place, and that every engine plays from both places and
+// again with its motion: a few vectors that between them still draw each thing any vector draws, so
+// that an engine's own way with the canvas or with a touch, the other place and the motion show on
+// each thing at least once, at a fraction of the time. What a vector draws is read from its scene
+// and from the moves it plays, so a new operation, goal or kind of move counts here with no change.
 import { isObject } from "../../cores/json.js";
 import { firstPosition } from "./tablePlay.js";
 

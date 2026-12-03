@@ -20,7 +20,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 5. A fact no run checks — a law, terms, a price, a page with no version — from the primary source, with quote and date read, as a record of [docs/sources.md](docs/sources.md), kept by its opening; documentation or code at a version or commit — a link beside the claim; NovaTrail's and MathTrail's files — git at a commit. What is not confirmed is not stated: it becomes an open question.
 6. End with the checks of what the task changed. Documents: `just -f spec/justfile docs-check-repo` — relative links lead to existing files and headings; the rule of citations of `spec/RULES.md` holds; each О-, П-, Т- and each record of spec cited — `sources 2.3 spec`, `measurements 1.4 spec` — exists in `spec/` at its tag, and own records exist, but for records cited in the archives `docs/plan/`, which keep citing a removed one; R numbers in the headings of the log have no gaps or repeats and the log's opening names the next free one; numbers В in [run/QUESTIONS.md](run/QUESTIONS.md) and Д in [run/DEBT.md](run/DEBT.md) do not repeat and the next free one is above each. If the tag of `spec` is older than this check, check the same by hand.
 
-   Then `/code-review high`, one round: fix the findings, do not rerun. A small change may skip the review even if «Как проверить» names it.
+   Code: `just ci` green once, before the review — in the background, a few minutes. Then `/code-review high`, one round: fix the findings, do not rerun. After the review's fixes, not the whole `just ci` again: `just ci-lint` and the test files the fixes touch, `node_modules/.bin/vitest run <file>…`, a file of the engines in the engines it plays by `ENGINES`; the full `just ci` runs once more on the epic's branch after the task's merge, and CI runs it on the pull request. A small change may skip the review even if «Как проверить» names it.
 7. Do not commit: the author commits after review. A run of spec's orchestrator, «Сделай эпик E…», is the author's word otherwise: its executor works by the contract `spec/tools/orchestrator/executor.md` — commits, pushes and opens the pull request, never merges.
 8. End with a short report in Russian: what was done, files, how to check, what the review found or why there was none, what is open and what goes «в реестр spec».
 9. When done: table 1 `[ ]` → `[x]`; append to the body «Сделано (дата)» — one line, what was done and its pull request, which says how it was checked; where the author commits after review, the report says it. What stays open is rows, not text: a question for the author, of [run/QUESTIONS.md](run/QUESTIONS.md); what is put off, of [run/DEBT.md](run/DEBT.md).
@@ -57,7 +57,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | Статус | ID | Задача | Кто | План | Зависит от |
 |---|---|---|---|---|---|
 | [x] | T44 | Д20: разбор `just ci` | Claude | да | — |
-| [ ] | T45 | Д20: быстрый `just ci` | Claude | да | T44 |
+| [x] | T45 | Д20: быстрый `just ci` | Claude | да | T44 |
 | [ ] | T43 | Анализ по порогу замера: повышения бюджетов и длинная сессия-оркестратор | Claude | да | — |
 | [ ] | T15 | Д1: удалить черновики `docs/draft/` | Claude | — | — |
 | [ ] | T46 | Переход на тег spec v0.26.0 | Claude | — | тег v0.26.0 spec |
@@ -78,20 +78,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 **Почему эпик такой.** Строка E5 `run/EPICS.md`. spec решил строки В1, В7, В12, В13 и В14 и выпускает их тегом v0.26.0: протокол виджета `widget-protocol/` 1.0 с тестами соответствия обеих сторон, файл бандла `<kind>.bundle.json` с дайджестами CSP, схему `withdrawn-bundles.json` с `dangerous_bundle` и архив выпуска `widget-protocol-<version>.tar.gz`. Автор при закрытии E4 (2026-12-03): первой задачей — разбор и ускорение `just ci` (Д20); в эпик входят T43, T15 — автор согласился удалить черновики, — В17 и долги `cells` Д6, Д19, Д21, Д22. При развёртывании (2026-12-03): эпик развёрнут до тега spec, переход на тег — задачей, когда тег выйдет; эпик ведёт одна сессия-оркестратор, как E4: агент на задачу, не больше двух сразу, задачи с замером времени — поодиночке, шаги автора и разбор решений, принятых без него, — в конце. Одна ветка `e5` на весь эпик; черновик PR открыт с развёртывания.
 
 **Не входит:** В15 и В16 — spec отнёс их к малой версии формата с первым интерактивным уроком, тег v0.26.0 их не несёт; следующие виды (E6); ключи таблицы классов `cells` на потом (E7).
-
-#### T45. Д20: быстрый `just ci`
-
-- **Цель:** локальный `just ci` в разы короче, а задача гоняет его полностью один раз.
-- **Сделать:**
-  - `ci-test` и `ci-engines` параллельно, как CI;
-  - Chromium играет каждый вектор из одного положения камеры, второе — только на выборке `SAMPLE`;
-  - тесты движков делятся на части, параллельно: сначала векторы — на несколько файлов, потому что `--shard` Vitest делит прогон по файлам (measurements 5.1), затем `--shard` или воркеры Vitest;
-  - после мелких правок по ревью задача гоняет только затронутые тесты, полный прогон — один раз на ветке эпика после слияния: правило 6 RUN.md;
-  - то, что предложил T44 и что окупается;
-  - время до и после — в разделе T44 `docs/measurements.md`; правила `drawing.md`, `template.md` и `typescript.md`, docs/architecture.md 3.2, 3.8 — по факту.
-- **Как проверить:** `just ci` и `docs-check-repo` зелёные; CI PR зелёный; время `just ci` записано до и после.
-- **Разделы:** Д20; раздел T44 `docs/measurements.md`; docs/architecture.md 3.2, 3.8.
-- **Риски:** задача идёт одна — меряет время.
 
 #### T43. Анализ по порогу замера: повышения бюджетов и длинная сессия-оркестратор
 

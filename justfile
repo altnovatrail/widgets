@@ -16,8 +16,16 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 # fetched on the fly.
 bin := "node_modules/.bin"
 
-# Run the five checks CI runs, before a pull request.
-ci: ci-lint ci-test ci-engines ci-vuln ci-licenses
+# Run the five checks CI runs, before a pull request: ci-lint first, which fails the most often and
+# at once, then ci-test and ci-engines side by side, as CI runs them, their outputs interleaved,
+# then the two that read the lock file.
+ci: ci-lint _browsers ci-vuln ci-licenses
+
+# The two checks with the browsers at once: their tests wait on the widget's frames rather than
+# work, so the machine runs both in the time of the slower.
+[parallel]
+[private]
+_browsers: ci-test ci-engines
 
 # Fail on code Biome would format or flag — the layer's sources by the rules of the layer too, in
 # biome.json and biome/layer.grit, and the shell's and the drawings' by their own — and on a type
@@ -40,12 +48,14 @@ ci-lint: _install
 ci-test: build
     ENGINES=chromium {{ bin }}/vitest run --coverage
 
-# Run the tests in the browsers — each file engines.test.ts, the test host's and each drawing's —
-# in WebKit and Firefox, without coverage: the wrapper runs it as the check "TypeScript / engines",
+# Run the tests in the browsers — each file whose name ends in engines.test.ts, the test host's and
+# each drawing's — in WebKit and Firefox, or in those the environment's ENGINES names, without
+# coverage: the wrapper runs it as the check "TypeScript / engines",
 # beside ci-test. They build each kind's bundle from the sources themselves and play it on the
-# drawing's sample of scene vectors, where Chromium plays every one.
+# drawing's sample of scene vectors, where Chromium plays every one; Vitest's workers run the files
+# at once, a drawing's vectors split among files of their own.
 ci-engines: _install
-    ENGINES=webkit,firefox {{ bin }}/vitest run engines.test
+    ENGINES="${ENGINES:-webkit,firefox}" {{ bin }}/vitest run engines.test
 
 # Fail on a published advisory, high or above, for a package the package ships with: it ships with
 # none, so the check holds the line for the first one. Of the tools of development, Dependabot's

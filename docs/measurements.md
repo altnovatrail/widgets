@@ -221,10 +221,36 @@ As the script prints it — the frames in flight below upright, past upright, at
 - The tests in the browsers are waits, not work: the load average stayed under 2 of 20 processors through the run, and a vector takes about 7 s in each engine alike — 441 s for the 64 vectors with moves to play in Chromium, 200 s and 199 s for the sample's 28 in WebKit and Firefox. Each move played waits for its state and then `quiet` of the harness, at least three rounds of the widget's two frames and 100 ms, and each opening of a scene waits the same. So the machine can run many at once: `ci-test` and `ci-engines` side by side took 753 s together, against their 1,554 s in a row, with no step slower.
 - Chromium's file, 789 s, plays each vector four times: by touch with reduced motion from each place of the eye, 441 s, and again with its motion from each place, 105 s on the table and 159 s from above; turned by a drag, 4 vectors once more, 20 s; the other 22 tests, 63 s. WebKit and Firefox do the same on the sample: 200 and 199 s with reduced motion, 96 and 108 s with motion, 19 and 20 s turned, 55 and 61 s the rest, and 10–14 s of the test host's scenarios each. The plays with motion hold the same states again; what they add is the motion's own path — the spring's frames, the parts while moving —, which the sample already draws in every engine.
 - Vitest's `--shard` splits a run by files, and each drawing's tests in the browsers are one file: a shard cannot split it, so the tests of the vectors have to be split across files first, or played by several tabs of one browser at once.
-- What can be made faster, by what it saves of today's run:
-  1. `ci-test` and `ci-engines` side by side, as CI runs them, the measure of Д20: `just ci` from 1,557 s to about 760 s, measured.
-  2. Chromium plays every vector from one place of the eye and the other place only for the sample, the measure of Д20: the second play of the 36 vectors outside the sample, about 3.4 s each, about 125 of the 441 s.
+- What can be made faster, by what it saves of today's run; the first five are taken, and what they gave is measured below:
+  1. `ci-test` and `ci-engines` side by side, as CI runs them: `just ci` from 1,557 s to about 760 s, measured.
+  2. Chromium plays every vector from one place of the eye and the other place only for the sample: the second play of the 36 vectors outside the sample, about 3.4 s each, about 125 of the 441 s.
   3. The plays with motion on the sample alone in Chromium too, as in WebKit and Firefox: about 160 of the 265 s, by the times of the other engines' sample.
-  4. The vectors' tests in several files, run at once, the measure of Д20 by `--shard` or by Vitest's workers: with the machine idle, near the time of one file divided by their number, so with 1–3 above — Chromium's file about 505 s, WebKit's and Firefox's 371 and 388 s — and four files to an engine, `just ci` would be about two to three minutes, an estimate to be measured.
-  5. After the review's small fixes, only the tests they touch, and the full run once on the epic's branch, the measure of Д20: it saves a whole run, at today's time 26 minutes, in each task — the sessions ran `just ci` 112 times in E2–E4, 59 of them in the window of E4 of measurements 1.1.
+  4. The vectors' tests in several files, run at once, by `--shard` or by Vitest's workers: with the machine idle, near the time of one file divided by their number, so with 1–3 above — Chromium's file about 505 s, WebKit's and Firefox's 371 and 388 s — and four files to an engine, `just ci` would be about two to three minutes, an estimate to be measured.
+  5. After the review's small fixes, only the tests they touch, and the full run once on the epic's branch: it saves a whole run, at today's time 26 minutes, in each task — the sessions ran `just ci` 112 times in E2–E4, 59 of them in the window of E4 of measurements 1.1.
   6. A shorter `quiet` — fewer rounds or a shorter pause — would cut each move's wait, but the wait was made that long after a timeout in WebKit in CI, and a run on a slow runner is what it guards: last, and only with runs in CI to show it holds.
+
+### 5.2. After it was made faster
+
+**The measurement.** `just ci` run twice in a row as it is now — `ci-lint` first, then `ci-test` and `ci-engines` side by side, then the audit and the licenses —, with its whole time from the shell and each run of Vitest's own `Duration`; then the files of the tests in the engines alone, Chromium's and then WebKit's and Firefox's, each a run of Vitest with its JSON report, for each file's time and its tests' sum in each engine. The same machine, tools and versions as above, 2026-12-03, nothing else running: the load average 1.1 as it began, 9.1 after the first `just ci`, 7.5 at the end. The vectors' plays are in four files besides `drawing/cells/engines.test.ts`, which Vitest's 19 workers ran at once with every other file of a run. The same was measured once before with the vectors dealt among the files by their place in the list instead of by weight.
+
+| | Before, measurements 5.1, s | Dealt by place, s | Dealt by weight, s |
+|---|---|---|---|
+| `just ci`, the whole | 1,557 | 203, 201 | 172, 183 |
+| `ci-test`, Vitest's `Duration` | 791 | 122, 118 | 114, 127 |
+| `ci-engines`, Vitest's `Duration` | 763 | 201, 200 | 170, 181 |
+| Chromium's files alone, the run | 789 the drawing's file | 113 | 107 |
+| WebKit's and Firefox's files alone, the run | 763 | 195 | 165 |
+
+| File, WebKit and Firefox | Dealt by place, s | Dealt by weight, s |
+|---|---|---|
+| `drawing/cells/engines.test.ts`, the other tests | 157 | 161 |
+| `vectors-1.engines.test.ts` | 114 | 143 |
+| `vectors-2.engines.test.ts` | 193 | 156 |
+| `vectors-3.engines.test.ts` | 115 | 151 |
+| `vectors-4.engines.test.ts` | 173 | 162 |
+| `template/engines.test.ts` | 61 | 61 |
+
+- `just ci` takes about three minutes, from 26: its time is that of `ci-engines`, the slower of the two side by side, and `ci-lint`, the audit and the licenses add a few seconds.
+- In Chromium the four files of the vectors took 93–106 s each and the drawing's other tests 73 s, against 789 s of its one file before, which played each vector four times, one after another.
+- Dealt by their place in the list, a few long vectors — `path-maze.json`, 62 s in WebKit and Firefox together, `route-par-56-d3-3.json` 44 s, `polyomino-grid-56-d3-4.json` 42 s, `fold-4x4-a1.json` 41 s — fell into two of the four files, which took 193 and 173 s against 114 and 115; dealt by weight, a vector's moves and the openings of its sequences, the four took 143–162 s.
+- WebKit's and Firefox's time is now that of their slowest file, the drawing's other tests among them, 161 s: a fifth file of vectors would leave it as it is.
