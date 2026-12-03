@@ -730,6 +730,64 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     },
   );
 
+  test(
+    "lays a figure by taps, carries it by a drag and off the sheet, and turns it by a key, from both places",
+    slow,
+    async () => {
+      // An S of four cells, turned but never turned over.
+      const scene = {
+        sheet: { rows: 3, cols: 3 },
+        operations: { polyomino: { shapes: [["A1", "B1", "B2", "C2"]], flip: false } },
+      };
+      for (const turned of [false, true]) {
+        await open(scene);
+        if (turned) await other();
+        const at = await parts();
+        const frame = await widgetFrame(tab);
+        await click(tab, at.get("A1"));
+        expect(await frame.locator(".status").textContent()).toMatch(/^Tap the figure's other/);
+        for (const cell of ["B1", "B2", "C2", "A1"]) await click(tab, at.get(cell));
+        expect(await stateAt(1), `${turned}`).toEqual({
+          marks: {},
+          polyomino: [["A1", "B1", "B2", "C2"]],
+        });
+        await quiet();
+        // Carried from B1 to B2: lifted, then laid a column to the right.
+        await drag(tab, at.get("B1"), at.get("B2"));
+        expect(await stateAt(3), `${turned}`).toEqual({
+          marks: {},
+          polyomino: [["A2", "B2", "B3", "C3"]],
+        });
+        await quiet();
+        // Turned a quarter clockwise about B2 by R, the cursor taken there from A1, tapped last.
+        await frame.locator("canvas").focus();
+        await tab.keyboard.press("ArrowDown");
+        await tab.keyboard.press("ArrowRight");
+        await tab.keyboard.press("r");
+        expect(await stateAt(5), `${turned}`).toEqual({
+          marks: {},
+          polyomino: [["B2", "B3", "C1", "C2"]],
+        });
+        await quiet();
+        // F turns it over, which the scene does not allow: said, and nothing played.
+        await tab.keyboard.press("f");
+        expect(await frame.locator(".status").textContent()).toBe(
+          "Those cells make no figure of the shapes here.",
+        );
+        // Carried off the sheet, past its left edge and still on the canvas, it is lifted.
+        const { x, y } = centre(at.get("B2"));
+        const a1 = at.get("A1") as Box;
+        await tab.mouse.move(x, y);
+        await tab.mouse.down();
+        await tab.mouse.move(a1.x - a1.width * 0.8, y, { steps: 8 });
+        await tab.mouse.up();
+        expect(await stateAt(6), `${turned}`).toEqual({ marks: {}, polyomino: [] });
+        await quiet();
+        expect((await messages()).filter((m) => m.method === "state")).toHaveLength(6);
+      }
+    },
+  );
+
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(vectors[0]?.vector.scene);
     const frame = await widgetFrame(tab);

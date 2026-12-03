@@ -1,18 +1,23 @@
 // The learner's gestures as moves, in Node: the lines by their names, a tap on a cell, of one
-// piece or two, of a path, a cut dragged across a side, tapped near it or by a key, and the side a
-// fold by a tab lays over.
+// piece or two, of a path, a cut dragged across a side, tapped near it or by a key, a figure drawn
+// by taps, carried or turned, and the side a fold by a tab lays over.
 import { describe, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { gridLine, gridLines } from "./geometry.ts";
 import {
+  carried,
   cutKey,
   cutMove,
+  drawsByTaps,
   drop,
+  figureKey,
   foldMove,
   layMove,
   narrower,
+  type Placing,
+  relay,
   smaller,
   tabSide,
   tap,
@@ -145,7 +150,37 @@ describe("a touch", () => {
       operations: { polyomino: { shapes: [["A1", "A2"]] } },
     });
     expect(layMove(figures, [4, 1])).toEqual({ polyomino: { lay: { cells: ["B2", "A2"] } } });
-    expect(tap(figures, undefined, 5)).toEqual({});
+    // A tap on a free cell adds it to the figure drawn by taps; one on a cell of it lays it.
+    expect(tap(figures, undefined, 5)).toEqual({ hand: [5] });
+    expect(tap(figures, undefined, 4, undefined, undefined, [5])).toEqual({ hand: [5, 4] });
+    expect(tap(figures, undefined, 5, undefined, undefined, [5, 4])).toEqual({
+      move: { polyomino: { lay: { cells: ["B3", "B2"] } } },
+    });
+    // Where the scene cuts too, a tap near a side cuts it, and one in the cell's middle draws.
+    const cut = shown({
+      sheet: { rows: 2, cols: 3 },
+      operations: { cut: { along: "side" }, polyomino: { shapes: [["A1", "A2"]] } },
+    });
+    expect(tap(cut, undefined, 0, undefined, "right")).toEqual({
+      move: { cut: { side: "v1:A" } },
+    });
+    expect(tap(cut, undefined, 0)).toEqual({ hand: [0] });
+    // A hole joins no figure; where a tap on a free cell paints, the keys of taps draw none.
+    const holed = shown({
+      sheet: { rows: 2, cols: 3, holes: ["B3"] },
+      operations: { polyomino: { shapes: [["A1", "A2"]] } },
+    });
+    expect(tap(holed, undefined, 5, undefined, undefined, [2])).toEqual({});
+    expect(drawsByTaps(holed)).toBe(true);
+    expect(
+      drawsByTaps(
+        shown({
+          sheet: { rows: 2, cols: 3 },
+          operations: { paint: { color: "red" }, polyomino: { shapes: [["A1", "A2"]] } },
+        }),
+      ),
+    ).toBe(false);
+    expect(drawsByTaps(folds)).toBe(false);
     // On a figure, a tap lifts it, though the scene paints.
     const painted = shown(
       {
@@ -158,6 +193,64 @@ describe("a touch", () => {
       move: { polyomino: { lift: { cell: "B3" } } },
     });
     expect(tap(painted, undefined, 0)).toEqual({ move: { paint: { cell: "A1" } } });
+  });
+
+  describe("a figure laid again", () => {
+    // An S of four cells, turned but never turned over, on 3 by 4 with a hole at B4.
+    const read = cells.read({
+      sheet: { rows: 3, cols: 4, holes: ["B4"] },
+      operations: { polyomino: { shapes: [["A1", "B1", "B2", "C2"]], flip: false } },
+    });
+    if (!read.ok) throw new Error(JSON.stringify(read.errors));
+    const scene = read.scene;
+    const state: State = { marks: {}, polyomino: [["A1", "B1", "B2", "C2"]] };
+    const laid = picture(scene, state);
+
+    test("carried by whole cells is lifted and laid there, the rules asked first", () => {
+      expect(relay(scene, state, laid, 4, carried(laid, 4, 5))).toEqual({
+        moves: [
+          { polyomino: { lift: { cell: "B1" } } },
+          { polyomino: { lay: { cells: ["A2", "B2", "B3", "C3"] } } },
+        ],
+      });
+      // Onto the hole, off the sheet, back where it lay, or from a cell with no figure.
+      expect(relay(scene, state, laid, 0, carried(laid, 0, 2))).toEqual({ reason: "hole" });
+      expect(relay(scene, state, laid, 0, carried(laid, 0, 3))).toEqual({ reason: "no-cell" });
+      expect(relay(scene, state, laid, 0, carried(laid, 0, 0))).toEqual({ moves: [] });
+      expect(relay(scene, state, laid, 11, carried(laid, 11, 0))).toEqual({
+        reason: "not-laid",
+      });
+    });
+
+    test("by a key, turned about the cursor's cell or turned over in its own columns", () => {
+      expect(figureKey(laid, 2, "r")).toBeUndefined();
+      expect(figureKey(laid, 5, "x")).toBeUndefined();
+      const turn = figureKey(laid, 5, "R") as Placing;
+      expect([turn(0, 0), turn(1, 0), turn(1, 1), turn(2, 1)]).toEqual([
+        [0, 2],
+        [0, 1],
+        [1, 1],
+        [1, 0],
+      ]);
+      expect(relay(scene, state, laid, 5, turn)).toEqual({
+        moves: [
+          { polyomino: { lift: { cell: "B2" } } },
+          { polyomino: { lay: { cells: ["A3", "A2", "B2", "B1"] } } },
+        ],
+      });
+      // Turned about B1, it would reach off the sheet; turned over, it is no shape the scene has.
+      expect(relay(scene, state, laid, 4, figureKey(laid, 4, "r") as Placing)).toEqual({
+        reason: "no-cell",
+      });
+      const flip = figureKey(laid, 5, "F") as Placing;
+      expect([flip(0, 0), flip(1, 0), flip(1, 1), flip(2, 1)]).toEqual([
+        [0, 1],
+        [1, 1],
+        [1, 0],
+        [2, 0],
+      ]);
+      expect(relay(scene, state, laid, 5, flip)).toEqual({ reason: "not-a-shape" });
+    });
   });
 
   test("on a tab folds the sheet, or lays the paper's narrower part over", () => {

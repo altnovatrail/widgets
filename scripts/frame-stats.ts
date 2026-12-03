@@ -4,11 +4,12 @@
 
 import { cameraOf, eyeOf, framing, inset, PRESETS, project } from "../drawing/cells/table.ts";
 
-/** A sheet measured, by its name in the table, and its scene. */
+/** A sheet measured, by its name in the table, and its scene, and the state it is resumed at, if any. */
 export interface Sheet {
   readonly name: string;
   readonly side: number;
   readonly scene: unknown;
+  readonly resume?: { readonly state: unknown; readonly version: number };
 }
 
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -34,10 +35,37 @@ export function foldSheet(side: number, numbered = false): Sheet {
   };
 }
 
-/** The sheets measured: square sheets of folds from the prototype's 4 × 4 to the largest, 26 × 26. */
+/**
+ * A square sheet of folds with A1 red that lays dominoes too, resumed with every cell covered, each
+ * row by dominoes side by side: a figure's card for every two cells, the most cards a sheet holds.
+ * Only an even side is covered whole.
+ */
+export function coveredSheet(side: number): Sheet {
+  if (side % 2 !== 0) throw new RangeError(`a side of ${side} is not covered by dominoes in rows`);
+  const { scene } = foldSheet(side);
+  const dominoes: string[][] = [];
+  for (let row = 0; row < side; row++) {
+    for (let col = 1; col < side; col += 2) {
+      dominoes.push([`${letters[row]}${col}`, `${letters[row]}${col + 1}`]);
+    }
+  }
+  const { sheet, operations } = scene as { sheet: unknown; operations: object };
+  return {
+    name: `fold, ${side} × ${side}, a domino on every two cells`,
+    side,
+    scene: { sheet, operations: { ...operations, polyomino: { shapes: [["A1", "A2"]] } } },
+    resume: { state: { marks: { A1: { color: "red" } }, polyomino: dominoes }, version: 1 },
+  };
+}
+
+/**
+ * The sheets measured: square sheets of folds from the prototype's 4 × 4 to the largest, 26 × 26,
+ * which is measured again with a number in every cell, and with a domino on every two cells.
+ */
 export const SHEETS: readonly Sheet[] = [
   ...[4, 6, 8, 9, 12, 16, 20, 26].map((side) => foldSheet(side)),
   foldSheet(26, true),
+  coveredSheet(26),
 ];
 
 /** The line folded: the middle one across the columns, whose flap is half the sheet. */

@@ -203,6 +203,39 @@ describe("the picture of a scene", () => {
     // Cuts the rules never make draw none.
     expect(picture(scene, { marks: {}, cut: ["h1:2", "v1:B"] }).cuts).toEqual([]);
   });
+
+  test("gives the figures laid, each by its cells, and the cells they cover, which look and read so", () => {
+    const scene = read({
+      sheet: { rows: 2, cols: 3 },
+      operations: { polyomino: { shapes: [["A1", "A2"]] } },
+    });
+    const start = picture(scene, cells.start(scene));
+    expect(start.figures).toEqual([]);
+    const laid = picture(scene, {
+      marks: {},
+      polyomino: [
+        ["A1", "B1"],
+        ["A2", "A3"],
+      ],
+    });
+    expect(laid.figures).toEqual([
+      [0, 3],
+      [1, 2],
+    ]);
+    expect(laid.places.filter((p) => p.covered).map((p) => p.name)).toEqual([
+      "A1",
+      "A2",
+      "A3",
+      "B1",
+    ]);
+    expect(placeLook(laid.places[0] as Place, [])).not.toBe(
+      placeLook(start.places[0] as Place, []),
+    );
+    expect(placeLabel(laid.places[0] as Place, laid, "en")).toBe("A1, under a figure");
+    expect(placeLabel(laid.places[0] as Place, laid, "ru")).toBe("A1, под фигурой");
+    // Figures the rules never lay draw none.
+    expect(picture(scene, { marks: {}, polyomino: [["A1", "C1"]] }).figures).toEqual([]);
+  });
 });
 
 describe("the drawing's words", () => {

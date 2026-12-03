@@ -1,7 +1,8 @@
 // The sheet on the canvas as it plays, worked out apart from the document: the place the eye stands
 // at and its move to the other, the framing, the flap a fold or a drag turns and the paint that
-// comes on, the pieces with the one chosen, dragged or going to its cell, what a pointer touches
-// through the inverse ray — a side to cut among them —, and the parts' boxes. Time is the caller's, in milliseconds: the
+// comes on, the pieces with the one chosen, dragged or going to its cell, the figures laid, carried
+// or being drawn, what a pointer touches through the inverse ray — a side to cut among them —, and
+// the parts' boxes. Time is the caller's, in milliseconds: the
 // canvas's module gives each frame the time it is drawn at and replays the list it gets back.
 import type { Move } from "../../kinds/cells/kind.js";
 import type { DrawnPart } from "../../shell/widget.js";
@@ -46,6 +47,7 @@ import {
   markList,
   PATH_END,
   ringed,
+  type TableFigure,
   type TableFlap,
   type TablePath,
   type TablePiece,
@@ -273,9 +275,10 @@ export interface CanvasSize {
  * What a touch or a key asks of the sheet: a fold along a line with a side laid over; a tap on a
  * cell, on the piece it touched where it touched one, near the side it names where the scene cuts;
  * a piece dragged onto a cell; a drag from a cell onto another, or off the sheet, that lifts no
- * flap, where the scene cuts; a drag across cells, where the scene lays figures; the path drawn on
- * by a drag from its end, step by step until the rules refuse one, or its last step, which this
- * drag drew, taken back by the shell's undo.
+ * flap, where the scene cuts; a drag across cells, where the scene lays figures; a figure carried
+ * from a cell of it to another cell, or off the sheet; the path drawn on by a drag from its end,
+ * step by step until the rules refuse one, or its last step, which this drag drew, taken back by
+ * the shell's undo.
  */
 export type Touch =
   | { readonly kind: "fold"; readonly line: GridLine; readonly side: Side }
@@ -289,7 +292,8 @@ export type Touch =
   | { readonly kind: "cut"; readonly from: number; readonly to?: number }
   | { readonly kind: "path"; readonly to: readonly number[] }
   | { readonly kind: "back" }
-  | { readonly kind: "lay"; readonly cells: readonly number[] };
+  | { readonly kind: "lay"; readonly cells: readonly number[] }
+  | { readonly kind: "carry"; readonly from: number; readonly to?: number };
 
 /** One frame: what the canvas draws, whether the parts move, and whether more frames are wanted. */
 export interface Frame {
@@ -315,12 +319,14 @@ interface Turning {
 // there and the piece it took, when the flap last followed it, whether it has gone far enough to
 // be a drag, where on the table it is now, and the cells it has passed, each once, in order; for a
 // drag from the path's end, how many steps it drew and may take back, each step it asked, by its
-// cells, so that a refusal is said once, and whether it asked a step back not yet taken.
+// cells, so that a refusal is said once, and whether it asked a step back not yet taken; for a
+// press on a figure laid, the figure's cells, which a drag carries.
 interface Pressed {
   readonly at: Vec2;
   readonly from: Vec3;
   readonly index: number;
   readonly piece?: string;
+  readonly carry?: readonly number[];
   t: number;
   lifted: boolean;
   to: Vec3;
@@ -396,6 +402,8 @@ export class TablePlay {
     readonly counts?: { readonly from: number; readonly to: number };
   };
   #dropped?: { readonly name: string; readonly at: Vec3 };
+  // The cells of the figure being drawn by taps or keys, in the order they were added.
+  #hand: readonly number[] = [];
   #screen: CanvasSize = { width: 0, height: 0, dpr: 1 };
   /** Every change is laid at once: the eye jumps, the flap is pressed, the paint is on. */
   reduced = false;
@@ -449,7 +457,20 @@ export class TablePlay {
     this.#selected = undefined;
     this.#slide = undefined;
     this.#dropped = undefined;
+    this.#hand = [];
     this.#position = firstPosition(picture.rows, picture.cols);
+  }
+
+  /** The cells of the figure being drawn by taps or keys. */
+  get hand(): readonly number[] {
+    return this.#hand;
+  }
+
+  /** Lets the figure being drawn by taps or keys go: whether there was one. */
+  dropHand(): boolean {
+    const had = this.#hand.length > 0;
+    this.#hand = [];
+    return had;
   }
 
   /**
@@ -474,6 +495,8 @@ export class TablePlay {
     this.#dropped = undefined;
     this.#selected = undefined;
     this.#slide = undefined;
+    // A figure being drawn by taps is let go by any change of the state, and by a refusal.
+    this.#hand = [];
     this.#picture = picture;
     this.#pressed = undefined;
     if (drawing !== undefined && follows(drawing, before.path?.cells, picture.path?.cells)) {
@@ -603,19 +626,22 @@ export class TablePlay {
 
   /**
    * A tap on a cell, on the piece it touched where it touched one, near the side it names: the move
-   * it makes, or none, the piece chosen then kept for the next tap; on a scene that cuts, whether
-   * the tap named no side, so that the drawing says how to cut.
+   * it makes, or none, the piece chosen then kept for the next tap, and the cell added to the figure
+   * being drawn by taps; on a scene that cuts, whether the tap named no side, so that the drawing
+   * says how to cut; whether the tap began a figure, so that it says how to lay one.
    */
   tapCell(
     index: number,
     piece?: string,
     near?: Toward,
-  ): { readonly move?: Move; readonly how?: true } {
-    const tapped = tap(this.#picture, this.#selected, index, piece, near);
+  ): { readonly move?: Move; readonly how?: true; readonly began?: true } {
+    const tapped = tap(this.#picture, this.#selected, index, piece, near, this.#hand);
     this.#selected = tapped.move === undefined ? tapped.selected : undefined;
+    if (tapped.hand !== undefined) this.#hand = tapped.hand;
     return {
       ...(tapped.move === undefined ? {} : { move: tapped.move }),
       ...(tapped.how === undefined ? {} : { how: tapped.how }),
+      ...(tapped.hand?.length === 1 ? { began: true } : {}),
     };
   }
 
@@ -770,6 +796,7 @@ export class TablePlay {
     const papered = shown.operations.has("paper");
     const pieces = this.#pieces(now);
     const path = this.#line(pieces);
+    const figures = this.#figures();
     return {
       rows: shown.rows,
       cols: shown.cols,
@@ -812,7 +839,31 @@ export class TablePlay {
       turn: shown.turn,
       pieces,
       ...(path === undefined ? {} : { path }),
+      ...(figures.length === 0 ? {} : { figures }),
     };
+  }
+
+  // The figures as they lie, the one carried where the finger has it, and the one being drawn: by
+  // a drag through the cells it passed, or by taps.
+  #figures(): TableFigure[] {
+    const pressed = this.#pressed?.lifted === true ? this.#pressed : undefined;
+    const carried = pressed?.carry;
+    const figures: TableFigure[] = (this.#shown.figures ?? [])
+      .filter((cells) => cells[0] !== carried?.[0])
+      .map((cells) => ({ cells, look: "laid" }));
+    const drawn =
+      pressed !== undefined &&
+      pressed.piece === undefined &&
+      carried === undefined &&
+      this.#picture.operations.has("polyomino")
+        ? pressed.passed
+        : this.#hand;
+    if (drawn.length > 0) figures.push({ cells: drawn, look: "hand" });
+    if (pressed !== undefined && carried !== undefined) {
+      const by: Vec3 = [pressed.to[0] - pressed.from[0], pressed.to[1] - pressed.from[1], 0];
+      figures.push({ cells: carried, look: "carried", by });
+    }
+    return figures;
   }
 
   // The path's line through its cells' middles, its last point where its end is drawn: on its way
@@ -979,11 +1030,14 @@ export class TablePlay {
     const index = cellAt(shown.rows, shown.cols, from);
     if (from !== undefined && index !== undefined) {
       const piece = this.#pieceAt(index, from);
+      const carry =
+        piece === undefined ? shown.figures?.find((cells) => cells.includes(index)) : undefined;
       this.#pressed = {
         at: point,
         from,
         index,
         ...(piece === undefined ? {} : { piece }),
+        ...(carry === undefined ? {} : { carry }),
         t: now,
         lifted: false,
         to: from,
@@ -998,7 +1052,8 @@ export class TablePlay {
 
   /**
    * The pointer moves: unpressed, it marks the tab it is over; pressed, past a short way on the
-   * table it carries the piece it took, draws the path on from its end, or lifts the flap of the
+   * table it carries the piece or the figure it took, draws the path on from its end, draws a
+   * figure through the cells it passes where the scene lays figures, or lifts the flap of the
    * line it crosses and turns it to follow. Whether the canvas has to be drawn anew, or the steps
    * of the path the drag asks.
    */
@@ -1038,7 +1093,9 @@ export class TablePlay {
     pressed.lifted = true;
     passing(shown.rows, shown.cols, pressed.to, to, pressed.passed);
     pressed.to = to;
-    if (pressed.piece !== undefined) return true;
+    // A piece or a figure follows the finger; where the scene lays figures, a drag draws one, and
+    // lifts no flap: a fold goes by its tab or its key.
+    if (pressed.piece !== undefined || shown.operations.has("polyomino")) return true;
     const chosen = chooseLine(shown.rows, shown.cols, shown.lines, pressed.from, to);
     const turning = this.#turning?.flap.turn.phase === "drag" ? this.#turning : undefined;
     const dragged = dragFlap(turning?.flap, chosen, (now - pressed.t) / 1000);
@@ -1084,7 +1141,8 @@ export class TablePlay {
 
   /**
    * The pointer goes up: a press that never became a drag is a tap on its cell; a piece carried
-   * onto another cell goes there; a flap turned past half is the fold along its line, the flap laid
+   * onto another cell goes there; a figure carried is let go on the cell under the finger, or off
+   * the sheet; a flap turned past half is the fold along its line, the flap laid
    * on by the spring as the fold is shown; one short of half springs back, or goes at once with
    * reduced motion; a drag that lifted no flap, where the scene lays figures, is a figure laid on
    * the cells it passed, and where it cuts, a cut from the cell it started on to the cell it ends
@@ -1119,6 +1177,13 @@ export class TablePlay {
       if (index === undefined || index === from) return undefined;
       this.#dropped = { name: pressed.piece, at: pressed.to };
       return { kind: "drop", piece: pressed.piece, index };
+    }
+    if (pressed.carry !== undefined) {
+      const index = cellAt(this.#picture.rows, this.#picture.cols, pressed.to);
+      if (index === pressed.index) return undefined;
+      return index === undefined
+        ? { kind: "carry", from: pressed.index }
+        : { kind: "carry", from: pressed.index, to: index };
     }
     const turning = this.#turning;
     if (turning === undefined || turning.flap.turn.phase !== "drag") {

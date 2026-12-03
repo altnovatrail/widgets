@@ -54,8 +54,11 @@ import {
 import {
   badgeOutline,
   CUT,
+  FIGURE_INSET,
+  figureLoops,
   glyph,
   type Item,
+  joined,
   LIGHTING,
   labelAway,
   labelSize,
@@ -73,6 +76,7 @@ import {
   slitOutline,
   type TableCell,
   type TableFlap,
+  type TableSheet,
   tableList,
   turnSign,
   WALL,
@@ -950,6 +954,90 @@ describe("the tabs of a large sheet", () => {
     expect(nodePoint(3, 3, { v: 0, h: 3 })).toEqual([-1.5, -1.5, 0]);
   });
 
+  test("outlines a figure as one card kept in from its outer sides, a hole in it the other way round", () => {
+    const area = (loop: readonly Vec3[]) =>
+      loop.reduce((sum, [x, y], n) => {
+        const [u, v] = loop[(n + 1) % loop.length] as Vec3;
+        return sum + (x * v - u * y) / 2;
+      }, 0);
+    const i = FIGURE_INSET;
+    // A domino A1, A2 of 2 by 2: one loop of four corners, from x -1 to 1 and y 0 to 1.
+    const [domino, ...none] = figureLoops(2, 2, [0, 1], i);
+    expect(none).toEqual([]);
+    expect(domino).toHaveLength(4);
+    expect(Math.min(...(domino as Vec3[]).map((p) => p[0]))).toBeCloseTo(-1 + i, 9);
+    expect(Math.max(...(domino as Vec3[]).map((p) => p[1]))).toBeCloseTo(1 - i, 9);
+    expect(Math.abs(area(domino as Vec3[]))).toBeCloseTo((2 - 2 * i) * (1 - 2 * i), 9);
+    // An L of three: six corners, the inner one moved in too, so the notch stays square.
+    const [l] = figureLoops(2, 2, [0, 2, 3], i);
+    expect(l).toHaveLength(6);
+    expect(Math.abs(area(l as Vec3[]))).toBeCloseTo((1 - 2 * i) * (3 - 2 * i), 9);
+    // A ring of eight round a hole: two loops the other way round each other, joined into one fill
+    // that comes back to the first loop's start.
+    const ring = figureLoops(3, 3, [0, 1, 2, 3, 5, 6, 7, 8], i);
+    expect(ring).toHaveLength(2);
+    expect(Math.sign(area(ring[0] as Vec3[]))).toBe(-Math.sign(area(ring[1] as Vec3[])));
+    const fill = joined(ring);
+    expect(fill).toHaveLength(4 + 1 + 4 + 2);
+    expect(fill[fill.length - 1]).toEqual(ring[0]?.[0]);
+    expect(joined([])).toEqual([]);
+    // Two cells that meet only at a corner: a loop round each.
+    expect(figureLoops(2, 2, [0, 3], i).map((loop) => loop.length)).toEqual([4, 4]);
+    // A figure along a straight run from its first corner: no corner where it runs straight.
+    expect(figureLoops(1, 3, [0, 1, 2], 0)).toEqual([
+      [
+        [-1.5, 0.5, 0],
+        [1.5, 0.5, 0],
+        [1.5, -0.5, 0],
+        [-1.5, -0.5, 0],
+      ],
+    ]);
+  });
+
+  test("lays a figure's card over its cells, one carried farther with its shadow blurred, one being drawn dashed", () => {
+    const camera = tableCamera(2, 2, 640, 400);
+    const cells: TableCell[] = Array.from({ length: 4 }, () => ({ hole: false, ink: 0 }));
+    const sheet = { rows: 2, cols: 2, cells, lines: [], on: new Set<string>() };
+    const items = (figures: TableSheet["figures"], flap?: TableFlap) =>
+      tableList({ ...sheet, ...(figures === undefined ? {} : { figures }) }, flap, camera, 1);
+    const card = items([{ cells: [0, 1], look: "laid" }]);
+    const tokens = card.slice(-3).map((item) => (item as { tone: { token: string } }).tone.token);
+    expect(tokens).toEqual(["table-shadow", "figure-edge", "figure"]);
+    expect(
+      card.some(
+        (item) => item.kind === "fill" && item.blur !== undefined && item.tone.token === "figure",
+      ),
+    ).toBe(false);
+    const carried = items([{ cells: [0, 1], look: "carried", by: [0, -1, 0] }]);
+    const shadow = carried.find(
+      (item) =>
+        item.kind === "fill" && item.tone.token === "table-shadow" && item.blur !== undefined,
+    );
+    expect(shadow).toBeDefined();
+    // Carried a cell toward the near edge, its card lies lower on the canvas.
+    const low = (list: Item[]) =>
+      Math.max(
+        ...list.flatMap((item) =>
+          item.kind === "fill" && item.tone.token === "figure" ? item.points.map((p) => p[1]) : [],
+        ),
+      );
+    expect(low(carried)).toBeGreaterThan(low(card));
+    const hand = items([{ cells: [0, 2], look: "hand" }]);
+    expect(
+      hand.filter(
+        (item) => item.kind === "stroke" && item.dash !== undefined && item.tone.token === "amber",
+      ),
+    ).toHaveLength(1);
+    // A card on a cell a turning flap lifts is left out.
+    const v1 = lineNamed(2, 2, "v1");
+    const flap: TableFlap = { line: v1, side: "a", phi: 1, cells: [0, 2], paint: new Map() };
+    expect(
+      items([{ cells: [0, 1], look: "laid" }], flap).some(
+        (item) => item.kind === "fill" && item.tone.token === "figure",
+      ),
+    ).toBe(false);
+  });
+
   test("draws the cuts' edges before their gaps, and the marks of sides and nodes in their colours over them", () => {
     const camera = tableCamera(2, 2, 640, 400);
     const cells: TableCell[] = Array.from({ length: 4 }, () => ({ hole: false, ink: 0 }));
@@ -1454,6 +1542,11 @@ describe("the list the canvas draws", () => {
         walls: [{ row: 0, col: 0, below: true }],
         mirror: v1,
         turn: true,
+        figures: [
+          { cells: [1, 2], look: "laid" },
+          { cells: [4, 5], look: "hand" },
+          { cells: [7, 8], look: "carried", by: [0.3, 0.2, 0] },
+        ],
         pieces: [
           { name: "bishop", at: [0, 0, 0], size: 0.5, selected: true },
           { name: "step", at: [1, 0, 0], size: 0.72, selected: false },
@@ -1481,6 +1574,8 @@ describe("the list the canvas draws", () => {
       "badge",
       "badge-ink",
       "blue",
+      "figure",
+      "figure-edge",
       "gridline",
       "hole",
       "hole-edge",

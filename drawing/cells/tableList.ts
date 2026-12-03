@@ -1,7 +1,8 @@
 // What the canvas draws of the sheet in perspective, worked out apart from the document as a list
 // in the order it is drawn — the sheet's shadow, the names of its rows and columns lying on the
 // table, its cells with what lies on them, its walls, its sides cut, the marks of its nodes and
-// sides, the mirror line or the centre of a turn, the path, the tabs of its lines, the flap turning over a line, farthest cell first, and the pieces —, and over
+// sides, the mirror line or the centre of a turn, the path, the figures, the tabs of its lines,
+// the flap turning over a line, farthest cell first, and the pieces —, and over
 // it the marks and the cells' names, each item with its points already on the canvas and its
 // colour a token of the look with a shade. The canvas only plays the list through `replay`. A sheet
 // that folds and is painted is the prototype's, in its order, numbers and tones, which the tests
@@ -148,6 +149,15 @@ export interface TablePiece {
   readonly selected: boolean;
 }
 
+/** A figure as the canvas shows it: its cells, and how it lies. */
+export interface TableFigure {
+  readonly cells: readonly number[];
+  /** Laid on the paper; being drawn by a drag or taps; carried by the finger, moved by `by`. */
+  readonly look: "laid" | "hand" | "carried";
+  /** How far the finger has carried it on the plane, in cells. */
+  readonly by?: Vec3;
+}
+
 /** The sheet as the canvas shows it. */
 export interface TableSheet {
   readonly rows: number;
@@ -175,6 +185,7 @@ export interface TableSheet {
   readonly turn?: boolean;
   readonly pieces?: readonly TablePiece[];
   readonly path?: TablePath;
+  readonly figures?: readonly TableFigure[];
 }
 
 /** The flap turning over a line: its cells and what they carried as the fold began. */
@@ -546,6 +557,113 @@ export function slitEdges(rows: number, cols: number, side: GridSide): Vec3[][] 
     [on(s0, -r), on(s1, -r)],
     [on(s0, r), on(s1, r)],
   ];
+}
+
+/** How far a figure's card keeps in from its cells' outer sides, in cells: two cards side by side lie apart. */
+export const FIGURE_INSET = 0.07;
+/** The width of a card's edge, in cells. */
+export const FIGURE_EDGE = 0.05;
+/** How far a card's shadow falls, on the plane, in cells: toward the near right, as the sheet's does. */
+const FIGURE_SHADOW: Vec3 = [0.04, -0.06, 0];
+/** How far a card the finger carries casts its shadow, lifted off the paper. */
+const CARRIED_SHADOW: Vec3 = [0.12, -0.18, 0];
+
+/**
+ * The outline of a figure's cells on the plane, kept in from its outer sides by inset and joined
+ * across the sides its own cells share: a loop round the figure, and one the other way round each
+ * hole in it. Each loop runs with the figure on its right as the grid's rows run down.
+ */
+export function figureLoops(
+  rows: number,
+  cols: number,
+  cells: readonly number[],
+  inset: number,
+): Vec3[][] {
+  const set = new Set(cells);
+  const has = (r: number, c: number) =>
+    r >= 0 && r < rows && c >= 0 && c < cols && set.has(r * cols + c);
+  // The sides of the figure's outline, each from a corner of the grid, x its column and y its row,
+  // to the next corner round its cell, kept by the corner it starts from.
+  const ends = new Map<string, Corner[]>();
+  const side = (from: Corner, to: Corner) => {
+    const key = `${from[0]},${from[1]}`;
+    ends.set(key, [...(ends.get(key) ?? []), to]);
+  };
+  for (const i of [...set].sort((a, b) => a - b)) {
+    const [r, c] = [Math.floor(i / cols), i % cols];
+    if (!has(r - 1, c)) side([c, r], [c + 1, r]);
+    if (!has(r, c + 1)) side([c + 1, r], [c + 1, r + 1]);
+    if (!has(r + 1, c)) side([c + 1, r + 1], [c, r + 1]);
+    if (!has(r, c - 1)) side([c, r + 1], [c, r]);
+  }
+  const loops: Vec3[][] = [];
+  for (const [key, left] of ends) {
+    // Where two of its cells meet only at a corner, the corner starts a side of each.
+    while (left.length > 0) {
+      const start = key.split(",").map(Number) as unknown as Corner;
+      loops.push(
+        insetLoop(loopFrom(ends, start), inset).map(([x, y]) => [x - cols / 2, rows / 2 - y, 0]),
+      );
+    }
+  }
+  return loops;
+}
+
+/** A corner of the grid: x its column, y its row, counted from the top left. */
+type Corner = readonly [number, number];
+
+// The corners where the outline turns, followed from a corner along the sides kept, each side
+// taken once: where two of the figure's cells meet only at a corner, the turn to the right keeps
+// each loop round its own cells.
+function loopFrom(ends: ReadonlyMap<string, Corner[]>, start: Corner): Corner[] {
+  const corners: Corner[] = [];
+  let at = start;
+  let into: Corner | undefined;
+  do {
+    const from = at;
+    const came = into;
+    const out = ends.get(`${from[0]},${from[1]}`) as Corner[];
+    const turn = (to: Corner) =>
+      came === undefined ? 0 : came[0] * (to[1] - from[1]) - came[1] * (to[0] - from[0]);
+    const pick = out.reduce((best, to, n) => (turn(to) > turn(out[best] as Corner) ? n : best), 0);
+    const [to] = out.splice(pick, 1) as [Corner];
+    const dir: Corner = [to[0] - from[0], to[1] - from[1]];
+    if (came === undefined || came[0] !== dir[0] || came[1] !== dir[1]) corners.push(from);
+    into = dir;
+    at = to;
+  } while (at[0] !== start[0] || at[1] !== start[1]);
+  // The start is a corner only where the outline turns there.
+  const [a, b, z] = [corners[0], corners[1], corners[corners.length - 1]] as [
+    Corner,
+    Corner,
+    Corner,
+  ];
+  if ((a[0] === b[0] && a[0] === z[0]) || (a[1] === b[1] && a[1] === z[1])) corners.shift();
+  return corners;
+}
+
+// Each corner moved in along the normals of its two sides, into the figure on their right.
+function insetLoop(corners: readonly Corner[], inset: number): Corner[] {
+  return corners.map((corner, n) => {
+    const before = corners[(n + corners.length - 1) % corners.length] as Corner;
+    const after = corners[(n + 1) % corners.length] as Corner;
+    const a = [Math.sign(corner[0] - before[0]), Math.sign(corner[1] - before[1])] as const;
+    const b = [Math.sign(after[0] - corner[0]), Math.sign(after[1] - corner[1])] as const;
+    return [corner[0] - inset * (a[1] + b[1]), corner[1] + inset * (a[0] + b[0])];
+  });
+}
+
+/**
+ * The loops of an outline as one list of points, each loop after the first reached from the first
+ * one's start and back, so that the fill's nonzero rule fills the figure and leaves its holes.
+ */
+export function joined(loops: readonly (readonly Vec3[])[]): Vec3[] {
+  const [first, ...rest] = loops;
+  if (first === undefined) return [];
+  const home = first[0] as Vec3;
+  const points: Vec3[] = [...first, home];
+  for (const loop of rest) points.push(...loop, loop[0] as Vec3, home);
+  return points;
 }
 
 /**
@@ -966,6 +1084,34 @@ export function tableList(
     }
     const [start] = points;
     if (start !== undefined) items.push(fill(circle(start, PATH_START), { token: "piece" }));
+  }
+
+  // A figure is a card lying on the paper over its cells, in one piece with an edge and a shadow,
+  // over the walls, cuts, marks and path, under the pieces; one the finger carries casts its
+  // shadow farther, lifted, and one being drawn is the card's tone half through with a dashed
+  // outline. A card on a cell the flap lifts is left out while the flap turns.
+  for (const figure of sheet.figures ?? []) {
+    if (figure.look === "laid" && lifted(figure.cells.map((i) => [Math.floor(i / cols), i % cols])))
+      continue;
+    const by = figure.by ?? [0, 0, 0];
+    const loops = (inset: number) =>
+      figureLoops(rows, cols, figure.cells, inset).map((loop) => loop.map((p) => add(p, by)));
+    const outline = loops(FIGURE_INSET);
+    if (figure.look === "hand") {
+      items.push(fill(joined(outline), { token: "figure" }, 0.5));
+      for (const loop of outline) items.push(stroke(loop, { token: "amber" }, 2, [5, 4]));
+      continue;
+    }
+    const shadow = figure.look === "carried" ? CARRIED_SHADOW : FIGURE_SHADOW;
+    items.push({
+      ...fill(
+        joined(outline).map((p) => add(p, shadow)),
+        { token: "table-shadow" },
+      ),
+      ...(figure.look === "carried" ? { blur: Math.round(4 * dpr) } : {}),
+    });
+    items.push(fill(joined(outline), { token: "figure-edge" }));
+    items.push(fill(joined(loops(FIGURE_INSET + FIGURE_EDGE)), { token: "figure" }));
   }
 
   // A line whose tab crowded tabs leave out shows it while it is lit, marked or folding.

@@ -1,6 +1,6 @@
 // What the drawing shows of a scene and a state, worked out apart from the document: each place of
 // the sheet with what lies on it, the walls, the sides cut, the marks of nodes and sides, the
-// pieces, the lines a fold may follow, and the scene's goal as the sheet shows it. The canvas draws
+// pieces, the figures laid, the lines a fold may follow, and the scene's goal as the sheet shows it. The canvas draws
 // this; the tests read it in Node.
 import { isObject } from "../../cores/json.js";
 import { cutsOf } from "../../kinds/cells/cut.js";
@@ -50,6 +50,8 @@ export interface Place {
   readonly width?: "open" | "counted";
   /** The cell's sides cut, from the top round to the left. */
   readonly cut: readonly Toward[];
+  /** A figure laid covers the cell. */
+  readonly covered: boolean;
 }
 
 /** A node or a side of the grid with the mark the scene gives it. */
@@ -117,6 +119,8 @@ export interface Picture {
   readonly opened: boolean;
   /** The cells the figures laid cover, where the scene lays figures. */
   readonly covered?: ReadonlySet<number>;
+  /** The figures laid, each its cells in reading order, where the scene lays figures. */
+  readonly figures?: readonly (readonly number[])[];
 }
 
 /** A cell's sides, from the top round to the left. */
@@ -238,6 +242,11 @@ export function picture(scene: Scene, state: State): Picture {
     cutSides.set(a, [...(cutSides.get(a) ?? []), side.vertical ? "right" : "bottom"]);
     cutSides.set(b, [...(cutSides.get(b) ?? []), side.vertical ? "left" : "top"]);
   }
+  // The figures as the rules read them: none where the state holds figures they never lay.
+  const figureOptions = scene.operations.find(({ op }) => op.name === "polyomino")?.options as
+    | PolyominoOptions
+    | undefined;
+  const laid = figureOptions === undefined ? undefined : laidOf(sheet, figureOptions, state);
   const places = Array.from({ length: sheet.rows * sheet.cols }, (_, index): Place => {
     const hole = sheet.holes.has(index);
     const count = layers[index] ?? 0;
@@ -270,6 +279,7 @@ export function picture(scene: Scene, state: State): Picture {
       crossed: sieve !== undefined && number !== undefined && !isLeft(sieve, counted, number),
       ...(width === undefined ? {} : { width }),
       cut: AROUND.filter((toward) => cutSides.get(index)?.includes(toward) === true),
+      covered: laid?.covered.has(index) === true,
     };
   });
   const walls: Wall[] = [];
@@ -299,10 +309,6 @@ export function picture(scene: Scene, state: State): Picture {
     const [first, last] = line.vertical ? [extent.c0, extent.c1] : [extent.r0, extent.r1];
     return (drawn?.has(line.name) ?? true) && line.k > first && line.k <= last;
   };
-  const figures = scene.operations.find(({ op }) => op.name === "polyomino")?.options as
-    | PolyominoOptions
-    | undefined;
-  const laid = figures === undefined ? undefined : laidOf(sheet, figures, state)?.covered;
   const lines = operations.has("fold")
     ? gridLines(sheet.rows, sheet.cols)
     : operations.has("paper") && !opened
@@ -345,7 +351,14 @@ export function picture(scene: Scene, state: State): Picture {
             ? "end"
             : "paint",
     opened,
-    ...(laid === undefined ? {} : { covered: laid }),
+    ...(figureOptions === undefined
+      ? {}
+      : {
+          covered: laid?.covered ?? new Set<number>(),
+          figures: (laid?.figures ?? []).map(
+            (placing) => figureOptions.placings[placing] as readonly number[],
+          ),
+        }),
   };
 }
 
@@ -363,6 +376,7 @@ export function placeLook(place: Place, pieces: readonly Piece[]): string {
     place.width ?? null,
     place.onPath,
     place.cut,
+    place.covered,
   ]);
 }
 

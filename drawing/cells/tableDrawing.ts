@@ -16,7 +16,19 @@ import type {
   View,
 } from "../../shell/widget.js";
 import { type Bar, bar } from "./bar.js";
-import { arrow, cutKey, cutMove, drop, foldMove, layMove } from "./gesture.js";
+import {
+  arrow,
+  carried,
+  cutKey,
+  cutMove,
+  drawsByTaps,
+  drop,
+  figureKey,
+  foldMove,
+  layMove,
+  type Placing,
+  relay,
+} from "./gesture.js";
 import { type Place, picture } from "./picture.js";
 import {
   barLines,
@@ -228,9 +240,12 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     const shown = play.picture;
     this.#canvas.setAttribute(
       "aria-label",
-      shown.operations.has("cut")
-        ? `${said.sheet(shown.rows, shown.cols)} ${said.cutKeys}`
-        : said.sheet(shown.rows, shown.cols),
+      [
+        said.sheet(shown.rows, shown.cols),
+        ...(shown.operations.has("cut") ? [said.cutKeys] : []),
+        ...(drawsByTaps(shown) ? [said.figureKeys] : []),
+        ...(shown.operations.has("polyomino") ? [said.figureTurns] : []),
+      ].join(" "),
     );
     this.#bar?.view(said.view(play.position === "table" ? "above" : "table"));
     // Where the eye stands, for whoever reads the document: the author's screenshots name it.
@@ -396,12 +411,36 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     } else if (touch?.kind === "path") {
       for (const index of touch.to) if (!this.#playMove(drop(play.picture, "path", index))) break;
     } else if (touch?.kind === "back") this.#act(() => this.#surface.undo());
-    else if (touch?.kind === "cell") {
+    else if (touch?.kind === "carry") {
+      if (touch.to === undefined) {
+        this.#playMove({ polyomino: { lift: { cell: shown.places[touch.from]?.name as string } } });
+      } else this.#relay(touch.from, carried(shown, touch.from, touch.to));
+    } else if (touch?.kind === "cell") {
       this.#focus = touch.index;
       const tapped = play.tapCell(touch.index, touch.piece, touch.near);
       if (tapped.move !== undefined) this.#playMove(tapped.move);
       else if (tapped.how === true) this.#bar?.say(text(this.#lang).cutHow);
+      else if (tapped.began === true) this.#bar?.say(text(this.#lang).layHow);
     }
+  }
+
+  // Lays the figure on a cell again where place takes its cells, the rules asked first: the lift
+  // and the lay they take, or their refusal said with the figure left where it lies.
+  #relay(index: number, place: Placing): boolean {
+    const view = this.#view as View<Scene, State, Move>;
+    const play = this.#play as TablePlay;
+    const relaid = relay(view.scene, view.state, play.picture, index, place);
+    if ("reason" in relaid) {
+      this.#bar?.say(refusal(relaid.reason, this.#lang));
+      play.show(play.picture, undefined, false, performance.now());
+      return false;
+    }
+    // The rules took both; a shell that refuses the lay all the same gets the lift taken back.
+    const [lift, lay] = relaid.moves;
+    if (lift === undefined || lay === undefined || !this.#playMove(lift)) return false;
+    if (this.#playMove(lay)) return true;
+    this.#surface.undo();
+    return false;
   }
 
   #tab(name: string, other: boolean): void {
@@ -450,7 +489,19 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     const alone = event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey;
     const cut = alone ? cutKey(shown, this.#focus, event.key) : undefined;
     const to = arrow(shown, this.#focus, event.key);
-    if (cut !== undefined) {
+    const bare = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const turned = bare ? figureKey(shown, this.#focus, event.key) : undefined;
+    if (turned !== undefined) {
+      event.preventDefault();
+      // The cursor goes with its cell, which stays under the figure.
+      const [row, col] = turned(Math.floor(this.#focus / shown.cols), this.#focus % shown.cols);
+      if (!event.repeat && this.#relay(this.#focus, turned)) this.#focus = row * shown.cols + col;
+      this.#draw();
+    } else if (event.key === "Escape" && play.dropHand()) {
+      event.preventDefault();
+      this.#bar?.say("");
+      this.#draw();
+    } else if (cut !== undefined) {
       event.preventDefault();
       // The cell's label, which names its sides cut, says a cut taken to whoever hears the bar.
       if (!event.repeat && this.#playMove(cut)) {

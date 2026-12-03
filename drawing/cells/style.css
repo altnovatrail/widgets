@@ -27,6 +27,9 @@
   --yellow: #e2b21c;
   --piece: #263a5c;
   --piece-glyph: #f4f1e8;
+  /* A figure laid: a card of a tone no paint has, its edge darker, reading on the paper either way. */
+  --figure: #d6b98c;
+  --figure-edge: #8a6a3d;
   --on-red: #ffffff;
   --on-blue: #ffffff;
   --on-green: #ffffff;
@@ -70,6 +73,8 @@
   --yellow: #e8c24a;
   --piece: #20304d;
   --piece-glyph: #f4f1e8;
+  --figure: #c9a977;
+  --figure-edge: #6e5330;
   --on-red: #ffffff;
   --on-blue: #ffffff;
   --on-green: #ffffff;

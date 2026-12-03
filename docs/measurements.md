@@ -145,3 +145,25 @@ As the script prints it — the frames in flight below upright, past upright, at
 - The still sheet is not cached on a canvas of its own: the slowest frames, a fold along the middle line and the eye's move, change every cell — the flap turns half the sheet and shades the half under it as it rises, the eye's move moves the whole —, and the canvas's own work is a third of the time between frames or less.
 - No framing lays the cells of a large sheet at a finger's size at the phone's width: WCAG 2.2 asks a pointer's target of at least 24 by 24 CSS px (sources 3.1), which the cells reach from above on sheets of 6 × 6 and less and on the table only nearly, on 4 × 4. The room the view keeps for a flap's lift costs the largest sheet most, so from above it is the least in which a fold of a sheet's smaller part keeps every corner of its flap on the canvas, on every sheet up to 26 × 26 — 0.3 of the longer side, where 0.25 lets the flap off the canvas on 24 × 24 and 26 × 26 —, against the prototype's 0.45, which the table keeps: a cell of 26 × 26 from above is 6.8 CSS px at the phone's width, not 6.2, and 12.2 at 700, not 11.0, reckoned the same way; with no room for the lift at all it would be 8.1 at the phone's width, a fold's flap leaving the canvas. A fold of a sheet's larger part, by a drag from it or Shift on a tab, leaves the canvas from either place, as it does on the table with the prototype's room.
 - The measurement is no test of CI: it is run again by hand, `just frame-time [rounds]`, after a change of what a frame draws.
+
+### 4.2. Frames of the sheet of 26 × 26 covered with figures
+
+**The measurement.** As in 4.1, by `just frame-time` restricted to the sheets of 26 × 26 by its third argument, `node scripts/frame-time.ts 3 6 "26 × 26"`: the sheet of folds, the same with a number in every cell, and the same that lays dominoes too, opened at a state with every cell covered, each row by 13 dominoes side by side — 338 cards, a figure's card for every two cells, the most a sheet of 26 × 26 holds. Two runs, one after the other, on the same laptop and browser as 4.1, 2026-12-03, each the median of three rounds; the machine's load moved through both, the load average 12.2 as the first began and 5.2 as it ended, 4.8 and 12.8 for the second.
+
+| Run | Sheet | Place | A frame at rest, ms | Fold: a frame's work, median / 90%, ms | Fold: between frames, ms | The eye's move: a frame's work, median / 90%, ms | The eye's move: between frames, ms |
+|---|---|---|---|---|---|---|---|
+| 1 | fold | table | 26.0 | 13.6 / 25.6 | 64.8 | 15.2 / 27.8 | 66.2 |
+| 1 | fold | above | 34.0 | 17.9 / 33.5 | 68.2 | 15.0 / 28.9 | 65.9 |
+| 1 | a number in every cell | table | 46.6 | 27.2 / 50.0 | 100.8 | 27.4 / 39.7 | 105.7 |
+| 1 | a number in every cell | above | 43.7 | 24.1 / 42.2 | 75.2 | 25.3 / 44.4 | 118.5 |
+| 1 | a domino on every two cells | table | 38.9 | 19.1 / 31.9 | 68.2 | 27.2 / 41.5 | 74.5 |
+| 1 | a domino on every two cells | above | 48.3 | 20.0 / 33.1 | 61.7 | 27.4 / 65.1 | 84.7 |
+| 2 | fold | table | 21.2 | 11.4 / 22.0 | 51.5 | 14.8 / 34.2 | 66.3 |
+| 2 | fold | above | 22.2 | 13.0 / 24.4 | 57.8 | 14.4 / 33.8 | 60.9 |
+| 2 | a number in every cell | table | 38.7 | 20.5 / 35.1 | 73.1 | 28.0 / 40.1 | 110.4 |
+| 2 | a number in every cell | above | 41.0 | 21.3 / 32.8 | 65.0 | 25.0 / 52.7 | 105.6 |
+| 2 | a domino on every two cells | table | 54.0 | 27.4 / 47.8 | 96.9 | 32.5 / 56.1 | 85.7 |
+| 2 | a domino on every two cells | above | 40.7 | 23.3 / 31.5 | 69.6 | 52.0 / 69.4 | 143.4 |
+
+- A sheet covered with figures draws a frame in about the time the sheet with a number in every cell does, the slowest sheet of 4.1: the two change places between the runs, by as much as the load moves either, and both stay above the plain sheet. A card is three fills and no word; a frame of the covered sheet draws about 1,000 fills more than the plain sheet, where the numbered one draws 676 words more.
+- The time between frames of a fold of the covered sheet, 62–97 ms, 10–16 frames a second, lies within that of the numbered sheet, 65–101 ms; of the eye's move, 75–143 ms against 106–119. The load of this machine moved the numbers of the same sheet by up to half between the runs.

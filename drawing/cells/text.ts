@@ -119,6 +119,12 @@ const words = {
       "To cut a side, tap near it, drag across it onto the next cell, or press Shift and an arrow.",
     cut: "cut",
     toward: { top: "above", right: "right", bottom: "below", left: "left" },
+    covered: "under a figure",
+    figureKeys:
+      "Enter on free cells draws a figure, Enter again on one of them lays it, Escape lets it go.",
+    figureTurns: "Enter on a figure lifts it, R turns it, F turns it over.",
+    layHow:
+      "Tap the figure's other cells, or press Enter on them, then once more on one of them to lay it.",
     distance: (n: number) => (n === 0 ? "The goal is reached." : `Moves to the goal: ${n}`),
     unreachable: "The goal can no longer be reached.",
     layered: "States by moves from the start",
@@ -156,6 +162,12 @@ const words = {
       "Чтобы разрезать сторону, коснись её, протяни через неё на соседнюю клетку или нажми Shift со стрелкой.",
     cut: "разрез",
     toward: { top: "сверху", right: "справа", bottom: "снизу", left: "слева" },
+    covered: "под фигурой",
+    figureKeys:
+      "Enter на свободных клетках рисует фигуру, Enter ещё раз на одной из них кладёт её, Escape отпускает.",
+    figureTurns: "Enter на фигуре снимает её, R поворачивает, F переворачивает.",
+    layHow:
+      "Коснись остальных клеток фигуры или нажми на них Enter, потом ещё раз на одной из них, чтобы положить её.",
     distance: (n: number) => (n === 0 ? "Цель достигнута." : `Ходов до цели: ${n}`),
     unreachable: "Цели отсюда уже не достичь.",
     layered: "Состояния по числу ходов от начала",
@@ -185,6 +197,7 @@ export function placeLabel(place: Place, picture: Picture, lang: Language): stri
   if (place.cut.length > 0) {
     parts.push(`${said.cut}: ${place.cut.map((toward) => said.toward[toward]).join(", ")}`);
   }
+  if (place.covered) parts.push(said.covered);
   if (place.punched) parts.push(said.punched);
   if (place.onPath) parts.push(said.onPath);
   if (place.goal) parts.push(said.aim[picture.aim]);

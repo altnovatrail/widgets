@@ -381,6 +381,85 @@ describe("a fold on the canvas", () => {
     expect(play.up(120)).toEqual({ kind: "cell", index: 0 });
   });
 
+  test("where the scene lays figures and folds, a drag draws a figure and lifts no flap", () => {
+    const scene = read({
+      sheet: { rows: 2, cols: 3 },
+      operations: { fold: { color: "red" }, polyomino: { shapes: [["A1", "A2"]] } },
+    });
+    const play = laid(scene);
+    const parts = play.parts("en", origin);
+    play.down(middle(box(parts, "A1")), 0);
+    play.move(middle(box(parts, "A2")), 20);
+    // The figure being drawn is half through, and no flap turns.
+    const items = play.draw(30, [], false).items;
+    expect(
+      items.some((i) => i.kind === "fill" && i.tone.token === "figure" && i.alpha === 0.5),
+    ).toBe(true);
+    expect(items.some((i) => i.kind === "fill" && i.tone.token === "paper-back")).toBe(false);
+    expect(play.up(40)).toEqual({ kind: "lay", cells: [0, 1] });
+    // The tab still folds.
+    expect(play.down(middle(box(parts, "v1")), 50)).toMatchObject({ kind: "fold" });
+  });
+
+  test("a figure laid: a drag carries it, let go on a cell or off the sheet, back on its cell nothing", () => {
+    const scene = read({
+      sheet: { rows: 2, cols: 3 },
+      operations: { polyomino: { shapes: [["A1", "A2"]] } },
+    });
+    const state: State = { marks: {}, polyomino: [["A1", "A2"]] };
+    const play = new TablePlay(picture(scene, state));
+    play.resize(SCREEN);
+    play.draw(0, [], false);
+    const parts = play.parts("en", origin);
+    const [a2, b3] = [box(parts, "A2"), box(parts, "B3")];
+    play.down(middle(a2), 0);
+    play.move(middle(b3), 20);
+    // Carried, it lies where the finger has it, its shadow blurred, and nowhere else.
+    const items = play.draw(30, [], false).items;
+    const blurred = items.filter((i) => i.kind === "fill" && i.blur !== undefined);
+    expect(blurred.map((i) => (i as { tone: { token: string } }).tone.token)).toContain(
+      "table-shadow",
+    );
+    expect(items.filter((i) => i.kind === "fill" && i.tone.token === "figure-edge")).toHaveLength(
+      1,
+    );
+    expect(play.up(40)).toEqual({ kind: "carry", from: 1, to: 5 });
+    play.down(middle(a2), 50);
+    play.move([a2.x, a2.y - a2.height * 6], 60);
+    expect(play.up(70)).toEqual({ kind: "carry", from: 1 });
+    play.down(middle(a2), 80);
+    play.move(middle(b3), 90);
+    play.move(middle(a2), 100);
+    expect(play.up(110)).toBeUndefined();
+    // A tap on it is a tap: the rules lift it.
+    play.down(middle(a2), 120);
+    expect(play.up(130)).toEqual({ kind: "cell", index: 1 });
+    expect(play.tapCell(1).move).toEqual({ polyomino: { lift: { cell: "A2" } } });
+  });
+
+  test("a figure drawn by taps: each free cell tapped joins it, any change of the state lets it go", () => {
+    const scene = read({
+      sheet: { rows: 2, cols: 3 },
+      operations: { polyomino: { shapes: [["A1", "A2"]] } },
+    });
+    const play = laid(scene);
+    expect(play.tapCell(0)).toEqual({ began: true });
+    expect(play.tapCell(1)).toEqual({});
+    expect(play.hand).toEqual([0, 1]);
+    const items = play.draw(10, [], false).items;
+    expect(items.some((i) => i.kind === "stroke" && i.tone.token === "amber")).toBe(true);
+    expect(play.tapCell(1)).toEqual({ move: { polyomino: { lay: { cells: ["A1", "A2"] } } } });
+    // The refusal, or the state the lay leads to, lets the hand go.
+    play.show(play.picture, undefined, false, 20);
+    expect(play.hand).toEqual([]);
+    play.tapCell(4);
+    expect(play.dropHand()).toBe(true);
+    expect(play.dropHand()).toBe(false);
+    play.tapCell(4);
+    play.restart(play.picture);
+    expect(play.hand).toEqual([]);
+  });
+
   test("by a key: the tab's fold, its smaller side or the other", () => {
     const play = laid(fold4);
     const v1 = { name: "v1", vertical: true, k: 1 };
