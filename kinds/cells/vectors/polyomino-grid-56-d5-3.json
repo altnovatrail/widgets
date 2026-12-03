@@ -1,0 +1,157 @@
+{
+  "description": "The course's task grid-56-d5-3: a tile of 4 square cells joined along whole sides, two tiles one shape where one turned or flipped lies on the other. One figure of four cells of every shape on a sheet of 4 by 4, where the line of four fits; the goal counts the shapes of the figure laid up to a move, a turn and a turn over: 5, the task's key. The sequence lays a T, is refused a second figure, lifts the T and lays the line.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "operations": {
+      "polyomino": {
+        "cells": 4,
+        "pieces": 1
+      }
+    },
+    "goal": {
+      "polyomino_shapes": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "B2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "B2"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "C2", "D1", "D2"]
+            }
+          }
+        },
+        "refused": "all-laid"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "B2"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["D1", "D2", "D3", "D4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["D1", "D2", "D3", "D4"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "count",
+    "witness": {
+      "paths": [
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A1", "A2", "A3", "A4"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A1", "A2", "A3", "B1"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A1", "A2", "A3", "B2"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A1", "A2", "B1", "B2"]
+              }
+            }
+          }
+        ],
+        [
+          {
+            "polyomino": {
+              "lay": {
+                "cells": ["A1", "A2", "B2", "B3"]
+              }
+            }
+          }
+        ]
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "polyomino": [["A1", "A2", "A3", "A4"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["A1", "A2", "A3", "B1"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["A1", "A2", "A3", "B2"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["A1", "A2", "B1", "B2"]]
+      },
+      {
+        "marks": {},
+        "polyomino": [["A1", "A2", "B2", "B3"]]
+      }
+    ]
+  }
+}

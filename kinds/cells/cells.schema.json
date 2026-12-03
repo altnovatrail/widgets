@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.4/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.5/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
   "type": "object",
@@ -210,6 +210,48 @@
                 "part",
                 "line"
               ]
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "polyomino": {
+          "description": "Figures of cells joined by their sides laid on the sheet and lifted off it: the shapes given, or every shape of a count of cells, one of them, the count with no turn and no flip. A figure covers whole cells, never a hole or another figure; it lies over a wall and over paint.",
+          "type": "object",
+          "properties": {
+            "shapes": {
+              "description": "The shapes of the figures, a domino or any other.",
+              "type": "array",
+              "items": {
+                "description": "A shape, by the cells it covers on a grid of its own, as A1, A2 and B2 for an L of three cells; where on that grid does not matter. Its cells are joined by their sides.",
+                "type": "array",
+                "items": {
+                  "description": "A cell of the shape.",
+                  "$ref": "#/$defs/cell"
+                },
+                "minItems": 2,
+                "uniqueItems": true
+              },
+              "minItems": 1
+            },
+            "cells": {
+              "description": "Every shape of so many cells joined by their sides, from 2 to 6, in every way it may lie.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 6
+            },
+            "turn": {
+              "description": "Whether a figure of the shapes given may be turned by a quarter, a half or three quarters; true where left out.",
+              "type": "boolean"
+            },
+            "flip": {
+              "description": "Whether a figure of the shapes given may be turned over, its left and right changed; true where left out.",
+              "type": "boolean"
+            },
+            "pieces": {
+              "description": "How many figures may lie on the sheet at once; as many as fit where left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 676
             }
           },
           "unevaluatedProperties": false
@@ -618,6 +660,36 @@
             }
           },
           "unevaluatedProperties": false
+        },
+        "polyomino_cover": {
+          "description": "The figures cover every cell that is no hole; the key is the fewest figures laid. The scene allows the operation polyomino.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "polyomino_tilings": {
+          "description": "The figures cover every cell that is no hole; the key counts the ways, two ways one where their figures cover the same cells. The scene allows the operation polyomino alone, so that its states are the figures.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "polyomino_most": {
+          "description": "Met by every state; the key is the most figures that lie on the sheet at once. The scene allows the operation polyomino.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "polyomino_empty": {
+          "description": "Met by every state; the key is the fewest cells that are no hole and no figure covers. The scene allows the operation polyomino.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "polyomino_placings": {
+          "description": "One figure lies on the sheet; the key counts the places it may lie on, two places one where they cover the same cells. The scene allows the operation polyomino alone, so that its states are the figures.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "polyomino_shapes": {
+          "description": "One figure lies on the sheet; the key counts its shapes, two figures one shape where one moved, turned or turned over lies on the other. The scene allows the operation polyomino alone, so that its states are the figures.",
+          "type": "object",
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -955,6 +1027,49 @@
             "side"
           ],
           "unevaluatedProperties": false
+        },
+        "polyomino": {
+          "description": "A figure laid, or a figure lifted.",
+          "type": "object",
+          "properties": {
+            "lay": {
+              "description": "A figure laid on the cells it covers.",
+              "type": "object",
+              "properties": {
+                "cells": {
+                  "description": "The cells the figure covers, in any order.",
+                  "type": "array",
+                  "items": {
+                    "description": "A cell the figure covers.",
+                    "$ref": "#/$defs/cell"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "cells"
+              ],
+              "unevaluatedProperties": false
+            },
+            "lift": {
+              "description": "The figure lifted off the cell it covers.",
+              "type": "object",
+              "properties": {
+                "cell": {
+                  "description": "A cell the figure covers.",
+                  "$ref": "#/$defs/cell"
+                }
+              },
+              "required": [
+                "cell"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -1042,6 +1157,20 @@
             "$ref": "#/$defs/side"
           },
           "uniqueItems": true
+        },
+        "polyomino": {
+          "description": "The figures laid, each by the cells it covers in reading order, ordered by their first cells.",
+          "type": "array",
+          "items": {
+            "description": "A figure laid.",
+            "type": "array",
+            "items": {
+              "description": "A cell the figure covers.",
+              "$ref": "#/$defs/cell"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
         }
       },
       "required": [

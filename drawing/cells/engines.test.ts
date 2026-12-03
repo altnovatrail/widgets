@@ -102,6 +102,44 @@ async function drag(page: Tab, from: Box | undefined, to: Box | undefined): Prom
   await page.mouse.up();
 }
 
+/** A drag through the boxes in turn, each from the one before to its centre. */
+async function trace(page: Tab, boxes: readonly (Box | undefined)[]): Promise<void> {
+  const [first, ...rest] = boxes.map(centre);
+  if (first === undefined) return;
+  await page.mouse.move(first.x, first.y);
+  await page.mouse.down();
+  for (const next of rest) await page.mouse.move(next.x, next.y, { steps: 8 });
+  await page.mouse.up();
+}
+
+/**
+ * A walk through every cell of a figure that never leaves it: from its first cell, on to a cell
+ * beside the last that it has not passed, else back the way it came.
+ */
+function walk(cells: readonly string[]): string[] {
+  const near = (a: string, b: string) =>
+    Math.abs(a.charCodeAt(0) - b.charCodeAt(0)) +
+      Math.abs(Number(a.slice(1)) - Number(b.slice(1))) ===
+    1;
+  const [start] = cells as [string];
+  const route = [start];
+  const back = [start];
+  const passed = new Set(route);
+  while (passed.size < cells.length) {
+    const here = back[back.length - 1] as string;
+    const next = cells.find((cell) => !passed.has(cell) && near(here, cell));
+    if (next === undefined) back.pop();
+    else {
+      passed.add(next);
+      back.push(next);
+    }
+    const now = back[back.length - 1];
+    if (now === undefined) throw new Error(`the cells of a figure are not joined: ${cells}`);
+    route.push(now);
+  }
+  return route;
+}
+
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /**
@@ -132,7 +170,8 @@ function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * of a width's number to count the table out by it, a piece tapped and then its cell, a fold along a
  * line whose tab is left out dragged across the line in the sheet's middle row or column, or a fold
  * of paper dragged across its line there, from the cell beside the line on the side laid over to the
- * cell across it, or a cut dragged from a cell beside its side onto the cell across it.
+ * cell across it, or a cut dragged from a cell beside its side onto the cell across it, or a figure
+ * laid by a drag through each of its cells, and lifted by a tap on one.
  */
 async function touch(page: Tab, scene: Vector["scene"], move: Step["move"]): Promise<void> {
   const at = await partsOf(page);
@@ -166,6 +205,15 @@ async function touch(page: Tab, scene: Vector["scene"], move: Step["move"]): Pro
       return drag(page, cell(row, k - 1), cell(row, k));
     }
     return drag(page, cell(k - 1, Number(place) - 1), cell(k, Number(place) - 1));
+  }
+  if (op === "polyomino") {
+    const lift = inner.lift as { cell: string } | undefined;
+    if (lift !== undefined) return click(page, at.get(lift.cell));
+    const { cells } = inner.lay as { cells: string[] };
+    return trace(
+      page,
+      walk(cells).map((name) => at.get(name)),
+    );
   }
   if (op === "sieve") {
     // The cell that holds the width's number.

@@ -28,13 +28,24 @@ export interface Mark {
   readonly label?: string;
 }
 
-/** The parts a move acts on: the line a fold follows, the cell painted, punched or gone to. */
+/**
+ * The parts a move acts on: the line a fold follows, the cell painted, punched or gone to, the
+ * cells a figure is laid on or the cell it is lifted off.
+ */
 export function moveParts(shown: Picture, move: Move): readonly string[] {
   const [name] = Object.keys(move);
   const inner = (move as Record<string, Record<string, unknown>>)[name as string] ?? {};
+  const lay = inner.lay as { cells?: unknown } | undefined;
+  if (Array.isArray(lay?.cells)) {
+    return lay.cells.filter(
+      (cell): cell is string =>
+        typeof cell === "string" && shown.places.some((p) => p.name === cell),
+    );
+  }
   const fold = inner.fold as { line?: unknown } | undefined;
   const punch = inner.punch as { cell?: unknown } | undefined;
-  const found = [inner.line, inner.cell, inner.to, fold?.line, punch?.cell].find(
+  const lift = inner.lift as { cell?: unknown } | undefined;
+  const found = [inner.line, inner.cell, inner.to, fold?.line, punch?.cell, lift?.cell].find(
     (value): value is string => typeof value === "string",
   );
   return found === undefined ||

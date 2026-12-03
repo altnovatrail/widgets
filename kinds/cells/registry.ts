@@ -13,13 +13,22 @@ import { paint } from "./paint.js";
 import { allPainted, cellsPainted } from "./painted.js";
 import { paper } from "./paper.js";
 import { path, pathClosed, pathCount, pathTo } from "./path.js";
+import {
+  polyomino,
+  polyominoCover,
+  polyominoEmpty,
+  polyominoMost,
+  polyominoPlacings,
+  polyominoShapes,
+  polyominoTilings,
+} from "./polyomino.js";
 import { sieve, sieveLeast } from "./sieve.js";
 import { step, stepOn, stepReach } from "./step.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "2.4",
-  operations: [fold, paint, step, knight, bishop, paper, counter, sieve, path, cut],
+  version: "2.5",
+  operations: [fold, paint, step, knight, bishop, paper, counter, sieve, path, cut, polyomino],
   goals: [
     allPainted,
     cellsPainted,
@@ -45,5 +54,11 @@ export const registry: Registry = {
     cellsApart,
     nodes,
     sides,
+    polyominoCover,
+    polyominoTilings,
+    polyominoMost,
+    polyominoEmpty,
+    polyominoPlacings,
+    polyominoShapes,
   ],
 };

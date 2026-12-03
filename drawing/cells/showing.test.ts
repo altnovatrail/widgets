@@ -29,6 +29,11 @@ test("a move acts on the line it folds along, or the cell it paints, punches or 
   expect(moveParts(shown, { step: { to: "A2" } })).toEqual(["A2"]);
   expect(moveParts(shown, { paint: { cell: "Z9" } })).toEqual([]);
   expect(moveParts(shown, { paper: {} })).toEqual([]);
+  expect(moveParts(shown, { polyomino: { lay: { cells: ["A1", "B1", "Z9"] } } })).toEqual([
+    "A1",
+    "B1",
+  ]);
+  expect(moveParts(shown, { polyomino: { lift: { cell: "B2" } } })).toEqual(["B2"]);
 });
 
 const answers: Answers<State, Move> = {

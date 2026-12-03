@@ -63,8 +63,8 @@ const vectorScene = (file: string): unknown =>
 
 /**
  * The scenes measured: the course's largest of folds and of paint; sheets of folds, of paper, of
- * paths and of cuts about the kind's limit; past it, sheets of folds, of paper and of paint, and the largest
- * sheet whose states carry a mark on every cell.
+ * paths, of cuts and of dominoes about the kind's limit; past it, sheets of folds, of paper and of
+ * paint, and the largest sheet whose states carry a mark on every cell.
  */
 export function scenes(): Measured[] {
   return [
@@ -99,6 +99,13 @@ export function scenes(): Measured[] {
     {
       name: "cut along parts, 2 × 5",
       scene: { sheet: { rows: 2, cols: 5 }, operations: { cut: { along: "part" } } },
+    },
+    {
+      name: "dominoes, 4 × 4 less two corners",
+      scene: {
+        sheet: { rows: 4, cols: 4, holes: ["A1", "D4"] },
+        operations: { polyomino: { shapes: [["A1", "A2"]] } },
+      },
     },
     { name: "fold, 9 × 9", scene: fold(9) },
     {

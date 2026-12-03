@@ -5,7 +5,7 @@ import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { gridLine, gridLines } from "./geometry.ts";
-import { cutMove, drop, foldMove, narrower, smaller, tabSide, tap } from "./gesture.ts";
+import { cutMove, drop, foldMove, layMove, narrower, smaller, tabSide, tap } from "./gesture.ts";
 import { type Picture, picture } from "./picture.ts";
 
 function shown(input: unknown, state?: State): Picture {
@@ -96,6 +96,27 @@ describe("a touch", () => {
     // From a row's end onto the next row's start, or onto a cell apart: no side between.
     expect(cutMove(cuts, 2, 3)).toBeUndefined();
     expect(cutMove(cuts, 0, 5)).toBeUndefined();
+  });
+
+  test("dragged across cells lays a figure on them, and a tap lifts the figure off a cell", () => {
+    const figures = shown({
+      sheet: { rows: 2, cols: 3 },
+      operations: { polyomino: { shapes: [["A1", "A2"]] } },
+    });
+    expect(layMove(figures, [4, 1])).toEqual({ polyomino: { lay: { cells: ["B2", "A2"] } } });
+    expect(tap(figures, undefined, 5)).toEqual({});
+    // On a figure, a tap lifts it, though the scene paints.
+    const painted = shown(
+      {
+        sheet: { rows: 2, cols: 3 },
+        operations: { paint: { color: "red" }, polyomino: { shapes: [["A1", "A2"]] } },
+      },
+      { marks: {}, polyomino: [["B2", "B3"]] },
+    );
+    expect(tap(painted, undefined, 5)).toEqual({
+      move: { polyomino: { lift: { cell: "B3" } } },
+    });
+    expect(tap(painted, undefined, 0)).toEqual({ move: { paint: { cell: "A1" } } });
   });
 
   test("on a tab folds the sheet, or lays the paper's narrower part over", () => {

@@ -16,7 +16,7 @@ import type {
   View,
 } from "../../shell/widget.js";
 import { type Bar, bar } from "./bar.js";
-import { arrow, cutMove, drop, foldMove } from "./gesture.js";
+import { arrow, cutMove, drop, foldMove, layMove } from "./gesture.js";
 import { type Place, picture } from "./picture.js";
 import {
   barLines,
@@ -383,6 +383,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     const shown = play.picture;
     if (touch?.kind === "fold") this.#playMove(foldMove(shown, touch.line, touch.side));
     else if (touch?.kind === "drop") this.#playMove(drop(shown, touch.piece, touch.index));
+    else if (touch?.kind === "lay") this.#playMove(layMove(shown, touch.cells));
     else if (touch?.kind === "cut") {
       const move = cutMove(shown, touch.from, touch.to);
       if (move !== undefined) this.#playMove(move);

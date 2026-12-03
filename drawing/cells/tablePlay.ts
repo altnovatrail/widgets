@@ -240,9 +240,9 @@ export interface CanvasSize {
 /**
  * What a touch or a key asks of the sheet: a fold along a line with a side laid over; a tap on a
  * cell, on the piece it touched where it touched one; a piece dragged onto a cell; a drag from a
- * cell onto another that lifts no flap, where the scene cuts; the path drawn on by a drag from its
- * end, step by step until the rules refuse one, or its last step, which this drag drew, taken back
- * by the shell's undo.
+ * cell onto another that lifts no flap, where the scene cuts; a drag across cells, where the scene
+ * lays figures; the path drawn on by a drag from its end, step by step until the rules refuse one,
+ * or its last step, which this drag drew, taken back by the shell's undo.
  */
 export type Touch =
   | { readonly kind: "fold"; readonly line: GridLine; readonly side: Side }
@@ -250,7 +250,8 @@ export type Touch =
   | { readonly kind: "drop"; readonly piece: string; readonly index: number }
   | { readonly kind: "cut"; readonly from: number; readonly to: number }
   | { readonly kind: "path"; readonly to: readonly number[] }
-  | { readonly kind: "back" };
+  | { readonly kind: "back" }
+  | { readonly kind: "lay"; readonly cells: readonly number[] };
 
 /** One frame: what the canvas draws, whether the parts move, and whether more frames are wanted. */
 export interface Frame {
@@ -274,9 +275,9 @@ interface Turning {
 
 // A pointer pressed on the sheet: where on the canvas and on the table it went down, the cell
 // there and the piece it took, when the flap last followed it, whether it has gone far enough to
-// be a drag, and where on the table it is now; for a drag from the path's end, how many steps it
-// drew and may take back, each step it asked, by its cells, so that a refusal is said once, and
-// whether it asked a step back not yet taken.
+// be a drag, where on the table it is now, and the cells it has passed, each once, in order; for a
+// drag from the path's end, how many steps it drew and may take back, each step it asked, by its
+// cells, so that a refusal is said once, and whether it asked a step back not yet taken.
 interface Pressed {
   readonly at: Vec2;
   readonly from: Vec3;
@@ -288,6 +289,31 @@ interface Pressed {
   drew: number;
   readonly asked: Set<string>;
   backing: boolean;
+  readonly passed: number[];
+}
+
+/** How near a cell's centre a drag comes, in cells either way, for the cell to count as passed. */
+const PASSED = 0.3;
+
+/**
+ * Adds to passed, in order and each once, the cells whose middles a drag comes near on its way from
+ * one point of the table to the next: a quick drag that skips a cell between two of the pointer's
+ * moves passes it still, and one that only crosses a cell's corner or overshoots into the next
+ * cell's edge does not.
+ */
+export function passing(rows: number, cols: number, from: Vec3, to: Vec3, passed: number[]): void {
+  const steps = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 0.1));
+  for (let i = 1; i <= steps; i++) {
+    const at: Vec3 = [
+      from[0] + ((to[0] - from[0]) * i) / steps,
+      from[1] + ((to[1] - from[1]) * i) / steps,
+      0,
+    ];
+    const index = cellAt(rows, cols, at);
+    if (index === undefined || passed.includes(index)) continue;
+    const [x, y] = centre(rows, cols, index);
+    if (Math.abs(at[0] - x) <= PASSED && Math.abs(at[1] - y) <= PASSED) passed.push(index);
+  }
 }
 
 /** A fit this near the one wanted is taken for it: a hundredth of a percent of its scale, a twentieth of a pixel. */
@@ -915,6 +941,7 @@ export class TablePlay {
         drew: 0,
         asked: new Set(),
         backing: false,
+        passed: [index],
       };
     }
     return undefined;
@@ -960,6 +987,7 @@ export class TablePlay {
     }
     if (!pressed.lifted && !(drifted && dragStarted(pressed.from, to))) return false;
     pressed.lifted = true;
+    passing(shown.rows, shown.cols, pressed.to, to, pressed.passed);
     pressed.to = to;
     if (pressed.piece !== undefined) return true;
     const chosen = chooseLine(shown.rows, shown.cols, shown.lines, pressed.from, to);
@@ -1009,8 +1037,8 @@ export class TablePlay {
    * The pointer goes up: a press that never became a drag is a tap on its cell; a piece carried
    * onto another cell goes there; a flap turned past half is the fold along its line, the flap laid
    * on by the spring as the fold is shown; one short of half springs back, or goes at once with
-   * reduced motion; a drag that lifted no flap, where the scene cuts, is a cut from the cell it
-   * started on to the cell it ends on.
+   * reduced motion; a drag that lifted no flap, where the scene lays figures, is a figure laid on
+   * the cells it passed, and where it cuts, a cut from the cell it started on to the cell it ends on.
    */
   up(now: number): Touch | undefined {
     const pressed = this.#pressed;
@@ -1038,6 +1066,9 @@ export class TablePlay {
     const turning = this.#turning;
     if (turning === undefined || turning.flap.turn.phase !== "drag") {
       const shown = this.#picture;
+      if (shown.operations.has("polyomino")) {
+        return pressed.passed.length > 1 ? { kind: "lay", cells: pressed.passed } : undefined;
+      }
       const index = cellAt(shown.rows, shown.cols, pressed.to);
       return shown.operations.has("cut") && index !== undefined && index !== pressed.index
         ? { kind: "cut", from: pressed.index, to: index }

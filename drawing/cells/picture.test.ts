@@ -250,7 +250,7 @@ describe("the widget of cells", () => {
   test("gives the shell the kind, its schema's version and a camera", () => {
     const drawing = {};
     const widget = cellsWidget(() => drawing as never);
-    expect(widget).toMatchObject({ name: "cells", version: "2.4", camera: true });
+    expect(widget).toMatchObject({ name: "cells", version: "2.5", camera: true });
     expect(widget.rules).toBe(cells);
     expect(widget.drawing({} as never)).toBe(drawing);
   });

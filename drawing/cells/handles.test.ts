@@ -133,11 +133,11 @@ async function opened(params: Record<string, unknown>) {
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const [operation] = Object.keys(move) as [string];
   const inner = move[operation] as { readonly [name: string]: Json };
-  if (operation === "paper") {
+  if (operation === "paper" || operation === "polyomino") {
     const parts = Object.keys(inner);
-    // A move of paper that is neither one fold nor one punch no handle makes.
+    // A move of paper or of a figure that is not one of its parts no handle makes.
     if (parts.length !== 1) return { name: "", args: {} };
-    return { name: `paper_${parts[0]}`, args: inner[parts[0] as string] as Json };
+    return { name: `${operation}_${parts[0]}`, args: inner[parts[0] as string] as Json };
   }
   return { name: operation, args: inner };
 }
@@ -214,7 +214,9 @@ describe("the file of handles of cells", () => {
     for (const operation of operations) expect(moved, operation).toContain(operation);
     const moveHandles = cellsHandles.filter((handle) => !handle.name.startsWith("show_"));
     expect(moveHandles.map((handle) => handle.name)).toEqual([
-      ...operations.filter((name) => name !== "paper"),
+      ...operations.filter((name) => name !== "paper" && name !== "polyomino"),
+      "polyomino_lay",
+      "polyomino_lift",
       "paper_fold",
       "paper_punch",
     ]);
@@ -263,6 +265,8 @@ describe("the handles of cells through the shell", () => {
       sieve: { by: 2 },
       path: { to: "A2" },
       cut: { side: "v1:A" },
+      polyomino_lay: { cells: ["A1", "A2"] },
+      polyomino_lift: { cell: "A1" },
       paper_fold: { line: "v2", lay: "left" },
       paper_punch: { cell: "A1" },
     };

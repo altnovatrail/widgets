@@ -46,6 +46,11 @@ const reasons: Record<Language, Record<string, string>> = {
     "beside-hole": "A hole lies there: no side to cut.",
     cut: "That side is cut already.",
     "no-cut": "The cuts are not on the sheet.",
+    "not-a-shape": "Those cells make no figure of the shapes here.",
+    overlap: "Another figure lies there.",
+    "all-laid": "Every figure is on the sheet already.",
+    "not-laid": "No figure lies on that cell.",
+    "no-figures": "The figures are not on the sheet.",
   },
   ru: {
     hole: "На дырку ничего не ложится.",
@@ -72,6 +77,11 @@ const reasons: Record<Language, Record<string, string>> = {
     "beside-hole": "Там дырка: резать нечего.",
     cut: "Эта сторона уже разрезана.",
     "no-cut": "Разрезов нет на листе.",
+    "not-a-shape": "Из этих клеток не сложить здешнюю фигуру.",
+    overlap: "Там уже лежит фигура.",
+    "all-laid": "Все фигуры уже на листе.",
+    "not-laid": "На этой клетке нет фигуры.",
+    "no-figures": "Фигур нет на листе.",
   },
 };
 

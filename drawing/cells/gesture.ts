@@ -2,8 +2,9 @@
 // has found what they fall on: a tap on a cell paints it, counts the table out by its number,
 // moves a piece there, steps the path onto it or punches the paper; a fold along a line, by its
 // tab, a key or a drag, folds the sheet or lays a side of the paper over; a piece dragged onto a
-// cell goes there; a drag from a cell onto the next one cuts the side between them; the arrows take the keyboard's cursor from cell to cell. The rules then take the
-// move or refuse it: the drawing never judges one.
+// cell goes there; a drag from a cell onto the next one cuts the side between them; a drag across
+// cells lays a figure on them, and a tap lifts it; the arrows take the keyboard's cursor from cell to
+// cell. The rules then take the move or refuse it: the drawing never judges one.
 import type { Move } from "../../kinds/cells/kind.js";
 import type { GridLine } from "./geometry.js";
 import { type Picture, paperExtent } from "./picture.js";
@@ -25,7 +26,8 @@ export interface Tapped {
 /**
  * A tap on a cell. A piece chosen goes there, or is let go where it stands there; a tap on a
  * piece chooses it, or lets it go if it was chosen — the piece touched, where the tap names one,
- * else the next piece on the same cell on the next tap; else the cell is painted
+ * else the next piece on the same cell on the next tap; else the figure on it is lifted; else the
+ * cell is painted
  * where the scene paints, the table's numbers are counted out by the cell's number where the scene
  * has a sieve, its one piece goes there where it has one, the path's end among them, and the paper
  * is punched there where it folds paper. The path's end is a piece of the picture: beside paint or
@@ -49,6 +51,9 @@ export function tap(
     const next = chosen === undefined ? 0 : here.indexOf(chosen) + 1;
     const piece = here[next];
     return piece === undefined ? {} : { selected: piece.name };
+  }
+  if (picture.covered?.has(index) === true) {
+    return { move: { polyomino: { lift: { cell: cell(picture, index) } } } };
   }
   if (picture.operations.has("paint")) return { move: { paint: { cell: cell(picture, index) } } };
   // A sieve is only ever on a table of numbers, which the kind holds.
@@ -87,6 +92,11 @@ export function cutMove(picture: Picture, from: number, to: number): Move | unde
     return { cut: { side: `v${col + 1}:${letters[row]}` } };
   if (b === a + picture.cols) return { cut: { side: `h${row + 1}:${col + 1}` } };
   return undefined;
+}
+
+/** A drag across cells, where the scene lays figures: a figure laid on the cells it passed. */
+export function layMove(picture: Picture, cells: readonly number[]): Move {
+  return { polyomino: { lay: { cells: cells.map((index) => cell(picture, index)) } } };
 }
 
 /** The name of a side of a line, as a fold of paper lays it. */

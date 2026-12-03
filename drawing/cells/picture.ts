@@ -5,6 +5,7 @@ import { isObject } from "../../cores/json.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { foldLines, type PaperOptions } from "../../kinds/cells/paper.js";
 import { isClosed, type PathEnd, type PathOptions, pathOf } from "../../kinds/cells/path.js";
+import { laidOf, type PolyominoOptions } from "../../kinds/cells/polyomino.js";
 import { cellAt, cellName, type Mark, marksOf, type State } from "../../kinds/cells/sheet.js";
 import { countedOf, isLeft, type SieveOptions } from "../../kinds/cells/sieve.js";
 import { type Edge, type GridLine, gridLines } from "./geometry.js";
@@ -98,6 +99,8 @@ export interface Picture {
   readonly aim: "paint" | "punch" | "number" | "end";
   /** The paper was punched and opened: no fold of paper is played any more. */
   readonly opened: boolean;
+  /** The cells the figures laid cover, where the scene lays figures. */
+  readonly covered?: ReadonlySet<number>;
 }
 
 // What a scene's operation or goal holds, as the kind read it: a colour alone, a cell by its index,
@@ -265,6 +268,10 @@ export function picture(scene: Scene, state: State): Picture {
     const [first, last] = line.vertical ? [extent.c0, extent.c1] : [extent.r0, extent.r1];
     return (drawn?.has(line.name) ?? true) && line.k > first && line.k <= last;
   };
+  const figures = scene.operations.find(({ op }) => op.name === "polyomino")?.options as
+    | PolyominoOptions
+    | undefined;
+  const laid = figures === undefined ? undefined : laidOf(sheet, figures, state)?.covered;
   const lines = operations.has("fold")
     ? gridLines(sheet.rows, sheet.cols)
     : operations.has("paper") && !opened
@@ -298,6 +305,7 @@ export function picture(scene: Scene, state: State): Picture {
             ? "end"
             : "paint",
     opened,
+    ...(laid === undefined ? {} : { covered: laid }),
   };
 }
 

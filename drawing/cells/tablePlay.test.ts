@@ -312,6 +312,38 @@ describe("a fold on the canvas", () => {
     expect(play.up(140)).toBeUndefined();
   });
 
+  test("by a drag where the scene lays figures: a figure on every cell it passed, each once", () => {
+    const play = laid(
+      read({ sheet: { rows: 2, cols: 3 }, operations: { polyomino: { cells: 3 } } }),
+    );
+    const parts = play.parts("en", origin);
+    const [a1, a2, a3, b2] = [
+      box(parts, "A1"),
+      box(parts, "A2"),
+      box(parts, "A3"),
+      box(parts, "B2"),
+    ];
+    play.down(middle(a1), 0);
+    play.move(middle(a2), 20);
+    play.move(middle(a3), 30);
+    play.move(middle(a2), 40);
+    play.move(middle(b2), 50);
+    expect(play.up(60)).toEqual({ kind: "lay", cells: [0, 1, 2, 4] });
+    // A quick drag that skips a cell between two moves passes it still.
+    play.down(middle(a1), 70);
+    play.move(middle(a3), 80);
+    expect(play.up(90)).toEqual({ kind: "lay", cells: [0, 1, 2] });
+    // Past a cell's middle into the next one's edge and back: the next cell is not passed.
+    play.down(middle(a1), 91);
+    play.move([middle(a2)[0] + a2.width * 0.45, middle(a2)[1]], 92);
+    play.move(middle(a2), 93);
+    expect(play.up(94)).toEqual({ kind: "lay", cells: [0, 1] });
+    // A drag that never leaves its cell lays nothing; a tap is a tap on its cell.
+    play.down(middle(a1), 100);
+    play.move([middle(a1)[0] + 1, middle(a1)[1]], 110);
+    expect(play.up(120)).toEqual({ kind: "cell", index: 0 });
+  });
+
   test("by a key: the tab's fold, its smaller side or the other", () => {
     const play = laid(fold4);
     const v1 = { name: "v1", vertical: true, k: 1 };

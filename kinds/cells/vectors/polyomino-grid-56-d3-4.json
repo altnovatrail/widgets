@@ -1,0 +1,205 @@
+{
+  "description": "The course's task grid-56-d3-4: a shape of 3 rows of 4 cells covered by pieces like piece 1, an L of three cells, turned as needed but never turned over, with no gaps and no overlaps. The goal is every cell covered; the fewest figures laid is 4, the task's key. The sequence lays two L's into the left half, lifts one and lays it again, and two into the right half; a line of three, no shape of the scene's, an overlap, a cell off the sheet and a cell no figure covers are refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4
+    },
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "B1", "B2"]],
+        "flip": false
+      }
+    },
+    "goal": {
+      "polyomino_cover": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "B1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "B1"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "B1", "C1"]
+            }
+          }
+        },
+        "refused": "not-a-shape"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "B2", "C2"]
+            }
+          }
+        },
+        "refused": "overlap"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "C2", "B2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "B1"], ["B2", "C1", "C2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "A2"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["B2", "C1", "C2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "A1", "A2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "B1"], ["B2", "C1", "C2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "D1"
+            }
+          }
+        },
+        "refused": "no-cell"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "A4", "B3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "B1"], ["A3", "A4", "B3"], ["B2", "C1", "C2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "C3"
+            }
+          }
+        },
+        "refused": "not-laid"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B4", "C4", "C3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [
+            ["A1", "A2", "B1"],
+            ["A3", "A4", "B3"],
+            ["B2", "C1", "C2"],
+            ["B4", "C3", "C4"]
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "B1"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "A4", "B3"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["B2", "C1", "C2"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["B4", "C3", "C4"]
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "polyomino": [
+          ["A1", "A2", "B1"],
+          ["A3", "A4", "B3"],
+          ["B2", "C1", "C2"],
+          ["B4", "C3", "C4"]
+        ]
+      }
+    ]
+  }
+}

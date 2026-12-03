@@ -1,0 +1,127 @@
+{
+  "description": "The course's task par-56-d4-3: a bug on every square of 3 by 3, each crawling at once to a square that shares a side with its own, and the fewest squares left empty. Dominoes laid on the board pair the bugs: the two bugs of a domino swap squares, a bug on a square no domino covers crawls to any neighbour, and its own square may stay empty; by the colours of a chessboard no way leaves fewer empty squares than the fewest cells the dominoes leave uncovered. The goal asks that fewest: 1, the task's key, the centre alone. The sequence lays four dominoes round the edge.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "A2"]]
+      }
+    },
+    "goal": {
+      "polyomino_empty": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "B3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2"], ["A3", "B3"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C3", "C2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2"], ["A3", "B3"], ["C2", "C3"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "B1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2"], ["A3", "B3"], ["B1", "C1"], ["C2", "C3"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "min",
+    "witness": {
+      "path": [
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "B3"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "B2"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["C1", "C2"]
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "polyomino": [["A1", "A2"], ["A3", "B3"], ["B1", "B2"], ["C1", "C2"]]
+      }
+    ]
+  }
+}

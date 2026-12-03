@@ -1,0 +1,191 @@
+{
+  "description": "The polyomino's cases on a sheet of 3 by 4, A4 a hole, a wall between B1 and B2 and A1 painted red: an S of four cells, as given or turned, never turned over, at most two figures. A cell off the sheet, a figure on the hole, the S turned over, cells not of the shape, a cell no figure covers to lift, an overlap and a third figure are refused; a figure lies over the wall and over the paint. The goal is every cell covered, which two figures cannot do: unreachable.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "holes": ["A4"],
+      "walls": [["B1", "B2"]],
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "B1", "B2", "C2"]],
+        "flip": false,
+        "pieces": 2
+      }
+    },
+    "goal": {
+      "polyomino_cover": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      },
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A5", "B2"]
+            }
+          }
+        },
+        "refused": "no-cell"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "A4", "B2", "B3"]
+            }
+          }
+        },
+        "refused": "hole"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "B1", "B2", "C1"]
+            }
+          }
+        },
+        "refused": "not-a-shape"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "B1", "B2"]
+            }
+          }
+        },
+        "refused": "not-a-shape"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C2", "B2", "B1", "A1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            }
+          },
+          "polyomino": [["A1", "B1", "B2", "C2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "C1"
+            }
+          }
+        },
+        "refused": "not-laid"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "A3", "B1", "B2"]
+            }
+          }
+        },
+        "refused": "overlap"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "B3", "B4", "C4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            }
+          },
+          "polyomino": [["A1", "B1", "B2", "C2"], ["A3", "B3", "B4", "C4"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "A3", "B2", "B3"]
+            }
+          }
+        },
+        "refused": "all-laid"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "B4"
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            }
+          },
+          "polyomino": [["A1", "B1", "B2", "C2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C4", "B4", "B3", "A3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            }
+          },
+          "polyomino": [["A1", "B1", "B2", "C2"], ["A3", "B3", "B4", "C4"]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 6, 2]
+    },
+    "ends": []
+  }
+}

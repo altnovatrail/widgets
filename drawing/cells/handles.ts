@@ -47,6 +47,12 @@ export const cellsHandles: readonly CellsHandle[] = [
   move("sieve", as("sieve")),
   move("path", as("path")),
   move("cut", as("cut")),
+  move("polyomino_lay", (args) => ({
+    polyomino: { lay: args as { readonly [name: string]: Json } },
+  })),
+  move("polyomino_lift", (args) => ({
+    polyomino: { lift: args as { readonly [name: string]: Json } },
+  })),
   move("paper_fold", (args) => ({ paper: { fold: args as { readonly [name: string]: Json } } })),
   move("paper_punch", (args) => ({ paper: { punch: args as { readonly [name: string]: Json } } })),
   showing("show_best_path", "best_path"),

@@ -1,0 +1,45 @@
+{
+  "description": "An invalid scene of figures: a shape whose cells are not joined by their sides, a count of cells beside the shapes and one past the most, a piece count of none, beside paint, and a goal that counts placings. The kind names every error by its JSON Pointer and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "B2"]],
+        "cells": 7,
+        "pieces": 0
+      },
+      "paint": {
+        "color": "red"
+      }
+    },
+    "goal": {
+      "polyomino_placings": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/polyomino/shapes/0",
+        "message": "cells not joined by their sides into one figure"
+      },
+      {
+        "path": "/operations/polyomino/cells",
+        "message": "a whole number from 2 to 6"
+      },
+      {
+        "path": "/operations/polyomino",
+        "message": "the shapes or a count of cells, one of them"
+      },
+      {
+        "path": "/operations/polyomino/pieces",
+        "message": "a whole number from 1 to 676"
+      }
+    ]
+  }
+}
