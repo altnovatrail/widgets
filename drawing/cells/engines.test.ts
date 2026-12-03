@@ -356,8 +356,10 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     expect(at.get("A1")?.width).toBeGreaterThan(10);
   });
 
-  test("plays the vectors' moves by touch, from both places of the eye, and reports the vectors' states", async () => {
-    for (const { file, vector } of played) {
+  // A test of its own for each vector, so that the time allowed holds for one vector, not for all
+  // of them, whose count grows with every operation.
+  for (const { file, vector } of played) {
+    test(`plays ${file}'s moves by touch, from both places of the eye, and reports its states`, async () => {
       for (const [sequence, turned] of vector.sequences.flatMap((q) =>
         [false, true].map((p) => [q, p] as const),
       )) {
@@ -376,8 +378,8 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
           );
         }
       }
-    }
-  }, 480_000);
+    }, 120_000);
+  }
 
   test("animates a fold, its parts moving until it settles", slow, async () => {
     await open(vectors.find((v) => v.file === "fold-4x4-a1.json")?.vector.scene, {
