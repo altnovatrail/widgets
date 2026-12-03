@@ -8,7 +8,7 @@
 import type { Move } from "../../kinds/cells/kind.js";
 import type { DrawnPart } from "../../shell/widget.js";
 import { type GridLine, gridLine } from "./geometry.js";
-import { type Side, type Toward, tabSide, tap } from "./gesture.js";
+import { figureTap, type Side, type Toward, tabSide, tap } from "./gesture.js";
 import { inked, type Picture, paperExtent, placeLook } from "./picture.js";
 import type { Mark, TurnTo } from "./showing.js";
 import { advance, dragFlap, type Flap, folding, inkProgress, release, SPRING } from "./spring.js";
@@ -687,6 +687,22 @@ export class TablePlay {
     return {
       ...(tapped.move === undefined ? {} : { move: tapped.move }),
       ...(tapped.how === undefined ? {} : { how: tapped.how }),
+      ...(tapped.hand?.length === 1 ? { began: true } : {}),
+    };
+  }
+
+  /**
+   * Shift and Enter on a cell, the tap that only figures take: the move it makes, or none, the cell
+   * added to the figure being drawn, and whether it began one; undefined where the scene lays no
+   * figures, so that the key is Enter's tap. The piece chosen is let go, as a tap that moves it is.
+   */
+  figureCell(index: number): { readonly move?: Move; readonly began?: true } | undefined {
+    const tapped = figureTap(this.#picture, index, this.#hand);
+    if (tapped === undefined) return undefined;
+    this.#selected = undefined;
+    if (tapped.hand !== undefined) this.#hand = tapped.hand;
+    return {
+      ...(tapped.move === undefined ? {} : { move: tapped.move }),
       ...(tapped.hand?.length === 1 ? { began: true } : {}),
     };
   }

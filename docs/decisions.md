@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R43.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R44.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -935,3 +935,20 @@
 - the bundle's file written by `just bundle` too, beside `dist/<kind>.html` — nothing reads it there: the test host and the author's page serve the bundle by `policy`.
 
 — *Consequence:* `scripts/bundle.ts`; `scripts/bundle.test.ts`; `scripts/release.ts`; `scripts/release.test.ts`; `release/`; `.github/workflows/release.yml`; `.claude/rules/release.md`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The keys of figures
+
+**R43. Shift and Enter on a cell of a scene that lays figures is the tap of figures alone: it lifts the figure on the cell, lays the one being drawn on a cell of it, adds any other cell but a hole to it, and lets the piece chosen go; so the keyboard lays a figure where a tap on a free cell paints, counts the table out, moves a piece, steps the path or punches the paper, and the canvas's label names the key there; Enter stays the tap, and where a scene lays no figures Shift and Enter is Enter.**
+- **The words.** Where a tap on a free cell draws no figure, the canvas's label says that Shift and Enter on free cells draw one, again on one of them lay it and Escape lets it go, and the first cell says in the bar how to go on by the same keys; where a tap draws one, the words stay those of Enter, which Shift and Enter then repeat. Shift and Space is Shift and Enter, as Space is Enter.
+- **Beside the other keys.** A tap or Enter on a cell of the figure drawn lays it before anything else the cell takes — a piece chosen or standing there, paint —, since the cell shows as the figure's, so either key finishes it; a change of the state, a refusal among them, or Escape lets it go, as for taps. Held down, the key's repeats do nothing, where they would lay the one cell just added.
+- **Which words.** Whether a tap draws a figure is asked of a cell with no piece as if no figure lay on the sheet, so a sheet covered whole keeps the words it has once a figure is lifted.
+
+— *Why:* a figure is laid from the keyboard by naming its cells, and where a free cell's tap is another operation's, Enter cannot name them; Shift already gives the cell's other act — on a tab the other side laid over, with an arrow a cut — and is the same key in every layout of the keyboard, where a letter is not: the arrows, R and F are taken, and a letter changes with a Russian layout, which a learner of the course may type in. A tap of figures alone is one key for each act on figures, so a learner who draws with it lifts with it too, and a figure's place keeps the turn and flip the learner draws, as the taps do. A pointer lays a figure beside paint by a drag already, so only the keys need one.
+
+— *Rejected:*
+- a letter of its own, as D — another key to learn beside R and F, and under a Russian layout the browser reports the Cyrillic letter of that key, so either the key is missed or the words name a letter the learner's layout does not type;
+- Enter that adds a free cell once a figure is begun, or a key that switches Enter between paint and figures — a mode the learner cannot see on the cell and a screen reader would have to say at every key;
+- Shift and Enter only adding a cell, with lifting and laying left to Enter — two keys for one figure, where one does every act on figures;
+- the label naming Shift and Enter on every scene with figures, Enter's words dropped — the scenes where a tap draws a figure keep the words they had, which a finger and a key share.
+
+— *Consequence:* `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/gesture.test.ts`; `drawing/cells/tablePlay.test.ts`; `drawing/cells/engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

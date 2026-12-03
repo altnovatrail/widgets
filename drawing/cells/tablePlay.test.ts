@@ -471,6 +471,34 @@ describe("a fold on the canvas", () => {
     expect(play.hand).toEqual([]);
   });
 
+  test("a figure drawn by Shift and Enter beside paint, which a tap on a free cell lays", () => {
+    const play = laid(
+      read({
+        sheet: { rows: 2, cols: 3 },
+        operations: {
+          paint: { color: "red" },
+          step: { cell: "B3" },
+          polyomino: { shapes: [["A1", "A2"]] },
+        },
+      }),
+    );
+    // The piece chosen is let go by the key, as by a tap that moves it.
+    play.tapCell(5);
+    expect(play.selected).toBe("step");
+    expect(play.figureCell(0)).toEqual({ began: true });
+    expect(play.selected).toBeUndefined();
+    expect(play.figureCell(1)).toEqual({});
+    expect(play.hand).toEqual([0, 1]);
+    // Enter on a cell of the figure drawn lays it too, before the paint it would make.
+    expect(play.tapCell(1)).toEqual({ move: { polyomino: { lay: { cells: ["A1", "A2"] } } } });
+    expect(play.figureCell(0)).toEqual({ move: { polyomino: { lay: { cells: ["A1", "A2"] } } } });
+    expect(
+      laid(
+        read({ sheet: { rows: 1, cols: 2 }, operations: { paint: { color: "red" } } }),
+      ).figureCell(0),
+    ).toBeUndefined();
+  });
+
   test("by a key: the tab's fold, its smaller side or the other", () => {
     const play = laid(fold4);
     const v1 = { name: "v1", vertical: true, k: 1 };

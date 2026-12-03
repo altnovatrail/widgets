@@ -251,7 +251,11 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
       [
         said.sheet(shown.rows, shown.cols),
         ...(shown.operations.has("cut") ? [said.cutKeys] : []),
-        ...(drawsByTaps(shown) ? [said.figureKeys] : []),
+        ...(drawsByTaps(shown)
+          ? [said.figureKeys]
+          : shown.operations.has("polyomino")
+            ? [said.figureShift]
+            : []),
         ...(shown.operations.has("polyomino") ? [said.figureTurns] : []),
       ].join(" "),
     );
@@ -536,7 +540,15 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#draw();
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      this.#touch({ kind: "cell", index: this.#focus });
+      // Shift alone makes it the tap that only figures take, where the scene lays them; held down,
+      // it would lay the one cell it has just added.
+      const figures = alone && shown.operations.has("polyomino");
+      const figure = figures && !event.repeat ? play.figureCell(this.#focus) : undefined;
+      if (!figures) this.#touch({ kind: "cell", index: this.#focus });
+      else if (figure?.move !== undefined) this.#playMove(figure.move);
+      else if (figure?.began === true) {
+        this.#bar?.say(drawsByTaps(shown) ? text(this.#lang).layHow : text(this.#lang).layShift);
+      }
       this.#draw();
     }
   }

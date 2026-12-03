@@ -124,6 +124,10 @@ const words = {
     covered: "under a figure",
     figureKeys:
       "Enter on free cells draws a figure, Enter again on one of them lays it, Escape lets it go.",
+    figureShift:
+      "Shift and Enter on free cells draw a figure, Shift and Enter again on one of them lay it, Escape lets it go.",
+    layShift:
+      "Press Shift and Enter on the figure's other cells, then once more on one of them to lay it.",
     figureTurns: "Enter on a figure lifts it, R turns it, F turns it over.",
     layHow:
       "Tap the figure's other cells, or press Enter on them, then once more on one of them to lay it.",
@@ -173,6 +177,10 @@ const words = {
     covered: "под фигурой",
     figureKeys:
       "Enter на свободных клетках рисует фигуру, Enter ещё раз на одной из них кладёт её, Escape отпускает.",
+    figureShift:
+      "Shift с Enter на свободных клетках рисуют фигуру, Shift с Enter ещё раз на одной из них кладут её, Escape отпускает.",
+    layShift:
+      "Нажми Shift с Enter на остальных клетках фигуры, потом ещё раз на одной из них, чтобы положить её.",
     figureTurns: "Enter на фигуре снимает её, R поворачивает, F переворачивает.",
     layHow:
       "Коснись остальных клеток фигуры или нажми на них Enter, потом ещё раз на одной из них, чтобы положить её.",

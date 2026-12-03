@@ -652,6 +652,38 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     },
   );
 
+  test("lays a figure by Shift and Enter beside paint, which Enter makes", slow, async () => {
+    await open({
+      sheet: { rows: 2, cols: 3 },
+      operations: { paint: { color: "red" }, polyomino: { shapes: [["A1", "A2"]] } },
+    });
+    const frame = await widgetFrame(tab);
+    const canvas = frame.locator("canvas");
+    expect(await canvas.getAttribute("aria-label")).toContain(
+      "Shift and Enter on free cells draw a figure",
+    );
+    await canvas.focus();
+    // Held down, the key repeats, which lays nothing.
+    await tab.keyboard.down("Shift");
+    await tab.keyboard.down("Enter");
+    await tab.keyboard.down("Enter");
+    await tab.keyboard.up("Enter");
+    await tab.keyboard.up("Shift");
+    expect(await frame.locator(".status").textContent()).toMatch(/^Press Shift and Enter on the/);
+    await tab.keyboard.press("ArrowRight");
+    await tab.keyboard.press("Shift+Enter");
+    await tab.keyboard.press("Shift+Enter");
+    expect(await stateAt(1)).toEqual({ marks: {}, polyomino: [["A1", "A2"]] });
+    await tab.keyboard.press("ArrowRight");
+    await tab.keyboard.press("Enter");
+    expect(await stateAt(2)).toEqual({
+      marks: { A3: { color: "red" } },
+      polyomino: [["A1", "A2"]],
+    });
+    await quiet();
+    expect((await messages()).filter((m) => m.method === "state")).toHaveLength(2);
+  });
+
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(vectors[0]?.vector.scene);
     const frame = await widgetFrame(tab);
