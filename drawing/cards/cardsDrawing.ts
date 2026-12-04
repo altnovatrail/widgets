@@ -1,0 +1,466 @@
+// The panel of cards as SVG in the widget's document: the groups and their cards, each creature
+// drawn from its picture, the options as pills, the table of signs and the hairlines between the
+// sections; the card chosen ringed in blue with its tag; the learner's taps and keys as moves; and
+// the marks of a lesson's step, the tutor's highlights and the keys' cursor. What lies where and
+// what a touch means is worked out in layout.ts, picture.ts, gesture.ts and showing.ts; this module
+// lays it and listens. Nothing moves: a tap lays the panel anew at once.
+import type { Move, Scene, State } from "../../kinds/cards/kind.js";
+import type { Size } from "../../shell/messages.js";
+import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../../shell/widget.js";
+import {
+  type Box,
+  type Fit,
+  fitOf,
+  framing,
+  onScreen,
+  onStage,
+  type Point,
+  whole,
+} from "../frame.js";
+import { keyLetter } from "../keys.js";
+import { layerKeeper, type Mark } from "../solver.js";
+import { cursorStep, keyMove, tap } from "./gesture.js";
+import { type Layout, layout, partBoxes, type Text } from "./layout.js";
+import { creature, type Shape } from "./picture.js";
+import { chosenOf, chosenTag, markBox, panelLines, panelMarks, panelParts } from "./showing.js";
+import { type Language, language, refusal, text } from "./text.js";
+
+const SVG = "http://www.w3.org/2000/svg";
+
+/** The panel's width before the widget has one: the test host's. */
+const NOMINAL = 640;
+
+export class CardsDrawing implements Drawing<Scene, State, Move> {
+  readonly #doc: Document;
+  readonly #surface: Surface<Move>;
+  #view?: View<Scene, State, Move>;
+  #layout?: Layout;
+  #lang: Language = "en";
+  #root?: HTMLElement;
+  #svg?: SVGSVGElement;
+  #status?: HTMLElement;
+  #solver?: HTMLElement;
+  #highlights: readonly string[] = [];
+  readonly #layer = layerKeeper<State>();
+  #framed?: Box;
+  /** The parts the camera frames, so a new width frames them again on its layout. */
+  #cameraParts: readonly string[] = [];
+  #focus = 0;
+  #press?: { readonly id: number; readonly at: Point };
+  /** The height the widget last asked the host for; -1 while it has none. */
+  #asked = -1;
+  /** The shell is owed word once the parts stand. */
+  #owed = false;
+
+  constructor(doc: Document, surface: Surface<Move>) {
+    this.#doc = doc;
+    this.#surface = surface;
+  }
+
+  start(view: View<Scene, State, Move>, settings: Settings): void {
+    const doc = this.#doc;
+    const root = doc.createElement("main");
+    root.className = "cards";
+    const svg = doc.createElementNS(SVG, "svg");
+    svg.setAttribute("tabindex", "0");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    const status = doc.createElement("p");
+    status.className = "status";
+    status.setAttribute("aria-live", "polite");
+    const solver = doc.createElement("p");
+    solver.className = "solver";
+    solver.hidden = true;
+    root.append(svg, status, solver);
+    doc.body.replaceChildren(root);
+    this.#root = root;
+    this.#svg = svg;
+    this.#status = status;
+    this.#solver = solver;
+    svg.addEventListener("pointerdown", (event) => this.#down(event));
+    svg.addEventListener("pointerup", (event) => this.#up(event));
+    svg.addEventListener("pointercancel", () => {
+      this.#press = undefined;
+    });
+    svg.addEventListener("keydown", (event) => this.#key(event));
+    svg.addEventListener("focus", () => this.#lay());
+    svg.addEventListener("blur", () => this.#lay());
+    doc.addEventListener("keydown", (event) => {
+      const chord = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey;
+      if (chord && keyLetter(event.key, event.code) === "z") {
+        event.preventDefault();
+        this.#say("");
+        this.#surface.undo();
+      }
+    });
+    this.#view = view;
+    this.#layout = layout(view.scene, this.#width());
+    this.settings(settings);
+    this.#asked = this.size().height ?? -1;
+    new ResizeObserver(() => {
+      const width = this.#width();
+      if (width !== this.#layout?.width) {
+        this.#layout = layout((this.#view as View<Scene, State, Move>).scene, width);
+        this.#framed = this.#frameOf(this.#cameraParts);
+      }
+      const height = this.size().height ?? -1;
+      if (height !== this.#asked) {
+        this.#asked = height;
+        this.#surface.resized();
+      }
+      this.#owed = true;
+      this.#lay();
+    }).observe(root);
+  }
+
+  show(view: View<Scene, State, Move>, _change: Change<Move>): void {
+    if (view.scene !== this.#view?.scene) {
+      this.#focus = 0;
+      this.#framed = undefined;
+      this.#cameraParts = [];
+      this.#layout = layout(view.scene, this.#width());
+    }
+    this.#view = view;
+    this.#lay();
+  }
+
+  settings(settings: Settings): void {
+    this.#lang = language(settings.language);
+    const html = this.#doc.documentElement;
+    html.dataset.theme = settings.theme;
+    html.lang = settings.language;
+    this.#lay();
+  }
+
+  parts(): readonly DrawnPart[] | undefined {
+    const svg = this.#svg;
+    const view = this.#view;
+    const l = this.#layout;
+    if (svg === undefined || view === undefined || l === undefined) return undefined;
+    const scroller = this.#doc.scrollingElement;
+    const dx = scroller?.scrollLeft ?? 0;
+    const dy = scroller?.scrollTop ?? 0;
+    const r = svg.getBoundingClientRect();
+    const fit = this.#fit();
+    return panelParts(view.scene, view.state, l, this.#lang).map((p) => {
+      const b = onScreen(fit, p.box);
+      return {
+        id: p.id,
+        label: p.label,
+        look: p.look,
+        box: { x: b.x + r.left + dx, y: b.y + r.top + dy, width: b.width, height: b.height },
+      };
+    });
+  }
+
+  size(): Size {
+    const width = this.#doc.documentElement.clientWidth;
+    const root = this.#root;
+    if (width <= 0 || root === undefined) return { ratio: 2 };
+    return { width, height: Math.ceil(root.getBoundingClientRect().height) };
+  }
+
+  highlight(parts: readonly string[]): void {
+    this.#highlights = parts;
+    this.#lay();
+  }
+
+  clear(): void {
+    if (this.#framed !== undefined) this.#owed = true;
+    this.#framed = undefined;
+    this.#cameraParts = [];
+    this.#lay();
+  }
+
+  camera(parts: readonly string[]): void {
+    if (this.#layout === undefined) return;
+    this.#cameraParts = parts;
+    this.#framed = this.#frameOf(parts);
+    this.#owed = true;
+    this.#lay();
+  }
+
+  // The view that frames the parts named on the layout now, or the whole panel where none is.
+  #frameOf(parts: readonly string[]): Box | undefined {
+    const l = this.#layout;
+    if (l === undefined || parts.length === 0) return undefined;
+    const boxes = partBoxes(l);
+    const named = parts.flatMap((id) => {
+      const box = boxes.get(id);
+      return box === undefined ? [] : [box];
+    });
+    return named.length === 0 ? undefined : framing(l, named);
+  }
+
+  #width(): number {
+    const width = this.#root?.clientWidth ?? 0;
+    return width > 0 ? width : NOMINAL;
+  }
+
+  #fit(): Fit {
+    const l = this.#layout as Layout;
+    return fitOf(this.#framed ?? whole(l), l);
+  }
+
+  #say(words: string): void {
+    if (this.#status !== undefined) this.#status.textContent = words;
+  }
+
+  #play(move: Move): void {
+    this.#say("");
+    const taken = this.#surface.play(move);
+    if (!taken.ok) this.#say(refusal(taken.reason, this.#lang));
+  }
+
+  #point(event: PointerEvent): Point {
+    const r = (this.#svg as SVGSVGElement).getBoundingClientRect();
+    return onStage(this.#fit(), { x: event.clientX - r.left, y: event.clientY - r.top });
+  }
+
+  #down(event: PointerEvent): void {
+    if (!event.isPrimary || this.#layout === undefined) return;
+    this.#press = { id: event.pointerId, at: this.#point(event) };
+  }
+
+  #up(event: PointerEvent): void {
+    const press = this.#press;
+    const l = this.#layout;
+    const view = this.#view;
+    this.#press = undefined;
+    if (press === undefined || press.id !== event.pointerId || l === undefined) return;
+    if (view === undefined) return;
+    const move = tap(l, press.at, this.#point(event));
+    if (move === undefined) return;
+    const at = view.scene.choosable.indexOf(move.choose);
+    if (at >= 0) this.#focus = at;
+    this.#play(move);
+  }
+
+  #key(event: KeyboardEvent): void {
+    const view = this.#view;
+    if (view === undefined || event.target !== this.#svg) return;
+    const bare = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const count = view.scene.choosable.length;
+    const to = bare ? cursorStep(count, this.#focus, event.key) : undefined;
+    if (to !== undefined) {
+      event.preventDefault();
+      this.#focus = to;
+      const id = view.scene.choosable[to];
+      const part = panelParts(view.scene, view.state, this.#layout as Layout, this.#lang).find(
+        (p) => p.id === id,
+      );
+      this.#say(
+        part === undefined ? "" : [part.label, part.look].filter((w) => w !== "").join(", "),
+      );
+      this.#lay();
+    } else if (bare && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      if (event.repeat) return;
+      const move = keyMove(view.scene, this.#focus);
+      if (move !== undefined) this.#play(move);
+    }
+  }
+
+  // Lays the whole panel anew from the layout and the state, then tells the shell once the parts
+  // stand where it is owed word.
+  #lay(): void {
+    const view = this.#view;
+    const l = this.#layout;
+    const svg = this.#svg;
+    if (view === undefined || l === undefined || svg === undefined) return;
+    const said = text(this.#lang);
+    const scene = view.scene;
+    const taps = scene.choosable.length > 0;
+    const cursor =
+      this.#doc.activeElement === svg && taps ? scene.choosable[this.#focus] : undefined;
+    const marks = panelMarks(view.lesson, this.#highlights, cursor);
+    const lines = panelLines(
+      scene,
+      view.lesson,
+      (layers) => this.#layer(view, view.state, layers),
+      this.#lang,
+    );
+    if (this.#solver !== undefined) {
+      this.#solver.textContent = lines.join(" — ");
+      this.#solver.hidden = lines.length === 0;
+    }
+    svg.setAttribute("role", taps ? "application" : "img");
+    svg.setAttribute("aria-label", taps ? `${said.panel} ${said.keys}` : said.panel);
+    svg.setAttribute("width", String(l.width));
+    svg.setAttribute("height", String(l.height));
+    const framed = this.#framed ?? whole(l);
+    svg.setAttribute("viewBox", `${framed.x} ${framed.y} ${framed.width} ${framed.height}`);
+    svg.replaceChildren(...this.#panel(scene, chosenOf(scene, view.state), l, marks));
+    if (this.#owed) {
+      this.#owed = false;
+      this.#surface.settled();
+    }
+  }
+
+  // What the panel draws, back to front: the hairlines, the headings, the cards, the options, the
+  // table, the marks, and the tag of the card chosen over all.
+  #panel(
+    scene: Scene,
+    chosen: ReadonlySet<string>,
+    l: Layout,
+    marks: readonly Mark[],
+  ): SVGElement[] {
+    const out: SVGElement[] = [];
+    const tags: SVGElement[] = [];
+    const said = text(this.#lang);
+    for (const rule of l.rules) {
+      out.push(
+        this.#el("line", "rule", {
+          x1: String(rule.from.x),
+          y1: String(rule.from.y),
+          x2: String(rule.to.x),
+          y2: String(rule.to.y),
+        }),
+      );
+    }
+    for (const group of l.groups) out.push(...group.heading.map((t) => this.#text(t)));
+    const cards = new Map(scene.groups.flatMap((g) => g.cards.map((c) => [c.id, c] as const)));
+    for (const laid of l.cards) {
+      const card = cards.get(laid.id);
+      if (card === undefined) continue;
+      const on = chosen.has(laid.id);
+      const g = this.#el(
+        "g",
+        [
+          "card",
+          laid.picture === null ? "task" : "",
+          laid.learn ? "learn" : "",
+          laid.choosable ? "choosable" : "",
+          on ? "chosen" : "",
+        ]
+          .filter((c) => c !== "")
+          .join(" "),
+        {},
+      );
+      g.append(this.#rect("face", laid.box, 14));
+      if (laid.picture !== null) {
+        const drawn = creature(scene, card);
+        const art = this.#el("svg", `creature ${drawn.colour}`, {
+          x: String(laid.picture.x),
+          y: String(laid.picture.y),
+          width: String(laid.picture.side),
+          height: String(laid.picture.side),
+          viewBox: "0 0 100 100",
+        });
+        art.append(...drawn.shapes.map((shape) => this.#shape(shape)));
+        g.append(art);
+      }
+      g.append(...laid.lines.map((t) => this.#text(t)));
+      if (on) {
+        const b = laid.box;
+        g.append(
+          this.#rect(
+            "ring",
+            { x: b.x - 1.5, y: b.y - 1.5, width: b.width + 3, height: b.height + 3 },
+            15.5,
+          ),
+        );
+        const tag = chosenTag(b, said.chosenTag, l.device);
+        const t = this.#el("g", "tag", {});
+        t.append(this.#rect("pill", tag.box, tag.box.height / 2), this.#text(tag.text));
+        tags.push(t);
+      }
+      out.push(g);
+    }
+    for (const option of l.options) {
+      const g = this.#el(
+        "g",
+        `option${option.choosable ? " choosable" : ""}${chosen.has(option.id) ? " chosen" : ""}`,
+        {},
+      );
+      g.append(this.#rect("pill", option.box, 14), ...option.lines.map((t) => this.#text(t)));
+      out.push(g);
+    }
+    const table = l.table;
+    if (table !== null) {
+      const g = this.#el("g", "table", {});
+      g.append(this.#rect("sheet", table.box, 10));
+      g.append(
+        this.#rect("head", { ...table.box, height: table.head }, 0),
+        this.#rect("ids", { ...table.box, width: (table.columns[0]?.box.x ?? 0) - table.box.x }, 0),
+      );
+      for (const row of table.rows) {
+        g.append(
+          this.#el("line", "grid", {
+            x1: String(table.box.x),
+            y1: String(row.box.y),
+            x2: String(table.box.x + table.box.width),
+            y2: String(row.box.y),
+          }),
+          ...row.lines.map((t) => this.#text(t)),
+        );
+      }
+      for (const column of table.columns) {
+        g.append(
+          this.#el("line", "grid", {
+            x1: String(column.box.x),
+            y1: String(table.box.y),
+            x2: String(column.box.x),
+            y2: String(table.box.y + table.box.height),
+          }),
+          ...column.heading.map((t) => this.#text(t)),
+        );
+      }
+      g.append(this.#rect("frame", table.box, 10));
+      g.setAttribute("aria-label", said.table);
+      out.push(g);
+    }
+    const boxes = partBoxes(l);
+    for (const mark of marks) {
+      const box = boxes.get(mark.id);
+      if (box === undefined) continue;
+      const m = markBox(box, mark.kind);
+      out.push(this.#rect(`mark ${mark.kind}`, m, m.r));
+    }
+    out.push(...tags);
+    return out;
+  }
+
+  #shape(shape: Shape): SVGElement {
+    if (shape.shape === "ellipse") {
+      return this.#el("ellipse", shape.look, {
+        cx: String(shape.cx),
+        cy: String(shape.cy),
+        rx: String(shape.rx),
+        ry: String(shape.ry),
+      });
+    }
+    if (shape.shape === "rect") {
+      return this.#rect(shape.look, shape, shape.r);
+    }
+    return this.#el("path", shape.look, { d: shape.d });
+  }
+
+  #text(t: Text): SVGElement {
+    const element = this.#el("text", t.look, {
+      x: String(t.x),
+      y: String(t.y),
+      "font-size": String(t.size),
+      "text-anchor": t.anchor,
+      "dominant-baseline": "central",
+    });
+    element.textContent = t.text;
+    return element;
+  }
+
+  #rect(className: string, box: Box, r: number): SVGElement {
+    return this.#el("rect", className, {
+      x: String(box.x),
+      y: String(box.y),
+      width: String(box.width),
+      height: String(box.height),
+      rx: String(r),
+    });
+  }
+
+  #el(name: string, className: string, attributes: Record<string, string>): SVGElement {
+    const element = this.#doc.createElementNS(SVG, name);
+    if (className !== "") element.setAttribute("class", className);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    return element;
+  }
+}

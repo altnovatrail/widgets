@@ -509,3 +509,22 @@ As the script prints it — the frames in flight below upright, past upright, at
 
 - Chromium and WebKit find the same faces and widths; Firefox is about 0.02 wider in every class.
 - A device's own faces were not measured: Д29.
+
+## 9. State graphs of the kind `cards`
+
+### 9.1. Taps that choose one or many, up to the limit of states
+
+**The measurement.** `just graphs 5 cards`, `scripts/graphs.ts` with the kind `cards`, on 2026-12-04, on the AMD Ryzen AI 9 365 laptop in the devcontainer, with no other run of the epic on the machine, the load average 3.4 as it began: the median of five runs in a row of each scene's whole state graph, by the built package, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. The limits are those `kinds/cards/index.ts` sets, the values of `cells`': 3 000 states and work of 6 000 000. The scenes are the lesson's riddle, one choice of five creatures or an option; its fork with taps that choose many of six; eleven cards a tap chooses many of, the most within the limit of states; and twelve, past it.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| the riddle, one of five or an option | 7 | 3,372 | 0.3 | 0.2 | 1.0 | 0.0 | 1.3 |
+| the fork, many of six | 64 | 33,798 | 1.3 | 0.7 | 2.0 | 1.0 | 3.5 |
+| many of eleven | 2,048 | 2,207,755 | 52.4 | 30.9 | 35.0 | 28.0 | 98.1 |
+| many of twelve | past the limit of states | — | 42.6 | 24.6 | 47.0 | 26.0 | 93.2 |
+
+- The lesson's scenes take a few milliseconds even on the stand-in for a phone; the largest graph within the limit, eleven cards chosen many at a time, takes 0.10 s there, a tenth of the second a hint has, and twelve stop at the limit as fast.
+- A set of choices costs more work than a state of the line: the graph of eleven takes 2.2 million units, about a third of the limit of work, so the limit of states, not of work, bounds a scene of cards.
+- The panel has no motion: a tap lays it anew once, so no frame was measured.
+- Firefox and WebKit time by the whole millisecond, so their small graphs read 0 or 1.
+

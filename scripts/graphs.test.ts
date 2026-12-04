@@ -23,7 +23,7 @@ describe("the scenes", () => {
   test("are of the kind a command line names, cells where it names none", () => {
     expect(kindNamed(undefined)).toBe("cells");
     expect(kindNamed("line")).toBe("line");
-    expect(() => kindNamed("dice")).toThrow("the kind is one of cells, line: dice");
+    expect(() => kindNamed("dice")).toThrow("the kind is one of cards, cells, line: dice");
   });
 });
 
@@ -64,6 +64,16 @@ describe("the measuring", () => {
       ["posts, cuts and a jumper, a ring of 4 places", 1024],
       ["posts, 12 places", "states"],
       ["posts, cuts and a jumper, 101 places", "states"],
+    ]);
+  });
+
+  test("measures the scenes of cards by the kind cards", graphs, async () => {
+    const timings = await measure({ measured: scenes("cards"), runs: 1, kind: "cards" });
+    expect(timings.map((t) => [t.name, t.states])).toEqual([
+      ["the riddle, one of five or an option", 7],
+      ["the fork, many of six", 64],
+      ["many of eleven", 2048],
+      ["many of twelve", "states"],
     ]);
   });
 

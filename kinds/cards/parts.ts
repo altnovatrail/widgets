@@ -23,7 +23,8 @@ export const cellId = (card: string, column: string): string => `cell:${card}:${
 
 /**
  * Every part of the scene, in its order: each group and its cards, the options, then the table's
- * rows, columns and cells, row by row.
+ * rows, columns and cells, row by row. The rows go in the order the table names their groups,
+ * as the panel lays them.
  */
 export function parts(scene: Scene): Part[] {
   const all: Part[] = [];
@@ -36,7 +37,7 @@ export function parts(scene: Scene): Part[] {
   for (const option of scene.options) all.push({ id: option.id, of: "option" });
   if (scene.table !== null) {
     const { rows, columns } = scene.table;
-    const cards = scene.groups.filter((g) => rows.includes(g.id)).flatMap((g) => g.cards);
+    const cards = rows.flatMap((id) => scene.groups.find((g) => g.id === id)?.cards ?? []);
     for (const card of cards) all.push({ id: rowId(card.id), of: "row", card: card.id });
     for (const column of columns) {
       all.push({ id: columnId(column.id), of: "column", column: column.id });

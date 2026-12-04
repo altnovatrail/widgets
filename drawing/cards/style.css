@@ -1,7 +1,8 @@
-/* The widget's look: a card's face, a creature in the colour of its sign with a shade, its
-   pattern, eyes, horns and hat, and a card of a task in its frame, in the light theme and the dark
-   one, which init and settings choose by data-theme on the root. No font is fetched: the system's
-   own faces serve. */
+/* The widget's look: the panel with its hairlines and headings, a card's face, a creature in the
+   colour of its sign with a shade, its pattern, eyes, horns and hat, a card of a task in its frame,
+   the card chosen ringed in blue with its tag, the options as pills, the table of signs, and the
+   marks of a lesson's step, the tutor and the keys, in the light theme and the dark one, which init
+   and settings choose by data-theme on the root. No font is fetched: the system's own faces serve. */
 :root {
   --stage: #f8f7f1;
   --card: #f2f2f5;
@@ -31,6 +32,23 @@
   --hat: #2c2c2e;
   --hat-edge: transparent;
   --hat-band: #c93a10;
+  --rule: #e5e5ea;
+  --accent: #0071e3;
+  --accent-ink: #0058b8;
+  --accent-tint: #e5f0ff;
+  --on-accent: #ffffff;
+  --learn: #e8f1fd;
+  --pill: #ffffff;
+  --pill-line: #d1d1d6;
+  --sheet: rgba(255, 255, 255, 0.85);
+  --sheet-head: #f5f5f7;
+  --grid: #d3dae5;
+  --sheet-frame: #b8c2d1;
+  --violet: #6844d4;
+  --green: #1d7a52;
+  --amber: #d9881a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -62,6 +80,23 @@
   --hat: #121413;
   --hat-edge: rgba(255, 255, 255, 0.45);
   --hat-band: #e0532d;
+  --rule: #3a423e;
+  --accent: #3d9bff;
+  --accent-ink: #8cc2ff;
+  --accent-tint: #1d3350;
+  --on-accent: #ffffff;
+  --learn: #22303f;
+  --pill: #2c322f;
+  --pill-line: #4a524e;
+  --sheet: #232926;
+  --sheet-head: #2c322f;
+  --grid: #3e4743;
+  --sheet-frame: #56606a;
+  --violet: #a98cff;
+  --green: #3fae7a;
+  --amber: #ffb04a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
 }
 html,
@@ -157,4 +192,180 @@ body {
 .card.task .text {
   fill: var(--ink);
   font-weight: 600;
+}
+/* The panel takes its natural height, which it asks the host for; a touch is a tap, never a zoom. */
+* {
+  box-sizing: border-box;
+}
+.cards {
+  display: block;
+}
+.cards svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.rule {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+.heading {
+  fill: var(--muted);
+  font-weight: 700;
+}
+.heading.learn {
+  fill: var(--accent-ink);
+}
+.card.learn .face {
+  fill: var(--learn);
+}
+.card.choosable,
+.option.choosable {
+  cursor: pointer;
+}
+.card .ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.tag .pill {
+  fill: var(--accent);
+}
+.tag .tag {
+  fill: var(--on-accent);
+  font-weight: 700;
+}
+.option .pill {
+  fill: var(--pill);
+  stroke: var(--pill-line);
+  stroke-width: 1;
+}
+.option .option {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.option.chosen .pill {
+  fill: var(--accent-tint);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.option.chosen .option {
+  fill: var(--accent-ink);
+}
+/* The table of signs: its cells empty, for the pen. */
+.table .sheet {
+  fill: var(--sheet);
+}
+.table .head,
+.table .ids {
+  fill: var(--sheet-head);
+}
+.table .grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.table .frame {
+  fill: none;
+  stroke: var(--sheet-frame);
+  stroke-width: 1.5;
+}
+.table .row-id {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.table .column-head {
+  fill: var(--muted);
+  font-weight: 600;
+}
+/* The marks round a part, each kind at its own distance: a lesson's part, its next tap, the
+   tutor's highlight, the keys' cursor. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--accent);
+  stroke-dasharray: 6 4;
+}
+.mark.cursor {
+  stroke: var(--amber);
+  stroke-width: 3;
+}
+.cards svg:focus-visible {
+  outline: none;
+}
+/* What the panel says to a screen reader alone, and the solver's lines a lesson's step asks. */
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.solver {
+  margin: 0;
+  padding: 0 16px 10px;
+  font-size: 0.9rem;
+  color: var(--violet);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
+}
+/* What the document shows before the first frame is laid: the shapes of a heading and a panel. */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100vh;
+  padding: 10px;
+}
+/* Before init the theme is unknown: the host's page shows through, and the shapes suit either. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+.skeleton .bar-shape {
+  height: 20px;
+  width: 30%;
+  border-radius: 999px;
+  background: var(--skeleton);
+}
+.skeleton .sheet-shape {
+  flex: 1;
+  border-radius: 14px;
+  background: var(--skeleton);
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
 }

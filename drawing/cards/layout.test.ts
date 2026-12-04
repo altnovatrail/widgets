@@ -1,0 +1,278 @@
+// Where the panel lays each part: a band of the groups that only show, split by hairlines; each
+// group to choose or mark on its own, large or medium; the options as pills; the table at the
+// mockup's sizes; every target a finger's size on every scene vector at the test host's width and
+// a phone's; and what a touch chooses.
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+import { cards } from "../../kinds/cards/index.ts";
+import type { Scene } from "../../kinds/cards/kind.ts";
+import { parts } from "../../kinds/cards/parts.ts";
+import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
+import type { Box } from "../frame.ts";
+import { examples, hit, layout, partBoxes, ROOM, TARGET, tableCards } from "./layout.ts";
+import { CARD_SIZES, reckon } from "./picture.ts";
+
+const folder = new URL("../../kinds/cards/vectors/", import.meta.url);
+
+const read = (scene: unknown): Scene => {
+  const r = cards.read(scene);
+  if (!r.ok) throw new Error(JSON.stringify(r.errors));
+  return r.scene;
+};
+
+/** The scenes of the vectors the kind takes, by their files' names. */
+const vectors = readdirSync(folder)
+  .filter((file) => file.endsWith(".json"))
+  .sort()
+  .flatMap((file) => {
+    const vector = JSON.parse(readFileSync(new URL(file, folder), "utf8")) as { scene: unknown };
+    const r = cards.read(vector.scene);
+    return r.ok ? [{ file, scene: r.scene }] : [];
+  });
+const named = (file: string) => vectors.find((v) => v.file === file)?.scene as Scene;
+
+const overlap = (a: Box, b: Box) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+const signs = [
+  {
+    id: "colour",
+    label: "colour",
+    values: [
+      { id: "blue", label: "blue" },
+      { id: "pink", label: "pink" },
+    ],
+  },
+];
+const creature = (id: string, colour = "blue") => ({ id, signs: { colour } });
+
+describe("the panel's sections", () => {
+  test("lay the groups that only show side by side in a band, a hairline between", () => {
+    const scene = named("riddle.json");
+    expect([...examples(scene)]).toEqual(["bips", "not-bips"]);
+    // The box ranges its goal over every group but the Bips, and the not-Bips still only show.
+    expect([...examples(named("box.json"))]).toEqual(["bips", "not-bips"]);
+    const l = layout(scene, PAGE_WIDTH);
+    const [bips, notBips, choices] = l.groups;
+    expect(bips?.box.y).toBe(notBips?.box.y);
+    expect((bips?.box.x ?? 0) + (bips?.box.width ?? 0)).toBeLessThan(notBips?.box.x ?? 0);
+    const small = l.cards.filter((c) => c.group === "bips");
+    expect(small.map((c) => c.box.width)).toEqual([86, 86, 86]);
+    expect(small.every((c) => c.learn && !c.choosable)).toBe(true);
+    // A hairline in the band between the two groups, then one across the panel under each section.
+    const upright = l.rules.filter((r) => r.from.x === r.to.x);
+    expect(upright).toHaveLength(1);
+    expect(upright[0]?.from.x).toBeGreaterThan((bips?.box.x ?? 0) + (bips?.box.width ?? 0));
+    expect(l.rules.filter((r) => r.from.y === r.to.y)).toHaveLength(2);
+    // The group to choose from on its own, five large cards named, its heading above them.
+    expect(choices?.heading.map((t) => t.text)).toEqual(["Which one is a Bip?"]);
+    const large = l.cards.filter((c) => c.group === "choices");
+    expect(large.map((c) => c.box.width)).toEqual(Array(5).fill(CARD_SIZES.ipad.large.width));
+    expect(large.every((c) => c.lines.some((t) => t.look === "id" && t.text === c.id))).toBe(true);
+    expect(small.some((c) => c.lines.some((t) => t.look === "id"))).toBe(false);
+    // The room above a card a tap chooses holds its tag.
+    const heading = choices?.heading.at(-1);
+    expect((large[0]?.box.y ?? 0) - (heading?.y ?? 0)).toBeGreaterThanOrEqual(ROOM.ipad.tag);
+    expect(l.options.map((o) => o.id)).toEqual(["unsure"]);
+    expect(l.options[0]?.box.y).toBeGreaterThan(
+      (large[0]?.box.y ?? 0) + (large[0]?.box.height ?? 0),
+    );
+  });
+
+  test("lay six cards medium and twelve in two lines of six, every line centred", () => {
+    const six = read({
+      signs,
+      groups: [{ id: "g", cards: "ABCDEF".split("").map((id) => creature(id)) }],
+    });
+    expect(layout(six, PAGE_WIDTH).cards.map((c) => c.box.width)).toEqual(
+      Array(6).fill(CARD_SIZES.ipad.medium.width),
+    );
+    const l = layout(named("limit.json"), PAGE_WIDTH);
+    const tops = [...new Set(l.cards.map((c) => c.box.y))];
+    expect(tops).toHaveLength(2);
+    expect(l.cards.filter((c) => c.box.y === tops[0])).toHaveLength(6);
+    const first = l.cards[0] as { box: Box };
+    const sixth = l.cards[5] as { box: Box };
+    expect(first.box.x - 0).toBeCloseTo(PAGE_WIDTH - (sixth.box.x + sixth.box.width));
+  });
+
+  test("give each card of a task its share of the line", () => {
+    const l = layout(named("recog.json"), PAGE_WIDTH);
+    const inner = PAGE_WIDTH - 2 * ROOM.ipad.side;
+    const widths = l.cards.map((c) => c.box.width);
+    expect(widths[0]).toBeCloseTo((inner - 2 * ROOM.ipad.gap.large) / 3);
+    expect(
+      l.cards.every((c) => c.picture === null && c.lines.every((t) => t.anchor === "start")),
+    ).toBe(true);
+    expect(new Set(l.cards.map((c) => c.box.height)).size).toBe(1);
+  });
+
+  test("lay the table at the mockup's sizes, its rows in the order the table names its groups", () => {
+    for (const [width, on] of [
+      [PAGE_WIDTH, "ipad"],
+      [PHONE_WIDTH, "phone"],
+    ] as const) {
+      const l = layout(named("key.json"), width);
+      const t = l.table;
+      const room = ROOM[on].table;
+      expect(t?.columns.map((c) => c.box.width)).toEqual([room.column, room.column]);
+      expect(t?.columns[0]?.box.x).toBeCloseTo((t?.box.x ?? 0) + room.first);
+      expect(t?.rows.map((r) => r.box.height)).toEqual(Array(5).fill(room.row));
+      expect(t?.head).toBe(room.row);
+      expect(t?.rows.map((r) => r.card)).toEqual(["A", "B", "C", "D", "E"]);
+      expect(t?.box.y).toBeGreaterThan(Math.max(...l.cards.map((c) => c.box.y + c.box.height)));
+    }
+    const scene = read({
+      signs,
+      groups: [
+        { id: "g", cards: [creature("A")] },
+        { id: "h", cards: [creature("B")] },
+      ],
+      table: {
+        rows: ["h", "g"],
+        columns: Array.from({ length: 8 }, (_, i) => ({
+          id: `c${i}`,
+          label: "a heading longer than its column",
+          sign: "colour",
+          is: "blue",
+        })),
+      },
+    });
+    expect(tableCards(scene).map((c) => c.id)).toEqual(["B", "A"]);
+    const l = layout(scene, PHONE_WIDTH);
+    const t = l.table;
+    // Eight columns share the room a phone has, and their headings wrap and heighten their row.
+    expect((t?.box.width ?? 0) + 2 * ROOM.phone.side).toBeLessThanOrEqual(PHONE_WIDTH);
+    expect(t?.head).toBeGreaterThan(ROOM.phone.table.row);
+    expect(t?.columns[0]?.heading.length).toBeGreaterThan(1);
+    expect(t?.rows.map((r) => r.card)).toEqual(["B", "A"]);
+  });
+
+  test("break a card's ID too long for the table's first column, its rows the higher", () => {
+    const long = "A".repeat(24);
+    const scene = read({
+      signs,
+      groups: [{ id: "g", cards: [creature(long), creature("B")] }],
+      table: { columns: [{ id: "blue", label: "blue", sign: "colour", is: "blue" }] },
+    });
+    const t = layout(scene, PHONE_WIDTH).table;
+    const first = (t?.columns[0]?.box.x ?? 0) - (t?.box.x ?? 0);
+    const [row] = t?.rows ?? [];
+    expect(row?.lines.length).toBeGreaterThan(1);
+    expect(row?.lines.map((l) => l.text).join("")).toBe(long);
+    for (const line of row?.lines ?? []) {
+      expect(reckon(line.text) * line.size).toBeLessThanOrEqual(first - 8);
+    }
+    expect(row?.box.height).toBeGreaterThan(ROOM.phone.table.row);
+    expect(t?.cells[0]?.box.height).toBe(row?.box.height);
+  });
+
+  test("give a card of a task a large card's width at least, its text within it", () => {
+    const tasks = "ABCDEF".split("").map((id) => ({
+      id,
+      text: "Which basket holds three apples and no pears?",
+      signs: { colour: "blue" },
+    }));
+    const l = layout(read({ signs, groups: [{ id: "g", cards: tasks }] }), 320);
+    for (const c of l.cards) {
+      expect(c.box.width).toBeGreaterThanOrEqual(CARD_SIZES.phone.large.width);
+      for (const line of c.lines) {
+        expect(line.x + reckon(line.text) * line.size).toBeLessThanOrEqual(c.box.x + c.box.width);
+      }
+    }
+  });
+
+  test("wrap a long heading and a long option's label within the panel", () => {
+    const long = "A heading long enough to fill more than the whole width of a phone's panel";
+    const scene = read({
+      signs,
+      groups: [{ id: "g", label: long, cards: [creature("A")] }],
+      options: [{ id: "o", label: long }],
+      choose: {},
+    });
+    const l = layout(scene, PHONE_WIDTH);
+    expect(l.groups[0]?.heading.length).toBeGreaterThan(1);
+    expect(l.options[0]?.lines.length).toBeGreaterThan(1);
+    expect((l.options[0]?.box.width ?? 0) + 2 * ROOM.phone.side).toBeLessThanOrEqual(PHONE_WIDTH);
+  });
+
+  test("put groups that only show into a second band where one band would pass the width", () => {
+    const groups = ["g", "h", "i"].map((id) => ({
+      id,
+      cards: "ABCD".split("").map((c) => creature(`${id}${c}`)),
+    }));
+    const scene = read({
+      signs,
+      groups: [...groups, { id: "main", cards: [creature("X")] }],
+      choose: { from: ["main"] },
+    });
+    const l = layout(scene, PHONE_WIDTH);
+    expect(
+      new Set(l.groups.filter((g) => g.id !== "main").map((g) => g.box.y)).size,
+    ).toBeGreaterThan(1);
+  });
+
+  test("give a scene of one group no band, and the same parts at any width of a device", () => {
+    expect(examples(named("key.json")).size).toBe(0);
+    const a = layout(named("riddle.json"), PAGE_WIDTH);
+    const b = layout(named("riddle.json"), PAGE_WIDTH + 80);
+    expect(b.height).toBe(a.height);
+    expect(b.cards.map((c) => c.box.width)).toEqual(a.cards.map((c) => c.box.width));
+  });
+});
+
+describe("every scene vector", () => {
+  for (const width of [PAGE_WIDTH, PHONE_WIDTH]) {
+    test(`at ${width} CSS px lays each part, within the panel, a finger's size to tap, none over another`, () => {
+      for (const { file, scene } of vectors) {
+        const l = layout(scene, width);
+        const boxes = partBoxes(l);
+        for (const part of parts(scene))
+          expect(boxes.has(part.id), `${file}: ${part.id}`).toBe(true);
+        const targets = [...l.cards, ...l.options];
+        for (const t of targets) {
+          expect(t.box.x, `${file}: ${t.id}`).toBeGreaterThanOrEqual(0);
+          expect(t.box.x + t.box.width, `${file}: ${t.id}`).toBeLessThanOrEqual(width);
+          expect(t.box.y + t.box.height, `${file}: ${t.id}`).toBeLessThanOrEqual(l.height);
+          if (t.choosable) {
+            expect(t.box.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(TARGET);
+            expect(t.box.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(TARGET);
+          }
+        }
+        targets.forEach((a, i) => {
+          for (const b of targets.slice(i + 1)) {
+            expect(overlap(a.box, b.box), `${file}: ${a.id} and ${b.id}`).toBe(false);
+          }
+        });
+      }
+    });
+  }
+});
+
+describe("a touch", () => {
+  const centre = (b: Box) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+
+  test("chooses the card or the option a tap chooses, and nothing else", () => {
+    const scene = named("riddle.json");
+    const l = layout(scene, PAGE_WIDTH);
+    const boxes = partBoxes(l);
+    expect(hit(l, centre(boxes.get("C") as Box))).toBe("C");
+    expect(hit(l, centre(boxes.get("unsure") as Box))).toBe("unsure");
+    expect(hit(l, centre(boxes.get("b1") as Box))).toBeUndefined();
+    expect(hit(l, { x: 1, y: 1 })).toBeUndefined();
+  });
+
+  test("chooses nothing on a scene only for the pen, an option nor a cell", () => {
+    const scene = read({
+      signs,
+      groups: [{ id: "g", cards: [creature("A")] }],
+      options: [{ id: "o", label: "?" }],
+    });
+    const l = layout(scene, PAGE_WIDTH);
+    const boxes = partBoxes(l);
+    expect(hit(l, centre(boxes.get("A") as Box))).toBeUndefined();
+    expect(hit(l, centre(boxes.get("o") as Box))).toBeUndefined();
+    const key = layout(named("key.json"), PAGE_WIDTH);
+    expect(hit(key, centre(partBoxes(key).get("cell:A:horns") as Box))).toBeUndefined();
+  });
+});

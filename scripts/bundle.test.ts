@@ -29,7 +29,7 @@ const cells = async () => {
 
 describe("a kind's bundle", () => {
   test("is built for each folder of drawing/ with its entry", () => {
-    expect(kinds()).toEqual(["cells", "line"]);
+    expect(kinds()).toEqual(["cards", "cells", "line"]);
   });
 
   test("is one document that loads nothing: one script and one look, inline", async () => {

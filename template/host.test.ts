@@ -63,13 +63,26 @@ describe("the host's page", () => {
     expect(scenes.map((s) => s.name)).not.toContain("invalid");
   });
 
-  test("opens the first scene vector with a start, and names a kind that has none", () => {
+  test("opens the first scene vector with a start that plays a move, and names a kind that has none", () => {
     expect(firstScene("cells")).toEqual(vectorScenes("cells")[0]?.scene);
     const repository = mkdtempSync(join(tmpdir(), "host-"));
     try {
       const folder = join(repository, "kinds", "bare", "vectors");
       mkdirSync(folder, { recursive: true });
       writeFileSync(join(folder, "no-start.json"), JSON.stringify({ scene: { rows: 1 } }));
+      const start = { state: {} };
+      writeFileSync(
+        join(folder, "b-still.json"),
+        JSON.stringify({ scene: { rows: 2 }, start, sequences: [[{ move: {}, refused: "no" }]] }),
+      );
+      expect(firstScene("bare", repository)).toEqual({ rows: 2 });
+      writeFileSync(
+        join(folder, "c-moves.json"),
+        JSON.stringify({ scene: { rows: 3 }, start, sequences: [[{ move: {}, state: {} }]] }),
+      );
+      expect(firstScene("bare", repository)).toEqual({ rows: 3 });
+      rmSync(join(folder, "b-still.json"));
+      rmSync(join(folder, "c-moves.json"));
       expect(() => firstScene("bare", repository)).toThrow(
         "the kind bare has no scene vector with a start in kinds/bare/vectors/",
       );

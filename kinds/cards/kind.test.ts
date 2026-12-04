@@ -419,6 +419,22 @@ describe("the parts", () => {
     expect([rowId("A"), columnId("x"), cellId("A", "x")]).toEqual(["row:A", "col:x", "cell:A:x"]);
   });
 
+  test("lay the table's rows in the order its rows name their groups", () => {
+    const scene = read({
+      signs,
+      groups: [
+        { id: "g", cards: [card("A", "blue", "no", "no")] },
+        { id: "h", cards: [card("B", "blue", "no", "no")] },
+      ],
+      table: { rows: ["h", "g"], columns: table.columns },
+    });
+    expect(
+      parts(scene)
+        .filter((part) => part.of === "row")
+        .map((part) => part.id),
+    ).toEqual(["row:B", "row:A"]);
+  });
+
   test("have IDs the protocol takes for a part's, the longest too", () => {
     const longest = cellId("A".repeat(24), "a".repeat(24));
     expect(longest).toMatch(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/);
