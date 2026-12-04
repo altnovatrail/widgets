@@ -1,0 +1,91 @@
+// The sample of scene vectors that the engines' tests play in WebKit and Firefox, where Chromium
+// plays every vector, and that every engine plays again with its motion: a few vectors that between
+// them still draw each thing any vector draws, so that an engine's own way with SVG or with a touch
+// shows on each thing at least once, at a fraction of the time. What a vector draws is read from
+// its scene and from the moves it plays, so a new operation, goal or member of the line counts here
+// with no change.
+import { isObject } from "../../cores/json.js";
+import { line } from "../../kinds/line/index.js";
+import { layout } from "./layout.js";
+
+/** A scene vector as far as the sample reads it. */
+export interface Sampled {
+  readonly scene: unknown;
+  readonly start?: unknown;
+  readonly sequences: readonly (readonly { readonly move: unknown; readonly state?: unknown }[])[];
+}
+
+/** The vectors of the sample, by their files in `kinds/line/vectors/`. */
+export const SAMPLE: readonly string[] = [
+  "cases.json",
+  "gaps-12-d1-5.json",
+  "gaps-12-d2-1.json",
+  "gaps-12-d4-4.json",
+  "ring-cut.json",
+  "ring-every.json",
+  "ring-jump.json",
+];
+
+/** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
+export const PLAYED_AT = 640;
+
+const members = (value: unknown): Record<string, unknown> => (isObject(value) ? value : {});
+
+// A member of the line that draws something, beside its count of places: a value other than the
+// one it takes where it is left out.
+const drawn = (name: string, value: unknown): boolean =>
+  name === "first"
+    ? value !== 0
+    : name === "spacing"
+      ? value !== 1
+      : name === "posts"
+        ? Array.isArray(value) && value.length > 0
+        : name !== "places" && value !== false && value !== undefined;
+
+/**
+ * What a vector draws and plays, each thing a few words: the line's shape and its members beyond
+ * its size; numbers left out where the places lie close; each operation; the goal and each of its
+ * parameters; and each move the vector plays to a state — a jump by its way, a cut beside posts by
+ * a stroke across the line. A vector the kind does not take, with no start, draws nothing.
+ */
+export function things(vector: Sampled): ReadonlySet<string> {
+  const found = new Set<string>();
+  if (vector.start === undefined) return found;
+  const read = line.read(vector.scene);
+  if (!read.ok) return found;
+  const scene = members(vector.scene);
+  for (const [name, value] of Object.entries(members(scene.line)))
+    if (drawn(name, value)) found.add(`line ${name}`);
+  const laid = layout(read.scene.line, PLAYED_AT);
+  found.add(`shape ${laid.shape}`);
+  if (laid.labelled.includes(false)) found.add("numbers thinned");
+  const operations = Object.keys(members(scene.operations));
+  for (const name of operations) found.add(`operation ${name}`);
+  for (const [name, options] of Object.entries(members(scene.goal))) {
+    found.add(`goal ${name}`);
+    for (const key of Object.keys(members(options))) found.add(`goal ${name} ${key}`);
+  }
+  for (const step of vector.sequences.flat()) {
+    if (step.state === undefined) continue;
+    for (const [name, move] of Object.entries(members(step.move))) {
+      if (typeof move === "string") found.add(`move ${name} ${move}`);
+      else if (name === "cut" && operations.includes("post")) found.add("move cut by a stroke");
+      else found.add(`move ${name}`);
+    }
+  }
+  return found;
+}
+
+/** The things that some vector draws and no vector of the sample does, in order. */
+export function missed(
+  vectors: readonly { readonly file: string; readonly vector: Sampled }[],
+  sample: readonly string[],
+): string[] {
+  const drawnBy = new Set(
+    vectors
+      .filter(({ file }) => sample.includes(file))
+      .flatMap(({ vector }) => [...things(vector)]),
+  );
+  const all = new Set(vectors.flatMap(({ vector }) => [...things(vector)]));
+  return [...all].filter((thing) => !drawnBy.has(thing)).sort((a, b) => a.localeCompare(b));
+}

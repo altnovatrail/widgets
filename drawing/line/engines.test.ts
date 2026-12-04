@@ -1,0 +1,247 @@
+// The bundle of line in Chromium, WebKit and Firefox, opened by the test host as the platform's
+// host opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look alone
+// run —, played by touch on the parts the widget reports: every target a finger's size, the
+// jumper's hop and its parts while it runs, a refusal and a stroke said in the bar, the keys, the
+// bar's undo, the tutor's camera and highlights, and the settings. The scene vectors themselves
+// are played by the files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits
+// them. Every message the widget sends is held to the protocol by the test host. The engines are
+// those the environment's ENGINES names, all three without it.
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
+import { type Bundle, bundle } from "../../scripts/bundle.ts";
+import {
+  type Box,
+  conformance,
+  engines,
+  launch,
+  parts as partsOf,
+  messages as sentBy,
+  settled,
+  type TestHost,
+  widgetFrame,
+} from "../../template/harness.ts";
+import type { Page } from "../../template/host.ts";
+import {
+  click,
+  drag,
+  type Message,
+  open as openOn,
+  POLL,
+  stateAt as stateAtOn,
+  stood,
+} from "../cells/play.engines.ts";
+
+import { HOP_MS, TARGET } from "./layout.ts";
+import { named, openPaused, shares, vectors, weight } from "./play.engines.ts";
+
+test("splits the plays of the scene vectors into shares, each file numbered in turn", () => {
+  const files = shares();
+  expect(files.length).toBeGreaterThan(1);
+  expect(files).toEqual(files.map((_, i) => `vectors-${i + 1}.engines.test.ts`));
+  expect(weight({ sequences: [[{ move: {}, state: {} }, { move: {} }], []] })).toBe(3);
+});
+
+let built: Bundle;
+
+// Built beside the other files' browsers, under whose load it can pass a hook's ten seconds.
+beforeAll(async () => {
+  built = await bundle("line");
+}, 60_000);
+
+const slow = { timeout: 60_000 };
+
+describe.each(engines())("the bundle of line in %s", (engine) => {
+  let host: TestHost;
+  let tab: import("playwright").Page;
+
+  beforeAll(async () => {
+    host = await launch(engine, built);
+    tab = host.tab;
+  }, 60_000);
+
+  afterAll(async () => {
+    await host?.browser.close();
+  });
+
+  afterEach(async () => {
+    expect(await conformance(tab, "line")).toEqual([]);
+  });
+
+  const open = (scene: unknown, options: Record<string, unknown> = {}) =>
+    openOn(tab, scene, options);
+  const parts = () => partsOf(tab);
+  const stateAt = (version: number, made = "") => stateAtOn(tab, version, made);
+  const status = async () => (await widgetFrame(tab)).locator(".status").textContent();
+  const call = (handle: string, args: Record<string, unknown>, version: number, batch: number) =>
+    tab.evaluate((params) => (globalThis as unknown as Page).host.request("call", params), {
+      handle,
+      arguments: args,
+      version,
+      batch,
+    });
+
+  test("gives every target a finger's size, on every scene vector that plays", slow, async () => {
+    for (const { file, vector } of vectors) {
+      const ready = await open(vector.scene, { seed: vector.seed });
+      expect(ready.result, file).toMatchObject({ kind: "line", version: 0 });
+      const at = await parts();
+      const ops = vector.scene.operations;
+      const tapped = Object.hasOwn(ops, "post") || Object.hasOwn(ops, "cut");
+      for (const [id, box] of at) {
+        const place = /^[0-9]+$/.test(id);
+        if ((place && tapped) || id === "forward" || id === "back") {
+          expect(box.width, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
+          expect(box.height, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
+        }
+      }
+    }
+  });
+
+  test(
+    "says a refusal in the bar, and how to cut where a stroke misses the line",
+    slow,
+    async () => {
+      const { scene } = named("cases.json");
+      await open(scene);
+      await click(tab, (await parts()).get("5"));
+      expect(await status()).toBe("A post stands there already.");
+      const at = await parts();
+      await drag(tab, at.get("2"), at.get("3"));
+      expect(await status()).toBe("To cut the line, draw across it at a place.");
+      expect((await sentBy(tab)).filter((m) => m.method === "state")).toHaveLength(0);
+    },
+  );
+
+  test(
+    "plays by keys: the arrows move along the places, Enter puts a post, Shift and Enter cut",
+    slow,
+    async () => {
+      await open(named("cases.json").scene);
+      const frame = await widgetFrame(tab);
+      await frame.locator("svg").focus();
+      await tab.keyboard.press("ArrowRight");
+      expect(await status()).toBe("Place 2");
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(1)).toEqual({ posts: [2, 5], cuts: [], at: 1 });
+      await tab.keyboard.press("ArrowRight");
+      await tab.keyboard.press("Shift+Enter");
+      expect(await stateAt(2)).toEqual({ posts: [2, 5], cuts: [3], at: 1 });
+      await frame.getByRole("button", { name: "Jump forward" }).press("Enter");
+      expect(await stateAt(3)).toEqual({ posts: [2, 5], cuts: [3], at: 3 });
+    },
+  );
+
+  test(
+    "takes the learner's undo from its bar, and turns its camera to a place and back",
+    slow,
+    async () => {
+      await open(named("gaps-12-d1-1.json").scene);
+      await click(tab, (await parts()).get("3"));
+      await stateAt(1);
+      const frame = await widgetFrame(tab);
+      await frame.getByRole("button", { name: "Undo" }).click();
+      expect(await stateAt(2)).toEqual({ posts: [] });
+      const before = (await parts()).get("3") as Box;
+      expect(await call("camera", { parts: ["3"] }, 2, 1)).toMatchObject({
+        result: { outcome: "done" },
+      });
+      await settled(tab);
+      const framed = (await parts()).get("3") as Box;
+      expect(framed.width).toBeGreaterThan(before.width);
+      // A tap goes to the place the camera shows under it.
+      await click(tab, framed);
+      expect(await stateAt(3)).toEqual({ posts: [3] });
+      // A new width frames the same place again, closer than the whole line at that width.
+      const width = (to: string) =>
+        tab.locator("#widget iframe").evaluate((el: { style: { width: string } }, to: string) => {
+          const was = el.style.width;
+          el.style.width = to;
+          return was;
+        }, to);
+      const wide = await width("390px");
+      await settled(tab);
+      const narrowFramed = ((await parts()).get("3") as Box).width;
+      expect(await call("clear", {}, 3, 1)).toMatchObject({ result: { outcome: "done" } });
+      await settled(tab);
+      expect(narrowFramed).toBeGreaterThan(((await parts()).get("3") as Box).width);
+      await width(wide);
+      await settled(tab);
+      expect(((await parts()).get("3") as Box).width).toBeCloseTo(before.width);
+    },
+  );
+
+  test(
+    "marks the parts the tutor highlights: a place, a gap, a counter and the jumper",
+    slow,
+    async () => {
+      await open(named("cases.json").scene);
+      const highlighted = { parts: ["3", "posts", "forward", "jumper"] };
+      expect(await call("highlight", highlighted, 0, 1)).toMatchObject({
+        result: { outcome: "done" },
+      });
+      const frame = await widgetFrame(tab);
+      await frame.locator(".counter.marked").waitFor();
+      expect(await frame.locator(".counter.marked").getAttribute("data-counter")).toBe("posts");
+      expect(await frame.locator("button.jump.marked").count()).toBe(1);
+      expect(await frame.locator("svg circle.mark").count()).toBe(2);
+    },
+  );
+
+  test("lays the theme and the language that settings bring", slow, async () => {
+    await open(named("ring-jump.json").scene);
+    const frame = await widgetFrame(tab);
+    const background = () =>
+      frame.evaluate(() => {
+        const page = globalThis as unknown as {
+          getComputedStyle(element: unknown): { backgroundColor: string };
+          document: { body: unknown };
+        };
+        return page.getComputedStyle(page.document.body).backgroundColor;
+      });
+    const light = await background();
+    await tab.evaluate(() =>
+      (globalThis as unknown as Page).host.notify("settings", { theme: "dark", language: "ru" }),
+    );
+    await frame.getByRole("button", { name: "Прыжок вперёд" }).waitFor();
+    expect(await background()).not.toBe(light);
+  });
+
+  // The hop run by Playwright's clock, in a browser of its own, since the clock once installed
+  // stays for the page's life.
+  describe("with the clock", () => {
+    let clocked: TestHost;
+    let page: import("playwright").Page;
+
+    beforeAll(async () => {
+      clocked = await launch(engine, built);
+      page = clocked.tab;
+      await page.clock.install({ time: 1_000_000 });
+    }, 60_000);
+
+    afterAll(async () => {
+      await clocked?.browser.close();
+    });
+
+    afterEach(async () => {
+      expect(await conformance(page, "line")).toEqual([]);
+    });
+
+    const lastParts = async () =>
+      ((await sentBy(page)) as Message[])
+        .filter((m) => m.method === "parts" || Array.isArray(m.result?.parts))
+        .at(-1);
+
+    test("hops the jumper in its time, its parts moving until it lands", async () => {
+      await openPaused(page, named("gaps-12-d1-5.json").scene);
+      const before = (await partsOf(page)).get("jumper") as Box;
+      await click(page, (await partsOf(page)).get("forward"));
+      await stateAtOn(page, 1, "the hop", POLL);
+      expect((await lastParts())?.params?.moving).toBe(true);
+      await page.clock.runFor(HOP_MS - 150);
+      expect((await lastParts())?.params?.moving).toBe(true);
+      await page.clock.runFor(400);
+      await stood(page);
+      const after = (await partsOf(page)).get("jumper") as Box;
+      expect(after.y).toBeLessThan(before.y);
+    });
+  });
+});

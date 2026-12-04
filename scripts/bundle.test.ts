@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { registry } from "../kinds/cells/registry.ts";
+import { registry as lineRegistry } from "../kinds/line/registry.ts";
 import {
   type Bundle,
   bundle,
@@ -28,7 +29,7 @@ const cells = async () => {
 
 describe("a kind's bundle", () => {
   test("is built for each folder of drawing/ with its entry", () => {
-    expect(kinds()).toEqual(["cells"]);
+    expect(kinds()).toEqual(["cells", "line"]);
   });
 
   test("is one document that loads nothing: one script and one look, inline", async () => {
@@ -40,6 +41,19 @@ describe("a kind's bundle", () => {
     expect(html).not.toMatch(/\s(src|href)=|@import|url\(/);
     expect(script).not.toMatch(/\bimport\(|\bfetch\(|XMLHttpRequest|WebSocket|importScripts/);
     expect(html).toContain('class="skeleton"');
+  });
+
+  test("of line is one document that loads nothing too, its file naming line's version", async () => {
+    const b = await bundle("line");
+    expect(b.html.match(/<script\b/gi)).toHaveLength(1);
+    expect(b.html.match(/<style\b/gi)).toHaveLength(1);
+    expect(b.html).not.toMatch(/\s(src|href)=|@import|url\(/);
+    expect(b.script).not.toMatch(/\bimport\(|\bfetch\(|XMLHttpRequest|WebSocket|importScripts/);
+    expect(b.html).toContain('class="skeleton"');
+    expect(bundleFile(b, kindVersion("line"))).toMatchObject({
+      kind: "line",
+      kind_version: lineRegistry.version,
+    });
   });
 
   test("runs under a CSP that names its script and look by their digests and loads nothing", async () => {
@@ -146,6 +160,18 @@ describe("the author's page", () => {
       for (const path of ["/conformance/silent.html", "/rogue/neighbour.html"]) {
         expect((await fetch(`http://127.0.0.1:${port}${path}`)).status).toBe(404);
       }
+    } finally {
+      server.close();
+    }
+  });
+
+  test("serves the kind it is given, with its scene vectors in the form", async () => {
+    const server = await serve(0, "line");
+    try {
+      const { port } = server.address() as AddressInfo;
+      expect(await (await fetch(`http://127.0.0.1:${port}/`)).text()).toContain("ring-jump");
+      expect((await fetch(`http://127.0.0.1:${port}/line.html`)).status).toBe(200);
+      expect((await fetch(`http://127.0.0.1:${port}/cells.html`)).status).toBe(404);
     } finally {
       server.close();
     }

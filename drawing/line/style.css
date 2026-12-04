@@ -1,0 +1,269 @@
+/* The widget's look: the line on its stage, its posts and the rails of the gaps between them, the
+   cuts, the jumper, the stretch a goal asks in the marks' violet, and the counters above, in the
+   light theme and the dark one, which init and settings choose by data-theme on the root. No font
+   is fetched: the system's own faces serve. */
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --muted: #5d6862;
+  --line: #dadfd6;
+  --track: #8a948e;
+  --rail: #c98b3f;
+  --post: #5b3a1e;
+  --cut: #d23f2a;
+  --violet: #6844d4;
+  --goal-band: rgba(104, 68, 212, 0.16);
+  --amber: #d9881a;
+  --jumper: #1d7a52;
+  --jumper-eye: #ffffff;
+  /* The skeleton's shapes, shown before the theme is known, suit either. */
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --muted: #a2ada7;
+  --line: #2d3531;
+  --track: #7d8882;
+  --rail: #d9a05a;
+  --post: #e8c89a;
+  --cut: #ff7a5f;
+  --violet: #a98cff;
+  --goal-band: rgba(169, 140, 255, 0.2);
+  --amber: #ffb04a;
+  --jumper: #3fae7a;
+  --jumper-eye: #10140f;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* The widget takes its natural height, which it asks the host for. */
+.line {
+  display: block;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 0;
+  min-height: 46px;
+}
+.bar button,
+.jumps button {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.bar .status {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+/* The counters, each its name and value, and beside it what the goal asks of it. */
+.counters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px 0;
+  font-size: 0.9rem;
+}
+.counters .counter,
+.counters .spacing {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.counters .spacing {
+  color: var(--muted);
+}
+.counters .name {
+  color: var(--muted);
+}
+.counters .goal {
+  color: var(--violet);
+  font-weight: 600;
+}
+.counters .asked {
+  border-color: var(--violet);
+}
+.counters .marked,
+.jumps .marked {
+  outline: 3px solid var(--violet);
+  outline-offset: 1px;
+}
+.stage svg {
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+.stage svg:focus-visible {
+  outline-offset: -3px;
+}
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+.jumps:empty {
+  padding: 0 0 4px;
+}
+/* The stage. */
+.track {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tick {
+  stroke: var(--track);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.label {
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.stretch {
+  fill: none;
+  stroke: var(--goal-band);
+  stroke-width: 22;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gap {
+  fill: none;
+  stroke: var(--rail);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.post {
+  stroke: var(--post);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.notch {
+  stroke: var(--stage);
+  stroke-width: 12;
+}
+.cut {
+  stroke: var(--cut);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.start {
+  fill: none;
+  stroke: var(--jumper);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+.preview {
+  fill: none;
+  stroke: var(--jumper);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  opacity: 0.7;
+}
+.jumper .body {
+  fill: var(--jumper);
+}
+.jumper .eye {
+  fill: var(--jumper-eye);
+}
+.mark,
+.jumper .mark {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 3;
+}
+.mark-band {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+.cursor {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 3;
+}
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
+}
+/* What the document shows before the first frame is laid: the bar's and the line's shapes. */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100vh;
+  padding: 10px;
+}
+/* Before init the theme is unknown: the host's page shows through, and the shapes suit either. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]) body {
+  background: transparent;
+}
+.skeleton .bar-shape {
+  height: 36px;
+  width: 40%;
+  border-radius: 999px;
+  background: var(--skeleton);
+}
+.skeleton .sheet-shape {
+  flex: 1;
+  border-radius: 6px;
+  background: var(--skeleton);
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}

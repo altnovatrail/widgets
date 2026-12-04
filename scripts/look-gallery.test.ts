@@ -8,6 +8,7 @@ import {
   ending,
   FOLD_MOMENTS,
   gallery,
+  lookWords,
   MOVING,
   shotFile,
   TURN,
@@ -59,6 +60,8 @@ describe("a screenshot", () => {
     expect(shotFile({ ...shot, moment: "camera-0250" })).toBe(
       "hole+camera-0250-above-webkit-dark.png",
     );
+    // A drawing with no eye has no place to name.
+    expect(shotFile({ ...shot, view: "", moment: "end" })).toBe("hole+end-webkit-dark.png");
   });
 
   test("turned is taken by a drag from the canvas's lower left corner, right and up", () => {
@@ -82,6 +85,36 @@ describe("a screenshot", () => {
       version: 2,
     });
   });
+});
+
+describe("the words just look is run with", () => {
+  test("are the folder, then the vectors, a phone's width and the kind anywhere among them", () => {
+    expect(lookWords(["out"])).toEqual({ folder: "out", names: [], phone: false, kind: "cells" });
+    expect(lookWords(["--phone", "out", "ring-jump", "--kind=line"])).toEqual({
+      folder: "out",
+      names: ["ring-jump"],
+      phone: true,
+      kind: "line",
+    });
+  });
+
+  test("are refused with no folder, a kind named twice, no kind's name, or another switch", () => {
+    expect(lookWords([])).toBeUndefined();
+    expect(lookWords(["--phone"])).toBeUndefined();
+    expect(lookWords(["out", "--kind=line", "--kind=cells"])).toBeUndefined();
+    expect(lookWords(["out", "--kind=../x"])).toBeUndefined();
+    expect(lookWords(["out", "--kind", "line"])).toBeUndefined();
+    expect(lookWords(["--fast", "out"])).toBeUndefined();
+  });
+});
+
+test("the index of a kind with no eye says how to take it again with its kind", () => {
+  const index = gallery(["a-chromium-light.png"], true, "line");
+  expect(index.startsWith("# Screenshots of the drawing of line\n")).toBe(true);
+  expect(index).toContain("`kinds/line/vectors/`");
+  expect(index).toContain("`just look <folder> --phone --kind=line`");
+  expect(index).not.toContain("`-turned`");
+  expect(index).toContain("- [a-chromium-light.png](a-chromium-light.png)");
 });
 
 test("the index lists each screenshot by its link", () => {

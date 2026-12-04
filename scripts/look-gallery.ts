@@ -1,7 +1,8 @@
-// What just look shoots, apart from the browsers it drives: the moments of each scene vector — as
-// given, where its first sequence ends, and, for one vector, the frames of a fold and of the eye's
-// move between its places —, the drag that turns the eye off its place, how each screenshot is
-// named and the index of the folder.
+// What just look shoots, apart from the browsers it drives: the words it is run with, the kind
+// among them; the moments of each scene vector — as given, where its first sequence ends, and, for
+// one vector of cells, the frames of a fold and of the eye's move between its places —, the drag
+// that turns the eye of cells off its place, how each screenshot is named and the index of the
+// folder.
 
 import { MOVE } from "../drawing/cells/table.ts";
 import { FRAME_MS, FRAMES } from "./prototype-difference.ts";
@@ -53,7 +54,7 @@ export const CAMERA_MOMENTS: readonly Moment[] = [0.2, 0.5, 0.8].map((k) => ({
 /**
  * A screenshot's file: the vector, the moment — none as given, "end" where its first sequence
  * ends, a frame of the fold or the eye's move —, the place of the eye, or the one it left during
- * its move, the engine and the theme.
+ * its move, none for a drawing with no eye, the engine and the theme.
  */
 export function shotFile(shot: {
   readonly vector: string;
@@ -63,7 +64,8 @@ export function shotFile(shot: {
   readonly theme: string;
 }): string {
   const moment = shot.moment === "" ? "" : `+${shot.moment}`;
-  return `${shot.vector}${moment}-${shot.view}-${shot.engine}-${shot.theme}.png`;
+  const view = shot.view === "" ? "" : `-${shot.view}`;
+  return `${shot.vector}${moment}${view}-${shot.engine}-${shot.theme}.png`;
 }
 
 /** The vectors a run shoots: those named, or all where none is. */
@@ -80,14 +82,49 @@ export function ending(vector: {
   return last === undefined ? undefined : { state: last.state, version: steps.length };
 }
 
+/** What just look is run with: the folder, the vectors named, a phone's width, and the kind. */
+export interface LookWords {
+  readonly folder: string;
+  readonly names: readonly string[];
+  readonly phone: boolean;
+  readonly kind: string;
+}
+
+/**
+ * Reads the words just look passes on: the folder first, then the vectors by name, with `--phone`
+ * and `--kind=<kind>` anywhere among them, so that neither is taken for the folder; cells where no
+ * kind is named. Undefined where no folder is given, or the kind is named twice or is no name.
+ */
+export function lookWords(words: readonly string[]): LookWords | undefined {
+  const kinds = words.filter((w) => w.startsWith("--kind="));
+  const [folder, ...names] = words.filter((w) => w !== "--phone" && !w.startsWith("--kind="));
+  const kind = kinds[0]?.slice("--kind=".length) ?? "cells";
+  // Any other switch, `--kind line` among them, is refused rather than taken for a vector's name.
+  const strange = [folder, ...names].some((w) => w?.startsWith("--"));
+  if (folder === undefined || strange || kinds.length > 1 || !/^[a-z][a-z0-9_]*$/.test(kind)) {
+    return undefined;
+  }
+  return { folder, names, phone: words.includes("--phone"), kind };
+}
+
 /** The folder's index.md: what the screenshots are, how to take them again, and each by its link. */
-export function gallery(files: readonly string[], phone = false): string {
+export function gallery(files: readonly string[], phone = false, kind = "cells"): string {
+  const width = phone ? "at a phone's width" : "at the test host's width";
+  const again = `Taken again by \`just look <folder>${phone ? " --phone" : ""}${kind === "cells" ? "" : ` --kind=${kind}`}\`, into a folder of their own: the shots at the other width take the same names.`;
+  const about =
+    kind === "cells"
+      ? [
+          `Each scene vector of \`kinds/cells/vectors/\` that the kind takes, as given and, with \`+end\`, where its first sequence ends, laid at once; from both places of the canvas's eye, \`-table\` and \`-above\`, and turned off the place above by the learner's drag begun off the sheet, \`-turned\`; in Chromium, WebKit and Firefox, light and dark, the interface in Russian; the iframe ${width}, which sets where the eye first stands.`,
+          `With motion, \`${MOVING.vector}\`: \`+fold-<ms>-<phase>\`, frames of the fold along ${MOVING.line} from each place, in milliseconds since it began; \`+camera-<ms>\`, frames of the eye's move, named by the place it left.`,
+        ]
+      : [
+          `Each scene vector of \`kinds/${kind}/vectors/\` that the kind takes, as given and, with \`+end\`, where its first sequence ends, laid at once; in Chromium, WebKit and Firefox, light and dark, the interface in Russian; the iframe ${width}.`,
+        ];
   return [
-    "# Screenshots of the drawing of cells",
+    `# Screenshots of the drawing of ${kind}`,
     "",
-    `Each scene vector of \`kinds/cells/vectors/\` that the kind takes, as given and, with \`+end\`, where its first sequence ends, laid at once; from both places of the canvas's eye, \`-table\` and \`-above\`, and turned off the place above by the learner's drag begun off the sheet, \`-turned\`; in Chromium, WebKit and Firefox, light and dark, the interface in Russian; the iframe ${phone ? "at a phone's width" : "at the test host's width"}, which sets where the eye first stands.`,
-    `With motion, \`${MOVING.vector}\`: \`+fold-<ms>-<phase>\`, frames of the fold along ${MOVING.line} from each place, in milliseconds since it began; \`+camera-<ms>\`, frames of the eye's move, named by the place it left.`,
-    `Taken again by \`just look <folder>${phone ? " --phone" : ""}\`, into a folder of their own: the shots at the other width take the same names.`,
+    ...about,
+    again,
     "",
     ...files.map((file) => `- [${file}](${file})`),
     "",

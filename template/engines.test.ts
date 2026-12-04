@@ -84,16 +84,29 @@ describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene
     slow,
     async () => {
       const box = () => host.tab.locator("#widget iframe").boundingBox();
+      // The height the widget's last size asks at a width: a proportion, or a height at a width
+      // scaled to it. A widget whose words wrap when narrow may ask more at a phone's width.
+      const asked = async (width: number) => {
+        type Asked = { ratio?: number; width?: number; height?: number };
+        const size = (await messages(host.tab))
+          .map((m) => (m.params?.size ?? m.result?.size) as Asked | undefined)
+          .filter((s) => s !== undefined)
+          .at(-1);
+        expect(size).toBeDefined();
+        const { ratio = 1, width: at = 1, height } = size ?? {};
+        return Math.ceil(height !== undefined ? (height * width) / at : width / ratio);
+      };
       await open({}, { width: PHONE_WIDTH });
       await quiet(host.tab);
       const narrow = await box();
+      const narrowAsked = await asked(PHONE_WIDTH);
       await open();
       await quiet(host.tab);
       const wide = await box();
       expect(narrow?.width).toBe(PHONE_WIDTH);
       expect(wide?.width).toBe(PAGE_WIDTH);
-      // The widget asks a proportion or a height at a width, so the narrow one is no taller.
-      expect(narrow?.height ?? 0).toBeLessThanOrEqual(wide?.height ?? 0);
+      expect(narrow?.height).toBeCloseTo(narrowAsked, 0);
+      expect(wide?.height).toBeCloseTo(await asked(PAGE_WIDTH), 0);
     },
   );
 

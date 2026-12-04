@@ -1,11 +1,12 @@
 // The author's page of a kind: the test host of template/, with a form, for a person — a kind's
 // bundle opened in its sandboxed iframe with a scene, a theme, a language, a mode and a width, and
-// what the widget sends shown below it — and screenshots of the kind cells on its scene vectors:
+// what the widget sends shown below it — and screenshots of a kind on its scene vectors:
 //
-//   node scripts/look.ts serve [port]        the page for a person, at http://localhost:<port>/
-//   node scripts/look.ts shots <folder> [--phone] [vector…]
-//                                            screenshots of the kind cells on its scene vectors,
-//                                            the iframe at a phone's width with --phone
+//   node scripts/look.ts serve [port] [kind]  the page for a person, at http://localhost:<port>/
+//   node scripts/look.ts shots <folder> [--phone] [--kind=<kind>] [vector…]
+//                                             screenshots of a kind, cells where none is named,
+//                                             on its scene vectors, the iframe at a phone's width
+//                                             with --phone
 //
 // From the repository's root; just author and just look run them. For the screenshots Playwright
 // answers the two origins by routes, with no server and no network; a person gets the page and the
@@ -27,12 +28,13 @@ import {
   vectorScenes,
   WIDGETS,
 } from "../template/host.ts";
-import { type Bundle, bundle } from "./bundle.ts";
+import { type Bundle, bundle, kinds } from "./bundle.ts";
 import {
   CAMERA_MOMENTS,
   ending,
   FOLD_MOMENTS,
   gallery,
+  lookWords,
   MOVING,
   type Moment,
   shotFile,
@@ -55,18 +57,23 @@ type Widget = {
   began?: number;
 };
 
-async function shots(folder: string, names: readonly string[], width?: number): Promise<void> {
+async function shots(
+  kind: string,
+  folder: string,
+  names: readonly string[],
+  width?: number,
+): Promise<void> {
   const playwright = await import("playwright");
-  const built = await bundle("cells");
-  const scenes = vectorScenes("cells").filter((s) => wanted(names, s.name));
+  const built = await bundle(kind);
+  const scenes = vectorScenes(kind).filter((s) => wanted(names, s.name));
   const vectors = new Map(
     scenes.map((s) => [
       s.name,
-      JSON.parse(readFileSync(join(root, "kinds/cells/vectors", `${s.name}.json`), "utf8")),
+      JSON.parse(readFileSync(join(root, "kinds", kind, "vectors", `${s.name}.json`), "utf8")),
     ]),
   );
   mkdirSync(folder, { recursive: true });
-  const page = hostPage({ kind: "cells", widgets: WIDGETS, scenes, form: false, width });
+  const page = hostPage({ kind, widgets: WIDGETS, scenes, form: false, width });
   const written: string[] = [];
   for (const engine of ENGINES) {
     const browser = await playwright[engine].launch();
@@ -122,6 +129,13 @@ async function shots(folder: string, names: readonly string[], width?: number): 
               await settled(tab);
             };
             const toggle = () => frame.locator("button.view").click();
+            // A drawing with no eye, the switch nowhere, is shot once as it lies.
+            if ((await frame.locator("button.view").count()) === 0) {
+              const file = shotFile({ vector: name, moment, view: "", engine, theme });
+              await tab.locator("#widget iframe").screenshot({ path: join(folder, file) });
+              written.push(file);
+              continue;
+            }
             for (const step of ["place", "switch", "drag"] as const) {
               if (step === "switch") await acted(toggle);
               if (step === "drag") {
@@ -149,7 +163,7 @@ async function shots(folder: string, names: readonly string[], width?: number): 
           }
         }
         await context.close();
-        if (wanted(names, MOVING.vector)) {
+        if (kind === "cells" && wanted(names, MOVING.vector)) {
           written.push(...(await motion(browser, built, engine, theme, folder, width)));
         }
       }
@@ -157,7 +171,7 @@ async function shots(folder: string, names: readonly string[], width?: number): 
       await browser.close();
     }
   }
-  writeFileSync(join(folder, "index.md"), gallery(written, width !== undefined));
+  writeFileSync(join(folder, "index.md"), gallery(written, width !== undefined, kind));
   console.log(`${written.length} screenshots in ${folder}`);
 }
 
@@ -251,10 +265,10 @@ async function motion(
   return written;
 }
 
-/** Serves the author's page of cells on the loopback interface, at a port, 0 for any free one. */
-export async function serve(port: number): Promise<import("node:http").Server> {
-  const built = await bundle("cells");
-  const page = hostPage({ kind: "cells", widgets: "", scenes: vectorScenes("cells"), form: true });
+/** Serves the author's page of a kind on the loopback interface, at a port, 0 for any free one. */
+export async function serve(port: number, kind = "cells"): Promise<import("node:http").Server> {
+  const built = await bundle(kind);
+  const page = hostPage({ kind, widgets: "", scenes: vectorScenes(kind), form: true });
   const server = createServer((request, response) => {
     const path = new URL(request.url ?? "/", "http://localhost").pathname;
     // One origin for a person's browser, which the page's CSP lets its iframe load from: the
@@ -276,17 +290,17 @@ export async function serve(port: number): Promise<import("node:http").Server> {
 
 if (import.meta.main) {
   const [command, ...rest] = process.argv.slice(2);
-  // The flag stands anywhere among the words, so that it is never taken for the folder.
-  const words = rest.filter((word) => word !== "--phone");
-  if (command === "shots" && words[0] !== undefined) {
-    await shots(words[0], words.slice(1), words.length < rest.length ? PHONE_WIDTH : undefined);
-  } else if (command === "serve") {
-    const server = await serve(Number(rest[0] ?? "8040"));
+  const words = lookWords(rest);
+  if (command === "shots" && words !== undefined) {
+    await shots(words.kind, words.folder, words.names, words.phone ? PHONE_WIDTH : undefined);
+  } else if (command === "serve" && kinds().includes(rest[1] ?? "cells")) {
+    const kind = rest[1] ?? "cells";
+    const server = await serve(Number(rest[0] ?? "8040"), kind);
     const { port } = server.address() as import("node:net").AddressInfo;
-    console.log(`The author's page of cells: http://localhost:${port}/ — Ctrl+C stops it.`);
+    console.log(`The author's page of ${kind}: http://localhost:${port}/ — Ctrl+C stops it.`);
   } else {
     throw new Error(
-      "usage: node scripts/look.ts serve [port] | shots <folder> [--phone] [vector…]",
+      "usage: node scripts/look.ts serve [port] [kind] | shots <folder> [--phone] [--kind=<kind>] [vector…]",
     );
   }
 }

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R52.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R53.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1120,3 +1120,27 @@
 - the course's rings of 15, 20 and 24 places to plant post by post — up to 2^24 sets of posts, past the limit of states, where the open line already looks at a row too long to plant.
 
 — *Consequence:* `kinds/line/line.ts`; `kinds/line/posts.ts`; `kinds/line/cut.ts`; `kinds/line/jump.ts`; `kinds/line/goals.ts`; `kinds/line/schema.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/kind.test.ts`; `kinds/line/vectors/`; `docs/architecture.md`.
+
+## The drawing of `line`
+
+**R52. The drawing of `line` is SVG laid in the widget's document, flat, one renderer for the row, the upright line, the round ring and the ring with corners: the counters above the stage, each with what the goal asks of it, the gaps between posts as rails, a tap on a place for a post, else a cut, else the jump that lands there, a stroke across the line for a cut, buttons for the jumps; a place's target reaches 24 CSS px wherever its neighbours lie that far apart, and a longer line is laid in the same one row, its targets narrower.**
+- **The renderer.** `drawing/line/lineDrawing.ts` lays the stage anew as SVG elements from what `layout.ts`, `picture.ts` and `gesture.ts` work out without the DOM, its colours tokens of the look in CSS classes; the camera is the SVG's view. The only motion is the jumper's hop, frame by frame.
+- **The shapes.** A row, upright from the bottom, a circle from the top clockwise, and a ring with `sides` as a polygon whose corners lie on one circle, so a square's sides are equal and two tables pushed together make a rectangle twice as wide as high.
+- **What is shown.** The counters the scene has, the goal's value after an arrow or its greatest or least by word; the gaps between neighbouring posts as rails, a ring's round past its last place and a lone post's the whole way round; the stretch of `every` as a band; cuts as notches; the jumper's start and next hops. A goal over counters keeps each counter's name beside its count, so the drawing reads which value it asks of which counter.
+- **The gestures.** A tap puts a post where the scene allows posts, else cuts, else jumps where the jumper lands; a stroke across the line cuts, the cut's gesture where posts are allowed too; the jumps are buttons under the stage; the keys move a cursor along the places, Enter acts as a tap and Shift and Enter cut.
+- **The targets.** Along the line halfway to the neighbours, at most 48 CSS px, across it 64; at a phone's width 390 CSS px a row of up to 14 places, an upright line of 23 and a round ring of 34 reach the 24 by 24 CSS px of WCAG 2.2 (sources 3.1), every vector at the test host's width does, and the module format's guide is asked to state the bound: В20.
+- **The parts** are each place by its number, each gap by its posts, the jumper, each counter by its name and the jumps' buttons, so a lesson and the tutor's handles name what the learner counts.
+
+— *Why:* the line is flat and holds at most 101 places, so SVG draws it with elements whose colours the look's tokens give in CSS, a theme changing no code, crisp at every zoom of the camera, which is the view's box; the canvas that `cells` needs for its perspective and its fold would bring a replay of tokens and its own hit tests for a drawing that has no depth, and the frames' time it was measured for (measurements 4.1) is spent here only on one element's hop. The lesson of counting gaps is built on three counters, posts, gaps and length (the survey, [widget-kinds.html at 503200d](https://github.com/altnovatrail/widgets/blob/503200db77d0493d4f7dd40d98a06d9eb9064339/docs/draft/widget-kinds.html)): the counters are shown, the gaps are drawn as the rails that are counted, and a ring's extra gap is seen where it closes. A tap is the most common gesture and a post the most common move of the course; a saw cuts across, so a stroke across tells a cut from a post on one place without a mode; a jump has no place of its own to tap where posts are planted too, so it is a button, and where no post or cut is played, a tap on the landing place jumps as well. The targets are the projection's arithmetic, tested in Node as the sheet's are, and the course's lines to plant or cut fit a phone; a line too long for a finger is one to look at in the course, so it keeps one row rather than a second layout. Parts by the numbers the statement uses let a lesson highlight floor 9 and the gap the question asks about.
+
+— *Rejected:*
+- a canvas, as for `cells` — a replay of tokens, its own hit tests and focus for a flat picture, where elements give them;
+- HTML elements laid in a flex row — the ring and its corners need positions of their own, which SVG takes as they are;
+- a switch in the bar between posts and cuts — one more control for the one scene that plays both, where the gesture of a saw tells them apart;
+- the jumper dragged to where it lands, or its landing place tapped alone — the place is a post's where posts are planted too, and a drag the cut's;
+- a long line wrapped into rows, or a ring enlarged past the width — a second layout for lines the course only looks at, and a fence read in rows is no longer one line;
+- the numbers of every place always written — on a line of 101 places they overlap; the first and the last are kept, as a statement names them;
+- the posts, cuts and gaps animated — they appear at a tap, where only a hop has a path to show, and each motion is a wait in every engine's test;
+- the counters' names read off the raw scene — the drawing gets the scene the kind read, so the goal keeps the names it read.
+
+— *Consequence:* `drawing/line/`; `kinds/line/goals.ts`; `vitest.config.ts`; `scripts/look.ts`; `scripts/look-gallery.ts`; `scripts/look-gallery.test.ts`; `scripts/bundle.test.ts`; `scripts/release.test.ts`; `justfile`; `.claude/rules/drawing.md`; `.claude/rules/look.md`; `docs/README.md`; `docs/architecture.md`; `run/QUESTIONS.md`.

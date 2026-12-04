@@ -14,10 +14,13 @@ import type { Count, Goal } from "./operation.js";
 export const maxValue = 1_000_000_000;
 
 export interface CountersOptions {
-  /** The counters a state meets the goal by, each with the value it is to have. */
-  readonly is: readonly (readonly [Count, number])[];
-  /** The counter whose greatest or least value the goal asks, where it asks one. */
-  readonly asks?: { readonly key: "max" | "min"; readonly count: Count };
+  /**
+   * The counters a state meets the goal by, each with the value it is to have and its name, which
+   * the drawing shows the value beside.
+   */
+  readonly is: readonly (readonly [Count, number, string])[];
+  /** The counter whose greatest or least value the goal asks, by its name too, where it asks one. */
+  readonly asks?: { readonly key: "max" | "min"; readonly count: Count; readonly name: string };
 }
 
 const counterName = (description: string) => ({ description, $ref: "#/$defs/counter" });
@@ -66,7 +69,7 @@ export const counters: Goal<CountersOptions> = {
       }
       return named === undefined ? undefined : known.get(named);
     };
-    const is: (readonly [Count, number])[] = [];
+    const is: (readonly [Count, number, string])[] = [];
     if (o.is !== undefined) {
       const isPath = pointer(path, "is");
       for (const [name, item] of Object.entries(map(o.is, isPath, errors) ?? {})) {
@@ -74,7 +77,7 @@ export const counters: Goal<CountersOptions> = {
         const count = counter(name, at);
         const wanted = integer(item, at, errors, 0, maxValue);
         if (count !== undefined && wanted !== undefined) {
-          is.push([count, wanted]);
+          is.push([count, wanted, name]);
         }
       }
     }
@@ -91,7 +94,9 @@ export const counters: Goal<CountersOptions> = {
     if (errors.length > before) {
       return undefined;
     }
-    return measured === undefined ? { is } : { is, asks: { key, count: measured } };
+    return measured === undefined
+      ? { is }
+      : { is, asks: { key, count: measured, name: String(o[key]) } };
   },
 
   meets: (_line: Line, goal: CountersOptions, state: State) =>

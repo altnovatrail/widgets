@@ -1,0 +1,557 @@
+// The drawing of line as SVG in the widget's document: the bar, the counters, the stage with the
+// line, its places and numbers, the posts and the gaps between them, the cuts, the jumper and the
+// stretch a goal asks, and the jumps' buttons; the learner's taps, strokes and keys as moves. What
+// lies where and what a touch means is worked out in layout.ts, picture.ts and gesture.ts; this
+// module lays it and listens. The only motion is the jumper's hop, frame by frame while it runs.
+import type { Move, Scene } from "../../kinds/line/kind.js";
+import type { State } from "../../kinds/line/line.js";
+import type { Size } from "../../shell/messages.js";
+import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../../shell/widget.js";
+import { type Bar, bar } from "./bar.js";
+import { cursorStep, enterDoes, jumpMove, keyMove, landing, release } from "./gesture.js";
+import {
+  beside,
+  between,
+  type Fit,
+  type View as Framed,
+  fitOf,
+  framing,
+  HOP_MS,
+  hopAt,
+  hopCurve,
+  JUMPER,
+  LABEL,
+  LABEL_OFF,
+  type Layout,
+  layout,
+  onScreen,
+  onStage,
+  POST,
+  type Point,
+  perch,
+  track,
+  whole,
+} from "./layout.js";
+import {
+  counterText,
+  gapId,
+  indexOf,
+  jumps,
+  type Picture,
+  picture,
+  placeLabel,
+  stageParts,
+} from "./picture.js";
+import { type Language, language, refusal, text } from "./text.js";
+
+const SVG = "http://www.w3.org/2000/svg";
+
+/** The stage's width before the widget has one: the test host's. */
+const NOMINAL = 640;
+
+export class LineDrawing implements Drawing<Scene, State, Move> {
+  readonly #doc: Document;
+  readonly #surface: Surface<Move>;
+  #view?: View<Scene, State, Move>;
+  #shown?: Picture;
+  #layout?: Layout;
+  #lang: Language = "en";
+  #bar?: Bar;
+  #root?: HTMLElement;
+  #counters?: HTMLElement;
+  #svg?: SVGSVGElement;
+  #jumps?: HTMLElement;
+  #highlights: readonly string[] = [];
+  #framed?: Framed;
+  /** The parts the camera frames, so a new width frames them again on its layout. */
+  #cameraParts: readonly string[] = [];
+  #focus = 0;
+  #press?: { readonly id: number; readonly at: Point };
+  #hop?: { readonly from: number; readonly to: number; readonly began: number };
+  #frame?: { readonly request: number; readonly timer: ReturnType<typeof setTimeout> };
+  #jumper?: SVGGElement;
+  /** The height the widget last asked the host for; -1 while it has none. */
+  #asked = -1;
+  /** The shell is owed word once the parts stand. */
+  #owed = false;
+
+  constructor(doc: Document, surface: Surface<Move>) {
+    this.#doc = doc;
+    this.#surface = surface;
+  }
+
+  start(view: View<Scene, State, Move>, settings: Settings): void {
+    const doc = this.#doc;
+    const root = doc.createElement("main");
+    root.className = "line";
+    const laid = bar(doc, {
+      undo: () => this.#act(() => this.#surface.undo()),
+      reset: () => this.#act(() => this.#surface.reset()),
+    });
+    const counters = doc.createElement("div");
+    counters.className = "counters";
+    const stage = doc.createElement("div");
+    stage.className = "stage";
+    const svg = doc.createElementNS(SVG, "svg");
+    svg.setAttribute("role", "application");
+    svg.setAttribute("tabindex", "0");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    stage.append(svg);
+    const jumpsRow = doc.createElement("div");
+    jumpsRow.className = "jumps";
+    root.append(laid.element, counters, stage, jumpsRow);
+    doc.body.replaceChildren(root);
+    this.#bar = laid;
+    this.#root = root;
+    this.#counters = counters;
+    this.#svg = svg;
+    this.#jumps = jumpsRow;
+    svg.addEventListener("pointerdown", (event) => this.#down(event));
+    svg.addEventListener("pointerup", (event) => this.#up(event));
+    svg.addEventListener("pointercancel", () => {
+      this.#press = undefined;
+    });
+    svg.addEventListener("keydown", (event) => this.#key(event));
+    svg.addEventListener("focus", () => this.#lay());
+    svg.addEventListener("blur", () => this.#lay());
+    this.#view = view;
+    this.#shown = picture(view.scene, view.state);
+    this.#layout = layout(view.scene.line, this.#width());
+    this.settings(settings);
+    this.#asked = this.size().height ?? -1;
+    new ResizeObserver(() => {
+      const width = this.#width();
+      if (width !== this.#layout?.width) {
+        this.#layout = layout((this.#view as View<Scene, State, Move>).scene.line, width);
+        this.#framed = this.#frameOf(this.#cameraParts);
+      }
+      const height = this.size().height ?? -1;
+      if (height !== this.#asked) {
+        this.#asked = height;
+        this.#surface.resized();
+      }
+      this.#owed = true;
+      this.#lay();
+    }).observe(root);
+  }
+
+  show(view: View<Scene, State, Move>, change: Change<Move>): void {
+    const before = this.#shown;
+    const scene = view.scene !== this.#view?.scene;
+    this.#view = view;
+    this.#shown = picture(view.scene, view.state);
+    this.#cancelFrame();
+    this.#hop = undefined;
+    if (scene) {
+      this.#focus = 0;
+      this.#framed = undefined;
+      this.#cameraParts = [];
+      this.#layout = layout(view.scene.line, this.#width());
+    }
+    const from = before?.jumper?.at;
+    const to = this.#shown.jumper?.at;
+    const jumped = change.move !== undefined && Object.hasOwn(change.move, "jump");
+    if (
+      !scene &&
+      change.animate &&
+      jumped &&
+      from !== undefined &&
+      to !== undefined &&
+      from !== to
+    ) {
+      const line = view.scene.line;
+      this.#hop = {
+        from: indexOf(line, from),
+        to: indexOf(line, to),
+        began: performance.now(),
+      };
+      this.#owed = true;
+    }
+    this.#lay();
+  }
+
+  settings(settings: Settings): void {
+    this.#lang = language(settings.language);
+    const html = this.#doc.documentElement;
+    html.dataset.theme = settings.theme;
+    html.lang = settings.language;
+    this.#bar?.words(this.#lang);
+    this.#lay();
+  }
+
+  parts(): readonly DrawnPart[] | undefined {
+    const svg = this.#svg;
+    const shown = this.#shown;
+    const l = this.#layout;
+    if (svg === undefined || shown === undefined || l === undefined || this.#hop !== undefined) {
+      return undefined;
+    }
+    const scroller = this.#doc.scrollingElement;
+    const dx = scroller?.scrollLeft ?? 0;
+    const dy = scroller?.scrollTop ?? 0;
+    const r = svg.getBoundingClientRect();
+    const fit = this.#fit();
+    const onPage = (b: { x: number; y: number; width: number; height: number }) => ({
+      x: b.x + r.left + dx,
+      y: b.y + r.top + dy,
+      width: b.width,
+      height: b.height,
+    });
+    const parts: DrawnPart[] = stageParts(shown, l, this.#lang).map((p) => ({
+      id: p.id,
+      label: p.label,
+      look: p.look,
+      box: onPage(onScreen(fit, p.box)),
+    }));
+    const element = (e: Element) => {
+      const b = e.getBoundingClientRect();
+      return { x: b.left + dx, y: b.top + dy, width: b.width, height: b.height };
+    };
+    for (const chip of this.#counters?.children ?? []) {
+      const name = (chip as HTMLElement).dataset.counter as string;
+      const counted = shown.counters.find((c) => c.name === name);
+      if (counted === undefined) continue;
+      const said = counterText(counted, this.#lang);
+      parts.push({
+        id: name,
+        label: `${said.name}: ${said.value}`,
+        look: said.value,
+        box: element(chip),
+      });
+    }
+    for (const button of this.#jumps?.children ?? []) {
+      const way = (button as HTMLElement).dataset.jump as string;
+      parts.push({
+        id: way,
+        label: button.textContent ?? way,
+        look: "",
+        box: element(button),
+      });
+    }
+    return parts;
+  }
+
+  size(): Size {
+    const width = this.#doc.documentElement.clientWidth;
+    const root = this.#root;
+    if (width <= 0 || root === undefined) return { ratio: 4 };
+    return { width, height: Math.ceil(root.getBoundingClientRect().height) };
+  }
+
+  highlight(parts: readonly string[]): void {
+    this.#highlights = parts;
+    this.#lay();
+  }
+
+  clear(): void {
+    if (this.#framed !== undefined) this.#owed = true;
+    this.#framed = undefined;
+    this.#cameraParts = [];
+    this.#lay();
+  }
+
+  camera(parts: readonly string[]): void {
+    if (this.#shown === undefined || this.#layout === undefined) return;
+    this.#cameraParts = parts;
+    this.#framed = this.#frameOf(parts);
+    this.#owed = true;
+    this.#lay();
+  }
+
+  // The view that frames the parts named on the layout now, or the whole stage where none is.
+  #frameOf(parts: readonly string[]): Framed | undefined {
+    const shown = this.#shown;
+    const l = this.#layout;
+    if (shown === undefined || l === undefined || parts.length === 0) return undefined;
+    const boxes = stageParts(shown, l, this.#lang)
+      .filter((p) => parts.includes(p.id))
+      .map((p) => p.box);
+    return boxes.length === 0 ? undefined : framing(l, boxes);
+  }
+
+  #width(): number {
+    const width = this.#svg?.parentElement?.clientWidth ?? 0;
+    return width > 0 ? width : NOMINAL;
+  }
+
+  #fit(): Fit {
+    const l = this.#layout as Layout;
+    return fitOf(this.#framed ?? whole(l), { width: l.width, height: l.height });
+  }
+
+  #act(act: () => boolean): void {
+    this.#bar?.say("");
+    act();
+  }
+
+  #play(move: Move): void {
+    this.#bar?.say("");
+    const taken = this.#surface.play(move);
+    if (!taken.ok) this.#bar?.say(refusal(taken.reason, this.#lang));
+  }
+
+  #point(event: PointerEvent): Point {
+    const r = (this.#svg as SVGSVGElement).getBoundingClientRect();
+    return onStage(this.#fit(), { x: event.clientX - r.left, y: event.clientY - r.top });
+  }
+
+  #down(event: PointerEvent): void {
+    if (!event.isPrimary || this.#layout === undefined) return;
+    event.preventDefault();
+    this.#svg?.setPointerCapture?.(event.pointerId);
+    this.#press = { id: event.pointerId, at: this.#point(event) };
+  }
+
+  #up(event: PointerEvent): void {
+    const press = this.#press;
+    const l = this.#layout;
+    const shown = this.#shown;
+    this.#press = undefined;
+    if (press === undefined || press.id !== event.pointerId || l === undefined) return;
+    if (shown === undefined) return;
+    const meant = release(shown, l, press.at, this.#point(event), this.#fit().scale);
+    if (meant.focus !== undefined) this.#focus = meant.focus;
+    if (meant.move !== undefined) this.#play(meant.move);
+    else if (meant.cutHow) this.#bar?.say(text(this.#lang).cutHow);
+  }
+
+  #key(event: KeyboardEvent): void {
+    const l = this.#layout;
+    const shown = this.#shown;
+    if (l === undefined || shown === undefined || event.target !== this.#svg) return;
+    const bare = !event.ctrlKey && !event.metaKey && !event.altKey;
+    const to = bare ? cursorStep(l.shape, l.spots.length, this.#focus, event.key) : undefined;
+    const place = l.spots[this.#focus]?.number as number;
+    if (to !== undefined) {
+      event.preventDefault();
+      this.#focus = to;
+      this.#bar?.say(placeLabel(shown, l.spots[to]?.number as number, this.#lang));
+      this.#lay();
+    } else if (bare && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      if (event.repeat) return;
+      const move = keyMove(shown, place, event.shiftKey);
+      if (move !== undefined) this.#play(move);
+    }
+  }
+
+  // Lays the whole widget anew from the picture and the layout: the counters, the jumps' buttons
+  // and the stage, the jumper where its hop has it while it runs. Tells the shell once the parts
+  // stand where it is owed word.
+  #lay(): void {
+    const shown = this.#shown;
+    const l = this.#layout;
+    const svg = this.#svg;
+    if (shown === undefined || l === undefined || svg === undefined) return;
+    const said = text(this.#lang);
+    const line = shown.line;
+    const marked = new Set([...this.#highlights, ...(this.#view?.lesson?.parts ?? [])]);
+
+    const chips = shown.counters.map((counted) => {
+      const words = counterText(counted, this.#lang);
+      const chip = this.#doc.createElement("span");
+      chip.className = `counter${counted.asks !== undefined || counted.target !== undefined ? " asked" : ""}${marked.has(counted.name) ? " marked" : ""}`;
+      chip.dataset.counter = counted.name;
+      const name = this.#doc.createElement("span");
+      name.className = "name";
+      name.textContent = words.name;
+      const value = this.#doc.createElement("b");
+      value.textContent = words.value;
+      chip.append(name, value);
+      if (words.asked !== "") {
+        const asked = this.#doc.createElement("span");
+        asked.className = "goal";
+        asked.textContent = words.asked;
+        chip.append(asked);
+      }
+      return chip;
+    });
+    if (line.spacing !== 1) {
+      const chip = this.#doc.createElement("span");
+      chip.className = "spacing";
+      chip.textContent = `${said.spacing}: ${line.spacing}`;
+      chips.push(chip);
+    }
+    this.#counters?.replaceChildren(...chips);
+
+    // The buttons are made again only where the jumps change, so that one keeps the keys' focus.
+    const ways = jumps(shown);
+    const row = this.#jumps as HTMLElement;
+    const buttons = [...row.children] as HTMLButtonElement[];
+    if (buttons.map((b) => b.dataset.jump).join() !== ways.join()) {
+      row.replaceChildren(
+        ...ways.map((way) => {
+          const button = this.#doc.createElement("button");
+          button.type = "button";
+          button.dataset.jump = way;
+          button.addEventListener("click", () => this.#play(jumpMove(way)));
+          return button;
+        }),
+      );
+    }
+    for (const button of row.children as HTMLCollectionOf<HTMLButtonElement>) {
+      const way = button.dataset.jump as string;
+      button.className = `jump${marked.has(way) ? " marked" : ""}`;
+      button.textContent = said.jump(way === "back", l.shape === "upright");
+    }
+
+    const does = enterDoes(shown);
+    svg.setAttribute(
+      "aria-label",
+      [
+        said.line(line.places, line.first, line.first + line.places - 1, l.shape),
+        said.keys,
+        ...(does === undefined ? [] : [said.enter(does)]),
+        ...(shown.post && shown.cut ? [said.shiftCut] : []),
+      ].join(" "),
+    );
+    svg.setAttribute("width", String(l.width));
+    svg.setAttribute("height", String(l.height));
+    const view = this.#framed ?? whole(l);
+    svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.width} ${view.height}`);
+    svg.dataset.shape = l.shape;
+    svg.replaceChildren(...this.#stage(shown, l, marked));
+    this.#placeJumper();
+    if (this.#hop !== undefined) this.#nextFrame();
+    else if (this.#owed) {
+      this.#owed = false;
+      this.#surface.settled();
+    }
+  }
+
+  // What the stage draws, back to front.
+  #stage(shown: Picture, l: Layout, marked: ReadonlySet<string>): SVGElement[] {
+    const line = shown.line;
+    const at = (place: number) => indexOf(line, place);
+    const out: SVGElement[] = [];
+    if (shown.stretch !== undefined) {
+      out.push(
+        this.#el("path", "stretch", {
+          d: between(l, at(shown.stretch.from), at(shown.stretch.to)),
+        }),
+      );
+    }
+    out.push(this.#el("path", "track", { d: track(l) }));
+    for (const gap of shown.gaps) {
+      const d = between(l, at(gap[0]), at(gap[1]));
+      out.push(this.#el("path", "gap", { d }));
+      if (marked.has(gapId(gap))) out.push(this.#el("path", "mark-band", { d }));
+    }
+    l.spots.forEach((spot, i) => {
+      out.push(this.#line("tick", beside(spot, -4), beside(spot, 4)));
+      if (l.labelled[i]) {
+        const p = beside(spot, -LABEL_OFF);
+        const label = this.#el("text", "label", {
+          x: String(p.x),
+          y: String(p.y),
+          "font-size": String(LABEL),
+          "text-anchor": "middle",
+          "dominant-baseline": "central",
+        });
+        label.textContent = String(spot.number);
+        out.push(label);
+      }
+    });
+    for (const place of shown.cuts) {
+      const spot = l.spots[at(place)];
+      if (spot === undefined) continue;
+      const along = { x: -spot.normal.y, y: spot.normal.x };
+      const a = { x: spot.at.x - along.x * 4, y: spot.at.y - along.y * 4 };
+      const b = { x: spot.at.x + along.x * 4, y: spot.at.y + along.y * 4 };
+      out.push(this.#line("notch", a, b));
+      out.push(this.#line("cut", beside(spot, 13), beside(spot, -13)));
+    }
+    const jumper = shown.jumper;
+    if (jumper !== undefined) {
+      const start = l.spots[at(jumper.from)];
+      if (start !== undefined) out.push(this.#circle("start", start.at, 7));
+      // The next jumps are shown from where the jumper stands, so not while it is in the air.
+      for (const way of this.#hop === undefined ? jumps(shown) : []) {
+        const lands = landing(shown, way);
+        if (lands === undefined) continue;
+        const curve = hopCurve(l, at(jumper.at), at(lands));
+        out.push(
+          this.#el("path", "preview", {
+            d: `M ${curve.from.x} ${curve.from.y} Q ${curve.control.x} ${curve.control.y} ${curve.to.x} ${curve.to.y}`,
+          }),
+        );
+      }
+    }
+    for (const place of shown.posts) {
+      const spot = l.spots[at(place)];
+      if (spot !== undefined) out.push(this.#line("post", beside(spot, 2), beside(spot, POST)));
+    }
+    l.spots.forEach((spot, i) => {
+      if (marked.has(String(spot.number))) out.push(this.#circle("mark", spot.at, 15));
+      const focused = this.#doc.activeElement === this.#svg && i === this.#focus;
+      if (focused) out.push(this.#circle("cursor", spot.at, 18));
+    });
+    if (jumper !== undefined) {
+      const g = this.#el("g", `jumper${marked.has("jumper") ? " marked" : ""}`, {});
+      g.append(
+        this.#circle("body", { x: 0, y: 0 }, JUMPER.radius),
+        this.#circle("eye", { x: -3.5, y: -3 }, 2),
+        this.#circle("eye", { x: 3.5, y: -3 }, 2),
+      );
+      if (marked.has("jumper")) g.append(this.#circle("mark", { x: 0, y: 0 }, JUMPER.radius + 5));
+      this.#jumper = g as SVGGElement;
+      out.push(g);
+    } else this.#jumper = undefined;
+    return out;
+  }
+
+  // Puts the jumper on its place, or where its hop has it now.
+  #placeJumper(): void {
+    const g = this.#jumper;
+    const shown = this.#shown;
+    const l = this.#layout;
+    if (g === undefined || shown?.jumper === undefined || l === undefined) return;
+    const hop = this.#hop;
+    let p = perch(l, indexOf(shown.line, shown.jumper.at));
+    if (hop !== undefined) {
+      const share = (performance.now() - hop.began) / HOP_MS;
+      p = hopAt(hopCurve(l, hop.from, hop.to), share);
+      if (share >= 1) this.#hop = undefined;
+    }
+    g.setAttribute("transform", `translate(${p.x} ${p.y})`);
+  }
+
+  #nextFrame(): void {
+    this.#cancelFrame();
+    const next = () => {
+      this.#cancelFrame();
+      this.#placeJumper();
+      if (this.#hop !== undefined) this.#nextFrame();
+      // Landed: the stage is laid again with the next jumps' previews, and tells the shell.
+      else this.#lay();
+    };
+    this.#frame = { request: requestAnimationFrame(next), timer: setTimeout(next, 50) };
+  }
+
+  #cancelFrame(): void {
+    if (this.#frame === undefined) return;
+    cancelAnimationFrame(this.#frame.request);
+    clearTimeout(this.#frame.timer);
+    this.#frame = undefined;
+  }
+
+  #el(name: string, className: string, attributes: Record<string, string>): SVGElement {
+    const element = this.#doc.createElementNS(SVG, name);
+    if (className !== "") element.setAttribute("class", className);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    return element;
+  }
+
+  #line(className: string, a: Point, b: Point): SVGElement {
+    return this.#el("line", className, {
+      x1: String(a.x),
+      y1: String(a.y),
+      x2: String(b.x),
+      y2: String(b.y),
+    });
+  }
+
+  #circle(className: string, at: Point, r: number): SVGElement {
+    return this.#el("circle", className, { cx: String(at.x), cy: String(at.y), r: String(r) });
+  }
+}
