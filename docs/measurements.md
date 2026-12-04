@@ -488,3 +488,24 @@ As the script prints it — the frames in flight below upright, past upright, at
 - Over the nine graphs of 40 ms and more on the laptop, the Android phone is 2.2 to 5.2 times slower than the laptop — paint of the task's 4 × 4 2.4 times, paper of 6 × 6 2.6 times, paint of 26 × 26 with a number in every cell 5.2 times —, and the iPhone 1.1 to 2.1 times faster. The stand-in for a phone, the laptop's Chromium slowed six times, is so slower than both on every graph, though by little on the Android phone's slowest ratio: the second it is held to is not twice the margin there, but every graph measured still ends within a third of the second on that phone.
 - On the Android phone a small graph takes far longer than its share: a fold of 4 × 4, 1.2 ms on the laptop, takes 22.0 there. The pause before each run lets the phone's processor slow down, and a hint asked for after a learner's pause starts the same way, so the time is the learner's.
 - Safari times by the whole millisecond, so its graphs of a few milliseconds are rough.
+
+## 8. The type of `cards`
+
+### 8.1. The widest characters of the system's faces in the three engines
+
+**The measurement.** On 2026-12-04, in the devcontainer, each of Playwright's Chromium, WebKit and Firefox at the versions `package-lock.json` pins measured each character of a class by `measureText` of a canvas at 100 px in `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`, the faces of `drawing/cards/style.css`, at the weights 600 and 700 of a card's lines; the widest of each class at either weight is kept, in its type's size.
+
+| Class | Characters | Chromium | WebKit | Firefox |
+|---|---|---|---|---|
+| space | the space | 0.30 | 0.30 | 0.32 |
+| narrow | `iljtfr.,:;'!\|()[]-` | 0.32 | 0.32 | 0.34 |
+| Latin lower case | the others | 0.54 | 0.54 | 0.56 |
+| wide Latin | `mwMW@%&` | 0.82 | 0.82 | 0.84 |
+| Latin upper case and digits | the others and `?` | 0.66 | 0.66 | 0.68 |
+| Cyrillic lower case | `а`–`я`, `ё` | 0.82 | 0.82 | 0.84 |
+| Cyrillic upper case | the others | 0.77 | 0.77 | 0.79 |
+| wide Cyrillic | `ЖМШЩЫЮФ` | 0.97 | 0.97 | 0.99 |
+| others | `—…«»✓✗` | 1.00 | 1.00 | 1.02 |
+
+- Chromium and WebKit find the same faces and widths; Firefox is about 0.02 wider in every class.
+- A device's own faces were not measured: Д29.

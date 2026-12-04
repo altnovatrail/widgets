@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R59.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R60.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1258,3 +1258,26 @@
 - the table's cells in the state — a tap fills none; the pen's ticks are the sheet's to read.
 
 — *Consequence:* `cores/kind.ts`; `cores/search.ts`; `cores/search.test.ts`; `cores/vector.schema.json`; `kinds/cards/`; `kinds/vectors.test.ts`; `shell/shell.test.ts`; `package.json`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `docs/architecture.md`.
+
+## The picture of a card of `cards`
+
+**R59. A card of `cards` is pictured by `drawing/cards/picture.ts`, with no DOM, from the scene alone: a creature as shapes in a square of 100 by 100 — its body in the colour of the sign `colour` with a shade under it, the pattern of `pattern`, the eyes of `eyes`, the horns of `horns`, the hat of `hat` and the legs of `legs`, each sign and value by its ID —, every value the picture does not draw written under it as the value's label; a card of a task as its statement's text alone in a frame; the boxes of both at an iPad's size and a phone's, a phone's up to 480 CSS px wide; every colour a token of the look, in the light theme and the dark one.**
+- **What it knows.** `colour` — blue, pink, yellow, purple, green, orange —, `pattern` — plain, stripes, spots —, `eyes` — 1, 2, 3 —, `horns` and `hat` — no, yes — and `legs` — 2, 3. A value of a known sign that the picture lacks draws nothing of that sign, a colour's body plain grey, and is written, so the picture never shows a value the card does not give: four eyes are never drawn as two. A sign it does not know is written whatever its value.
+- **The shapes**, back to front: a shadow on the ground, the legs in the shade's colour, the horns, the shade, the body, the stripes or the spots within it, the eyes with their pupils, the mouth, and the hat with its band. Each names a class of the look, and the creature's colour is a class of its own that sets the body's and the shade's tokens, so a theme changes no code. They are the repository's own figures, after the mockup's look, not its code.
+- **The boxes.** A creature's card is its picture, centred, its ID under it where the panel names the card, and its words' lines under that, the ID and the words wrapped within the card, at three sizes the panel picks from — large where a row of five is chosen among, medium where six stand in a row, small where groups stand side by side —, each smaller on a phone, where five large and six medium cards fit a sheet of 306 CSS px. A card of a task is as wide as the panel gives it, a large card's width at least, and as high as a large card with its ID or as its text needs; its text breaks by words, a word wider than a line by characters, never inside a character past the basic plane, each character reckoned by its class a little wider than the widest of the class in the system's faces in the three engines (measurements 8.1), so a line stays within its frame in every engine without the document measuring it.
+- **What it says.** A creature's card is said to a screen reader as its ID and every value's label in the scene's order, a card of a task as its text.
+
+— *Why:* the lesson on signs pictures creatures by colour, pattern, eyes, horns, a hat and legs, and the kind knows no sign, so the picture reads those six by their IDs, as the scene's vectors name them, and any other sign a lesson names is still shown, as words, which the adult beside a child who cannot read yet reads out. A value drawn as another would teach a wrong sign, so what the picture cannot draw it writes. A card of a task is the statement the child reads to recognise its class; its sign, the class, is the answer to choose, so it is never written, and the mockup's small pictures of trees and scales are drawings no scene could name. Shapes as data let the panel lay them in its renderer and let Node hold them: every value drawn, their order, the square, the look's classes and tokens in both themes. The sizes are the mockup's, its phone's cards smaller so a row fits its sheet; a width reckoned from the widest characters keeps the wrapping out of the document, where the coverage cannot reach it.
+
+— *Rejected:*
+- a creature drawn from the values' labels, as "three eyes" — a label is the module's words, in any language, and a lesson may label a value as it likes;
+- a known sign's value the picture lacks drawn as its nearest — a creature with four eyes drawn with two would mislead the count;
+- the signs of a card of a task written on it — the class is the answer to choose;
+- the mockup's pictures of tasks — trees, baskets and scales are no sign of the scene and would need a picture for each task;
+- a picture file per value or per creature — the bundle loads nothing, and the combinations are hundreds;
+- a task's text wrapped by the document's measure — the module with the document is out of the coverage, and its lines would differ by engine;
+- one width for every character — at the widest, of wide Cyrillic, Latin text would fill half its line; at Latin's, Russian and capitals would pass the frame;
+- a task's frame of a card's height, its text cut or its type made smaller — a statement cut short is a task the child cannot read, and a type smaller than a card's ID is hard for a child to read;
+- the colours as literals in the shapes — a theme would change code.
+
+— *Consequence:* `drawing/cards/picture.ts`; `drawing/cards/picture.test.ts`; `drawing/cards/style.css`; `docs/architecture.md`; `docs/measurements.md`; `run/DEBT.md`.

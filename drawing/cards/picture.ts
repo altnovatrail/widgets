@@ -1,0 +1,342 @@
+// What a card of cards shows, worked out from the scene alone: a creature drawn from the signs it
+// knows — its body in its colour with a shade, a pattern, its eyes, horns, a hat, its legs — as
+// shapes in a square of 100 by 100, the values of every other sign written under it as words; a
+// card of a task, its statement's text alone in a frame; and the boxes of both at an iPad's width
+// and a phone's. Nothing here names the DOM: the shapes and the lines are laid by the drawing.
+
+import type { Card, Scene } from "../../kinds/cards/scene.js";
+
+/** Where the widget stands: an iPad's sheet, or a phone's, whose cards are smaller. */
+export type Device = "ipad" | "phone";
+
+/** The widest a widget stands on a phone, in CSS px: a phone of 390 lays its sheet at 306. */
+export const PHONE_MAX = 480;
+
+export function device(width: number): Device {
+  return width <= PHONE_MAX ? "phone" : "ipad";
+}
+
+/** The colours a creature's body takes, each a token of the look in either theme. */
+export const COLOURS = ["blue", "pink", "yellow", "purple", "green", "orange"] as const;
+
+/** A body's colour; plain where the card gives no colour the picture knows. */
+export type Colour = (typeof COLOURS)[number] | "plain";
+
+/** What a shape is painted with: a class of the look, whose colours are tokens of the theme. */
+export type Look =
+  | "ground"
+  | "leg"
+  | "horn"
+  | "shade"
+  | "body"
+  | "pattern"
+  | "eye"
+  | "pupil"
+  | "mouth"
+  | "hat"
+  | "band";
+
+export type Shape =
+  | {
+      readonly shape: "ellipse";
+      readonly look: Look;
+      readonly cx: number;
+      readonly cy: number;
+      readonly rx: number;
+      readonly ry: number;
+    }
+  | {
+      readonly shape: "rect";
+      readonly look: Look;
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+      readonly r: number;
+    }
+  | { readonly shape: "path"; readonly look: Look; readonly d: string };
+
+/** The side of the square a creature is drawn in; the drawing scales it to the card's picture. */
+export const VIEW = 100;
+
+/**
+ * The signs the picture draws, by their IDs, each with the values it knows by theirs. A value it
+ * does not know draws nothing of its sign, a colour's the plain body, and is written as words.
+ * A map, so that a sign named as a key every object inherits, as constructor, is no sign it knows.
+ */
+const KNOWN: ReadonlyMap<string, readonly string[]> = new Map<string, readonly string[]>([
+  ["colour", COLOURS],
+  ["pattern", ["plain", "stripes", "spots"]],
+  ["eyes", ["1", "2", "3"]],
+  ["horns", ["no", "yes"]],
+  ["hat", ["no", "yes"]],
+  ["legs", ["2", "3"]],
+]);
+
+/** A creature: its colour, its shapes back to front, and the words of what they do not show. */
+export interface Creature {
+  readonly colour: Colour;
+  readonly shapes: readonly Shape[];
+  /** The labels of the values the shapes do not show, in the scene's order of signs. */
+  readonly words: readonly string[];
+}
+
+const ellipse = (look: Look, cx: number, cy: number, rx: number, ry = rx): Shape => ({
+  shape: "ellipse",
+  look,
+  cx,
+  cy,
+  rx,
+  ry,
+});
+
+const rect = (look: Look, x: number, y: number, width: number, height: number, r = 0): Shape => ({
+  shape: "rect",
+  look,
+  x,
+  y,
+  width,
+  height,
+  r,
+});
+
+// The body's ellipse and its shade's, a little larger and lower, so the shade shows as a crescent
+// under it; every stripe and spot lies within the body at its height.
+const BODY = { cx: 50, cy: 57, rx: 30, ry: 25.5 } as const;
+const LEGS: Readonly<Record<string, readonly number[]>> = { "2": [34, 56], "3": [28.5, 45, 61.5] };
+const EYES: Readonly<Record<string, readonly number[]>> = {
+  "1": [50],
+  "2": [41, 59],
+  "3": [34, 50, 66],
+};
+const STRIPES: readonly Shape[] = [
+  rect("pattern", 26, 61, 48, 5, 2.5),
+  rect("pattern", 29, 70, 42, 5, 2.5),
+  rect("pattern", 41, 76.5, 18, 4, 2),
+];
+const SPOTS: readonly Shape[] = [
+  ellipse("pattern", 36, 65, 5.5),
+  ellipse("pattern", 58, 70, 5),
+  ellipse("pattern", 47, 78, 3.5),
+  ellipse("pattern", 67, 60, 4),
+  ellipse("pattern", 31, 71, 3),
+];
+const HORNS: readonly Shape[] = [
+  { shape: "path", look: "horn", d: "M33 40Q24 27 22 13Q34 22 44 34Z" },
+  { shape: "path", look: "horn", d: "M67 40Q76 27 78 13Q66 22 56 34Z" },
+];
+const HAT: readonly Shape[] = [
+  rect("hat", 40, 8, 20, 20, 2),
+  rect("band", 40, 21, 20, 4),
+  rect("hat", 32, 27, 36, 5, 2.5),
+];
+
+/** The value a card gives a sign the picture knows, where the picture knows that value too. */
+function known(card: Card, sign: string): string | undefined {
+  const value = card.signs.get(sign);
+  return value !== undefined && KNOWN.get(sign)?.includes(value) ? value : undefined;
+}
+
+/** The creature a card of the scene shows. */
+export function creature(scene: Scene, card: Card): Creature {
+  const words: string[] = [];
+  for (const sign of scene.signs) {
+    const value = card.signs.get(sign.id);
+    if (value !== undefined && known(card, sign.id) === undefined) {
+      const label = sign.values.find((v) => v.id === value)?.label;
+      if (label !== undefined) words.push(label);
+    }
+  }
+  const colour = (known(card, "colour") ?? "plain") as Colour;
+  const pattern = known(card, "pattern");
+  const shapes: Shape[] = [ellipse("ground", 50, 94, 26, 3.5)];
+  for (const x of LEGS[known(card, "legs") ?? ""] ?? [])
+    shapes.push(rect("leg", x, 78, 10, 16, 4.5));
+  if (known(card, "horns") === "yes") shapes.push(...HORNS);
+  shapes.push(ellipse("shade", BODY.cx, BODY.cy + 3, BODY.rx + 1, BODY.ry + 1.5));
+  shapes.push(ellipse("body", BODY.cx, BODY.cy, BODY.rx, BODY.ry));
+  if (pattern === "stripes") shapes.push(...STRIPES);
+  if (pattern === "spots") shapes.push(...SPOTS);
+  for (const x of EYES[known(card, "eyes") ?? ""] ?? []) {
+    shapes.push(ellipse("eye", x, 45, 6.5), ellipse("pupil", x, 46, 3));
+  }
+  shapes.push({ shape: "path", look: "mouth", d: "M43 54Q50 59 57 54" });
+  if (known(card, "hat") === "yes") shapes.push(...HAT);
+  return { colour, shapes, words };
+}
+
+/** What a card says to a screen reader: its ID and its values' labels, or a task's text. */
+export function describe(scene: Scene, card: Card): string {
+  if (card.text !== null) return card.text;
+  const values = scene.signs.flatMap((sign) => {
+    const value = card.signs.get(sign.id);
+    const label = sign.values.find((v) => v.id === value)?.label;
+    return label === undefined ? [] : [label];
+  });
+  return `${card.id}: ${values.join(", ")}`;
+}
+
+/** A card's sizes in CSS px: its width, its picture's side, its ID's and its words' type. */
+export interface CardSize {
+  readonly width: number;
+  readonly picture: number;
+  readonly label: number;
+  readonly words: number;
+}
+
+/**
+ * The sizes of a creature's card: large where a row of five is chosen among, medium where six
+ * stand in a row, small where groups stand side by side; on a phone each is smaller, so a row of
+ * five or six still fits its sheet of 306 CSS px.
+ */
+export const CARD_SIZES: Readonly<
+  Record<Device, Readonly<Record<"large" | "medium" | "small", CardSize>>>
+> = {
+  ipad: {
+    large: { width: 104, picture: 84, label: 15, words: 12 },
+    medium: { width: 92, picture: 76, label: 15, words: 12 },
+    small: { width: 86, picture: 70, label: 15, words: 12 },
+  },
+  phone: {
+    large: { width: 50, picture: 44, label: 12, words: 10 },
+    medium: { width: 44, picture: 38, label: 12, words: 10 },
+    small: { width: 42, picture: 38, label: 12, words: 10 },
+  },
+};
+
+/** A line's height in its type's size. */
+export const LEADING = 1.2;
+/** The room above a card's picture and below its last line, and between the two. */
+const PAD_TOP = 5;
+const PAD_BOTTOM = 7;
+const GAP = 2;
+/** The room a card leaves beside its lines of words, in CSS px. */
+const MARGIN = 2;
+
+// How wide a character is reckoned, in its type's size: a little more than the widest of its class
+// in the system's faces in the three engines at the weights of a card's lines (measurements 8.1).
+const NARROW = new Set(Array.from("iljtfr.,:;'!|()[]-"));
+const WIDE = new Set(Array.from("mwMW@%&"));
+const CYRILLIC_WIDE = new Set(Array.from("ЖМШЩЫЮФ"));
+
+/** How wide a character is reckoned, in its type's size. */
+export function advance(character: string): number {
+  if (character === " ") return 0.34;
+  if (NARROW.has(character)) return 0.36;
+  if (WIDE.has(character)) return 0.86;
+  if (/^[a-z]$/.test(character)) return 0.58;
+  if (/^[A-Z0-9?]$/.test(character)) return 0.7;
+  if (CYRILLIC_WIDE.has(character)) return 1;
+  if (/^[а-яё]$/.test(character)) return 0.86;
+  if (/^[А-ЯЁ]$/.test(character)) return 0.82;
+  // A character past the basic plane, as an emoji, is reckoned wider than any letter.
+  return (character.codePointAt(0) ?? 0) > 0xffff ? 1.3 : 1.04;
+}
+
+/** How wide a text is reckoned, in its type's size. */
+export function reckon(text: string): number {
+  return Array.from(text).reduce((sum, character) => sum + advance(character), 0);
+}
+
+/** A line of text at its middle height, centred on x on a creature's card, from x on a task's. */
+export interface TextLine {
+  /** The class of the look it is written in: a card's ID, the words of its values, a task's text. */
+  readonly look: "id" | "words" | "text";
+  readonly text: string;
+  readonly x: number;
+  readonly y: number;
+  readonly size: number;
+}
+
+/** Where a creature's card lays its picture, its ID and its words, from its top left corner. */
+export interface CardBox {
+  readonly width: number;
+  readonly height: number;
+  readonly picture: { readonly x: number; readonly y: number; readonly side: number };
+  readonly lines: readonly TextLine[];
+}
+
+/**
+ * A text broken into lines no wider than a width at a type's size, by words, a word wider than a
+ * line by characters, never inside one: each character reckoned at the widest of its class keeps
+ * a line within its width in every engine. A character wider than a line takes a line alone.
+ */
+export function wrap(text: string, width: number, size: number): string[] {
+  const room = width / size;
+  const lines: string[] = [];
+  let line = "";
+  const push = () => {
+    if (line !== "") lines.push(line);
+    line = "";
+  };
+  for (const word of text.split(/\s+/).filter((w) => w !== "")) {
+    const joined = line === "" ? word : `${line} ${word}`;
+    if (reckon(joined) <= room) {
+      line = joined;
+      continue;
+    }
+    push();
+    for (const character of Array.from(word)) {
+      if (line !== "" && reckon(line + character) > room) push();
+      line += character;
+    }
+  }
+  push();
+  return lines;
+}
+
+/** The box of a creature's card at its size, its ID under the picture where the card is named. */
+export function cardBox(size: CardSize, words: readonly string[], id: string | null): CardBox {
+  const lines: TextLine[] = [];
+  const x = size.width / 2;
+  let y = PAD_TOP + size.picture + GAP;
+  const inner = size.width - 2 * MARGIN;
+  const lay = (look: "id" | "words", text: string, type: number) => {
+    for (const piece of wrap(text, inner, type)) {
+      const height = type * LEADING;
+      lines.push({ look, text: piece, x, y: y + height / 2, size: type });
+      y += height;
+    }
+  };
+  if (id !== null) lay("id", id, size.label);
+  for (const word of words) lay("words", word, size.words);
+  return {
+    width: size.width,
+    height: y + PAD_BOTTOM,
+    picture: { x: (size.width - size.picture) / 2, y: PAD_TOP, side: size.picture },
+    lines,
+  };
+}
+
+/** A card of a task: its frame and its text's lines, from its top left corner. */
+export interface TaskBox {
+  readonly width: number;
+  readonly height: number;
+  readonly lines: readonly TextLine[];
+}
+
+/** The type and the room around a task's text, smaller on a phone. */
+const TASK: Readonly<Record<Device, { readonly size: number; readonly pad: number }>> = {
+  ipad: { size: 15, pad: 12 },
+  phone: { size: 11.5, pad: 6 },
+};
+
+/**
+ * The box of a card of a task as wide as the panel gives it, a large creature's card at least,
+ * and as high as one with its ID, or as its text needs: the text alone, with no picture of it.
+ */
+export function taskBox(text: string, width: number, on: Device): TaskBox {
+  const { size, pad } = TASK[on];
+  const large = CARD_SIZES[on].large;
+  const wide = Math.max(width, large.width);
+  const height = size * LEADING;
+  const lines = wrap(text, wide - 2 * pad, size).map((line, i) => ({
+    look: "text" as const,
+    text: line,
+    x: pad,
+    y: pad + height * i + height / 2,
+    size,
+  }));
+  const least = cardBox(large, [], "A").height;
+  return { width: wide, height: Math.max(least, 2 * pad + height * lines.length), lines };
+}
