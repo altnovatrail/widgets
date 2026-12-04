@@ -1,0 +1,9 @@
+{
+  "side": "host",
+  "title": "A widget that navigates within the widgets' domain is taken for gone.",
+  "document": "inside",
+  "must": [
+    "Takes every load of the iframe after the first document's own for the widget gone.",
+    "Then closes the port and shows the widget's place as failed, and posts nothing to the document that came."
+  ]
+}

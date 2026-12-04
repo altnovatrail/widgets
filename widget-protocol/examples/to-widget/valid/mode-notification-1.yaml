@@ -1,0 +1,8 @@
+# Grown-up mode opened.
+{
+  "jsonrpc": "2.0",
+  "method": "mode",
+  "params": {
+    "mode": "grown_up"
+  }
+}

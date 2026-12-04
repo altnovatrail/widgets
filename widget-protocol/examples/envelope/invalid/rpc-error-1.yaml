@@ -1,0 +1,10 @@
+# error: type at #/error/code
+# A code that is no integer.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "error": {
+    "code": "-32600",
+    "message": "Not a request."
+  }
+}

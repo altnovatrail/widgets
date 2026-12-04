@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/2.5/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.1/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
   "type": "object",
@@ -59,6 +59,10 @@
             "cell": {
               "description": "The cell the piece stands on at the scene's start, not a hole.",
               "$ref": "#/$defs/cell"
+            },
+            "parity": {
+              "description": "Whether the state keeps, as step_parity, whether the piece has made an even or an odd count of moves; false where left out.",
+              "type": "boolean"
             }
           },
           "required": [
@@ -73,6 +77,10 @@
             "cell": {
               "description": "The cell the piece stands on at the scene's start, not a hole.",
               "$ref": "#/$defs/cell"
+            },
+            "parity": {
+              "description": "Whether the state keeps, as knight_parity, whether the piece has made an even or an odd count of moves; false where left out.",
+              "type": "boolean"
             }
           },
           "required": [
@@ -87,6 +95,10 @@
             "cell": {
               "description": "The cell the piece stands on at the scene's start, not a hole.",
               "$ref": "#/$defs/cell"
+            },
+            "parity": {
+              "description": "Whether the state keeps, as bishop_parity, whether the piece has made an even or an odd count of moves; false where left out.",
+              "type": "boolean"
             }
           },
           "required": [
@@ -313,12 +325,20 @@
           "unevaluatedProperties": false
         },
         "step_on": {
-          "description": "The piece step stands on the cell; the scene allows the operation step, which keeps the piece.",
+          "description": "The piece step stands on the cell, after a count of moves of the parity given where one is; the scene allows the operation step, which keeps the piece.",
           "type": "object",
           "properties": {
             "cell": {
               "description": "The cell, not a hole.",
               "$ref": "#/$defs/cell"
+            },
+            "after": {
+              "description": "Whether the piece has made an even or an odd count of moves; the operation step of the scene then keeps their parity.",
+              "type": "string",
+              "enum": [
+                "even",
+                "odd"
+              ]
             }
           },
           "required": [
@@ -327,12 +347,20 @@
           "unevaluatedProperties": false
         },
         "knight_on": {
-          "description": "The piece knight stands on the cell; the scene allows the operation knight, which keeps the piece.",
+          "description": "The piece knight stands on the cell, after a count of moves of the parity given where one is; the scene allows the operation knight, which keeps the piece.",
           "type": "object",
           "properties": {
             "cell": {
               "description": "The cell, not a hole.",
               "$ref": "#/$defs/cell"
+            },
+            "after": {
+              "description": "Whether the piece has made an even or an odd count of moves; the operation knight of the scene then keeps their parity.",
+              "type": "string",
+              "enum": [
+                "even",
+                "odd"
+              ]
             }
           },
           "required": [
@@ -341,12 +369,20 @@
           "unevaluatedProperties": false
         },
         "bishop_on": {
-          "description": "The piece bishop stands on the cell; the scene allows the operation bishop, which keeps the piece.",
+          "description": "The piece bishop stands on the cell, after a count of moves of the parity given where one is; the scene allows the operation bishop, which keeps the piece.",
           "type": "object",
           "properties": {
             "cell": {
               "description": "The cell, not a hole.",
               "$ref": "#/$defs/cell"
+            },
+            "after": {
+              "description": "Whether the piece has made an even or an odd count of moves; the operation bishop of the scene then keeps their parity.",
+              "type": "string",
+              "enum": [
+                "even",
+                "odd"
+              ]
             }
           },
           "required": [
@@ -399,7 +435,7 @@
           "unevaluatedProperties": false
         },
         "step_reach": {
-          "description": "The piece step stands on a cell whose fewest moves from the cell it starts on are at least least and at most most; the key counts those cells. The scene allows the operation step alone, so that its states are the piece's cells.",
+          "description": "The piece step stands on a cell whose fewest moves from the cell it starts on are at least least and at most most; the key counts those cells. The scene allows the operation step alone, keeping no parity of its moves, so that its states are the piece's cells.",
           "type": "object",
           "properties": {
             "least": {
@@ -418,7 +454,7 @@
           "unevaluatedProperties": false
         },
         "bishop_reach": {
-          "description": "The piece bishop stands on a cell whose fewest moves from the cell it starts on are at least least and at most most; the key counts those cells. The scene allows the operation bishop alone, so that its states are the piece's cells.",
+          "description": "The piece bishop stands on a cell whose fewest moves from the cell it starts on are at least least and at most most; the key counts those cells. The scene allows the operation bishop alone, keeping no parity of its moves, so that its states are the piece's cells.",
           "type": "object",
           "properties": {
             "least": {
@@ -682,12 +718,12 @@
           "unevaluatedProperties": false
         },
         "polyomino_placings": {
-          "description": "One figure lies on the sheet; the key counts the places it may lie on, two places one where they cover the same cells. The scene allows the operation polyomino alone, so that its states are the figures.",
+          "description": "One figure lies on the sheet; the key counts the places it may lie on, two places one where they cover the same cells. The scene allows the operation polyomino alone with pieces 1, so that its states are the one figure's places.",
           "type": "object",
           "unevaluatedProperties": false
         },
         "polyomino_shapes": {
-          "description": "One figure lies on the sheet; the key counts its shapes, two figures one shape where one moved, turned or turned over lies on the other. The scene allows the operation polyomino alone, so that its states are the figures.",
+          "description": "One figure lies on the sheet; the key counts its shapes, two figures one shape where one moved, turned or turned over lies on the other. The scene allows the operation polyomino alone with pieces 1, so that its states are the one figure's places.",
           "type": "object",
           "unevaluatedProperties": false
         }
@@ -1076,7 +1112,7 @@
       "maxProperties": 1
     },
     "state": {
-      "description": "A state: the cells' marks, and a member for each operation of the scene that keeps one.",
+      "description": "A state: the cells' marks, and a member for each operation of the scene that keeps one, with a second beside it where the scene's parameters of the operation ask for it.",
       "type": "object",
       "properties": {
         "marks": {
@@ -1087,13 +1123,37 @@
           "description": "The cell the piece step stands on.",
           "$ref": "#/$defs/cell"
         },
+        "step_parity": {
+          "description": "Whether the piece step has made an even or an odd count of moves; only where the scene's parameters of the piece ask for it.",
+          "type": "string",
+          "enum": [
+            "even",
+            "odd"
+          ]
+        },
         "knight_at": {
           "description": "The cell the piece knight stands on.",
           "$ref": "#/$defs/cell"
         },
+        "knight_parity": {
+          "description": "Whether the piece knight has made an even or an odd count of moves; only where the scene's parameters of the piece ask for it.",
+          "type": "string",
+          "enum": [
+            "even",
+            "odd"
+          ]
+        },
         "bishop_at": {
           "description": "The cell the piece bishop stands on.",
           "$ref": "#/$defs/cell"
+        },
+        "bishop_parity": {
+          "description": "Whether the piece bishop has made an even or an odd count of moves; only where the scene's parameters of the piece ask for it.",
+          "type": "string",
+          "enum": [
+            "even",
+            "odd"
+          ]
         },
         "paper": {
           "description": "The paper: where its cells lie while it is folded, or the cells punched.",

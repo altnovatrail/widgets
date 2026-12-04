@@ -1,0 +1,16 @@
+# A walkthrough's step laid, with the fork's option it played.
+{
+  "jsonrpc": "2.0",
+  "method": "state",
+  "params": {
+    "version": 2,
+    "state": {
+      "marks": {}
+    },
+    "event": {
+      "by": "walkthrough",
+      "step": 1,
+      "option": 0
+    }
+  }
+}

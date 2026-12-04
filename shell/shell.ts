@@ -7,6 +7,9 @@
 // is dropped.
 import { canonicalKey } from "../cores/key.js";
 import type { Json } from "../cores/kind.js";
+import type { Port } from "./channel.js";
+import { allowed, Handles, type Place } from "./handles.js";
+import { answersAt, type Graph, type Laid, sceneGraph, Walkthrough } from "./lesson.js";
 import type {
   CallParams,
   InitParams,
@@ -18,10 +21,7 @@ import type {
   StateParams,
   ToHost,
   ViewParams,
-} from "../protocol/messages.js";
-import type { Port } from "./channel.js";
-import { allowed, Handles, type Place } from "./handles.js";
-import { answersAt, type Graph, type Laid, sceneGraph, Walkthrough } from "./lesson.js";
+} from "./messages.js";
 import {
   envelopeRef,
   protocolVersion,
@@ -129,7 +129,7 @@ export class Shell<
   // The state reset lays: the scene's own, or in a lesson's segment the one the step's view laid.
   #ground!: State;
   // A task's scene as init brought it, and its whole state graph once a handle of class solve has
-  // asked the solver: null where the graph passes the kind's limit.
+  // asked the solver: null where the graph passes one of the kind's limits.
   #sceneInput: unknown;
   #sceneGraph: Graph<State, Move> | null | undefined;
   // In a lesson's segment, its steps and the view laid now.

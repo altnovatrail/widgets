@@ -1,0 +1,7 @@
+# error: enum at #/withdrawn/0/reason
+# A reason is one of the module index's reasons of withdrawal.
+withdrawn:
+  - kind: cells
+    kind_version: "1.0"
+    digest: "sha256:1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc"
+    reason: slow

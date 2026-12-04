@@ -1,0 +1,12 @@
+# error: required at #/params
+# No batch.
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "call",
+  "params": {
+    "handle": "undo",
+    "arguments": {},
+    "version": 4
+  }
+}

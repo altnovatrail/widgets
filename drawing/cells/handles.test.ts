@@ -11,10 +11,10 @@ import file from "../../kinds/cells/cells.handles.json" with { type: "json" };
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import { registry } from "../../kinds/cells/registry.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
-import type { ToHost } from "../../protocol/messages.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
 import shellFile from "../../shell/handles.json" with { type: "json" };
 import { Handles } from "../../shell/handles.ts";
+import type { ToHost } from "../../shell/messages.ts";
 import { protocolVersion } from "../../shell/protocol.ts";
 import { Shell } from "../../shell/shell.ts";
 import type {
@@ -359,7 +359,7 @@ describe("the handles of cells through the shell", () => {
 
   test("refuse a showing of the solver where the scene has no goal, or a move the rules refuse", async () => {
     const widget = await opened({
-      scene: vector("knight-par-56-d2-2.json").scene as unknown as Json,
+      scene: { sheet: { rows: 8, cols: 8 }, operations: { knight: { cell: "A1" } } },
     });
     expect(await widget.call("show_best_path", {}, 0)).toMatchObject({
       outcome: "refused",

@@ -1,0 +1,9 @@
+# A call whose parameters fail the schema.
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "error": {
+    "code": -32602,
+    "message": "The parameters of call fail its schema."
+  }
+}

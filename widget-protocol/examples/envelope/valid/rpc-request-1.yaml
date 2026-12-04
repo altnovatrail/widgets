@@ -1,0 +1,9 @@
+# A request with its parameters by name.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "init",
+  "params": {
+    "protocol": "1.0"
+  }
+}

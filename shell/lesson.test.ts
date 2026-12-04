@@ -5,8 +5,8 @@ import { describe, expect, test } from "vitest";
 import type { Json } from "../cores/kind.ts";
 import { prove } from "../cores/search.ts";
 import { cells } from "../kinds/cells/index.ts";
-import type { Segment } from "../protocol/messages.ts";
 import { outcome, Walkthrough } from "./lesson.ts";
+import type { Segment } from "./messages.ts";
 import type { Lesson } from "./widget.ts";
 
 type State = Json;
@@ -153,7 +153,7 @@ describe("the solver at a state", () => {
     const laid = read.value.lay(0);
     if (laid === undefined) throw new Error("no such view");
     const solver = read.value.lesson(laid, laid.state).solver;
-    expect(solver?.distance).toBe(3);
+    expect(solver).toMatchObject({ asks: "max", distance: 3, nearest: 1 });
     expect(solver?.best.map((stage) => stage.move)).toEqual(
       ["A1", "A2", "A3"].map((cell) => ({ paint: { cell } })),
     );
@@ -278,7 +278,9 @@ describe("a segment the kind refuses", () => {
           limit: 3,
         },
       ),
-    ).toBe("the scene square passes the kind's limit of states at #/params/segment/scenes/square");
+    ).toBe(
+      "the scene square passes the kind's limit of states or of work at #/params/segment/scenes/square",
+    );
   });
 
   test("takes a scene with no goal whose graph passes the limit: nothing is computed on it", () => {

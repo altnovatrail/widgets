@@ -1,8 +1,9 @@
 // The sample of scene vectors that the engines' tests play in WebKit and Firefox, where Chromium
-// plays every vector: a few vectors that between them still draw each thing any vector draws, so
-// that an engine's own way with the canvas or with a touch shows on each thing at least once, from
-// each place of the eye, at a fraction of the time. What a vector draws is read from its scene and
-// from the moves it plays, so a new operation, goal or kind of move counts here with no change.
+// plays every vector from the eye's first place, and that every engine plays from both places and
+// again with its motion: a few vectors that between them still draw each thing any vector draws, so
+// that an engine's own way with the canvas or with a touch, the other place and the motion show on
+// each thing at least once, at a fraction of the time. What a vector draws is read from its scene
+// and from the moves it plays, so a new operation, goal or kind of move counts here with no change.
 import { isObject } from "../../cores/json.js";
 import { firstPosition } from "./tablePlay.js";
 
@@ -27,6 +28,7 @@ export const SAMPLE: readonly string[] = [
   "fold-4x4-a1.json",
   "garden-enum-56-d3-4.json",
   "goal-some-cells.json",
+  "knight-par-56-d2-2.json",
   "maze-enum-34-d3-8.json",
   "mirror-grid-56-d3-5.json",
   "mosaic-grid-56-d2-2.json",
@@ -45,6 +47,12 @@ export const SAMPLE: readonly string[] = [
   "sides-gaps-56-d3-2.json",
   "turn-hole.json",
 ];
+
+/**
+ * The width of the test host's iframe in CSS pixels, at which the engines play the vectors: where
+ * the eye first stands goes by it.
+ */
+export const PLAYED_AT = 640;
 
 const members = (value: unknown): Record<string, unknown> => (isObject(value) ? value : {});
 
@@ -89,7 +97,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
     for (const mark of Object.values(members(marks)))
       for (const name of Object.keys(members(mark))) found.add(`${what} ${name}`);
   }
-  found.add(`first ${firstPosition(Number(sheet.rows), Number(sheet.cols))}`);
+  found.add(`first ${firstPosition(Number(sheet.rows), Number(sheet.cols), PLAYED_AT)}`);
   const operations = Object.keys(members(scene.operations));
   for (const name of operations) found.add(`operation ${name}`);
   const state = members(members(vector.start).state);

@@ -1,0 +1,9 @@
+# error: required at #/error
+# No message.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "error": {
+    "code": -32600
+  }
+}

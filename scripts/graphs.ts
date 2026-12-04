@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { routeOrigins } from "../template/host.ts";
+import { routeOrigins } from "../template/origins.ts";
 
 const NAME = "@altnovatrail/widgets";
 
@@ -30,10 +30,14 @@ export interface Measured {
   readonly scene: unknown;
 }
 
-/** A scene's graph: its count of states, or "limit" past the kind's limit, and its median time. */
+/**
+ * A scene's graph: its count of states and its work, or the kind's limit it passes, states or
+ * work, and its median time.
+ */
 export interface Timing {
   readonly name: string;
-  readonly states: number | "limit";
+  readonly states: number | "states" | "work";
+  readonly work?: number;
   readonly ms: number;
 }
 
@@ -45,14 +49,23 @@ const fold = (n: number): unknown => ({
   goal: { all_painted: { color: "red" } },
 });
 
-// A sheet of folds whose every cell carries a number, A1 red too: every state carries every mark.
-function numbered(n: number): unknown {
+// The marks of a sheet of n × n whose every cell carries its number, the first given cells in
+// reading order unpainted and every other one red.
+function numberedMarks(n: number, unpainted: number): Record<string, unknown> {
   const marks: Record<string, unknown> = {};
   for (let row = 0; row < n; row++) {
     for (let col = 1; col <= n; col++) {
-      marks[`${"ABCDEFGHIJKLMNOPQRSTUVWXYZ"[row]}${col}`] = { number: row * n + col };
+      const number = row * n + col;
+      marks[`${"ABCDEFGHIJKLMNOPQRSTUVWXYZ"[row]}${col}`] =
+        number <= unpainted ? { number } : { color: "red", number };
     }
   }
+  return marks;
+}
+
+// A sheet of folds whose every cell carries a number, A1 red too: every state carries every mark.
+function numbered(n: number): unknown {
+  const marks = numberedMarks(n, n * n);
   marks.A1 = { color: "red", number: 1 };
   return { sheet: { rows: n, cols: n, marks }, operations: { fold: { color: "red" } } };
 }
@@ -63,11 +76,13 @@ const vectorScene = (file: string): unknown =>
 
 /**
  * The scenes measured: the course's largest of folds, of paint and of one figure; sheets of folds,
- * of paper, of paths, of cuts, of dominoes and of the table of numbers about the kind's limit; past
- * it, the course's sheet of stamps and sheets of folds, of paper, of paint, of paths, of cuts and
- * of dominoes, the largest sheet whose states carry a mark on every cell, the largest paper, whose
- * states carry where every cell lies, and the largest sheet of figures of six cells, whose first
- * state has the most moves to try.
+ * of paper, of paths, of cuts, of dominoes and of the table of numbers about the kind's limit of
+ * states, folds of 7 × 7 and paper of 6 × 6 past its limit of work; past the limit of states, the
+ * course's sheet of stamps and sheets of folds, of paint, of paths, of cuts and of dominoes; past
+ * the limit of work, paper of 8 × 8, the largest sheet whose states carry a mark on every cell, the
+ * largest paper, whose states carry where every cell lies, the largest sheet of figures of six
+ * cells, whose first state has the most moves to try, and paint on the largest sheet with a number
+ * in every cell and 11 cells left to paint, as few states as the course's paint, each of 676 marks.
  */
 export function scenes(): Measured[] {
   return [
@@ -159,6 +174,13 @@ export function scenes(): Measured[] {
       name: "figures of six cells, 26 × 26",
       scene: { sheet: { rows: 26, cols: 26 }, operations: { polyomino: { cells: 6 } } },
     },
+    {
+      name: "paint, 26 × 26, a number in every cell, 11 cells unpainted",
+      scene: {
+        sheet: { rows: 26, cols: 26, marks: numberedMarks(26, 11) },
+        operations: { paint: { color: "red" } },
+      },
+    },
   ];
 }
 
@@ -181,24 +203,33 @@ export async function measure({
       kind: unknown,
       scene: unknown,
       seed: string,
-    ) => { ok: true; graph: { nodes: readonly unknown[] } } | { ok: false; undecided: string };
+    ) =>
+      | { ok: true; graph: { nodes: readonly unknown[]; work: number } }
+      | { ok: false; undecided: string; passes?: "states" | "work" };
   };
   const timings: Timing[] = [];
   for (const { name: scene, scene: input } of measured) {
     const times: number[] = [];
-    let states: number | "limit" = "limit";
+    let states: Timing["states"] = "states";
+    let work: number | undefined;
     for (let run = 0; run < runs; run++) {
       const start = performance.now();
       const result = stateGraph(cells, input, "1");
       times.push(performance.now() - start);
       if (result.ok) {
         states = result.graph.nodes.length;
-      } else if (result.undecided !== "limit") {
+        work = result.graph.work;
+      } else if (result.undecided === "limit" && result.passes !== undefined) {
+        states = result.passes;
+      } else {
         throw new Error(`the scene ${scene} does not decide: ${result.undecided}`);
       }
     }
     times.sort((a, b) => a - b);
-    timings.push({ name: scene, states, ms: times[Math.floor(times.length / 2)] as number });
+    const ms = times[Math.floor(times.length / 2)] as number;
+    timings.push(
+      work === undefined ? { name: scene, states, ms } : { name: scene, states, work, ms },
+    );
   }
   return timings;
 }
@@ -244,18 +275,24 @@ export function respond(
   return { status: 404, contentType: "text/plain", body: "" };
 }
 
-/** The table's rows: a scene, its states, and its time in each column, rounded to tenths of a ms. */
+/**
+ * The table's rows: a scene, its states and work or the limit it passes, and its time in each
+ * column, rounded to tenths of a ms.
+ */
 export function table(
   columns: readonly string[],
   measured: readonly (readonly Timing[])[],
 ): string {
-  const head = ["Scene", "States", ...columns.map((column) => `${column}, ms`)];
+  const head = ["Scene", "States", "Work", ...columns.map((column) => `${column}, ms`)];
   const rows = [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`];
   (measured[0] ?? []).forEach((first, index) => {
     const states =
-      first.states === "limit" ? "past the limit" : first.states.toLocaleString("en-US");
+      typeof first.states === "number"
+        ? first.states.toLocaleString("en-US")
+        : `past the limit of ${first.states}`;
+    const work = first.work === undefined ? "—" : first.work.toLocaleString("en-US");
     const times = measured.map((timings) => (timings[index]?.ms ?? Number.NaN).toFixed(1));
-    rows.push(`| ${first.name} | ${states} | ${times.join(" | ")} |`);
+    rows.push(`| ${first.name} | ${states} | ${work} | ${times.join(" | ")} |`);
   });
   return rows.join("\n");
 }

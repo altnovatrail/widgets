@@ -130,6 +130,19 @@ describe("the lines a scene gives", () => {
     expect(refusal(scene, start, fold("v2", "left"))).toBe("played");
   });
 
+  test("refuse in the order of the move's parts: the line, then the side, then the part's width", () => {
+    const start = cells.start(scene);
+    // v1 laid right would lay the wider part over, and top is no side of it: the line is named.
+    expect(refusal(scene, start, fold("v1", "right"))).toBe("not-given");
+    expect(refusal(scene, start, fold("v1", "top"))).toBe("not-given");
+    expect(refusal(scene, start, fold("v9", "top"))).toBe("no-line");
+    const edge = read({ sheet: { rows: 4, cols: 4 }, operations: { paper: { lines: ["v1"] } } });
+    const open = cells.start(edge);
+    expect(refusal(edge, open, fold("v1", "top"))).toBe("no-side");
+    expect(refusal(edge, open, fold("v1", "right"))).toBe("overhang");
+    expect(refusal(edge, open, fold("v1", "left"))).toBe("played");
+  });
+
   test("are found past a hole beside them, and none where only holes lie along one", () => {
     const holed = read({
       sheet: { rows: 2, cols: 3, holes: ["A1", "B2"] },
@@ -317,15 +330,29 @@ describe("the moves of paper", () => {
   });
 });
 
-describe("the state graphs of paper and the kind's limit", () => {
-  test("hold the sheets of the course and up to 6 by 6, and pass the limit at 8 by 8", () => {
+describe("the state graphs of paper and the kind's limits", () => {
+  test("hold the sheets of the course and up to 5 by 6, and pass the limit of work at 6 by 6", () => {
     expect(graph(paperScene(2, 6)).nodes).toHaveLength(210);
     expect(graph(paperScene(3, 3)).nodes).toHaveLength(72);
     expect(graph(paperScene(4, 4)).nodes).toHaveLength(265);
-    expect(graph(paperScene(6, 6)).nodes).toHaveLength(2500);
-    const g = stateGraph(cells, paperScene(8, 8), "0");
-    expect(g.ok ? "decided" : g.undecided).toBe("limit");
+    expect(graph(paperScene(5, 6)).nodes).toHaveLength(1380);
+    for (const [rows, cols] of [
+      [6, 6],
+      [8, 8],
+    ] as const) {
+      const g = stateGraph(cells, paperScene(rows, cols), "0");
+      expect(g).toMatchObject({ ok: false, undecided: "limit", passes: "work" });
+    }
   }, 30_000);
+
+  test("count the cells a folded state leaves on their own places as the key would write them", () => {
+    const scene = read(paperScene(2, 3, ["A1"]));
+    // Five cells but the hole; B3 off its place is in the key, the four others two names each.
+    const state = { marks: {}, paper: { folded: { B3: "B1" } } };
+    expect(cells.implied?.(scene, state)).toBe(4 * (2 * 2 + 6));
+    expect(cells.implied?.(scene, { marks: {}, paper: { punched: ["B1"] } })).toBe(0);
+    expect(cells.implied?.(scene, { marks: {} })).toBe(0);
+  });
 });
 
 describe("the counts of the course's tasks, off the vectors' state graphs", () => {

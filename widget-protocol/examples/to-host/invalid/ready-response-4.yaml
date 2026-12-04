@@ -1,0 +1,22 @@
+# error: required at #/result/parts/0
+# A part with no box.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocol": "1.0",
+    "kind": "cells",
+    "kind_version": "2.0",
+    "version": 0,
+    "parts": [
+      {
+        "id": "B3",
+        "label": "Cell B3",
+        "changed": 0
+      }
+    ],
+    "size": {
+      "ratio": 1
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# A call made for a version the learner has moved on from.
+{
+  "jsonrpc": "2.0",
+  "id": 10,
+  "result": {
+    "outcome": "stale",
+    "version": 6
+  }
+}

@@ -6,7 +6,7 @@ import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import type { Answers } from "../../shell/widget.ts";
 import { picture } from "./picture.ts";
-import { barLines, layerOf, moveParts, solverLines, solverMarks } from "./showing.ts";
+import { barLines, distanceLine, layerOf, moveParts, solverLines, solverMarks } from "./showing.ts";
 import { text } from "./text.ts";
 
 const read = cells.read({
@@ -55,7 +55,9 @@ test("a sieve's move acts on the cell whose number it counts out by, on a table 
 });
 
 const answers: Answers<State, Move> = {
+  asks: "fewest",
   distance: 2,
+  nearest: 2,
   next: [
     { move: { fold: { line: "v1" } }, state: red(["A1"]), distance: 2, outcome: "same" },
     { move: { paint: { cell: "A1" } }, state: red(["A1"]), distance: 1, outcome: "closer" },
@@ -117,6 +119,46 @@ test("says the distance and the layers' counts, the state's layer bracketed", ()
   ).toEqual([said.unreachable]);
   expect(solverLines(said, undefined, { distance: true, graph: true }, 0)).toEqual([]);
   expect(solverLines(said, answers, { distance: false, graph: false }, 0)).toEqual([]);
+});
+
+test("says the distance in the words of what the key asks, a best lost apart from a goal lost", () => {
+  for (const lang of ["en", "ru"] as const) {
+    const said = text(lang);
+    const at = (
+      asks: Answers<State, Move>["asks"],
+      distance: number | null,
+      nearest: number | null,
+    ) => distanceLine(said, { ...answers, asks, distance, nearest });
+    expect(at("fewest", 0, 0)).toBe(said.distance(0));
+    expect(at("paths", 3, 3)).toBe(said.distance(3));
+    expect(at("fewest", null, null)).toBe(said.unreachable);
+    expect(at("count", 0, 0)).toBe(said.counted(0));
+    expect(at("count", 2, 2)).toBe(said.counted(2));
+    expect(at("count", null, null)).toBe(said.noneCounted);
+    for (const asks of ["max", "min"] as const) {
+      expect(at(asks, 0, 0)).toBe(said.best(0));
+      expect(at(asks, 2, 0)).toBe(said.best(2));
+      expect(at(asks, null, 0)).toBe(said.metShort);
+      expect(at(asks, null, 3)).toBe(said.short);
+      expect(at(asks, null, null)).toBe(said.unreachable);
+    }
+    // Each says something of its own, so the learner tells them apart.
+    const all = [
+      said.distance(0),
+      said.distance(2),
+      said.unreachable,
+      said.counted(0),
+      said.counted(2),
+      said.noneCounted,
+      said.best(0),
+      said.best(2),
+      said.metShort,
+      said.short,
+    ];
+    expect(new Set(all).size).toBe(all.length);
+  }
+  expect(text("en").metShort).toBe("The goal is met, but its best can no longer be reached.");
+  expect(text("ru").counted(0)).toBe("Это состояние — одно из тех, что считают.");
 });
 
 test("says the tutor's answers where it showed any, else the step's, the layer looked up for the graph alone", () => {

@@ -1,6 +1,6 @@
 // The core of enumeration: what a key that is a count, a maximum or a minimum reads off a scene's
-// whole state graph, which the search core builds within the kind's limit. It adds no state to the
-// graph and walks it no deeper, so the kind's one limit bounds it as it bounds the search.
+// whole state graph, which the search core builds within the kind's limits. It adds no state to the
+// graph and walks it no deeper, so the kind's limits bound it as they bound the search.
 import { canonicalKey } from "./key.js";
 import type { Json } from "./kind.js";
 import type { StateGraph, StateNode } from "./search.js";

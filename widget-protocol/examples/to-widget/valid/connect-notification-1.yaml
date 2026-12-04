@@ -1,0 +1,5 @@
+# connect, with the port in the transfer list.
+{
+  "jsonrpc": "2.0",
+  "method": "connect"
+}

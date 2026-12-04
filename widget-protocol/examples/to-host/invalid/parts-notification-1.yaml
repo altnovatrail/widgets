@@ -1,0 +1,11 @@
+# error: oneOf at #/params
+# Parts and moving both.
+{
+  "jsonrpc": "2.0",
+  "method": "parts",
+  "params": {
+    "version": 1,
+    "parts": [],
+    "moving": true
+  }
+}

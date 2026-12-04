@@ -1,0 +1,12 @@
+# error: oneOf at #/answers/0
+# An answer is a result or an error, not both.
+side: widget
+title: A widget refuses a call before init.
+steps:
+  - over: port
+    from: parent
+    message: {"jsonrpc": "2.0", "id": 1, "method": "call", "params": {"handle": "undo", "arguments": {}, "version": 0, "batch": 0}}
+answers:
+  - {"id": 1, "outcome": "done", "error": -32600}
+must:
+  - Runs no handle before init.

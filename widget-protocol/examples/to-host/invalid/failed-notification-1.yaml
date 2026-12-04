@@ -1,0 +1,9 @@
+# error: required at #/params
+# No code.
+{
+  "jsonrpc": "2.0",
+  "method": "failed",
+  "params": {
+    "version": 3
+  }
+}

@@ -4,9 +4,9 @@
 // tab, a key or a drag, folds the sheet or lays a side of the paper over; a piece dragged onto a
 // cell goes there; a cut parts the side a tap lies nearest, a drag crosses from a cell onto the
 // next one, or Shift and an arrow name; a drag across cells, or taps on them and again on one, lay
-// a figure on them, a tap lifts it, and a drag carries it or a key turns it, lifted and laid again;
-// the arrows take the keyboard's cursor from cell to cell. The rules then take the move or refuse
-// it: the drawing never judges one.
+// a figure on them, a tap lifts it, and a drag carries it or a key turns it, lifted and laid again,
+// and Shift and Enter do for figures alone what a tap does; the arrows take the keyboard's cursor
+// from cell to cell. The rules then take the move or refuse it: the drawing never judges one.
 import { cells } from "../../kinds/cells/index.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
@@ -37,7 +37,9 @@ export interface Tapped {
 }
 
 /**
- * A tap on a cell. A piece chosen goes there, or is let go where it stands there; a tap on a
+ * A tap on a cell. On a cell of the figure being drawn by taps or keys, the hand, it lays the
+ * figure, whatever else stands there, since the cell shows as the figure's. Else a piece chosen
+ * goes there, or is let go where it stands there; a tap on a
  * piece chooses it, or lets it go if it was chosen — the piece touched, where the tap names one,
  * else the next piece on the same cell on the next tap; else the figure on it is lifted; else the
  * cell is painted
@@ -45,9 +47,9 @@ export interface Tapped {
  * has a sieve, its one piece goes there where it has one, the path's end among them, and the paper
  * is punched there where it folds paper; else, where the scene cuts, the side the tap lies nearest
  * is cut, where it names one. The path's end is a piece of the picture: beside paint or another
- * piece it is chosen first, and alone it is the one piece. Where the scene lays figures, a tap
- * on a cell of the figure being drawn by taps, the hand, lays it, and a tap on a free cell that
- * does nothing else adds the cell to the hand, so that a figure is laid without a drag.
+ * piece it is chosen first, and alone it is the one piece. Where the scene lays figures, a tap on
+ * a free cell that does nothing else adds the cell to the hand, so that a figure is laid without a
+ * drag.
  */
 export function tap(
   picture: Picture,
@@ -57,6 +59,7 @@ export function tap(
   near?: Toward,
   hand: readonly number[] = [],
 ): Tapped {
+  if (hand.includes(index)) return { move: layMove(picture, hand) };
   const chosen = picture.pieces.find((piece) => piece.name === selected);
   const here = picture.pieces.filter((piece) => piece.cell === index);
   if (chosen !== undefined && chosen.cell !== index) {
@@ -73,7 +76,6 @@ export function tap(
   if (picture.covered?.has(index) === true) {
     return { move: { polyomino: { lift: { cell: cell(picture, index) } } } };
   }
-  if (hand.includes(index)) return { move: layMove(picture, hand) };
   if (picture.operations.has("paint")) return { move: { paint: { cell: cell(picture, index) } } };
   // A sieve is only ever on a table of numbers, which the kind holds.
   if (picture.operations.has("sieve")) {
@@ -105,10 +107,33 @@ export function tap(
  * it in a tap takes: so the canvas's label names the keys that draw one only where they do.
  */
 export function drawsByTaps(picture: Picture): boolean {
+  // Asked of a cell with no piece as if no figure lay on it, so that a sheet covered whole says
+  // what a tap does once a figure is lifted.
+  const open: Picture = { ...picture, covered: new Set() };
   const free = picture.places.find(
-    (place) => !place.hole && picture.covered?.has(place.index) !== true,
+    (place) => !place.hole && picture.pieces.every((piece) => piece.cell !== place.index),
   );
-  return free !== undefined && tap(picture, undefined, free.index).hand !== undefined;
+  return free !== undefined && tap(open, undefined, free.index).hand !== undefined;
+}
+
+/**
+ * Shift and Enter on a cell where the scene lays figures: a tap that only figures take, so that
+ * the keyboard lays one where a tap on a free cell paints, moves a piece or punches the paper. It
+ * lifts the figure on the cell, lays the one being drawn on a cell of it, and adds a free cell to
+ * it, a piece on the cell or not; a hole joins none. Undefined where the scene lays no figures,
+ * which leaves the key Enter's.
+ */
+export function figureTap(
+  picture: Picture,
+  index: number,
+  hand: readonly number[] = [],
+): Tapped | undefined {
+  if (!picture.operations.has("polyomino")) return undefined;
+  if (picture.covered?.has(index) === true) {
+    return { move: { polyomino: { lift: { cell: cell(picture, index) } } } };
+  }
+  if (hand.includes(index)) return { move: layMove(picture, hand) };
+  return picture.places[index]?.hole === true ? {} : { hand: [...hand, index] };
 }
 
 /** Where a cell of a figure goes, by its row and column: the figure carried, turned or flipped. */

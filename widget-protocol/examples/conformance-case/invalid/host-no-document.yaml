@@ -1,0 +1,6 @@
+# error: required at #
+# A case of the host's side names the document the host opens.
+side: host
+title: A widget that never answers is failed.
+must:
+  - Fails the widget once its time for ready has passed.

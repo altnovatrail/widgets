@@ -1,0 +1,12 @@
+# error: dependentRequired at #/params/size
+# A height with no width.
+{
+  "jsonrpc": "2.0",
+  "method": "size",
+  "params": {
+    "version": 0,
+    "size": {
+      "height": 200
+    }
+  }
+}

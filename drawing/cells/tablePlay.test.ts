@@ -18,6 +18,7 @@ import {
   cameraOf,
   eyeOf,
   fitOf,
+  leastSide,
   MOVE,
   ORBIT,
   PRESETS,
@@ -37,8 +38,10 @@ import {
   type Position,
   pathSteps,
   pieceSpots,
+  RATIO,
   SLIDE,
   slideTime,
+  TARGET,
   TablePlay,
   written,
 } from "./tablePlay.ts";
@@ -125,6 +128,62 @@ describe("the eye's first place", () => {
     expect(firstPosition(2, 10)).toBe("above");
     expect(firstPosition(26, 26)).toBe("above");
     expect(new TablePlay(picture(fold4, cells.start(fold4))).position).toBe("table");
+  });
+
+  test("above a smaller sheet too where the canvas is so narrow that the table lays a cell under a finger's size and above does not", () => {
+    const side = (rows: number, cols: number, place: Position, width: number) =>
+      leastSide(rows, cols, PRESETS[place], width, width / RATIO);
+    // At a phone's width a sheet of 4 × 4 is laid under 24 CSS px on the table, over it above.
+    expect(side(4, 4, "table", 390)).toBeLessThan(TARGET);
+    expect(side(4, 4, "above", 390)).toBeGreaterThanOrEqual(TARGET);
+    expect(firstPosition(4, 4, 390)).toBe("above");
+    expect(firstPosition(6, 6, 390)).toBe("above");
+    expect(firstPosition(4, 6, 390)).toBe("above");
+    // Too small from either place: the table, as at any width.
+    expect(side(7, 7, "above", 390)).toBeLessThan(TARGET);
+    expect(firstPosition(7, 7, 390)).toBe("table");
+    // Large enough on the table: the table.
+    expect(firstPosition(3, 3, 390)).toBe("table");
+    expect(firstPosition(4, 4, 640)).toBe("table");
+    expect(firstPosition(9, 9, 640)).toBe("above");
+    expect(firstPosition(26, 26, 1600)).toBe("above");
+    // No width yet to go by.
+    expect(firstPosition(4, 4, 0)).toBe("table");
+  });
+
+  test("is set by the canvas's first width, at the proportion the widget asks, and kept as it changes after", () => {
+    // Taller than the widget asks, as before the host lays the height it asked: the width decides.
+    const phone = { width: 390, height: 434, dpr: 2 };
+    const play = new TablePlay(picture(fold4, cells.start(fold4)));
+    play.resize({ width: 0, height: 0, dpr: 1 });
+    expect(play.position).toBe("table");
+    play.resize(phone);
+    expect(play.position).toBe("above");
+    play.resize(SCREEN);
+    expect(play.position).toBe("above");
+    // A new scene stands it again by the canvas as it is.
+    play.restart(picture(fold4, cells.start(fold4)));
+    expect(play.position).toBe("table");
+    play.resize(phone);
+    expect(play.position).toBe("table");
+    // The place given is kept whatever the size.
+    const given = new TablePlay(picture(fold4, cells.start(fold4)), "table");
+    given.resize(phone);
+    expect(given.position).toBe("table");
+  });
+
+  test("is left where the learner or the tutor moved the eye before the canvas had room", () => {
+    const phone = { width: 390, height: 244, dpr: 2 };
+    const switched = new TablePlay(picture(fold4, cells.start(fold4)));
+    switched.reduced = true;
+    switched.toggle(0);
+    switched.resize(phone);
+    expect(switched.position).toBe("above");
+    const tutor = new TablePlay(picture(fold4, cells.start(fold4)));
+    tutor.reduced = true;
+    tutor.turnTo({ place: "table" }, 0);
+    tutor.resize(phone);
+    expect(tutor.position).toBe("table");
   });
 });
 
@@ -469,6 +528,34 @@ describe("a fold on the canvas", () => {
     play.tapCell(4);
     play.restart(play.picture);
     expect(play.hand).toEqual([]);
+  });
+
+  test("a figure drawn by Shift and Enter beside paint, which a tap on a free cell lays", () => {
+    const play = laid(
+      read({
+        sheet: { rows: 2, cols: 3 },
+        operations: {
+          paint: { color: "red" },
+          step: { cell: "B3" },
+          polyomino: { shapes: [["A1", "A2"]] },
+        },
+      }),
+    );
+    // The piece chosen is let go by the key, as by a tap that moves it.
+    play.tapCell(5);
+    expect(play.selected).toBe("step");
+    expect(play.figureCell(0)).toEqual({ began: true });
+    expect(play.selected).toBeUndefined();
+    expect(play.figureCell(1)).toEqual({});
+    expect(play.hand).toEqual([0, 1]);
+    // Enter on a cell of the figure drawn lays it too, before the paint it would make.
+    expect(play.tapCell(1)).toEqual({ move: { polyomino: { lay: { cells: ["A1", "A2"] } } } });
+    expect(play.figureCell(0)).toEqual({ move: { polyomino: { lay: { cells: ["A1", "A2"] } } } });
+    expect(
+      laid(
+        read({ sheet: { rows: 1, cols: 2 }, operations: { paint: { color: "red" } } }),
+      ).figureCell(0),
+    ).toBeUndefined();
   });
 
   test("by a key: the tab's fold, its smaller side or the other", () => {
@@ -909,14 +996,16 @@ describe("what the two drawings share", () => {
       parts: ["B2"],
       solver: {
         shows: ["best_path" as const],
+        asks: "fewest" as const,
         distance: 4,
+        nearest: 4,
         next: [],
         best: [{ move: { fold: { line: "v1" } }, state: start }],
         layers: [],
       },
     };
     const tutor = {
-      answers: { distance: 4, next: [], best: [], layers: [] },
+      answers: { asks: "fewest" as const, distance: 4, nearest: 4, next: [], best: [], layers: [] },
       shows: new Set(["outcomes" as const]),
     };
     expect(sheetMarks(shown, lesson, tutor, ["C3"], "D4")).toEqual([

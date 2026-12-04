@@ -1,0 +1,54 @@
+{
+  "side": "widget",
+  "title": "A widget answers what could be a request but fails the envelope, with its ID where that can be read.",
+  "steps": [
+    {
+      "over": "window",
+      "from": "parent",
+      "ports": 1,
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect"
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "message": {
+        "jsonrpc": "1.0",
+        "id": 7,
+        "method": "init"
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": {
+          "of": 8
+        },
+        "method": "init"
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "message": "not an object"
+    }
+  ],
+  "answers": [
+    {
+      "id": 7,
+      "error": -32600
+    },
+    {
+      "id": null,
+      "error": -32600
+    }
+  ],
+  "must": [
+    "Drops a message with no ID, which can be no request, without an answer.",
+    "Throws nothing."
+  ]
+}

@@ -1,0 +1,11 @@
+# error: pattern at #/result/reason
+# A reason in words.
+{
+  "jsonrpc": "2.0",
+  "id": 9,
+  "result": {
+    "outcome": "refused",
+    "version": 4,
+    "reason": "Not in child mode."
+  }
+}

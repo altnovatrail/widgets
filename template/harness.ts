@@ -2,10 +2,24 @@
 // the host's page and the widgets' origin answered by routes, and the waits and reads the tests
 // share. Every opening of a widget is held to the protocol by `conformance`.
 
+import { readdirSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Bundle, bundle } from "../scripts/bundle.ts";
 import { conform } from "./conform.ts";
-import { HOST, hostPage, type Kept, type Page, route, type Session, WIDGETS } from "./host.ts";
+import {
+  HOST,
+  hostPage,
+  type Kept,
+  type Page,
+  route,
+  type Session,
+  type Step,
+  WIDGETS,
+} from "./host.ts";
+import { check } from "./schemas.ts";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
 
 /** The engines of the browsers the platform's host is held to. */
 export const ENGINES = ["chromium", "webkit", "firefox"] as const;
@@ -36,7 +50,6 @@ export const TEST_KIND = "dice";
 
 /** The bundle of the test host's own kind, built from template/dice/. */
 export function testKind(): Promise<Bundle> {
-  const root = fileURLToPath(new URL("../", import.meta.url));
   return bundle(TEST_KIND, root, fileURLToPath(new URL("./dice/", import.meta.url)));
 }
 
@@ -196,5 +209,51 @@ export async function conformance(tab: import("playwright").Page, kind: string):
   )) as Session[];
   return sessions
     .filter((session) => session.document === `${kind}.html`)
-    .flatMap((session) => conform(session).map((problem) => `${session.document}: ${problem}`));
+    .flatMap((session) =>
+      conform(session, check).map((problem) => `${session.document}: ${problem}`),
+    );
+}
+
+/** A case of spec's conformance tests, as its schema has it, by its file's name. */
+export interface Case {
+  readonly name: string;
+  readonly side: "host" | "widget";
+  readonly title: string;
+  readonly document?: string;
+  readonly steps?: readonly Step[];
+  readonly answers?: readonly Answered[];
+  readonly must: readonly string[];
+}
+
+/** An answer of the widget to a request, as a case of the widget's side lists it. */
+export interface Answered {
+  readonly id: unknown;
+  readonly outcome?: string;
+  readonly error?: number;
+}
+
+/** The cases of a side of spec's conformance tests, from the copy of the protocol, by name. */
+export function cases(side: "host" | "widget", repository: string = root): Case[] {
+  const folder = join(repository, "widget-protocol", "conformance", side);
+  return readdirSync(folder)
+    .filter((file) => file.endsWith(".json"))
+    .sort()
+    .map((file) => ({
+      name: basename(file, ".json"),
+      ...JSON.parse(readFileSync(join(folder, file), "utf8")),
+    }));
+}
+
+/**
+ * The answers among the messages the widget sent, as a case lists them: a result by its outcome,
+ * ready where it names none, and an error by its code.
+ */
+export function answersOf(sent: readonly Kept[]): Answered[] {
+  return sent
+    .filter((message) => message.method === undefined)
+    .map((message) =>
+      message.error !== undefined
+        ? { id: message.id, error: message.error.code }
+        : { id: message.id, outcome: String(message.result?.outcome ?? "ready") },
+    );
 }

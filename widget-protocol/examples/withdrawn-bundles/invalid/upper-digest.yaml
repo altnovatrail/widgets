@@ -1,0 +1,7 @@
+# error: pattern at #/withdrawn/0/digest
+# A digest is written in lowercase hexadecimal digits.
+withdrawn:
+  - kind: cells
+    kind_version: "1.0"
+    digest: "sha256:1E6ED65D77D6364EEAED5A745BA5C4985AE2B700DD85D7CF7F027BDF294A33FC"
+    reason: answer_leak

@@ -6,7 +6,7 @@
 // and the eye turned.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
-import type { Size } from "../../protocol/messages.js";
+import type { Size } from "../../shell/messages.js";
 import type {
   Answers,
   Change,
@@ -41,7 +41,7 @@ import {
   type Tutor,
 } from "./showing.js";
 import { lightingOf, type Pen, replay } from "./tableList.js";
-import { TablePlay, type Touch } from "./tablePlay.js";
+import { RATIO, TablePlay, type Touch } from "./tablePlay.js";
 import { type Language, language, lineLabel, placeLabel, refusal, text } from "./text.js";
 
 /** What the canvas reads of the window it is in, which the bundle's entry alone reaches. */
@@ -51,9 +51,6 @@ export interface Screen {
   /** The value of a custom property of the look on the document's root, as the theme sets it. */
   token(name: string): string;
 }
-
-/** The sheet's width to its height on the canvas, the prototype's. */
-const RATIO = 16 / 10;
 
 export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
   readonly #doc: Document;
@@ -125,13 +122,16 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     canvas.addEventListener("keydown", (event) => this.#key(event));
     canvas.addEventListener("focus", () => this.#draw());
     canvas.addEventListener("blur", () => this.#draw());
-    // Sized first, so that the first frame, which settings draws, takes the framing at once and
-    // the parts are ready for the shell's answer to init.
+    // Sized first, so that the first frame, which settings draws, takes the framing at once, the
+    // eye stands where the canvas's width puts it, and the parts are ready for the shell's answer
+    // to init.
     this.#fit();
     this.settings(settings);
     this.#asked = this.size().height ?? -1;
     const resized = new ResizeObserver(() => {
       this.#fit();
+      // A canvas with no room at the start takes the eye's first place at its first size.
+      this.#layEye();
       const height = this.size().height ?? -1;
       if (height !== this.#asked) {
         this.#asked = height;
@@ -251,7 +251,11 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
       [
         said.sheet(shown.rows, shown.cols),
         ...(shown.operations.has("cut") ? [said.cutKeys] : []),
-        ...(drawsByTaps(shown) ? [said.figureKeys] : []),
+        ...(drawsByTaps(shown)
+          ? [said.figureKeys]
+          : shown.operations.has("polyomino")
+            ? [said.figureShift]
+            : []),
         ...(shown.operations.has("polyomino") ? [said.figureTurns] : []),
       ].join(" "),
     );
@@ -536,7 +540,15 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#draw();
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      this.#touch({ kind: "cell", index: this.#focus });
+      // Shift alone makes it the tap that only figures take, where the scene lays them; held down,
+      // it would lay the one cell it has just added.
+      const figures = alone && shown.operations.has("polyomino");
+      const figure = figures && !event.repeat ? play.figureCell(this.#focus) : undefined;
+      if (!figures) this.#touch({ kind: "cell", index: this.#focus });
+      else if (figure?.move !== undefined) this.#playMove(figure.move);
+      else if (figure?.began === true) {
+        this.#bar?.say(drawsByTaps(shown) ? text(this.#lang).layHow : text(this.#lang).layShift);
+      }
       this.#draw();
     }
   }

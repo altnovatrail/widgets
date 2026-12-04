@@ -1,6 +1,6 @@
 // The interface every widget kind gives the cores of solvers: its scene read by its schema, its
-// rules, its goal and its limit of states. A kind's state and moves are JSON, as the widget reports
-// them; its scene may be any form the kind reads its JSON into.
+// rules, its goal and its limits of states and of work. A kind's state and moves are JSON, as the
+// widget reports them; its scene may be any form the kind reads its JSON into.
 
 /** A JSON value. A number in a state or a move is a safe integer: the rules are exact. */
 export type Json =
@@ -37,6 +37,15 @@ export type Played<State> =
 export interface Kind<Scene, State extends Json, Move extends Json> {
   /** The most states a scene's whole state graph may hold, the same at a build and on a device. */
   readonly limit: number;
+  /**
+   * The most work a scene's whole state graph may take, the same at a build and on a device: each
+   * state counts every move the kind lists from it, each move the length of the state's canonical
+   * key, what implied adds to it, and moveWork of cores/search.ts more — a move reads the state and
+   * writes the one it leads to, keyed again, and trying it costs something whatever the state. It
+   * bounds the time of a graph whose states carry many marks or places or have many moves to try,
+   * which a count of states does not.
+   */
+  readonly workLimit: number;
   read(input: unknown): Read<Scene>;
   /** The state of the scene as given, at version 0. */
   start(scene: Scene): State;
@@ -51,6 +60,12 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
    * path follows. A move listed here that play refuses is skipped.
    */
   moves(scene: Scene, state: State): readonly Move[];
+  /**
+   * What a move from the state reads and writes that its canonical key leaves out, in characters as
+   * the key would write it: a place the state keeps by leaving it out, which every move still
+   * works on. A kind that leaves it out, or gives 0, keeps nothing so.
+   */
+  implied?(scene: Scene, state: State): number;
   hasGoal(scene: Scene): boolean;
   /** Whether the state meets the scene's goal; never true for a scene with no goal. */
   meets(scene: Scene, state: State): boolean;
@@ -80,9 +95,9 @@ export type Ask<State> =
   | { readonly key: "max" | "min"; measure(state: State): number };
 
 /**
- * Why a scene gives no proof: limit, its state graph passes the kind's limit, or a count of ways
- * passes the safe integers, beyond what the solver takes either way; invalid, the kind refuses it;
- * no-goal, it has no goal to prove.
+ * Why a scene gives no proof: limit, its state graph passes the kind's limit of states or of
+ * work, or a count of ways passes the safe integers, beyond what the solver takes either way;
+ * invalid, the kind refuses it; no-goal, it has no goal to prove.
  */
 export type Undecided =
   | { readonly undecided: "limit" }

@@ -1,0 +1,11 @@
+# error: unevaluatedProperties at #/result
+# Done with a reason.
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "result": {
+    "outcome": "done",
+    "version": 5,
+    "reason": "no-handle"
+  }
+}

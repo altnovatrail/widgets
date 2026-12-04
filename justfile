@@ -16,8 +16,21 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 # fetched on the fly.
 bin := "node_modules/.bin"
 
-# Run the five checks CI runs, before a pull request.
-ci: ci-lint ci-test ci-engines ci-vuln ci-licenses
+# Run the five checks CI runs, before a pull request: ci-lint first, which fails the most often and
+# at once, then ci-test and ci-engines side by side, as CI runs them, their outputs interleaved,
+# then the two that read the lock file. It refuses to start while the environment names ENGINES,
+# which would narrow ci-engines to them and pass without the others.
+ci: _every-engine ci-lint _browsers ci-vuln ci-licenses
+
+[private]
+_every-engine:
+    @if [[ -n "${ENGINES:-}" ]]; then echo "just ci runs every engine: unset ENGINES ($ENGINES) first" >&2; exit 1; fi
+
+# The two checks with the browsers at once: their tests wait on the widget's frames rather than
+# work, so the machine runs both in the time of the slower.
+[parallel]
+[private]
+_browsers: ci-test ci-engines
 
 # Fail on code Biome would format or flag — the layer's sources by the rules of the layer too, in
 # biome.json and biome/layer.grit, and the shell's and the drawings' by their own — and on a type
@@ -40,12 +53,14 @@ ci-lint: _install
 ci-test: build
     ENGINES=chromium {{ bin }}/vitest run --coverage
 
-# Run the tests in the browsers — each file engines.test.ts, the test host's and each drawing's —
-# in WebKit and Firefox, without coverage: the wrapper runs it as the check "TypeScript / engines",
+# Run the tests in the browsers — each file whose name ends in engines.test.ts, the test host's and
+# each drawing's — in WebKit and Firefox, or in those the environment's ENGINES names, without
+# coverage: the wrapper runs it as the check "TypeScript / engines",
 # beside ci-test. They build each kind's bundle from the sources themselves and play it on the
-# drawing's sample of scene vectors, where Chromium plays every one.
+# drawing's sample of scene vectors, where Chromium plays every one; Vitest's workers run the files
+# at once, a drawing's vectors split among files of their own.
 ci-engines: _install
-    ENGINES=webkit,firefox {{ bin }}/vitest run engines.test
+    ENGINES="${ENGINES:-webkit,firefox}" {{ bin }}/vitest run engines.test
 
 # Fail on a published advisory, high or above, for a package the package ships with: it ships with
 # none, so the check holds the line for the first one. Of the tools of development, Dependabot's
@@ -61,10 +76,14 @@ ci-vuln:
 # release, by spec's release-verify-npm; the lock file holds none yet, and the check is there for
 # the first one. It installs spec/tools from spec's lock file and reads Sigstore, the registry and
 # GitHub, so spec/ has to be checked out, and the network reachable. spec's recipes run under this
-# same just.
+# same just. Last, as the one job that has spec/, fail while the copy widget-protocol/ differs from
+# spec's protocol at the tag spec/ is on, but for the text the copy leaves out: a copy edited by
+# hand, or left behind by a move of spec/.
 ci-licenses:
     {{ quote(just_executable()) }} -f spec/justfile licenses-check-repo package-lock.json licenses.json
     {{ quote(just_executable()) }} -f spec/justfile release-verify-npm package-lock.json
+    diff <(cd spec/widget-protocol && find . -type f ! -path ./README.md -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) \
+        <(cd widget-protocol && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum)
 
 # Build the package into lib/: the layer's JavaScript and its declarations, by the layer's own
 # program. lib/ is emptied first, so that no file of an older build ships.
@@ -74,10 +93,10 @@ build: _install
 
 # Write the files of a release into dist/, emptied first, as .github's shared release builds them in
 # the stage toolchain-core on the commit's tree alone: the package's archive at the version's number,
-# checked from that very archive, each kind's bundle and handles, withdrawn-bundles.json, LICENSE
-# and SHA256SUMS, whose sums it prints. The version is v<major>.<minor>.<patch>; previous is the
+# checked from that very archive, each kind's bundle, bundle's file and handles,
+# withdrawn-bundles.json, LICENSE and SHA256SUMS, whose sums it prints. The version is v<major>.<minor>.<patch>; previous is the
 # withdrawn-bundles.json of the release before, which the shared release has checked, or "" at the
-# first release: `just release-files v0.1.0 ""` tries a release here.
+# first release: `just release-files v0.2.0 ""` tries a release here.
 release-files version previous: build
     node scripts/release.ts {{ quote(version) }} {{ quote(previous) }}
 
@@ -88,12 +107,43 @@ release-files version previous: build
 schemas: _install
     {{ bin }}/vitest run --update --exclude kinds/vectors.test.ts kinds
 
-# Write the types of the draft of the widget protocol anew from its schemas — protocol/messages.ts
-# from protocol/schemas/ by scripts/protocol-types.ts —, after a change of a schema: ci-test fails
-# while the file differs from what the schemas give. The file is written by a test, as Vitest writes
-# a file snapshot.
+# Write the types of the widget protocol anew from its schemas — shell/messages.ts from
+# widget-protocol/schemas/ by scripts/protocol-types.ts —, after just widget-protocol has copied
+# another version: ci-test fails while the file differs from what the schemas give. The file is
+# written by a test, as Vitest writes a file snapshot.
 protocol-types: _install
-    {{ bin }}/vitest run --update protocol/protocol.test.ts -t "the types"
+    {{ bin }}/vitest run --update shell/messages.test.ts -t "the types"
+
+# Copy the widget protocol anew from its file of spec's release at the tag spec/ is on — its
+# version, schemas, examples and conformance tests, all but its text —, after a move of spec/ to
+# another tag: each bundle carries the schemas, and the tests and the test host read the rest, where
+# ci-test and the release have no spec/. The archive enters only once spec's release-verify has
+# accepted it; git holds the copy from then on, byte for byte as the archive has it, and
+# ci-licenses fails while it differs from spec/. Needs gh, and the network for GitHub and Sigstore.
+widget-protocol:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tag="$(git -C spec describe --tags --exact-match --match 'v*')"
+    work="$(mktemp -d)"
+    trap 'rm -rf "$work"' EXIT
+    gh release download "$tag" --repo altnovatrail/spec --dir "$work" \
+        --pattern 'widget-protocol-*.tar.gz' --pattern 'widget-protocol-*.tar.gz.sigstore.json'
+    archives=("$work"/widget-protocol-*.tar.gz)
+    if [[ ${#archives[@]} -ne 1 ]]; then
+        echo "widget-protocol: spec's release $tag has ${#archives[@]} archives of the protocol, not one" >&2
+        exit 1
+    fi
+    {{ quote(just_executable()) }} -f spec/justfile release-verify spec "$tag" "${archives[0]}"
+    mkdir "$work/out"
+    tar -xzf "${archives[0]}" -C "$work/out" --strip-components=1 --wildcards '*/widget-protocol/*'
+    if [[ ! -f "$work/out/widget-protocol/VERSION" ]]; then
+        echo "widget-protocol: the archive of spec $tag holds no widget-protocol/ where the recipe looks" >&2
+        exit 1
+    fi
+    rm "$work/out/widget-protocol/README.md"
+    rm -rf widget-protocol
+    mv "$work/out/widget-protocol" widget-protocol
+    echo "widget-protocol: widget-protocol/ holds the protocol $(cat widget-protocol/VERSION) of spec $tag"
 
 # Copy the generator's vectors and their schema anew from the module format's file of spec's
 # release at the tag spec/ is on, after a move of spec/ to another tag: the tests read the copy in
@@ -151,14 +201,15 @@ bundle folder="dist": _install
     node scripts/bundle.ts {{ quote(folder) }}
 
 # Serve the author's page of cells on the loopback interface: a host that opens the bundle with a
-# scene vector, a theme, a language and a mode, at http://localhost:<port>/, which VS Code forwards
-# from the container. The bundle is built once, when the page starts.
+# scene vector, a theme, a language, a mode and a width, at http://localhost:<port>/, which VS Code
+# forwards from the container. The bundle is built once, when the page starts.
 author port="8040": _install
     node scripts/look.ts serve {{ port }}
 
 # Take screenshots of the drawing of cells on its scene vectors — as given, and where each first
 # sequence ends — in Chromium, WebKit and Firefox, light and dark, into a folder with its index.md;
-# vectors by name narrow it. A few minutes, not part of ci-test.
+# vectors by name narrow it, and --phone among them lays the iframe at a phone's width, 390 CSS
+# px. A few minutes, not part of ci-test.
 look folder *vectors: _install
     node scripts/look.ts shots {{ quote(folder) }} {{ vectors }}
 

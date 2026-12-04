@@ -248,14 +248,18 @@ export async function consumerProblems(
 
   for (const kind of kinds) {
     const entry = await load(`kinds/${kind}`);
-    const given = entry[kind] as { readonly limit?: unknown } | undefined;
+    const given = entry[kind] as
+      | { readonly limit?: unknown; readonly workLimit?: unknown }
+      | undefined;
     if (
       typeof given !== "object" ||
       given === null ||
       typeof entry.limit !== "number" ||
-      given.limit !== entry.limit
+      given.limit !== entry.limit ||
+      typeof entry.workLimit !== "number" ||
+      given.workLimit !== entry.workLimit
     ) {
-      problems.push(`${NAME}/kinds/${kind} does not give the kind ${kind} and its limit`);
+      problems.push(`${NAME}/kinds/${kind} does not give the kind ${kind} and its limits`);
       continue;
     }
     schema(`kinds/${kind}/${kind}.schema.json`);
@@ -308,6 +312,7 @@ export function typedConsumer(kinds: readonly string[]): string {
       `export const proof${i}: ProofJson = proofJson(prove(kind${i}["${kind}"], {}, "0"));`,
     );
     lines.push(`export const limit${i}: number = kind${i}.limit;`);
+    lines.push(`export const workLimit${i}: number = kind${i}.workLimit;`);
     lines.push(`export const graph${i}: boolean = stateGraph(kind${i}["${kind}"], {}, "0").ok;`);
   });
   return `${lines.join("\n")}\n`;

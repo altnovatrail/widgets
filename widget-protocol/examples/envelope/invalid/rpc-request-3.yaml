@@ -1,0 +1,7 @@
+# error: minimum at #/id
+# A negative ID.
+{
+  "jsonrpc": "2.0",
+  "id": -1,
+  "method": "init"
+}

@@ -1,0 +1,10 @@
+# error: required at #/params
+# No event.
+{
+  "jsonrpc": "2.0",
+  "method": "state",
+  "params": {
+    "version": 1,
+    "state": {}
+  }
+}

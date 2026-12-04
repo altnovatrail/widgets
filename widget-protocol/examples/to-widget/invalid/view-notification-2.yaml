@@ -1,0 +1,9 @@
+# error: minimum at #/params/step
+# A negative step.
+{
+  "jsonrpc": "2.0",
+  "method": "view",
+  "params": {
+    "step": -1
+  }
+}

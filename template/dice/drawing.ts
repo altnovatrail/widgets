@@ -1,6 +1,6 @@
 // The test kind's drawing: a die the learner taps to roll and the faces rolled beside it, as one
 // part. It runs in the engines alone; what its part shows is `look` of widget.ts.
-import type { Size } from "../../protocol/messages.js";
+import type { Size } from "../../shell/messages.js";
 import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../../shell/widget.js";
 import type { Move, Scene, State } from "./kind.js";
 import { look } from "./widget.js";

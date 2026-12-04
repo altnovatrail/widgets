@@ -1,0 +1,9 @@
+# The option picked at a fork of moves.
+{
+  "jsonrpc": "2.0",
+  "method": "view",
+  "params": {
+    "step": 1,
+    "option": 2
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "side": "widget",
+  "title": "A widget drops a notification of no method it has, and one whose params fail.",
+  "steps": [
+    {
+      "over": "window",
+      "from": "parent",
+      "ports": 1,
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect"
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "scene": true,
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "init",
+        "params": {
+          "protocol": "1.0",
+          "mode": "child",
+          "seed": "42",
+          "language": "en",
+          "theme": "light",
+          "reduced_motion": false
+        }
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "unknown",
+        "params": {}
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "mode",
+        "params": {
+          "mode": "teacher"
+        }
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect"
+      }
+    }
+  ],
+  "answers": [
+    {
+      "id": 1,
+      "outcome": "ready"
+    }
+  ],
+  "must": [
+    "Answers no notification and sends nothing of them.",
+    "Stays in the mode init laid."
+  ]
+}

@@ -1,0 +1,13 @@
+# error: type at #/params/version
+# A version that is no integer.
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "call",
+  "params": {
+    "handle": "undo",
+    "arguments": {},
+    "version": 4.5,
+    "batch": 0
+  }
+}

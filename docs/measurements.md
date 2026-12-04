@@ -16,17 +16,68 @@
 | `-workspaces-widgets` — epic E2, at its archive | 2026-12-02T00:44 … 2026-12-02T03:06 | 7 | 478 / 124 | 158.4 / 67.0 | 0 | $43.36 | 157.0 |
 | `-workspaces-widgets` — epic E3, at its archive | 2026-12-02T03:06 … 2026-12-02T09:50 | 5 | 311 / 1,509 | 137.3 / 185.6 | 1 | $125.08 | 132.9 |
 | `-workspaces-widgets` — epic E4, at its archive | 2026-12-02T09:50 … 2026-12-03T16:58 | 3 | 519 / 3,722 | 193.1 / 182.9 | 3 | $315.76 | 114.0 |
+| `-workspaces-widgets` — epic E5, at its archive | 2026-12-03T16:58 … 2026-12-04T02:43 | 2 | 300 / 1,879 | 164.2 / 144.4 | 1 | $119.37 | 90.1 |
 
 - The row of epic E1 is its window from its first day, 2026-12-01, to the start of the session that archived it, 2026-12-02T00:44. The epic was seven tasks of documents, with no code. With 342 main calls, at least the 300 a reference needs, it is the repository's reference: a later row is compared with its 132.9 thousand for a main call and its 132.5 among the first 80. No threshold of a new analysis is met.
 - The row of epic E2 starts where E1's ends, 2026-12-02T00:44, not at the start of its first day, which would count E1's last tasks again; so it holds the session that archived E1 and planned E2, and the sessions of its first six tasks, to the start of the session of its last task, which archived it, 2026-12-02T03:06. The epic was the repository's first code. Its 158.4 thousand for a main call are 19% above the reference, 132.9, and its 157.0 among the first 80 are 18% above 132.5: under the threshold's 25%. `docs-budgets.json` raises no budget, and the repository is not a quarter old. No threshold is met, so no analysis is set.
 - The row of epic E3 starts where E2's ends, 2026-12-02T03:06, though its first day is the same 2026-12-02, so as not to count E2 again; so it holds four sessions of their own — the one that archived E2, the planning of E3, the putting off of the deletion of the drafts and the epic's first task — and then one session, from 2026-12-02T04:16, that ran the other eleven tasks, each in a subagent of its own, to the start of the subagent that archived the epic, 2026-12-02T09:50. That session's 53 main calls only led the tasks, and its subagents' 1,461 calls did them: the tasks' work is in the subagents' 185.6 thousand a call, which the threshold does not count. The 137.3 thousand for a main call are 3% above the reference, 132.9, and the 132.9 among the first 80 are 0.3% above 132.5: under the threshold's 25%. `docs-budgets.json` raises no budget, and the repository is not a quarter old. No threshold is met, so no analysis is set.
-- The row of epic E4 starts where E3's ends, 2026-12-02T09:50, and ends at the start of its archive in the same session, 2026-12-03T16:58. It holds three sessions: the planning of E4, a short one, and one orchestrator session that led all fourteen tasks, each in a subagent of its own, two at a time, merged them into the epic's branch and ran its checks — its 519 main calls and 3 compactions; the subagents' 3,722 calls did the tasks. Both conditions of the threshold are met. The 193.1 thousand for a main call are 45% above the reference, 132.9, over 519 main calls; by the analysis's first step, the 114.0 among a session's first 80 are 14% below 132.5, so the excess is the length of the orchestrator's session, not what the sessions read. `docs-budgets.json` has had four raises since the repository's first — the questions' table once, a section of the architecture three times, which the epic's last summary split into three and took back —: the analysis is a task outside an epic in `run/TASKS.md`.
+- The row of epic E4 starts where E3's ends, 2026-12-02T09:50, and ends at the start of its archive in the same session, 2026-12-03T16:58. It holds three sessions, each leading its tasks in subagents of their own: the end of E3's orchestrator session, which went on past E3's archive to lead the tasks outside an epic between the two epics, its one compaction of the main calls, two more in its subagents; the planning of E4, a short one; and E4's orchestrator session, which led all fourteen tasks, two at a time, merged them into the epic's branch and ran its checks, with no compaction. Both conditions of the threshold are met. The 193.1 thousand for a main call are 45% above the reference, 132.9, over 519 main calls; by the analysis's first step, the 114.0 among a session's first 80 are 14% below 132.5, so the excess is the length of the two orchestrator sessions, not what the sessions read. `docs-budgets.json` has had four raises since the repository's first — the questions' table once, a section of the architecture three times, which the epic's last summary split into three and took back. Its analysis is measurements 1.2.
+- The row of epic E5 starts where E4's ends, 2026-12-03T16:58, and ends at the start of its archive in the same session, 2026-12-04T02:43. It holds two sessions: the planning of E5 and E5's orchestrator session, which led all fourteen tasks in subagents, two at a time, merged them into the epic's branch, ran its checks, closed SonarCloud's and CodeQL's findings on the pull request and archived the epic, with one compaction of its main calls. Its 164.2 thousand for a main call are 24% above the reference, 132.9, over 300 main calls: under the threshold's 25%; the 90.1 among a session's first 80 are 32% below 132.5. The tasks' work is in the subagents' 1,879 calls at 144.4 thousand a call, which the threshold does not count (В18). `docs-budgets.json` has raised no budget since the last analysis: its one change dropped the repository's own limit of `run/QUESTIONS.md` for spec's. No threshold is met, so no analysis is set.
+
+Last analysis: measurements 1.2, 2026-12-03.
+
+### 1.2. The threshold met at epic E4: the budgets and the orchestrator's session
+
+**The measurement.** The window of E4's row, 2026-12-02T09:50 to 2026-12-03T16:58, read again on 2026-12-03 by `just -f spec/justfile tokens-report --project=-workspaces-widgets --since 2026-12-02T09:50 --until 2026-12-03T16:58`: 512 main calls at 191.2 thousand, against the row's 519 at 193.1, read while the last session ran — under 2% apart, which changes no conclusion. Its `--classes` counts only the executors of spec's orchestrator, started by `claude -p`, and finds none here. So each orchestrator session's transcript was read by a script of the analysis, not kept, which counts only numbers: the context of each main call, as tokens-report sums it; and what entered the context between calls, by kind — a tool's result by the tool and, for Bash, by what the command did, a subagent's report, a notification, a prompt, the model's own output —, in characters, as tokens at the window's 2.41 characters a token, and as what it carried: its tokens times the main calls from its entry to the session's next compaction or end. The raises are `git log -p docs-budgets.json`, and the sizes of the files and sections at each commit are measured as the documents' check measures them, a section its own text to the next heading.
+
+**The sessions.**
+
+| Session | Main calls | Context of a main call, k | By its calls in the window, 1–80 / 81–160 / 161–240 / 241 on, k | Compactions | Subagents' calls |
+|---|---|---|---|---|---|
+| E3's orchestrator, past E3's archive | 222 | 211.8 | 194.7 / 293.7 / 128.2 | 1, at its call 151, at 368 thousand | 1,301 |
+| the planning of E4 | 41 | 116.7 | — | 0 | 0 |
+| E4's orchestrator | 249 | 185.1 | 101.8 / 178.8 / 259.6 / 318.9 | 0; its largest call 323.9 thousand | 2,421 |
+
+- E4's orchestrator starts below the reference and gathers about 1.1 thousand tokens a call, 19 thousand a task, never dropping: from 101.8 thousand over its first 80 calls to 318.9 over its last; a compaction comes at 400 thousand, so an epic a few tasks longer would have compacted in the middle of its runs. E3's orchestrator entered the window already long, its first 80 calls here at 194.7, and fell to 128.2 after its compaction.
+- What E4's orchestrator gathered and what it carried, of the 46.1 million tokens of context its calls read:
+
+| What entered | Count | Tokens, k | Carried, M | Share of its context |
+|---|---|---|---|---|
+| its own output — commands, words to the author, the agents' briefs, thinking | 249 calls | 116.6 | 14.06 | 30.5% |
+| the subagents' reports, as messages, about 1.9 thousand tokens each | 15 | 28.1 | 3.94 | 8.6% |
+| notifications of a subagent or a run in the background | 69 | 27.5 | 3.67 | 8.0% |
+| files read by `sed`, `cat`, `grep` and the like | 80 | 33.0 | 4.43 | 9.6% |
+| merges into the epic's branch and their conflicts | 36 | 18.9 | 2.82 | 6.1% |
+| the start: instructions, the lists of skills, agents and tools, the memory | — | 21.8 | 5.00 | 10.9% |
+| the lists of tools as they change | 148 | 7.4 | 0.92 | 2.0% |
+| the author's prompts | 17 | 2.9 | 0.55 | 1.2% |
+| `git log`, `status`, `commit`, `diff`, `show` and `gh` | 41 | 9.9 | 1.67 | 3.6% |
+| the checks: `just ci`, Vitest, the documents' check | 39 | 7.9 | 0.88 | 1.9% |
+| the subagents' results as tools | 14 | 6.1 | 0.93 | 2.0% |
+
+  The rest of its context is the system prompt and the tools' definitions every call carries. The checks cost little, their logs already in files; the reports and the merges, with the commands that resolved the merges, are about a fifth of what it gathered.
+- What the threshold misses. The orchestrators' main calls only lead: $35.09 of the window's $315.18 at API prices, and the excess over the reference, about 30 million tokens of cache read, about $6 of it. The tasks ran in subagents: the fourteen of E4's tasks took 98 to 192 calls each, 2,026 calls at 200.8 thousand a call, 147.3 among each one's first 80 — 11% above the reference's 132.5, which the threshold does not count. Their sessions read the drawing's largest modules again and again, a part at a time: `drawing/cells/tablePlay.ts` and `drawing/cells/tableList.ts`, 52 and 57 KB, about 140 times each across the window.
+
+**The raises.**
+
+| Raise | Limit | Grew by | Since |
+|---|---|---|---|
+| `run/QUESTIONS.md`, 24 → 32 KB | the file | the rows «В реестр spec» waiting for spec's answer, 1–3 KB each, to 25.9 KB | the move to spec's tag that answered them took it to 17.0 KB, under the default limit, and the raise is taken back |
+| `architecture 3.9`, 24 → 32, 36 and 38 KB | the section | the kind `cells`, one section for its sheet, its operations and goals, its drawing and its handles, 24.5 KB at E4's planning — within 0.1 KB of its limit —, which ten tasks of E4 each grew by an operation and its goals or by its drawing, 0.3–2.9 KB a task, two of them at a time, to 38.5 KB | split by E4's summary into the kind, its operations and goals, and its drawing and handles, 13.9, 16.2 and 12.9 KB now, with no cut and no limit of its own |
+
+- No text was too long: each raise held new content once — a question for spec, an operation and its drawing —, with no history and no repeat. A limit was raised where a section had to be split: under two tasks at a time, raising a number is the change least likely to clash with the other task's edit of the same section, and the split waited for the summary.
+- The section of the operations of `cells` holds a paragraph an operation, 1–2.5 KB each, and its drawing's section a paragraph each too: they grow with every operation and will reach their limits in a few more.
+
+**What changes.**
+- The budgets: a raise is kept for a text that cannot be split along its parts — one table, one entry, one row —; the planning of an epic splits first a file or a section its tasks will grow that stands within a fifth of its limit, and a task that would still pass a limit splits the text along its parts instead of raising it. `docs-budgets.json` drops the questions' limit. That the documents' check could list what stands near its limit is a question for spec, В19.
+- The orchestrator: each executor rebases its commit onto the epic's branch, resolves the conflicts and takes the next free numbers itself before it reports, so the orchestrator merges fast-forward and resolves nothing; a report is at most 15 lines, a check's log a file; the orchestrator keeps the epic's state in a file of its scratchpad, so a compaction or a new session loses nothing. By the shares above, that moves the merges and part of the reports and commands out — an estimate of a seventh to a fifth of what it gathers, to be measured at the archive of the first epic run this way.
+- The session's length is not capped: its excess costs about $6 of an epic's $315, and a new session every few tasks would need the author, who is away while an epic runs. Whether the threshold should hold an orchestrator's main calls to a task session's reference at all, and count the tasks run in subagents, is a question for spec, В18. The re-reading of the drawing's largest modules is Д24.
 
 ## 2. State graphs of the kind `cells`
 
 ### 2.1. Whole state graphs of folds and paint
 
-**The measurement.** The whole state graph of each scene below by the search core, `stateGraph` of `cores/search.ts`, over the kind `cells` of `kinds/cells/index.ts`, with its folds and paint and its limit of 10 000 states: the count of states, or that the graph passes the limit, and the time of one graph, the median of five runs in a row. Run in Vitest in Node v24.21.0 in the devcontainer, on an AMD Ryzen AI 9 365 laptop, 2026-12-02, by a test written for the measurement and not kept. Each fold scene has A1 painted red, the fold red and the goal every cell red; the counts of the fold scenes are the same by the prototype's rule of folds, `docs/draft/widgets-prototype.html`, counted apart.
+**The measurement.** The whole state graph of each scene below by the search core, `stateGraph` of `cores/search.ts`, over the kind `cells` of `kinds/cells/index.ts`, with its folds and paint and its limit of 10 000 states: the count of states, or that the graph passes the limit, and the time of one graph, the median of five runs in a row. Run in Vitest in Node v24.21.0 in the devcontainer, on an AMD Ryzen AI 9 365 laptop, 2026-12-02, by a test written for the measurement and not kept. Each fold scene has A1 painted red, the fold red and the goal every cell red; the counts of the fold scenes are the same by the prototype's rule of folds, [widgets-prototype.html at 503200d](https://github.com/altnovatrail/widgets/blob/503200db77d0493d4f7dd40d98a06d9eb9064339/docs/draft/widgets-prototype.html), counted apart.
 
 | Scene | States | Time, ms |
 |---|---|---|
@@ -130,11 +181,82 @@ The faster moves, the limit of 3 000:
 - Every search of theirs past the limit stops within 0.21 s on the stand-in, the course's sheet of stamps in 0.12 s. Past the limit three large sheets do not stop within a second, each by the work of a state, not by the count of states: the sheet with a number in every cell, 3.8 s, as in 2.2; paper of 26 × 26, 1.8 s, each state holding where 676 cells lie; and figures of six cells on 26 × 26, 1.0 s, its first state trying 121,136 moves.
 - Node is no faster than the browsers, as in 2.2, and in this run slower than Chromium at full speed on most scenes.
 
+### 2.4. The limit of work beside the limit of states
+
+**The measurement.** As in 2.3, `just graphs`, by the same versions of Node, Playwright and the three browsers, on the same laptop, 2026-12-04, the median of five runs in a row, with the limit of 3 000 states, and a column more, each graph's work as the search core counts it, for a scene within the limits. The scenes are those of 2.3 and one more: paint on the sheet of 26 × 26 with a number in every cell, every cell red but the first 11 in reading order, 2,048 states as the course's paint, each of 676 marks. Two runs one after the other, the load average 2.3 as the first began, 4.1 between them and 3.7 at the end: the first with the work counted and no limit of it, as before the limit; the second with the limit of work of 6 000 000 that `kinds/cells/index.ts` sets. Runs the same night under a load of 8 to 12, which other work on the machine made, are not recorded.
+
+The work counted, no limit of it:
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| fold, 4 × 4 — the task `grid-56-d5-2` | 36 | 44,550 | 2.4 | 0.8 | 1.0 | 2.0 | 7.2 |
+| paint, 4 × 4 — the task `grid-56-d3-5` | 2,048 | 3,210,240 | 135.0 | 37.0 | 43.0 | 100.0 | 340.0 |
+| fold, 6 × 6 | 576 | 2,058,240 | 54.3 | 18.9 | 23.0 | 46.0 | 168.5 |
+| fold, 7 × 7 | 2,116 | 11,388,672 | 208.3 | 113.6 | 153.0 | 200.0 | 987.3 |
+| fold, 8 × 8 | past the limit of states | — | 105.8 | 68.0 | 83.0 | 102.0 | 520.8 |
+| paper, 6 × 6 | 2,500 | 8,087,120 | 274.6 | 166.3 | 167.0 | 237.0 | 1,275.2 |
+| path right and down, 6 × 6 | 923 | 116,660 | 4.8 | 3.9 | 5.0 | 7.0 | 27.0 |
+| path across the sides, 4 × 4 | 2,305 | 316,300 | 11.3 | 7.4 | 10.0 | 16.0 | 56.1 |
+| cut along sides, 2 × 4 | 1,024 | 591,370 | 12.3 | 7.1 | 9.0 | 11.0 | 43.6 |
+| cut along lines, 6 × 7 | 2,048 | 3,490,827 | 87.2 | 47.4 | 62.0 | 75.0 | 308.0 |
+| cut along parts, 2 × 5 | 650 | 356,949 | 9.9 | 6.0 | 6.0 | 8.0 | 47.7 |
+| dominoes, 4 × 4 less two corners | 2,328 | 1,216,484 | 37.0 | 21.8 | 31.0 | 30.0 | 124.1 |
+| a figure of four cells, 4 × 4 — the task `grid-56-d5-3` | 114 | 10,283 | 1.0 | 0.8 | 1.0 | 1.0 | 3.0 |
+| counter by ±1 and ±26, 26 × 26 | 676 | 250,833 | 4.4 | 2.2 | 3.0 | 3.0 | 17.3 |
+| sieve of 11 widths, 26 × 26 | 2,048 | 1,096,715 | 20.9 | 9.3 | 14.0 | 16.0 | 60.3 |
+| fold, 9 × 9 | past the limit of states | — | 77.8 | 34.1 | 54.0 | 65.0 | 215.4 |
+| paper, 8 × 8 | past the limit of states | — | 226.7 | 128.5 | 155.0 | 202.0 | 761.8 |
+| paint, 26 × 26 | past the limit of states | — | 5.8 | 3.1 | 6.0 | 6.0 | 17.2 |
+| path across the sides, 5 × 5 | past the limit of states | — | 11.5 | 7.8 | 15.0 | 19.0 | 48.5 |
+| tear, 5 × 8 — the stamps of `gaps-56-d3-1` | past the limit of states | — | 41.0 | 24.8 | 40.0 | 41.0 | 136.3 |
+| cut along lines, 26 × 26 | past the limit of states | — | 71.7 | 36.5 | 56.0 | 67.0 | 233.2 |
+| dominoes, 4 × 4 | past the limit of states | — | 29.2 | 26.1 | 30.0 | 26.0 | 91.2 |
+| fold, 26 × 26, a number in every cell | past the limit of states | — | 1,992.7 | 855.3 | 1,143.0 | 1,299.0 | 4,429.8 |
+| paper, 26 × 26 | past the limit of states | — | 572.4 | 368.1 | 389.0 | 498.0 | 2,019.2 |
+| figures of six cells, 26 × 26 | past the limit of states | — | 309.7 | 185.3 | 242.0 | 163.0 | 1,297.5 |
+| paint, 26 × 26, a number in every cell, 11 cells unpainted | 2,048 | 262,552,576 | 3,173.5 | 2,592.2 | 3,840.0 | 3,976.0 | 15,651.0 |
+
+The limit of work of 6 000 000:
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| fold, 4 × 4 — the task `grid-56-d5-2` | 36 | 44,550 | 1.4 | 1.5 | 1.0 | 1.0 | 4.5 |
+| paint, 4 × 4 — the task `grid-56-d3-5` | 2,048 | 3,210,240 | 67.0 | 36.4 | 73.0 | 57.0 | 260.7 |
+| fold, 6 × 6 | 576 | 2,058,240 | 39.8 | 34.6 | 31.0 | 29.0 | 125.6 |
+| fold, 7 × 7 | past the limit of work | — | 107.8 | 85.2 | 106.0 | 96.0 | 419.2 |
+| fold, 8 × 8 | past the limit of states | — | 104.8 | 87.8 | 116.0 | 79.0 | 415.3 |
+| paper, 6 × 6 | past the limit of work | — | 180.6 | 130.0 | 154.0 | 118.0 | 663.5 |
+| path right and down, 6 × 6 | 923 | 116,660 | 6.0 | 4.5 | 6.0 | 5.0 | 19.1 |
+| path across the sides, 4 × 4 | 2,305 | 316,300 | 12.0 | 8.1 | 14.0 | 11.0 | 68.4 |
+| cut along sides, 2 × 4 | 1,024 | 591,370 | 13.4 | 8.7 | 13.0 | 9.0 | 51.6 |
+| cut along lines, 6 × 7 | 2,048 | 3,490,827 | 57.8 | 61.2 | 90.0 | 62.0 | 273.7 |
+| cut along parts, 2 × 5 | 650 | 356,949 | 7.0 | 7.1 | 10.0 | 6.0 | 48.4 |
+| dominoes, 4 × 4 less two corners | 2,328 | 1,216,484 | 25.3 | 17.3 | 42.0 | 25.0 | 130.6 |
+| a figure of four cells, 4 × 4 — the task `grid-56-d5-3` | 114 | 10,283 | 0.9 | 0.4 | 1.0 | 1.0 | 5.9 |
+| counter by ±1 and ±26, 26 × 26 | 676 | 250,833 | 2.8 | 2.2 | 4.0 | 3.0 | 13.6 |
+| sieve of 11 widths, 26 × 26 | 2,048 | 1,096,715 | 14.4 | 9.1 | 21.0 | 11.0 | 75.6 |
+| fold, 9 × 9 | past the limit of states | — | 48.9 | 32.8 | 85.0 | 50.0 | 250.0 |
+| paper, 8 × 8 | past the limit of work | — | 92.2 | 92.5 | 122.0 | 93.0 | 451.3 |
+| paint, 26 × 26 | past the limit of states | — | 4.2 | 5.5 | 7.0 | 4.0 | 20.2 |
+| path across the sides, 5 × 5 | past the limit of states | — | 7.8 | 12.6 | 18.0 | 15.0 | 57.7 |
+| tear, 5 × 8 — the stamps of `gaps-56-d3-1` | past the limit of states | — | 27.3 | 19.3 | 56.0 | 38.0 | 152.0 |
+| cut along lines, 26 × 26 | past the limit of states | — | 49.5 | 45.1 | 65.0 | 57.0 | 264.1 |
+| dominoes, 4 × 4 | past the limit of states | — | 19.5 | 15.9 | 39.0 | 17.0 | 110.6 |
+| fold, 26 × 26, a number in every cell | past the limit of work | — | 81.0 | 46.5 | 83.0 | 56.0 | 271.0 |
+| paper, 26 × 26 | past the limit of work | — | 31.4 | 26.6 | 39.0 | 33.0 | 185.7 |
+| figures of six cells, 26 × 26 | past the limit of work | — | 252.7 | 197.5 | 346.0 | 124.0 | 1,551.6 |
+| paint, 26 × 26, a number in every cell, 11 cells unpainted | past the limit of work | — | 70.8 | 59.7 | 116.0 | 79.0 | 370.0 |
+
+- The limit of states alone let in paint on the sheet of 26 × 26 with a number in every cell and 11 cells left: 2,048 states, as the course's paint, 82 times its work, 15.7 s on the stand-in for a phone. Past the limit of work it stops in 0.37 s; the sheet with a number in every cell under folds, 4.4 s at the limit of states, in 0.27 s; paper of 26 × 26, 2.0 s, in 0.19 s.
+- A unit of work takes 55 to 158 ns on the stand-in over the scenes within the limit of states whose work passes a million, the slowest paper of 6 × 6, then the course's paint, 106 ns, and dominoes, 102 ns; so a graph within the limit of work of 6 000 000 ends within 0.95 s on the stand-in. The course's paint takes about half the limit; folds on 7 × 7, 1.0 s, and paper on 6 × 6, 1.3 s, pass it; folds on 6 × 7 and paper on 5 × 6, which a test holds, are within it.
+- Figures of six cells on 26 × 26 still take 1.3 to 1.6 s on the stand-in to stop: the reading of the scene and the listing of its first state's 121,136 moves come before any work is counted, and the first state alone passes the limit. A probe in Node, written for this measurement and not kept, put about 0.15 s of Node's 0.3 s in the reading and 0.07 s in the listing.
+- The weight of a move, 64 characters of key beside its state's key, and the places paper leaves out of its key come from two earlier runs of the same night, recorded here for what they decided. A probe in Node over the scenes above and paper with few lines drawn on 26 × 26 put a unit of work at 11 to 46 ns over every scene of a million or more units once a move weighs 64 and paper counts its places, where a move that weighed 1 left figures of six cells at 77 ns a unit beside folds at about 21. A run of `just graphs` with the key alone and a limit of work of 5 000 000, the load average 3.4 as it began and 2.0 at the end, stopped paper of 26 × 26 after 1.8 s on the stand-in, more time a unit than any scene within the limit of states: paper's small states lay out the whole sheet at each move.
+
 ## 3. The canvas of `cells` against the prototype
 
 ### 3.1. A fold of the sheet of 4 × 4 on the table, frame by frame
 
-**The measurement.** `just compare-prototype <folder>`, `scripts/compare-prototype.ts`: the fold along v1 of the sheet of 4 × 4 with A1 painted — the prototype's first task, the scene vector `fold-4x4-a1` —, its smaller part laid over, on the table in the dark theme, as the widget's canvas draws it and as the canvas of the prototype's widget of folds and paint does, `docs/draft/widgets-prototype.html`. The widget is opened by the test host with its motion, in the mode for a child; the fold is the button of v1's tab pressed in a frame, the prototype's its own `NTFold.show.folds(["v1"])` in a frame, so that each begins at a frame of its page. Both pages run by Playwright's clock, which gives a frame every 16 ms, from the same time; seven frames are read from each canvas by `getImageData`, in the middle of the frame named. Both canvases are 800 × 500 pixels, a device pixel to a CSS pixel; the names of the rows and columns are hidden in both, their colour made transparent, since the prototype asks for a face the network would bring and the widget takes the system's; every request but the two pages is refused. A pixel differs where one of its channels, the canvas laid over its stage first, differs by more than 32 of 255; a frame passes with no more than 1% of its pixels differing. Run by Playwright 1.65.0 in Chromium 158.0.8127.18, the browser of the devcontainer, on an AMD Ryzen AI 9 365 laptop, 2026-12-02. The light theme is left out: there the widget's flap is lit apart from the prototype's on purpose, to read on the light stage.
+**The measurement.** `just compare-prototype <folder>`, `scripts/compare-prototype.ts`: the fold along v1 of the sheet of 4 × 4 with A1 painted — the prototype's first task, the scene vector `fold-4x4-a1` —, its smaller part laid over, on the table in the dark theme, as the widget's canvas draws it and as the canvas of the prototype's widget of folds and paint does, [widgets-prototype.html at 503200d](https://github.com/altnovatrail/widgets/blob/503200db77d0493d4f7dd40d98a06d9eb9064339/docs/draft/widgets-prototype.html). The widget is opened by the test host with its motion, in the mode for a child; the fold is the button of v1's tab pressed in a frame, the prototype's its own `NTFold.show.folds(["v1"])` in a frame, so that each begins at a frame of its page. Both pages run by Playwright's clock, which gives a frame every 16 ms, from the same time; seven frames are read from each canvas by `getImageData`, in the middle of the frame named. Both canvases are 800 × 500 pixels, a device pixel to a CSS pixel; the names of the rows and columns are hidden in both, their colour made transparent, since the prototype asks for a face the network would bring and the widget takes the system's; every request but the two pages is refused. A pixel differs where one of its channels, the canvas laid over its stage first, differs by more than 32 of 255; a frame passes with no more than 1% of its pixels differing. Run by Playwright 1.65.0 in Chromium 158.0.8127.18, the browser of the devcontainer, on an AMD Ryzen AI 9 365 laptop, 2026-12-02. The light theme is left out: there the widget's flap is lit apart from the prototype's on purpose, to read on the light stage.
 
 As the script prints it — the frames in flight below upright, past upright, at the flap's first touch of the sheet, pressed with the paint coming on, opening past upright, nearly open, and at rest with the paint all on:
 
@@ -199,3 +321,58 @@ As the script prints it — the frames in flight below upright, past upright, at
 
 - A sheet covered with figures draws a frame in about the time the sheet with a number in every cell does, the slowest sheet of 4.1, and both stay above the plain sheet: a frame's work in a fold is 16–17 ms against 17–19 ms and 11 ms, and a frame at rest 32–35 ms against 28–29 ms and 20–23 ms. A card is three fills and no word; a frame of the covered sheet draws about 1,000 fills more than the plain sheet, where the numbered one draws 676 words more.
 - The time between frames of a fold of the covered sheet, 48–57 ms, 18–21 frames a second, lies within that of the numbered sheet, 51–73 ms, 14–20 frames a second; of the eye's move, 51–64 ms against 51–84 ms. A second run right after, as the machine's load began to rise, gave times up to two thirds longer and is not recorded.
+
+## 5. The local `just ci`
+
+### 5.1. Its steps: what each checks, its time, what it caught and what it is worth
+
+**The measurement.** `just ci` run once as it is, on the code of the epic E5's start, with every line of its output stamped by the seconds since its start and Vitest's reporter printing each file and each test slower than 300 ms; then the Node tests of `ci-test` alone, its Vitest with the coverage but without the two files `engines.test.ts`; then `ci-test` and `ci-engines` side by side, as CI runs them. Node v24.21.0, Biome 2.6.9, TypeScript 7.0.2, Vitest 5.1.2, Playwright 1.65.0 with Chromium 158.0.8127.18, Firefox 159.0 and WebKit 27.2, the devcontainer on an AMD Ryzen AI 9 365 laptop of 20 processors, 2026-12-03, nothing else running: the load average 0.9 as it began, 1.7 after `just ci` and 1.3 at the end. The times in CI are each job's of the workflow CI's last 12 green runs on GitHub, 2026-12-03, its start of a container included. What a step caught is read from this machine's Claude Code transcripts of E2–E4 — the failures in the output of a run of `just ci`, of one of its recipes or of a file of tests — and from all 73 runs of CI on GitHub so far; the figures are counts, with no text of the transcripts.
+
+| Step | What it checks | Time here, s | Time in CI, s | What it caught in E2–E4 | Worth |
+|---|---|---|---|---|---|
+| `ci-lint`: `biome ci` | the format, the lint rules, the layer's purity | 0.2 | 35–78, the job | a file not formatted, a lint rule — `useMathMinMax`, `noDuplicateTestHooks`, a name declared twice —, a nested `biome.json` in a worktree; the most frequent failure of a run | high, at no cost |
+| `ci-lint`: `tsc` of the four programs | types of the layer, the shell, the drawings, the tests and scripts | 0.5, the four | in the job above | a type error in a test, a syntax error, an `@ts-expect-error` left unused once the protocol's types changed | high, at no cost |
+| `ci-test`: the build and the tests in Node | the package from its archive, the kind's rules and solver, every vector proved, the schema's file, the shell, the drawings' pure modules, the sample's cover, the coverage | 0.1 the build, 7 the tests | — | the sample missing a new thing a vector draws, five times; the measured scenes of `just graphs`, three; a schema's file out of date; a rule of the test host; the most failures after `ci-lint` | high, at no cost |
+| `ci-test`: the tests in Chromium | each scene vector with a start played by touch, every message held to the protocol, the test host's scenarios | 791 the whole `ci-test`, of which 789 the drawing's file and, beside it, 27 the test host's | 617–880, the job | the moves of a scene missed from the turned camera, a part's box not where the widget reports it, a state that never came, in the epic's merged run too | high: the only check of what the learner touches; its cost is waits, not work |
+| `ci-engines`: WebKit and Firefox | the sample of 29 vectors, 28 of them with moves to play, the test host's scenarios, in each engine | 763 | 546–804, the job | in a local run of `just ci`, nothing that Chromium passed; once, in CI, a timeout in WebKit when all three engines ran in `ci-test`, which made the harness wait for the widget's frames; once, while a test was written, a failure in Firefox alone | an engine's own way with the canvas or a touch, which has not shown yet; half the local time |
+| `ci-vuln`: `npm audit` | an advisory, high or above, of what the package ships with | 0.3 | 26–58, the job | nothing: the package ships with no dependency | low, at no cost: it holds the line for the first one |
+| `ci-licenses`: the licenses, `release-verify-npm` | each package of the lock file by spec's list; each `@altnovatrail` package's signature | 0.3, the two, spec's tools installed | 34–56, the job | nothing: no license outside the list, no `@altnovatrail` package in the lock | low, at no cost: it holds the line for the first one |
+| `just ci` | the five in a row | 1,557 | 617–880, its slowest job, `ci-test`'s | — | — |
+
+- The local `just ci` is its two steps with the browsers: 791 s of `ci-test` and 763 s of `ci-engines`, 99.8% of its 1,557 s; the other steps — Biome, the four programs, the audit and the licenses — take about 3 s, and the build and the 7 s of the tests in Node run inside `ci-test`, its Node tests beside Chromium's file in the same run of Vitest. A cache of `tsc` or any change to the other steps gains nothing.
+- The tests in the browsers are waits, not work: the load average stayed under 2 of 20 processors through the run, and a vector takes about 7 s in each engine alike — 441 s for the 64 vectors with moves to play in Chromium, 200 s and 199 s for the sample's 28 in WebKit and Firefox. Each move played waits for its state and then `quiet` of the harness, at least three rounds of the widget's two frames and 100 ms, and each opening of a scene waits the same. So the machine can run many at once: `ci-test` and `ci-engines` side by side took 753 s together, against their 1,554 s in a row, with no step slower.
+- Chromium's file, 789 s, plays each vector four times: by touch with reduced motion from each place of the eye, 441 s, and again with its motion from each place, 105 s on the table and 159 s from above; turned by a drag, 4 vectors once more, 20 s; the other 22 tests, 63 s. WebKit and Firefox do the same on the sample: 200 and 199 s with reduced motion, 96 and 108 s with motion, 19 and 20 s turned, 55 and 61 s the rest, and 10–14 s of the test host's scenarios each. The plays with motion hold the same states again; what they add is the motion's own path — the spring's frames, the parts while moving —, which the sample already draws in every engine.
+- Vitest's `--shard` splits a run by files, and each drawing's tests in the browsers are one file: a shard cannot split it, so the tests of the vectors have to be split across files first, or played by several tabs of one browser at once.
+- What can be made faster, by what it saves of today's run; the first five are taken, and what they gave is measured below:
+  1. `ci-test` and `ci-engines` side by side, as CI runs them: `just ci` from 1,557 s to about 760 s, measured.
+  2. Chromium plays every vector from one place of the eye and the other place only for the sample: the second play of the 36 vectors outside the sample, about 3.4 s each, about 125 of the 441 s.
+  3. The plays with motion on the sample alone in Chromium too, as in WebKit and Firefox: about 160 of the 265 s, by the times of the other engines' sample.
+  4. The vectors' tests in several files, run at once, by `--shard` or by Vitest's workers: with the machine idle, near the time of one file divided by their number, so with 1–3 above — Chromium's file about 505 s, WebKit's and Firefox's 371 and 388 s — and four files to an engine, `just ci` would be about two to three minutes, an estimate to be measured.
+  5. After the review's small fixes, only the tests they touch, and the full run once on the epic's branch: it saves a whole run, at today's time 26 minutes, in each task — the sessions ran `just ci` 112 times in E2–E4, 59 of them in the window of E4 of measurements 1.1.
+  6. A shorter `quiet` — fewer rounds or a shorter pause — would cut each move's wait, but the wait was made that long after a timeout in WebKit in CI, and a run on a slow runner is what it guards: last, and only with runs in CI to show it holds.
+
+### 5.2. After it was made faster
+
+**The measurement.** `just ci` run twice in a row as it is now — `ci-lint` first, then `ci-test` and `ci-engines` side by side, then the audit and the licenses —, with its whole time from the shell and each run of Vitest's own `Duration`; then the files of the tests in the engines alone, Chromium's and then WebKit's and Firefox's, each a run of Vitest with its JSON report, for each file's time and its tests' sum in each engine. The same machine, tools and versions as above, 2026-12-03, nothing else running: the load average 1.1 as it began, 9.1 after the first `just ci`, 7.5 at the end. The vectors' plays are in four files besides `drawing/cells/engines.test.ts`, which Vitest's 19 workers ran at once with every other file of a run. The same was measured once before with the vectors dealt among the files by their place in the list instead of by weight.
+
+| | Before, measurements 5.1, s | Dealt by place, s | Dealt by weight, s |
+|---|---|---|---|
+| `just ci`, the whole | 1,557 | 203, 201 | 172, 183 |
+| `ci-test`, Vitest's `Duration` | 791 | 122, 118 | 114, 127 |
+| `ci-engines`, Vitest's `Duration` | 763 | 201, 200 | 170, 181 |
+| Chromium's files alone, the run | 789 the drawing's file | 113 | 107 |
+| WebKit's and Firefox's files alone, the run | 763 | 195 | 165 |
+
+| File, WebKit and Firefox | Dealt by place, s | Dealt by weight, s |
+|---|---|---|
+| `drawing/cells/engines.test.ts`, the other tests | 157 | 161 |
+| `vectors-1.engines.test.ts` | 114 | 143 |
+| `vectors-2.engines.test.ts` | 193 | 156 |
+| `vectors-3.engines.test.ts` | 115 | 151 |
+| `vectors-4.engines.test.ts` | 173 | 162 |
+| `template/engines.test.ts` | 61 | 61 |
+
+- `just ci` takes about three minutes, from 26: its time is that of `ci-engines`, the slower of the two side by side, and `ci-lint`, the audit and the licenses add a few seconds.
+- In Chromium the four files of the vectors took 93–106 s each and the drawing's other tests 73 s, against 789 s of its one file before, which played each vector four times, one after another.
+- Dealt by their place in the list, a few long vectors — `path-maze.json`, 62 s in WebKit and Firefox together, `route-par-56-d3-3.json` 44 s, `polyomino-grid-56-d3-4.json` 42 s, `fold-4x4-a1.json` 41 s — fell into two of the four files, which took 193 and 173 s against 114 and 115; dealt by weight, a vector's moves and the openings of its sequences, the four took 143–162 s.
+- WebKit's and Firefox's time is now that of their slowest file, the drawing's other tests among them, 161 s: a fifth file of vectors would leave it as it is.

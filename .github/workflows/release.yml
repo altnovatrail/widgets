@@ -1,9 +1,12 @@
 # NovaTrail's shared release, pinned to a release of .github by SHA with its version beside it, the
 # same as the shared checks of ci.yml; Dependabot moves both. RELEASE_LINE is the line the releases
-# are numbered in; paths, what they are built from. Nobody tags by hand: a run after a green CI on
-# main, and the button on main, work out the next number, run just release-files on the commit's
-# tree in the stage toolchain-core, sign every file and publish the release with its tag; a pull
-# request tries it, publishing nothing: it builds the files, signs them and checks the signatures.
+# are numbered in, raised in the change that gives the bundles another version of the widget
+# protocol or brings a new kind of file into the release, so that within a line the bundles speak
+# one version and every release has the same kinds of files; paths, what they are built from.
+# Nobody tags by hand: a run after a green CI on main, and the button on main, work out the next
+# number, run just release-files on the commit's tree in the stage toolchain-core, sign every file
+# and publish the release with its tag; a pull request tries it, publishing nothing: it builds the
+# files, signs them and checks the signatures.
 #
 # previous-file hands release-files the withdrawn-bundles.json of the release before, checked by
 # spec's release-verify, so that each list keeps every withdrawal before it; the first release gets
@@ -26,7 +29,7 @@ permissions:
   contents: read
 
 env:
-  RELEASE_LINE: "0.1"
+  RELEASE_LINE: "0.2"
 
 jobs:
   release:
@@ -52,22 +55,22 @@ jobs:
     uses: altnovatrail/.github/.github/workflows/release.yml@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
     with:
       # What the files are built from — a pathspec's * takes any depth —: the layer, its schemas,
-      # handles and vectors, which the package holds; the shell, the drawings and the draft of the
-      # protocol, which each bundle holds; the tree's list of withdrawals; the scripts that build
-      # and check them; the programs, whose options the bundler reads too, the packages and the
-      # recipe; LICENSE and README, which the archive holds; the Dockerfile, whose stage
-      # toolchain-core builds them; and this file, so that a change of the line gives a release. Tests, type checks and the protocol's examples are no
-      # part of any file, nor are the documents and the test host.
+      # handles and vectors, which the package holds; the shell, the drawings and the protocol's
+      # schemas copied from spec, which each bundle holds; the tree's list of withdrawals; the
+      # scripts that build and check them; the programs, whose options the bundler reads too, the
+      # packages and the recipe; LICENSE and README, which the archive holds; the Dockerfile, whose
+      # stage toolchain-core builds them; and this file, so that a change of the line gives a
+      # release. Tests, type checks and the protocol's examples and conformance tests are no part of
+      # any file, nor are the documents and the test host.
       paths: |
         cores/*
         kinds/*
         shell/*
         drawing/*
-        protocol/*
+        widget-protocol/schemas/*
         release/*
         :(exclude)*.test.ts
         :(exclude)*.check.ts
-        :(exclude)protocol/examples/*
         scripts/release.ts
         scripts/package.ts
         scripts/bundle.ts

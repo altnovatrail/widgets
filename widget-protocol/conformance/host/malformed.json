@@ -1,0 +1,9 @@
+{
+  "side": "host",
+  "title": "A widget that answers init with a ready the host's schema refuses is failed.",
+  "document": "malformed",
+  "must": [
+    "Checks every message the widget sends against the envelope and the schema of the messages the host receives.",
+    "Fails the widget at a message they refuse, closing the port and showing the widget's place as failed."
+  ]
+}

@@ -3,8 +3,8 @@
 // the change of state it makes, sending nothing of it.
 import { describe, expect, test } from "vitest";
 import { place } from "../../cores/random.ts";
-import type { ToHost } from "../../protocol/messages.ts";
 import type { Port } from "../../shell/channel.ts";
+import type { ToHost } from "../../shell/messages.ts";
 import { protocolVersion } from "../../shell/protocol.ts";
 import { Shell } from "../../shell/shell.ts";
 import type { Drawing, Surface } from "../../shell/widget.ts";

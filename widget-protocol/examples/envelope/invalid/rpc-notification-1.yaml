@@ -1,0 +1,6 @@
+# error: required at #
+# No method.
+{
+  "jsonrpc": "2.0",
+  "params": {}
+}

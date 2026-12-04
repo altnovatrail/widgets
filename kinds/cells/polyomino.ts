@@ -418,13 +418,26 @@ interface Figures {
   readonly polyomino?: PolyominoOptions;
 }
 
+/**
+ * What else a goal of the figures takes beside the operation polyomino: any operation; none, a count
+ * whose states are the figures; or none and pieces 1, a count of one figure, whose graph then holds
+ * no state of two figures, which it never counts and which may pass the kind's limit.
+ */
+type Takes = "beside" | "alone" | "one";
+
+const said: Record<Takes, string> = {
+  beside: "",
+  alone: " alone, so that its states are the figures",
+  one: " alone with pieces 1, so that its states are the one figure's places",
+};
+
 /** The goal's figures, the polyomino's parameters given, or an error where the scene lays none. */
 function readFigures(
   value: unknown,
   path: string,
   errors: SceneError[],
   operations: ReadonlyMap<string, unknown>,
-  alone: boolean,
+  takes: Takes,
 ): Figures | undefined {
   const before = errors.length;
   object(value, path, errors, []);
@@ -434,13 +447,20 @@ function readFigures(
   const others = [...operations]
     .filter(([named, options]) => named !== "polyomino" && options !== undefined)
     .map(([named]) => named);
-  if (alone && operations.get("polyomino") !== undefined && others.length > 0) {
+  if (takes !== "beside" && operations.get("polyomino") !== undefined && others.length > 0) {
     errors.push({
       path,
       message: `the scene allows ${others.join(", ")} beside polyomino: a count of figures counts the figures' states alone`,
     });
   }
   const options = operations.get("polyomino") as PolyominoOptions | undefined;
+  if (takes === "one" && options !== undefined && options.pieces !== 1) {
+    errors.push({
+      path,
+      message:
+        "a count of one figure takes pieces 1 of the operation polyomino, so that no second figure lies at once",
+    });
+  }
   return errors.length > before ? undefined : options === undefined ? {} : { polyomino: options };
 }
 
@@ -455,19 +475,19 @@ const free = (sheet: Sheet): number => sheet.rows * sheet.cols - sheet.holes.siz
 function goalOf(
   name: string,
   description: string,
-  alone: boolean,
+  takes: Takes,
   meets: (sheet: Sheet, laid: Laid) => boolean,
   asks?: Goal<Figures>["asks"],
 ): Goal<Figures> {
   return {
     name,
     schema: {
-      description: `${description} The scene allows the operation polyomino${alone ? " alone, so that its states are the figures" : ""}.`,
+      description: `${description} The scene allows the operation polyomino${said[takes]}.`,
       type: "object",
       unevaluatedProperties: false,
     },
     read: (value, _sheet, path, errors, operations) =>
-      readFigures(value, path, errors, operations, alone),
+      readFigures(value, path, errors, operations, takes),
     meets(sheet, goal, state) {
       const laid = figuresOf(sheet, goal, state);
       return laid !== undefined && meets(sheet, laid);
@@ -484,7 +504,7 @@ const one = (_sheet: Sheet, laid: Laid): boolean => laid.figures.length === 1;
 export const polyominoCover = goalOf(
   "polyomino_cover",
   "The figures cover every cell that is no hole; the key is the fewest figures laid.",
-  false,
+  "beside",
   covers,
 );
 
@@ -492,7 +512,7 @@ export const polyominoCover = goalOf(
 export const polyominoTilings = goalOf(
   "polyomino_tilings",
   "The figures cover every cell that is no hole; the key counts the ways, two ways one where their figures cover the same cells.",
-  true,
+  "alone",
   covers,
   () => ({ key: "count" }),
 );
@@ -501,7 +521,7 @@ export const polyominoTilings = goalOf(
 export const polyominoMost = goalOf(
   "polyomino_most",
   "Met by every state; the key is the most figures that lie on the sheet at once.",
-  false,
+  "beside",
   () => true,
   (sheet, goal) => ({
     key: "max",
@@ -513,7 +533,7 @@ export const polyominoMost = goalOf(
 export const polyominoEmpty = goalOf(
   "polyomino_empty",
   "Met by every state; the key is the fewest cells that are no hole and no figure covers.",
-  false,
+  "beside",
   () => true,
   (sheet, goal) => ({
     key: "min",
@@ -525,7 +545,7 @@ export const polyominoEmpty = goalOf(
 export const polyominoPlacings = goalOf(
   "polyomino_placings",
   "One figure lies on the sheet; the key counts the places it may lie on, two places one where they cover the same cells.",
-  true,
+  "one",
   one,
   () => ({ key: "count" }),
 );
@@ -534,7 +554,7 @@ export const polyominoPlacings = goalOf(
 export const polyominoShapes = goalOf(
   "polyomino_shapes",
   "One figure lies on the sheet; the key counts its shapes, two figures one shape where one moved, turned or turned over lies on the other.",
-  true,
+  "one",
   one,
   (sheet, goal) => ({ key: "count", images: (state: State) => sameShape(sheet, goal, state) }),
 );

@@ -1,0 +1,9 @@
+# A result.
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "outcome": "stale",
+    "version": 4
+  }
+}

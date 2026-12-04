@@ -260,7 +260,9 @@ export function picture(scene: Scene, state: State): Picture {
         : counted.includes(number)
           ? "counted"
           : "open";
-    const targets = pieceNames(scene).filter((name) => goalName === `${name}_on` && goal === index);
+    const targets = pieceNames(scene).filter(
+      (name) => goalName === `${name}_on` && (goal as Options).cell === index,
+    );
     return {
       index,
       name: cellName(sheet, index),

@@ -1,0 +1,19 @@
+# A move of the tutor's, the second change of its call.
+{
+  "jsonrpc": "2.0",
+  "method": "state",
+  "params": {
+    "version": 6,
+    "state": {
+      "marks": {}
+    },
+    "event": {
+      "by": "tutor",
+      "move": {
+        "fold": {
+          "line": "v1"
+        }
+      }
+    }
+  }
+}

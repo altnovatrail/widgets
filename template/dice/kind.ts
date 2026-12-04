@@ -21,6 +21,7 @@ export const MOST_FACES = 100;
 export const dice: Kind<Scene, State, Move> = {
   // It has no goal, so no graph is ever built.
   limit: 1,
+  workLimit: 1,
   read(input) {
     const faces = (input as { faces?: unknown } | null)?.faces;
     if (

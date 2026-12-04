@@ -1,0 +1,17 @@
+# A highlight of two parts, the first call of a batch.
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "call",
+  "params": {
+    "handle": "highlight",
+    "arguments": {
+      "parts": [
+        "B3",
+        "v2"
+      ]
+    },
+    "version": 4,
+    "batch": 0
+  }
+}

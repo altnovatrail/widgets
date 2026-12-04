@@ -1,0 +1,7 @@
+# error: unevaluatedProperties at #
+# connect as a request.
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "method": "connect"
+}

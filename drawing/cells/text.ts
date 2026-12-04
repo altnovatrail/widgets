@@ -29,6 +29,7 @@ const reasons: Record<Language, Record<string, string>> = {
     blocked: "A hole is in the way.",
     "not-its-move": "The piece does not move there.",
     "no-piece": "The piece is not on the sheet.",
+    "no-parity": "The count of the piece's moves is lost.",
     "no-line": "That line is off the paper.",
     "not-given": "The paper is not folded along that line here.",
     "no-side": "That side is not the line's.",
@@ -60,6 +61,7 @@ const reasons: Record<Language, Record<string, string>> = {
     blocked: "Мешает дырка.",
     "not-its-move": "Фигура так не ходит.",
     "no-piece": "Фигуры нет на листе.",
+    "no-parity": "Счёт ходов фигуры потерян.",
     "no-line": "Эта линия не на бумаге.",
     "not-given": "По этой линии здесь не сгибают.",
     "no-side": "У этой линии нет такой стороны.",
@@ -122,11 +124,21 @@ const words = {
     covered: "under a figure",
     figureKeys:
       "Enter on free cells draws a figure, Enter again on one of them lays it, Escape lets it go.",
+    figureShift:
+      "Shift and Enter on free cells draw a figure, Shift and Enter again on one of them lay it, Escape lets it go.",
+    layShift:
+      "Press Shift and Enter on the figure's other cells, then once more on one of them to lay it.",
     figureTurns: "Enter on a figure lifts it, R turns it, F turns it over.",
     layHow:
       "Tap the figure's other cells, or press Enter on them, then once more on one of them to lay it.",
     distance: (n: number) => (n === 0 ? "The goal is reached." : `Moves to the goal: ${n}`),
     unreachable: "The goal can no longer be reached.",
+    counted: (n: number) =>
+      n === 0 ? "This state is one of those counted." : `Moves to a state counted: ${n}`,
+    noneCounted: "No state counted can be reached from here.",
+    best: (n: number) => (n === 0 ? "The best is reached." : `Moves to the best: ${n}`),
+    metShort: "The goal is met, but its best can no longer be reached.",
+    short: "The goal can still be met, but no longer at its best.",
     layered: "States by moves from the start",
   },
   ru: {
@@ -165,11 +177,23 @@ const words = {
     covered: "под фигурой",
     figureKeys:
       "Enter на свободных клетках рисует фигуру, Enter ещё раз на одной из них кладёт её, Escape отпускает.",
+    figureShift:
+      "Shift с Enter на свободных клетках рисуют фигуру, Shift с Enter ещё раз на одной из них кладут её, Escape отпускает.",
+    layShift:
+      "Нажми Shift с Enter на остальных клетках фигуры, потом ещё раз на одной из них, чтобы положить её.",
     figureTurns: "Enter на фигуре снимает её, R поворачивает, F переворачивает.",
     layHow:
       "Коснись остальных клеток фигуры или нажми на них Enter, потом ещё раз на одной из них, чтобы положить её.",
     distance: (n: number) => (n === 0 ? "Цель достигнута." : `Ходов до цели: ${n}`),
     unreachable: "Цели отсюда уже не достичь.",
+    counted: (n: number) =>
+      n === 0
+        ? "Это состояние — одно из тех, что считают."
+        : `Ходов до состояния, которое считают: ${n}`,
+    noneCounted: "Отсюда не достичь ни одного состояния, которое считают.",
+    best: (n: number) => (n === 0 ? "Лучшее достигнуто." : `Ходов до лучшего: ${n}`),
+    metShort: "Цель достигнута, но лучшего уже не достичь.",
+    short: "Цель ещё достижима, но уже не лучшим образом.",
     layered: "Состояния по числу ходов от начала",
   },
 } as const;

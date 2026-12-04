@@ -1,6 +1,6 @@
 // The learner's gestures as moves, in Node: the lines by their names, a tap on a cell, of one
 // piece or two, of a path, a cut dragged across a side, tapped near it or by a key, a figure drawn
-// by taps, carried or turned, and the side a fold by a tab lays over.
+// by taps or by Shift and Enter, carried or turned, and the side a fold by a tab lays over.
 import { describe, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
@@ -13,6 +13,7 @@ import {
   drawsByTaps,
   drop,
   figureKey,
+  figureTap,
   foldMove,
   layMove,
   narrower,
@@ -172,6 +173,15 @@ describe("a touch", () => {
     });
     expect(tap(holed, undefined, 5, undefined, undefined, [2])).toEqual({});
     expect(drawsByTaps(holed)).toBe(true);
+    // A sheet covered whole draws by taps once a figure is lifted.
+    expect(
+      drawsByTaps(
+        shown(
+          { sheet: { rows: 1, cols: 2 }, operations: { polyomino: { shapes: [["A1", "A2"]] } } },
+          { marks: {}, polyomino: [["A1", "A2"]] },
+        ),
+      ),
+    ).toBe(true);
     expect(
       drawsByTaps(
         shown({
@@ -193,6 +203,37 @@ describe("a touch", () => {
       move: { polyomino: { lift: { cell: "B3" } } },
     });
     expect(tap(painted, undefined, 0)).toEqual({ move: { paint: { cell: "A1" } } });
+  });
+
+  test("Shift and Enter draw, lay and lift a figure where a tap on a free cell does something else", () => {
+    const beside = shown(
+      {
+        sheet: { rows: 2, cols: 3, holes: ["A3"] },
+        operations: {
+          paint: { color: "red" },
+          step: { cell: "A1" },
+          polyomino: { shapes: [["A1", "A2"]] },
+        },
+      },
+      { marks: {}, step: "A1", polyomino: [["B2", "B3"]] },
+    );
+    // A free cell joins the figure drawn, the piece's own among them, which a tap would choose.
+    expect(figureTap(beside, 1)).toEqual({ hand: [1] });
+    expect(figureTap(beside, 0, [1])).toEqual({ hand: [1, 0] });
+    expect(figureTap(beside, 1, [1, 0])).toEqual({
+      move: { polyomino: { lay: { cells: ["A2", "A1"] } } },
+    });
+    // Enter lays it too, on the piece's cell before the piece, as a cell the figure shows on.
+    expect(tap(beside, "step", 0, undefined, undefined, [1, 0])).toEqual({
+      move: { polyomino: { lay: { cells: ["A2", "A1"] } } },
+    });
+    expect(drawsByTaps(beside)).toBe(false);
+    // A figure is lifted, a hole joins none, and with no figures the key is Enter's.
+    expect(figureTap(beside, 4, [1])).toEqual({ move: { polyomino: { lift: { cell: "B2" } } } });
+    expect(figureTap(beside, 2, [1])).toEqual({});
+    expect(
+      figureTap(shown({ sheet: { rows: 1, cols: 2 }, operations: { paint: { color: "red" } } }), 0),
+    ).toBeUndefined();
   });
 
   describe("a figure laid again", () => {

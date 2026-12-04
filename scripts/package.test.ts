@@ -137,11 +137,13 @@ describe("the consumer", () => {
     expect(await consumerProblems(["cells"], two)).toEqual([]);
   });
 
-  test("an entry point that does not load, a kind without its limit, a schema without $id and a kind with no handle or no vector are problems", async () => {
+  test("an entry point that does not load, a kind without its limits, a schema without $id and a kind with no handle or no vector are problems", async () => {
     const broken: Installed = {
       import: async (entry) => {
         if (entry === "cores/key") throw new Error("not exported");
         if (entry === "kinds/dial") return { dial: { limit: 5 } };
+        if (entry === "kinds/knob")
+          return { knob: { limit: 5, workLimit: 9 }, limit: 5, workLimit: 8 };
         return tree.import(entry);
       },
       json: (entry) => {
@@ -155,14 +157,15 @@ describe("the consumer", () => {
         throw new Error("no folder");
       },
     };
-    expect(await consumerProblems(["cells", "dial"], broken)).toEqual([
+    expect(await consumerProblems(["cells", "dial", "knob"], broken)).toEqual([
       "@altnovatrail/widgets/package.json names widgets",
       "@altnovatrail/widgets/cores/key does not load: not exported",
       "@altnovatrail/widgets/cores/key gives no canonicalKey",
       "@altnovatrail/widgets/cores/vector.schema.json has no $id",
       "@altnovatrail/widgets/kinds/cells/cells.handles.json lists no handle",
       "the package has no vector of cells",
-      "@altnovatrail/widgets/kinds/dial does not give the kind dial and its limit",
+      "@altnovatrail/widgets/kinds/dial does not give the kind dial and its limits",
+      "@altnovatrail/widgets/kinds/knob does not give the kind knob and its limits",
     ]);
   });
 
@@ -321,9 +324,11 @@ test("the typed consumer imports every entry point with declarations, each kind 
       'export const atMove: bigint = placeAt({ version: 0, seed: "0" }, ["a"]).integer();',
       'export const proof0: ProofJson = proofJson(prove(kind0["cells"], {}, "0"));',
       "export const limit0: number = kind0.limit;",
+      "export const workLimit0: number = kind0.workLimit;",
       'export const graph0: boolean = stateGraph(kind0["cells"], {}, "0").ok;',
       'export const proof1: ProofJson = proofJson(prove(kind1["number-line"], {}, "0"));',
       "export const limit1: number = kind1.limit;",
+      "export const workLimit1: number = kind1.workLimit;",
       'export const graph1: boolean = stateGraph(kind1["number-line"], {}, "0").ok;',
       "",
     ].join("\n"),

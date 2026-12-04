@@ -43,20 +43,32 @@ function check(registry: Registry): void {
         `the operation ${op.name} keeps a member of the state and starts it, or neither`,
       );
     }
-    if (state !== undefined && (!name.test(state.member) || members.has(state.member))) {
-      throw new Error(`a member of the state is new and in snake_case: ${state.member}`);
+    if ((state?.beside === undefined) !== (op.startBeside === undefined)) {
+      throw new Error(
+        `the operation ${op.name} keeps a second member of the state and starts it, or neither`,
+      );
     }
-    if (state !== undefined) {
-      members.add(state.member);
+    for (const member of [state?.member, state?.beside?.member]) {
+      if (member !== undefined && (!name.test(member) || members.has(member))) {
+        throw new Error(`a member of the state is new and in snake_case: ${member}`);
+      }
+      if (member !== undefined) {
+        members.add(member);
+      }
     }
   }
 }
 
 /**
- * The kind cells with the operations and goals of the registry and the given limit of states.
+ * The kind cells with the operations and goals of the registry and the given limits of states and
+ * of work, none of work where none is given.
  * Throws where the registry repeats a name or a member of the state.
  */
-export function cellsKind(registry: Registry, limit: number): Kind<Scene, State, Move> {
+export function cellsKind(
+  registry: Registry,
+  limit: number,
+  workLimit: number = Number.MAX_SAFE_INTEGER,
+): Kind<Scene, State, Move> {
   check(registry);
   const operations = new Map(registry.operations.map((op) => [op.name, op]));
   const goals = new Map(registry.goals.map((goal) => [goal.name, goal]));
@@ -79,6 +91,7 @@ export function cellsKind(registry: Registry, limit: number): Kind<Scene, State,
 
   return {
     limit,
+    workLimit,
     read(input: unknown): Read<Scene> {
       const errors: SceneError[] = [];
       const o = object(input, "", errors, ["sheet", "operations"], ["goal"]);
@@ -157,6 +170,11 @@ export function cellsKind(registry: Registry, limit: number): Kind<Scene, State,
         if (op.schema.state !== undefined && op.start !== undefined) {
           state[op.schema.state.member] = op.start(scene.sheet, options);
         }
+        const beside = op.schema.state?.beside;
+        const second = beside === undefined ? undefined : op.startBeside?.(scene.sheet, options);
+        if (beside !== undefined && second !== undefined) {
+          state[beside.member] = second;
+        }
       }
       return state;
     },
@@ -180,6 +198,12 @@ export function cellsKind(registry: Registry, limit: number): Kind<Scene, State,
         op.moves(scene.sheet, options, state).map((move): Move => ({ [op.name]: move })),
       );
     },
+
+    implied: (scene: Scene, state: State) =>
+      scene.operations.reduce(
+        (sum, { op, options }) => sum + (op.implied?.(scene.sheet, options, state) ?? 0),
+        0,
+      ),
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 

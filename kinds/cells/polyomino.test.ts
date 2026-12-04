@@ -309,7 +309,26 @@ describe("the goals of figures", () => {
         goal: { polyomino_placings: {} },
       });
     expect(placings({ ...domino, pieces: 1 })).toBe(12);
-    expect(placings(domino)).toBe(12);
+  });
+
+  test("a count of one figure names a scene that lets more lie at once", () => {
+    const message =
+      "a count of one figure takes pieces 1 of the operation polyomino, so that no second figure lies at once";
+    for (const goal of ["polyomino_placings", "polyomino_shapes"]) {
+      for (const polyomino of [domino, { ...domino, pieces: 2 }, { cells: 4 }]) {
+        expect(
+          errors({ sheet: { rows: 4, cols: 4 }, operations: { polyomino }, goal: { [goal]: {} } }),
+        ).toEqual([{ path: `/goal/${goal}`, message }]);
+      }
+    }
+    // A count of the figures' states takes as many as the scene lets lie.
+    expect(
+      errors({
+        sheet: { rows: 2, cols: 3 },
+        operations: { polyomino: domino },
+        goal: { polyomino_tilings: {} },
+      }),
+    ).toEqual([]);
   });
 
   test("polyomino_shapes: the shapes of a figure up to a move, a turn and a turn over", () => {
@@ -338,7 +357,7 @@ describe("the goals of figures", () => {
     expect(
       errors({
         sheet: { rows: 2, cols: 2 },
-        operations: { polyomino: domino, paint: { color: "red" } },
+        operations: { polyomino: { ...domino, pieces: 1 }, paint: { color: "red" } },
         goal: { polyomino_shapes: { more: 1 } },
       }),
     ).toEqual([
@@ -363,7 +382,7 @@ describe("the goals of figures", () => {
     for (const goal of registry.goals.filter((g) => g.name.startsWith("polyomino_"))) {
       const scene = read({
         sheet: { rows: 1, cols: 2 },
-        operations: { polyomino: domino },
+        operations: { polyomino: { ...domino, pieces: 1 } },
         goal: { [goal.name]: {} },
       });
       expect(cells.meets(scene, { marks: {}, polyomino: [["A2", "A1"]] }), goal.name).toBe(false);

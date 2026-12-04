@@ -1,0 +1,35 @@
+# error: required at #/params
+# No reduced motion.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "init",
+  "params": {
+    "protocol": "1.0",
+    "mode": "child",
+    "seed": "1",
+    "language": "en",
+    "theme": "light",
+    "scene": {
+      "sheet": {
+        "rows": 1,
+        "cols": 4,
+        "marks": {
+          "A1": {
+            "color": "red"
+          }
+        }
+      },
+      "operations": {
+        "fold": {
+          "color": "red"
+        }
+      },
+      "goal": {
+        "all_painted": {
+          "color": "red"
+        }
+      }
+    }
+  }
+}

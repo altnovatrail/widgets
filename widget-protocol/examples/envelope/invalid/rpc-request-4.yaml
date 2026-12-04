@@ -1,0 +1,8 @@
+# error: unevaluatedProperties at #
+# A request that is a result too.
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "init",
+  "result": {}
+}

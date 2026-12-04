@@ -1,7 +1,7 @@
 // The handles a widget has — the shell's and its kind's —, the rights of each class by the mode and
 // the place, and the check of a call's arguments by its handle's schema on the device.
 import type { Json } from "../cores/kind.js";
-import type { Mode } from "../protocol/messages.js";
+import type { Mode } from "./messages.js";
 import { refusals } from "./refusals.js";
 import { Schemas } from "./schema.js";
 import { camera, clear, highlight, spec } from "./show.js";

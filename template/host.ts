@@ -6,36 +6,46 @@
 // widget's own document, and any later load of the iframe is the widget gone; the page's own CSP
 // lets an iframe load from the widgets' origin alone, so that a widget that navigates out
 // carries nothing away in a URL; until ready the place is a skeleton, and a widget that does not
-// answer is failed. For Playwright both origins are answered by routes, with no server and no
+// answer in time is failed, as is one that sends what the protocol refuses: each message is read
+// as it comes, by the shell's own reader of the schemas in a second script of the page, built
+// from template/page.ts. For Playwright both origins are answered by routes, with no server and no
 // network, and every other request is refused; a person gets the same page from scripts/look.ts.
 
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { protocolVersion } from "../protocol/messages.ts";
-import { type Bundle, policy } from "../scripts/bundle.ts";
-import { HOST, WIDGETS } from "./origins.ts";
-import { rogues } from "./rogues.ts";
+import { type Bundle, policy, scriptOf } from "../scripts/bundle.ts";
+import { protocolVersion } from "../shell/messages.ts";
+import type { Kept, Session } from "./conform.ts";
+import { type Answer, HOST, routeOrigins, WIDGETS } from "./origins.ts";
+import { NEIGHBOUR, type Rogue, rogues } from "./rogues.ts";
 
-export { HOST, OUTSIDE, WIDGETS } from "./origins.ts";
+export type { Kept, Session } from "./conform.ts";
+
+export { type Answer, HOST, OUTSIDE, routeOrigins, WIDGETS } from "./origins.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
-/** How long the host waits for ready, from the moment it lays the iframe, before it takes the widget for failed. */
+/**
+ * How long the host waits for ready, from the moment it lays the iframe, before it takes the widget
+ * for failed: at least five seconds, as the protocol has it.
+ */
 export const READY_WITHIN = 10_000;
+
+/** The least time for ready the protocol lets a host give, in milliseconds. */
+export const READY_AT_LEAST = 5_000;
+
+// The page's second script, the reading of the widget's messages, built once for every page.
+// Its text, inline in the page, must not end its element early, as a bundle's script must not.
+const reading = await scriptOf(fileURLToPath(new URL("./page.ts", import.meta.url)), root);
+if (/<\/script|<!--/i.test(reading))
+  throw new Error("the reading of the host's page would end its element");
 
 /** A scene to open, by its name. */
 export interface Scene {
   readonly name: string;
   readonly scene: unknown;
-}
-
-/** What an origin answers for a path. */
-export interface Answer {
-  readonly status: number;
-  readonly headers: Readonly<Record<string, string>>;
-  readonly body: string;
 }
 
 /** The scenes of the vectors of a kind that it takes: each vector's scene, by its file's name. */
@@ -49,14 +59,27 @@ export function vectorScenes(kind: string, repository: string = root): Scene[] {
     .map(({ file, vector }) => ({ name: basename(file, ".json"), scene: vector.scene }));
 }
 
+/**
+ * The scene of a kind's first scene vector with a start, which the scenarios and spec's widget
+ * cases open; it throws where the kind has none, rather than open the widget on no scene.
+ */
+export function firstScene(kind: string, repository: string = root): unknown {
+  const first = vectorScenes(kind, repository)[0];
+  if (first === undefined) {
+    throw new Error(`the kind ${kind} has no scene vector with a start in kinds/${kind}/vectors/`);
+  }
+  return first.scene;
+}
+
 /** The CSP source of a text by its SHA-256 digest. */
 export const digest = (text: string): string =>
   `'sha256-${createHash("sha256").update(text).digest("base64")}'`;
 
 // The page's script: plain JavaScript in the host's page, which no build touches, so that the page
 // is the host a test drives and nothing between them. The object `host` of its window is what the
-// tests drive: open lays a new iframe, each message the widget sends is kept, with what the host
-// sent in each opening, and the widget's size sets the iframe's height.
+// tests drive: open lays a new iframe, each message the widget sends is read as it comes and kept,
+// with what the host sent in each opening, and the widget's size sets the iframe's height. The
+// reading, `conformance` of the page's second script, is the one the tests run after.
 const script = String.raw`
 const config = JSON.parse(document.getElementById("config").textContent);
 const place = document.getElementById("widget");
@@ -77,25 +100,29 @@ const host = {
   frame: undefined,
   neighbourFrame: undefined,
   port: undefined,
+  reading: undefined,
   next: 1,
   waiting: new Map(),
   timer: undefined,
-  // Lays a new iframe and sends init once connect is posted at its first load. Resolves with the
-  // answer to init, or with the reason the widget failed before one came.
-  open(params, options = {}) {
+  width: config.width,
+  // Lays a new iframe of a document at the widgets' origin, as wide as asked, the place a
+  // skeleton, and resolves at the first load of its own document.
+  lay(name, width = config.width) {
     host.opened?.({ failed: "replaced" });
     host.opened = undefined;
     host.shut();
-    const session = { document: options.document ?? config.kind + ".html", sent: [], received: [] };
+    const session = { document: name ?? config.kind + ".html", sent: [], received: [] };
     host.sessions.push(session);
     host.session = session;
     host.messages = session.received;
+    host.reading = window.conformance();
     host.strays = [];
     host.failure = undefined;
     const frame = document.createElement("iframe");
     frame.setAttribute("sandbox", "allow-scripts");
     frame.title = "widget";
-    frame.style.width = config.width + "px";
+    host.width = width;
+    frame.style.width = width + "px";
     frame.style.height = "480px";
     frame.src = config.widgets + "/" + session.document;
     const skeleton = document.createElement("div");
@@ -106,26 +133,31 @@ const host = {
     place.dataset.phase = "loading";
     place.replaceChildren(frame, skeleton);
     return new Promise((resolve) => {
-      host.opened = resolve;
-      host.timer = setTimeout(() => host.fail("silent"), options.readyWithin ?? config.readyWithin);
       let loads = 0;
       frame.addEventListener("load", () => {
         loads += 1;
         if (frame !== host.frame) return;
-        if (loads === 1) host.connect(frame, params, options);
+        if (loads === 1) resolve(frame);
         else host.fail("navigated");
       });
     });
   },
-  async connect(frame, params, options) {
+  // Lays a new iframe and sends init once connect is posted at its first load. Resolves with the
+  // answer to init, or with the reason the widget failed before one came. The time for ready runs
+  // from the moment the iframe goes into the page, even where the widget took the port.
+  open(params, options = {}) {
+    const laid = host.lay(options.document, options.width);
+    return new Promise((resolve) => {
+      host.opened = resolve;
+      host.timer = setTimeout(() => host.fail("silent"), options.readyWithin ?? config.readyWithin);
+      laid.then((frame) => host.connect(frame, params));
+    });
+  },
+  async connect(frame, params) {
     const channel = new MessageChannel();
     host.port = channel.port1;
     channel.port1.onmessage = (event) => host.receive(event.data);
-    const ports = [channel.port2];
-    if (options.ports === 2) ports.push(host.stray());
-    if (options.neighbour) await host.neighbourConnects(params);
-    if (frame !== host.frame || host.port !== channel.port1) return;
-    frame.contentWindow.postMessage({ jsonrpc: "2.0", method: "connect" }, "*", ports);
+    frame.contentWindow.postMessage({ jsonrpc: "2.0", method: "connect" }, "*", [channel.port2]);
     const answer = await host.request("init", { protocol: config.protocol, ...params });
     // A newer opening, or the host closing this one, settles it in its own way.
     if (frame !== host.frame || host.port !== channel.port1) return;
@@ -140,17 +172,49 @@ const host = {
     if (answer.error !== undefined) host.fail("init-refused");
     opened?.(answer);
   },
-  // A port of a channel the widget must never use: what comes over it is kept apart.
-  stray() {
-    const extra = new MessageChannel();
-    extra.port1.onmessage = (event) => host.strays.push(event.data);
-    return extra.port2;
+  // Plays a case of the widget's side of spec's conformance tests in the host's place: the kind's
+  // bundle laid as open lays it, then each step posted as it is written, the kind's scene put into
+  // the params where the step says so — from this page, or from the neighbour the tests laid —, to
+  // the widget's window with the ports of new channels, or over the first port of the latest
+  // connect of the same sender. The widget's port is the first port of this page's first connect:
+  // what comes over it is read and kept as any opening's, and over any other port kept apart.
+  async play(steps, scene) {
+    const frame = await host.lay();
+    let latest;
+    for (const step of steps) {
+      const message = step.scene === true ? { ...step.message, params: { ...step.message.params, scene } } : step.message;
+      if (step.from === "neighbour") {
+        await new Promise((resolve) => {
+          host.neighbourPosted = resolve;
+          host.neighbourFrame.contentWindow.postMessage({ step: { ...step, message } }, "*");
+        });
+      } else if (step.over === "window") {
+        const channels = Array.from({ length: step.ports ?? 0 }, () => new MessageChannel());
+        channels.forEach((channel, index) => {
+          if (index === 0 && host.port === undefined) {
+            host.port = channel.port1;
+            channel.port1.onmessage = (event) => host.receive(event.data);
+          } else {
+            channel.port1.onmessage = (event) => host.strays.push(event.data);
+          }
+        });
+        if (channels.length > 0) latest = channels[0].port1;
+        frame.contentWindow.postMessage(message, "*", channels.map((channel) => channel.port2));
+      } else {
+        if (latest !== undefined && latest === host.port) {
+          host.session.sent.push(message);
+          host.reading.sent(message);
+        }
+        latest?.postMessage(message);
+      }
+    }
   },
   request(method, params) {
     if (host.port === undefined) return Promise.resolve({ failed: host.failure ?? "closed" });
     const id = host.next++;
     const message = { jsonrpc: "2.0", id, method, params };
     host.session.sent.push(message);
+    host.reading.sent(message);
     return new Promise((resolve) => {
       host.waiting.set(id, resolve);
       host.port.postMessage(message);
@@ -161,12 +225,24 @@ const host = {
     host.session?.sent.push(message);
     host.port?.postMessage(message);
   },
+  // Each message is read as it comes, against the schemas and the order of the protocol, and one
+  // that fails them fails the widget before the host takes anything of it.
   receive(message) {
     if (host.port === undefined) return;
     host.messages.push(message);
+    const broken = host.reading.received(message).find((problem) => problem.fails);
+    if (broken !== undefined) {
+      host.fail("broken");
+      return;
+    }
+    // A widget that cannot go on says so, and the host shows its place as failed.
+    if (message.method === "failed") {
+      host.fail("failed");
+      return;
+    }
     const size = message.params?.size ?? message.result?.size;
     if (size !== undefined && host.frame !== undefined) {
-      const height = size.height !== undefined ? size.height * config.width / size.width : config.width / size.ratio;
+      const height = size.height !== undefined ? size.height * host.width / size.width : host.width / size.ratio;
       host.frame.style.height = Math.ceil(height) + "px";
     }
     if (message.id !== undefined && host.waiting.has(message.id)) {
@@ -184,7 +260,8 @@ const host = {
     for (const resolve of host.waiting.values()) resolve({ failed: host.failure ?? "closed" });
     host.waiting.clear();
   },
-  // The widget failed: it did not answer, its init was refused, or it navigated.
+  // The widget failed: it did not answer, its init was refused, it sent what the protocol
+  // refuses, or it navigated.
   fail(reason) {
     if (host.phase === "failed" || host.phase === "closed") return;
     host.failure = reason;
@@ -207,31 +284,17 @@ const host = {
     host.frame = undefined;
     say("This task can no longer be checked. Try it again.", "closed");
   },
-  // Another connect and port to the widget's window after the first.
-  connectAgain() {
-    host.frame?.contentWindow.postMessage({ jsonrpc: "2.0", method: "connect" }, "*", [host.stray()]);
-  },
-  // A message to the widget's window rather than its port.
-  postWindow(message) {
-    host.frame?.contentWindow.postMessage(message, "*");
-  },
-  // A second widget beside the first, which the tests make post connect to the first.
+  // A second frame beside the widget, which posts to it the steps of a case marked the neighbour's.
   neighbour() {
     const frame = document.createElement("iframe");
     frame.setAttribute("sandbox", "allow-scripts");
     frame.title = "neighbour";
-    frame.src = config.widgets + "/rogue/neighbour.html";
+    frame.src = config.widgets + config.neighbour;
     host.neighbourFrame = frame;
     host.neighbourSaw = [];
     return new Promise((resolve) => {
       frame.addEventListener("load", resolve, { once: true });
       document.getElementById("neighbours").replaceChildren(frame);
-    });
-  },
-  neighbourConnects(params) {
-    return new Promise((resolve) => {
-      host.neighbourPosted = resolve;
-      host.neighbourFrame.contentWindow.postMessage({ go: true, params: { protocol: config.protocol, ...params } }, "*");
     });
   },
 };
@@ -258,7 +321,7 @@ if (form !== null) {
       language: form.language.value,
       theme,
       reduced_motion: form.reduced.checked,
-    });
+    }, { width: Number(form.width.value) });
   };
   form.addEventListener("change", open);
   open();
@@ -287,13 +350,19 @@ iframe { display: block; border: 0; }
 export function hostPolicy(widgets: string): string {
   return [
     "default-src 'none'",
-    `script-src ${digest(script)}`,
+    `script-src ${digest(reading)} ${digest(script)}`,
     `style-src ${digest(style)}`,
     `frame-src ${widgets === "" ? "'self'" : widgets}`,
     "base-uri 'none'",
     "form-action 'none'",
   ].join("; ");
 }
+
+/** The iframe's width in CSS pixels where the page is given none. */
+export const PAGE_WIDTH = 640;
+
+/** A phone's width in portrait, in CSS pixels, at which a person or a test may open a widget. */
+export const PHONE_WIDTH = 390;
 
 /** The host's page: a form to open a scene where `form` is true, and the widget's place. */
 export function hostPage(options: {
@@ -303,12 +372,17 @@ export function hostPage(options: {
   readonly form: boolean;
   readonly width?: number;
 }): string {
+  const width = options.width ?? PAGE_WIDTH;
+  const widths = [...new Set([width, PHONE_WIDTH])]
+    .map((w) => `<option value="${w}">${w} px${w === PHONE_WIDTH ? ", a phone" : ""}</option>`)
+    .join("");
   const config = JSON.stringify({
     kind: options.kind,
     widgets: options.widgets,
     protocol: protocolVersion,
-    width: options.width ?? 640,
+    width,
     readyWithin: READY_WITHIN,
+    neighbour: NEIGHBOUR,
     scenes: options.form ? options.scenes : [],
   }).replace(/</g, "\\u003c");
   const form = options.form
@@ -317,6 +391,7 @@ export function hostPage(options: {
 <label>Theme <select name="theme"><option>light</option><option>dark</option></select></label>
 <label>Language <select name="language"><option>ru</option><option>en</option></select></label>
 <label>Mode <select name="mode"><option value="child">child</option><option value="grown_up">grown-up</option></select></label>
+<label>Width <select name="width">${widths}</select></label>
 <label><input type="checkbox" name="reduced"> Reduced motion</label>
 </form>`
     : "";
@@ -333,6 +408,7 @@ ${form}
 <div id="neighbours"></div>
 <pre id="log"></pre>
 <script id="config" type="application/json">${config}</script>
+<script>${reading}</script>
 <script>${script}</script>
 </body>
 </html>
@@ -366,7 +442,7 @@ export function answer(origin: string, path: string, page: string, built: Bundle
       status: 200,
       headers: {
         ...html,
-        "content-security-policy": `default-src 'none'; script-src ${digest(rogue.script)}`,
+        "content-security-policy": roguePolicy(rogue),
       },
       body: rogue.html,
     };
@@ -374,29 +450,14 @@ export function answer(origin: string, path: string, page: string, built: Bundle
   return { status: 404, headers: { "content-type": "text/plain" }, body: "" };
 }
 
-/**
- * A Playwright context's routes: each request an answer gives is answered, after the delay it
- * names, and every other one is refused, so that nothing reaches the network. Each URL requested,
- * answered or not, is kept in `requested`.
- */
-export async function routeOrigins(
-  context: import("playwright").BrowserContext,
-  answers: (origin: string, path: string) => Answer | undefined,
-  options: { readonly requested?: string[]; readonly delay?: (path: string) => number } = {},
-): Promise<void> {
-  await context.route("**/*", async (request) => {
-    const url = new URL(request.request().url());
-    options.requested?.push(url.href);
-    const given = answers(url.origin, url.pathname);
-    if (given === undefined) return request.abort();
-    const wait = options.delay?.(url.pathname) ?? 0;
-    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-    return request.fulfill({
-      status: given.status,
-      headers: { ...given.headers },
-      body: given.body,
-    });
-  });
+/** The CSP of a misbehaving widget: its one script alone runs, and nothing loads, as a bundle's. */
+export function roguePolicy(rogue: Rogue): string {
+  return [
+    "default-src 'none'",
+    `script-src ${digest(rogue.script)}`,
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join("; ");
 }
 
 /** The routes of the host's page and the widgets' origin. */
@@ -414,25 +475,6 @@ export function route(
   );
 }
 
-/** A message as the host keeps it. */
-export interface Kept {
-  readonly jsonrpc?: string;
-  readonly method?: string;
-  readonly id?: number | string | null;
-  readonly params?: { readonly moving?: boolean } & Record<string, unknown>;
-  readonly result?: Record<string, unknown>;
-  readonly error?: { readonly code: number; readonly message: string; readonly data?: unknown };
-}
-
-/** One opening of a widget: the document, what the host sent and what it received. */
-export interface Session {
-  readonly document: string;
-  /** Why the host gave the widget up — failed or closed —, absent while it keeps it. */
-  readonly ended?: string;
-  readonly sent: readonly Kept[];
-  readonly received: readonly Kept[];
-}
-
 /** What a function Playwright runs in the host's page reaches there: no type of the DOM stands in this program. */
 export interface Page {
   readonly host: {
@@ -442,12 +484,17 @@ export interface Page {
     readonly neighbourSaw: readonly unknown[];
     readonly phase: "empty" | "loading" | "ready" | "failed" | "closed";
     readonly failure?: string;
+    /** The widget's iframe, while the host keeps it. */
+    readonly frame?: {
+      addEventListener(type: "load", listener: () => void, options?: { once: boolean }): void;
+    };
+    /** The widget's port, once connect is posted and while the host keeps it. */
+    readonly port?: unknown;
     open(params: unknown, options?: OpenOptions): Promise<Kept & { readonly failed?: string }>;
     request(method: string, params: unknown): Promise<Kept & { readonly failed?: string }>;
     notify(method: string, params: unknown): void;
     close(): void;
-    connectAgain(): void;
-    postWindow(message: unknown): void;
+    play(steps: readonly Step[], scene: unknown): Promise<void>;
     neighbour(): Promise<void>;
   };
   readonly document: {
@@ -460,10 +507,17 @@ export interface Page {
 export interface OpenOptions {
   /** The widget's document at the widgets' origin, the kind's bundle by default. */
   readonly document?: string;
-  /** Two ports in connect, the second one the widget must leave. */
-  readonly ports?: 1 | 2;
-  /** The neighbour posts connect to the widget, with a port of its own, before the host does. */
-  readonly neighbour?: boolean;
-  /** How long the host waits for ready, in milliseconds. */
+  /** How long the host waits for ready, in milliseconds: at least `READY_AT_LEAST`. */
   readonly readyWithin?: number;
+  /** The iframe's width in CSS pixels, the page's by default. */
+  readonly width?: number;
+}
+
+/** A step of a case of the widget's side of spec's conformance tests, as its schema has it. */
+export interface Step {
+  readonly over: "window" | "port";
+  readonly from: "parent" | "neighbour";
+  readonly ports?: number;
+  readonly scene?: boolean;
+  readonly message: unknown;
 }

@@ -1,0 +1,22 @@
+# error: pattern at #/params/parts/0/id
+# A part's ID with a space.
+{
+  "jsonrpc": "2.0",
+  "method": "parts",
+  "params": {
+    "version": 1,
+    "parts": [
+      {
+        "id": "B 3",
+        "label": "Cell B3",
+        "box": {
+          "x": 40,
+          "y": 80,
+          "width": 40,
+          "height": 40
+        },
+        "changed": 0
+      }
+    ]
+  }
+}

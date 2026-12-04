@@ -4,7 +4,6 @@
     "includes": [
       "cores/**",
       "kinds/**",
-      "protocol/**",
       "scripts/**",
       "shell/**",
       "drawing/**",
@@ -14,7 +13,7 @@
       "!package-lock.json",
       "!kinds/*/*.schema.json",
       "!drawing/*/*.prototype.json",
-      "!protocol/messages.ts"
+      "!shell/messages.ts"
     ]
   },
   "formatter": {
@@ -77,6 +76,7 @@
         "template/dice/*.ts",
         "!template/dice/kind.ts",
         "!**/*.test.ts",
+        "!**/*.engines.ts",
         "!**/*.check.ts"
       ],
       "linter": {

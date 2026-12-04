@@ -1,0 +1,10 @@
+{
+  "side": "host",
+  "title": "A widget closed at once, as for a withdrawn bundle, reaches the host no more, though it posts without end.",
+  "document": "chatter",
+  "must": [
+    "Closes the widget at once when told, sending it nothing: it closes the port, takes the iframe out of the page and shows a neutral phrase in its place.",
+    "Takes nothing the widget posts over its port or to the host's window after that.",
+    "Takes no message of the protocol from its own window at any time, since every message after connect comes over the port."
+  ]
+}

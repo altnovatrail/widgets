@@ -1,0 +1,9 @@
+# The parts are moving.
+{
+  "jsonrpc": "2.0",
+  "method": "parts",
+  "params": {
+    "version": 1,
+    "moving": true
+  }
+}

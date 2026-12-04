@@ -1,15 +1,17 @@
 // The shell's reader of the protocol's schemas, held to Ajv: on every example of the protocol and
 // on messages made from each valid one by taking a member away, adding one, or changing a value.
 import { readdirSync, readFileSync } from "node:fs";
-import { Ajv2020 } from "ajv/dist/2020.js";
+import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
+import { parse } from "yaml";
 import { envelopeRef, schemas } from "./protocol.ts";
 import { isJson, Schemas } from "./schema.ts";
 
 const read = (url: URL): unknown => JSON.parse(readFileSync(url, "utf8"));
 const stems = ["envelope", "common", "to-widget", "to-host"];
 const files = stems.map(
-  (stem) => read(new URL(`../protocol/schemas/${stem}.schema.json`, import.meta.url)) as object,
+  (stem) =>
+    read(new URL(`../widget-protocol/schemas/${stem}.schema.json`, import.meta.url)) as object,
 );
 const base = envelopeRef.slice(0, envelopeRef.lastIndexOf("/") + 1);
 
@@ -22,7 +24,10 @@ const ajv = new Ajv2020({
 for (const schema of files) ajv.addSchema(schema);
 
 // The same check by Ajv: a place closed as the root of its side closes it.
-const compiled = new Map<string, (value: unknown) => boolean>();
+const compiled = new Map<string, ValidateFunction>();
+// Ajv's errors of the last check of a place, as an invalid example names one.
+const ajvErrors = (ref: string): string[] =>
+  (compiled.get(ref)?.errors ?? []).map((e) => `${e.keyword} at #${e.instancePath}`);
 const byAjv = (ref: string, value: unknown): boolean => {
   let check = compiled.get(ref);
   if (check === undefined) {
@@ -32,20 +37,31 @@ const byAjv = (ref: string, value: unknown): boolean => {
   return check(value);
 };
 
-type Example = { description: string; message: unknown; error?: string };
-// The examples of each message a root takes, the definition its reference in the root names.
+type Example = { message: unknown; error?: string };
+// spec's examples of each message a root takes: widget-protocol/examples/<stem>/valid/ and
+// invalid/, each file named by its message's definition in kebab-case and a number, an invalid
+// one's first line the error a validator gives.
 const examples = (stem: string) => {
-  const folder = new URL(`../protocol/examples/${stem}/`, import.meta.url);
   const root = files[stems.indexOf(stem)] as { oneOf: { $ref: string }[] };
   const refs = root.oneOf.map(({ $ref }) => new URL($ref, `${base}${stem}.schema.json`).href);
-  return readdirSync(folder).map((file) => {
-    const { valid, invalid } = read(new URL(file, folder)) as {
-      valid: Example[];
-      invalid: Example[];
-    };
-    const ref = refs.find((r) => r.endsWith(`/${file.replace(/\.json$/, "")}`)) as string;
-    return { ref, root: `${base}${stem}.schema.json`, valid, invalid };
+  const load = (kind: "valid" | "invalid"): [string, Example][] => {
+    const folder = new URL(`../widget-protocol/examples/${stem}/${kind}/`, import.meta.url);
+    return readdirSync(folder).map((file) => {
+      const text = readFileSync(new URL(file, folder), "utf8");
+      const error = /^# error: (.*)\n/.exec(text)?.[1];
+      const name = file.replace(/-[0-9]+\.yaml$/, "").replaceAll("-", "_");
+      return [name, { message: parse(text), ...(error === undefined ? {} : { error }) }];
+    });
+  };
+  const valid = load("valid");
+  const invalid = load("invalid");
+  const messages = refs.map((ref) => {
+    const name = ref.slice(ref.lastIndexOf("/") + 1);
+    const of = (all: [string, Example][]) => all.filter(([n]) => n === name).map(([, e]) => e);
+    return { ref, root: `${base}${stem}.schema.json`, valid: of(valid), invalid: of(invalid) };
   });
+  const names = [...valid, ...invalid].map(([name]) => name);
+  return { messages, names, refs };
 };
 
 // Every message made from a value by one change: a member taken away or added at each object, and
@@ -75,15 +91,26 @@ function variants(value: unknown): unknown[] {
 }
 
 describe.each(["envelope", "to-widget", "to-host"])("the messages of %s", (stem) => {
-  describe.each(examples(stem).map((e) => [e.ref.slice(e.ref.lastIndexOf("/") + 1), e]))(
+  const { messages, names, refs } = examples(stem);
+
+  test("each have valid examples, and every example names one of them", () => {
+    const defined = refs.map((ref) => ref.slice(ref.lastIndexOf("/") + 1));
+    for (const name of names) expect(defined).toContain(name);
+    for (const { ref, valid } of messages) expect(valid.length, ref).toBeGreaterThan(0);
+  });
+
+  describe.each(messages.map((e) => [e.ref.slice(e.ref.lastIndexOf("/") + 1), e]))(
     "%s",
     (_, { ref, root, valid, invalid }) => {
       test("pass where Ajv passes them, and fail with the error each invalid example names", () => {
         for (const { message } of valid) {
+          expect(byAjv(ref, message)).toBe(true);
           expect(schemas.errors(ref, message, true)).toEqual([]);
           expect(schemas.errors(root, message)).toEqual([]);
         }
         for (const { message, error } of invalid) {
+          expect(byAjv(ref, message)).toBe(false);
+          expect(ajvErrors(ref)).toContain(error);
           expect(schemas.errors(ref, message, true)).toContain(error);
           expect(schemas.errors(root, message)).not.toEqual([]);
         }

@@ -1,0 +1,16 @@
+# ready resumed at version 3, with its height at a width.
+{
+  "jsonrpc": "2.0",
+  "id": "init",
+  "result": {
+    "protocol": "1.0",
+    "kind": "cells",
+    "kind_version": "2.0",
+    "version": 3,
+    "parts": [],
+    "size": {
+      "width": 320,
+      "height": 240
+    }
+  }
+}

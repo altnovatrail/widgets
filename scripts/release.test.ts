@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
+import { parse } from "yaml";
 import {
   LIST,
   releaseFiles,
@@ -13,12 +14,28 @@ import {
   withdrawals,
   withdrawnList,
 } from "./release.ts";
-import { conventions } from "./schema-conventions.ts";
 
-const schema = JSON.parse(
-  readFileSync(new URL("../release/withdrawn-bundles.schema.json", import.meta.url), "utf8"),
-);
-const validate = new Ajv2020({ strict: true, strictTypes: false, allErrors: true }).compile(schema);
+// The widget protocol's schemas of the list and of a bundle's file, with what they share.
+const protocolSchema = (stem: string) =>
+  JSON.parse(
+    readFileSync(
+      new URL(`../widget-protocol/schemas/${stem}.schema.json`, import.meta.url),
+      "utf8",
+    ),
+  );
+const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
+ajv.addSchema(protocolSchema("common"));
+const validate = ajv.compile(protocolSchema("withdrawn-bundles"));
+const validateBundleFile = ajv.compile(protocolSchema("bundle"));
+
+// The protocol's examples of a schema, valid or invalid, each read as YAML.
+const examples = (kind: "valid" | "invalid", stem = "withdrawn-bundles"): [string, unknown][] => {
+  const folder = new URL(`../widget-protocol/examples/${stem}/${kind}/`, import.meta.url);
+  return readdirSync(folder).map((file) => [
+    file,
+    parse(readFileSync(new URL(file, folder), "utf8")),
+  ]);
+};
 
 const entry = (digit: string, reason = "dangerous_bundle"): Withdrawal => ({
   kind: "cells",
@@ -38,8 +55,16 @@ describe("the version", () => {
 });
 
 describe("the list of withdrawn bundles", () => {
-  test("its schema keeps the conventions of the module format's schemas", () => {
-    expect(conventions(schema)).toEqual([]);
+  test.each(examples("valid"))("the protocol's valid example %s is read as it is", (_, sample) => {
+    expect(validate(sample)).toBe(true);
+    expect(withdrawals(JSON.stringify(sample), "x.json")).toEqual(
+      (sample as { withdrawn: unknown[] }).withdrawn,
+    );
+  });
+
+  test.each(examples("invalid"))("the protocol's invalid example %s is refused", (_, sample) => {
+    expect(validate(sample)).toBe(false);
+    expect(() => withdrawals(JSON.stringify(sample), "x.json")).toThrow(/^x\.json: /);
   });
 
   test("the tree's list is read as its schema has it", () => {
@@ -106,9 +131,17 @@ describe("the list of withdrawn bundles", () => {
 });
 
 describe("the release's files", () => {
+  // The schema a bundle's file is held to below takes the protocol's examples as they are marked.
+  test.each([
+    ...examples("valid", "bundle").map(([file, sample]) => [file, sample, true] as const),
+    ...examples("invalid", "bundle").map(([file, sample]) => [file, sample, false] as const),
+  ])("the schema of a bundle's file reads the protocol's example %s", (_, sample, valid) => {
+    expect(validateBundleFile(sample)).toBe(valid);
+  });
+
   const sha256 = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
 
-  test("are the archive at the release's number, each bundle and its handles, the list, LICENSE and their sums", async () => {
+  test("are the archive at the release's number, each bundle with its file and handles, the list, LICENSE and their sums", async () => {
     const work = mkdtempSync(join(tmpdir(), "widgets-release-"));
     try {
       const out = join(work, "dist");
@@ -118,11 +151,18 @@ describe("the release's files", () => {
       expect(files).toEqual([
         "altnovatrail-widgets-0.3.1.tgz",
         "cells.html",
+        "cells.bundle.json",
         "cells.handles.json",
         LIST,
         "LICENSE",
         "SHA256SUMS",
       ]);
+      const bundleFile = JSON.parse(readFileSync(join(out, "cells.bundle.json"), "utf8"));
+      expect(validateBundleFile(bundleFile)).toBe(true);
+      expect(bundleFile).toMatchObject({
+        kind: "cells",
+        digest: `sha256:${sha256(join(out, "cells.html"))}`,
+      });
       expect(readFileSync(join(out, "cells.handles.json"), "utf8")).toBe(
         readFileSync(new URL("../kinds/cells/cells.handles.json", import.meta.url), "utf8"),
       );

@@ -39,6 +39,9 @@ export function cellsSchema(registry: Registry): Schema {
     if (op.schema.state !== undefined) {
       state[op.schema.state.member] = op.schema.state.schema;
     }
+    if (op.schema.state?.beside !== undefined) {
+      state[op.schema.state.beside.member] = op.schema.state.beside.schema;
+    }
   }
   const goals: Record<string, Json> = {};
   for (const goal of registry.goals) {
@@ -197,7 +200,7 @@ export function cellsSchema(registry: Registry): Schema {
       },
       state: {
         description:
-          "A state: the cells' marks, and a member for each operation of the scene that keeps one.",
+          "A state: the cells' marks, and a member for each operation of the scene that keeps one, with a second beside it where the scene's parameters of the operation ask for it.",
         type: "object",
         properties: state,
         required: ["marks"],

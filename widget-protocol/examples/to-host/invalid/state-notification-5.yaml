@@ -1,0 +1,19 @@
+# error: oneOf at #/params/event
+# An event that is a move and an undo.
+{
+  "jsonrpc": "2.0",
+  "method": "state",
+  "params": {
+    "version": 1,
+    "state": {},
+    "event": {
+      "by": "learner",
+      "move": {
+        "fold": {
+          "line": "v1"
+        }
+      },
+      "rewind": "undo"
+    }
+  }
+}

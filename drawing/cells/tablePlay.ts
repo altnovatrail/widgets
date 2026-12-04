@@ -8,7 +8,7 @@
 import type { Move } from "../../kinds/cells/kind.js";
 import type { DrawnPart } from "../../shell/widget.js";
 import { type GridLine, gridLine } from "./geometry.js";
-import { type Side, type Toward, tabSide, tap } from "./gesture.js";
+import { figureTap, type Side, type Toward, tabSide, tap } from "./gesture.js";
 import { inked, type Picture, paperExtent, placeLook } from "./picture.js";
 import type { Mark, TurnTo } from "./showing.js";
 import { advance, dragFlap, type Flap, folding, inkProgress, release, SPRING } from "./spring.js";
@@ -26,6 +26,7 @@ import {
   type Fit,
   framing,
   inset,
+  leastSide,
   MOVE,
   orbit,
   PRESETS,
@@ -96,15 +97,32 @@ export function nearSide(rows: number, cols: number, index: number, w: Vec3): To
 }
 
 /**
- * The longer side, in cells, from which a sheet is first seen from above: on the table, at a
- * phone's width, the far row of a larger sheet is laid smaller than a word at the drawing's least
- * size. A frame takes as long from either place, so its time sets no bound of its own.
+ * The longer side, in cells, from which a sheet is first seen from above at any width: on the
+ * table, at a phone's width, the far row of a larger sheet is laid smaller than a word at the
+ * drawing's least size. A frame takes as long from either place, so its time sets no bound of its
+ * own.
  */
 export const ABOVE_FROM = 10;
 
-/** Where the eye first stands over a sheet. */
-export function firstPosition(rows: number, cols: number): Position {
-  return Math.max(rows, cols) >= ABOVE_FROM ? "above" : "table";
+/** The canvas's width to its height, the prototype's, which the widget asks the host for. */
+export const RATIO = 16 / 10;
+
+/** The least side of a pointer's target that WCAG 2.2 asks, in CSS pixels. */
+export const TARGET = 24;
+
+/**
+ * Where the eye first stands over a sheet: above a large one; above a smaller one too where, on a
+ * canvas of the width in CSS pixels and the proportion the widget asks, the table lays a cell
+ * under a pointer's target and above lays none, so that a narrow widget gives a finger cells it
+ * can take; on the table otherwise, and wherever the width is not known yet. The proportion, not
+ * the canvas's height as it is: until the host gives the widget the height it asks, the canvas
+ * fills whatever room the host first gave.
+ */
+export function firstPosition(rows: number, cols: number, width = 0): Position {
+  if (Math.max(rows, cols) >= ABOVE_FROM) return "above";
+  if (width <= 0) return "table";
+  const least = (p: Position) => leastSide(rows, cols, PRESETS[p], width, width / RATIO);
+  return least("table") < TARGET && least("above") >= TARGET ? "above" : "table";
 }
 
 /** How long a piece takes to go to its cell, in milliseconds. */
@@ -382,6 +400,9 @@ export class TablePlay {
   // When each cell's paint came on; a cell missing has had it all along.
   #ink = new Map<number, number>();
   #position: Position;
+  // Whether the eye's first place is set: by the canvas's width once it has one, or by the learner
+  // or the tutor moving the eye before that.
+  #placed: boolean;
   // The eye turned off its place, by a drag or the tutor; none while it stands at its place.
   #turn?: Preset;
   #move?: { readonly from: Preset; readonly began: number };
@@ -419,10 +440,12 @@ export class TablePlay {
   /** How the light falls on the flap, as the theme's look has it. */
   lighting: Lighting = LIGHTING;
 
-  constructor(picture: Picture, position: Position = firstPosition(picture.rows, picture.cols)) {
+  /** The eye first stands at the place given, or where the sheet and the canvas's width put it. */
+  constructor(picture: Picture, position?: Position) {
     this.#picture = picture;
     this.#shown = picture;
-    this.#position = position;
+    this.#position = position ?? firstPosition(picture.rows, picture.cols);
+    this.#placed = position !== undefined;
   }
 
   /** The state the shell gave last. */
@@ -445,14 +468,20 @@ export class TablePlay {
     return this.#selected;
   }
 
+  /**
+   * The canvas's size in CSS pixels; the first with a width sets where the eye first stands,
+   * unless the eye has moved since the scene was laid.
+   */
   resize(screen: CanvasSize): void {
     this.#screen = screen;
     this.#gliding = true;
+    this.#place();
   }
 
   /**
    * A new scene, laid at once: the flap, the paint's coming on, the piece chosen or going, the
-   * framing and the marked lines go, and the eye stands where the new sheet's size puts it.
+   * framing and the marked lines go, and the eye stands where the new sheet's size and the
+   * canvas's width put it.
    */
   restart(picture: Picture): void {
     this.#picture = picture;
@@ -474,7 +503,17 @@ export class TablePlay {
     this.#slide = undefined;
     this.#dropped = undefined;
     this.#hand = [];
-    this.#position = firstPosition(picture.rows, picture.cols);
+    this.#placed = false;
+    this.#place();
+  }
+
+  // Stands the eye at its first place by the sheet, and by the canvas's width once it has one.
+  #place(): void {
+    if (this.#placed) return;
+    const { rows, cols } = this.#picture;
+    const { width } = this.#screen;
+    this.#position = firstPosition(rows, cols, width);
+    this.#placed = width > 0;
   }
 
   /** The cells of the figure being drawn by taps or keys. */
@@ -587,6 +626,7 @@ export class TablePlay {
    */
   toggle(now: number): void {
     const from = this.#preset(now);
+    this.#placed = true;
     if (this.#turn === undefined) this.#position = this.#position === "table" ? "above" : "table";
     this.#turn = undefined;
     this.#move = this.reduced ? undefined : { from, began: now };
@@ -599,6 +639,7 @@ export class TablePlay {
    */
   turnTo(to: TurnTo, now: number): void {
     const from = this.#preset(now);
+    this.#placed = true;
     if (to.place !== undefined) {
       this.#position = to.place;
       this.#turn = undefined;
@@ -687,6 +728,22 @@ export class TablePlay {
     return {
       ...(tapped.move === undefined ? {} : { move: tapped.move }),
       ...(tapped.how === undefined ? {} : { how: tapped.how }),
+      ...(tapped.hand?.length === 1 ? { began: true } : {}),
+    };
+  }
+
+  /**
+   * Shift and Enter on a cell, the tap that only figures take: the move it makes, or none, the cell
+   * added to the figure being drawn, and whether it began one; undefined where the scene lays no
+   * figures, so that the key is Enter's tap. The piece chosen is let go, as a tap that moves it is.
+   */
+  figureCell(index: number): { readonly move?: Move; readonly began?: true } | undefined {
+    const tapped = figureTap(this.#picture, index, this.#hand);
+    if (tapped === undefined) return undefined;
+    this.#selected = undefined;
+    if (tapped.hand !== undefined) this.#hand = tapped.hand;
+    return {
+      ...(tapped.move === undefined ? {} : { move: tapped.move }),
       ...(tapped.hand?.length === 1 ? { began: true } : {}),
     };
   }
@@ -1119,6 +1176,7 @@ export class TablePlay {
         return false;
       }
       spin.turning = true;
+      this.#placed = true;
       this.#turn = orbit(this.#preset(now), point[0] - spin.last[0], point[1] - spin.last[1]);
       this.#move = undefined;
       // The sheet follows the finger: the next frame takes its framing at once, with no glide.

@@ -9,7 +9,6 @@ export default defineConfig({
     include: [
       "cores/**/*.test.ts",
       "kinds/**/*.test.ts",
-      "protocol/**/*.test.ts",
       "scripts/**/*.test.ts",
       "shell/**/*.test.ts",
       "drawing/**/*.test.ts",
@@ -32,11 +31,13 @@ export default defineConfig({
       ],
       // A drawing's modules of the document, and the test kind's, run in the engines alone, by
       // the tests there, which V8's coverage in Node does not see: what they lay is worked out in modules
-      // of their own, which the coverage counts. So do the scripts a person runs by hand that drive
+      // of their own, which the coverage counts. So does the entry of the test host's reading of
+      // messages, whose reading the tests in Node cover. So do the scripts a person runs by hand that drive
       // the browsers — just look, just compare-prototype, just frame-time —: what they shoot,
       // compare and sum up is worked out in modules of their own, which the tests cover.
       exclude: [
         "**/*.test.ts",
+        "**/*.engines.ts",
         "**/*.check.ts",
         "scripts/look.ts",
         "scripts/compare-prototype.ts",
@@ -46,6 +47,7 @@ export default defineConfig({
         "drawing/*/main.ts",
         "template/dice/drawing.ts",
         "template/dice/main.ts",
+        "template/page.ts",
       ],
       reporter: ["lcovonly", "text-summary"],
     },

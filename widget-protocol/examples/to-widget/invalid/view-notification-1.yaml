@@ -1,0 +1,9 @@
+# error: required at #/params
+# No step.
+{
+  "jsonrpc": "2.0",
+  "method": "view",
+  "params": {
+    "option": 0
+  }
+}

@@ -1,0 +1,10 @@
+# error: unevaluatedProperties at #
+# mode as a request.
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "mode",
+  "params": {
+    "mode": "child"
+  }
+}

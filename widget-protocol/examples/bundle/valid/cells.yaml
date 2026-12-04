@@ -1,0 +1,7 @@
+# The bundle of the kind cells, which speaks the protocol 1.0.
+kind: cells
+kind_version: "2.0"
+protocol: "1.0"
+digest: "sha256:1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc"
+script: "sha256-IaAnC39moeTCWTPxOh5aG7tHV1eAcpMMgYkTH5xqquE="
+style: "sha256-PAHroRngDXnIK29l1wvF8QRNVoYYv0E3fm0UMgI/wrg="

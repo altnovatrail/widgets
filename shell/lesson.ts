@@ -6,7 +6,7 @@
 import { canonicalKey } from "../cores/key.js";
 import type { Json, Kind } from "../cores/kind.js";
 import { type Edge, type StateGraph, type StateNode, stateGraph } from "../cores/search.js";
-import type { Segment, StepView } from "../protocol/messages.js";
+import type { Segment, StepView } from "./messages.js";
 import type {
   Answers,
   ForkStage,
@@ -61,7 +61,7 @@ export function outcome(from: number | null, to: number | null): Outcome {
 
 /**
  * The whole state graph of a scene, read from its JSON, with its layers; undefined where the kind
- * refuses the scene or its graph passes the kind's limit.
+ * refuses the scene or its graph passes one of the kind's limits.
  */
 export function sceneGraph<Scene, State extends Json, Move extends Json>(
   kind: Kind<Scene, State, Move>,
@@ -81,8 +81,9 @@ export function sceneGraph<Scene, State extends Json, Move extends Json>(
 }
 
 /**
- * What the solver computes at a state from its scene's whole graph: the distance to the goal, each
- * move with its outcome, the best path and the layers; undefined where the graph lacks the state.
+ * What the solver computes at a state from its scene's whole graph: what the key asks, the distance
+ * to the goal and to any state that meets it, each move with its outcome, the best path and the
+ * layers; undefined where the graph lacks the state.
  */
 export function answersAt<State extends Json, Move extends Json>(
   { graph, layers }: Graph<State, Move>,
@@ -111,7 +112,14 @@ export function answersAt<State extends Json, Move extends Json>(
     current = graph.nodes[edge.to] as StateNode<State, Move>;
     best.push({ move: edge.move, state: current.state });
   }
-  return { distance: node.distance, next, best, layers };
+  return {
+    asks: graph.asks,
+    distance: node.distance,
+    nearest: node.nearest,
+    next,
+    best,
+    layers,
+  };
 }
 
 /** A lesson's segment, read and played. */
@@ -125,7 +133,7 @@ export class Walkthrough<Scene, State extends Json, Move extends Json> {
   /**
    * Reads a segment by the kind: each scene by its schema, each step's moves, its fork's moves and
    * its path by its rules, and on each scene with a goal that a step names its whole state graph,
-   * which must be within the kind's limit. A move is played at the count of moves before it, as a
+   * which must be within the kind's limits. A move is played at the count of moves before it, as a
    * module's build plays it, so the state a view lays is the one the build checked, whatever the
    * widget's version. Gives the first thing the kind refuses, with its JSON Pointer in init.
    */
@@ -223,7 +231,7 @@ export class Walkthrough<Scene, State extends Json, Move extends Json> {
     if (graph === undefined) {
       return {
         ok: false,
-        message: `the scene ${view.scene} passes the kind's limit of states at ${at(`/scenes/${view.scene}`)}`,
+        message: `the scene ${view.scene} passes the kind's limit of states or of work at ${at(`/scenes/${view.scene}`)}`,
       };
     }
     return {

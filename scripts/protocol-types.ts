@@ -1,7 +1,8 @@
-// The TypeScript types of the widget protocol, written from its JSON Schemas in protocol/schemas/:
-// a type for each definition under $defs, named by it in PascalCase, and one for each schema whose
-// root is a message. It reads only the keywords those schemas use, and refuses any other, so that
-// a schema it cannot type fails the test that writes protocol/messages.ts instead of typing it
+// The TypeScript types of the widget protocol, written from spec's JSON Schemas of its messages in
+// widget-protocol/schemas/: a type for each definition under $defs, named by it in PascalCase, and
+// one for each schema whose root is a message. It reads only the keywords those schemas use, and
+// refuses any other, so that a schema it cannot type fails the test that writes shell/messages.ts
+// instead of typing it
 // wrongly. The keywords that narrow a value but not its shape — a pattern, a bound, a count — narrow
 // no type: the schemas still check them.
 
@@ -168,9 +169,9 @@ function objectOf(s: Node, path: string, indent: string): string {
   return type;
 }
 
-const header = `// The types of the widget protocol's messages, written by scripts/protocol-types.ts from the
-// schemas of protocol/schemas/ — run \`just protocol-types\` after a change of a schema; never edit
-// this file by hand.
+const header = `// The types of the widget protocol's messages, written by scripts/protocol-types.ts from spec's
+// schemas in widget-protocol/schemas/ — run \`just protocol-types\` after \`just widget-protocol\`;
+// never edit this file by hand.
 
 /** Any value of JSON: a kind's scene, move, state or event, by the kind's own schema. */
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -183,7 +184,9 @@ export function protocolTypes(files: readonly SchemaFile[]): string {
   const versions = new Set<string>();
   const out: string[] = [header];
   for (const { file, schema } of files) {
-    const match = /\/protocol\/([0-9]+\.[0-9]+)\/([a-z-]+)\.schema\.json$/.exec(String(schema.$id));
+    const match = /\/widget-protocol\/([0-9]+\.[0-9]+)\/([a-z-]+)\.schema\.json$/.exec(
+      String(schema.$id),
+    );
     if (match?.[2] === undefined || `${match[2]}.schema.json` !== file) {
       throw new Error(`${file}: an $id that does not name the file, ${String(schema.$id)}`);
     }

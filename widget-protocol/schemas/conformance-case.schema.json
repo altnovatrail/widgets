@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/spec/widget-protocol/1.0/conformance-case.schema.json",
+  "title": "A case of the conformance tests",
+  "description": "One case of the conformance tests of the widget protocol, conformance/<side>/<case>.yaml: for the host's side, a document at the widgets' origin that breaks the protocol on purpose and what the host does with it; for the widget's side, what is posted to a widget and every answer it gives. A host or a widget conforms when it passes every case of its side.",
+  "type": "object",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/host_case"
+    },
+    {
+      "$ref": "#/$defs/widget_case"
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "host_case": {
+      "description": "A case of the host's side: the host opens the document as it opens a widget, and holds to what the case says.",
+      "type": "object",
+      "properties": {
+        "side": {
+          "description": "The side the case tests.",
+          "const": "host"
+        },
+        "title": {
+          "description": "What the case shows, in a sentence.",
+          "$ref": "#/$defs/sentence"
+        },
+        "document": {
+          "description": "The document the host opens in place of a bundle, by its name in conformance/documents/, without .html: served at the widgets' origin under a Content Security Policy that names its one script.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "must": {
+          "description": "What the host does.",
+          "$ref": "#/$defs/musts"
+        }
+      },
+      "required": [
+        "side",
+        "title",
+        "document",
+        "must"
+      ]
+    },
+    "widget_case": {
+      "description": "A case of the widget's side: the runner, in the host's place, posts the steps in order to a widget of the kind under test, then waits for the widget to settle, and the widget gives the answers listed and no other.",
+      "type": "object",
+      "properties": {
+        "side": {
+          "description": "The side the case tests.",
+          "const": "widget"
+        },
+        "title": {
+          "description": "What the case shows, in a sentence.",
+          "$ref": "#/$defs/sentence"
+        },
+        "steps": {
+          "description": "What is posted to the widget, in order.",
+          "type": "array",
+          "items": {
+            "description": "A step.",
+            "$ref": "#/$defs/step",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1
+        },
+        "answers": {
+          "description": "Every answer the widget gives to a request of the steps, over the port its parent passed, in the order of the requests: a request it does not name the widget leaves unanswered, and nothing is answered over another port.",
+          "type": "array",
+          "items": {
+            "description": "An answer.",
+            "$ref": "#/$defs/answer",
+            "unevaluatedProperties": false
+          }
+        },
+        "must": {
+          "description": "What the widget does besides its answers.",
+          "$ref": "#/$defs/musts"
+        }
+      },
+      "required": [
+        "side",
+        "title",
+        "steps",
+        "answers",
+        "must"
+      ]
+    },
+    "step": {
+      "description": "A message posted to the widget.",
+      "type": "object",
+      "properties": {
+        "over": {
+          "description": "Where it goes: window, posted to the widget's window; port, over the first port of the latest connect that the same sender posted, its parent or the neighbour.",
+          "enum": [
+            "window",
+            "port"
+          ]
+        },
+        "from": {
+          "description": "Who posts it: parent, the host's page; neighbour, a second frame of the same page, the frame of another widget.",
+          "enum": [
+            "parent",
+            "neighbour"
+          ]
+        },
+        "ports": {
+          "description": "On the window, how many ports of new channels go in the message's transfer list: one in the host's connect.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "scene": {
+          "description": "Whether the runner puts the scene of the kind under test into the message's params, as scene: a message of init is written with no scene, which only the kind knows.",
+          "type": "boolean"
+        },
+        "message": {
+          "description": "The message, as it is posted: any JSON, since a case may post what the protocol refuses."
+        }
+      },
+      "required": [
+        "over",
+        "from",
+        "message"
+      ]
+    },
+    "answer": {
+      "description": "An answer of the widget: to the request of the ID, its outcome, or an error of the code.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The ID of the request answered, or null.",
+          "oneOf": [
+            {
+              "$ref": "envelope.schema.json#/$defs/rpc_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "description": "The answer that is a result: ready to init; done, refused or stale to call.",
+          "enum": [
+            "ready",
+            "done",
+            "refused",
+            "stale"
+          ]
+        },
+        "error": {
+          "description": "The answer that is an error: its code of JSON-RPC.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "outcome"
+          ]
+        },
+        {
+          "required": [
+            "error"
+          ]
+        }
+      ]
+    },
+    "musts": {
+      "description": "What the side under test MUST do, each a sentence.",
+      "type": "array",
+      "items": {
+        "description": "A sentence.",
+        "$ref": "#/$defs/sentence"
+      },
+      "minItems": 1
+    },
+    "sentence": {
+      "description": "A sentence in English.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    }
+  }
+}

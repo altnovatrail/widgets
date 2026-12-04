@@ -1,0 +1,43 @@
+{
+  "side": "widget",
+  "title": "A widget refuses an init of another major version, naming its own.",
+  "steps": [
+    {
+      "over": "window",
+      "from": "parent",
+      "ports": 1,
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect"
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "scene": true,
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "init",
+        "params": {
+          "protocol": "2.0",
+          "mode": "child",
+          "seed": "42",
+          "language": "en",
+          "theme": "light",
+          "reduced_motion": false
+        }
+      }
+    }
+  ],
+  "answers": [
+    {
+      "id": 1,
+      "error": -32001
+    }
+  ],
+  "must": [
+    "Reads the protocol version of init before the rest of its params.",
+    "Names its own protocol version in the error's data, and lays no scene."
+  ]
+}

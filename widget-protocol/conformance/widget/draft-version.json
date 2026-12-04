@@ -1,0 +1,42 @@
+{
+  "side": "widget",
+  "title": "A widget refuses an init of the draft's major version 0.",
+  "steps": [
+    {
+      "over": "window",
+      "from": "parent",
+      "ports": 1,
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect"
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "scene": true,
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "init",
+        "params": {
+          "protocol": "0.3",
+          "mode": "child",
+          "seed": "42",
+          "language": "en",
+          "theme": "light",
+          "reduced_motion": false
+        }
+      }
+    }
+  ],
+  "answers": [
+    {
+      "id": 1,
+      "error": -32001
+    }
+  ],
+  "must": [
+    "Takes no version of the draft, whose major version is 0, and names its own in the error's data."
+  ]
+}

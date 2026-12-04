@@ -1,0 +1,10 @@
+# Two bundles withdrawn, the older first.
+withdrawn:
+  - kind: cells
+    kind_version: "1.0"
+    digest: "sha256:1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc"
+    reason: dangerous_bundle
+  - kind: cells
+    kind_version: "1.1"
+    digest: "sha256:7545ef72e70af6b7d77f5a82182930dc11ce4d0e4d61fec997abd8520b3d8081"
+    reason: wrong_key
