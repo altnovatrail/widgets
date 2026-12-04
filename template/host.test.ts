@@ -1,7 +1,9 @@
 // The test host but for the browsers: its page and what each origin answers, under which CSP; the
 // routes that refuse everything else; the engines a run takes; and the check of a widget's messages
 // against the protocol.
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { parse } from "yaml";
 import { type Bundle, bundle, kinds, policy } from "../scripts/bundle.ts";
@@ -10,6 +12,7 @@ import { answersOf, cases, ENGINES, engines, reply, TEST_KIND, testKind } from "
 import {
   answer,
   digest,
+  firstScene,
   HOST,
   hostPage,
   hostPolicy,
@@ -48,6 +51,21 @@ describe("the host's page", () => {
     const scenes = vectorScenes("cells");
     expect(scenes.map((s) => s.name)).toContain("fold-4x4-a1");
     expect(scenes.map((s) => s.name)).not.toContain("invalid");
+  });
+
+  test("opens the first scene vector with a start, and names a kind that has none", () => {
+    expect(firstScene("cells")).toEqual(vectorScenes("cells")[0]?.scene);
+    const repository = mkdtempSync(join(tmpdir(), "host-"));
+    try {
+      const folder = join(repository, "kinds", "bare", "vectors");
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(join(folder, "no-start.json"), JSON.stringify({ scene: { rows: 1 } }));
+      expect(() => firstScene("bare", repository)).toThrow(
+        "the kind bare has no scene vector with a start in kinds/bare/vectors/",
+      );
+    } finally {
+      rmSync(repository, { recursive: true, force: true });
+    }
   });
 
   test("lays its form where a person opens it, and none for the tests", () => {
@@ -352,6 +370,20 @@ describe("the conformance of a widget's messages", () => {
       error: { code: -32001, message: "no", data: { protocol: "1.0" } },
     };
     expect(conformed({ document: "cells.html", sent: [init], received: [error] })).toEqual([]);
+  });
+
+  test("takes an answer to each request of an ID the host sent twice, in the order sent", () => {
+    const again = { ...call, id: 1 };
+    const done = { ...example("done-response"), id: 1, result: { outcome: "done", version: 0 } };
+    expect(
+      conformed({ document: "cells.html", sent: [init, again], received: [ready, done] }),
+    ).toEqual([]);
+    expect(conformed({ document: "cells.html", sent: [init, again], received: [ready] })).toEqual([
+      "call 1 is never answered",
+    ]);
+    expect(
+      conformed({ document: "cells.html", sent: [init, again], received: [ready, done, done] }),
+    ).toEqual(["message 2 (answer to 1) answers no request the host sent"]);
   });
 });
 

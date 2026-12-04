@@ -104,9 +104,10 @@ test("deals the vectors among the shares by weight, the heaviest first to the li
 
 let built: Bundle;
 
+// Built beside the other files' browsers, under whose load it can pass a hook's ten seconds.
 beforeAll(async () => {
   built = await bundle("cells");
-});
+}, 60_000);
 
 // Each engine starts once for its tests, which wait on the widget's messages.
 const slow = { timeout: 60_000 };

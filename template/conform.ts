@@ -70,8 +70,10 @@ const record = (value: unknown): Kept =>
 export class Conformance {
   readonly #check: Check;
   // The requests not yet answered, by their IDs, and those whose ID cannot be read, which the
-  // widget answers with an ID of null, in the order they were sent.
-  readonly #asked = new Map<unknown, Kept>();
+  // widget answers with an ID of null, in the order they were sent. The host chooses its IDs and
+  // the protocol does not make them unique, so the requests of one ID wait in the order they were
+  // sent, which is the order the widget answers them in.
+  readonly #asked = new Map<unknown, Kept[]>();
   readonly #unreadable: Kept[] = [];
   #version: number | undefined;
   #index = 0;
@@ -84,8 +86,8 @@ export class Conformance {
   sent(message: unknown): void {
     const kept = record(message);
     if (!("id" in kept)) return;
-    if (this.#check("envelope", "rpc_id", kept.id).length === 0) this.#asked.set(kept.id, kept);
-    else this.#unreadable.push(kept);
+    if (this.#check("envelope", "rpc_id", kept.id).length > 0) this.#unreadable.push(kept);
+    else this.#asked.set(kept.id, [...(this.#asked.get(kept.id) ?? []), kept]);
   }
 
   /** A message the widget sent over its port, and what breaks it. */
@@ -146,7 +148,9 @@ export class Conformance {
   /** The requests the widget has not answered. */
   unanswered(): string[] {
     return [
-      ...[...this.#asked].map(([id, request]) => `${request.method ?? ""} ${String(id)}`),
+      ...[...this.#asked].flatMap(([id, requests]) =>
+        requests.map((request) => `${request.method ?? ""} ${String(id)}`),
+      ),
       ...this.#unreadable.map((request) => `${request.method ?? ""} of an unreadable ID`),
     ].map((request) => `${request} is never answered`);
   }
@@ -155,8 +159,9 @@ export class Conformance {
   // of null, the first request whose ID could not be read.
   #answered(answer: Kept): Kept | undefined {
     if (answer.id === null && answer.error !== undefined) return this.#unreadable.shift();
-    const request = this.#asked.get(answer.id);
-    this.#asked.delete(answer.id);
+    const waiting = this.#asked.get(answer.id);
+    const request = waiting?.shift();
+    if (waiting?.length === 0) this.#asked.delete(answer.id);
     return request;
   }
 }

@@ -23,12 +23,12 @@ import {
   testKind,
   widgetFrame,
 } from "./harness.ts";
-import { type OpenOptions, PAGE_WIDTH, type Page, PHONE_WIDTH, vectorScenes } from "./host.ts";
+import { firstScene, type OpenOptions, PAGE_WIDTH, type Page, PHONE_WIDTH } from "./host.ts";
 
 const slow = { timeout: 60_000 };
 
 const cases = kinds().flatMap((kind) =>
-  engines().map((engine) => ({ kind, engine, scene: vectorScenes(kind)[0]?.scene })),
+  engines().map((engine) => ({ kind, engine, scene: firstScene(kind) })),
 );
 
 describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene }) => {

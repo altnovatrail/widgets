@@ -18,8 +18,13 @@ bin := "node_modules/.bin"
 
 # Run the five checks CI runs, before a pull request: ci-lint first, which fails the most often and
 # at once, then ci-test and ci-engines side by side, as CI runs them, their outputs interleaved,
-# then the two that read the lock file.
-ci: ci-lint _browsers ci-vuln ci-licenses
+# then the two that read the lock file. It refuses to start while the environment names ENGINES,
+# which would narrow ci-engines to them and pass without the others.
+ci: _every-engine ci-lint _browsers ci-vuln ci-licenses
+
+[private]
+_every-engine:
+    @if [[ -n "${ENGINES:-}" ]]; then echo "just ci runs every engine: unset ENGINES ($ENGINES) first" >&2; exit 1; fi
 
 # The two checks with the browsers at once: their tests wait on the widget's frames rather than
 # work, so the machine runs both in the time of the slower.
@@ -77,8 +82,8 @@ ci-vuln:
 ci-licenses:
     {{ quote(just_executable()) }} -f spec/justfile licenses-check-repo package-lock.json licenses.json
     {{ quote(just_executable()) }} -f spec/justfile release-verify-npm package-lock.json
-    diff <(cd spec/widget-protocol && find . -type f ! -path ./README.md | sort | xargs sha256sum) \
-        <(cd widget-protocol && find . -type f | sort | xargs sha256sum)
+    diff <(cd spec/widget-protocol && find . -type f ! -path ./README.md -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) \
+        <(cd widget-protocol && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum)
 
 # Build the package into lib/: the layer's JavaScript and its declarations, by the layer's own
 # program. lib/ is emptied first, so that no file of an older build ships.
@@ -88,10 +93,10 @@ build: _install
 
 # Write the files of a release into dist/, emptied first, as .github's shared release builds them in
 # the stage toolchain-core on the commit's tree alone: the package's archive at the version's number,
-# checked from that very archive, each kind's bundle and handles, withdrawn-bundles.json, LICENSE
-# and SHA256SUMS, whose sums it prints. The version is v<major>.<minor>.<patch>; previous is the
+# checked from that very archive, each kind's bundle, bundle's file and handles,
+# withdrawn-bundles.json, LICENSE and SHA256SUMS, whose sums it prints. The version is v<major>.<minor>.<patch>; previous is the
 # withdrawn-bundles.json of the release before, which the shared release has checked, or "" at the
-# first release: `just release-files v0.1.0 ""` tries a release here.
+# first release: `just release-files v0.2.0 ""` tries a release here.
 release-files version previous: build
     node scripts/release.ts {{ quote(version) }} {{ quote(previous) }}
 

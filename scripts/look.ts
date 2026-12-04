@@ -276,14 +276,10 @@ export async function serve(port: number): Promise<import("node:http").Server> {
 
 if (import.meta.main) {
   const [command, ...rest] = process.argv.slice(2);
-  if (command === "shots" && rest[0] !== undefined) {
-    const names = rest.slice(1);
-    const phone = names.includes("--phone");
-    await shots(
-      rest[0],
-      names.filter((n) => n !== "--phone"),
-      phone ? PHONE_WIDTH : undefined,
-    );
+  // The flag stands anywhere among the words, so that it is never taken for the folder.
+  const words = rest.filter((word) => word !== "--phone");
+  if (command === "shots" && words[0] !== undefined) {
+    await shots(words[0], words.slice(1), words.length < rest.length ? PHONE_WIDTH : undefined);
   } else if (command === "serve") {
     const server = await serve(Number(rest[0] ?? "8040"));
     const { port } = server.address() as import("node:net").AddressInfo;

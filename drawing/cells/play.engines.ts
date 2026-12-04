@@ -392,9 +392,10 @@ export function playShare(url: string): void {
   const sampled = vectors.filter(({ file }) => SAMPLE.includes(file));
 
   let built: Bundle;
+  // Built beside the other files' browsers, under whose load it can pass a hook's ten seconds.
   beforeAll(async () => {
     built = await bundle("cells");
-  });
+  }, 60_000);
 
   describe.each(engines())(
     `the vectors of cells, share ${share + 1} of ${files.length}, in %s`,

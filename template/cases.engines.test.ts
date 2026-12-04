@@ -15,7 +15,7 @@ import {
   type TestHost,
   testKind,
 } from "./harness.ts";
-import { OUTSIDE, type Page, READY_AT_LEAST, READY_WITHIN, vectorScenes } from "./host.ts";
+import { firstScene, OUTSIDE, type Page, READY_AT_LEAST, READY_WITHIN } from "./host.ts";
 import { INSIDE_TARGET } from "./rogues.ts";
 
 const slow = { timeout: 60_000 };
@@ -146,7 +146,7 @@ test("every case of spec's host side has its test", () => {
 });
 
 const plays = kinds().flatMap((kind) =>
-  engines().map((engine) => ({ kind, engine, scene: vectorScenes(kind)[0]?.scene })),
+  engines().map((engine) => ({ kind, engine, scene: firstScene(kind) })),
 );
 
 describe.each(plays)("spec's widget cases on $kind in $engine", ({ kind, engine, scene }) => {

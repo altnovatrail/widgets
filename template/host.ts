@@ -18,12 +18,12 @@ import { fileURLToPath } from "node:url";
 import { type Bundle, policy, scriptOf } from "../scripts/bundle.ts";
 import { protocolVersion } from "../shell/messages.ts";
 import type { Kept, Session } from "./conform.ts";
-import { HOST, WIDGETS } from "./origins.ts";
+import { type Answer, HOST, routeOrigins, WIDGETS } from "./origins.ts";
 import { NEIGHBOUR, type Rogue, rogues } from "./rogues.ts";
 
 export type { Kept, Session } from "./conform.ts";
 
-export { HOST, OUTSIDE, WIDGETS } from "./origins.ts";
+export { type Answer, HOST, OUTSIDE, routeOrigins, WIDGETS } from "./origins.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
@@ -48,13 +48,6 @@ export interface Scene {
   readonly scene: unknown;
 }
 
-/** What an origin answers for a path. */
-export interface Answer {
-  readonly status: number;
-  readonly headers: Readonly<Record<string, string>>;
-  readonly body: string;
-}
-
 /** The scenes of the vectors of a kind that it takes: each vector's scene, by its file's name. */
 export function vectorScenes(kind: string, repository: string = root): Scene[] {
   const folder = join(repository, "kinds", kind, "vectors");
@@ -64,6 +57,18 @@ export function vectorScenes(kind: string, repository: string = root): Scene[] {
     .map((file) => ({ file, vector: JSON.parse(readFileSync(join(folder, file), "utf8")) }))
     .filter(({ vector }) => vector.start !== undefined)
     .map(({ file, vector }) => ({ name: basename(file, ".json"), scene: vector.scene }));
+}
+
+/**
+ * The scene of a kind's first scene vector with a start, which the scenarios and spec's widget
+ * cases open; it throws where the kind has none, rather than open the widget on no scene.
+ */
+export function firstScene(kind: string, repository: string = root): unknown {
+  const first = vectorScenes(kind, repository)[0];
+  if (first === undefined) {
+    throw new Error(`the kind ${kind} has no scene vector with a start in kinds/${kind}/vectors/`);
+  }
+  return first.scene;
 }
 
 /** The CSP source of a text by its SHA-256 digest. */
@@ -453,31 +458,6 @@ export function roguePolicy(rogue: Rogue): string {
     "base-uri 'none'",
     "form-action 'none'",
   ].join("; ");
-}
-
-/**
- * A Playwright context's routes: each request an answer gives is answered, after the delay it
- * names, and every other one is refused, so that nothing reaches the network. Each URL requested,
- * answered or not, is kept in `requested`.
- */
-export async function routeOrigins(
-  context: import("playwright").BrowserContext,
-  answers: (origin: string, path: string) => Answer | undefined,
-  options: { readonly requested?: string[]; readonly delay?: (path: string) => number } = {},
-): Promise<void> {
-  await context.route("**/*", async (request) => {
-    const url = new URL(request.request().url());
-    options.requested?.push(url.href);
-    const given = answers(url.origin, url.pathname);
-    if (given === undefined) return request.abort();
-    const wait = options.delay?.(url.pathname) ?? 0;
-    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-    return request.fulfill({
-      status: given.status,
-      headers: { ...given.headers },
-      body: given.body,
-    });
-  });
 }
 
 /** The routes of the host's page and the widgets' origin. */

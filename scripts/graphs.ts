@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { routeOrigins } from "../template/host.ts";
+import { routeOrigins } from "../template/origins.ts";
 
 const NAME = "@altnovatrail/widgets";
 
