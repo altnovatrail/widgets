@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R62.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R63.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -538,7 +538,7 @@
 - the reply's loop in the host's page — a rule of the host that only the engines could test;
 - the scenarios of the handles in `drawing/cells/engines.test.ts` — they hold the host's side of a call and a view, which is the test host's.
 
-— *Consequence:* `template/dice/`; `template/harness.ts`; `template/conform.ts`; `template/engines.test.ts`; `template/line.engines.test.ts`; `template/host.test.ts`; `scripts/bundle.ts`; `scripts/purity.test.ts`; `scripts/show-imports.test.ts`; `tsconfig.drawing.json`; `tsconfig.node.json`; `biome.json`; `vitest.config.ts`; `.claude/rules/template.md`; `.claude/rules/drawing.md`; `CLAUDE.md`; `docs/architecture.md`.
+— *Consequence:* `template/dice/`; `template/harness.ts`; `template/conform.ts`; `template/engines.test.ts`; `template/cells.engines.test.ts`; `template/line.engines.test.ts`; `template/cards.engines.test.ts`; `template/scenarios.engines.ts`; `template/host.test.ts`; `scripts/bundle.ts`; `scripts/purity.test.ts`; `scripts/show-imports.test.ts`; `tsconfig.drawing.json`; `tsconfig.node.json`; `biome.json`; `vitest.config.ts`; `.claude/rules/template.md`; `.claude/rules/drawing.md`; `CLAUDE.md`; `docs/architecture.md`.
 
 ## The release
 
@@ -1171,7 +1171,7 @@
 ## The test host's scenarios of `line`
 
 **R54. The test host plays the handles and a lesson of `line` in a file of its own, `template/line.engines.test.ts`: one reply that plays a move of each operation and is taken back by one undo; child mode on a task's scene, where the shell's handles and the count pass and every move and showing of the solver is refused, then grown-up mode and a stale call; and the lesson on counting gaps — a fence on the open line and a flowerbed on the ring —, its fork of points or gaps a move, its fork of a line or a ring a step of another scene laid by `view`.**
-- **The file.** The scenarios of `line` beside those of `cells` in `template/engines.test.ts`, each with a browser of its own; the move a kind's rules give in Node, `played`, is the harness's, which both read.
+- **The file.** The scenarios of `line` beside those of `cells`, each kind's in a file of its own with a browser of its own; the move a kind's rules give in Node, `played`, is the harness's, and the host's acts the scenarios share are `template/scenarios.engines.ts`, which every kind's file reads.
 - **The handles.** On a line that allows posts, cuts and a jumper, with no goal, one reply in grown-up mode: a highlight, `post`, `cut`, `jump` and `show_count`, each change the tutor's, the batch taken back by the learner's one undo. On the course's fence of eight posts in child mode, a highlight, the count and `clear` done, `post` refused, and each of the four showings of the solver refused alone; once `mode` opens grown-up mode, a post, the best path and a post done, and after the learner's post by touch a reply to the version before it stopped at its move as stale.
 - **The lesson** is the segment the survey of the course names for `counting-gaps`, a fence built on posts, gaps and length, asking which is counted, points or gaps, and whether the line is open or closed: the course's fence of eight posts and its eight bushes round a flowerbed as the scenes; a first step that lets the learner play; a step of two posts, the gap between them highlighted and the distance shown, whose fork's option that is a move plants a post between them, its other option a text; and a step of the same two posts on the ring, both gaps highlighted, the gap past the last post among them. `view` lays each, the option with no move dropped, the learner's undo stopped at the view, the tutor's post run in child mode, and on the ring every part changed at its view.
 
@@ -1184,7 +1184,7 @@
 - a lesson on scenes written for the test — the course's fence and flowerbed are the scenes a lesson on counting gaps will name, and their keys are proved by the vectors;
 - `played` copied into each file — two texts of one rule.
 
-— *Consequence:* `template/line.engines.test.ts`; `template/engines.test.ts`; `template/harness.ts`; `.claude/rules/template.md`; `docs/architecture.md`.
+— *Consequence:* `template/line.engines.test.ts`; `template/cells.engines.test.ts`; `template/scenarios.engines.ts`; `template/engines.test.ts`; `template/harness.ts`; `.claude/rules/template.md`; `docs/architecture.md`.
 
 ## Motion in the engines' tests on real time
 
@@ -1328,3 +1328,22 @@
 - the answer's ring outside its card at a distance of its own — on a phone it would cross the neighbouring cards.
 
 — *Consequence:* `kinds/cards/cards.handles.json`; `drawing/cards/handles.ts`; `drawing/cards/widget.ts`; `drawing/cards/showing.ts`; `drawing/cards/cardsDrawing.ts`; `drawing/cards/text.ts`; `drawing/cards/style.css`; `drawing/cards/handles.test.ts`; `drawing/cards/showing.test.ts`; `drawing/cards/widget.test.ts`; `drawing/cards/engines.test.ts`; `.claude/rules/drawing.md`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The test host's scenarios of `cards`
+
+**R62. The test host plays the handles and a lesson of `cards` in a file of its own, `template/cards.engines.test.ts`, and moves those of `cells` from `template/engines.test.ts` into `template/cells.engines.test.ts`, every kind's file reading the host's acts from `template/scenarios.engines.ts`: the lesson's stages laid by `view`, each hint of the lesson's data one call of `highlight` on its step's part; child mode and grown-up mode on a task's scene; a reply of choices taken back by one undo and stopped at a stale call; and the tutor's choice and `reset` in the segment.**
+- **The lesson** is the mockup's, on its scene vectors: the riddle of Bips, where the learner taps a creature; the key's four steps, the first three on its five creatures alone and the fourth on the same with the table of signs, whose creatures keep their boxes, so the pen's marks of the steps before stay on them; the fork; the three tasks to recognise, where the learner taps one; and the box. The stage the learner solves alone is a task's segment, not the lesson's. A stage opened again from the stages lays its view afresh.
+- **A hint** is what «Подсказка» shows, the mockup's: the group of Bips on the riddle and the box, card A on the key's second and third steps and on the fork, the row of A on the key's fourth. The host sends it as one call of `highlight`, a batch of its own, at the version now, as the protocol has a call come from a lesson's data; child mode passes it as any call of the class `show`; a card's mark carries the tag «Pip shows», a group's and a row's none; the next view takes it away; and a hint that names a part its step does not lay is refused `bad-arguments`.
+- **The handles.** On the odd one out, a task's scene only for the pen, child mode passes `highlight`, `camera` and `clear` and refuses `choose` and `show_answer` alone; once `mode` opens grown-up mode the answer shows and a choice is refused `not-choosable`, and child mode brought back takes the answer away. On the fork by taps in grown-up mode, a reply of two choices, a highlight and the answer, each choice the tutor's, taken back whole by the learner's one undo, and after the learner's tap a reply to the version before it stopped at its choice as stale. In the segment, in child mode, the tutor's choice and its `reset`, which lays the step's view, and the learner's undo, which takes the reset back.
+- **The learner's undo** on a panel of `cards`, which lays no bar, is Ctrl and Z in the widget's document; on `cells` and `line` it is the bar's button.
+
+— *Why:* the drawing's tests hold what a tap and each handle lay on the panel, but not a lesson's stages through `view` nor a hint as the platform's host sends it, which only the bundle in the engines holds as the host meets it. The mockup gives the stages, the scenes and the part each hint shows, so the scenarios are the lesson the author asked for, not scenes written for the test. The key's table comes at its fourth step, so that step lays another scene; the cards above the table stand where they stood, which the pen's marks of the first three steps need. A hint is a call of the class `show`, the one class the tutor may call on a task's scene in child mode; as a batch of its own it closes the reply before it and is closed by the next, as a reply's highlight is. The three kinds' files repeated one setup of the browser and the same acts of the host, which a module they share writes once.
+
+— *Rejected:*
+- the scenarios of `cards` in `template/engines.test.ts` or in one file with another kind's — one file played by one worker;
+- the key's four steps on one scene with the table — the table would stand under the first three steps, which the mockup draws without it;
+- a hint as a step's highlighted parts — those are laid by the view and stay while the state is the view's, while «Подсказка» shows a part on the learner's ask, and the protocol has a lesson's hint come as a call;
+- a hint sent within the tutor's last batch — a learner's ask is no reply of the tutor's, and a batch is one reply's, one step of the widget's undo;
+- the setup of the browser and the host's acts written again in each kind's file — three texts of one act.
+
+— *Consequence:* `template/cards.engines.test.ts`; `template/cells.engines.test.ts`; `template/scenarios.engines.ts`; `template/line.engines.test.ts`; `template/engines.test.ts`; `.claude/rules/template.md`; `docs/architecture.md`; `run/QUESTIONS.md`.
