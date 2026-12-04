@@ -2,10 +2,11 @@
 // host opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look alone
 // run —, played by touch on the parts the widget reports: every target a finger's size, a tap that
 // chooses and one that lets go, the ring and the tag of the card chosen, a card no tap chooses,
-// the keys, the tutor's camera and highlights, the settings, and the table at a phone's width. The
-// scene vectors themselves are played by the files of their shares, `vectors-<n>.engines.test.ts`,
-// as play.engines.ts splits them. Every message the widget sends is held to the protocol by the
-// test host. The engines are those the environment's ENGINES names, all three without it.
+// the keys, the tutor's camera, highlights and handles, the settings, and the table at a phone's
+// width. The scene vectors themselves are played by the files of their shares,
+// `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every message the widget sends
+// is held to the protocol by the test host. The engines are those the environment's ENGINES
+// names, all three without it.
 
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { cards } from "../../kinds/cards/index.ts";
@@ -16,6 +17,7 @@ import {
   engines,
   launch,
   parts as partsOf,
+  quiet,
   messages as sentBy,
   settled,
   type TestHost,
@@ -176,7 +178,7 @@ describe.each(engines())("the bundle of cards in %s", (engine) => {
   });
 
   test(
-    "marks the parts the tutor highlights: a group, a card, an option and a cell",
+    "marks the parts the tutor highlights, a card with «Pip shows»: a group, a card, an option and a cell",
     slow,
     async () => {
       await open(named("riddle.json").scene);
@@ -186,6 +188,7 @@ describe.each(engines())("the bundle of cards in %s", (engine) => {
       const frame = await widgetFrame(tab);
       await frame.locator("rect.mark.highlight").first().waitFor();
       expect(await frame.locator("rect.mark.highlight").count()).toBe(3);
+      expect(await frame.locator("g.tag.pip text").allTextContents()).toEqual(["Pip shows"]);
       await open(named("key.json").scene);
       expect(await call("highlight", { parts: ["cell:A:horns", "row:B"] }, 0, 1)).toMatchObject({
         result: { outcome: "done" },
@@ -196,11 +199,43 @@ describe.each(engines())("the bundle of cards in %s", (engine) => {
     },
   );
 
+  test(
+    "shows the answer with the table's ticks and crosses, and takes it away at clear",
+    slow,
+    async () => {
+      await open(named("key.json").scene);
+      expect(await call("show_answer", {}, 0, 1)).toMatchObject({
+        result: { outcome: "done", version: 0 },
+      });
+      const frame = await widgetFrame(tab);
+      await frame.locator("rect.mark.answer").first().waitFor();
+      expect(await frame.locator("rect.mark.answer").count()).toBe(1);
+      expect(await frame.locator("g.table path.tick").count()).toBe(5);
+      expect(await frame.locator("g.table path.cross").count()).toBe(5);
+      expect(await call("clear", {}, 0, 2)).toMatchObject({ result: { outcome: "done" } });
+      await frame.locator("rect.mark.answer").waitFor({ state: "detached" });
+      expect(await frame.locator("g.table path").count()).toBe(0);
+      expect(await states()).toHaveLength(0);
+    },
+  );
+
+  test("chooses by the tutor's handle as by a tap, in grown-up mode", slow, async () => {
+    await open(named("riddle.json").scene);
+    expect(await call("choose", { part: "C" }, 0, 1)).toMatchObject({
+      result: { outcome: "done", version: 1 },
+    });
+    expect(await stateAt(1)).toEqual({ chosen: ["C"] });
+    const frame = await widgetFrame(tab);
+    expect(await frame.locator("g.tag text").textContent()).toBe("my choice");
+  });
+
   test("lays the table at a phone's width as the mockup's, 30 + 76 + 76 by 28", slow, async () => {
     await open(named("key.json").scene);
     const wide = await width("390px");
     try {
-      await settled(tab);
+      // The parts the widget last sent may still be those of the wider panel: wait until it has
+      // taken the new width and sent nothing more.
+      await quiet(tab);
       const at = await parts();
       const room = ROOM.phone.table;
       const cell = at.get("cell:A:horns") as Box;

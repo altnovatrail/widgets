@@ -76,6 +76,34 @@
         "unevaluatedProperties": false
       },
       "class": "rewind"
+    },
+    {
+      "name": "choose",
+      "description": "Choose a card or an option by its ID, as the learner would by a tap: where a tap chooses one, the choice moves to it; where taps choose many, it is added to them; one chosen already is let go. Refused where the scene has no such card or option, or where no tap of the scene chooses it. The learner can undo it.",
+      "inputSchema": {
+        "description": "The card or the option to choose.",
+        "type": "object",
+        "properties": {
+          "part": {
+            "description": "The ID of the card or the option, as the widget's parts give it.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,23}$"
+          }
+        },
+        "required": ["part"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer the solver reads off the scene: ring the cards that meet the goal, and put a tick in each cell of the table of signs whose card fits its column's sign and a cross in the others. It chooses nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
     }
   ]
 }

@@ -1,7 +1,7 @@
-// The panel's words in the interface language: the tag of the card chosen, the parts' labels for
-// a screen reader and the log of calls, what the panel says to a screen reader of the card the
-// keys reach and of a tap the rules refused, and what it says of the solver where a lesson's step
-// asks. A language it lacks falls back to English.
+// The panel's words in the interface language: the tags of the card chosen and of a card the
+// tutor shows, the parts' labels for a screen reader and the log of calls, what the panel says to
+// a screen reader of the card the keys reach and of a tap the rules refused, and what it says of
+// the solver where a lesson's step asks. A language it lacks falls back to English.
 
 export type Language = "en" | "ru";
 
@@ -24,6 +24,7 @@ const reasons: Record<Language, Record<string, string>> = {
 const words = {
   en: {
     chosenTag: "my choice",
+    pipShows: "Pip shows",
     chosen: "chosen",
     refused: "That tap is not allowed.",
     panel: "Cards.",
@@ -42,6 +43,7 @@ const words = {
   },
   ru: {
     chosenTag: "мой выбор",
+    pipShows: "Пип показывает",
     chosen: "выбрано",
     refused: "Так выбрать нельзя.",
     panel: "Карточки.",

@@ -1,9 +1,10 @@
 // The panel of cards as SVG in the widget's document: the groups and their cards, each creature
 // drawn from its picture, the options as pills, the table of signs and the hairlines between the
 // sections; the card chosen ringed in blue with its tag; the learner's taps and keys as moves; and
-// the marks of a lesson's step, the tutor's highlights and the keys' cursor. What lies where and
-// what a touch means is worked out in layout.ts, picture.ts, gesture.ts and showing.ts; this module
-// lays it and listens. Nothing moves: a tap lays the panel anew at once.
+// the marks of a lesson's step, the tutor's highlights with the tag «Pip shows» on a card, the
+// answer the tutor shows with the table's ticks and crosses, and the keys' cursor. What lies where
+// and what a touch means is worked out in layout.ts, picture.ts, gesture.ts and showing.ts; this
+// module lays it and listens. Nothing moves: a tap lays the panel anew at once.
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
 import type { Size } from "../../shell/messages.js";
 import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../../shell/widget.js";
@@ -22,7 +23,19 @@ import { layerKeeper, type Mark } from "../solver.js";
 import { cursorStep, keyMove, tap } from "./gesture.js";
 import { type Layout, layout, partBoxes, type Text } from "./layout.js";
 import { creature, type Shape } from "./picture.js";
-import { chosenOf, chosenTag, markBox, panelLines, panelMarks, panelParts } from "./showing.js";
+import {
+  type AnswerShown,
+  cellMark,
+  chosenOf,
+  chosenTag,
+  markBox,
+  panelLines,
+  panelMarks,
+  panelParts,
+  pipTag,
+  pipTagged,
+  type Showings,
+} from "./showing.js";
 import { type Language, language, refusal, text } from "./text.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -30,7 +43,7 @@ const SVG = "http://www.w3.org/2000/svg";
 /** The panel's width before the widget has one: the test host's. */
 const NOMINAL = 640;
 
-export class CardsDrawing implements Drawing<Scene, State, Move> {
+export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
   readonly #doc: Document;
   readonly #surface: Surface<Move>;
   #view?: View<Scene, State, Move>;
@@ -41,6 +54,8 @@ export class CardsDrawing implements Drawing<Scene, State, Move> {
   #status?: HTMLElement;
   #solver?: HTMLElement;
   #highlights: readonly string[] = [];
+  /** The answer the tutor shows, until clear or another scene. */
+  #answer?: AnswerShown;
   readonly #layer = layerKeeper<State>();
   #framed?: Box;
   /** The parts the camera frames, so a new width frames them again on its layout. */
@@ -117,6 +132,7 @@ export class CardsDrawing implements Drawing<Scene, State, Move> {
       this.#focus = 0;
       this.#framed = undefined;
       this.#cameraParts = [];
+      this.#answer = undefined;
       this.#layout = layout(view.scene, this.#width());
     }
     this.#view = view;
@@ -168,6 +184,12 @@ export class CardsDrawing implements Drawing<Scene, State, Move> {
     if (this.#framed !== undefined) this.#owed = true;
     this.#framed = undefined;
     this.#cameraParts = [];
+    this.#answer = undefined;
+    this.#lay();
+  }
+
+  answer(shown: AnswerShown): void {
+    this.#answer = shown;
     this.#lay();
   }
 
@@ -272,7 +294,7 @@ export class CardsDrawing implements Drawing<Scene, State, Move> {
     const taps = scene.choosable.length > 0;
     const cursor =
       this.#doc.activeElement === svg && taps ? scene.choosable[this.#focus] : undefined;
-    const marks = panelMarks(view.lesson, this.#highlights, cursor);
+    const marks = panelMarks(view.lesson, this.#answer?.parts ?? [], this.#highlights, cursor);
     const lines = panelLines(
       scene,
       view.lesson,
@@ -289,7 +311,9 @@ export class CardsDrawing implements Drawing<Scene, State, Move> {
     svg.setAttribute("height", String(l.height));
     const framed = this.#framed ?? whole(l);
     svg.setAttribute("viewBox", `${framed.x} ${framed.y} ${framed.width} ${framed.height}`);
-    svg.replaceChildren(...this.#panel(scene, chosenOf(scene, view.state), l, marks));
+    const chosen = chosenOf(scene, view.state);
+    const shown = new Set(pipTagged(scene, l, this.#highlights, chosen));
+    svg.replaceChildren(...this.#panel(scene, chosen, shown, l, marks));
     if (this.#owed) {
       this.#owed = false;
       this.#surface.settled();
@@ -297,10 +321,12 @@ export class CardsDrawing implements Drawing<Scene, State, Move> {
   }
 
   // What the panel draws, back to front: the hairlines, the headings, the cards, the options, the
-  // table, the marks, and the tag of the card chosen over all.
+  // table with the answer's ticks and crosses, the marks, and the tags of the cards chosen and
+  // shown over all.
   #panel(
     scene: Scene,
     chosen: ReadonlySet<string>,
+    shown: ReadonlySet<string>,
     l: Layout,
     marks: readonly Mark[],
   ): SVGElement[] {
@@ -359,10 +385,9 @@ export class CardsDrawing implements Drawing<Scene, State, Move> {
             15.5,
           ),
         );
-        const tag = chosenTag(b, said.chosenTag, l.device);
-        const t = this.#el("g", "tag", {});
-        t.append(this.#rect("pill", tag.box, tag.box.height / 2), this.#text(tag.text));
-        tags.push(t);
+        tags.push(this.#tag("tag", chosenTag(b, said.chosenTag, l.device, l.width)));
+      } else if (shown.has(laid.id)) {
+        tags.push(this.#tag("tag pip", pipTag(laid.box, said.pipShows, l.device, l.width)));
       }
       out.push(g);
     }
@@ -375,6 +400,7 @@ export class CardsDrawing implements Drawing<Scene, State, Move> {
       g.append(this.#rect("pill", option.box, 14), ...option.lines.map((t) => this.#text(t)));
       out.push(g);
     }
+    const boxes = partBoxes(l);
     const table = l.table;
     if (table !== null) {
       const g = this.#el("g", "table", {});
@@ -405,11 +431,16 @@ export class CardsDrawing implements Drawing<Scene, State, Move> {
           ...column.heading.map((t) => this.#text(t)),
         );
       }
+      for (const { id, fits: fit } of this.#answer?.cells ?? []) {
+        const box = boxes.get(id);
+        if (box === undefined) continue;
+        const m = cellMark(box, fit);
+        g.append(this.#el("path", m.look, { d: m.d }));
+      }
       g.append(this.#rect("frame", table.box, 10));
       g.setAttribute("aria-label", said.table);
       out.push(g);
     }
-    const boxes = partBoxes(l);
     for (const mark of marks) {
       const box = boxes.get(mark.id);
       if (box === undefined) continue;
@@ -418,6 +449,12 @@ export class CardsDrawing implements Drawing<Scene, State, Move> {
     }
     out.push(...tags);
     return out;
+  }
+
+  #tag(className: string, tag: { readonly box: Box; readonly text: Text }): SVGElement {
+    const t = this.#el("g", className, {});
+    t.append(this.#rect("pill", tag.box, tag.box.height / 2), this.#text(tag.text));
+    return t;
   }
 
   #shape(shape: Shape): SVGElement {

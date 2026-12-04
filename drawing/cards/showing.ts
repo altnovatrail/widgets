@@ -1,14 +1,16 @@
 // What the panel of cards shows beside the cards themselves, worked out with no DOM: what is
 // chosen, every part with its label and what it shows of the state, the marks on parts — a
-// lesson's, its next tap where the step shows the best path, the tutor's highlights and the keys'
-// cursor — each round its part at a distance of its own, so that all show at once, and the
-// solver's lines a lesson's step asks.
+// lesson's, its next tap where the step shows the best path, the answer the tutor shows, the
+// tutor's highlights and the keys' cursor — each round its part at a distance of its own, so that
+// all show at once, the tags of the card chosen and of a card the tutor shows, the ticks and
+// crosses of the answer in the table's cells, and the solver's lines a lesson's step asks.
+import { fits } from "../../kinds/cards/goal.js";
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
-import { type Part, parts } from "../../kinds/cards/parts.js";
+import { cellId, type Part, parts } from "../../kinds/cards/parts.js";
 import type { Answers, Lesson } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import { allMarks, barLines, type Mark } from "../solver.js";
-import { type Layout, partBoxes, type Text } from "./layout.js";
+import { examples, type Layout, partBoxes, ROOM, type Text, tableCards } from "./layout.js";
 import { type Device, describe, reckon } from "./picture.js";
 import { type Language, text } from "./text.js";
 
@@ -74,34 +76,133 @@ export function tapped(stage: { readonly move: Move }): readonly string[] {
 
 /**
  * Every mark on the panel, in the order it lays them: the lesson's parts, its next tap where the
- * step shows the best path, the tutor's highlights and the keys' cursor.
+ * step shows the best path, the cards of the answer the tutor shows, the tutor's highlights and the
+ * keys' cursor.
  */
 export function panelMarks(
   lesson: Lesson<State, Move> | undefined,
+  answer: readonly string[],
   highlights: readonly string[],
   cursor: string | undefined,
 ): readonly Mark[] {
-  return allMarks(tapped, lesson, undefined, highlights, cursor);
+  return [
+    ...allMarks(tapped, lesson, undefined, [], undefined),
+    ...answer.map((id) => ({ id, kind: "answer" })),
+    ...allMarks(tapped, undefined, undefined, highlights, cursor),
+  ];
 }
 
-/** The tag of the card chosen: a pill centred on the card's top edge, its words in it. */
+/** What the tutor's showing of the answer lays: the cards that meet the goal, each cell's sign. */
+export interface AnswerShown {
+  /** The cards that meet the goal, by their IDs, as the scene's key gives them. */
+  readonly parts: readonly string[];
+  /** Each cell of the table, by its part's ID, and whether its card fits its column's sign. */
+  readonly cells: readonly { readonly id: string; readonly fits: boolean }[];
+}
+
+/** The kind's own showings, which its handles ask the panel for. */
+export interface Showings {
+  /**
+   * Shows the answer read off the scene, as the tutor's showing, never as the state: it stays
+   * until clear, the next reply, or another scene.
+   */
+  answer(shown: AnswerShown): void;
+}
+
+/**
+ * The answer read off the scene, the cards that meet the goal and a tick or a cross for each cell
+ * of the table by its column's sign; none where the scene has no goal.
+ */
+export function answerShown(scene: Scene): AnswerShown | null {
+  if (scene.answer === null) return null;
+  const columns = scene.table?.columns ?? [];
+  const cells = tableCards(scene).flatMap((card) =>
+    columns.map((column) => ({ id: cellId(card.id, column.id), fits: fits(card, column.literal) })),
+  );
+  return { parts: scene.answer.parts, cells };
+}
+
+/** A tick or a cross in a cell, as a path of strokes about the cell's middle. */
+export function cellMark(box: Box, fit: boolean): { readonly look: string; readonly d: string } {
+  const s = Math.min(box.width, box.height) * 0.28;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const p = (dx: number, dy: number) => `${x + dx * s} ${y + dy * s}`;
+  return fit
+    ? { look: "tick", d: `M ${p(-1, 0)} L ${p(-0.3, 0.7)} L ${p(1, -0.7)}` }
+    : {
+        look: "cross",
+        d: `M ${p(-0.7, -0.7)} L ${p(0.7, 0.7)} M ${p(0.7, -0.7)} L ${p(-0.7, 0.7)}`,
+      };
+}
+
+/**
+ * The cards that take the tag «Pip shows»: each the tutor highlights, but one chosen, which keeps
+ * its own tag, and the small cards of a band of examples, which a tag would cover with their
+ * neighbours and their heading. A group, an option and the table's parts take the dashed mark
+ * alone, as the lesson's mockup draws them.
+ */
+export function pipTagged(
+  scene: Scene,
+  l: Layout,
+  highlights: readonly string[],
+  chosen: ReadonlySet<string>,
+): readonly string[] {
+  const band = examples(scene);
+  return l.cards
+    .filter((card) => highlights.includes(card.id) && !chosen.has(card.id) && !band.has(card.group))
+    .map((card) => card.id);
+}
+
+/**
+ * The tag «Pip shows» of a card: the chosen card's, lowered so that it rises above the card no more
+ * than the room every line of cards keeps above it, where a heading may stand.
+ */
+export function pipTag(
+  card: Box,
+  words: string,
+  on: Device,
+  panel: number,
+): { readonly box: Box; readonly text: Text } {
+  return chosenTag(card, words, on, panel, ROOM[on].line);
+}
+
+/**
+ * The tag of a card, chosen or shown: a pill centred on the card's top edge, its words in it, moved
+ * in from an edge of the panel where it would pass it, as a tag wider than a phone's card may, and
+ * centred on a panel narrower than itself; lowered where it would rise above the card more than
+ * the room given.
+ */
 export function chosenTag(
   card: Box,
   words: string,
   on: Device,
+  panel: number,
+  rise = Number.POSITIVE_INFINITY,
 ): { readonly box: Box; readonly text: Text } {
   const size = on === "phone" ? 10 : 11.5;
   const height = on === "phone" ? 18 : 20;
   const width = reckon(words) * size + 16;
-  const x = card.x + card.width / 2;
+  const middle = card.x + card.width / 2;
+  const x = width >= panel ? panel / 2 : Math.min(Math.max(middle, width / 2), panel - width / 2);
+  const y = card.y + Math.max(0, height / 2 - rise);
   return {
-    box: { x: x - width / 2, y: card.y - height / 2, width, height },
-    text: { look: "tag", text: words, x, y: card.y, size, anchor: "middle" },
+    box: { x: x - width / 2, y: y - height / 2, width, height },
+    text: { look: "tag", text: words, x, y, size, anchor: "middle" },
   };
 }
 
-/** How far out from its part each kind of mark is drawn, so that every one shows at once. */
-const OUT: Readonly<Record<string, number>> = { cursor: 3, highlight: 6, lesson: 9, hint: 12 };
+/**
+ * How far out from its part each kind of mark is drawn, so that every one shows at once: the
+ * answer within its card, inside the ring of the card chosen.
+ */
+const OUT: Readonly<Record<string, number>> = {
+  answer: -4,
+  cursor: 3,
+  highlight: 6,
+  lesson: 9,
+  hint: 12,
+};
 
 /** The rectangle a mark is drawn on, round its part's box, with its corners' radius. */
 export function markBox(box: Box, kind: string): Box & { readonly r: number } {
