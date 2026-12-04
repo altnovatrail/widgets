@@ -59,7 +59,7 @@ import {
   type Vec2,
   type Vec3,
 } from "./table.ts";
-import { TARGET } from "./tablePlay.ts";
+import { TARGET } from "./tableEye.ts";
 
 // How long a fold's flap takes to lay over, be pressed and open again, frame by frame at 60 a
 // second, in milliseconds.

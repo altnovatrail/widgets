@@ -40,8 +40,10 @@ import {
   type TurnTo,
   type Tutor,
 } from "./showing.js";
-import { lightingOf, type Pen, replay } from "./tableList.js";
-import { RATIO, TablePlay, type Touch } from "./tablePlay.js";
+import { RATIO } from "./tableEye.js";
+import { type Pen, replay } from "./tableItems.js";
+import { lightingOf } from "./tableList.js";
+import { TablePlay, type Touch } from "./tablePlay.js";
 import { type Language, language, lineLabel, placeLabel, refusal, text } from "./text.js";
 
 /** What the canvas reads of the window it is in, which the bundle's entry alone reaches. */

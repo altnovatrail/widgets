@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R50.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R51.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -446,7 +446,7 @@
 ## The drawing and the bundle
 
 **R21. A kind's drawing has one renderer — for `cells` the sheet in perspective on a canvas of Canvas 2D, the prototype's engine of folds, its eye in one of two places, on the table and straight above, which the learner switches between, or turned off them —, for every scene; it lives in `drawing/<kind>/`, a program of its own with the DOM and without Node, under the shell's refusals but for its entry; what it lays is worked out in modules with no DOM, tested in Node, and the bundle, the widget's whole document as one file of HTML, is played by touch, on every scene vector in Chromium inside `ci-test` and on a sample in WebKit and Firefox inside `ci-engines`; Rolldown builds it, and its CSP names its one script and its one look by their digests.**
-- **The canvas**, `drawing/cells/tableDrawing.ts`, plays the list each frame gives and listens; frames run only while something moves. The prototype's engine is carried over number for number: the eye, its fit and the projection, the inverse ray from a point of the canvas to the table, the flap's turn about its line and the line a drag chooses, `table.ts`; the damped spring that lays a flap down, presses it and opens it, or leaves folded paper laid, its release and its drag, `spring.ts`; the list in the look's tokens, its order and shades, and its replay on the context, `tableList.ts`; and what plays — the eye's move, the framing, a fold by a tab, a key or a drag, paint coming on, the pieces chosen, dragged and sliding, hits through the inverse ray and the parts' boxes in CSS pixels —, `tablePlay.ts`. Node tests hold them to numbers recorded once from the prototype's own functions. What the prototype lacks is drawn in the same language of a sheet on the table: walls kept within the sheet, pieces and their goals, numbers, paper in layers with their count, punches, a mirror line and a turn's centre with its arrow; and a hole and a goal's cells take a look of their own in both places — a hole dark with a whole edge, a goal outlined in its colour over a band that reads on it.
+- **The canvas**, `drawing/cells/tableDrawing.ts`, plays the list each frame gives and listens; frames run only while something moves. The prototype's engine is carried over number for number: the eye, its fit and the projection, the inverse ray from a point of the canvas to the table, the flap's turn about its line and the line a drag chooses, `table.ts`; the damped spring that lays a flap down, presses it and opens it, or leaves folded paper laid, its release and its drag, `spring.ts`; the list in the look's tokens, its order and shades, `tableList.ts`, its items and their replay on the context, `tableItems.ts`; the eye's move and the framing, `tableEye.ts`; and what plays — a fold by a tab, a key or a drag, paint coming on, the pieces chosen, dragged and sliding, hits through the inverse ray and the parts' boxes in CSS pixels —, `tablePlay.ts`; what an operation lays and plays, in its own module beside them. Node tests hold them to numbers recorded once from the prototype's own functions. What the prototype lacks is drawn in the same language of a sheet on the table: walls kept within the sheet, pieces and their goals, numbers, paper in layers with their count, punches, a mirror line and a turn's centre with its arrow; and a hole and a goal's cells take a look of their own in both places — a hole dark with a whole edge, a goal outlined in its colour over a band that reads on it.
 - **Two places of the eye.** On the table, the prototype's, and above, the same perspective camera looking straight down, so the flap lifts toward the eye and a large sheet reads; where the eye first stands is a decision of its own; from above the view keeps the least room for a flap's lift in which a fold of a sheet's smaller part stays on the canvas, so a large sheet's cells come out larger. The switch, in the bar beside undo and reset, only moves the eye, in half a second eased at both ends, at once with reduced motion. The eye turned off its places is a decision of its own. The place and the turn live in the widget alone while it is open: no setting, no state, no message of the protocol; the parts are sent again at the same version once the eye stands, and the tutor's handles act on the parts as they lie, `camera` framing them from wherever the eye stands.
 - **What it lays is worked out apart**, in modules that name nothing of the DOM: beside the canvas's, `picture.ts` — each place with what lies on it, its look and the pieces —, `gesture.ts` — a tap, a fold, a piece dropped, an arrow as the kind's move —, `geometry.ts` — the lines by their names, the paper's edge, the words' least size —, `showing.ts` — the marks of the lesson and the tutor — and `text.ts`, the words in English and Russian, English where the interface's language is neither. `widget.ts` gives the shell the kind with a drawing made by a function, so that it names no DOM either. `tableDrawing.ts`, its bar, `bar.ts`, and the entry `main.ts`, the only modules with the document, run in the engines alone; the entry gives the canvas what it reads of the window, its pixels and its look's tokens.
 - **The learner's acts.** A tap on a cell paints it, moves the piece chosen, or the one piece, there, or punches the paper; a tap on a piece chooses it; a tap on a line's tab folds along it, the smaller part, or the paper's narrower one, laid over; a drag across a line folds the part it starts on over it, the flap following, past half; a piece dragged onto a cell goes there; arrows and Enter act on a cell by keyboard, a tab takes Enter, and the bar holds undo and reset. The tabs are transparent buttons over their places for the keys and a screen reader, every touch left to the canvas. A move the rules refuse is said in the bar by its short code; the drawing never judges one.
@@ -628,7 +628,7 @@
 - the tabs left at 0.45 of a cell from the edge — on small cells a disc covers the far row, and a tap there folds instead of painting;
 - a new measurement of frames for the phone's side — the size of a cell is the projection's, not a frame's time.
 
-— *Consequence:* `drawing/cells/table.ts`; `drawing/cells/tableList.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/table.test.ts`; `drawing/cells/tablePlay.test.ts`; `drawing/cells/engines.test.ts`; `kinds/cells/vectors/`; `scripts/frame-stats.ts`; `scripts/frame-stats.test.ts`; `docs/architecture.md`; `docs-budgets.json`; `run/QUESTIONS.md`.
+— *Consequence:* `drawing/cells/table.ts`; `drawing/cells/tableList.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/table.test.ts`; `drawing/cells/tablePlay.test.ts`; `drawing/cells/tableEye.test.ts`; `drawing/cells/engines.test.ts`; `kinds/cells/vectors/`; `scripts/frame-stats.ts`; `scripts/frame-stats.test.ts`; `docs/architecture.md`; `docs-budgets.json`; `run/QUESTIONS.md`.
 
 ## The table of numbers of `cells`
 
@@ -693,7 +693,7 @@
 - a trail of the numbers passed, kept after the move — it would outlast the state it shows, and count what the goal may ask;
 - the arrows kept to the rows on a table — the numbers run in the reading order, and the cursor would stop at each row's end.
 
-— *Consequence:* `drawing/cells/picture.ts`; `drawing/cells/tableList.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/gesture.ts`; `drawing/cells/text.ts`; `drawing/cells/picture.test.ts`; `drawing/cells/tablePlay.test.ts`; `kinds/cells/sieve.ts`; `docs/architecture.md`.
+— *Consequence:* `drawing/cells/picture.ts`; `drawing/cells/tableNumbers.ts`; `drawing/cells/tablePieces.ts`; `drawing/cells/gesture.ts`; `drawing/cells/text.ts`; `drawing/cells/picture.test.ts`; `drawing/cells/tableNumbers.test.ts`; `kinds/cells/sieve.ts`; `docs/architecture.md`.
 
 ## Cuts, nodes and sides
 
@@ -716,7 +716,7 @@
 - a higher limit for the 5 by 8 stamps — the limit is the kind's one, and their key is one fewer than the cells on every sheet;
 - `grid-56-d3-4` as cuts — its key is a tiling by an L of three cells, turned but not flipped, the polyomino's, and its sheet of 3 by 4 cut side by side is 2^17 states.
 
-— *Consequence:* `kinds/cells/side.ts`; `kinds/cells/cut.ts`; `kinds/cells/cut.test.ts`; `kinds/cells/sheet.ts`; `kinds/cells/schema.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cells.handles.json`; `kinds/cells/vectors/`; `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/handles.ts`; `drawing/cells/text.ts`; `drawing/cells/sample.ts`; `drawing/cells/engines.test.ts`; `scripts/graphs.ts`; `docs/architecture.md`.
+— *Consequence:* `kinds/cells/side.ts`; `kinds/cells/cut.ts`; `kinds/cells/cut.test.ts`; `kinds/cells/sheet.ts`; `kinds/cells/schema.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cells.handles.json`; `kinds/cells/vectors/`; `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableSides.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/handles.ts`; `drawing/cells/text.ts`; `drawing/cells/sample.ts`; `drawing/cells/engines.test.ts`; `scripts/graphs.ts`; `docs/architecture.md`.
 
 ## The drawing of a path
 
@@ -738,7 +738,7 @@
 - a drag back that undoes past its own steps — it would take away what the learner drew before, which the bar's undo does one step at a time;
 - a tap beside paint or another piece that steps the path when the cell is beside its end — a cell beside it may be the one to paint, and the same tap would mean two things by where the path stands.
 
-— *Consequence:* `drawing/cells/picture.ts`; `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableList.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/sample.ts`; `drawing/cells/gesture.test.ts`; `drawing/cells/tablePlay.test.ts`; `drawing/cells/sample.test.ts`; `drawing/cells/engines.test.ts`; `kinds/cells/vectors/path-beside.json`; `docs/architecture.md`.
+— *Consequence:* `drawing/cells/picture.ts`; `drawing/cells/gesture.ts`; `drawing/cells/tablePath.ts`; `drawing/cells/tablePieces.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/sample.ts`; `drawing/cells/gesture.test.ts`; `drawing/cells/tablePath.test.ts`; `drawing/cells/sample.test.ts`; `drawing/cells/engines.test.ts`; `kinds/cells/vectors/path-beside.json`; `docs/architecture.md`.
 
 ## Polyominoes
 
@@ -762,7 +762,7 @@
 - the bugs as an operation that moves every piece at once — a move no other class asks, a state for every way the bugs may lie after it, where the dominoes give the same key with a way to show it;
 - a higher limit for dominoes on 8 by 8 — the limit is the kind's one, set by a hint's time on a phone, and the course's boards are smaller.
 
-— *Consequence:* `kinds/cells/polyomino.ts`; `kinds/cells/polyomino.test.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cells.handles.json`; `kinds/cells/vectors/`; `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/picture.ts`; `drawing/cells/showing.ts`; `drawing/cells/handles.ts`; `drawing/cells/text.ts`; `drawing/cells/sample.ts`; `drawing/cells/engines.test.ts`; `scripts/graphs.ts`; `docs/architecture.md`; `docs-budgets.json`; `run/DEBT.md`.
+— *Consequence:* `kinds/cells/polyomino.ts`; `kinds/cells/polyomino.test.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cells.handles.json`; `kinds/cells/vectors/`; `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableFigures.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/picture.ts`; `drawing/cells/showing.ts`; `drawing/cells/handles.ts`; `drawing/cells/text.ts`; `drawing/cells/sample.ts`; `drawing/cells/engines.test.ts`; `scripts/graphs.ts`; `docs/architecture.md`; `docs-budgets.json`; `run/DEBT.md`.
 
 ## The drawing of cuts, nodes and sides
 
@@ -784,7 +784,7 @@
 - a drag along the side, as a knife — a finger on a line between two cells wanders onto either; the drag across it is the rules' own gesture;
 - a node as a part that takes a tap — no move acts on it, and its target would take the corners from the cells' sides.
 
-— *Consequence:* `drawing/cells/picture.ts`; `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableList.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/showing.ts`; `drawing/cells/text.ts`; `drawing/cells/sample.ts`; `drawing/cells/gesture.test.ts`; `drawing/cells/tablePlay.test.ts`; `drawing/cells/table.test.ts`; `drawing/cells/picture.test.ts`; `drawing/cells/showing.test.ts`; `drawing/cells/engines.test.ts`; `kinds/cells/vectors/cut-cases.json`; `docs/architecture.md`.
+— *Consequence:* `drawing/cells/picture.ts`; `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableSides.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/showing.ts`; `drawing/cells/text.ts`; `drawing/cells/sample.ts`; `drawing/cells/gesture.test.ts`; `drawing/cells/tableSides.test.ts`; `drawing/cells/picture.test.ts`; `drawing/cells/showing.test.ts`; `drawing/cells/engines.test.ts`; `kinds/cells/vectors/cut-cases.json`; `docs/architecture.md`.
 
 ## The drawing of polyominoes
 
@@ -808,7 +808,7 @@
 - a blurred shadow under every card — a filter for each of up to 338 cards a frame, where one offset fill reads the same at rest;
 - the fold's drag kept where a scene lays figures — a finger could not lay a figure across a line, and the tab folds by a tap.
 
-— *Consequence:* `drawing/cells/picture.ts`; `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableList.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/gesture.test.ts`; `drawing/cells/tablePlay.test.ts`; `drawing/cells/table.test.ts`; `drawing/cells/picture.test.ts`; `drawing/cells/engines.test.ts`; `scripts/frame-stats.ts`; `scripts/frame-time.ts`; `scripts/frame-stats.test.ts`; `docs/architecture.md`; `docs/measurements.md`.
+— *Consequence:* `drawing/cells/picture.ts`; `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableFigures.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/gesture.test.ts`; `drawing/cells/tableFigures.test.ts`; `drawing/cells/picture.test.ts`; `drawing/cells/engines.test.ts`; `scripts/frame-stats.ts`; `scripts/frame-time.ts`; `scripts/frame-stats.test.ts`; `docs/architecture.md`; `docs/measurements.md`.
 
 ## The turn of the eye of `cells`
 
@@ -832,7 +832,7 @@
 - the shell's `camera` with an azimuth and an elevation — the shell's handles are every kind's, and a kind with no eye in space has neither;
 - a turn that `clear` or the next reply takes back — where the learner looks from is no mark of the tutor's, and the learner turns it too.
 
-— *Consequence:* `drawing/cells/table.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableList.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/showing.ts`; `drawing/cells/show.ts`; `drawing/cells/handles.ts`; `kinds/cells/cells.handles.json`; `drawing/cells/table.test.ts`; `drawing/cells/tablePlay.test.ts`; `drawing/cells/handles.test.ts`; `drawing/cells/engines.test.ts`; `scripts/look.ts`; `scripts/look-gallery.ts`; `scripts/look-gallery.test.ts`; `.claude/rules/drawing.md`; `docs/README.md`; `docs/architecture.md`.
+— *Consequence:* `drawing/cells/table.ts`; `drawing/cells/tableEye.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableList.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/showing.ts`; `drawing/cells/show.ts`; `drawing/cells/handles.ts`; `kinds/cells/cells.handles.json`; `drawing/cells/table.test.ts`; `drawing/cells/tableEye.test.ts`; `drawing/cells/handles.test.ts`; `drawing/cells/engines.test.ts`; `scripts/look.ts`; `scripts/look-gallery.ts`; `scripts/look-gallery.test.ts`; `.claude/rules/drawing.md`; `docs/README.md`; `docs/architecture.md`.
 
 ## The time of the local checks
 
@@ -954,7 +954,7 @@
 - Shift and Enter only adding a cell, with lifting and laying left to Enter — two keys for one figure, where one does every act on figures;
 - the label naming Shift and Enter on every scene with figures, Enter's words dropped — the scenes where a tap draws a figure keep the words they had, which a finger and a key share.
 
-— *Consequence:* `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/gesture.test.ts`; `drawing/cells/tablePlay.test.ts`; `drawing/cells/engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+— *Consequence:* `drawing/cells/gesture.ts`; `drawing/cells/tablePlay.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/gesture.test.ts`; `drawing/cells/tableFigures.test.ts`; `drawing/cells/engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
 
 ## The budgets of the documents
 
@@ -991,8 +991,8 @@
 ## The eye's first place
 
 **R46. The eye of `cells` first stands on the table over a sheet whose longer side is nine cells or less and above a larger one, but above a smaller one too wherever, at the canvas's width when the scene is laid, the table lays a cell under a pointer's target of 24 by 24 CSS px and above lays none so small; a lesson's step that brings another scene stands it there again.**
-- **By the sheet's size.** On the table at a phone's width the far row of a sheet of 10 or more is laid smaller than a word at the drawing's least size, and a frame takes as long from either place (measurements 4.1), so its time sets no bound of its own: `ABOVE_FROM` of `drawing/cells/tablePlay.ts`.
-- **By the width**, `firstPosition` of `drawing/cells/tablePlay.ts`: the least side of a cell, the far row's on the table, is reckoned from each place by the projection with the whole sheet framed on a canvas of the canvas's width in the proportion the widget asks, 16 to 10, `leastSide` of `drawing/cells/table.ts`, and set against the 24 by 24 CSS px that WCAG 2.2 asks of a pointer's target (sources 3.1). In an iframe 390 CSS px wide a square sheet of 4 to 6 cells a side is first seen from above, at 640 one of 7 to 9; a sheet of 3 keeps the table at a phone's width, and one of 7 there, too small from either place, keeps it too.
+- **By the sheet's size.** On the table at a phone's width the far row of a sheet of 10 or more is laid smaller than a word at the drawing's least size, and a frame takes as long from either place (measurements 4.1), so its time sets no bound of its own: `ABOVE_FROM` of `drawing/cells/tableEye.ts`.
+- **By the width**, `firstPosition` of `drawing/cells/tableEye.ts`: the least side of a cell, the far row's on the table, is reckoned from each place by the projection with the whole sheet framed on a canvas of the canvas's width in the proportion the widget asks, 16 to 10, `leastSide` of `drawing/cells/table.ts`, and set against the 24 by 24 CSS px that WCAG 2.2 asks of a pointer's target (sources 3.1). In an iframe 390 CSS px wide a square sheet of 4 to 6 cells a side is first seen from above, at 640 one of 7 to 9; a sheet of 3 keeps the table at a phone's width, and one of 7 there, too small from either place, keeps it too.
 - **When.** The canvas's first width sets the place, not its height then, which fills whatever room the host first gave until it lays the height the widget asks; a resize after it leaves the eye where it stands, and a switch, a turn by a drag or the tutor's `turn_camera` made before the canvas had room keeps the place it chose. A lesson's step that brings another scene stands the eye at its first place again, by the width as it is then. So the host lays the iframe at its width before the widget's document loads, as the test host does; a host that grew it in from a narrower one would get the narrower width's place: Д25.
 - **The author's page** opens the widget at the page's width or a phone's, 390 CSS px, which the host's `open` takes as an option, and `just look --phone` shoots at a phone's width, so the author and the screenshots see the place a phone gives.
 
@@ -1004,7 +1004,7 @@
 - the place set again at every resize — the eye would move as a phone turns or the host resizes, and undo the learner's switch;
 - the place in the host's `settings` or the scene — the protocol would change for how the learner looks, and a module's author would have to know the learner's screen.
 
-— *Consequence:* `drawing/cells/tablePlay.ts`; `drawing/cells/table.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/tablePlay.test.ts`; `drawing/cells/engines.test.ts`; `drawing/cells/sample.ts`; `drawing/cells/sample.test.ts`; `scripts/frame-stats.ts`; `scripts/look.ts`; `scripts/look-gallery.ts`; `scripts/look-gallery.test.ts`; `template/host.ts`; `template/host.test.ts`; `template/engines.test.ts`; `justfile`; `.claude/rules/drawing.md`; `docs/README.md`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.
+— *Consequence:* `drawing/cells/tableEye.ts`; `drawing/cells/table.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/tableEye.test.ts`; `drawing/cells/engines.test.ts`; `drawing/cells/sample.ts`; `drawing/cells/sample.test.ts`; `scripts/frame-stats.ts`; `scripts/look.ts`; `scripts/look-gallery.ts`; `scripts/look-gallery.test.ts`; `template/host.ts`; `template/host.test.ts`; `template/engines.test.ts`; `justfile`; `.claude/rules/drawing.md`; `docs/README.md`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.
 
 ## The limit of work
 
@@ -1073,3 +1073,21 @@
 - limits of the line's own, measured now — the kind has no bundle to time on the stand-in yet, and its states carry less than `cells`'.
 
 — *Consequence:* `kinds/line/`; `kinds/vectors.test.ts`; `shell/shell.test.ts`; `package.json`; `docs/architecture.md`; `run/DEBT.md`.
+
+## The canvas of `cells` by operation
+
+**R50. The canvas of `cells` is split by what each operation lays and plays: a module for each — the table of numbers and the counter, `tableNumbers.ts`; walls, cuts and the marks of sides and nodes, `tableSides.ts`; the path, `tablePath.ts`; figures, `tableFigures.ts`; pieces, `tablePieces.ts`; the badges of layers, `tablePaper.ts` — holding both its part of the list and its part of the play, each with its test file; the eye with its first place, move, turn and framing, `tableEye.ts`; the list's items and their replay, `tableItems.ts`; the list's order and the sheet that every operation shares, `tableList.ts`; what plays, `tablePlay.ts`.**
+- **The list.** `tableList` keeps the order the canvas draws in and lays the sheet's own parts — its shadow, the names of rows and columns, each cell's paper, paint, goal and punch, the border, the mirror line and the turn's sign, the tabs, the flap —, and calls each operation's part in its turn with one `Lay`: the list so far, the camera, the pixels, the shapes and words laid on the plane, and which cells a flap in flight carries, where what lies on or beside them is left out.
+- **The play.** `TablePlay` keeps the state the shell gave, the flap, the press of a pointer and what a touch asks; its eye is a `TableEye`, which knows the sheet's size by a function, and each operation's play — the steps a drag from the path's end asks, the figures as they lie or are carried, the pieces where they stand or slide, the side a tap names — is a function of its module, given the press it needs.
+- **The tests** follow the modules, the play's tests of an operation in that operation's file; what they share — the prototype's numbers, a sheet laid and settled, a scene read — is `drawing/cells/table.fixture.ts`. A module the Node tests share is named `*.fixture.ts`: in the program of `tsconfig.node.json`, out of the drawing's and of the coverage, and held by Biome as the tests are.
+- **Behaviour** stays as it was: every test passes unchanged in its new file, and the screenshots of every scene vector before and after match.
+
+— *Why:* the tasks' sessions read the two largest modules again and again, a part at a time, 52 and 57 KB, where the subagents are most of an epic's cost (measurements 1.2); a task on one operation now reads that operation's module and test file, a task on the eye the eye's. An operation's drawing and play change together, by the same task: kept apart, a task would read two modules for one operation.
+
+— *Rejected:*
+- splitting the list and the play each by operation into modules of their own — two modules for one operation, where its task changes both;
+- a folder `drawing/cells/table/` — it moves `table.ts` and `tableDrawing.ts` too, and the coverage's exclusions name a drawing's modules of the document one level down; the prefix `table` keeps the canvas's modules together as well;
+- each test file with its own copies of the helpers — the same lines in seven files;
+- the eye kept in `TablePlay` — its first place, move and framing change apart from what plays, and the class would stay near 40 KB.
+
+— *Consequence:* `drawing/cells/table*.ts`; `drawing/cells/table.fixture.ts`; `drawing/cells/sample.ts`; `drawing/cells/picture.test.ts`; `drawing/cells/engines.test.ts`; `tsconfig.drawing.json`; `tsconfig.node.json`; `vitest.config.ts`; `biome.json`; `scripts/purity.test.ts`; `.claude/rules/drawing.md`; `docs/architecture.md`; `run/DEBT.md`.
