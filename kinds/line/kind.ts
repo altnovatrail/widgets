@@ -1,8 +1,16 @@
 // The kind line, assembled from a registry of operations and goals: a scene is a line, the
 // operations it allows with their parameters, and at most one goal. A move names one operation,
 // which plays it by its own rules; the kind only reads the line and dispatches.
-import { isObject, map, object, pointer } from "../../cores/json.js";
+import { map, object, pointer } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
+import {
+  checkRegistry,
+  dispatch,
+  inRegistryOrder,
+  readGoal,
+  readPart,
+  takeName,
+} from "../../cores/registry.js";
 import { type Line, readLine, type State } from "./line.js";
 import type { Count, Goal, Operation, Registry } from "./operation.js";
 import { lineCounters } from "./posts.js";
@@ -17,28 +25,12 @@ export interface Scene {
 /** A move: one member, named by its operation, holding what the operation's move holds. */
 export type Move = { readonly [operation: string]: Json };
 
-const version = /^[1-9][0-9]*\.(0|[1-9][0-9]*)$/;
-const name = /^[a-z][a-z0-9_]*$/;
-
-function refuse(reason: string): Played<State> {
-  return { ok: false, reason };
-}
-
 /**
  * Throws where the registry could not make a kind: a name given twice, a member of the state or a
  * counter shared.
  */
 function check(registry: Registry): void {
-  if (!version.test(registry.version)) {
-    throw new Error(`the version of line is "major.minor": ${registry.version}`);
-  }
-  const names = new Set<string>();
-  for (const part of [...registry.operations, ...registry.goals]) {
-    if (!name.test(part.name) || names.has(part.name)) {
-      throw new Error(`an operation's or a goal's name is new and in snake_case: ${part.name}`);
-    }
-    names.add(part.name);
-  }
+  checkRegistry("line", registry.version, [...registry.operations, ...registry.goals]);
   const members = new Set(["posts"]);
   const counted = new Set(Object.keys(lineCounters));
   for (const op of registry.operations) {
@@ -48,17 +40,11 @@ function check(registry: Registry): void {
         `the operation ${op.name} keeps a member of the state and starts it, or neither`,
       );
     }
-    if (member !== undefined && (!name.test(member) || members.has(member))) {
-      throw new Error(`a member of the state is new and in snake_case: ${member}`);
-    }
     if (member !== undefined) {
-      members.add(member);
+      takeName(members, member, "a member of the state");
     }
     for (const counter of Object.keys(op.counters ?? {})) {
-      if (!name.test(counter) || counted.has(counter)) {
-        throw new Error(`a counter's name is new and in snake_case: ${counter}`);
-      }
-      counted.add(counter);
+      takeName(counted, counter, "a counter's name");
     }
   }
 }
@@ -121,42 +107,26 @@ export function lineKind(
           continue;
         }
         for (const counter of Object.keys(op.counters ?? {})) counters.set(counter, undefined);
-        if (line !== undefined) {
-          const before = errors.length;
-          const options = op.read(value, line, at, errors);
-          if (options === undefined && errors.length === before) {
-            errors.push({ path: at, message: "parameters the kind cannot read" });
-          }
-          if (options !== undefined) {
-            chosen.set(named, options);
-            for (const [counter, count] of bound(op, line, options)) counters.set(counter, count);
+        const read =
+          line === undefined
+            ? undefined
+            : readPart((v, p, e) => op.read(v, line, p, e), value, at, errors);
+        if (line !== undefined && read !== undefined) {
+          chosen.set(named, read.options);
+          for (const [counter, count] of bound(op, line, read.options)) {
+            counters.set(counter, count);
           }
         }
       }
 
-      let goal: Scene["goal"] = null;
-      const goalMap = o.goal === undefined ? undefined : map(o.goal, "/goal", errors);
-      if (goalMap !== undefined) {
-        const entries = Object.entries(goalMap);
-        const [named, value] = entries[0] ?? ["", undefined];
-        const found = goals.get(named);
-        if (entries.length !== 1) {
-          errors.push({ path: "/goal", message: "one goal, by its name" });
-        } else if (found === undefined) {
-          errors.push({
-            path: pointer("/goal", named),
-            message: "no goal of the kind has this name",
-          });
-        } else if (line !== undefined) {
-          const at = pointer("/goal", named);
-          const before = errors.length;
-          const options = found.read(value, line, at, errors, counters);
-          if (options === undefined && errors.length === before) {
-            errors.push({ path: at, message: "parameters the kind cannot read" });
-          }
-          goal = options === undefined ? null : { goal: found, options };
-        }
-      }
+      const goal: Scene["goal"] = readGoal(
+        o.goal,
+        goals,
+        errors,
+        line === undefined
+          ? undefined
+          : (found: Goal, v, p, e) => found.read(v, line, p, e, counters),
+      );
 
       if (errors.length > 0 || line === undefined) {
         return { ok: false, errors };
@@ -165,9 +135,7 @@ export function lineKind(
         ok: true,
         scene: {
           line,
-          operations: registry.operations
-            .filter((op) => chosen.has(op.name))
-            .map((op) => ({ op, options: chosen.get(op.name) })),
+          operations: inRegistryOrder(registry.operations, chosen),
           goal,
         },
       };
@@ -185,16 +153,9 @@ export function lineKind(
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play(scene: Scene, state: State, move: Move): Played<State> {
-      const named = isObject(move) ? Object.keys(move) : [];
-      if (named.length !== 1) {
-        return refuse("not-a-move");
-      }
-      const opName = named[0] as string;
-      const chosen = scene.operations.find(({ op }) => op.name === opName);
-      if (chosen === undefined) {
-        return refuse(operations.has(opName) ? "op-not-in-scene" : "unknown-op");
-      }
-      return chosen.op.play(scene.line, chosen.options, state, move[opName] as Json);
+      return dispatch(scene.operations, operations, move, (op, options, held) =>
+        op.play(scene.line, options, state, held),
+      );
     },
 
     moves(scene: Scene, state: State): readonly Move[] {

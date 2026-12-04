@@ -27,8 +27,9 @@ export interface Division {
 /**
  * The pattern of a fraction as JSON writes it in a scene and a state: the one form module-kit's
  * solver answers in, an integer or `p/q` in lowest terms with the sign before p, as "0", "-3" or
- * "7/2", where a module's key of a fraction may be any fraction of its value. The
- * pattern cannot see lowest terms or the bounds of a safe integer; parseFraction does.
+ * "7/2". A module's key may write a fraction in any form of its value, but a scene and a state
+ * write it in this one alone, and "2/4" or "3/1" there is an error. The pattern cannot see lowest
+ * terms or the bounds of a safe integer; parseFraction does.
  */
 export const fractionPattern = "^(0|-?[1-9][0-9]{0,15}(/([2-9]|[1-9][0-9]{1,15}))?)$";
 
@@ -79,7 +80,7 @@ export function subtract(a: Fraction, b: Fraction): Fraction {
 
 /** a · b. */
 export function multiply(a: Fraction, b: Fraction): Fraction {
-  return times(a, b, `${fractionText(a)} · ${fractionText(b)}`);
+  return times(a, b, "·", b);
 }
 
 /** a ÷ b; b of 0 throws. */
@@ -88,10 +89,12 @@ export function divide(a: Fraction, b: Fraction): Fraction {
     throw new RangeError("a division by 0");
   }
   const reciprocal = b.num < 0 ? made(-b.den, -b.num) : made(b.den, b.num);
-  return times(a, reciprocal, `${fractionText(a)} ÷ ${fractionText(b)}`);
+  return times(a, reciprocal, "÷", b);
 }
 
-function times(a: Fraction, b: Fraction, asked: string): Fraction {
+// The operation and its right operand as asked only name them in the error, written only if thrown,
+// since the product runs on every edge of a state graph.
+function times(a: Fraction, b: Fraction, sign: "·" | "÷", asked: Fraction): Fraction {
   // Each numerator reduced by the other's denominator first, so the product is in lowest terms
   // and no part of it is larger than the result's own.
   const first = gcd(a.num, b.den);
@@ -99,7 +102,9 @@ function times(a: Fraction, b: Fraction, asked: string): Fraction {
   const num = product(a.num / first, b.num / second);
   const den = product(a.den / second, b.den / first);
   if (num === undefined || den === undefined) {
-    throw new RangeError(`not a safe integer in the result of ${asked}`);
+    throw new RangeError(
+      `not a safe integer in the result of ${fractionText(a)} ${sign} ${fractionText(asked)}`,
+    );
   }
   return made(num, den);
 }

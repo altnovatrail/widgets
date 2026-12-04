@@ -1055,7 +1055,7 @@
 - **The operations.** `post`, a post on a free place, refusing `no-place` and `taken`; `cut`, the line a log from end to end cut at an inner place, refusing `no-place`, `end` and `cut`; `jump`, a jumper from a place by a step, forward and, where the scene allows, back, refusing `not-a-jump`, `no-back` and `off-line`.
 - **The counters**, numbers of a state the widget shows and a goal names: the line's `posts`, `gaps` and `length`; the cut's `cuts` and `pieces`; the jumper's `at` and `distance`. An operation brings its own, by the registry.
 - **The goals.** `counters`, `{"is": {<counter>: <value>}, "max" | "min": <counter>}`: a state whose named counters have the values; the fewest moves, or the greatest or least value of the counter named, by the core of enumeration. `every`, a post on every place from `from` to `to`, the fewest moves.
-- **The registry**, its version and its checks as for `cells`; the schema assembled from it into `kinds/line/line.schema.json`, its counters an enum under `$defs`.
+- **The registry**, its version and its checks as for `cells`, the parts both kinds share — the check of the registry's names, the reading of a part's parameters and of the goal, the dispatch of a move — from `cores/registry.ts`; the schema assembled from it into `kinds/line/line.schema.json`, its counters an enum under `$defs`.
 - **The limits** are those of `cells`, measured for this kind on the stand-in for a phone: posts on eleven free places, 2,048 states, the course's largest scene of posts, pass, and twelve do not; the largest graph of each operation within them takes a tenth of a second there, and a graph within the limit of work under one (measurements 6.1).
 - **The handles** are the shell's alone until the kind's own come.
 
@@ -1063,7 +1063,7 @@
 
 — *Rejected:*
 - a closed list of the kind's operations and goals — the line grows to the ring, the timeline and the classes the survey names later, each an edit of every part;
-- an assembler shared with `cells` in `cores/` — `cells`' reads a sheet and its goals read the operations' parameters, the line's reads a line and its goals the counters; a common one waits for a third kind that shows what is common;
+- the whole assembler shared with `cells` in `cores/` — `cells`' reads a sheet and its goals read the operations' parameters, the line's reads a line and its goals the counters; a common one waits for a third kind that shows what is common, and until then only the parts that are the same word for word are shared, so that no rule of the two is kept twice;
 - a goal for each question, `gaps_of`, `length_of` — one goal per counter and form, where a goal over counters takes each and the next counters too;
 - a post or a cut taken back by a move — every graph twice as large, and no key shorter;
 - the cut as a post with the log's ends given — the ends would count as cuts, and the drawing could not tell a cut from a post;
@@ -1072,7 +1072,7 @@
 - the upright line as a mode of its own — it changes no rule;
 - limits of the line's own — its graphs within those of `cells` already end within the second on the stand-in, and a second pair of values would be measured and kept for nothing.
 
-— *Consequence:* `kinds/line/`; `kinds/vectors.test.ts`; `shell/shell.test.ts`; `package.json`; `scripts/graphs.ts`; `docs/architecture.md`; `docs/measurements.md`; `run/DEBT.md`.
+— *Consequence:* `kinds/line/`; `cores/registry.ts`; `kinds/cells/kind.ts`; `kinds/vectors.test.ts`; `shell/shell.test.ts`; `package.json`; `scripts/graphs.ts`; `docs/architecture.md`; `docs/measurements.md`; `run/DEBT.md`.
 
 ## The canvas of `cells` by operation
 

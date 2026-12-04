@@ -16,6 +16,7 @@ export const notSolvers = [
   "cores/key.ts",
   "cores/kind.ts",
   "cores/random.ts",
+  "cores/registry.ts",
 ];
 
 // Folders that hold no source of this repository's.
