@@ -74,9 +74,11 @@ function near(a: Fit, b: Fit): boolean {
 export class TableEye {
   readonly #size: () => { readonly rows: number; readonly cols: number };
   #position: Position;
-  // Whether the eye's first place is set: by the canvas's width once it has one, or by the learner
-  // or the tutor moving the eye before that.
-  #placed: boolean;
+  // Whether the eye's place is held: once the learner presses or keys in the widget, a move is
+  // shown, the switch moves the eye, a drag or the tutor turns it, or a place was given. Until then
+  // each width the canvas takes stands it again, so that a host that lays the iframe at a
+  // provisional width first, or grows it in, gets the place of the width it settles at.
+  #held: boolean;
   // The eye turned off its place, by a drag or the tutor; none while it stands at its place.
   #turn?: Preset;
   #move?: { readonly from: Preset; readonly began: number };
@@ -94,7 +96,7 @@ export class TableEye {
     this.#size = size;
     const { rows, cols } = size();
     this.#position = position ?? firstPosition(rows, cols);
-    this.#placed = position !== undefined;
+    this.#held = position !== undefined;
   }
 
   /** The place the eye stands at, goes to while it moves, or was turned off. */
@@ -108,13 +110,27 @@ export class TableEye {
   }
 
   /**
-   * The canvas's size in CSS pixels; the first with a width sets where the eye first stands,
-   * unless the eye has moved since the scene was laid.
+   * The canvas's size in CSS pixels; each with a width stands the eye where the sheet and that
+   * width put it, at once, its framing too, until its place is held.
    */
   resize(screen: CanvasSize): void {
     this.#screen = screen;
     this.#gliding = true;
-    this.#place();
+    if (this.#held || screen.width <= 0) return;
+    const { rows, cols } = this.#size();
+    const position = firstPosition(rows, cols, screen.width);
+    if (position === this.#position) return;
+    this.#position = position;
+    // The framing drawn for the other place is no start to glide from.
+    this.#fit = undefined;
+  }
+
+  /**
+   * Holds the eye's place at every later width until the next scene: the learner has touched the
+   * widget, or a move has been shown, where it stands.
+   */
+  hold(): void {
+    this.#held = true;
   }
 
   /** A new scene: the framing and the eye's turn go, and it stands where the sheet's size and the canvas's width put it. */
@@ -125,17 +141,9 @@ export class TableEye {
     this.#move = undefined;
     this.#turn = undefined;
     this.#spin = undefined;
-    this.#placed = false;
-    this.#place();
-  }
-
-  // Stands the eye at its first place by the sheet, and by the canvas's width once it has one.
-  #place(): void {
-    if (this.#placed) return;
+    this.#held = false;
     const { rows, cols } = this.#size();
-    const { width } = this.#screen;
-    this.#position = firstPosition(rows, cols, width);
-    this.#placed = width > 0;
+    this.#position = firstPosition(rows, cols, this.#screen.width);
   }
 
   /**
@@ -144,7 +152,7 @@ export class TableEye {
    */
   toggle(now: number, reduced: boolean): void {
     const from = this.#preset(now);
-    this.#placed = true;
+    this.#held = true;
     if (this.#turn === undefined) this.#position = this.#position === "table" ? "above" : "table";
     this.#turn = undefined;
     this.#move = reduced ? undefined : { from, began: now };
@@ -157,7 +165,7 @@ export class TableEye {
    */
   turnTo(to: TurnTo, now: number, reduced: boolean): void {
     const from = this.#preset(now);
-    this.#placed = true;
+    this.#held = true;
     if (to.place !== undefined) {
       this.#position = to.place;
       this.#turn = undefined;
@@ -204,7 +212,7 @@ export class TableEye {
       return false;
     }
     spin.turning = true;
-    this.#placed = true;
+    this.#held = true;
     this.#turn = orbit(this.#preset(now), point[0] - spin.last[0], point[1] - spin.last[1]);
     this.#move = undefined;
     // The sheet follows the finger: the next frame takes its framing at once, with no glide.

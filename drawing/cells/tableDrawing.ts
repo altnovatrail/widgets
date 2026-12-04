@@ -111,6 +111,11 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#canvas = canvas;
     this.#tabs = tabs;
     this.#pen = canvas.getContext("2d") ?? undefined;
+    // Whatever the learner presses or keys anywhere in the document, the eye then keeps its place as
+    // the width changes: caught before the canvas, the bar or a tab's button acts on it.
+    const hold = () => this.#play?.hold();
+    doc.addEventListener("pointerdown", hold, { capture: true });
+    doc.addEventListener("keydown", hold, { capture: true });
     canvas.addEventListener("pointerdown", (event) => this.#down(event));
     canvas.addEventListener("pointermove", (event) => this.#move(event));
     canvas.addEventListener("pointerup", (event) => this.#up(event));
@@ -133,7 +138,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#asked = this.size().height ?? -1;
     const resized = new ResizeObserver(() => {
       this.#fit();
-      // A canvas with no room at the start takes the eye's first place at its first size.
+      // Until the learner touches the widget, a new width may stand the eye at the other place.
       this.#layEye();
       const height = this.size().height ?? -1;
       if (height !== this.#asked) {

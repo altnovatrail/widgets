@@ -453,33 +453,86 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     },
   );
 
+  // Where the canvas says the eye stands.
+  const view = async () => (await widgetFrame(tab)).locator("canvas").getAttribute("data-view");
+
+  // Opens the sheet of 4 a side in an iframe as wide as given; where the eye first stands.
+  const at = async (width: number) => {
+    await tab.evaluate(
+      ({ params, width }) => (globalThis as unknown as Page).host.open(params, { width }),
+      {
+        params: {
+          scene: named("fold-4x4-a1.json").scene,
+          mode: "grown_up",
+          seed: "0",
+          language: "en",
+          theme: "light",
+          reduced_motion: true,
+        },
+        width,
+      },
+    );
+    await quiet();
+    return view();
+  };
+
   test(
     "stands the eye first above a small sheet at a phone's width, where the table lays its cells under a finger's size",
     slow,
     async () => {
-      const at = async (width: number) => {
-        await tab.evaluate(
-          ({ params, width }) => (globalThis as unknown as Page).host.open(params, { width }),
-          {
-            params: {
-              scene: named("fold-4x4-a1.json").scene,
-              mode: "grown_up",
-              seed: "0",
-              language: "en",
-              theme: "light",
-              reduced_motion: true,
-            },
-            width,
-          },
-        );
-        await quiet();
-        return (await widgetFrame(tab)).locator("canvas").getAttribute("data-view");
-      };
       expect(await at(PHONE_WIDTH)).toBe("above");
       expect(await (await switcher()).textContent()).toBe("View on the table");
       const cell = ((await parts()).get("A1") as Box).width;
       expect(cell).toBeGreaterThanOrEqual(TARGET);
       expect(await at(PAGE_WIDTH)).toBe("table");
+    },
+  );
+
+  test(
+    "stands the eye again at each width the host lays after the document loads, until the learner touches the widget",
+    slow,
+    async () => {
+      // The host lays the iframe at another width, and the widget asks the height it then wants.
+      const widen = async (width: number) => {
+        const before = (await messages()).length;
+        await tab.evaluate((width) => {
+          const { host } = globalThis as unknown as {
+            host: { width: number; frame: { style: { width: string } } };
+          };
+          host.width = width;
+          host.frame.style.width = `${width}px`;
+        }, width);
+        await tab.waitForFunction(
+          ({ before, width }) =>
+            (globalThis as unknown as Page).host.messages
+              .slice(before)
+              .some(
+                (m) =>
+                  (m as { params?: { size?: { width?: number } } }).params?.size?.width === width,
+              ),
+          { before, width },
+          POLL,
+        );
+        await quiet();
+        return view();
+      };
+      expect(await at(PHONE_WIDTH)).toBe("above");
+      expect(await widen(PAGE_WIDTH)).toBe("table");
+      expect(await (await switcher()).textContent()).toBe("View from above");
+      const table = ((await parts()).get("A1") as Box).width;
+      expect(await widen(PHONE_WIDTH)).toBe("above");
+      expect(((await parts()).get("A1") as Box).width).toBeGreaterThanOrEqual(TARGET);
+      // A tap on the table off the sheet asks nothing, but the learner has seen the sheet so.
+      const canvas = (await (await widgetFrame(tab)).locator("canvas").boundingBox()) as Box;
+      await tab.mouse.click(canvas.x + 4, canvas.y + 4);
+      expect(await widen(PAGE_WIDTH)).toBe("above");
+      expect(((await parts()).get("A1") as Box).width).toBeGreaterThan(table);
+      // As a key does, and the switch, whose place no width undoes either.
+      expect(await at(PHONE_WIDTH)).toBe("above");
+      await (await widgetFrame(tab)).locator("canvas").press("Shift");
+      expect(await widen(PAGE_WIDTH)).toBe("above");
+      await other();
+      expect(await widen(PHONE_WIDTH)).toBe("table");
     },
   );
 

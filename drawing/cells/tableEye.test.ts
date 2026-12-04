@@ -6,7 +6,19 @@ import { describe, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import { LEAST_TEXT } from "./geometry.ts";
 import { picture } from "./picture.ts";
-import { box, fold4, laid, middle, origin, paint3, read, SCREEN, settle } from "./table.fixture.ts";
+import {
+  box,
+  FRAME,
+  fold4,
+  laid,
+  middle,
+  origin,
+  paint3,
+  played,
+  read,
+  SCREEN,
+  settle,
+} from "./table.fixture.ts";
 import { leastSide, MOVE, ORBIT, PRESETS, TAB, TAP_SLOP } from "./table.ts";
 import { firstPosition, type Position, RATIO, TARGET } from "./tableEye.ts";
 import { TablePlay } from "./tablePlay.ts";
@@ -42,7 +54,7 @@ describe("the eye's first place", () => {
     expect(firstPosition(4, 4, 0)).toBe("table");
   });
 
-  test("is set by the canvas's first width, at the proportion the widget asks, and kept as it changes after", () => {
+  test("is set by each width the canvas takes, at the proportion the widget asks, until the learner presses or keys", () => {
     // Taller than the widget asks, as before the host lays the height it asked: the width decides.
     const phone = { width: 390, height: 434, dpr: 2 };
     const play = new TablePlay(picture(fold4, cells.start(fold4)));
@@ -50,17 +62,58 @@ describe("the eye's first place", () => {
     expect(play.position).toBe("table");
     play.resize(phone);
     expect(play.position).toBe("above");
+    // A host that grows the iframe in, or lays it at a provisional width first.
+    play.resize(SCREEN);
+    expect(play.position).toBe("table");
+    play.resize(phone);
+    expect(play.position).toBe("above");
+    // A canvas with no room, hidden or collapsed, keeps the place it had.
+    play.resize({ width: 0, height: 0, dpr: 1 });
+    expect(play.position).toBe("above");
+    play.hold();
     play.resize(SCREEN);
     expect(play.position).toBe("above");
-    // A new scene stands it again by the canvas as it is.
+    // A new scene stands it again by the canvas as it is, and lets it go by the width again.
     play.restart(picture(fold4, cells.start(fold4)));
     expect(play.position).toBe("table");
     play.resize(phone);
-    expect(play.position).toBe("table");
+    expect(play.position).toBe("above");
     // The place given is kept whatever the size.
     const given = new TablePlay(picture(fold4, cells.start(fold4)), "table");
     given.resize(phone);
     expect(given.position).toBe("table");
+  });
+
+  test("stood again by a width, lays its framing at once, and a move shown holds it", () => {
+    const phone = { width: 390, height: 244, dpr: 2 };
+    const start = cells.start(fold4);
+    const play = laid(fold4);
+    expect(play.position).toBe("table");
+    const before = box(play.parts("en", origin), "A1");
+    play.resize(phone);
+    expect(play.position).toBe("above");
+    // From above, at once: no glide from the framing the table had.
+    expect(play.draw(FRAME, [], false).moving).toBe(false);
+    const above = box(play.parts("en", origin), "A1");
+    expect(above.width).toBeCloseTo(above.height, 6);
+    play.resize(SCREEN);
+    expect(play.position).toBe("table");
+    expect(play.draw(2 * FRAME, [], false).moving).toBe(false);
+    expect(box(play.parts("en", origin), "A1").x).toBeCloseTo(before.x, 6);
+    // The tutor's move, or the learner's, shown on the sheet holds the place it is seen from.
+    play.show(
+      picture(fold4, played(fold4, start, { fold: { line: "v2" } })),
+      { fold: { line: "v2" } },
+      false,
+      3 * FRAME,
+    );
+    play.resize(phone);
+    expect(play.position).toBe("table");
+    // A state laid anew, with no move, holds nothing.
+    const fresh = laid(fold4);
+    fresh.show(picture(fold4, start), undefined, false, FRAME);
+    fresh.resize(phone);
+    expect(fresh.position).toBe("above");
   });
 
   test("is left where the learner or the tutor moved the eye before the canvas had room", () => {
@@ -75,6 +128,13 @@ describe("the eye's first place", () => {
     tutor.turnTo({ place: "table" }, 0);
     tutor.resize(phone);
     expect(tutor.position).toBe("table");
+    // A drag begun off the sheet that turns the eye holds the place it was turned off.
+    const dragged = laid(fold4);
+    dragged.down([5, 5], 0);
+    expect(dragged.move([5 + 4 * TAP_SLOP, 5], FRAME)).toEqual({ kind: "turn" });
+    dragged.up(2 * FRAME);
+    dragged.resize(phone);
+    expect(dragged.position).toBe("table");
   });
 });
 

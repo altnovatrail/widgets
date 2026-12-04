@@ -169,11 +169,19 @@ export class TablePlay {
   }
 
   /**
-   * The canvas's size in CSS pixels; the first with a width sets where the eye first stands,
-   * unless the eye has moved since the scene was laid.
+   * The canvas's size in CSS pixels; each with a width stands the eye where the sheet and that
+   * width put it, at once, until its place is held.
    */
   resize(screen: CanvasSize): void {
     this.#eye.resize(screen);
+  }
+
+  /**
+   * Holds the eye's place at every later width until the next scene: the learner has pressed or
+   * keyed in the widget.
+   */
+  hold(): void {
+    this.#eye.hold();
   }
 
   /**
@@ -215,8 +223,10 @@ export class TablePlay {
    * learner let go past half, where it is this fold's — and shows the state before it until the
    * flap is pressed, or, for paper, laid; a piece animated goes to its cell from where it stood or
    * was let go; paint animated comes on; anything else is laid at once. The piece chosen is let go.
+   * A move, the learner's or the tutor's, holds the eye's place.
    */
   show(picture: Picture, move: Move | undefined, animate: boolean, now: number): void {
+    if (move !== undefined) this.#eye.hold();
     // A fold still in the air passes its paint first, coming on from now, so that the next state
     // never takes it unseen.
     if (this.#after !== undefined) this.#press(this.#after, now);
