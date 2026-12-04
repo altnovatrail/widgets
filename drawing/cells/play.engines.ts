@@ -381,9 +381,10 @@ export function weightOf(vector: Vector, places: number): number {
  * other place too; in WebKit and Firefox the sample from both places. The sample's vectors are
  * played again with their motion, run by Playwright's clock, from both places, in every engine: a
  * vector's states are the same either way, and the motion's own path — the spring's frames, the
- * parts while they move — the sample draws on each thing any vector draws.
+ * parts while they move — the sample draws on each thing any vector draws. Gives how many vectors
+ * the share plays in Chromium, which its file holds above none.
  */
-export function playShare(url: string): void {
+export function playShare(url: string): number {
   const files = shares();
   const share = files.indexOf(basename(fileURLToPath(url)));
   if (share < 0) throw new Error(`${url} is no file of a share of the vectors`);
@@ -473,4 +474,5 @@ export function playShare(url: string): void {
       }
     },
   );
+  return mine(vectors, (file) => places(file).length).length;
 }

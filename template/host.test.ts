@@ -161,6 +161,8 @@ describe("the origins", () => {
   test("take the one script of a document, and refuse a document of another number", () => {
     expect(scriptIn("<p></p><script>a()</script>")).toBe("a()");
     expect(scriptIn("<script></script>")).toBe("");
+    expect(scriptIn("<SCRIPT>a()</SCRIPT >")).toBe("a()");
+    expect(() => scriptIn("<script>a()</script><Script>b()</Script>")).toThrow(/one script/);
     expect(() => scriptIn("<p></p>")).toThrow(/one script/);
     expect(() => scriptIn("<script>a()</script><script>b()</script>")).toThrow(/one script/);
     expect(() => scriptIn('<script>a()</script><script src="b.js"></script>')).toThrow(

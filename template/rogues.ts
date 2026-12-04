@@ -26,8 +26,11 @@ export interface Rogue {
 
 /** The one script of a document; throws where it holds another number of them. */
 export function scriptIn(html: string): string {
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-  if (scripts.length !== 1 || /<script\b/.test(html.replace(/<script>[\s\S]*?<\/script>/, ""))) {
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script[^>]*>/gi)];
+  if (
+    scripts.length !== 1 ||
+    /<script\b/i.test(html.replace(/<script>[\s\S]*?<\/script[^>]*>/i, ""))
+  ) {
     throw new Error("a misbehaving widget holds one script, written <script>…</script>");
   }
   return scripts[0]?.[1] ?? "";
