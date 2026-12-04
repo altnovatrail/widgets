@@ -172,9 +172,9 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     errors.push({ path: pointer(path, "vertical"), message: "a ring is never drawn upright" });
   }
   let sides: number[] | null | undefined = null;
-  if (o.sides !== undefined && closed !== true) {
+  if (o.sides !== undefined && closed === false) {
     errors.push({ path: pointer(path, "sides"), message: "sides only of a ring, a closed line" });
-  } else if (o.sides !== undefined && places !== undefined) {
+  } else if (o.sides !== undefined && closed === true && places !== undefined) {
     sides = readSides(o.sides, places, pointer(path, "sides"), errors);
   }
   if (

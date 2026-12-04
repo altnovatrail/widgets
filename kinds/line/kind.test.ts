@@ -82,11 +82,9 @@ describe("the line", () => {
     expect(errorsOf({ line: { places: 6, sides: [2, 2, 2] }, operations: {} })).toEqual([
       { path: "/line/sides", message: "sides only of a ring, a closed line" },
     ]);
+    // Where closed does not read, whether the line may have sides is unknown: its error stands alone.
     expect(errorsOf({ line: { places: 6, closed: "yes", sides: [3, 3] }, operations: {} })).toEqual(
-      [
-        { path: "/line/closed", message: "true or false" },
-        { path: "/line/sides", message: "sides only of a ring, a closed line" },
-      ],
+      [{ path: "/line/closed", message: "true or false" }],
     );
     expect(errorsOf({ line: { places: 6, closed: true, sides: [3, 3] }, operations: {} })).toEqual([
       { path: "/line/sides", message: "an array of 3 to 101 items" },
