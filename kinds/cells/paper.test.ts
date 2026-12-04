@@ -330,15 +330,29 @@ describe("the moves of paper", () => {
   });
 });
 
-describe("the state graphs of paper and the kind's limit", () => {
-  test("hold the sheets of the course and up to 6 by 6, and pass the limit at 8 by 8", () => {
+describe("the state graphs of paper and the kind's limits", () => {
+  test("hold the sheets of the course and up to 5 by 6, and pass the limit of work at 6 by 6", () => {
     expect(graph(paperScene(2, 6)).nodes).toHaveLength(210);
     expect(graph(paperScene(3, 3)).nodes).toHaveLength(72);
     expect(graph(paperScene(4, 4)).nodes).toHaveLength(265);
-    expect(graph(paperScene(6, 6)).nodes).toHaveLength(2500);
-    const g = stateGraph(cells, paperScene(8, 8), "0");
-    expect(g.ok ? "decided" : g.undecided).toBe("limit");
+    expect(graph(paperScene(5, 6)).nodes).toHaveLength(1380);
+    for (const [rows, cols] of [
+      [6, 6],
+      [8, 8],
+    ] as const) {
+      const g = stateGraph(cells, paperScene(rows, cols), "0");
+      expect(g).toMatchObject({ ok: false, undecided: "limit", passes: "work" });
+    }
   }, 30_000);
+
+  test("count the cells a folded state leaves on their own places as the key would write them", () => {
+    const scene = read(paperScene(2, 3, ["A1"]));
+    // Five cells but the hole; B3 off its place is in the key, the four others two names each.
+    const state = { marks: {}, paper: { folded: { B3: "B1" } } };
+    expect(cells.implied?.(scene, state)).toBe(4 * (2 * 2 + 6));
+    expect(cells.implied?.(scene, { marks: {}, paper: { punched: ["B1"] } })).toBe(0);
+    expect(cells.implied?.(scene, { marks: {} })).toBe(0);
+  });
 });
 
 describe("the counts of the course's tasks, off the vectors' state graphs", () => {

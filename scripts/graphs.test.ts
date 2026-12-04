@@ -24,18 +24,23 @@ describe("the scenes", () => {
 const graphs = { timeout: 30_000 };
 
 describe("the measuring", () => {
-  test("counts each graph's states, or the limit, by the built package", graphs, async () => {
-    const measured = scenes().filter((s) => /^(fold, 4 × 4|paint, )/.test(s.name));
-    const timings = await measure({ measured, runs: 3 });
-    expect(timings.map((t) => [t.name, t.states])).toEqual([
-      ["fold, 4 × 4 — the task `grid-56-d5-2`", 36],
-      ["paint, 4 × 4 — the task `grid-56-d3-5`", 2048],
-      ["paint, 26 × 26", "limit"],
-    ]);
-    for (const timing of timings) {
-      expect(timing.ms).toBeGreaterThanOrEqual(0);
-    }
-  });
+  test(
+    "counts each graph's states and work, or the limit it passes, by the built package",
+    graphs,
+    async () => {
+      const measured = scenes().filter((s) => /^(fold, 4 × 4|paint, )/.test(s.name));
+      const timings = await measure({ measured, runs: 3 });
+      expect(timings.map((t) => [t.name, t.states, t.work])).toEqual([
+        ["fold, 4 × 4 — the task `grid-56-d5-2`", 36, 44_550],
+        ["paint, 4 × 4 — the task `grid-56-d3-5`", 2048, 3_210_240],
+        ["paint, 26 × 26", "states", undefined],
+        ["paint, 26 × 26, a number in every cell, 11 cells unpainted", "work", undefined],
+      ]);
+      for (const timing of timings) {
+        expect(timing.ms).toBeGreaterThanOrEqual(0);
+      }
+    },
+  );
 
   test("throws on a scene that does not decide for another reason than the limit", async () => {
     await expect(measure({ measured: [{ name: "none", scene: {} }], runs: 1 })).rejects.toThrow(
@@ -79,21 +84,24 @@ describe("the page", () => {
 });
 
 describe("the table", () => {
-  test("has a row for each scene, its states, and its time in each column", () => {
+  test("has a row for each scene, its states and work, and its time in each column", () => {
     const node = [
-      { name: "a", states: 7569, ms: 681.04 },
-      { name: "b", states: "limit" as const, ms: 2 },
+      { name: "a", states: 7569, work: 4_371_178, ms: 681.04 },
+      { name: "b", states: "states" as const, ms: 2 },
+      { name: "c", states: "work" as const, ms: 3 },
     ];
     const browser = [
-      { name: "a", states: 7569, ms: 488.26 },
-      { name: "b", states: "limit" as const, ms: 1 },
+      { name: "a", states: 7569, work: 4_371_178, ms: 488.26 },
+      { name: "b", states: "states" as const, ms: 1 },
+      { name: "c", states: "work" as const, ms: 4 },
     ];
     expect(table(["Node", "Chromium"], [node, browser])).toBe(
       [
-        "| Scene | States | Node, ms | Chromium, ms |",
-        "|---|---|---|---|",
-        "| a | 7,569 | 681.0 | 488.3 |",
-        "| b | past the limit | 2.0 | 1.0 |",
+        "| Scene | States | Work | Node, ms | Chromium, ms |",
+        "|---|---|---|---|---|",
+        "| a | 7,569 | 4,371,178 | 681.0 | 488.3 |",
+        "| b | past the limit of states | — | 2.0 | 1.0 |",
+        "| c | past the limit of work | — | 3.0 | 4.0 |",
       ].join("\n"),
     );
   });

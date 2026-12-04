@@ -50,6 +50,7 @@ type Count = { readonly count: number };
 type Add = { readonly add: number };
 const counter: Kind<Counter, Count, Add> = {
   limit: 100,
+  workLimit: 100_000,
   read(input) {
     const most = (input as { most?: unknown } | null)?.most;
     return Number.isSafeInteger(most)
@@ -1071,6 +1072,7 @@ describe("a port the host closed", () => {
 type Rolls = { readonly rolls: readonly number[] };
 const dice: Kind<null, Rolls, { roll: Record<string, never> }> = {
   limit: 10,
+  workLimit: 10_000,
   read: () => ({ ok: true, scene: null }),
   start: () => ({ rolls: [] }),
   play: (_, state, __, at) => ({
@@ -1447,7 +1449,8 @@ describe("a lesson's segment", () => {
       }),
     ).toEqual({
       code: errorCodes.invalidParams,
-      message: "the scene a passes the kind's limit of states at #/params/segment/scenes/a",
+      message:
+        "the scene a passes the kind's limit of states or of work at #/params/segment/scenes/a",
     });
     expect(await answer({ resume: { state: { count: 0 }, version: 0 } })).toEqual({
       code: errorCodes.invalidParams,

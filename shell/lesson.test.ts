@@ -278,7 +278,9 @@ describe("a segment the kind refuses", () => {
           limit: 3,
         },
       ),
-    ).toBe("the scene square passes the kind's limit of states at #/params/segment/scenes/square");
+    ).toBe(
+      "the scene square passes the kind's limit of states or of work at #/params/segment/scenes/square",
+    );
   });
 
   test("takes a scene with no goal whose graph passes the limit: nothing is computed on it", () => {

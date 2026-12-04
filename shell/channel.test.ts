@@ -62,6 +62,7 @@ describe("a widget started in its window", () => {
     const { window, parent, post } = frame();
     const counter: Kind<null, { n: number }, { add: number }> = {
       limit: 1,
+      workLimit: 1,
       read: () => ({ ok: true, scene: null }),
       start: () => ({ n: 0 }),
       play: () => ({ ok: false, reason: "no" }),

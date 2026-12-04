@@ -60,10 +60,15 @@ function check(registry: Registry): void {
 }
 
 /**
- * The kind cells with the operations and goals of the registry and the given limit of states.
+ * The kind cells with the operations and goals of the registry and the given limits of states and
+ * of work, none of work where none is given.
  * Throws where the registry repeats a name or a member of the state.
  */
-export function cellsKind(registry: Registry, limit: number): Kind<Scene, State, Move> {
+export function cellsKind(
+  registry: Registry,
+  limit: number,
+  workLimit: number = Number.MAX_SAFE_INTEGER,
+): Kind<Scene, State, Move> {
   check(registry);
   const operations = new Map(registry.operations.map((op) => [op.name, op]));
   const goals = new Map(registry.goals.map((goal) => [goal.name, goal]));
@@ -86,6 +91,7 @@ export function cellsKind(registry: Registry, limit: number): Kind<Scene, State,
 
   return {
     limit,
+    workLimit,
     read(input: unknown): Read<Scene> {
       const errors: SceneError[] = [];
       const o = object(input, "", errors, ["sheet", "operations"], ["goal"]);
@@ -192,6 +198,12 @@ export function cellsKind(registry: Registry, limit: number): Kind<Scene, State,
         op.moves(scene.sheet, options, state).map((move): Move => ({ [op.name]: move })),
       );
     },
+
+    implied: (scene: Scene, state: State) =>
+      scene.operations.reduce(
+        (sum, { op, options }) => sum + (op.implied?.(scene.sheet, options, state) ?? 0),
+        0,
+      ),
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 

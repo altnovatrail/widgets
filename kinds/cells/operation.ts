@@ -42,6 +42,11 @@ export interface Operation<Options = unknown> {
   play(sheet: Sheet, options: Options, state: State, move: Json): Played<State>;
   /** What every move of the operation to try from the state holds, in a fixed order. */
   moves(sheet: Sheet, options: Options, state: State): readonly Json[];
+  /**
+   * What a move from the state reads and writes of the operation's member that the member leaves
+   * out, in characters as the state's canonical key would write it, as the kind's implied has it.
+   */
+  implied?(sheet: Sheet, options: Options, state: State): number;
 }
 
 export interface Goal<Options = unknown> {

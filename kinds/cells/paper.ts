@@ -368,6 +368,23 @@ export const paper: Operation<PaperOptions> = {
     return { ok: true, state: { ...state, paper: { punched } } };
   },
 
+  // A folded state names only the cells off their own places, but every move lays out the whole
+  // sheet: each cell left out counts as the pair of names that would write it, "A1":"A1",.
+  implied(sheet: Sheet, _options: PaperOptions, state: State) {
+    const paper = state.paper;
+    if (!isObject(paper) || !isObject(paper.folded)) {
+      return 0;
+    }
+    let implied = 0;
+    for (let cell = 0; cell < sheet.rows * sheet.cols; cell++) {
+      const name = cellName(sheet, cell);
+      if (!sheet.holes.has(cell) && !Object.hasOwn(paper.folded, name)) {
+        implied += 2 * name.length + 6;
+      }
+    }
+    return implied;
+  },
+
   moves(sheet: Sheet, options: PaperOptions, state: State) {
     const places = placesOf(sheet, state);
     if (places === undefined || places === "opened") {

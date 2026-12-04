@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { canonicalKey } from "./key.ts";
 import type { At, Kind, Played, Read, SceneError } from "./kind.ts";
-import { proofJson, prove, stateGraph } from "./search.ts";
+import { moveWork, proofJson, prove, stateGraph } from "./search.ts";
 
 // A toy kind for the tests alone: jugs of given capacities, filled from a tap, emptied, and poured
 // one into another until the one is empty or the other full. The goal, where the scene has one, is
@@ -24,9 +25,10 @@ function amounts(value: unknown): value is number[] {
   return Array.isArray(value) && value.every((x) => Number.isSafeInteger(x) && x >= 0);
 }
 
-function jugs(limit = 1000): Kind<Scene, State, Move> {
+function jugs(limit = 1000, workLimit = Number.MAX_SAFE_INTEGER): Kind<Scene, State, Move> {
   return {
     limit,
+    workLimit,
     read(input: unknown): Read<Scene> {
       const errors: SceneError[] = [];
       const o = (typeof input === "object" && input !== null ? input : {}) as Record<
@@ -183,7 +185,11 @@ describe("prove", () => {
   test("does not decide a scene whose graph passes the limit, though the goal is one move away", () => {
     const scene = { capacities: [97, 101], goal: 101 };
     expect(prove(jugs(100), scene, seed)).toEqual({ undecided: "limit" });
-    expect(stateGraph(jugs(100), scene, seed)).toEqual({ ok: false, undecided: "limit" });
+    expect(stateGraph(jugs(100), scene, seed)).toEqual({
+      ok: false,
+      undecided: "limit",
+      passes: "states",
+    });
     expect(proofJson(prove(jugs(), scene, seed))).toMatchObject({ key: 1 });
   });
 
@@ -196,6 +202,45 @@ describe("prove", () => {
     const count = whole.graph.nodes.length;
     expect(proofJson(prove(jugs(count), scene, seed))).toMatchObject({ key: 6 });
     expect(prove(jugs(count - 1), scene, seed)).toEqual({ undecided: "limit" });
+  });
+
+  test("counts each state's listed moves, each its state's key and a move's work more", () => {
+    const scene = { capacities: [3, 5], goal: 4 };
+    const whole = stateGraph(jugs(), scene, seed);
+    if (!whole.ok) {
+      throw new Error("undecided");
+    }
+    // Two jugs list six moves from every state, whether the rules take them or not.
+    const work = whole.graph.nodes.reduce(
+      (sum, node) => sum + 6 * (canonicalKey(node.state).length + moveWork),
+      0,
+    );
+    expect(whole.graph.work).toBe(work);
+    expect(proofJson(prove(jugs(1000, work), scene, seed))).toMatchObject({ key: 6 });
+    expect(prove(jugs(1000, work - 1), scene, seed)).toEqual({ undecided: "limit" });
+    expect(stateGraph(jugs(1000, work - 1), scene, seed)).toEqual({
+      ok: false,
+      undecided: "limit",
+      passes: "work",
+    });
+  });
+
+  test("stops at the limit of work before it plays a state's moves", () => {
+    let played = 0;
+    const counting = jugs(1000, 1);
+    const kind = {
+      ...counting,
+      play: (...args: Parameters<typeof counting.play>) => {
+        played++;
+        return counting.play(...args);
+      },
+    };
+    expect(stateGraph(kind, { capacities: [3, 5], goal: 4 }, seed)).toEqual({
+      ok: false,
+      undecided: "limit",
+      passes: "work",
+    });
+    expect(played).toBe(0);
   });
 
   test("does not decide an invalid scene, and names its errors", () => {
@@ -219,9 +264,10 @@ describe("prove", () => {
     expect(prove(jugs(10), { capacities: [3, 5] }, seed)).toEqual({ undecided: "limit" });
   });
 
-  test("refuses a kind whose limit is no whole number from 1", () => {
+  test("refuses a kind whose limit of states or of work is no whole number from 1", () => {
     for (const limit of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
-      expect(() => stateGraph(jugs(limit), { capacities: [3, 5] }, seed)).toThrow(RangeError);
+      expect(() => stateGraph(jugs(limit), { capacities: [3, 5] }, seed)).toThrow(/states/);
+      expect(() => stateGraph(jugs(1000, limit), { capacities: [3, 5] }, seed)).toThrow(/work/);
     }
   });
 

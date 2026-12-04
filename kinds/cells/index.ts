@@ -1,5 +1,5 @@
 // The kind cells as a module's build and the widget take it: the registry's operations and goals,
-// within the kind's one limit of states.
+// within the kind's one limit of states and one of work.
 import { cellsKind } from "./kind.js";
 import { registry } from "./registry.js";
 
@@ -11,4 +11,13 @@ import { registry } from "./registry.js";
  */
 export const limit = 3_000;
 
-export const cells = cellsKind(registry, limit);
+/**
+ * The most work a scene's whole state graph may take, as the search core counts it, at a build and
+ * on a device alike: as much as a phone's stand-in does within a second on the operation whose
+ * work is slowest, measured by just graphs. It refuses a scene whose states carry hundreds of
+ * marks or places, or have a hundred thousand moves to try, though their count is within the
+ * limit of states; a change of it, or of how the search counts work, proves every scene again.
+ */
+export const workLimit = 6_000_000;
+
+export const cells = cellsKind(registry, limit, workLimit);

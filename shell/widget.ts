@@ -103,9 +103,9 @@ export interface Solver<State extends Json, Move extends Json> extends Answers<S
 
 /**
  * The solver's answers at the current state for a handle of class solve, or why there are none:
- * no-goal, the scene has no goal; no-graph, the scene's graph passes the kind's limit or does not
- * hold the state, as a state resumed may lie outside it; call-over, the hand is asked after its
- * call.
+ * no-goal, the scene has no goal; no-graph, the scene's graph passes one of the kind's limits or
+ * does not hold the state, as a state resumed may lie outside it; call-over, the hand is asked after
+ * its call.
  */
 export type Solved<State extends Json, Move extends Json> =
   | { readonly ok: true; readonly answers: Answers<State, Move> }

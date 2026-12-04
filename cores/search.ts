@@ -7,6 +7,12 @@ import { counted, extreme, ways } from "./enumerate.js";
 import { canonicalKey } from "./key.js";
 import type { Ask, Json, Kind, ProofJson, SceneError, Undecided } from "./kind.js";
 
+/**
+ * The work of trying one move beyond the length of its state's canonical key, by which a kind's
+ * limit of work counts: about what listing, playing and keying a move costs whatever its state.
+ */
+export const moveWork = 64;
+
 /** A move from a state and the index of the state it leads to. */
 export interface Edge<Move> {
   readonly move: Move;
@@ -45,6 +51,8 @@ export interface StateGraph<State, Move> {
   readonly nodes: readonly StateNode<State, Move>[];
   /** The indices of the states of each layer, the scene's own state alone in layer 0. */
   readonly layers: readonly (readonly number[])[];
+  /** The graph's work, as the kind's limit of work counts it. */
+  readonly work: number;
   /** The node of a state, or undefined where the scene cannot reach it or it is no state. */
   at(state: State): StateNode<State, Move> | undefined;
 }
@@ -52,7 +60,7 @@ export interface StateGraph<State, Move> {
 export type GraphResult<State, Move> =
   | { readonly ok: true; readonly graph: StateGraph<State, Move> }
   | ({ readonly ok: false } & (
-      | { readonly undecided: "limit" }
+      | { readonly undecided: "limit"; readonly passes: "states" | "work" }
       | { readonly undecided: "invalid"; readonly errors: readonly SceneError[] }
     ));
 
@@ -97,8 +105,9 @@ interface Building<State, Move> {
 /**
  * The whole state graph of a scene, read from its JSON by the kind's schema: every state the
  * scene's moves reach, layer by layer, states that are equal by their canonical key merged. A
- * graph with more states than the kind's limit is undecided, wherever its goal lies: the limit
- * holds every state a learner can reach, not only the search from the scene to the goal. A
+ * graph with more states than the kind's limit, or more work than its limit of work, is
+ * undecided, wherever its goal lies: the limits hold every state a learner can reach, not only the
+ * search from the scene to the goal. A
  * measure the goal asks that is no safe integer throws, as a state that is no JSON of integers
  * does: either is a fault of the kind, not of the scene.
  */
@@ -124,6 +133,15 @@ function search<Scene, State extends Json, Move extends Json>(
       `a kind's limit of states is a whole number from 1: ${String(kind.limit)}`,
     );
   }
+  if (!Number.isSafeInteger(kind.workLimit) || kind.workLimit < 1) {
+    throw new RangeError(
+      `a kind's limit of work is a whole number from 1: ${String(kind.workLimit)}`,
+    );
+  }
+  // The work is a sum over the states, whatever order they are found in, so a graph passes the
+  // limit at a build exactly where it does on a device. A state's work is counted before its moves
+  // are played, so one with too many moves to try stops the search before they cost anything more.
+  let work = 0;
   const nodes: Building<State, Move>[] = [];
   const byKey = new Map<string, number>();
   const add = (
@@ -158,7 +176,15 @@ function search<Scene, State extends Json, Move extends Json>(
       // The version a state is played at is its layer, though a widget may reach the state at a
       // later version, by an undo or a longer way: a kind on this core reads nothing of `at`.
       const at = { version: node.layer, seed };
-      for (const move of kind.moves(scene, node.state)) {
+      const moves = kind.moves(scene, node.state);
+      if (moves.length > 0) {
+        const implied = kind.implied?.(scene, node.state) ?? 0;
+        work += moves.length * (node.key.length + implied + moveWork);
+      }
+      if (work > kind.workLimit) {
+        return { ok: false, undecided: "limit", passes: "work" };
+      }
+      for (const move of moves) {
         const played = kind.play(scene, node.state, move, at);
         if (!played.ok) {
           continue;
@@ -172,7 +198,7 @@ function search<Scene, State extends Json, Move extends Json>(
         let to = byKey.get(key);
         if (to === undefined) {
           if (nodes.length >= kind.limit) {
-            return { ok: false, undecided: "limit" };
+            return { ok: false, undecided: "limit", passes: "states" };
           }
           to = add(played.state, key, layer, { from, move });
           found.push(to);
@@ -204,6 +230,7 @@ function search<Scene, State extends Json, Move extends Json>(
     asks: ask.key,
     nodes,
     layers,
+    work,
     at: (state) => {
       let key: string;
       try {

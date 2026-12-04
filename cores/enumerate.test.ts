@@ -32,6 +32,7 @@ const same = (a: Cell, b: Cell): boolean => a[0] === b[0] && a[1] === b[1];
 function walker(limit = 1000): Kind<Scene, State, Move> {
   return {
     limit,
+    workLimit: Number.MAX_SAFE_INTEGER,
     read: (input: unknown): Read<Scene> => ({
       ok: true,
       scene: { holes: [], twins: false, goal: null, ...(input as object) } as unknown as Scene,

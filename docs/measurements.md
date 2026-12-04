@@ -179,6 +179,77 @@ The faster moves, the limit of 3 000:
 - Every search of theirs past the limit stops within 0.21 s on the stand-in, the course's sheet of stamps in 0.12 s. Past the limit three large sheets do not stop within a second, each by the work of a state, not by the count of states: the sheet with a number in every cell, 3.8 s, as in 2.2; paper of 26 × 26, 1.8 s, each state holding where 676 cells lie; and figures of six cells on 26 × 26, 1.0 s, its first state trying 121,136 moves.
 - Node is no faster than the browsers, as in 2.2, and in this run slower than Chromium at full speed on most scenes.
 
+### 2.4. The limit of work beside the limit of states
+
+**The measurement.** As in 2.3, `just graphs`, by the same versions of Node, Playwright and the three browsers, on the same laptop, 2026-12-04, the median of five runs in a row, with the limit of 3 000 states, and a column more, each graph's work as the search core counts it, for a scene within the limits. The scenes are those of 2.3 and one more: paint on the sheet of 26 × 26 with a number in every cell, every cell red but the first 11 in reading order, 2,048 states as the course's paint, each of 676 marks. Two runs one after the other, the load average 2.3 as the first began, 4.1 between them and 3.7 at the end: the first with the work counted and no limit of it, as before the limit; the second with the limit of work of 6 000 000 that `kinds/cells/index.ts` sets. Runs the same night under a load of 8 to 12, which other work on the machine made, are not recorded.
+
+The work counted, no limit of it:
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| fold, 4 × 4 — the task `grid-56-d5-2` | 36 | 44,550 | 2.4 | 0.8 | 1.0 | 2.0 | 7.2 |
+| paint, 4 × 4 — the task `grid-56-d3-5` | 2,048 | 3,210,240 | 135.0 | 37.0 | 43.0 | 100.0 | 340.0 |
+| fold, 6 × 6 | 576 | 2,058,240 | 54.3 | 18.9 | 23.0 | 46.0 | 168.5 |
+| fold, 7 × 7 | 2,116 | 11,388,672 | 208.3 | 113.6 | 153.0 | 200.0 | 987.3 |
+| fold, 8 × 8 | past the limit of states | — | 105.8 | 68.0 | 83.0 | 102.0 | 520.8 |
+| paper, 6 × 6 | 2,500 | 8,087,120 | 274.6 | 166.3 | 167.0 | 237.0 | 1,275.2 |
+| path right and down, 6 × 6 | 923 | 116,660 | 4.8 | 3.9 | 5.0 | 7.0 | 27.0 |
+| path across the sides, 4 × 4 | 2,305 | 316,300 | 11.3 | 7.4 | 10.0 | 16.0 | 56.1 |
+| cut along sides, 2 × 4 | 1,024 | 591,370 | 12.3 | 7.1 | 9.0 | 11.0 | 43.6 |
+| cut along lines, 6 × 7 | 2,048 | 3,490,827 | 87.2 | 47.4 | 62.0 | 75.0 | 308.0 |
+| cut along parts, 2 × 5 | 650 | 356,949 | 9.9 | 6.0 | 6.0 | 8.0 | 47.7 |
+| dominoes, 4 × 4 less two corners | 2,328 | 1,216,484 | 37.0 | 21.8 | 31.0 | 30.0 | 124.1 |
+| a figure of four cells, 4 × 4 — the task `grid-56-d5-3` | 114 | 10,283 | 1.0 | 0.8 | 1.0 | 1.0 | 3.0 |
+| counter by ±1 and ±26, 26 × 26 | 676 | 250,833 | 4.4 | 2.2 | 3.0 | 3.0 | 17.3 |
+| sieve of 11 widths, 26 × 26 | 2,048 | 1,096,715 | 20.9 | 9.3 | 14.0 | 16.0 | 60.3 |
+| fold, 9 × 9 | past the limit of states | — | 77.8 | 34.1 | 54.0 | 65.0 | 215.4 |
+| paper, 8 × 8 | past the limit of states | — | 226.7 | 128.5 | 155.0 | 202.0 | 761.8 |
+| paint, 26 × 26 | past the limit of states | — | 5.8 | 3.1 | 6.0 | 6.0 | 17.2 |
+| path across the sides, 5 × 5 | past the limit of states | — | 11.5 | 7.8 | 15.0 | 19.0 | 48.5 |
+| tear, 5 × 8 — the stamps of `gaps-56-d3-1` | past the limit of states | — | 41.0 | 24.8 | 40.0 | 41.0 | 136.3 |
+| cut along lines, 26 × 26 | past the limit of states | — | 71.7 | 36.5 | 56.0 | 67.0 | 233.2 |
+| dominoes, 4 × 4 | past the limit of states | — | 29.2 | 26.1 | 30.0 | 26.0 | 91.2 |
+| fold, 26 × 26, a number in every cell | past the limit of states | — | 1,992.7 | 855.3 | 1,143.0 | 1,299.0 | 4,429.8 |
+| paper, 26 × 26 | past the limit of states | — | 572.4 | 368.1 | 389.0 | 498.0 | 2,019.2 |
+| figures of six cells, 26 × 26 | past the limit of states | — | 309.7 | 185.3 | 242.0 | 163.0 | 1,297.5 |
+| paint, 26 × 26, a number in every cell, 11 cells unpainted | 2,048 | 262,552,576 | 3,173.5 | 2,592.2 | 3,840.0 | 3,976.0 | 15,651.0 |
+
+The limit of work of 6 000 000:
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| fold, 4 × 4 — the task `grid-56-d5-2` | 36 | 44,550 | 1.4 | 1.5 | 1.0 | 1.0 | 4.5 |
+| paint, 4 × 4 — the task `grid-56-d3-5` | 2,048 | 3,210,240 | 67.0 | 36.4 | 73.0 | 57.0 | 260.7 |
+| fold, 6 × 6 | 576 | 2,058,240 | 39.8 | 34.6 | 31.0 | 29.0 | 125.6 |
+| fold, 7 × 7 | past the limit of work | — | 107.8 | 85.2 | 106.0 | 96.0 | 419.2 |
+| fold, 8 × 8 | past the limit of states | — | 104.8 | 87.8 | 116.0 | 79.0 | 415.3 |
+| paper, 6 × 6 | past the limit of work | — | 180.6 | 130.0 | 154.0 | 118.0 | 663.5 |
+| path right and down, 6 × 6 | 923 | 116,660 | 6.0 | 4.5 | 6.0 | 5.0 | 19.1 |
+| path across the sides, 4 × 4 | 2,305 | 316,300 | 12.0 | 8.1 | 14.0 | 11.0 | 68.4 |
+| cut along sides, 2 × 4 | 1,024 | 591,370 | 13.4 | 8.7 | 13.0 | 9.0 | 51.6 |
+| cut along lines, 6 × 7 | 2,048 | 3,490,827 | 57.8 | 61.2 | 90.0 | 62.0 | 273.7 |
+| cut along parts, 2 × 5 | 650 | 356,949 | 7.0 | 7.1 | 10.0 | 6.0 | 48.4 |
+| dominoes, 4 × 4 less two corners | 2,328 | 1,216,484 | 25.3 | 17.3 | 42.0 | 25.0 | 130.6 |
+| a figure of four cells, 4 × 4 — the task `grid-56-d5-3` | 114 | 10,283 | 0.9 | 0.4 | 1.0 | 1.0 | 5.9 |
+| counter by ±1 and ±26, 26 × 26 | 676 | 250,833 | 2.8 | 2.2 | 4.0 | 3.0 | 13.6 |
+| sieve of 11 widths, 26 × 26 | 2,048 | 1,096,715 | 14.4 | 9.1 | 21.0 | 11.0 | 75.6 |
+| fold, 9 × 9 | past the limit of states | — | 48.9 | 32.8 | 85.0 | 50.0 | 250.0 |
+| paper, 8 × 8 | past the limit of work | — | 92.2 | 92.5 | 122.0 | 93.0 | 451.3 |
+| paint, 26 × 26 | past the limit of states | — | 4.2 | 5.5 | 7.0 | 4.0 | 20.2 |
+| path across the sides, 5 × 5 | past the limit of states | — | 7.8 | 12.6 | 18.0 | 15.0 | 57.7 |
+| tear, 5 × 8 — the stamps of `gaps-56-d3-1` | past the limit of states | — | 27.3 | 19.3 | 56.0 | 38.0 | 152.0 |
+| cut along lines, 26 × 26 | past the limit of states | — | 49.5 | 45.1 | 65.0 | 57.0 | 264.1 |
+| dominoes, 4 × 4 | past the limit of states | — | 19.5 | 15.9 | 39.0 | 17.0 | 110.6 |
+| fold, 26 × 26, a number in every cell | past the limit of work | — | 81.0 | 46.5 | 83.0 | 56.0 | 271.0 |
+| paper, 26 × 26 | past the limit of work | — | 31.4 | 26.6 | 39.0 | 33.0 | 185.7 |
+| figures of six cells, 26 × 26 | past the limit of work | — | 252.7 | 197.5 | 346.0 | 124.0 | 1,551.6 |
+| paint, 26 × 26, a number in every cell, 11 cells unpainted | past the limit of work | — | 70.8 | 59.7 | 116.0 | 79.0 | 370.0 |
+
+- The limit of states alone let in paint on the sheet of 26 × 26 with a number in every cell and 11 cells left: 2,048 states, as the course's paint, 82 times its work, 15.7 s on the stand-in for a phone. Past the limit of work it stops in 0.37 s; the sheet with a number in every cell under folds, 4.4 s at the limit of states, in 0.27 s; paper of 26 × 26, 2.0 s, in 0.19 s.
+- A unit of work takes 55 to 158 ns on the stand-in over the scenes within the limit of states whose work passes a million, the slowest paper of 6 × 6, then the course's paint, 106 ns, and dominoes, 102 ns; so a graph within the limit of work of 6 000 000 ends within 0.95 s on the stand-in. The course's paint takes about half the limit; folds on 7 × 7, 1.0 s, and paper on 6 × 6, 1.3 s, pass it; folds on 6 × 7 and paper on 5 × 6, which a test holds, are within it.
+- Figures of six cells on 26 × 26 still take 1.3 to 1.6 s on the stand-in to stop: the reading of the scene and the listing of its first state's 121,136 moves come before any work is counted, and the first state alone passes the limit. A probe in Node, written for this measurement and not kept, put about 0.15 s of Node's 0.3 s in the reading and 0.07 s in the listing.
+- The weight of a move, 64 characters of key beside its state's key, and the places paper leaves out of its key come from two earlier runs of the same night, recorded here for what they decided. A probe in Node over the scenes above and paper with few lines drawn on 26 × 26 put a unit of work at 11 to 46 ns over every scene of a million or more units once a move weighs 64 and paper counts its places, where a move that weighed 1 left figures of six cells at 77 ns a unit beside folds at about 21. A run of `just graphs` with the key alone and a limit of work of 5 000 000, the load average 3.4 as it began and 2.0 at the end, stopped paper of 26 × 26 after 1.8 s on the stand-in, more time a unit than any scene within the limit of states: paper's small states lay out the whole sheet at each move.
+
 ## 3. The canvas of `cells` against the prototype
 
 ### 3.1. A fold of the sheet of 4 × 4 on the table, frame by frame
