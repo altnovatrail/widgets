@@ -3,10 +3,11 @@
 // cuts make four pieces, how many jumps reach the top —, so one goal names counters: the values a
 // state's counters are to have, and, where it asks a number of the state rather than the fewest
 // moves, the counter whose greatest or least value it asks. The other asks a post on every place of
-// a stretch, as pages read from one to another, both included.
+// a stretch, as pages read from one to another, both included, or bushes round a flowerbed.
+import { divideWithRemainder } from "../../cores/arith.js";
 import { integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Ask, SceneError } from "../../cores/kind.js";
-import { type Line, lastPlace, placesOf, readPlace, type State } from "./line.js";
+import { type Line, lastPlace, placeOn, placesOf, readPlace, type State } from "./line.js";
 import type { Count, Goal } from "./operation.js";
 
 /** The greatest value a goal asks a counter to have. */
@@ -118,7 +119,7 @@ export const every: Goal<Stretch> = {
       },
       to: {
         description:
-          "The last place of the stretch, never before from; the line's last where left out.",
+          "The last place of the stretch, never before from on an open line, and on a ring past the last place round to it where before from; the line's last where left out.",
         $ref: "#/$defs/place",
       },
     },
@@ -135,7 +136,7 @@ export const every: Goal<Stretch> = {
       o.from === undefined ? line.first : readPlace(line, o.from, pointer(path, "from"), errors);
     const to =
       o.to === undefined ? lastPlace(line) : readPlace(line, o.to, pointer(path, "to"), errors);
-    if (from !== undefined && to !== undefined && to < from) {
+    if (from !== undefined && to !== undefined && to < from && !line.closed) {
       errors.push({ path: pointer(path, "to"), message: "a place no earlier than from" });
     }
     return from === undefined || to === undefined || errors.length > before
@@ -145,8 +146,13 @@ export const every: Goal<Stretch> = {
 
   meets(line: Line, stretch: Stretch, state: State): boolean {
     const posts = new Set(placesOf(line, state, "posts"));
-    for (let place = stretch.from; place <= stretch.to; place++) {
-      if (!posts.has(place)) {
+    // On a ring the stretch goes forward from its first place, past the last to the first where it
+    // ends before it starts.
+    const count = line.closed
+      ? divideWithRemainder(stretch.to - stretch.from, line.places).remainder + 1
+      : stretch.to - stretch.from + 1;
+    for (let i = 0; i < count; i++) {
+      if (!posts.has(placeOn(line, stretch.from, i))) {
         return false;
       }
     }

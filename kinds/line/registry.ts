@@ -7,7 +7,7 @@ import type { Registry } from "./operation.js";
 import { post } from "./posts.js";
 
 export const registry: Registry = {
-  version: "1.0",
+  version: "1.1",
   operations: [post, cut, jump],
   goals: [counters, every],
 };

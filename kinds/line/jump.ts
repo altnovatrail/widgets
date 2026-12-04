@@ -1,9 +1,19 @@
 // A jumper on the line — a frog on stones, a boy on slabs, a girl going up floor by floor — that
 // stands on a place and jumps a step of places at a time: forward, towards greater numbers, and
-// back where the scene allows it, never off the line. The state keeps its place under "at".
+// back where the scene allows it, never off an open line; on a ring it goes on round it, past the
+// last place to the first. The state keeps its place under "at".
+import { divideWithRemainder } from "../../cores/arith.js";
 import { integer, object, pointer } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
-import { type Line, lastPlace, maxPlaces, readBoolean, readPlace, type State } from "./line.js";
+import {
+  type Line,
+  lastPlace,
+  maxPlaces,
+  placeOn,
+  readBoolean,
+  readPlace,
+  type State,
+} from "./line.js";
 import type { Operation } from "./operation.js";
 
 export interface Jumper {
@@ -34,7 +44,7 @@ export const jump: Operation<Jumper> = {
   schema: {
     options: {
       description:
-        "A jumper that starts on a place and jumps a step of places at a time, forward and, where the scene allows it, back, never off the line.",
+        "A jumper that starts on a place and jumps a step of places at a time, forward and, where the scene allows it, back, never off an open line and round a ring.",
       type: "object",
       properties: {
         from: { description: "The place it starts on, by its number.", $ref: "#/$defs/place" },
@@ -85,7 +95,11 @@ export const jump: Operation<Jumper> = {
     if (move === "back" && !jumper.back) {
       return refuse("no-back");
     }
-    const to = placeOf(line, jumper, state) + (move === "forward" ? jumper.step : -jumper.step);
+    const to = placeOn(
+      line,
+      placeOf(line, jumper, state),
+      move === "forward" ? jumper.step : -jumper.step,
+    );
     if (to < line.first || to > lastPlace(line)) {
       return refuse("off-line");
     }
@@ -101,9 +115,15 @@ export const jump: Operation<Jumper> = {
     },
     distance: {
       description:
-        "The length from the jumper's start to where it stands, their count of places apart times the spacing.",
-      value: (line, jumper, state) =>
-        Math.abs(placeOf(line, jumper, state) - jumper.from) * line.spacing,
+        "The length from the jumper's start to where it stands, their count of places apart times the spacing; on a ring, the shorter way round.",
+      value(line, jumper, state) {
+        const apart = placeOf(line, jumper, state) - jumper.from;
+        if (!line.closed) {
+          return Math.abs(apart) * line.spacing;
+        }
+        const on = divideWithRemainder(apart, line.places).remainder;
+        return Math.min(on, line.places - on) * line.spacing;
+      },
     },
   },
 };

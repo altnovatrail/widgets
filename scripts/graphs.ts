@@ -1,9 +1,11 @@
-// After just build: the time of whole state graphs of the kind cells, in Node and in the three
-// engines of the browsers, Chromium also with its processor slowed down as a phone's stands in.
+// After just build: the time of whole state graphs of a kind, cells or line, in Node and in the
+// three engines of the browsers, Chromium also with its processor slowed down as a phone's stands
+// in.
 //
-//   node scripts/graphs.ts [runs]
+//   node scripts/graphs.ts [runs] [kind]
 //
-// From the repository's root; just graphs builds the package first. Each scene's graph is built by
+// From the repository's root; just graphs builds the package first. The kind is cells where none
+// is named, each kind with its own scenes. Each scene's graph is built by
 // the package as a module's build and the widget take it — by the package's name, from its build
 // in lib/ —, the given number of times in a row, five by default, and the median is printed as a
 // row of the table of docs/measurements.md. In a browser the page is served by the test host's
@@ -70,9 +72,92 @@ function numbered(n: number): unknown {
   return { sheet: { rows: n, cols: n, marks }, operations: { fold: { color: "red" } } };
 }
 
-const vectorScene = (file: string): unknown =>
-  (JSON.parse(readFileSync(join(root, "kinds/cells/vectors", file), "utf8")) as { scene: unknown })
-    .scene;
+/** The kinds measured, by the names their entry points export them under. */
+export const kinds = ["cells", "line"] as const;
+export type Measurable = (typeof kinds)[number];
+
+const vectorScene = (file: string, kind: Measurable = "cells"): unknown =>
+  (
+    JSON.parse(readFileSync(join(root, "kinds", kind, "vectors", file), "utf8")) as {
+      scene: unknown;
+    }
+  ).scene;
+
+/**
+ * The scenes of the line measured: the course's largest of posts; the largest of each operation
+ * within the limit of states, on the open line and on the ring, and of the three together; past
+ * it, posts on twelve places and posts, cuts and a jumper on the longest line.
+ */
+function lineScenes(): Measured[] {
+  const every = { every: {} };
+  return [
+    {
+      name: "posts, 11 places — the task `gaps-12-d5-4`",
+      scene: vectorScene("gaps-12-d5-4.json", "line"),
+    },
+    {
+      name: "posts, a ring of 11 places",
+      scene: { line: { places: 11, closed: true }, operations: { post: {} }, goal: every },
+    },
+    {
+      name: "cuts, 13 places",
+      scene: {
+        line: { places: 13 },
+        operations: { cut: {} },
+        goal: { counters: { is: { pieces: 12 } } },
+      },
+    },
+    {
+      name: "cuts, a ring of 11 places",
+      scene: {
+        line: { places: 11, closed: true },
+        operations: { cut: {} },
+        goal: { counters: { is: { pieces: 11 } } },
+      },
+    },
+    {
+      name: "a jumper by 1 both ways, 101 places",
+      scene: {
+        line: { places: 101 },
+        operations: { jump: { from: 0, step: 1, back: true } },
+        goal: { counters: { is: { at: 100 } } },
+      },
+    },
+    {
+      name: "a jumper by 1 both ways, a ring of 101 places",
+      scene: {
+        line: { places: 101, closed: true },
+        operations: { jump: { from: 0, step: 1, back: true } },
+        goal: { counters: { is: { at: 50 } } },
+      },
+    },
+    {
+      name: "posts, cuts and a jumper, 5 places",
+      scene: {
+        line: { places: 5 },
+        operations: { post: {}, cut: {}, jump: { from: 0, step: 1, back: true } },
+        goal: every,
+      },
+    },
+    {
+      name: "posts, cuts and a jumper, a ring of 4 places",
+      scene: {
+        line: { places: 4, closed: true },
+        operations: { post: {}, cut: {}, jump: { from: 0, step: 1, back: true } },
+        goal: every,
+      },
+    },
+    { name: "posts, 12 places", scene: vectorScene("limit.json", "line") },
+    {
+      name: "posts, cuts and a jumper, 101 places",
+      scene: {
+        line: { places: 101 },
+        operations: { post: {}, cut: {}, jump: { from: 0, step: 1, back: true } },
+        goal: every,
+      },
+    },
+  ];
+}
 
 /**
  * The scenes measured: the course's largest of folds, of paint and of one figure; sheets of folds,
@@ -84,7 +169,10 @@ const vectorScene = (file: string): unknown =>
  * cells, whose first state has the most moves to try, and paint on the largest sheet with a number
  * in every cell and 11 cells left to paint, as few states as the course's paint, each of 676 marks.
  */
-export function scenes(): Measured[] {
+export function scenes(kind: Measurable = "cells"): Measured[] {
+  if (kind === "line") {
+    return lineScenes();
+  }
   return [
     { name: "fold, 4 × 4 — the task `grid-56-d5-2`", scene: vectorScene("fold-4x4-a1.json") },
     {
@@ -185,19 +273,21 @@ export function scenes(): Measured[] {
 }
 
 /**
- * The median time of each scene's whole state graph, by the package imported by its name. The
- * function is self-contained: Playwright sends its text into the page, where the import map
- * resolves the same names, so it reads nothing from outside its own body.
+ * The median time of each scene's whole state graph, by the kind of the scenes, of the
+ * package imported by its name. The function is self-contained: Playwright sends its text into the
+ * page, where the import map resolves the same names, so it reads nothing from outside its own body.
  */
 export async function measure({
   measured,
   runs,
+  kind,
 }: {
   readonly measured: readonly Measured[];
   readonly runs: number;
+  readonly kind: Measurable;
 }): Promise<Timing[]> {
   const name = "@altnovatrail/widgets";
-  const { cells } = (await import(`${name}/kinds/cells`)) as { cells: unknown };
+  const measuredKind = ((await import(`${name}/kinds/${kind}`)) as Record<string, unknown>)[kind];
   const { stateGraph } = (await import(`${name}/cores/search`)) as {
     stateGraph: (
       kind: unknown,
@@ -214,7 +304,7 @@ export async function measure({
     let work: number | undefined;
     for (let run = 0; run < runs; run++) {
       const start = performance.now();
-      const result = stateGraph(cells, input, "1");
+      const result = stateGraph(measuredKind, input, "1");
       times.push(performance.now() - start);
       if (result.ok) {
         states = result.graph.nodes.length;
@@ -297,11 +387,20 @@ export function table(
   return rows.join("\n");
 }
 
-async function main(runs: number): Promise<void> {
+/** The kind a command line names, cells where it names none; another name throws. */
+export function kindNamed(value: string | undefined): Measurable {
+  const kind = value ?? "cells";
+  if (!(kinds as readonly string[]).includes(kind)) {
+    throw new RangeError(`the kind is one of ${kinds.join(", ")}: ${kind}`);
+  }
+  return kind as Measurable;
+}
+
+async function main(runs: number, kind: Measurable): Promise<void> {
   const { chromium, firefox, webkit } = await import("playwright");
-  const measured = scenes();
+  const measured = scenes(kind);
   const columns = [`Node ${process.version}`];
-  const results = [await measure({ measured, runs })];
+  const results = [await measure({ measured, runs, kind })];
   const engines = [
     { label: "Chromium", type: chromium, slowdown: 1 },
     { label: "Firefox", type: firefox, slowdown: 1 },
@@ -323,7 +422,7 @@ async function main(runs: number): Promise<void> {
         const session = await context.newCDPSession(tab);
         await session.send("Emulation.setCPUThrottlingRate", { rate: slowdown });
       }
-      results.push(await tab.evaluate(measure, { measured, runs }));
+      results.push(await tab.evaluate(measure, { measured, runs, kind }));
       columns.push(`${label} ${browser.version()}`);
     } finally {
       await browser.close();
@@ -338,5 +437,5 @@ if (import.meta.main) {
   if (!Number.isSafeInteger(runs) || runs < 1) {
     throw new RangeError(`the runs are a whole number from 1: ${process.argv[2]}`);
   }
-  await main(runs);
+  await main(runs, kindNamed(process.argv[3]));
 }

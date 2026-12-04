@@ -1,8 +1,10 @@
 // The line of the kind line: places in a row, numbered from the scene's first number on, each a
-// spacing from the next, and the posts that stand on places. A place is named by its number, as a
-// statement names a floor, a page or a post, so a scene, a move and a task's predicate use the
-// numbers the statement uses; the length between two places is their count of gaps times the
-// spacing, in the statement's own unit — metres, steps, minutes.
+// spacing from the next, and the posts that stand on places; open, or closed into a ring, whose
+// last place is next to its first, as bushes round a flowerbed or a fence round a garden. A place
+// is named by its number, as a statement names a floor, a page or a post, so a scene, a move and a
+// task's predicate use the numbers the statement uses; the length between two places is their
+// count of gaps times the spacing, in the statement's own unit — metres, steps, minutes.
+import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 
@@ -24,6 +26,14 @@ export interface Line {
   readonly spacing: number;
   /** Whether the line is drawn upright, its first place at the bottom: floors, stairs, a well. */
   readonly vertical: boolean;
+  /** Whether the line is closed into a ring, its last place next to its first. */
+  readonly closed: boolean;
+  /**
+   * The ring's sides, each by its count of gaps, where it is drawn as a figure with corners — a
+   * square flowerbed, a garden's fence —, the first place a corner and each next corner a side on;
+   * null for a round ring and for an open line. It changes no rule.
+   */
+  readonly sides: readonly number[] | null;
   /** The places a post stands on at the scene's start, by their numbers, in ascending order. */
   readonly posts: readonly number[];
 }
@@ -34,6 +44,18 @@ export type State = { readonly [member: string]: Json };
 /** The number of the line's last place. */
 export function lastPlace(line: Line): number {
   return line.first + line.places - 1;
+}
+
+/**
+ * The number of the place a count of places on from a place, back where the count is negative: on
+ * a ring counted round it, by the core of exact arithmetic; on an open line the plain sum, which
+ * may fall off the line.
+ */
+export function placeOn(line: Line, place: number, by: number): number {
+  if (!line.closed) {
+    return place + by;
+  }
+  return line.first + divideWithRemainder(place - line.first + by, line.places).remainder;
 }
 
 /** Whether a value is the number of a place of the line. */
@@ -99,10 +121,39 @@ export function readPlaces(
   return errors.length > before || !Array.isArray(value) ? undefined : places.sort((a, b) => a - b);
 }
 
+/** The sides of a ring by their counts of gaps, or undefined with their errors added. */
+function readSides(
+  value: unknown,
+  places: number,
+  path: string,
+  errors: SceneError[],
+): number[] | undefined {
+  const before = errors.length;
+  const sides: number[] = [];
+  array(value, path, errors, 3, maxPlaces)?.forEach((item, i) => {
+    const side = integer(item, pointer(path, i), errors, 1, maxPlaces - 1);
+    if (side !== undefined) sides.push(side);
+  });
+  if (errors.length > before) {
+    return undefined;
+  }
+  if (sides.reduce((sum, side) => sum + side, 0) !== places) {
+    errors.push({ path, message: `the sides' gaps together are the ring's places, ${places}` });
+    return undefined;
+  }
+  return sides;
+}
+
 /** The line of a scene, or undefined with its errors added. */
 export function readLine(value: unknown, path: string, errors: SceneError[]): Line | undefined {
   const before = errors.length;
-  const o = object(value, path, errors, ["places"], ["first", "spacing", "vertical", "posts"]);
+  const o = object(
+    value,
+    path,
+    errors,
+    ["places"],
+    ["first", "spacing", "vertical", "closed", "sides", "posts"],
+  );
   if (o === undefined) {
     return undefined;
   }
@@ -115,11 +166,24 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
       : integer(o.spacing, pointer(path, "spacing"), errors, 1, maxSpacing);
   const vertical =
     o.vertical === undefined ? false : readBoolean(o.vertical, pointer(path, "vertical"), errors);
+  const closed =
+    o.closed === undefined ? false : readBoolean(o.closed, pointer(path, "closed"), errors);
+  if (closed === true && vertical === true) {
+    errors.push({ path: pointer(path, "vertical"), message: "a ring is never drawn upright" });
+  }
+  let sides: number[] | null | undefined = null;
+  if (o.sides !== undefined && closed !== true) {
+    errors.push({ path: pointer(path, "sides"), message: "sides only of a ring, a closed line" });
+  } else if (o.sides !== undefined && places !== undefined) {
+    sides = readSides(o.sides, places, pointer(path, "sides"), errors);
+  }
   if (
     places === undefined ||
     first === undefined ||
     spacing === undefined ||
-    vertical === undefined
+    vertical === undefined ||
+    closed === undefined ||
+    sides === undefined
   ) {
     return undefined;
   }
@@ -127,7 +191,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     errors.push({ path, message: `the last place's number is at most ${maxNumber}` });
     return undefined;
   }
-  const line: Line = { places, first, spacing, vertical, posts: [] };
+  const line: Line = { places, first, spacing, vertical, closed, sides, posts: [] };
   const posts =
     o.posts === undefined ? [] : readPlaces(line, o.posts, pointer(path, "posts"), errors);
   return posts === undefined || errors.length > before ? undefined : { ...line, posts };

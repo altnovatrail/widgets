@@ -1,0 +1,38 @@
+{
+  "description": "The task gaps-34-d3-2: 15 benches round a round lake, 2 minutes' walk apart; how many minutes once round, from a bench back to it? A ring only to look at, a bench on each of its 15 places 2 apart, and the key is its length the whole way round, 30.",
+  "scene": {
+    "line": {
+      "places": 15,
+      "first": 1,
+      "spacing": 2,
+      "closed": true,
+      "posts": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    },
+    "operations": {},
+    "goal": {
+      "counters": {
+        "max": "length"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 30,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "posts": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+      }
+    ]
+  }
+}

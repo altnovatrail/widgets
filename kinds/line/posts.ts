@@ -1,7 +1,8 @@
 // The posts of the line — trees in a row, stops of a bus, pages read, flowers, lamps — and the
 // operation that puts one on a free place. The line keeps its posts under "posts" whether or not a
 // scene allows the operation, so a line only to look at has them too, and its counters: the posts,
-// the gaps between neighbouring posts and the length from the first post to the last. A post is
+// the gaps between neighbouring posts and their lengths together — on a ring, as many gaps as
+// posts, which is what a closed line teaches, and the whole way round. A post is
 // never taken away by a move: the widget's undo is the shell's, and a post that could go would make
 // every graph one of every set of places both ways, with no key shorter.
 import { object } from "../../cores/json.js";
@@ -19,14 +20,20 @@ export const lineCounters: Readonly<Record<string, Counter>> = {
   },
   gaps: {
     description:
-      "The gaps between neighbouring posts, one fewer than the posts, none where there is no post.",
-    value: (line, _options, state) => Math.max(posts(line, state).length - 1, 0),
+      "The gaps between neighbouring posts: on an open line one fewer than the posts, on a ring as many as the posts, a lone post's gap the way round from it back to it; none where there is no post.",
+    value(line, _options, state) {
+      const on = posts(line, state).length;
+      return line.closed ? on : Math.max(on - 1, 0);
+    },
   },
   length: {
     description:
-      "The length from the first post to the last, their count of places apart times the spacing; 0 where there are fewer than two posts.",
+      "The gaps' lengths together, each its count of places times the spacing: on an open line from the first post to the last, 0 where there are fewer than two posts; on a ring the whole way round where there is a post, 0 where there is none.",
     value(line, _options, state) {
       const on = posts(line, state);
+      if (line.closed) {
+        return on.length === 0 ? 0 : line.places * line.spacing;
+      }
       return on.length < 2 ? 0 : ((on.at(-1) as number) - (on[0] as number)) * line.spacing;
     },
   },

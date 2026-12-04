@@ -89,7 +89,7 @@ export function lineSchema(registry: Registry): Schema {
       },
       line: {
         description:
-          "Places in a row, numbered from the first number on, each a spacing from the next, and the posts that stand on them at the start.",
+          "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, and the posts that stand on them at the start.",
         type: "object",
         properties: {
           places: {
@@ -114,12 +114,51 @@ export function lineSchema(registry: Registry): Schema {
           },
           vertical: {
             description:
-              "Whether the line is drawn upright, its first place at the bottom, as floors, stairs or a well; it changes no rule. False where left out.",
+              "Whether the line is drawn upright, its first place at the bottom, as floors, stairs or a well; it changes no rule, and a ring is never upright. False where left out.",
             type: "boolean",
+          },
+          closed: {
+            description:
+              "Whether the line is closed into a ring, its last place next to its first, as bushes round a flowerbed or a fence round a garden: as many gaps as posts, no end to cut at, and a jumper going on round it. False where left out.",
+            type: "boolean",
+          },
+          sides: {
+            description:
+              "A ring's sides, where it is drawn as a figure with corners, as a square flowerbed or a garden's fence: each side by its count of gaps, the first place a corner and each next corner a side on, the sides' gaps together the ring's places. A round ring where left out; it changes no rule.",
+            type: "array",
+            items: {
+              description: "A side's count of gaps.",
+              type: "integer",
+              minimum: 1,
+              maximum: maxPlaces - 1,
+            },
+            minItems: 3,
+            maxItems: maxPlaces,
           },
           posts: places("The places a post stands on at the scene's start, each once."),
         },
         required: ["places"],
+        dependentRequired: { sides: ["closed"] },
+        allOf: [
+          {
+            not: {
+              properties: {
+                closed: { description: "A ring.", const: true },
+                vertical: { description: "Upright.", const: true },
+              },
+              required: ["closed", "vertical"],
+            },
+          },
+          {
+            not: {
+              properties: {
+                closed: { description: "An open line.", const: false },
+                sides: { description: "Sides given." },
+              },
+              required: ["closed", "sides"],
+            },
+          },
+        ],
       },
       move: {
         description:

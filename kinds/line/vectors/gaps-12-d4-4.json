@@ -1,0 +1,168 @@
+{
+  "description": "The task gaps-12-d4-4: bushes along the sides of a square flowerbed, a bush in every corner and three on each side, the corners counted; how many bushes? A square ring of four sides of two gaps each, eight places, and the fewest bushes that fill every place, 8.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "closed": true,
+      "sides": [2, 2, 2, 2]
+    },
+    "operations": {
+      "post": {}
+    },
+    "goal": {
+      "every": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "post": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [1, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [1, 3, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 7
+          }
+        },
+        "state": {
+          "posts": [1, 3, 5, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 5, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 6
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 6, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 8
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 6, 7, 8]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "witness": {
+      "path": [
+        {
+          "post": {
+            "at": 1
+          }
+        },
+        {
+          "post": {
+            "at": 2
+          }
+        },
+        {
+          "post": {
+            "at": 3
+          }
+        },
+        {
+          "post": {
+            "at": 4
+          }
+        },
+        {
+          "post": {
+            "at": 5
+          }
+        },
+        {
+          "post": {
+            "at": 6
+          }
+        },
+        {
+          "post": {
+            "at": 7
+          }
+        },
+        {
+          "post": {
+            "at": 8
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [1, 2, 3, 4, 5, 6, 7, 8]
+      }
+    ]
+  }
+}

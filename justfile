@@ -213,11 +213,11 @@ author port="8040": _install
 look folder *vectors: _install
     node scripts/look.ts shots {{ quote(folder) }} {{ vectors }}
 
-# Measure the time of whole state graphs of cells in Node and in Chromium, Firefox and WebKit, as
-# docs/measurements.md records it: a few minutes, not part of ci-test. Each scene's graph is built
-# runs times in a row, and the median printed as a row of its table.
-graphs runs="5": build
-    node scripts/graphs.ts {{ runs }}
+# Measure the time of whole state graphs of a kind, cells or line, in Node and in Chromium, Firefox
+# and WebKit, as docs/measurements.md records it: a few minutes, not part of ci-test. Each scene's
+# graph is built runs times in a row, and the median printed as a row of its table.
+graphs runs="5" kind="cells": build
+    node scripts/graphs.ts {{ quote(runs) }} {{ quote(kind) }}
 
 # Compare the frames of a fold of the sheet of 4 × 4 with A1 painted, on the table in the dark
 # theme, as the widget's canvas draws them, with the prototype's, pixel by pixel in Chromium, as

@@ -10,7 +10,7 @@ import { line } from "./index.ts";
 import { jump } from "./jump.ts";
 import { lineKind, type Move, type Scene } from "./kind.ts";
 import handles from "./line.handles.json" with { type: "json" };
-import { placesOf, readLine, type State } from "./line.ts";
+import { placeOn, placesOf, readLine, type State } from "./line.ts";
 import type { Operation, Registry } from "./operation.ts";
 import { lineCounters, post } from "./posts.ts";
 import { registry } from "./registry.ts";
@@ -52,10 +52,55 @@ describe("the line", () => {
       first: 0,
       spacing: 1,
       vertical: false,
+      closed: false,
+      sides: null,
       posts: [],
     });
     expect(readLine({ places: 3, posts: [2, 0] }, "/line", errors)?.posts).toEqual([0, 2]);
+    expect(readLine({ places: 8, closed: true, sides: [2, 2, 2, 2] }, "/line", errors)).toEqual({
+      places: 8,
+      first: 0,
+      spacing: 1,
+      vertical: false,
+      closed: true,
+      sides: [2, 2, 2, 2],
+      posts: [],
+    });
     expect(errors).toEqual([]);
+  });
+
+  test("names what is wrong with a ring", () => {
+    expect(
+      errorsOf({
+        line: { places: 6, closed: true, vertical: true, sides: [2, 2, 1] },
+        operations: {},
+      }),
+    ).toEqual([
+      { path: "/line/vertical", message: "a ring is never drawn upright" },
+      { path: "/line/sides", message: "the sides' gaps together are the ring's places, 6" },
+    ]);
+    expect(errorsOf({ line: { places: 6, sides: [2, 2, 2] }, operations: {} })).toEqual([
+      { path: "/line/sides", message: "sides only of a ring, a closed line" },
+    ]);
+    expect(errorsOf({ line: { places: 6, closed: "yes", sides: [3, 3] }, operations: {} })).toEqual(
+      [
+        { path: "/line/closed", message: "true or false" },
+        { path: "/line/sides", message: "sides only of a ring, a closed line" },
+      ],
+    );
+    expect(errorsOf({ line: { places: 6, closed: true, sides: [3, 3] }, operations: {} })).toEqual([
+      { path: "/line/sides", message: "an array of 3 to 101 items" },
+    ]);
+    expect(
+      errorsOf({ line: { places: 6, closed: true, sides: [3, 0, 3] }, operations: {} }),
+    ).toEqual([{ path: "/line/sides/1", message: "a whole number from 1 to 100" }]);
+  });
+
+  test("counts places on round a ring, either way, and plainly on an open line", () => {
+    const ring = read({ line: { places: 5, first: 1, closed: true }, operations: {} }).line;
+    expect([7, 4, -1, -5, -11].map((by) => placeOn(ring, 4, by))).toEqual([1, 3, 3, 4, 3]);
+    const open = read({ line: { places: 5, first: 1 }, operations: {} }).line;
+    expect([2, -4].map((by) => placeOn(open, 4, by))).toEqual([6, 0]);
   });
 
   test("names what is wrong with it", () => {
@@ -352,8 +397,39 @@ describe("the schema", () => {
     ["a line of one place", { line: { places: 1 }, operations: {} }, false, false],
     [
       "a member of the line more",
-      { line: { places: 2, ring: true }, operations: {} },
+      { line: { places: 2, shape: "circle" }, operations: {} },
       false,
+      false,
+    ],
+    ["a ring", { line: { places: 3, closed: true }, operations: {} }, true, true],
+    [
+      "a square ring",
+      { line: { places: 8, closed: true, sides: [2, 2, 2, 2] }, operations: {} },
+      true,
+      true,
+    ],
+    [
+      "an upright ring",
+      { line: { places: 3, closed: true, vertical: true }, operations: {} },
+      false,
+      false,
+    ],
+    [
+      "sides of an open line",
+      { line: { places: 3, closed: false, sides: [1, 1, 1] }, operations: {} },
+      false,
+      false,
+    ],
+    [
+      "sides of a line not said to be closed",
+      { line: { places: 3, sides: [1, 1, 1] }, operations: {} },
+      false,
+      false,
+    ],
+    [
+      "sides that are not the ring's places",
+      { line: { places: 8, closed: true, sides: [2, 2, 2] }, operations: {} },
+      true,
       false,
     ],
     ["a post named twice", { line: { places: 3, posts: [1, 1] }, operations: {} }, false, false],
@@ -424,5 +500,85 @@ describe("a line within the limits", () => {
     });
     expect(proofJson(prove(line, scene(11), seed))).toMatchObject({ key: 11 });
     expect(proofJson(prove(line, scene(12), seed))).toEqual({ undecided: "limit" });
+  });
+
+  test("proves a ring of eleven free places, eleven inner places to cut, and not twelve", () => {
+    const ring = (places: number): Json => ({
+      line: { places, closed: true },
+      operations: { post: {} },
+      goal: { every: {} },
+    });
+    expect(proofJson(prove(line, ring(11), seed))).toMatchObject({ key: 11 });
+    expect(proofJson(prove(line, ring(12), seed))).toEqual({ undecided: "limit" });
+    const log = (places: number): Json => ({
+      line: { places },
+      operations: { cut: {} },
+      goal: { counters: { is: { pieces: places - 1 } } },
+    });
+    expect(proofJson(prove(line, log(13), seed))).toMatchObject({ key: 11 });
+    expect(proofJson(prove(line, log(14), seed))).toEqual({ undecided: "limit" });
+  });
+});
+
+describe("the ring", () => {
+  const ring = {
+    line: { places: 6, first: 1, spacing: 2, closed: true, posts: [2] },
+    operations: { post: {}, cut: {}, jump: { from: 5, step: 4, back: true } },
+  };
+  const scene = read(ring);
+  const l = scene.line;
+  const count = (state: State) => ({
+    ...Object.fromEntries(
+      Object.entries(lineCounters).map(([name, c]) => [name, c.value(l, undefined, state)]),
+    ),
+    pieces: cut.counters?.pieces?.value(l, true, state),
+    // biome-ignore lint/suspicious/noExplicitAny: the jumper's parameters as the scene read them.
+    distance: jump.counters?.distance?.value(l, scene.operations[2]?.options as any, state),
+  });
+
+  test("lists every place to cut, none an end, and both jumps", () => {
+    expect(line.moves(scene, line.start(scene))).toEqual([
+      ...[1, 3, 4, 5, 6].map((place) => ({ post: { at: place } })),
+      ...[1, 2, 3, 4, 5, 6].map((place) => ({ cut: { at: place } })),
+      { jump: "forward" },
+      { jump: "back" },
+    ]);
+  });
+
+  test("has as many gaps as posts, the whole way round as its length, and a lone post's gap", () => {
+    expect(count({ posts: [], cuts: [], at: 5 })).toMatchObject({ posts: 0, gaps: 0, length: 0 });
+    expect(count({ posts: [2], cuts: [], at: 5 })).toMatchObject({ gaps: 1, length: 12 });
+    expect(count({ posts: [1, 2, 4], cuts: [], at: 5 })).toMatchObject({ gaps: 3, length: 12 });
+  });
+
+  test("opens at its first cut, so its pieces are as many as its cuts", () => {
+    expect(play(scene, [{ cut: { at: 1 } }])).toMatchObject({ cuts: [1] });
+    expect(count({ posts: [], cuts: [], at: 5 }).pieces).toBe(1);
+    expect(count({ posts: [], cuts: [6], at: 5 }).pieces).toBe(1);
+    expect(count({ posts: [], cuts: [1, 6], at: 5 }).pieces).toBe(2);
+  });
+
+  test("takes the jumper round it either way, and measures the shorter way to its start", () => {
+    expect(play(scene, [{ jump: "forward" }])).toMatchObject({ at: 3 });
+    expect(play(scene, [{ jump: "forward" }, { jump: "forward" }])).toMatchObject({ at: 1 });
+    expect(play(scene, [{ jump: "back" }])).toMatchObject({ at: 1 });
+    expect(count({ posts: [], at: 3 }).distance).toBe(4);
+    expect(count({ posts: [], at: 1 }).distance).toBe(4);
+    expect(count({ posts: [], at: 2 }).distance).toBe(6);
+  });
+
+  test("meets a stretch that goes on past its last place round to its first", () => {
+    const stretch = read({ ...ring, goal: { every: { from: 5, to: 2 } } });
+    expect(line.meets(stretch, { posts: [1, 2, 5, 6] })).toBe(true);
+    expect(line.meets(stretch, { posts: [1, 2, 3, 4, 5] })).toBe(false);
+    const single = read({ ...ring, goal: { every: { from: 3, to: 3 } } });
+    expect(line.meets(single, { posts: [3] })).toBe(true);
+    const whole = read({ ...ring, goal: { every: { from: 3, to: 2 } } });
+    expect(line.meets(whole, { posts: [1, 3, 4, 5, 6] })).toBe(false);
+    expect(line.meets(whole, { posts: [1, 2, 3, 4, 5, 6] })).toBe(true);
+    const open = { ...ring, line: { places: 6, first: 1 } };
+    expect(errorsOf({ ...open, goal: { every: { from: 5, to: 2 } } })).toEqual([
+      { path: "/goal/every/to", message: "a place no earlier than from" },
+    ]);
   });
 });

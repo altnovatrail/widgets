@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.0/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.1/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
   "type": "object",
@@ -20,12 +20,12 @@
           "unevaluatedProperties": false
         },
         "cut": {
-          "description": "Cut the line, a log or a ribbon from its first place to its last, at any inner place; no parameters.",
+          "description": "Cut the line, a log or a ribbon from its first place to its last, at any inner place, or a ring at any place; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
         "jump": {
-          "description": "A jumper that starts on a place and jumps a step of places at a time, forward and, where the scene allows it, back, never off the line.",
+          "description": "A jumper that starts on a place and jumps a step of places at a time, forward and, where the scene allows it, back, never off an open line and round a ring.",
           "type": "object",
           "properties": {
             "from": {
@@ -94,7 +94,7 @@
               "$ref": "#/$defs/place"
             },
             "to": {
-              "description": "The last place of the stretch, never before from; the line's last where left out.",
+              "description": "The last place of the stretch, never before from on an open line, and on a ring past the last place round to it where before from; the line's last where left out.",
               "$ref": "#/$defs/place"
             }
           },
@@ -119,7 +119,7 @@
       "maximum": 10000
     },
     "counter": {
-      "description": "A counter, a number of a state the widget shows, by its name: posts: The posts on the line. gaps: The gaps between neighbouring posts, one fewer than the posts, none where there is no post. length: The length from the first post to the last, their count of places apart times the spacing; 0 where there are fewer than two posts. cuts, where the scene allows cut: The cuts made. pieces, where the scene allows cut: The pieces the cuts leave, one more than the cuts. at, where the scene allows jump: The number of the place the jumper stands on. distance, where the scene allows jump: The length from the jumper's start to where it stands, their count of places apart times the spacing.",
+      "description": "A counter, a number of a state the widget shows, by its name: posts: The posts on the line. gaps: The gaps between neighbouring posts: on an open line one fewer than the posts, on a ring as many as the posts, a lone post's gap the way round from it back to it; none where there is no post. length: The gaps' lengths together, each its count of places times the spacing: on an open line from the first post to the last, 0 where there are fewer than two posts; on a ring the whole way round where there is a post, 0 where there is none. cuts, where the scene allows cut: The cuts made. pieces, where the scene allows cut: The pieces the cuts leave: on an open line one more than the cuts; on a ring as many as the cuts, and one where there is none. at, where the scene allows jump: The number of the place the jumper stands on. distance, where the scene allows jump: The length from the jumper's start to where it stands, their count of places apart times the spacing; on a ring, the shorter way round.",
       "enum": [
         "posts",
         "gaps",
@@ -131,7 +131,7 @@
       ]
     },
     "line": {
-      "description": "Places in a row, numbered from the first number on, each a spacing from the next, and the posts that stand on them at the start.",
+      "description": "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, and the posts that stand on them at the start.",
       "type": "object",
       "properties": {
         "places": {
@@ -153,8 +153,24 @@
           "maximum": 10000
         },
         "vertical": {
-          "description": "Whether the line is drawn upright, its first place at the bottom, as floors, stairs or a well; it changes no rule. False where left out.",
+          "description": "Whether the line is drawn upright, its first place at the bottom, as floors, stairs or a well; it changes no rule, and a ring is never upright. False where left out.",
           "type": "boolean"
+        },
+        "closed": {
+          "description": "Whether the line is closed into a ring, its last place next to its first, as bushes round a flowerbed or a fence round a garden: as many gaps as posts, no end to cut at, and a jumper going on round it. False where left out.",
+          "type": "boolean"
+        },
+        "sides": {
+          "description": "A ring's sides, where it is drawn as a figure with corners, as a square flowerbed or a garden's fence: each side by its count of gaps, the first place a corner and each next corner a side on, the sides' gaps together the ring's places. A round ring where left out; it changes no rule.",
+          "type": "array",
+          "items": {
+            "description": "A side's count of gaps.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "minItems": 3,
+          "maxItems": 101
         },
         "posts": {
           "description": "The places a post stands on at the scene's start, each once.",
@@ -168,6 +184,48 @@
       },
       "required": [
         "places"
+      ],
+      "dependentRequired": {
+        "sides": [
+          "closed"
+        ]
+      },
+      "allOf": [
+        {
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "A ring.",
+                "const": true
+              },
+              "vertical": {
+                "description": "Upright.",
+                "const": true
+              }
+            },
+            "required": [
+              "closed",
+              "vertical"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "An open line.",
+                "const": false
+              },
+              "sides": {
+                "description": "Sides given."
+              }
+            },
+            "required": [
+              "closed",
+              "sides"
+            ]
+          }
+        }
       ]
     },
     "move": {
@@ -189,7 +247,7 @@
           "unevaluatedProperties": false
         },
         "cut": {
-          "description": "Cut at an inner place: never at an end of the line.",
+          "description": "Cut at a place: never at an end of an open line.",
           "type": "object",
           "properties": {
             "at": {

@@ -376,3 +376,26 @@ As the script prints it — the frames in flight below upright, past upright, at
 - In Chromium the four files of the vectors took 93–106 s each and the drawing's other tests 73 s, against 789 s of its one file before, which played each vector four times, one after another.
 - Dealt by their place in the list, a few long vectors — `path-maze.json`, 62 s in WebKit and Firefox together, `route-par-56-d3-3.json` 44 s, `polyomino-grid-56-d3-4.json` 42 s, `fold-4x4-a1.json` 41 s — fell into two of the four files, which took 193 and 173 s against 114 and 115; dealt by weight, a vector's moves and the openings of its sequences, the four took 143–162 s.
 - WebKit's and Firefox's time is now that of their slowest file, the drawing's other tests among them, 161 s: a fifth file of vectors would leave it as it is.
+
+## 6. State graphs of the kind `line`
+
+### 6.1. The open line and the ring at the limits of `cells`
+
+**The measurement.** `just graphs 5 line`, `scripts/graphs.ts` with the kind `line`, on 2026-12-04, on an AMD Ryzen AI 9 365 laptop in the devcontainer, with no other agent or run on the machine, the load average 1.7 as it ran: the median of five runs in a row of each scene's whole state graph, by the built package, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. The limits are those `kinds/line/index.ts` sets, the values of `cells`': 3 000 states and work of 6 000 000. The scenes are the course's largest of posts and the largest of each operation within the limit of states, on the open line and on the ring, and of the three together; past it, posts on twelve places and the three on the longest line.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| posts, 11 places — the task `gaps-12-d5-4` | 2,048 | 962,571 | 19.7 | 14.2 | 42.0 | 22.0 | 101.9 |
+| posts, a ring of 11 places | 2,048 | 962,571 | 16.8 | 10.3 | 30.0 | 17.0 | 78.6 |
+| cuts, 13 places | 2,048 | 1,080,331 | 19.2 | 13.7 | 29.0 | 24.0 | 105.3 |
+| cuts, a ring of 11 places | 2,048 | 1,075,211 | 21.1 | 11.7 | 28.0 | 22.0 | 89.7 |
+| a jumper by 1 both ways, 101 places | 101 | 16,950 | 0.7 | 0.3 | 0.0 | 0.0 | 2.3 |
+| a jumper by 1 both ways, a ring of 101 places | 101 | 16,950 | 0.6 | 0.2 | 0.0 | 0.0 | 2.2 |
+| posts, cuts and a jumper, 5 places | 1,280 | 756,740 | 15.3 | 7.0 | 14.0 | 13.0 | 58.6 |
+| posts, cuts and a jumper, a ring of 4 places | 1,024 | 605,184 | 9.1 | 5.4 | 11.0 | 10.0 | 48.0 |
+| posts, 12 places | past the limit of states | — | 22.3 | 13.5 | 30.0 | 26.0 | 100.5 |
+| posts, cuts and a jumper, 101 places | past the limit of states | — | 3.5 | 2.4 | 6.0 | 4.0 | 15.5 |
+
+- The slowest graph within the limits takes 0.11 s on the stand-in for a phone, a tenth of the second a hint has; the slowest scene past them stops in 0.10 s. Firefox and WebKit time by the whole millisecond, so a graph of the jumper reads 0.
+- A state of the line carries a few numbers, so its largest graphs within the limit of states take about a sixth of the work, 0.96 to 1.08 million; a long line with many posts given, whose every state lists and keys them, would reach the limit of work first, as a sheet of `cells` does. A unit of work takes 77 to 106 ns on the stand-in over the scenes of half a million and more, as the course's paint of `cells` takes, so a graph within the limit of work of 6 000 000 ends within about 0.64 s there: the values of `cells`' limits keep a graph of the line within the second.
+- The ring costs what the open line does: posts on a ring of eleven places are the open line's graph, and a ring's cuts on eleven places are the open line's on eleven inner places.
