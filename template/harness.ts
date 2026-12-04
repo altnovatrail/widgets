@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { At, Json, Kind } from "../cores/kind.ts";
 import { type Bundle, bundle } from "../scripts/bundle.ts";
 import { conform } from "./conform.ts";
 import {
@@ -85,6 +86,22 @@ export async function reply(
     if (answer.result?.outcome !== "done") break;
   }
   return answers;
+}
+
+/**
+ * A move of a kind by its rules in Node, at the version it is played at, as the widget plays it:
+ * the state a scenario holds the widget's to. Throws where the rules refuse the move.
+ */
+export function played<Scene, State extends Json, Move extends Json>(
+  rules: Kind<Scene, State, Move>,
+  scene: Scene,
+  state: State,
+  move: Move,
+  at: At,
+): State {
+  const result = rules.play(scene, state, move, at);
+  if (!result.ok) throw new Error(`the rules refuse ${JSON.stringify(move)}: ${result.reason}`);
+  return result.state;
 }
 
 /** A box in CSS pixels. */
