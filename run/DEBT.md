@@ -11,4 +11,3 @@ Numbers are not reused: next — Д29.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
-| Д7 | The stand-in for a phone is Chromium on the measuring laptop with its processor slowed six times: no device is measured, so the margin is not confirmed, and WebKit on an iPhone is measured only at full speed on the laptop | T18 | a phone slower than the stand-in waits longer than a second for a hint on the largest scenes the limit takes | the author's decision: the same scenes measured on a low-end Android phone and an iPhone, before the first interactive lessons reach learners |
