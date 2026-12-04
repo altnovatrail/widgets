@@ -220,6 +220,7 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Step["move"
  * so a wait cannot poll by them.
  */
 export const POLL = { polling: 50, timeout: 15_000 } as const;
+const WAIT = { timeout: 15_000 } as const;
 
 /** Opens a scene in the test host's tab, at once by default, and waits until the widget is quiet. */
 export async function open(
@@ -263,7 +264,7 @@ export async function stateAt(
   tab: Tab,
   version: number,
   made = "",
-  wait: { readonly polling?: number; readonly timeout: number } = { timeout: 15_000 },
+  wait: { readonly polling?: number; readonly timeout: number } = WAIT,
 ): Promise<Json> {
   await tab
     .waitForFunction(

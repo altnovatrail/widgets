@@ -6,7 +6,7 @@ import { envelopeRef, schemas, toHostRef } from "../shell/protocol.ts";
 import { type Check, Conformance } from "./conform.ts";
 
 const check: Check = (schema, definition, value) => {
-  const root = schema === "envelope" ? envelopeRef : toHostRef("").replace(/#.*$/, "");
+  const root = schema === "envelope" ? envelopeRef : toHostRef("").slice(0, -"#/$defs/".length);
   const ref = definition === undefined ? root : `${root}#/$defs/${definition}`;
   return schemas.errors(ref, value, true);
 };

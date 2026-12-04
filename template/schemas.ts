@@ -16,7 +16,10 @@ const read = (stem: string): { $id: string } =>
 
 const schemas = ["envelope", "common", "to-widget", "to-host", "conformance-case"].map(read);
 const ids: Readonly<Record<string, string>> = Object.fromEntries(
-  schemas.map((schema) => [schema.$id.replace(/^.*\/(.*)\.schema\.json$/, "$1"), schema.$id]),
+  schemas.map((schema) => [
+    schema.$id.slice(schema.$id.lastIndexOf("/") + 1).replace(/\.schema\.json$/, ""),
+    schema.$id,
+  ]),
 );
 
 // The schemas are spec's, which spec's own checks hold strictly; here they only read the messages.

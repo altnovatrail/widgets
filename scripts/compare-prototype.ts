@@ -191,11 +191,9 @@ async function prototype(
   browser: import("playwright").Browser,
   size: { readonly width: number; readonly height: number },
 ): Promise<Shot[]> {
-  const html = execFileSync("git", ["show", PROTOTYPE_PAGE], {
-    cwd: root,
-    encoding: "utf8",
-    maxBuffer: 16 * 1024 * 1024,
-  });
+  // git from PATH: a script a person runs by hand in the devcontainer, whose PATH is the image's.
+  const read = { cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 } as const;
+  const html = execFileSync("git", ["show", PROTOTYPE_PAGE], read); // NOSONAR
   const context = await browser.newContext({
     viewport: { width: 1600, height: 1000 },
     deviceScaleFactor: 1,
