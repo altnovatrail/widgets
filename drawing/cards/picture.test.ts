@@ -23,50 +23,40 @@ import {
   wrap,
 } from "./picture.ts";
 
+/** A sign of a scene, labelled as its ID, with its values by their IDs and labels, in order. */
+const sign = (id: string, values: readonly (readonly [string, string])[], label = id) => ({
+  id,
+  label,
+  values: values.map(([value, said]) => ({ id: value, label: said })),
+});
+
 const SIGNS = [
-  { id: "colour", label: "colour", values: COLOURS.map((id) => ({ id, label: id })) },
-  {
-    id: "pattern",
-    label: "pattern",
-    values: [
-      { id: "plain", label: "plain" },
-      { id: "stripes", label: "stripes" },
-      { id: "spots", label: "spots" },
-    ],
-  },
-  {
-    id: "eyes",
-    label: "eyes",
-    values: [
-      { id: "1", label: "one eye" },
-      { id: "2", label: "two eyes" },
-      { id: "3", label: "three eyes" },
-    ],
-  },
-  {
-    id: "horns",
-    label: "horns",
-    values: [
-      { id: "no", label: "no horns" },
-      { id: "yes", label: "horns" },
-    ],
-  },
-  {
-    id: "hat",
-    label: "hat",
-    values: [
-      { id: "no", label: "no hat" },
-      { id: "yes", label: "a hat" },
-    ],
-  },
-  {
-    id: "legs",
-    label: "legs",
-    values: [
-      { id: "2", label: "two legs" },
-      { id: "3", label: "three legs" },
-    ],
-  },
+  sign(
+    "colour",
+    COLOURS.map((id) => [id, id]),
+  ),
+  sign("pattern", [
+    ["plain", "plain"],
+    ["stripes", "stripes"],
+    ["spots", "spots"],
+  ]),
+  sign("eyes", [
+    ["1", "one eye"],
+    ["2", "two eyes"],
+    ["3", "three eyes"],
+  ]),
+  sign("horns", [
+    ["no", "no horns"],
+    ["yes", "horns"],
+  ]),
+  sign("hat", [
+    ["no", "no hat"],
+    ["yes", "a hat"],
+  ]),
+  sign("legs", [
+    ["2", "two legs"],
+    ["3", "three legs"],
+  ]),
 ];
 
 const read = (input: unknown): Scene => {
@@ -187,30 +177,22 @@ describe("a creature", () => {
     // A sign named as a key every object inherits is still one it does not know.
     const scene = read({
       signs: [
-        {
-          id: "colour",
-          label: "colour",
-          values: [
-            { id: "red", label: "red" },
-            { id: "blue", label: "blue" },
+        sign("colour", [
+          ["red", "red"],
+          ["blue", "blue"],
+        ]),
+        sign("eyes", [
+          ["4", "four eyes"],
+          ["2", "two eyes"],
+        ]),
+        sign(
+          "constructor",
+          [
+            ["yes", "a scarf"],
+            ["no", "no scarf"],
           ],
-        },
-        {
-          id: "eyes",
-          label: "eyes",
-          values: [
-            { id: "4", label: "four eyes" },
-            { id: "2", label: "two eyes" },
-          ],
-        },
-        {
-          id: "constructor",
-          label: "scarf",
-          values: [
-            { id: "yes", label: "a scarf" },
-            { id: "no", label: "no scarf" },
-          ],
-        },
+          "scarf",
+        ),
       ],
       groups: [
         {

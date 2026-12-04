@@ -21,8 +21,43 @@ const reasons: Record<Language, Record<string, string>> = {
   },
 };
 
+// What a language says in words of its own; the rest of the panel's words are put together from
+// them alike in every language.
+interface Phrases {
+  readonly chosenTag: string;
+  readonly pipShows: string;
+  readonly chosen: string;
+  readonly refused: string;
+  readonly panel: string;
+  readonly keys: string;
+  readonly table: string;
+  /** Leads the label of a card's row of the table. */
+  readonly row: string;
+  /** Leads the count of taps left to the answer. */
+  readonly toAnswer: string;
+  /** Leads the count of taps left where a step counts them or asks for the best. */
+  readonly left: string;
+  readonly unreachable: string;
+  readonly metShort: string;
+  readonly short: string;
+  readonly layered: string;
+}
+
+function wordsOf(said: Phrases) {
+  const left = (n: number) => `${said.left} ${n}`;
+  return {
+    ...said,
+    row: (card: string) => `${said.row} ${card}`,
+    cell: (card: string, column: string) => `${card}, ${column}`,
+    distance: (n: number) => (n === 0 ? said.metShort : `${said.toAnswer} ${n}`),
+    counted: left,
+    noneCounted: said.unreachable,
+    best: left,
+  };
+}
+
 const words = {
-  en: {
+  en: wordsOf({
     chosenTag: "my choice",
     pipShows: "Pip shows",
     chosen: "chosen",
@@ -30,18 +65,15 @@ const words = {
     panel: "Cards.",
     keys: "Arrows move among the cards to choose; Enter or Space chooses one, or lets it go.",
     table: "Table of signs",
-    row: (card: string) => `Row ${card}`,
-    cell: (card: string, column: string) => `${card}, ${column}`,
-    distance: (n: number) => (n === 0 ? "The answer is chosen." : `Taps left to the answer: ${n}`),
+    row: "Row",
+    toAnswer: "Taps left to the answer:",
+    left: "Taps left:",
     unreachable: "The answer cannot be chosen from here.",
-    counted: (n: number) => `Taps left: ${n}`,
-    noneCounted: "The answer cannot be chosen from here.",
-    best: (n: number) => `Taps left: ${n}`,
     metShort: "The answer is chosen.",
     short: "The answer can still be chosen.",
     layered: "Choices by taps from the start",
-  },
-  ru: {
+  }),
+  ru: wordsOf({
     chosenTag: "мой выбор",
     pipShows: "Пип показывает",
     chosen: "выбрано",
@@ -49,20 +81,17 @@ const words = {
     panel: "Карточки.",
     keys: "Стрелки ведут по карточкам для выбора; Enter или пробел выбирает карточку или снимает выбор.",
     table: "Таблица признаков",
-    row: (card: string) => `Строка ${card}`,
-    cell: (card: string, column: string) => `${card}, ${column}`,
-    distance: (n: number) => (n === 0 ? "Ответ выбран." : `Касаний до ответа: ${n}`),
+    row: "Строка",
+    toAnswer: "Касаний до ответа:",
+    left: "Осталось касаний:",
     unreachable: "Отсюда ответ не выбрать.",
-    counted: (n: number) => `Осталось касаний: ${n}`,
-    noneCounted: "Отсюда ответ не выбрать.",
-    best: (n: number) => `Осталось касаний: ${n}`,
     metShort: "Ответ выбран.",
     short: "Ответ ещё можно выбрать.",
     layered: "Выборы по числу касаний от начала",
-  },
+  }),
 };
 
-export type Words = (typeof words)["en"];
+export type Words = ReturnType<typeof wordsOf>;
 
 /** The panel's words in a language. */
 export function text(lang: Language): Words {

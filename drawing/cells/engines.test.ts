@@ -8,13 +8,10 @@
 // host. The engines are those the environment's ENGINES names, all three without it.
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { canonicalKey } from "../../cores/key.ts";
-import { type Bundle, bundle } from "../../scripts/bundle.ts";
 import { TURN } from "../../scripts/look-gallery.ts";
 import {
   type Box,
   conformance,
-  engines,
-  launch,
   parts as partsOf,
   quiet as quietOn,
   messages as sentBy,
@@ -23,28 +20,32 @@ import {
   widgetFrame,
 } from "../../template/harness.ts";
 import { PAGE_WIDTH, type Page, PHONE_WIDTH } from "../../template/host.ts";
-import { gridLines } from "./geometry.ts";
 import {
+  bundleInEngines,
   centre,
   click,
   deal,
   drag,
-  drawnTabs,
+  laysSettings,
   type Message,
+  POLL,
+  stateAt as stateAtOn,
+  stood as stoodOn,
+  type Tab,
+  weightOf,
+} from "../play.engines.ts";
+import { gridLines } from "./geometry.ts";
+import {
+  drawnTabs,
   named,
   openMoving as openMovingOn,
-  open as openOn,
   openPaused as openPausedOn,
   other as otherOn,
   type Part,
-  POLL,
   shares,
-  stateAt as stateAtOn,
-  stood as stoodOn,
   switcher as switcherOn,
   touch,
   vectors,
-  weightOf,
 } from "./play.engines.ts";
 import { advance, folding, type Turn } from "./spring.ts";
 import {
@@ -103,49 +104,26 @@ test("deals the vectors among the shares by weight, the heaviest first to the li
   expect(weightOf(vector, 2)).toBe(8);
 });
 
-let built: Bundle;
-
-// Built beside the other files' browsers, under whose load it can pass a hook's ten seconds.
-beforeAll(async () => {
-  built = await bundle("cells");
-}, 60_000);
-
 // Each engine starts once for its tests, which wait on the widget's messages.
 const slow = { timeout: 60_000 };
 
-describe.each(engines())("the bundle of cells in %s", (engine) => {
-  let host: TestHost;
-  let tab: import("playwright").Page;
-
-  beforeAll(async () => {
-    host = await launch(engine, built);
-    tab = host.tab;
-  }, 60_000);
-
-  afterAll(async () => {
-    await host?.browser.close();
+bundleInEngines("cells", (on) => {
+  let tab: Tab;
+  beforeAll(() => {
+    tab = on.tab;
   });
 
-  afterEach(async () => {
-    expect(await conformance(tab, "cells")).toEqual([]);
-  });
+  const { open, parts, stateAt } = on;
 
   const messages = () => sentBy(tab) as Promise<Message[]>;
 
   const quiet = () => quietOn(tab);
 
-  const open = (scene: unknown, options: Record<string, unknown> = {}) =>
-    openOn(tab, scene, options);
-
   const openMoving = (scene: unknown, turned = false) => openMovingOn(tab, scene, turned);
-
-  const parts = () => partsOf(tab);
 
   const switcher = () => switcherOn(tab);
 
   const other = () => otherOn(tab);
-
-  const stateAt = (version: number, made = "") => stateAtOn(tab, version, made);
 
   // What the canvas shows, as a sum of its pixels' channels, each weighted by its place.
   const pixels = async () =>
@@ -783,21 +761,10 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
 
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(vectors[0]?.vector.scene);
-    const frame = await widgetFrame(tab);
-    const background = () =>
-      frame.evaluate(() => {
-        const page = globalThis as unknown as {
-          getComputedStyle(element: unknown): { backgroundColor: string };
-          document: { body: unknown };
-        };
-        return page.getComputedStyle(page.document.body).backgroundColor;
-      });
-    const light = await background();
-    await tab.evaluate(() =>
-      (globalThis as unknown as Page).host.notify("settings", { theme: "dark", language: "ru" }),
+    const { light, dark } = await laysSettings(tab, (frame) =>
+      frame.getByRole("button", { name: "Отменить" }),
     );
-    await frame.getByRole("button", { name: "Отменить" }).waitFor();
-    expect(await background()).not.toBe(light);
+    expect(dark).not.toBe(light);
   });
   // The motion run by Playwright's clock, which fakes the widget's frames and timers too, in a
   // browser of its own, since the clock once installed stays for the page's life. The page's own
@@ -807,7 +774,7 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     let page: import("playwright").Page;
 
     beforeAll(async () => {
-      clocked = await launch(engine, built);
+      clocked = await on.launch();
       page = clocked.tab;
       await page.clock.install({ time: 1_000_000 });
     }, 60_000);

@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { afterAll, afterEach, beforeAll, expect } from "vitest";
 import type { At, Json, Kind } from "../cores/kind.ts";
-import { bundle } from "../scripts/bundle.ts";
+import { type Bundle, bundle } from "../scripts/bundle.ts";
 import {
   type Call,
   conformance,
@@ -62,16 +62,19 @@ export function statesOf<Scene, State extends Json, Move extends Json>(
 }
 
 /**
- * The acts of the platform's host on a kind's widget in an engine, for the tests of the block it is
- * called in: it launches the engine with the kind's bundle before them, closes it after them, and
- * holds every message the widget sent to the protocol after each. The learner undoes by the button
- * of the widget's bar, or by Ctrl and Z where the kind lays no bar, as a panel of cards.
+ * A browser of an engine opened on a kind's bundle through the test host, for the tests of the
+ * block it is called in: launched before them, closed after them, and every message the widget
+ * sent held to the protocol after each. Gives the browser's tab, once it is launched.
  */
-export function scenarios(kind: string, engine: Engine, undoBy: "bar" | "keys" = "bar") {
+export function hostOf(
+  kind: string,
+  engine: Engine,
+  built: () => Bundle | Promise<Bundle>,
+): () => import("playwright").Page {
   let host: TestHost;
 
   beforeAll(async () => {
-    host = await launch(engine, await bundle(kind));
+    host = await launch(engine, await built());
   }, 60_000);
 
   afterAll(async () => {
@@ -82,38 +85,49 @@ export function scenarios(kind: string, engine: Engine, undoBy: "bar" | "keys" =
     expect(await conformance(host.tab, kind)).toEqual([]);
   });
 
+  return () => host.tab;
+}
+
+/**
+ * The acts of the platform's host on a kind's widget in an engine, for the tests of the block it is
+ * called in, on the browser of `hostOf`. The learner undoes by the button of the widget's bar, or
+ * by Ctrl and Z where the kind lays no bar, as a panel of cards.
+ */
+export function scenarios(kind: string, engine: Engine, undoBy: "bar" | "keys" = "bar") {
+  const tab = hostOf(kind, engine, () => bundle(kind));
+
   const notify = async (method: string, params: Record<string, unknown>) => {
-    await host.tab.evaluate(
+    await tab().evaluate(
       ({ method, params }) => (globalThis as unknown as Page).host.notify(method, params),
       { method, params },
     );
-    await quiet(host.tab);
+    await quiet(tab());
   };
 
   return {
-    tab: () => host.tab,
+    tab,
     /** Opens the widget with the scenarios' seed, language, theme and no motion, and waits until it stands. */
     open: async (params: Record<string, unknown>) => {
-      const answer = await host.tab.evaluate((p) => (globalThis as unknown as Page).host.open(p), {
+      const answer = await tab().evaluate((p) => (globalThis as unknown as Page).host.open(p), {
         seed: "0",
         language: "en",
         theme: "light",
         reduced_motion: true,
         ...params,
       });
-      await quiet(host.tab);
+      await quiet(tab());
       return answer;
     },
     /** Sends a reply's calls as the platform's host does, in order, stopping at the first not done. */
     reply: (
       answers: { readonly version: number; readonly batch: number },
       calls: readonly Call[],
-    ) => reply(host.tab, answers, calls),
+    ) => reply(tab(), answers, calls),
     /** The states the widget sent since it was opened. */
-    states: async () => (await messages(host.tab)).filter((m) => m.method === "state"),
+    states: async () => (await messages(tab())).filter((m) => m.method === "state"),
     /** The learner's undo, by the button of the widget's bar or by Ctrl and Z. */
     undo: async () => {
-      const frame = await widgetFrame(host.tab);
+      const frame = await widgetFrame(tab());
       if (undoBy === "bar") await frame.locator("button.undo").click();
       // The widget's document listens for the chord wherever its focus is, which a press would
       // first have to move into the iframe.
@@ -122,7 +136,7 @@ export function scenarios(kind: string, engine: Engine, undoBy: "bar" | "keys" =
           .locator("body")
           .dispatchEvent("keydown", { key: "z", code: "KeyZ", ctrlKey: true });
       }
-      await quiet(host.tab);
+      await quiet(tab());
     },
     /** Lays a step's view of the lesson's segment, as `app` opens a step. */
     view: (params: { readonly step: number; readonly option?: number }) => notify("view", params),

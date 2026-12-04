@@ -7,28 +7,26 @@
 // them. Every message the widget sends is held to the protocol by the test host. The engines are
 // those the environment's ENGINES names, all three without it.
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
-import { type Bundle, bundle } from "../../scripts/bundle.ts";
 import {
   type Box,
   conformance,
-  engines,
-  launch,
   parts as partsOf,
   messages as sentBy,
   settled,
   type TestHost,
   widgetFrame,
 } from "../../template/harness.ts";
-import type { Page } from "../../template/host.ts";
 import {
+  bundleInEngines,
   click,
   drag,
+  laysSettings,
   type Message,
-  open as openOn,
   POLL,
   stateAt as stateAtOn,
   stood,
-} from "../cells/play.engines.ts";
+  type Tab,
+} from "../play.engines.ts";
 
 import { HOP_MS, TARGET } from "./layout.ts";
 import { named, openPaused, shares, vectors, weight } from "./play.engines.ts";
@@ -40,44 +38,15 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
   expect(weight({ sequences: [[{ move: {}, state: {} }, { move: {} }], []] })).toBe(3);
 });
 
-let built: Bundle;
-
-// Built beside the other files' browsers, under whose load it can pass a hook's ten seconds.
-beforeAll(async () => {
-  built = await bundle("line");
-}, 60_000);
-
 const slow = { timeout: 60_000 };
 
-describe.each(engines())("the bundle of line in %s", (engine) => {
-  let host: TestHost;
-  let tab: import("playwright").Page;
-
-  beforeAll(async () => {
-    host = await launch(engine, built);
-    tab = host.tab;
-  }, 60_000);
-
-  afterAll(async () => {
-    await host?.browser.close();
+bundleInEngines("line", (on) => {
+  let tab: Tab;
+  beforeAll(() => {
+    tab = on.tab;
   });
 
-  afterEach(async () => {
-    expect(await conformance(tab, "line")).toEqual([]);
-  });
-
-  const open = (scene: unknown, options: Record<string, unknown> = {}) =>
-    openOn(tab, scene, options);
-  const parts = () => partsOf(tab);
-  const stateAt = (version: number, made = "") => stateAtOn(tab, version, made);
-  const status = async () => (await widgetFrame(tab)).locator(".status").textContent();
-  const call = (handle: string, args: Record<string, unknown>, version: number, batch: number) =>
-    tab.evaluate((params) => (globalThis as unknown as Page).host.request("call", params), {
-      handle,
-      arguments: args,
-      version,
-      batch,
-    });
+  const { open, parts, stateAt, status, call } = on;
 
   test("gives every target a finger's size, on every scene vector that plays", slow, async () => {
     for (const { file, vector } of vectors) {
@@ -218,21 +187,10 @@ describe.each(engines())("the bundle of line in %s", (engine) => {
 
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(named("ring-jump.json").scene);
-    const frame = await widgetFrame(tab);
-    const background = () =>
-      frame.evaluate(() => {
-        const page = globalThis as unknown as {
-          getComputedStyle(element: unknown): { backgroundColor: string };
-          document: { body: unknown };
-        };
-        return page.getComputedStyle(page.document.body).backgroundColor;
-      });
-    const light = await background();
-    await tab.evaluate(() =>
-      (globalThis as unknown as Page).host.notify("settings", { theme: "dark", language: "ru" }),
+    const { light, dark } = await laysSettings(tab, (frame) =>
+      frame.getByRole("button", { name: "Прыжок вперёд" }),
     );
-    await frame.getByRole("button", { name: "Прыжок вперёд" }).waitFor();
-    expect(await background()).not.toBe(light);
+    expect(dark).not.toBe(light);
   });
 
   // The hop run by Playwright's clock, in a browser of its own, since the clock once installed
@@ -242,7 +200,7 @@ describe.each(engines())("the bundle of line in %s", (engine) => {
     let page: import("playwright").Page;
 
     beforeAll(async () => {
-      clocked = await launch(engine, built);
+      clocked = await on.launch();
       page = clocked.tab;
       await page.clock.install({ time: 1_000_000 });
     }, 60_000);

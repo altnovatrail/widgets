@@ -80,17 +80,3 @@ export function things(vector: Sampled): ReadonlySet<string> {
   }
   return found;
 }
-
-/** The things that some vector draws and no vector of the sample does, in order. */
-export function missed(
-  vectors: readonly { readonly file: string; readonly vector: Sampled }[],
-  sample: readonly string[],
-): string[] {
-  const drawnBy = new Set(
-    vectors
-      .filter(({ file }) => sample.includes(file))
-      .flatMap(({ vector }) => [...things(vector)]),
-  );
-  const all = new Set(vectors.flatMap(({ vector }) => [...things(vector)]));
-  return [...all].filter((thing) => !drawnBy.has(thing)).sort((a, b) => a.localeCompare(b));
-}

@@ -8,23 +8,16 @@
 // is held to the protocol by the test host. The engines are those the environment's ENGINES
 // names, all three without it.
 
-import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
+import { beforeAll, expect, test } from "vitest";
 import { cards } from "../../kinds/cards/index.ts";
-import { type Bundle, bundle } from "../../scripts/bundle.ts";
 import {
   type Box,
-  conformance,
-  engines,
-  launch,
-  parts as partsOf,
   quiet,
   messages as sentBy,
   settled,
-  type TestHost,
   widgetFrame,
 } from "../../template/harness.ts";
-import type { Page } from "../../template/host.ts";
-import { click, open as openOn, stateAt as stateAtOn } from "../cells/play.engines.ts";
+import { bundleInEngines, click, laysSettings, type Tab } from "../play.engines.ts";
 import { ROOM, TARGET } from "./layout.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
 
@@ -37,45 +30,16 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
   ).toBe(4);
 });
 
-let built: Bundle;
-
-// Built beside the other files' browsers, under whose load it can pass a hook's ten seconds.
-beforeAll(async () => {
-  built = await bundle("cards");
-}, 60_000);
-
 const slow = { timeout: 60_000 };
 
-describe.each(engines())("the bundle of cards in %s", (engine) => {
-  let host: TestHost;
-  let tab: import("playwright").Page;
-
-  beforeAll(async () => {
-    host = await launch(engine, built);
-    tab = host.tab;
-  }, 60_000);
-
-  afterAll(async () => {
-    await host?.browser.close();
+bundleInEngines("cards", (on) => {
+  let tab: Tab;
+  beforeAll(() => {
+    tab = on.tab;
   });
 
-  afterEach(async () => {
-    expect(await conformance(tab, "cards")).toEqual([]);
-  });
-
-  const open = (scene: unknown, options: Record<string, unknown> = {}) =>
-    openOn(tab, scene, options);
-  const parts = () => partsOf(tab);
-  const stateAt = (version: number, made = "") => stateAtOn(tab, version, made);
-  const status = async () => (await widgetFrame(tab)).locator(".status").textContent();
+  const { open, parts, stateAt, status, call } = on;
   const states = async () => (await sentBy(tab)).filter((m) => m.method === "state");
-  const call = (handle: string, args: Record<string, unknown>, version: number, batch: number) =>
-    tab.evaluate((params) => (globalThis as unknown as Page).host.request("call", params), {
-      handle,
-      arguments: args,
-      version,
-      batch,
-    });
   const width = (to: string) =>
     tab.locator("#widget iframe").evaluate((el: { style: { width: string } }, to: string) => {
       const was = el.style.width;
@@ -254,20 +218,9 @@ describe.each(engines())("the bundle of cards in %s", (engine) => {
     await open(named("riddle.json").scene);
     await click(tab, (await parts()).get("C"));
     await stateAt(1);
-    const frame = await widgetFrame(tab);
-    const background = () =>
-      frame.evaluate(() => {
-        const page = globalThis as unknown as {
-          getComputedStyle(element: unknown): { backgroundColor: string };
-          document: { body: unknown };
-        };
-        return page.getComputedStyle(page.document.body).backgroundColor;
-      });
-    const light = await background();
-    await tab.evaluate(() =>
-      (globalThis as unknown as Page).host.notify("settings", { theme: "dark", language: "ru" }),
+    const { light, dark } = await laysSettings(tab, (frame) =>
+      frame.locator("g.tag text", { hasText: "мой выбор" }),
     );
-    await frame.locator("g.tag text", { hasText: "мой выбор" }).waitFor();
-    expect(await background()).not.toBe(light);
+    expect(dark).not.toBe(light);
   });
 });
