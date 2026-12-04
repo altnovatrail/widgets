@@ -438,3 +438,53 @@ As the script prints it — the frames in flight below upright, past upright, at
 - The slowest graph within the limits takes 0.11 s on the stand-in for a phone, a tenth of the second a hint has; the slowest scene past them stops in 0.10 s. Firefox and WebKit time by the whole millisecond, so a graph of the jumper reads 0.
 - A state of the line carries a few numbers, so its largest graphs within the limit of states take about a sixth of the work, 0.96 to 1.08 million; a long line with many posts given, whose every state lists and keys them, would reach the limit of work first, as a sheet of `cells` does. A unit of work takes 77 to 106 ns on the stand-in over the scenes of half a million and more, as the course's paint of `cells` takes, so a graph within the limit of work of 6 000 000 ends within about 0.64 s there: the values of `cells`' limits keep a graph of the line within the second.
 - The ring costs what the open line does: posts on a ring of eleven places are the open line's graph, and a ring's cuts on eleven places are the open line's on eleven inner places.
+
+## 7. The solver on phones
+
+### 7.1. Both kinds' graphs on an Android phone and an iPhone
+
+**The measurement.** On 2026-12-04, the scenes of `just graphs` for `cells` and for `line` — `scenes` of `scripts/graphs.ts` —, each scene's whole state graph built by `stateGraph` of `cores/search.ts` five times in a row, the median kept, as `just graphs` does, with a pause of 30 ms before each run. The page is one file of HTML: the package built by `just build` from `main` at 7047b1b, its search and both kinds bundled by Rolldown into one script, the scenes inline; the author opened it in each phone's own browser, from a private page of claude.ai, with nothing else open. The laptop's column is the same page in Playwright's headless Chromium 158.0.8127.18 on the AMD Ryzen AI 9 365 laptop of the earlier measurements, at full speed. The phones, as their browsers name themselves: an Android 10 phone of 8 cores in Chrome 158, whose browser names no model; an iPhone on iOS 18.7 in Safari 27.2.1, which reports 4 cores whatever the phone has.
+
+| Kind | Scene | States | Laptop, Chromium, ms | Android, Chrome, ms | iPhone, Safari, ms |
+|---|---|---|---|---|---|
+| `cells` | fold, 4 × 4 — the task `grid-56-d5-2` | 36 | 1.2 | 22.0 | 3 |
+| `cells` | paint, 4 × 4 — the task `grid-56-d3-5` | 2,048 | 53.7 | 129.2 | 32 |
+| `cells` | fold, 6 × 6 | 576 | 25.3 | 97.6 | 16 |
+| `cells` | fold, 7 × 7 | past the limit of work | 80.0 | 239.1 | 48 |
+| `cells` | fold, 8 × 8 | past the limit of states | 79.5 | 227.2 | 49 |
+| `cells` | paper, 6 × 6 | past the limit of work | 131.7 | 347.8 | 76 |
+| `cells` | path right and down, 6 × 6 | 923 | 5.0 | 32.9 | 5 |
+| `cells` | path across the sides, 4 × 4 | 2,305 | 10.5 | 58.2 | 13 |
+| `cells` | cut along sides, 2 × 4 | 1,024 | 10.1 | 91.9 | 11 |
+| `cells` | cut along lines, 6 × 7 | 2,048 | 60.1 | 173.8 | 39 |
+| `cells` | cut along parts, 2 × 5 | 650 | 8.1 | 52.5 | 6 |
+| `cells` | dominoes, 4 × 4 less two corners | 2,328 | 29.8 | 102.0 | 22 |
+| `cells` | a figure of four cells, 4 × 4 — the task `grid-56-d5-3` | 114 | 1.1 | 22.7 | 1 |
+| `cells` | counter by ±1 and ±26, 26 × 26 | 676 | 3.5 | 59.1 | 7 |
+| `cells` | sieve of 11 widths, 26 × 26 | 2,048 | 14.4 | 55.4 | 17 |
+| `cells` | fold, 9 × 9 | past the limit of states | 44.4 | 168.6 | 36 |
+| `cells` | paper, 8 × 8 | past the limit of work | 66.4 | 270.2 | 58 |
+| `cells` | paint, 26 × 26 | past the limit of states | 4.8 | 45.1 | 6 |
+| `cells` | path across the sides, 5 × 5 | past the limit of states | 11.2 | 62.5 | 19 |
+| `cells` | tear, 5 × 8 — the stamps of `gaps-56-d3-1` | past the limit of states | 23.7 | 111.5 | 21 |
+| `cells` | cut along lines, 26 × 26 | past the limit of states | 70.4 | 157.6 | 34 |
+| `cells` | dominoes, 4 × 4 | past the limit of states | 18.4 | 89.0 | 17 |
+| `cells` | fold, 26 × 26, a number in every cell | past the limit of work | 38.3 | 175.9 | 35 |
+| `cells` | paper, 26 × 26 | past the limit of work | 29.8 | 117.4 | 24 |
+| `cells` | figures of six cells, 26 × 26 | past the limit of work | 2.5 | 42.5 | 2 |
+| `cells` | paint, 26 × 26, a number in every cell, 11 cells unpainted | past the limit of work | 49.2 | 256.1 | 46 |
+| `line` | posts, 11 places — the task `gaps-12-d5-4` | 2,048 | 13.9 | 49.1 | 13 |
+| `line` | posts, a ring of 11 places | 2,048 | 10.8 | 58.7 | 16 |
+| `line` | cuts, 13 places | 2,048 | 16.7 | 80.5 | 18 |
+| `line` | cuts, a ring of 11 places | 2,048 | 12.8 | 71.6 | 17 |
+| `line` | a jumper by 1 both ways, 101 places | 101 | 0.7 | 12.7 | 1 |
+| `line` | a jumper by 1 both ways, a ring of 101 places | 101 | 0.4 | 10.4 | 1 |
+| `line` | posts, cuts and a jumper, 5 places | 1,280 | 8.3 | 51.0 | 27 |
+| `line` | posts, cuts and a jumper, a ring of 4 places | 1,024 | 6.5 | 51.1 | 13 |
+| `line` | posts, 12 places | past the limit of states | 15.1 | 71.9 | 20 |
+| `line` | posts, cuts and a jumper, 101 places | past the limit of states | 3.2 | 22.4 | 5 |
+
+- Every graph ends within the second on both phones: the slowest, paper of 6 × 6 past the limit of work, takes 0.35 s on the Android phone and 0.08 s on the iPhone. Of `line`, the slowest is 0.08 s on the Android phone.
+- Over the nine graphs of 40 ms and more on the laptop, the Android phone is 2.2 to 5.2 times slower than the laptop — paint of the task's 4 × 4 2.4 times, paper of 6 × 6 2.6 times, paint of 26 × 26 with a number in every cell 5.2 times —, and the iPhone 1.1 to 2.1 times faster. The stand-in for a phone, the laptop's Chromium slowed six times, is so slower than both on every graph, though by little on the Android phone's slowest ratio: the second it is held to is not twice the margin there, but every graph measured still ends within a third of the second on that phone.
+- On the Android phone a small graph takes far longer than its share: a fold of 4 × 4, 1.2 ms on the laptop, takes 22.0 there. The pause before each run lets the phone's processor slow down, and a hint asked for after a learner's pause starts the same way, so the time is the learner's.
+- Safari times by the whole millisecond, so its graphs of a few milliseconds are rough.
