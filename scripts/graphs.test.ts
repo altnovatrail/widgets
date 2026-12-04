@@ -60,6 +60,7 @@ describe("the page", () => {
       "@altnovatrail/widgets/cores/enumerate": "/lib/cores/enumerate.js",
       "@altnovatrail/widgets/cores/random": "/lib/cores/random.js",
       "@altnovatrail/widgets/kinds/cells": "/lib/kinds/cells/index.js",
+      "@altnovatrail/widgets/kinds/line": "/lib/kinds/line/index.js",
     });
   });
 

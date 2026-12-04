@@ -1,0 +1,104 @@
+{
+  "description": "A jumper of two places that may jump back, from stone 1 of 9, never lands on stone 8: its places are the odd ones, and the key is unreachable, its graph five places in a row. A jump back from stone 1 and one forward from stone 9 would leave the line.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1
+    },
+    "operations": {
+      "jump": {
+        "from": 1,
+        "step": 2,
+        "back": true
+      }
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "at": 8
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "at": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": "back"
+        },
+        "refused": "off-line"
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 9
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "refused": "off-line"
+      },
+      {
+        "move": {
+          "jump": "back"
+        },
+        "state": {
+          "posts": [],
+          "at": 7
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 1, 1, 1, 1]
+    },
+    "ends": []
+  }
+}

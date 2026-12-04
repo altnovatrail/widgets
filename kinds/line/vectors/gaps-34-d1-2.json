@@ -1,0 +1,130 @@
+{
+  "description": "The task gaps-34-d1-2: a log 12 metres long is sawn into pieces 2 metres long; how many cuts? The log's places are 2 metres apart, 0 to 6, and the fewest cuts that leave its 6 pieces are 5.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 0,
+      "spacing": 2
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "pieces": 6
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "cuts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "at": 1
+          }
+        },
+        {
+          "cut": {
+            "at": 2
+          }
+        },
+        {
+          "cut": {
+            "at": 3
+          }
+        },
+        {
+          "cut": {
+            "at": 4
+          }
+        },
+        {
+          "cut": {
+            "at": 5
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "cuts": [1, 2, 3, 4, 5]
+      }
+    ]
+  }
+}

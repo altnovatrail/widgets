@@ -1,0 +1,87 @@
+{
+  "description": "The task gaps-12-d1-5, on an upright line: Anna walks up from floor 1 to floor 4; how many times does she go up one floor? The fewest jumps of one floor, 3.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "vertical": true
+    },
+    "operations": {
+      "jump": {
+        "from": 1,
+        "step": 1
+      }
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "at": 4
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "at": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "at": 4
+      }
+    ]
+  }
+}

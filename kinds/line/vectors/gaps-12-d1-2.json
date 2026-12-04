@@ -1,0 +1,95 @@
+{
+  "description": "The task gaps-12-d1-2: Mia cuts a ribbon into 4 pieces; how many cuts does she make? The fewest cuts that leave 4 pieces, 3.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 0
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "pieces": 4
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "cuts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "at": 1
+          }
+        },
+        {
+          "cut": {
+            "at": 2
+          }
+        },
+        {
+          "cut": {
+            "at": 3
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "cuts": [1, 2, 3]
+      }
+    ]
+  }
+}

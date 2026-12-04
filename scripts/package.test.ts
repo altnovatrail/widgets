@@ -24,8 +24,8 @@ const vectorsOf = (kind: string): string[] =>
     .sort();
 
 describe("the manifest", () => {
-  test("package.json gives the entry points of the cores and of cells, and no dependency", () => {
-    expect(manifestProblems(manifest, ["cells"])).toEqual([]);
+  test("package.json gives the entry points of the cores and of every kind, and no dependency", () => {
+    expect(manifestProblems(manifest, ["cells", "line"])).toEqual([]);
   });
 
   test("a dependency, CommonJS, a missing, changed or reordered entry point and a stray one are problems", () => {
@@ -45,7 +45,7 @@ describe("the manifest", () => {
   });
 
   test("a kind's folder without its entry points is a problem", () => {
-    expect(manifestProblems(manifest, ["cells", "dial"])).toEqual([
+    expect(manifestProblems(manifest, ["cells", "dial", "line"])).toEqual([
       'exports["./kinds/dial"] is undefined, not {"types":"./lib/kinds/dial/index.d.ts","default":"./lib/kinds/dial/index.js"}',
       'exports["./kinds/dial/dial.schema.json"] is undefined, not "./kinds/dial/dial.schema.json"',
       'exports["./kinds/dial/dial.handles.json"] is undefined, not "./kinds/dial/dial.handles.json"',

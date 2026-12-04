@@ -8,6 +8,8 @@ import type { Json, Kind } from "../cores/kind.ts";
 import { place, placeAt } from "../cores/random.ts";
 import { cells } from "../kinds/cells/index.ts";
 import { registry } from "../kinds/cells/registry.ts";
+import { line } from "../kinds/line/index.ts";
+import { registry as lineRegistry } from "../kinds/line/registry.ts";
 import type { Port } from "./channel.ts";
 import { allowed } from "./handles.ts";
 import type { InitParams, ToHost } from "./messages.ts";
@@ -1124,6 +1126,7 @@ describe("the seed", () => {
 // biome-ignore lint/suspicious/noExplicitAny: a table of kinds of every scene, state and move.
 const kinds: Readonly<Record<string, { rules: Kind<any, Json, Json>; version: string }>> = {
   cells: { rules: cells, version: registry.version },
+  line: { rules: line, version: lineRegistry.version },
 };
 
 describe("every kind", () => {

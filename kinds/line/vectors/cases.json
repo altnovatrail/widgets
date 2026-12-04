@@ -1,0 +1,213 @@
+{
+  "description": "Posts, cuts and a jumper on one line, with no goal, and the rules' every refusal: a post on a place that has one, a move that names no place of the line, a cut at an end of the line or where the line is cut, a jump back where the scene allows none, a jump that is neither forward nor back, an operation the scene does not allow or the kind does not have, and a move of no operation. A post and a cut on one place are each its own and stop neither the other nor the jumper.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "posts": [5]
+    },
+    "operations": {
+      "post": {},
+      "cut": {},
+      "jump": {
+        "from": 1,
+        "step": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [5],
+      "cuts": [],
+      "at": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "post": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [3, 5],
+          "cuts": [],
+          "at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 3
+          }
+        },
+        "refused": "taken"
+      },
+      {
+        "move": {
+          "post": {
+            "at": 5
+          }
+        },
+        "refused": "taken"
+      },
+      {
+        "move": {
+          "post": {
+            "at": 6
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "post": {
+            "at": 0
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "post": 3
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "post": {
+            "at": 2,
+            "side": "left"
+          }
+        },
+        "refused": "no-place"
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "at": 1
+          }
+        },
+        "refused": "end"
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 5
+          }
+        },
+        "refused": "end"
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [5],
+          "cuts": [3],
+          "at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "refused": "cut"
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [5],
+          "cuts": [2, 3],
+          "at": 1
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "jump": "back"
+        },
+        "refused": "no-back"
+      },
+      {
+        "move": {
+          "jump": "up"
+        },
+        "refused": "not-a-jump"
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [5],
+          "cuts": [],
+          "at": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [5],
+          "cuts": [],
+          "at": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "refused": "off-line"
+      }
+    ],
+    [
+      {
+        "move": {
+          "saw": {
+            "at": 2
+          }
+        },
+        "refused": "unknown-op"
+      },
+      {
+        "move": {},
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "post": {
+            "at": 2
+          },
+          "cut": {
+            "at": 2
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

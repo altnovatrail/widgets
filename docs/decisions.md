@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R49.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R50.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1047,3 +1047,29 @@
 - `./cores/arith` an entry point now — an interface to keep for a consumer that does not exist; the first that needs it adds it with `scripts/package.ts`.
 
 — *Consequence:* `cores/arith.ts`; `cores/arith.test.ts`; `scripts/show-imports.ts`; `.claude/rules/layer.md`; `docs/architecture.md`; each kind that computes with fractions or remainders.
+
+## The kind `line`
+
+**R49. The kind `line` is a line of numbered places and an open registry of operations and goals, as `cells` is: the open line first, upright by a member of the line; its operations are posts, cuts and a jumper, none taken back by a move, each adding the counters it brings; one goal names counters — the values they are to have and the one whose greatest or least value is the key —, another a post on every place of a stretch.**
+- **The line.** `places`, 2 to 101, numbered from `first`, 0 by default, the last at most 10 000; `spacing`, 1 by default, the length from a place to the next in the statement's unit; `vertical`, drawn upright, no rule changed; `posts` at the start. A place is named by its number; a state is `{"posts": [...]}` with a member for each operation that keeps one, every list in ascending order.
+- **The operations.** `post`, a post on a free place, refusing `no-place` and `taken`; `cut`, the line a log from end to end cut at an inner place, refusing `no-place`, `end` and `cut`; `jump`, a jumper from a place by a step, forward and, where the scene allows, back, refusing `not-a-jump`, `no-back` and `off-line`.
+- **The counters**, numbers of a state the widget shows and a goal names: the line's `posts`, `gaps` and `length`; the cut's `cuts` and `pieces`; the jumper's `at` and `distance`. An operation brings its own, by the registry.
+- **The goals.** `counters`, `{"is": {<counter>: <value>}, "max" | "min": <counter>}`: a state whose named counters have the values; the fewest moves, or the greatest or least value of the counter named, by the core of enumeration. `every`, a post on every place from `from` to `to`, the fewest moves.
+- **The registry**, its version and its checks as for `cells`; the schema assembled from it into `kinds/line/line.schema.json`, its counters an enum under `$defs`.
+- **The limits** are those of `cells`, unmeasured on the stand-in for a phone for this kind; posts on eleven free places, 2,048 states, the course's largest scene of posts, pass, and twelve do not.
+- **The handles** are the shell's alone until the kind's own come.
+
+— *Why:* the course's tasks of counting gaps ask a number of a line the learner builds — the gaps of six trees, a fence of eight posts 2 metres apart, the steps to the ninth floor — or the moves that build it — the cuts that leave four pieces, the jumps to the top ([olympiad-math's tasks at fd369b0](https://github.com/altnovatrail/modules/tree/fd369b0bacda9d942f8721b9feae24cee8a60947/modules/olympiad-math/tasks)) —, and the lesson of the skill builds a fence on three counters, posts, gaps and length (its survey, [widget-kinds.html at 503200d](https://github.com/altnovatrail/widgets/blob/503200db77d0493d4f7dd40d98a06d9eb9064339/docs/draft/widget-kinds.html)). A number of a state is a maximum or a minimum the core of enumeration already reads, and the moves that build it the fewest moves the search core proves, so one goal over counters serves both forms, and a counter brought by its operation lets the next operation add its own without a new goal. A place named by the statement's number lets the scene, the lesson's text and a task's predicate say floor 9 and page 7; the spacing keeps the length in the statement's unit, metres or steps, with the count of gaps. A post or a cut that could be taken back would make each graph every set of places both ways, with no key shorter, and the shell's undo already takes a move back, as for paint. A cut is no post: a log's pieces are one more than its cuts, its ends are no cuts, and the drawing shows a cut as a cut. The registry kept as `cells`' keeps each operation in a module of its own while the kind grows to the ring and the classes after it, and the classes of 19 that the line serves are many. Upright, the line's rules are the same, so it is a member of the line, not a mode. The limits of `cells` bound a graph whose states carry far more than a line's few numbers, and the course's scenes of the line are within them.
+
+— *Rejected:*
+- a closed list of the kind's operations and goals — the line grows to the ring, the timeline and the classes the survey names later, each an edit of every part;
+- an assembler shared with `cells` in `cores/` — `cells`' reads a sheet and its goals read the operations' parameters, the line's reads a line and its goals the counters; a common one waits for a third kind that shows what is common;
+- a goal for each question, `gaps_of`, `length_of` — one goal per counter and form, where a goal over counters takes each and the next counters too;
+- a post or a cut taken back by a move — every graph twice as large, and no key shorter;
+- the cut as a post with the log's ends given — the ends would count as cuts, and the drawing could not tell a cut from a post;
+- posts only beside a post, a fence growing from one end — it keeps large lines within the limit, but refuses a lamp between two and a cut in the middle of a log; a line too long to plant is a line only to look at;
+- places named by their distance, 0, 2, 4 metres — a floor, a page or a post is named by its count, and the spacing gives the distance;
+- the upright line as a mode of its own — it changes no rule;
+- limits of the line's own, measured now — the kind has no bundle to time on the stand-in yet, and its states carry less than `cells`'.
+
+— *Consequence:* `kinds/line/`; `kinds/vectors.test.ts`; `shell/shell.test.ts`; `package.json`; `docs/architecture.md`; `run/DEBT.md`.

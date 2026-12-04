@@ -1,0 +1,13 @@
+// The operations and goals of the kind line. A new operation or goal is a module of its own,
+// listed here, with the next minor version: nothing else of the kind changes for it.
+import { cut } from "./cut.js";
+import { counters, every } from "./goals.js";
+import { jump } from "./jump.js";
+import type { Registry } from "./operation.js";
+import { post } from "./posts.js";
+
+export const registry: Registry = {
+  version: "1.0",
+  operations: [post, cut, jump],
+  goals: [counters, every],
+};

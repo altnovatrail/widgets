@@ -1,0 +1,47 @@
+{
+  "description": "A line only to look at, with its posts and no goal: a move of an operation the kind has but the scene does not allow is refused, and the scene has nothing to prove.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "posts": [1, 4]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [1, 4]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "post": {
+            "at": 2
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 2
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

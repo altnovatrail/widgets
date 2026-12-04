@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.0/line.schema.json",
+  "title": "A scene of the widget kind line",
+  "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
+  "type": "object",
+  "properties": {
+    "line": {
+      "description": "The line as the scene gives it.",
+      "$ref": "#/$defs/line",
+      "unevaluatedProperties": false
+    },
+    "operations": {
+      "description": "The operations a learner may play on the scene, each by its name with its parameters; none, for a line only to look at.",
+      "type": "object",
+      "properties": {
+        "post": {
+          "description": "Put a post on any free place of the line; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "cut": {
+          "description": "Cut the line, a log or a ribbon from its first place to its last, at any inner place; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "jump": {
+          "description": "A jumper that starts on a place and jumps a step of places at a time, forward and, where the scene allows it, back, never off the line.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The place it starts on, by its number.",
+              "$ref": "#/$defs/place"
+            },
+            "step": {
+              "description": "The places one jump spans, fewer than the line's places.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "back": {
+              "description": "Whether it may jump back, towards smaller numbers, too; false where left out.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "from",
+            "step"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "goal": {
+      "description": "What a state is to meet, one goal by its name with its parameters.",
+      "type": "object",
+      "properties": {
+        "counters": {
+          "description": "A state whose counters have the values given; the key is the fewest moves to one, or, where max or min names a counter, its greatest or least value over such states. At least one of is, max and min; never both max and min.",
+          "type": "object",
+          "properties": {
+            "is": {
+              "description": "The counters, each by its name, with the value it is to have.",
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/counter"
+              },
+              "additionalProperties": {
+                "description": "The value the counter is to have.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              }
+            },
+            "max": {
+              "description": "The counter whose greatest value the key is.",
+              "$ref": "#/$defs/counter"
+            },
+            "min": {
+              "description": "The counter whose least value the key is.",
+              "$ref": "#/$defs/counter"
+            }
+          },
+          "minProperties": 1,
+          "unevaluatedProperties": false
+        },
+        "every": {
+          "description": "A post on every place from one to another, both included; the whole line where neither is given.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The first place of the stretch; the line's first where left out.",
+              "$ref": "#/$defs/place"
+            },
+            "to": {
+              "description": "The last place of the stretch, never before from; the line's last where left out.",
+              "$ref": "#/$defs/place"
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1,
+      "unevaluatedProperties": false
+    }
+  },
+  "required": [
+    "line",
+    "operations"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "place": {
+      "description": "A place of the line by its number: the line's first number for its first place, and each next place the next number.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "counter": {
+      "description": "A counter, a number of a state the widget shows, by its name: posts: The posts on the line. gaps: The gaps between neighbouring posts, one fewer than the posts, none where there is no post. length: The length from the first post to the last, their count of places apart times the spacing; 0 where there are fewer than two posts. cuts, where the scene allows cut: The cuts made. pieces, where the scene allows cut: The pieces the cuts leave, one more than the cuts. at, where the scene allows jump: The number of the place the jumper stands on. distance, where the scene allows jump: The length from the jumper's start to where it stands, their count of places apart times the spacing.",
+      "enum": [
+        "posts",
+        "gaps",
+        "length",
+        "cuts",
+        "pieces",
+        "at",
+        "distance"
+      ]
+    },
+    "line": {
+      "description": "Places in a row, numbered from the first number on, each a spacing from the next, and the posts that stand on them at the start.",
+      "type": "object",
+      "properties": {
+        "places": {
+          "description": "The count of places.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 101
+        },
+        "first": {
+          "description": "The number of the first place, as the statement numbers it — a floor, a page, a post —, so that the last place's number is at most the greatest a place has; 0 where left out.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "spacing": {
+          "description": "The length from a place to the next, in the statement's unit — metres, steps, minutes; 1 where left out.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "vertical": {
+          "description": "Whether the line is drawn upright, its first place at the bottom, as floors, stairs or a well; it changes no rule. False where left out.",
+          "type": "boolean"
+        },
+        "posts": {
+          "description": "The places a post stands on at the scene's start, each once.",
+          "type": "array",
+          "items": {
+            "description": "A place, by its number.",
+            "$ref": "#/$defs/place"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "places"
+      ]
+    },
+    "move": {
+      "description": "A move: one member, named by the operation it plays, holding what a move of the operation holds.",
+      "type": "object",
+      "properties": {
+        "post": {
+          "description": "Put a post on a place.",
+          "type": "object",
+          "properties": {
+            "at": {
+              "description": "The place, by its number.",
+              "$ref": "#/$defs/place"
+            }
+          },
+          "required": [
+            "at"
+          ],
+          "unevaluatedProperties": false
+        },
+        "cut": {
+          "description": "Cut at an inner place: never at an end of the line.",
+          "type": "object",
+          "properties": {
+            "at": {
+              "description": "The place, by its number.",
+              "$ref": "#/$defs/place"
+            }
+          },
+          "required": [
+            "at"
+          ],
+          "unevaluatedProperties": false
+        },
+        "jump": {
+          "description": "A jump: forward, towards greater numbers, or back.",
+          "enum": [
+            "forward",
+            "back"
+          ]
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "state": {
+      "description": "A state: the posts, and a member for each operation of the scene that keeps one.",
+      "type": "object",
+      "properties": {
+        "posts": {
+          "description": "The places a post stands on now, by their numbers, in ascending order.",
+          "type": "array",
+          "items": {
+            "description": "A place, by its number.",
+            "$ref": "#/$defs/place"
+          },
+          "uniqueItems": true
+        },
+        "cuts": {
+          "description": "The places cut, by their numbers, in ascending order.",
+          "type": "array",
+          "items": {
+            "description": "A place cut.",
+            "$ref": "#/$defs/place"
+          },
+          "uniqueItems": true
+        },
+        "at": {
+          "description": "The place the jumper stands on.",
+          "$ref": "#/$defs/place"
+        }
+      },
+      "required": [
+        "posts"
+      ]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "description": "The task gaps-12-d2-6, on an upright line: a frog jumps 3 steps at a time up 9 steps from the floor, step 0; how many jumps to the top step? The fewest jumps, 3.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 0,
+      "vertical": true
+    },
+    "operations": {
+      "jump": {
+        "from": 0,
+        "step": 3
+      }
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "at": 9
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 9
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "at": 9
+      }
+    ]
+  }
+}
