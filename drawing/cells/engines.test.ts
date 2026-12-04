@@ -32,6 +32,7 @@ import {
   drawnTabs,
   type Message,
   named,
+  openMoving as openMovingOn,
   open as openOn,
   openPaused as openPausedOn,
   other as otherOn,
@@ -136,6 +137,8 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
   const open = (scene: unknown, options: Record<string, unknown> = {}) =>
     openOn(tab, scene, options);
 
+  const openMoving = (scene: unknown, turned = false) => openMovingOn(tab, scene, turned);
+
   const parts = () => partsOf(tab);
 
   const switcher = () => switcherOn(tab);
@@ -174,9 +177,7 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
   });
 
   test("animates a fold, its parts moving until it settles", slow, async () => {
-    await open(vectors.find((v) => v.file === "fold-4x4-a1.json")?.vector.scene, {
-      reduced_motion: false,
-    });
+    await openMoving(named("fold-4x4-a1.json").scene);
     await click(tab, (await parts()).get("v2"));
     expect(await stateAt(1)).toEqual({ marks: { A1: { color: "red" }, A4: { color: "red" } } });
     const sent = await messages();
@@ -186,9 +187,7 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
   });
 
   test("cut short by a new state, reports the new state's parts alone", slow, async () => {
-    await open(vectors.find((v) => v.file === "fold-4x4-a1.json")?.vector.scene, {
-      reduced_motion: false,
-    });
+    await openMoving(named("fold-4x4-a1.json").scene);
     const look = (m: Message | undefined) =>
       ((m?.params?.parts ?? m?.result?.parts) as Part[] | undefined)?.find((p) => p.id === "A4")
         ?.label;
@@ -256,8 +255,7 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     slow,
     async (_, turned) => {
       const { scene } = named("empty-fold.json");
-      await open(scene, { reduced_motion: false });
-      if (turned) await other();
+      await openMoving(scene, turned);
       await click(tab, (await parts()).get("v1"));
       const state = await stateAt(1);
       await settled(tab);

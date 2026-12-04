@@ -222,12 +222,17 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Step["move"
 export const POLL = { polling: 50, timeout: 15_000 } as const;
 const WAIT = { timeout: 15_000 } as const;
 
-/** Opens a scene in the test host's tab, at once by default, and waits until the widget is quiet. */
+/**
+ * Opens a scene in the test host's tab, with reduced motion, and waits until the widget is quiet.
+ * Its motion on from the start, a scene is opened by `openMoving`.
+ */
 export async function open(
   tab: Tab,
   scene: unknown,
   options: Record<string, unknown> = {},
 ): Promise<Message> {
+  if (options.reduced_motion === false)
+    throw new Error("a scene with its motion opens by openMoving");
   const ready = (await tab.evaluate((params) => (globalThis as unknown as Page).host.open(params), {
     scene,
     mode: "grown_up",
@@ -241,10 +246,36 @@ export async function open(
   return ready;
 }
 
+/**
+ * Opens a scene with reduced motion, at the eye's other place if turned, then turns its motion on
+ * by the settings, and waits until the widget is quiet. With its motion on from the start, the
+ * widget glides into its first framing after the host sizes it, a glide eased frame by frame, and
+ * the eye takes half a second to the other place, each reporting nothing until it ends: under load
+ * a wait on the widget's messages ends before them, and a touch made then lands where its part no
+ * longer is. Motion that a test times is run by Playwright's clock, by `openPaused`.
+ */
+export async function openMoving(tab: Tab, scene: unknown, turned = false): Promise<void> {
+  await open(tab, scene);
+  if (turned) await other(tab);
+  const before = (await sentBy(tab)).length;
+  await tab.evaluate(() =>
+    (globalThis as unknown as Page).host.notify("settings", { reduced_motion: false }),
+  );
+  // The shell reports the parts again after any settings.
+  await tab.waitForFunction(
+    (n) => (globalThis as unknown as Page).host.messages.length > n,
+    before,
+  );
+  await quiet(tab);
+}
+
 /** The switch of the view in the widget's bar, which a scene the canvas draws alone shows. */
 export const switcher = async (tab: Tab) => (await widgetFrame(tab)).locator("button.view");
 
-/** Sends the eye to the other place, with reduced motion at once, and waits for the parts. */
+/**
+ * Sends the eye to the other place and waits for the parts: with reduced motion alone, which
+ * lays the eye at once; with motion the first message after the switch may still be the opening's.
+ */
 export async function other(tab: Tab): Promise<void> {
   const before = (await sentBy(tab)).length;
   await (await switcher(tab)).click();

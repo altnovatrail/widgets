@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R55.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R56.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1184,3 +1184,21 @@
 - `played` copied into each file — two texts of one rule.
 
 — *Consequence:* `template/line.engines.test.ts`; `template/engines.test.ts`; `template/harness.ts`; `.claude/rules/template.md`; `docs/architecture.md`.
+
+## Motion in the engines' tests on real time
+
+**R55. A test in the engines that plays a scene of `cells` with its motion on real time opens it with reduced motion, sends the eye to its other place there, and only then turns the motion on by the settings — `openMoving` of `drawing/cells/play.engines.ts`; `open` refuses a scene with its motion; a motion whose time a test holds runs by Playwright's clock.**
+- **The cause.** Opened with its motion, the canvas glides into its first framing after the host sizes the iframe, eased a step each frame, and the eye's move to the other place takes half a second; neither sends a message until it ends, and the parts it then sends are the first word of either. `quiet` takes a few rounds of silence for the end; under load the frames come slowly and the glide outlasts them, so the opening returned with the glide still going, the switch's wait took the glide's parts for the eye's, and the touch on the tab landed where the tab stood on the table while the eye went above: no move, and no state at version 1.
+- **The fix.** With reduced motion the framing and the eye are laid at once, their parts sent within a frame, which `quiet` holds as it does for every other test; the settings then report the parts again at once; and the motion the test is about, a fold, reports its parts as moving with its state, which `settled` waits on.
+- **The tests.** The three tests of `drawing/cells/engines.test.ts` that play a fold with its motion on real time open by `openMoving`.
+
+— *Why:* the failure was the test's wait, not the widget nor WebKit: the widget reports its parts as moving with each state, as the protocol has it, and a learner touches what is drawn; a loaded machine only made the glide longer than the silence `quiet` waits for. A wait on silence bounds no motion that reports nothing, however long the silence; a motion the test is not about is laid at once by the setting the platform gives for it. The guard in `open` keeps a new test from meeting the same race.
+
+— *Rejected:*
+- the widget reporting its parts as moving while the eye moves or the framing glides — a change of the widget for a test's wait, against the drawing's rule that the eye's move sends nothing until it stands, which a test with the clock holds; and a message still in flight would race a count of messages all the same;
+- a longer `quiet` — it bounds no motion under load, and slows every test;
+- the test under Playwright's clock — its paused frames stop `quiet` and the reading of the canvas, for a test whose subject is the canvas once settled, not the motion's time;
+- a retry of the test — it hides the race, which the two other tests that opened with motion met as well;
+- a wait for the parts at the eye's new place, computed from the camera — the test would repeat the projection it checks.
+
+— *Consequence:* `drawing/cells/play.engines.ts`; `drawing/cells/engines.test.ts`; `.claude/rules/template.md`.
