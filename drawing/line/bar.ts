@@ -1,5 +1,7 @@
 // The bar over the line: the learner's undo and reset, what the drawing says of a move refused or a
-// place reached by keys, and what the solver says. Ctrl or Cmd with Z undoes anywhere in the widget.
+// place reached by keys, and what the solver says. Ctrl or Cmd with Z undoes anywhere in the widget,
+// in any layout of the keyboard.
+import { keyLetter } from "../keys.js";
 import { type Language, text } from "./text.js";
 
 /** The bar, laid in its element. */
@@ -40,7 +42,7 @@ export function bar(doc: Document, acts: Acts): Bar {
   element.append(undo, reset, status, solver);
   doc.addEventListener("keydown", (event) => {
     const chord = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey;
-    if (chord && event.key.toLowerCase() === "z") {
+    if (chord && keyLetter(event.key, event.code) === "z") {
       event.preventDefault();
       acts.undo();
     }

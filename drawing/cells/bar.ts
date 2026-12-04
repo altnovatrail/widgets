@@ -1,7 +1,7 @@
 // The bar over the sheet: the learner's undo and reset, the switch of the view, what the drawing
 // says of a move refused or a cell reached by keys, and what the solver says. Ctrl or Cmd with Z
 // undoes anywhere in the widget, in any layout of the keyboard.
-import { keyLetter } from "./gesture.js";
+import { keyLetter } from "../keys.js";
 import type { Language } from "./text.js";
 import { text } from "./text.js";
 

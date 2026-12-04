@@ -446,6 +446,18 @@ describe("the schema", () => {
       false,
     ],
     [
+      "a counters goal with an empty is",
+      { line: { places: 3 }, operations: {}, goal: { counters: { is: {} } } },
+      false,
+      false,
+    ],
+    [
+      "a counters goal with both max and min",
+      { line: { places: 3 }, operations: {}, goal: { counters: { max: "posts", min: "gaps" } } },
+      false,
+      false,
+    ],
+    [
       "a counter the kind lacks",
       { line: { places: 3 }, operations: {}, goal: { counters: { max: "rails" } } },
       false,

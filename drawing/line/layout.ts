@@ -311,6 +311,17 @@ export function between(l: Layout, from: number, to: number): string {
   return `M ${route.map(pt).join(" L ")}`;
 }
 
+/**
+ * The stretch a goal asks a post on every place of, by its places' indices, as an SVG path's data:
+ * where it starts and ends on one place it is that place alone, never the way round a ring, and a
+ * path of no length, which the band's round caps draw as a dot.
+ */
+export function band(l: Layout, from: number, to: number): string {
+  if (from !== to) return between(l, from, to);
+  const at = pt((l.spots[from] as Spot).at);
+  return `M ${at} L ${at}`;
+}
+
 /** The whole line as an SVG path's data. */
 export function track(l: Layout): string {
   if (l.shape === "row" || l.shape === "upright") return between(l, 0, l.spots.length - 1);

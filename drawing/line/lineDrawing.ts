@@ -21,6 +21,7 @@ import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../sol
 import { type Bar, bar } from "./bar.js";
 import { cursorStep, enterDoes, jumpMove, keyMove, landing, release } from "./gesture.js";
 import {
+  band,
   beside,
   between,
   type Fit,
@@ -489,7 +490,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     if (shown.stretch !== undefined) {
       out.push(
         this.#el("path", "stretch", {
-          d: between(l, at(shown.stretch.from), at(shown.stretch.to)),
+          d: band(l, at(shown.stretch.from), at(shown.stretch.to)),
         }),
       );
     }

@@ -42,11 +42,21 @@ export const counters: Goal<CountersOptions> = {
           minimum: 0,
           maximum: maxValue,
         },
+        minProperties: 1,
       },
       max: counterName("The counter whose greatest value the key is."),
       min: counterName("The counter whose least value the key is."),
     },
     minProperties: 1,
+    // Never both max and min. Both are named again here: a validator in strict mode, as Ajv, takes
+    // a required member only where the same schema names it.
+    not: {
+      properties: {
+        max: { description: "Max, never beside min." },
+        min: { description: "Min, never beside max." },
+      },
+      required: ["max", "min"],
+    },
     unevaluatedProperties: false,
   },
 

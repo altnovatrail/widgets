@@ -291,7 +291,7 @@ export async function serve(port: number, kind = "cells"): Promise<import("node:
 if (import.meta.main) {
   const [command, ...rest] = process.argv.slice(2);
   const words = lookWords(rest);
-  if (command === "shots" && words !== undefined) {
+  if (command === "shots" && words !== undefined && kinds().includes(words.kind)) {
     await shots(words.kind, words.folder, words.names, words.phone ? PHONE_WIDTH : undefined);
   } else if (command === "serve" && kinds().includes(rest[1] ?? "cells")) {
     const kind = rest[1] ?? "cells";

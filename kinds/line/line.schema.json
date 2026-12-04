@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.1/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.2/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
   "type": "object",
@@ -71,7 +71,8 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 1000000000
-              }
+              },
+              "minProperties": 1
             },
             "max": {
               "description": "The counter whose greatest value the key is.",
@@ -83,6 +84,20 @@
             }
           },
           "minProperties": 1,
+          "not": {
+            "properties": {
+              "max": {
+                "description": "Max, never beside min."
+              },
+              "min": {
+                "description": "Min, never beside max."
+              }
+            },
+            "required": [
+              "max",
+              "min"
+            ]
+          },
           "unevaluatedProperties": false
         },
         "every": {

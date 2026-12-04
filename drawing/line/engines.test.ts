@@ -131,7 +131,7 @@ describe.each(engines())("the bundle of line in %s", (engine) => {
   );
 
   test(
-    "takes the learner's undo from its bar, and turns its camera to a place and back",
+    "takes the learner's undo from its bar and by Ctrl and Z, and turns its camera to a place and back",
     slow,
     async () => {
       await open(named("gaps-12-d1-1.json").scene);
@@ -166,6 +166,12 @@ describe.each(engines())("the bundle of line in %s", (engine) => {
       await width(wide);
       await settled(tab);
       expect(((await parts()).get("3") as Box).width).toBeCloseTo(before.width);
+      // Ctrl and Z undo under a Russian layout too, which no engine here types in: the key comes as
+      // its Cyrillic letter and its place.
+      await frame
+        .locator("body")
+        .dispatchEvent("keydown", { key: "я", code: "KeyZ", ctrlKey: true });
+      expect(await stateAt(4)).toEqual({ posts: [] });
     },
   );
 

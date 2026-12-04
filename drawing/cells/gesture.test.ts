@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
+import { keyLetter } from "../keys.ts";
 import { gridLine, gridLines } from "./geometry.ts";
 import {
   carried,
@@ -15,7 +16,6 @@ import {
   figureKey,
   figureTap,
   foldMove,
-  keyLetter,
   layMove,
   narrower,
   type Placing,
@@ -262,23 +262,6 @@ describe("a touch", () => {
       expect(relay(scene, state, laid, 11, carried(laid, 11, 0))).toEqual({
         reason: "not-laid",
       });
-    });
-
-    test("by a key's letter, the one it types or, in a layout of no Latin letters, its place's", () => {
-      expect(keyLetter("R", "KeyR")).toBe("r");
-      expect(keyLetter("к", "KeyR")).toBe("r");
-      expect(keyLetter("я", "KeyZ")).toBe("z");
-      // A layout of Latin letters keeps its own: Dvorak's R lies where a US keyboard has O.
-      expect(keyLetter("r", "KeyO")).toBe("r");
-      expect(keyLetter("p", "KeyR")).toBe("p");
-      // Turkish F's ı and Dvorak's semicolon lie where a US keyboard has R and Z.
-      expect(keyLetter("ı", "KeyR")).toBeUndefined();
-      expect(keyLetter(";", "KeyZ")).toBeUndefined();
-      expect(keyLetter("Process", "KeyR")).toBeUndefined();
-      expect(keyLetter("Dead", "KeyF")).toBeUndefined();
-      expect(keyLetter("Enter", "Enter")).toBeUndefined();
-      expect(keyLetter("1", "Digit1")).toBeUndefined();
-      expect(keyLetter("Unidentified", "")).toBeUndefined();
     });
 
     test("by a key, turned about the cursor's cell or turned over in its own columns", () => {

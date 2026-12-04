@@ -6,6 +6,7 @@ import type { Line } from "../../kinds/line/line.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
 import {
   along,
+  band,
   between,
   corners,
   crossed,
@@ -206,6 +207,10 @@ describe("the paths along the line", () => {
     expect(between(ring, 0, 3)).toContain(" 0 1 1 ");
     expect(between(ring, 1, 1).match(/A /g)).toHaveLength(2);
     expect(track(ring)).toBe(between(ring, 0, 0));
+    // A goal's stretch of one place is that place, as the goal counts it, never the way round.
+    expect(band(ring, 0, 1)).toBe(between(ring, 0, 1));
+    expect(band(ring, 0, 0)).toBe("M 320 64 L 320 64");
+    expect(band(layout(line(3), 432), 1, 1)).toBe("M 216 80 L 216 80");
     // The arc's points between the places, so that a box round them holds it.
     expect(stretchPoints(ring, 0, 1)).toHaveLength(5);
     expect(stretchPoints(layout(line(4), 640), 0, 2)).toHaveLength(3);

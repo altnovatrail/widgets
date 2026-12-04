@@ -16,6 +16,7 @@ import type {
   Surface,
   View,
 } from "../../shell/widget.js";
+import { keyLetter } from "../keys.js";
 import { type Bar, bar } from "./bar.js";
 import {
   arrow,
@@ -26,7 +27,6 @@ import {
   drop,
   figureKey,
   foldMove,
-  keyLetter,
   layMove,
   type Placing,
   relay,
