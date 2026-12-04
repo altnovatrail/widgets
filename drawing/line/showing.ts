@@ -1,0 +1,185 @@
+// What the handles of line and a lesson's step show on the stage, worked out with no DOM: the parts
+// a move acts on, by which the solver's best path is numbered and each move's outcome marked; where
+// each mark lies on the stage, a ring on a place or a band along a gap; and the posts or the gaps
+// counted one by one along the line. The drawing lays them; the shell decides who may ask.
+
+import type { Move } from "../../kinds/line/kind.js";
+import { isPlace, type State } from "../../kinds/line/line.js";
+import type { Lesson, Stage } from "../../shell/widget.js";
+import type { SolverShowing } from "../handles.js";
+import { allMarks, type Mark, type Tutor } from "../solver.js";
+import {
+  beside,
+  between,
+  DIGIT,
+  LABEL_OFF,
+  type Layout,
+  midway,
+  POST,
+  type Point,
+} from "./layout.js";
+import { gapId, indexOf, type Picture } from "./picture.js";
+
+/** What the tutor may have counted one by one along the line. */
+export type Counting = "posts" | "gaps";
+
+/** What the drawing of line shows for its kind's handles, beside the shell's highlights. */
+export interface Showings extends SolverShowing<State, Move> {
+  /**
+   * Numbers the posts, or the gaps between neighbouring posts, one by one along the line, as the
+   * state has them each time it is laid, until clear.
+   */
+  count(what: Counting): void;
+}
+
+/**
+ * The parts a move acts on: the place a post goes on or a cut is made at, and for a jump the place
+ * it lands on and the button that makes it — so a jump's mark goes where a tap or a key plays it.
+ */
+export function moveParts(shown: Picture, stage: Stage<State, Move>): readonly string[] {
+  const { move } = stage;
+  const jump = move.jump;
+  if (jump === "forward" || jump === "back") {
+    const lands = stage.state.at;
+    return isPlace(shown.line, lands) ? [String(lands), jump] : [jump];
+  }
+  const inner = (move.post ?? move.cut) as { readonly at?: unknown } | undefined;
+  return isPlace(shown.line, inner?.at) ? [String(inner.at)] : [];
+}
+
+/**
+ * Every mark the line shows, in the order it lays them, the last over the others: the lesson's
+ * parts, its next move where the step shows the best path, the solver's showings, the tutor's
+ * highlights, and the keys' place.
+ */
+export function lineMarks(
+  shown: Picture,
+  lesson: Lesson<State, Move> | undefined,
+  tutor: Tutor<State, Move> | undefined,
+  highlights: readonly string[],
+  cursor: string | undefined,
+): readonly Mark[] {
+  return allMarks((stage) => moveParts(shown, stage), lesson, tutor, highlights, cursor);
+}
+
+/** A mark as the stage lays it: a ring on a place, or a band along a gap, and its label. */
+export type Laid =
+  | {
+      readonly kind: string;
+      readonly ring: { readonly at: Point; readonly r: number };
+      readonly label?: { readonly at: Point; readonly text: string };
+    }
+  | { readonly kind: string; readonly band: string };
+
+// The rings of a place's marks, by their kinds, each its own size so that several on one place all
+// show: the keys' outermost, then the highlight, the lesson's, the best path's and the outcome's,
+// the lesson's hint a dot in the middle.
+const RING: Readonly<Record<string, number>> = {
+  cursor: 20,
+  highlight: 17,
+  lesson: 14,
+  path: 11,
+  outcome: 8,
+  hint: 5,
+};
+
+/** How far a path's number lies from its place, beyond the place's own number. */
+export const PATH_OFF = LABEL_OFF + 15;
+
+/**
+ * Whether a number at a point stands clear of every number kept so far, by its width and theirs
+ * and a little room, so that a dense line's numbers never overlap.
+ */
+function standsClear(
+  kept: readonly { readonly at: Point; readonly text: string }[],
+  at: Point,
+  words: string,
+): boolean {
+  return kept.every(
+    (other) =>
+      Math.hypot(at.x - other.at.x, at.y - other.at.y) >=
+      (DIGIT * (words.length + other.text.length)) / 2 + 4,
+  );
+}
+
+/**
+ * The marks on the stage: those on a place as rings, a path's numbers beyond the place's own —
+ * where one would overlap another, left out —, and those on a gap as bands along it; a mark on
+ * another part — the jumper, a counter, a jump's button — the drawing lays on that part.
+ */
+export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): readonly Laid[] {
+  const line = shown.line;
+  const laid: Laid[] = [];
+  const labels: { at: Point; text: string }[] = [];
+  for (const mark of marks) {
+    const number = Number(mark.id);
+    const spot = /^[0-9]+$/.test(mark.id) ? l.spots[indexOf(line, number)] : undefined;
+    if (spot !== undefined) {
+      const r = RING[mark.kind.split(" ")[0] as string] ?? (RING.highlight as number);
+      const label =
+        mark.label === undefined ? undefined : { at: beside(spot, -PATH_OFF), text: mark.label };
+      const shows = label !== undefined && standsClear(labels, label.at, label.text);
+      if (shows) labels.push(label);
+      laid.push({ kind: mark.kind, ring: { at: spot.at, r }, ...(shows ? { label } : {}) });
+      continue;
+    }
+    const gap = shown.gaps.find((g) => gapId(g) === mark.id);
+    if (gap !== undefined) {
+      laid.push({
+        kind: mark.kind,
+        band: between(l, indexOf(line, gap[0]), indexOf(line, gap[1])),
+      });
+    }
+  }
+  return laid;
+}
+
+/** The classes a part other than the stage's takes for its marks: a counter's or a button's. */
+export function partClasses(id: string, marks: readonly Mark[]): string {
+  const kinds = new Set(marks.filter((mark) => mark.id === id).map((mark) => mark.kind));
+  const classes = [
+    ...(kinds.has("highlight") || kinds.has("lesson") ? ["marked"] : []),
+    ...[...kinds].filter((kind) => kind !== "highlight" && kind !== "lesson" && kind !== "cursor"),
+  ];
+  return classes.join(" ");
+}
+
+/** A number the tutor's count writes on the stage, and where. */
+export interface Counted {
+  readonly what: Counting;
+  readonly text: string;
+  readonly at: Point;
+}
+
+/** How far a post's count lies out beyond its top, and a gap's out from its rail. */
+export const POST_COUNT = POST + 10;
+export const GAP_COUNT = 13;
+
+/**
+ * The numbers of the posts, and of the gaps between neighbouring posts, one by one along the line
+ * from 1 — on a ring the gap past the last post last —, each where it is counted: a post's beyond
+ * its top, a gap's out from the middle of its rail; where a number would overlap one written
+ * before it, as on a dense line, it is left out, so the numbers written still read in order.
+ */
+export function counts(shown: Picture, l: Layout, what: ReadonlySet<Counting>): readonly Counted[] {
+  const line = shown.line;
+  const out: Counted[] = [];
+  const add = (counting: Counting, at: Point, i: number) => {
+    const text = String(i + 1);
+    const before = out.filter((counted) => counted.what === counting);
+    if (standsClear(before, at, text)) out.push({ what: counting, text, at });
+  };
+  if (what.has("posts")) {
+    shown.posts.forEach((place, i) => {
+      const spot = l.spots[indexOf(line, place)];
+      if (spot !== undefined) add("posts", beside(spot, POST_COUNT), i);
+    });
+  }
+  if (what.has("gaps")) {
+    shown.gaps.forEach((gap, i) => {
+      const middle = midway(l, indexOf(line, gap[0]), indexOf(line, gap[1]));
+      add("gaps", beside(middle, GAP_COUNT), i);
+    });
+  }
+  return out;
+}

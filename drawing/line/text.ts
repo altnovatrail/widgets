@@ -1,6 +1,7 @@
 // The drawing's words in the interface language: the parts' labels for a screen reader and the
-// log of calls, the bar's buttons and the jumps', the counters' names, and what it says of a move
-// the rules refused. A language it lacks falls back to English.
+// log of calls, the bar's buttons and the jumps', the counters' names, what it says of a move
+// the rules refused, and what it says of the solver where a lesson's step or the tutor asks. A
+// language it lacks falls back to English.
 
 export type Language = "en" | "ru";
 
@@ -79,6 +80,15 @@ const words = {
     gap: (a: number, b: number): string =>
       a === b ? `The gap round from ${a} back to it` : `The gap from ${a} to ${b}`,
     jumper: (n: number) => `The jumper, on place ${n}`,
+    distance: (n: number) => (n === 0 ? "The goal is met." : `Moves left to the goal: ${n}`),
+    unreachable: "The goal cannot be met from here.",
+    counted: (n: number) =>
+      n === 0 ? "This state is counted." : `Moves left to a state counted: ${n}`,
+    noneCounted: "No state counted is left to reach.",
+    best: (n: number) => (n === 0 ? "The best is reached." : `Moves left to the best: ${n}`),
+    metShort: "The goal is met, but its best is out of reach now.",
+    short: "The goal can still be met, but not at its best.",
+    layered: "States by moves from the start",
   },
   ru: {
     undo: "Отменить",
@@ -107,6 +117,15 @@ const words = {
     gap: (a: number, b: number): string =>
       a === b ? `Промежуток по кругу от ${a} к нему же` : `Промежуток от ${a} до ${b}`,
     jumper: (n: number) => `Прыгун на месте ${n}`,
+    distance: (n: number) => (n === 0 ? "Цель выполнена." : `Осталось ходов до цели: ${n}`),
+    unreachable: "Отсюда цель не выполнить.",
+    counted: (n: number) =>
+      n === 0 ? "Это состояние засчитано." : `Осталось ходов до засчитанного: ${n}`,
+    noneCounted: "Засчитанного состояния отсюда не достичь.",
+    best: (n: number) => (n === 0 ? "Лучшее достигнуто." : `Осталось ходов до лучшего: ${n}`),
+    metShort: "Цель выполнена, но лучшего теперь не достичь.",
+    short: "Цель ещё выполнима, но не лучшим образом.",
+    layered: "Состояния по числу ходов от начала",
   },
 };
 

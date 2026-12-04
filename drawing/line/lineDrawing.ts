@@ -1,12 +1,23 @@
 // The drawing of line as SVG in the widget's document: the bar, the counters, the stage with the
 // line, its places and numbers, the posts and the gaps between them, the cuts, the jumper and the
-// stretch a goal asks, and the jumps' buttons; the learner's taps, strokes and keys as moves. What
-// lies where and what a touch means is worked out in layout.ts, picture.ts and gesture.ts; this
-// module lays it and listens. The only motion is the jumper's hop, frame by frame while it runs.
+// stretch a goal asks, and the jumps' buttons; the learner's taps, strokes and keys as moves; and
+// the marks of the tutor, a lesson's step and the solver, with the posts or the gaps counted. What
+// lies where and what a touch means is worked out in layout.ts, picture.ts, gesture.ts and
+// showing.ts; this module lays it and listens. The only motion is the jumper's hop, frame by frame
+// while it runs.
 import type { Move, Scene } from "../../kinds/line/kind.js";
 import type { State } from "../../kinds/line/line.js";
 import type { Size } from "../../shell/messages.js";
-import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../../shell/widget.js";
+import type {
+  Answers,
+  Change,
+  Drawing,
+  DrawnPart,
+  Settings,
+  Surface,
+  View,
+} from "../../shell/widget.js";
+import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
 import { type Bar, bar } from "./bar.js";
 import { cursorStep, enterDoes, jumpMove, keyMove, landing, release } from "./gesture.js";
 import {
@@ -34,7 +45,6 @@ import {
 } from "./layout.js";
 import {
   counterText,
-  gapId,
   indexOf,
   jumps,
   type Picture,
@@ -42,6 +52,15 @@ import {
   placeLabel,
   stageParts,
 } from "./picture.js";
+import {
+  type Counting,
+  counts,
+  type Laid,
+  lineMarks,
+  partClasses,
+  type Showings,
+  stageMarks,
+} from "./showing.js";
 import { type Language, language, refusal, text } from "./text.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -49,7 +68,7 @@ const SVG = "http://www.w3.org/2000/svg";
 /** The stage's width before the widget has one: the test host's. */
 const NOMINAL = 640;
 
-export class LineDrawing implements Drawing<Scene, State, Move> {
+export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   readonly #doc: Document;
   readonly #surface: Surface<Move>;
   #view?: View<Scene, State, Move>;
@@ -62,6 +81,11 @@ export class LineDrawing implements Drawing<Scene, State, Move> {
   #svg?: SVGSVGElement;
   #jumps?: HTMLElement;
   #highlights: readonly string[] = [];
+  /** What the tutor showed of the solver, at the version it showed it for. */
+  #tutor?: Tutor<State, Move> & { readonly version: number; readonly shows: Set<Shown> };
+  /** What the tutor counted along the line. */
+  readonly #counting = new Set<Counting>();
+  readonly #layer = layerKeeper<State>();
   #framed?: Framed;
   /** The parts the camera frames, so a new width frames them again on its layout. */
   #cameraParts: readonly string[] = [];
@@ -138,6 +162,7 @@ export class LineDrawing implements Drawing<Scene, State, Move> {
   show(view: View<Scene, State, Move>, change: Change<Move>): void {
     const before = this.#shown;
     const scene = view.scene !== this.#view?.scene;
+    if (this.#tutor?.version !== view.version) this.#tutor = undefined;
     this.#view = view;
     this.#shown = picture(view.scene, view.state);
     this.#cancelFrame();
@@ -223,7 +248,7 @@ export class LineDrawing implements Drawing<Scene, State, Move> {
       const way = (button as HTMLElement).dataset.jump as string;
       parts.push({
         id: way,
-        label: button.textContent ?? way,
+        label: text(this.#lang).jump(way === "back", l.shape === "upright"),
         look: "",
         box: element(button),
       });
@@ -244,9 +269,22 @@ export class LineDrawing implements Drawing<Scene, State, Move> {
   }
 
   clear(): void {
+    this.#tutor = undefined;
+    this.#counting.clear();
     if (this.#framed !== undefined) this.#owed = true;
     this.#framed = undefined;
     this.#cameraParts = [];
+    this.#lay();
+  }
+
+  count(what: Counting): void {
+    this.#counting.add(what);
+    this.#lay();
+  }
+
+  solver(shown: Shown, answers: Answers<State, Move>, version: number): void {
+    if (this.#tutor?.version !== version) this.#tutor = { version, answers, shows: new Set() };
+    this.#tutor.shows.add(shown);
     this.#lay();
   }
 
@@ -345,12 +383,32 @@ export class LineDrawing implements Drawing<Scene, State, Move> {
     if (shown === undefined || l === undefined || svg === undefined) return;
     const said = text(this.#lang);
     const line = shown.line;
-    const marked = new Set([...this.#highlights, ...(this.#view?.lesson?.parts ?? [])]);
+    const view = this.#view as View<Scene, State, Move>;
+    const cursor = this.#doc.activeElement === svg ? l.spots[this.#focus]?.number : undefined;
+    const marks = lineMarks(
+      shown,
+      view.lesson,
+      this.#tutor,
+      this.#highlights,
+      cursor === undefined ? undefined : String(cursor),
+    );
+    const classes = (base: string, id: string) => {
+      const more = partClasses(id, marks);
+      return more === "" ? base : `${base} ${more}`;
+    };
+    this.#bar?.solver(
+      barLines(said, view.lesson?.solver, this.#tutor, (layers) =>
+        this.#layer(view, view.state, layers),
+      ),
+    );
 
     const chips = shown.counters.map((counted) => {
       const words = counterText(counted, this.#lang);
       const chip = this.#doc.createElement("span");
-      chip.className = `counter${counted.asks !== undefined || counted.target !== undefined ? " asked" : ""}${marked.has(counted.name) ? " marked" : ""}`;
+      chip.className = classes(
+        `counter${counted.asks !== undefined || counted.target !== undefined ? " asked" : ""}`,
+        counted.name,
+      );
       chip.dataset.counter = counted.name;
       const name = this.#doc.createElement("span");
       name.className = "name";
@@ -391,7 +449,7 @@ export class LineDrawing implements Drawing<Scene, State, Move> {
     }
     for (const button of row.children as HTMLCollectionOf<HTMLButtonElement>) {
       const way = button.dataset.jump as string;
-      button.className = `jump${marked.has(way) ? " marked" : ""}`;
+      button.className = classes("jump", way);
       button.textContent = said.jump(way === "back", l.shape === "upright");
     }
 
@@ -407,10 +465,10 @@ export class LineDrawing implements Drawing<Scene, State, Move> {
     );
     svg.setAttribute("width", String(l.width));
     svg.setAttribute("height", String(l.height));
-    const view = this.#framed ?? whole(l);
-    svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.width} ${view.height}`);
+    const framed = this.#framed ?? whole(l);
+    svg.setAttribute("viewBox", `${framed.x} ${framed.y} ${framed.width} ${framed.height}`);
     svg.dataset.shape = l.shape;
-    svg.replaceChildren(...this.#stage(shown, l, marked));
+    svg.replaceChildren(...this.#stage(shown, l, marks));
     this.#placeJumper();
     if (this.#hop !== undefined) this.#nextFrame();
     else if (this.#owed) {
@@ -420,10 +478,14 @@ export class LineDrawing implements Drawing<Scene, State, Move> {
   }
 
   // What the stage draws, back to front.
-  #stage(shown: Picture, l: Layout, marked: ReadonlySet<string>): SVGElement[] {
+  #stage(shown: Picture, l: Layout, marks: readonly Mark[]): SVGElement[] {
     const line = shown.line;
     const at = (place: number) => indexOf(line, place);
     const out: SVGElement[] = [];
+    const laid = stageMarks(shown, l, marks);
+    const jumperMarked = marks.some(
+      (mark) => mark.id === "jumper" && (mark.kind === "highlight" || mark.kind === "lesson"),
+    );
     if (shown.stretch !== undefined) {
       out.push(
         this.#el("path", "stretch", {
@@ -435,7 +497,9 @@ export class LineDrawing implements Drawing<Scene, State, Move> {
     for (const gap of shown.gaps) {
       const d = between(l, at(gap[0]), at(gap[1]));
       out.push(this.#el("path", "gap", { d }));
-      if (marked.has(gapId(gap))) out.push(this.#el("path", "mark-band", { d }));
+    }
+    for (const mark of laid) {
+      if ("band" in mark) out.push(this.#el("path", `mark-band ${mark.kind}`, { d: mark.band }));
     }
     l.spots.forEach((spot, i) => {
       out.push(this.#line("tick", beside(spot, -4), beside(spot, 4)));
@@ -481,23 +545,46 @@ export class LineDrawing implements Drawing<Scene, State, Move> {
       const spot = l.spots[at(place)];
       if (spot !== undefined) out.push(this.#line("post", beside(spot, 2), beside(spot, POST)));
     }
-    l.spots.forEach((spot, i) => {
-      if (marked.has(String(spot.number))) out.push(this.#circle("mark", spot.at, 15));
-      const focused = this.#doc.activeElement === this.#svg && i === this.#focus;
-      if (focused) out.push(this.#circle("cursor", spot.at, 18));
-    });
+    out.push(...this.#rings(laid));
+    for (const counted of counts(shown, l, this.#counting)) {
+      out.push(this.#text(`count ${counted.what}`, counted.at, counted.text));
+    }
     if (jumper !== undefined) {
-      const g = this.#el("g", `jumper${marked.has("jumper") ? " marked" : ""}`, {});
+      const g = this.#el("g", `jumper${jumperMarked ? " marked" : ""}`, {});
       g.append(
         this.#circle("body", { x: 0, y: 0 }, JUMPER.radius),
         this.#circle("eye", { x: -3.5, y: -3 }, 2),
         this.#circle("eye", { x: 3.5, y: -3 }, 2),
       );
-      if (marked.has("jumper")) g.append(this.#circle("mark", { x: 0, y: 0 }, JUMPER.radius + 5));
+      if (jumperMarked) g.append(this.#circle("mark", { x: 0, y: 0 }, JUMPER.radius + 5));
       this.#jumper = g as SVGGElement;
       out.push(g);
     } else this.#jumper = undefined;
     return out;
+  }
+
+  // The rings of the marks on places, the keys' cursor among them, and the best path's numbers.
+  #rings(laid: readonly Laid[]): SVGElement[] {
+    const out: SVGElement[] = [];
+    for (const mark of laid) {
+      if (!("ring" in mark)) continue;
+      const kind = mark.kind === "cursor" ? "cursor" : `mark ${mark.kind}`;
+      out.push(this.#circle(kind, mark.ring.at, mark.ring.r));
+      if (mark.label !== undefined) out.push(this.#text("step", mark.label.at, mark.label.text));
+    }
+    return out;
+  }
+
+  #text(className: string, at: Point, words: string): SVGElement {
+    const element = this.#el("text", className, {
+      x: String(at.x),
+      y: String(at.y),
+      "font-size": String(LABEL),
+      "text-anchor": "middle",
+      "dominant-baseline": "central",
+    });
+    element.textContent = words;
+    return element;
   }
 
   // Puts the jumper on its place, or where its hop has it now.

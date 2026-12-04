@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R53.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R54.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -498,7 +498,7 @@
 - the solver's answers on the hand for every class — a show handle could reveal them in child mode, and the check of imports would not see it;
 - a showing kept after a move and worked out anew — what the tutor said answered the state before it.
 
-— *Consequence:* `kinds/cells/cells.handles.json`; `drawing/cells/handles.ts`; `drawing/cells/show.ts`; `drawing/cells/showing.ts`; `drawing/cells/widget.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/style.css`; `drawing/cells/handles.test.ts`; `drawing/cells/showing.test.ts`; `drawing/cells/engines.test.ts`; `shell/widget.ts`; `shell/shell.ts`; `shell/lesson.ts`; `shell/shell.test.ts`; `scripts/show-imports.test.ts`; `.claude/rules/drawing.md`; `.claude/rules/shell.md`; `docs/architecture.md`; the npm package and the release, once they carry the file.
+— *Consequence:* `kinds/cells/cells.handles.json`; `drawing/cells/handles.ts`; `drawing/cells/show.ts`; `drawing/cells/showing.ts`; `drawing/handles.ts`; `drawing/solver.ts`; `drawing/cells/widget.ts`; `drawing/cells/tableDrawing.ts`; `drawing/cells/style.css`; `drawing/cells/handles.test.ts`; `drawing/cells/showing.test.ts`; `drawing/cells/engines.test.ts`; `shell/widget.ts`; `shell/shell.ts`; `shell/lesson.ts`; `shell/shell.test.ts`; `scripts/show-imports.test.ts`; `.claude/rules/drawing.md`; `.claude/rules/shell.md`; `docs/architecture.md`; the npm package and the release, once they carry the file.
 
 ## The test host
 
@@ -1146,3 +1146,23 @@
 - the counters' names read off the raw scene — the drawing gets the scene the kind read, so the goal keeps the names it read.
 
 — *Consequence:* `drawing/line/`; `kinds/line/goals.ts`; `vitest.config.ts`; `scripts/look.ts`; `scripts/look-gallery.ts`; `scripts/look-gallery.test.ts`; `scripts/bundle.test.ts`; `scripts/release.test.ts`; `justfile`; `.claude/rules/drawing.md`; `.claude/rules/look.md`; `docs/README.md`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The handles of `line`
+
+**R53. The handles of `line` are a move of each operation — `post`, `cut`, `jump` — and the four showings of the solver at the state now — `show_best_path`, `show_outcomes`, `show_distance`, `show_graph` —, all of the class `solve`, as those of `cells` are, and one count of the class `show`, `show_count`, which numbers the posts or the gaps along the line; what every kind's handles and marks write alike is two modules the drawings share, `drawing/handles.ts` and `drawing/solver.ts`.**
+- **The moves.** `post {at}` and `cut {at}`, a place by its number within the bounds of the kind's schema, and `jump {direction}`, `forward` or `back`: a jump's move is a bare word, and a handle's arguments are an object. Each plays by the rules with the tutor's hand and is refused with their code.
+- **The showings** mark the parts a move acts on: a post's or a cut's place, and a jump's landing place and its button, named as the button's part is. The best path rings each such place and numbers it in turn beyond the place's own number; each move's outcome rings the place, and borders the button, in green, amber, red or grey, a place that a post and a cut may both take showing the better of the two; each kind of mark on a place has a ring of its own size, so that all show at once; the distance and the graph are said in the bar in the line's words. They go once the drawing lays another version, at `clear` and at the next reply; a lesson's step shows its parts, its next move and its lines by the same marks.
+- **The count** `show_count {of}`, `posts` or `gaps`, numbers them from 1 along the line — on a ring the gap past the last post last —, a post's number beyond its top, a gap's out from the middle of its rail, as the state has them each time it is laid, until `clear` or the next reply; a number that would overlap one written before it is left out, as on a dense line, and so is a path's.
+- **Shared.** `drawing/handles.ts` writes a move's handle and a showing's for any kind; `drawing/solver.ts` the marks of the best path and the outcomes on the parts a kind says a move acts on, a lesson's hint, the layer a state lies in and the bar's lines; a kind gives the parts of a move, its words and how it lays a mark.
+
+— *Why:* a show handle asks nothing of the solver — the shell fails the widget where one asks, so that child mode on a task's scene never shows the way —, so the solver's showings are of the class `solve`, as on `cells`, and the class `show` gets what reveals nothing: the posts and the gaps are what the counters already count, and counting them one by one with the child is the lesson of counting gaps itself, where points and gaps part. A jump is played by its button or by a tap where it lands, so both carry its mark, and the place lets the best path's numbers read in turn along the line. A second kind would copy the first's handles and marks word for word, and a copy drifts.
+
+— *Rejected:*
+- the solver's showings of the class `show` — the shell refuses a show handle the solver, and a child would see the way on a task's scene;
+- `show_numbers`, every place's number written, as `show_names` writes the cells' — on a line of 101 places they overlap, which is why the drawing thins them, and the tutor names a place by its number and rings it by `highlight`;
+- `jump` with a bare word for arguments, or `jump_forward` and `jump_back` — a handle's arguments are an object, and one handle for each operation keeps the registry's test;
+- a jump's mark on its button alone — the best path's jumps would read as one button's numbers, not as places along the line;
+- the pieces between cuts counted — no part of the drawing holds a piece, and a counter shows them;
+- the handles and marks of `line` copied from `cells` — two texts of one rule.
+
+— *Consequence:* `kinds/line/line.handles.json`; `kinds/line/kind.test.ts`; `drawing/handles.ts`; `drawing/solver.ts`; `drawing/cells/handles.ts`; `drawing/cells/showing.ts`; `drawing/line/handles.ts`; `drawing/line/show.ts`; `drawing/line/showing.ts`; `drawing/line/widget.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/bar.ts`; `drawing/line/layout.ts`; `drawing/line/text.ts`; `drawing/line/style.css`; `drawing/line/handles.test.ts`; `drawing/line/showing.test.ts`; `drawing/line/engines.test.ts`; `scripts/show-imports.test.ts`; `.claude/rules/drawing.md`; `docs/architecture.md`.

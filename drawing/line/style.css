@@ -1,7 +1,8 @@
 /* The widget's look: the line on its stage, its posts and the rails of the gaps between them, the
-   cuts, the jumper, the stretch a goal asks in the marks' violet, and the counters above, in the
-   light theme and the dark one, which init and settings choose by data-theme on the root. No font
-   is fetched: the system's own faces serve. */
+   cuts, the jumper, the stretch a goal asks in the marks' violet, the counters above, and the marks
+   of the tutor, a lesson's step and the solver — each move's outcome in green, amber, red or grey —,
+   in the light theme and the dark one, which init and settings choose by data-theme on the root. No
+   font is fetched: the system's own faces serve. */
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -17,6 +18,8 @@
   --amber: #d9881a;
   --jumper: #1d7a52;
   --jumper-eye: #ffffff;
+  --green: #1d7a52;
+  --red: #e0533d;
   /* The skeleton's shapes, shown before the theme is known, suit either. */
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
@@ -37,6 +40,8 @@
   --amber: #ffb04a;
   --jumper: #3fae7a;
   --jumper-eye: #10140f;
+  --green: #3fae7a;
+  --red: #e8644d;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -80,6 +85,12 @@ body {
   font-size: 0.9rem;
   color: var(--muted);
 }
+.bar .solver {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--violet);
+  font-weight: 600;
+}
 /* The counters, each its name and value, and beside it what the goal asks of it. */
 .counters {
   display: flex;
@@ -115,6 +126,36 @@ body {
 .jumps .marked {
   outline: 3px solid var(--violet);
   outline-offset: 1px;
+}
+/* A jump the solver's showings or a lesson's step point to, each mark by a property of its own so
+   that all show at once: the highlight's outline, the best path's inner ring, the hint's amber
+   underline, the outcome's border, as wide as the plain one with the padding narrowed, so the
+   button keeps its size. */
+.jumps .path {
+  box-shadow: inset 0 0 0 2px var(--violet);
+}
+.jumps .hint {
+  text-decoration: underline 3px var(--amber);
+  text-underline-offset: 4px;
+}
+.jumps .outcome {
+  border-width: 3px;
+  padding: 4px 12px;
+}
+.jumps .outcome.closer {
+  border-color: var(--green);
+}
+.jumps .outcome.same {
+  border-color: var(--amber);
+  border-style: dashed;
+}
+.jumps .outcome.farther {
+  border-color: var(--red);
+  border-style: dashed;
+}
+.jumps .outcome.unreachable {
+  border-color: var(--muted);
+  border-style: dotted;
 }
 .stage svg {
   display: block;
@@ -210,6 +251,46 @@ body {
   stroke: var(--violet);
   stroke-width: 3;
   stroke-dasharray: 6 4;
+}
+.mark.lesson {
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  fill: var(--amber);
+  stroke: none;
+}
+.mark.outcome {
+  stroke-width: 3;
+}
+.mark.outcome.closer {
+  stroke: var(--green);
+}
+.mark.outcome.same {
+  stroke: var(--amber);
+  stroke-dasharray: 4 3;
+}
+.mark.outcome.farther {
+  stroke: var(--red);
+  stroke-dasharray: 4 3;
+}
+.mark.outcome.unreachable {
+  stroke: var(--muted);
+  stroke-dasharray: 1 4;
+}
+/* The best path's numbers beyond a place's own, and the posts or the gaps the tutor counts. */
+.step {
+  fill: var(--violet);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.count {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--stage);
+  stroke-width: 4;
+  stroke-linejoin: round;
 }
 .cursor {
   fill: none;

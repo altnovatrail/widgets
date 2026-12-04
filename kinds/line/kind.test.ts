@@ -3,13 +3,11 @@ import { describe, expect, test } from "vitest";
 import type { Json, SceneError } from "../../cores/kind.ts";
 import { proofJson, prove } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
-import shellHandles from "../../shell/handles.json" with { type: "json" };
 import { cut } from "./cut.ts";
 import { counters, every } from "./goals.ts";
 import { line } from "./index.ts";
 import { jump } from "./jump.ts";
 import { lineKind, type Move, type Scene } from "./kind.ts";
-import handles from "./line.handles.json" with { type: "json" };
 import { placeOn, placesOf, readLine, type State } from "./line.ts";
 import type { Operation, Registry } from "./operation.ts";
 import { lineCounters, post } from "./posts.ts";
@@ -480,12 +478,6 @@ describe("the schema", () => {
     expect(moveValid({ jump: "up" })).toBe(false);
     expect(moveValid({ post: { at: 1 }, cut: { at: 2 } })).toBe(false);
     expect(stateValid({ cuts: [] })).toBe(false);
-  });
-});
-
-describe("the handles", () => {
-  test("are the shell's, every kind's, until the kind's own come", () => {
-    expect(handles).toEqual(shellHandles);
   });
 });
 

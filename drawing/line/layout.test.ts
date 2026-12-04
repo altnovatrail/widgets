@@ -16,6 +16,7 @@ import {
   labels,
   layout,
   MARGIN,
+  midway,
   nearest,
   onScreen,
   onStage,
@@ -208,6 +209,22 @@ describe("the paths along the line", () => {
     // The arc's points between the places, so that a box round them holds it.
     expect(stretchPoints(ring, 0, 1)).toHaveLength(5);
     expect(stretchPoints(layout(line(4), 640), 0, 2)).toHaveLength(3);
+  });
+
+  test("have their middle halfway along, out to the posts' side there", () => {
+    const row = midway(layout(line(3), 432), 0, 2);
+    expect(row).toEqual({ at: { x: 216, y: 80 }, normal: { x: 0, y: -1 } });
+    const ring = layout(line(4, { closed: true }), 640);
+    const arc = midway(ring, 0, 1);
+    expect(arc.at.x).toBeCloseTo(320 + 150 * Math.SQRT1_2, 6);
+    expect(arc.at.y).toBeCloseTo(214 - 150 * Math.SQRT1_2, 6);
+    expect(arc.normal.x).toBeCloseTo(Math.SQRT1_2, 6);
+    expect(arc.normal.y).toBeCloseTo(-Math.SQRT1_2, 6);
+    // A lone post's gap goes the whole way round: its middle is across the ring.
+    const round = midway(ring, 0, 0);
+    expect(round.at.x).toBeCloseTo(320, 6);
+    expect(round.at.y).toBeCloseTo(364, 6);
+    expect(round.normal.y).toBeCloseTo(1, 6);
   });
 });
 

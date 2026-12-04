@@ -1,5 +1,5 @@
-// The bar over the line: the learner's undo and reset, and what the drawing says of a move refused
-// or a place reached by keys. Ctrl or Cmd with Z undoes anywhere in the widget.
+// The bar over the line: the learner's undo and reset, what the drawing says of a move refused or a
+// place reached by keys, and what the solver says. Ctrl or Cmd with Z undoes anywhere in the widget.
 import { type Language, text } from "./text.js";
 
 /** The bar, laid in its element. */
@@ -9,6 +9,8 @@ export interface Bar {
   words(lang: Language): void;
   /** Says the words, for the eye and for a screen reader. */
   say(words: string): void;
+  /** Writes the solver's lines, hidden where there are none. */
+  solver(lines: readonly string[]): void;
 }
 
 /** What the bar's buttons do. */
@@ -32,7 +34,10 @@ export function bar(doc: Document, acts: Acts): Bar {
   const status = doc.createElement("p");
   status.className = "status";
   status.setAttribute("aria-live", "polite");
-  element.append(undo, reset, status);
+  const solver = doc.createElement("p");
+  solver.className = "solver";
+  solver.hidden = true;
+  element.append(undo, reset, status, solver);
   doc.addEventListener("keydown", (event) => {
     const chord = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey;
     if (chord && event.key.toLowerCase() === "z") {
@@ -49,6 +54,10 @@ export function bar(doc: Document, acts: Acts): Bar {
     },
     say(words) {
       status.textContent = words;
+    },
+    solver(lines) {
+      solver.textContent = lines.join(" — ");
+      solver.hidden = lines.length === 0;
     },
   };
 }

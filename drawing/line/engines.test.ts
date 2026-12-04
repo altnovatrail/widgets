@@ -186,6 +186,30 @@ describe.each(engines())("the bundle of line in %s", (engine) => {
     },
   );
 
+  test("lays the tutor's showings of the solver and its count, and clears them", slow, async () => {
+    await open(named("gaps-12-d1-1.json").scene);
+    expect(await call("post", { at: 2 }, 0, 1)).toMatchObject({ result: { outcome: "done" } });
+    for (const handle of ["show_best_path", "show_outcomes", "show_distance"]) {
+      expect(await call(handle, {}, 1, 2), handle).toMatchObject({
+        result: { outcome: "done" },
+      });
+    }
+    expect(await call("show_count", { of: "posts" }, 1, 2)).toMatchObject({
+      result: { outcome: "done" },
+    });
+    const frame = await widgetFrame(tab);
+    const svg = frame.locator("svg");
+    // Six places, one post: five posts are left to the most gaps, each free place a move closer.
+    expect(await frame.locator(".solver").textContent()).toBe("Moves left to the best: 5");
+    expect(await svg.locator("circle.mark.path").count()).toBe(5);
+    expect(await svg.locator("text.step").count()).toBe(5);
+    expect(await svg.locator("circle.mark.outcome.closer").count()).toBe(5);
+    expect(await svg.locator("text.count").allTextContents()).toEqual(["1"]);
+    expect(await call("clear", {}, 1, 2)).toMatchObject({ result: { outcome: "done" } });
+    expect(await frame.locator(".solver").isHidden()).toBe(true);
+    expect(await svg.locator("circle.mark, text.step, text.count").count()).toBe(0);
+  });
+
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(named("ring-jump.json").scene);
     const frame = await widgetFrame(tab);

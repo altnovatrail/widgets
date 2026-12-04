@@ -67,7 +67,7 @@ export const POST = 30;
 export const JUMPER = { radius: 11, lift: 16 } as const;
 /** The size of the numbers of places, and the room a digit takes at it. */
 export const LABEL = 12;
-const DIGIT = 7.2;
+export const DIGIT = 7.2;
 /** How far a number lies from its place, to the side away from the post. */
 export const LABEL_OFF = 18;
 
@@ -270,7 +270,7 @@ export function layout(line: Line, width: number): Layout {
 }
 
 /** A point beside a place: out along its post's side, or in, the other way, where negative. */
-export function beside(spot: Spot, out: number): Point {
+export function beside(spot: Pick<Spot, "at" | "normal">, out: number): Point {
   return add(spot.at, spot.normal, out);
 }
 
@@ -336,6 +336,38 @@ export function stretchPoints(l: Layout, from: number, to: number): Point[] {
     }
   });
   return points;
+}
+
+/**
+ * The middle of the line from a place to another, forward, halfway along its length — on a ring the
+ * whole way round where both are one place —, with the unit vector there out to the posts' side.
+ */
+export function midway(l: Layout, from: number, to: number): Pick<Spot, "at" | "normal"> {
+  const points = stretchPoints(l, from, to);
+  const first = points[0] as Point;
+  const steps = points.slice(1).map((p, i) => length(sub(p, points[i] as Point)));
+  let left = steps.reduce((sum, step) => sum + step, 0) / 2;
+  let at = first;
+  let side = { x: 0, y: 0 };
+  for (const [i, step] of steps.entries()) {
+    const a = points[i] as Point;
+    const b = points[i + 1] as Point;
+    if (left <= step) {
+      at = step === 0 ? a : add(a, sub(b, a), left / step);
+      side = sub(b, a);
+      break;
+    }
+    left -= step;
+  }
+  if (l.shape === "row" || l.shape === "upright") {
+    return { at, normal: (l.spots[from] as Spot).normal };
+  }
+  const radial = unit(sub(at, l.centre));
+  if (l.shape === "round" || length(side) === 0) return { at, normal: radial };
+  // On a side of a figure, square to the side and out of the ring, whatever its corners' centre.
+  const across = unit({ x: side.y, y: -side.x });
+  const outward = across.x * radial.x + across.y * radial.y >= 0;
+  return { at, normal: outward ? across : { x: -across.x, y: -across.y } };
 }
 
 /** The box round points, grown by a pad on each side. */
