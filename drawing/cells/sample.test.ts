@@ -2,48 +2,16 @@
 // thing that any vector of the kind draws, and each draws a thing that no other of the sample does,
 // so a new operation, goal or move with no vector of the sample fails here, and so does a sample
 // that grows past what it needs.
-import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { PAGE_WIDTH } from "../../template/host.ts";
+import { sampleOfEngines } from "../sample.fixture.ts";
 import { missed, PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
 
-const folder = new URL("../../kinds/cells/vectors/", import.meta.url);
-const vectors = readdirSync(folder)
-  .filter((file) => file.endsWith(".json"))
-  .sort()
-  .map((file) => ({
-    file,
-    vector: JSON.parse(readFileSync(new URL(file, folder), "utf8")) as Sampled,
-  }));
-
-describe("the sample of the engines", () => {
-  test("names vectors the kind takes, each once", () => {
-    expect(new Set(SAMPLE).size).toBe(SAMPLE.length);
-    for (const file of SAMPLE) {
-      expect(vectors.find((v) => v.file === file)?.vector.start, file).toBeDefined();
-    }
-  });
-
-  test("reads the first place at the width the test host lays the iframe", () => {
-    expect(PLAYED_AT).toBe(PAGE_WIDTH);
-  });
-
-  test("draws each thing any vector draws", () => {
-    expect(missed(vectors, SAMPLE)).toEqual([]);
-  });
-
-  test("holds no vector whose things the others draw", () => {
-    for (const file of SAMPLE) {
-      expect(
-        missed(
-          vectors,
-          SAMPLE.filter((f) => f !== file),
-        ),
-        file,
-      ).not.toEqual([]);
-    }
-  });
-});
+sampleOfEngines<Sampled>(
+  new URL("../../kinds/cells/vectors/", import.meta.url),
+  SAMPLE,
+  PLAYED_AT,
+  missed,
+);
 
 describe("what a vector draws", () => {
   const vector = (scene: unknown, sequences: Sampled["sequences"] = []): Sampled => ({
