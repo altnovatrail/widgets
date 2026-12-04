@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/widget-protocol/1.0/to-host.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/widget-protocol/1.1/to-host.schema.json",
   "title": "A message the host receives",
   "description": "A message of the widget protocol from the widget to the host, over the port: the answers to init and call, an error, and the notifications state, parts, size and failed, each with the state's version. A kind's state and moves inside are JSON by the kind's own schema, which this one does not read.",
   "type": "object",

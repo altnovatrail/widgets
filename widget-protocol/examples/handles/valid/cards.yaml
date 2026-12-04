@@ -1,0 +1,14 @@
+# The handles of the kind cards: the shell's show and rewind, and its own solve.
+handles:
+  - name: show_part
+    description: "Outline one part of the widget, a card, a group, an option, a row, a column or a cell, by its ID, without changing the state."
+    inputSchema: {"type": "object", "properties": {"part": {"type": "string"}}, "required": ["part"], "unevaluatedProperties": false}
+    class: show
+  - name: rewind_step
+    description: "Take the state back to the start of the current step."
+    inputSchema: {"type": "object", "unevaluatedProperties": false}
+    class: rewind
+  - name: choose
+    description: "Choose a card or an option by its ID, as the learner's tap does."
+    inputSchema: {"type": "object", "properties": {"part": {"type": "string"}}, "required": ["part"], "unevaluatedProperties": false}
+    class: solve

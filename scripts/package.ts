@@ -52,8 +52,9 @@ type Target = string | { readonly types: string; readonly default: string };
 /**
  * The entry points of the package and their targets: its manifest, for the version a consumer
  * took; the interface of a kind, the canonical key, the search core, the core of enumeration and
- * the generator, the schemas of vectors and of handles; and for each kind its module, its schema,
- * its handles and its vectors.
+ * the generator, and the schema of vectors; and for each kind its module, its schema, its handles
+ * and its vectors. The schema of a handles file is the widget protocol's, which spec's package
+ * carries.
  */
 export function expectedExports(kinds: readonly string[]): Record<string, Target> {
   const module = (path: string): Target => ({
@@ -68,7 +69,6 @@ export function expectedExports(kinds: readonly string[]): Record<string, Target
     "./cores/enumerate": module("cores/enumerate"),
     "./cores/random": module("cores/random"),
     "./cores/vector.schema.json": "./cores/vector.schema.json",
-    "./cores/handles.schema.json": "./cores/handles.schema.json",
   };
   for (const kind of kinds) {
     entries[`./kinds/${kind}`] = module(`kinds/${kind}/index`);
@@ -130,7 +130,7 @@ export function packProblems(
   vectors: Readonly<Record<string, readonly string[]>>,
 ): string[] {
   const problems: string[] = [];
-  const data = new Set(["cores/vector.schema.json", "cores/handles.schema.json"]);
+  const data = new Set(["cores/vector.schema.json"]);
   for (const kind of kinds) {
     data.add(`kinds/${kind}/${kind}.schema.json`);
     data.add(`kinds/${kind}/${kind}.handles.json`);
@@ -157,10 +157,101 @@ export interface Installed {
   vectors(kind: string): readonly string[];
 }
 
+/** The keywords a form of a key may use, each read by fits. */
+const KEY_KEYWORDS = new Set([
+  ...["description", "$ref", "oneOf", "anyOf", "const", "enum", "type", "minimum", "maximum"],
+  ...["pattern", "items", "minItems", "maxItems", "uniqueItems"],
+]);
+
+/** Whether a JSON value is of a type of JSON Schema, integer a number with no fraction. */
+function ofType(type: unknown, value: unknown): boolean {
+  switch (type) {
+    case "integer":
+      return Number.isInteger(value);
+    case "number":
+      return typeof value === "number";
+    case "string":
+    case "boolean":
+      return typeof value === type;
+    case "null":
+      return value === null;
+    case "array":
+      return Array.isArray(value);
+    case "object":
+      return typeof value === "object" && value !== null && !Array.isArray(value);
+  }
+  throw new Error(`no type ${JSON.stringify(type)} of JSON Schema`);
+}
+
+/**
+ * Whether a value fits a form of a key, read by the few keywords such a form uses, a reference
+ * into the kind's own schema among them; it throws on any other keyword, so that a form it cannot
+ * read fails rather than passes. The copy of this script runs where only the archive is, with no
+ * validator to hand.
+ */
+export function fits(
+  form: unknown,
+  value: unknown,
+  root: Readonly<Record<string, unknown>>,
+): boolean {
+  if (typeof form !== "object" || form === null || Array.isArray(form)) {
+    throw new Error(`a form of a key is ${JSON.stringify(form)}, no schema`);
+  }
+  const s = form as Readonly<Record<string, unknown>>;
+  for (const keyword of Object.keys(s)) {
+    if (!KEY_KEYWORDS.has(keyword)) throw new Error(`a form of a key uses ${keyword}`);
+  }
+  if (s.$ref !== undefined) {
+    const name = /^#\/\$defs\/([^/]+)$/.exec(String(s.$ref))?.[1];
+    const target = name === undefined ? undefined : (root.$defs as Record<string, unknown>)?.[name];
+    if (target === undefined) throw new Error(`a form of a key refers to ${String(s.$ref)}`);
+    if (!fits(target, value, root)) return false;
+  }
+  if (Array.isArray(s.oneOf) && s.oneOf.filter((one) => fits(one, value, root)).length !== 1) {
+    return false;
+  }
+  if (Array.isArray(s.anyOf) && !s.anyOf.some((one) => fits(one, value, root))) return false;
+  if ("const" in s && !isDeepStrictEqual(s.const, value)) return false;
+  if (Array.isArray(s.enum) && !s.enum.some((one) => isDeepStrictEqual(one, value))) return false;
+  if (s.type !== undefined && !ofType(s.type, value)) return false;
+  if (typeof value === "number") {
+    if (typeof s.minimum === "number" && value < s.minimum) return false;
+    if (typeof s.maximum === "number" && value > s.maximum) return false;
+  }
+  if (typeof value === "string" && typeof s.pattern === "string") {
+    if (!new RegExp(s.pattern, "u").test(value)) return false;
+  }
+  if (Array.isArray(value)) {
+    if (typeof s.minItems === "number" && value.length < s.minItems) return false;
+    if (typeof s.maxItems === "number" && value.length > s.maxItems) return false;
+    if (s.items !== undefined && !value.every((item) => fits(s.items, item, root))) return false;
+    if (
+      s.uniqueItems === true &&
+      value.some((item, i) => value.findIndex((other) => isDeepStrictEqual(other, item)) !== i)
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** Why a key does not fit its kind's form, or undefined where it fits. */
+function keyProblem(
+  form: unknown,
+  key: unknown,
+  root: Readonly<Record<string, unknown>>,
+): string | undefined {
+  try {
+    return fits(form, key, root) ? undefined : "is not of the form $defs/key declares";
+  } catch (error) {
+    return `cannot be read against $defs/key: ${(error as Error).message}`;
+  }
+}
+
 /**
  * Every problem a consumer meets: an entry point that does not load or lacks what it gives, a
- * schema without its $id, a kind with no handle or no vector, and a vector whose proof the package's
- * solver does not give.
+ * schema without its $id or without the form of a key, a kind with no handle or no vector, and a
+ * vector whose proof the package's solver does not give, or whose key is not of its kind's form.
  */
 export async function consumerProblems(
   kinds: readonly string[],
@@ -183,11 +274,12 @@ export async function consumerProblems(
       return undefined;
     }
   };
-  const schema = (entry: string): void => {
+  const schema = (entry: string): Readonly<Record<string, unknown>> | undefined => {
     const read = json(entry);
     if (read !== undefined && typeof read.$id !== "string") {
       problems.push(`${NAME}/${entry} has no $id`);
     }
+    return read;
   };
 
   const manifest = json("package.json");
@@ -244,7 +336,6 @@ export async function consumerProblems(
     return problems;
   }
   schema("cores/vector.schema.json");
-  schema("cores/handles.schema.json");
 
   for (const kind of kinds) {
     const entry = await load(`kinds/${kind}`);
@@ -262,7 +353,11 @@ export async function consumerProblems(
       problems.push(`${NAME}/kinds/${kind} does not give the kind ${kind} and its limits`);
       continue;
     }
-    schema(`kinds/${kind}/${kind}.schema.json`);
+    const kindSchema = schema(`kinds/${kind}/${kind}.schema.json`);
+    const keyForm = (kindSchema?.$defs as Readonly<Record<string, unknown>> | undefined)?.key;
+    if (kindSchema !== undefined && keyForm === undefined) {
+      problems.push(`${NAME}/kinds/${kind}/${kind}.schema.json declares no key under $defs/key`);
+    }
     const handles = json(`kinds/${kind}/${kind}.handles.json`)?.handles;
     if (!Array.isArray(handles) || handles.length === 0) {
       problems.push(`${NAME}/kinds/${kind}/${kind}.handles.json lists no handle`);
@@ -281,6 +376,14 @@ export async function consumerProblems(
         const proof = proofJson(prove(given, vector.scene, vector.seed));
         if (!isDeepStrictEqual(proof, vector.proof)) {
           problems.push(`${kind}/vectors/${file}: the package proves ${JSON.stringify(proof)}`);
+        }
+        const key = (proof as { readonly key?: unknown }).key;
+        const wrong =
+          key === undefined || keyForm === undefined
+            ? undefined
+            : keyProblem(keyForm, key, kindSchema ?? {});
+        if (wrong !== undefined) {
+          problems.push(`${kind}/vectors/${file}: the key ${JSON.stringify(key)} ${wrong}`);
         }
       } catch (error) {
         problems.push(`${kind}/vectors/${file}: the package throws: ${(error as Error).message}`);

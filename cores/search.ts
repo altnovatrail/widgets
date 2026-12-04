@@ -408,6 +408,25 @@ export function prove<Scene, State extends Json, Move extends Json>(
   }
 }
 
+/**
+ * The form of a key this core proves, as the scene schema of a kind on it declares it under
+ * $defs/key: a module's build compares the key of the proof with a scene's key as they are, so the
+ * form is the proof's own, whatever the goal asks.
+ */
+export const searchKeySchema: Json = {
+  description:
+    "The key of a scene, the form of the kind solver's proof: a whole number, whatever the goal asks — the fewest moves, a count, a maximum or a minimum —, or unreachable, where no state meets the goal.",
+  oneOf: [
+    {
+      description: "What the goal asks, a whole number.",
+      type: "integer",
+      minimum: 0,
+      maximum: Number.MAX_SAFE_INTEGER,
+    },
+    { description: "No state of the scene's state graph meets the goal.", const: "unreachable" },
+  ],
+};
+
 /** A proof as JSON, as the scene vectors and a module's build take it. */
 export function proofJson<State extends Json, Move extends Json>(
   proof: Proof<State, Move>,

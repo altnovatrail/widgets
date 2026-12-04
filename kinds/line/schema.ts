@@ -1,10 +1,11 @@
 // The JSON Schema 2020-12 of the kind line, assembled from the line's own parts and the parts of
 // each operation and goal of a registry: its root a scene, and under $defs a move, a state, a
-// place and a counter. It follows the conventions of the module format's schemas, so that a
+// place, a counter and a key. It follows the conventions of the module format's schemas, so that a
 // validator in Go reads it as one in JavaScript does; a scene, a move or a state that the kind's
 // reading refuses for a reason a schema cannot say — a place off the line, a counter of an
 // operation the scene does not allow — may still match it.
 import type { Json } from "../../cores/kind.js";
+import { searchKeySchema } from "../../cores/search.js";
 import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import type { Registry, Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
@@ -49,7 +50,7 @@ export function lineSchema(registry: Registry): Schema {
     $id: schemaId(registry.version),
     title: "A scene of the widget kind line",
     description:
-      "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
+      "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       line: {
@@ -175,6 +176,7 @@ export function lineSchema(registry: Registry): Schema {
         properties: state,
         required: ["posts"],
       },
+      key: searchKeySchema,
     },
   };
 }

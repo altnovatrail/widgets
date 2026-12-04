@@ -118,7 +118,8 @@ describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene
     "is refused by a widget of another minor version, which names its own, and fails the place",
     slow,
     async () => {
-      const answer = await open({ protocol: "1.1" });
+      const [major, minor] = protocolVersion.split(".").map(Number);
+      const answer = await open({ protocol: `${major}.${(minor ?? 0) + 1}` });
       expect(answer.error).toMatchObject({ code: -32001, data: { protocol: protocolVersion } });
       expect(await phase()).toBe("failed");
       expect((await messages(host.tab)).filter((m) => m.method !== undefined)).toEqual([]);

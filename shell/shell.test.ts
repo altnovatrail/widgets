@@ -249,7 +249,7 @@ describe("init", () => {
   });
 
   test("of another version is answered by an error that names the widget's own", async () => {
-    for (const protocol of ["2.0", "1.1", "0.3", "0.0"]) {
+    for (const protocol of ["2.0", "1.0", "1.2", "0.3", "0.0"]) {
       const h = harness(counterKind, counterParts);
       // A host of another version may send what this widget's schema refuses: its version decides.
       expect(await h.send(init({ protocol, seed: "x" } as Partial<InitParams>))).toEqual([
@@ -360,12 +360,12 @@ describe("init", () => {
 
 describe("a protocol version", () => {
   test("is taken where it is the widget's own alone", () => {
-    expect(protocolVersion).toBe("1.0");
-    expect(takes("1.0", "1.0")).toBe(true);
+    expect(protocolVersion).toBe("1.1");
+    expect(takes("1.1", "1.1")).toBe(true);
+    expect(takes("1.1", "1.0")).toBe(false);
     expect(takes("1.0", "1.1")).toBe(false);
-    expect(takes("1.2", "1.0")).toBe(false);
-    expect(takes("1.0", "2.0")).toBe(false);
-    expect(takes("1.0", "0.3")).toBe(false);
+    expect(takes("1.1", "2.1")).toBe(false);
+    expect(takes("1.1", "0.3")).toBe(false);
   });
 });
 

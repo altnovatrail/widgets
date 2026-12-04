@@ -96,7 +96,7 @@ build: _install
 # checked from that very archive, each kind's bundle, bundle's file and handles,
 # withdrawn-bundles.json, LICENSE and SHA256SUMS, whose sums it prints. The version is v<major>.<minor>.<patch>; previous is the
 # withdrawn-bundles.json of the release before, which the shared release has checked, or "" at the
-# first release: `just release-files v0.2.0 ""` tries a release here.
+# first release: `just release-files v<line>.0 ""`, `<line>` the RELEASE_LINE of the release workflow, tries a release here.
 release-files version previous: build
     node scripts/release.ts {{ quote(version) }} {{ quote(previous) }}
 

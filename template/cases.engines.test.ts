@@ -3,6 +3,7 @@
 // the test host in the host's place. Every case of spec's copy has its test here, by its name.
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { type Bundle, bundle, kinds } from "../scripts/bundle.ts";
+import { protocolVersion } from "../shell/messages.ts";
 import {
   answersOf,
   type Case,
@@ -12,6 +13,7 @@ import {
   launch,
   messages,
   quiet,
+  spokenIn,
   type TestHost,
   testKind,
 } from "./harness.ts";
@@ -170,7 +172,7 @@ describe.each(plays)("spec's widget cases on $kind in $engine", ({ kind, engine,
   // over another port or the neighbour's, every message by the schemas and versions, after the
   // test, and no failure, of the widget or of what it sent.
   test.each(widgetCases)("$name: $title", slow, async (given: Case) => {
-    const steps = given.steps ?? [];
+    const steps = spokenIn(given.steps ?? [], protocolVersion);
     const answers = given.answers ?? [];
     if (steps.some((step) => step.from === "neighbour")) {
       await host.tab.evaluate(() => (globalThis as unknown as Page).host.neighbour());

@@ -7,8 +7,18 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { parse } from "yaml";
 import { type Bundle, bundle, kinds, policy } from "../scripts/bundle.ts";
+import { protocolVersion } from "../shell/messages.ts";
 import { Conformance, conform, type Session } from "./conform.ts";
-import { answersOf, cases, ENGINES, engines, reply, TEST_KIND, testKind } from "./harness.ts";
+import {
+  answersOf,
+  cases,
+  ENGINES,
+  engines,
+  reply,
+  spokenIn,
+  TEST_KIND,
+  testKind,
+} from "./harness.ts";
 import {
   answer,
   digest,
@@ -369,7 +379,7 @@ describe("the conformance of a widget's messages", () => {
     const error = {
       jsonrpc: "2.0",
       id: 1,
-      error: { code: -32001, message: "no", data: { protocol: "1.0" } },
+      error: { code: -32001, message: "no", data: { protocol: "1.1" } },
     };
     expect(conformed({ document: "cells.html", sent: [init], received: [error] })).toEqual([]);
   });
@@ -455,10 +465,57 @@ describe("spec's conformance tests", () => {
     expect(caseErrors({ side: "host", title: "No document.", must: ["Nothing."] })).not.toEqual([]);
   });
 
+  test("speak to a bundle in its own version, but where a case names a higher or another major one", () => {
+    const init = (protocol: unknown) => ({
+      over: "port" as const,
+      from: "parent" as const,
+      scene: true,
+      message: { jsonrpc: "2.0", id: 1, method: "init", params: { protocol, seed: "1" } },
+    });
+    const connect = { over: "window" as const, from: "parent" as const, message: {} };
+    const unreadable = { over: "port" as const, from: "parent" as const, message: "init" };
+    const steps = [
+      connect,
+      init("1.0"),
+      init("1.1"),
+      init("2.0"),
+      init("0.3"),
+      init(1),
+      unreadable,
+    ];
+    expect(spokenIn(steps, "1.1")).toEqual([
+      connect,
+      init("1.1"),
+      init("1.1"),
+      init("2.0"),
+      init("0.3"),
+      init(1),
+      unreadable,
+    ]);
+    expect(spokenIn([init("10.0"), init("1.2"), init("1.x")], "1.1")).toEqual([
+      init("10.0"),
+      init("1.2"),
+      init("1.x"),
+    ]);
+    expect(spokenIn([init("2.3")], "2.10")).toEqual([init("2.10")]);
+    // Every widget case of the copy is then one a widget of this version answers as written.
+    for (const { name, steps: written = [] } of cases("widget")) {
+      const versions = spokenIn(written, protocolVersion)
+        .map((step) => (step.message as { params?: { protocol?: unknown } }).params?.protocol)
+        .filter(
+          (named) =>
+            typeof named === "string" && named.startsWith(`${protocolVersion.split(".")[0]}.`),
+        );
+      expect(new Set(versions), name).toEqual(
+        new Set(versions.length > 0 ? [protocolVersion] : []),
+      );
+    }
+  });
+
   test("read the widget's answers as a case lists them", () => {
     expect(
       answersOf([
-        { jsonrpc: "2.0", id: 1, result: { protocol: "1.0" } },
+        { jsonrpc: "2.0", id: 1, result: { protocol: "1.1" } },
         { jsonrpc: "2.0", method: "parts", params: {} },
         { jsonrpc: "2.0", id: 2, result: { outcome: "stale", version: 0 } },
         { jsonrpc: "2.0", id: null, error: { code: -32600, message: "no" } },
