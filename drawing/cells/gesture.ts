@@ -185,18 +185,22 @@ export function carried(picture: Picture, from: number, to: number): Placing {
 }
 
 /**
- * What a key does to the figure on the keyboard's cursor: R turns it a quarter clockwise about the
- * cursor's cell, F turns it over, its left and right changed within the columns it covers, so
- * that the cursor's cell, where it goes too, stays under the figure; undefined for any other key,
- * or where no figure lies on the cell.
+ * What a key, by its letter, does to the figure on the keyboard's cursor: R turns it a quarter
+ * clockwise about the cursor's cell, F turns it over, its left and right changed within the
+ * columns it covers, so that the cursor's cell, where it goes too, stays under the figure;
+ * undefined for any other key, or where no figure lies on the cell.
  */
-export function figureKey(picture: Picture, index: number, key: string): Placing | undefined {
+export function figureKey(
+  picture: Picture,
+  index: number,
+  letter: string | undefined,
+): Placing | undefined {
   const figure = picture.figures?.find((cells) => cells.includes(index));
   if (figure === undefined) return undefined;
   const { cols } = picture;
   const [r, c] = [Math.floor(index / cols), index % cols];
-  if (key === "r" || key === "R") return (row, col) => [r + (col - c), c - (row - r)];
-  if (key === "f" || key === "F") {
+  if (letter === "r") return (row, col) => [r + (col - c), c - (row - r)];
+  if (letter === "f") {
     const across = figure.map((i) => i % cols);
     const sum = Math.min(...across) + Math.max(...across);
     return (row, col) => [row, sum - col];

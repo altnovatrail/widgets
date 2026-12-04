@@ -1,0 +1,195 @@
+{
+  "handles": [
+    {
+      "name": "highlight",
+      "description": "Highlight parts of the widget, by the IDs its parts carry, so that the learner looks there. A highlight stays until clear, until your next reply, or until its part changes.",
+      "inputSchema": {
+        "description": "The parts to highlight.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["parts"],
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "camera",
+      "description": "Turn the widget's camera to frame the parts named, by their IDs, or the whole widget where none are named. The state does not change.",
+      "inputSchema": {
+        "description": "The parts to frame; none for the whole widget.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "clear",
+      "description": "Take away every highlight and showing your calls laid on the widget. The state does not change.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "undo",
+      "description": "Bring back the widget's state from before its last change: the learner's last move, an earlier call of this reply, or the whole of an earlier reply of yours. Refused where there is no change to undo.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "reset",
+      "description": "Lay again the state the widget started from: the scene's own, or in a lesson the view of the step shown. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "post",
+      "description": "Put a post on a place of the line, as the learner would by a tap: a tree in a row, a lamp, a stop. Only where the scene allows posts; refused where a post stands there already, or where the line has no such place. The learner can undo it.",
+      "inputSchema": {
+        "description": "The place to put a post on.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The place, by its number, as the line numbers its places from its first number on.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "cut",
+      "description": "Cut the line at a place, as a saw cuts a log or scissors a ribbon, as the learner would by a stroke across it. Only where the scene allows cuts; refused at an end of an open line, where it is cut already, or where the line has no such place. On an open line each cut adds a piece; on a ring the first cut opens it and leaves one piece. The learner can undo it.",
+      "inputSchema": {
+        "description": "The place to cut at.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The place, by its number, as the line numbers its places from its first number on.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "jump",
+      "description": "Make the jumper jump its step of places, as the learner would by a jump's button: forward, towards greater numbers, up on an upright line, or back where the scene allows it; round a ring past its last place. Only where the scene has a jumper; refused where the jump would land off an open line, or back where the scene allows none. The learner can undo it.",
+      "inputSchema": {
+        "description": "Which way to jump.",
+        "type": "object",
+        "properties": {
+          "direction": {
+            "description": "\"forward\", towards greater numbers, or \"back\", towards smaller ones.",
+            "type": "string",
+            "enum": ["forward", "back"]
+          }
+        },
+        "required": ["direction"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_best_path",
+      "description": "Show on the line the solver's best path from the state now to the goal — on a maximum or a minimum, to its best —: the places each move acts on, numbered in turn, a jump's on the place it lands on, and the jump's button. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_outcomes",
+      "description": "Mark on the line each move the learner can make now by what it does to the fewest moves left to the goal, as the best path leads: closer, as far, farther, or where the goal — on a maximum or a minimum, its best — can no longer be reached; a post's or a cut's on its place, a jump's on the place it lands on and on its button; a place that several moves act on shows the best of their outcomes, though a tap there puts a post first. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_distance",
+      "description": "Say in the widget's bar the fewest moves left from the state now to the goal, as the best path leads, or that it can no longer be reached; on a maximum or a minimum whose best can no longer be reached, that the goal is met, or can still be met, short of its best. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_graph",
+      "description": "Say in the widget's bar how many states each count of moves from the scene's start reaches, the layer of the state now marked. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_count",
+      "description": "Number the posts, or the gaps between neighbouring posts, one by one along the line from 1, on a ring the gap round past the last post last, so that the learner counts them with you: they are what the widget's counters of posts and gaps count, and an open line has one gap fewer than posts, a ring as many. The numbers follow the posts as they change and stay until clear or your next reply. The state does not change.",
+      "inputSchema": {
+        "description": "What to count.",
+        "type": "object",
+        "properties": {
+          "of": {
+            "description": "The posts, \"posts\", or the gaps between neighbouring posts, \"gaps\".",
+            "type": "string",
+            "enum": ["posts", "gaps"]
+          }
+        },
+        "required": ["of"],
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    }
+  ]
+}

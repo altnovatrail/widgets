@@ -1,0 +1,122 @@
+{
+  "description": "The task gaps-12-d1-3: flowers grow in a row with 4 gaps between them; how many flowers are there? On a bed of seven places, the fewest flowers planted to make 4 gaps, 5.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 1
+    },
+    "operations": {
+      "post": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "gaps": 4
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "post": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "post": {
+            "at": 1
+          }
+        },
+        {
+          "post": {
+            "at": 2
+          }
+        },
+        {
+          "post": {
+            "at": 3
+          }
+        },
+        {
+          "post": {
+            "at": 4
+          }
+        },
+        {
+          "post": {
+            "at": 5
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [1, 2, 3, 4, 5]
+      }
+    ]
+  }
+}

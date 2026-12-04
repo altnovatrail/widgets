@@ -1,0 +1,140 @@
+{
+  "description": "The task gaps-12-d1-1: six trees grow in a row; how many gaps are there between them? The learner plants a tree on each of six places, and the key is the gaps of a row of six trees, 5: the greatest, as every row of six has as many.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1
+    },
+    "operations": {
+      "post": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "posts": 6
+        },
+        "max": "gaps"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "post": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 6
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 6]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "post": {
+            "at": 1
+          }
+        },
+        {
+          "post": {
+            "at": 2
+          }
+        },
+        {
+          "post": {
+            "at": 3
+          }
+        },
+        {
+          "post": {
+            "at": 4
+          }
+        },
+        {
+          "post": {
+            "at": 5
+          }
+        },
+        {
+          "post": {
+            "at": 6
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [1, 2, 3, 4, 5, 6]
+      }
+    ]
+  }
+}

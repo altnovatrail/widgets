@@ -4,8 +4,8 @@ import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { type Place, paperExtent, picture, placeLook } from "./picture.ts";
-import { layersText } from "./tableList.ts";
-import { written } from "./tablePlay.ts";
+import { written } from "./tableNumbers.ts";
+import { layersText } from "./tablePaper.ts";
 import { language, lineLabel, pieceLabel, placeLabel, refusal, rowLetter, text } from "./text.ts";
 import { cellsWidget } from "./widget.ts";
 

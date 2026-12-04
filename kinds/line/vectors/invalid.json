@@ -1,0 +1,43 @@
+{
+  "description": "A scene the kind refuses, with every error it names: a jump as long as the line, and a goal that names a counter of an operation the scene does not allow and asks both the greatest and the least.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1
+    },
+    "operations": {
+      "jump": {
+        "from": 1,
+        "step": 5
+      }
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "pieces": 2
+        },
+        "max": "posts",
+        "min": "gaps"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/jump/step",
+        "message": "a whole number from 1 to 4"
+      },
+      {
+        "path": "/goal/counters/is/pieces",
+        "message": "no counter of the scene has this name"
+      },
+      {
+        "path": "/goal/counters",
+        "message": "max or min, never both"
+      }
+    ]
+  }
+}

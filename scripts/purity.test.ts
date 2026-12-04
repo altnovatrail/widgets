@@ -160,6 +160,7 @@ beforeAll(() => {
     write(`drawing/sample/${name}.ts`, source);
     write(`drawing/sample/${name}.test.ts`, source);
     write(`drawing/sample/${name}.engines.ts`, source);
+    write(`drawing/sample/${name}.fixture.ts`, source);
     write(`template/dice/${name}.ts`, source);
     write(`template/dice/${name}.test.ts`, source);
   }
@@ -219,6 +220,7 @@ describe("a kind's drawing", () => {
       expect(of(`drawing/sample/${name}.ts`)).not.toEqual([]);
       expect(of(`drawing/sample/${name}.test.ts`)).toEqual([]);
       expect(of(`drawing/sample/${name}.engines.ts`)).toEqual([]);
+      expect(of(`drawing/sample/${name}.fixture.ts`)).toEqual([]);
     });
   }
 });

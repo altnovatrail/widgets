@@ -5,7 +5,7 @@
 // each thing at least once, at a fraction of the time. What a vector draws is read from its scene
 // and from the moves it plays, so a new operation, goal or kind of move counts here with no change.
 import { isObject } from "../../cores/json.js";
-import { firstPosition } from "./tablePlay.js";
+import { firstPosition } from "./tableEye.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {

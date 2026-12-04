@@ -1,8 +1,16 @@
 // The kind cells, assembled from a registry of operations and goals: a scene is a sheet, the
 // operations it allows with their parameters, and at most one goal. A move names one operation,
 // which plays it by its own rules; the kind only reads the sheet and dispatches.
-import { isObject, map, object, pointer } from "../../cores/json.js";
+import { map, object, pointer } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
+import {
+  checkRegistry,
+  dispatch,
+  inRegistryOrder,
+  readGoal,
+  readPart,
+  takeName,
+} from "../../cores/registry.js";
 import type { Goal, Operation, Registry } from "./operation.js";
 import { marksJson, readSheet, type Sheet, type State } from "./sheet.js";
 
@@ -16,25 +24,9 @@ export interface Scene {
 /** A move: one member, named by its operation, holding what the operation's move holds. */
 export type Move = { readonly [operation: string]: Json };
 
-const version = /^[1-9][0-9]*\.(0|[1-9][0-9]*)$/;
-const name = /^[a-z][a-z0-9_]*$/;
-
-function refuse(reason: string): Played<State> {
-  return { ok: false, reason };
-}
-
 /** Throws where the registry could not make a kind: a name given twice, or a state member shared. */
 function check(registry: Registry): void {
-  if (!version.test(registry.version)) {
-    throw new Error(`the version of cells is "major.minor": ${registry.version}`);
-  }
-  const names = new Set<string>();
-  for (const part of [...registry.operations, ...registry.goals]) {
-    if (!name.test(part.name) || names.has(part.name)) {
-      throw new Error(`an operation's or a goal's name is new and in snake_case: ${part.name}`);
-    }
-    names.add(part.name);
-  }
+  checkRegistry("cells", registry.version, [...registry.operations, ...registry.goals]);
   const members = new Set(["marks"]);
   for (const op of registry.operations) {
     const state = op.schema.state;
@@ -49,11 +41,8 @@ function check(registry: Registry): void {
       );
     }
     for (const member of [state?.member, state?.beside?.member]) {
-      if (member !== undefined && (!name.test(member) || members.has(member))) {
-        throw new Error(`a member of the state is new and in snake_case: ${member}`);
-      }
       if (member !== undefined) {
-        members.add(member);
+        takeName(members, member, "a member of the state");
       }
     }
   }
@@ -72,22 +61,6 @@ export function cellsKind(
   check(registry);
   const operations = new Map(registry.operations.map((op) => [op.name, op]));
   const goals = new Map(registry.goals.map((goal) => [goal.name, goal]));
-
-  // Reads one operation's or goal's parameters; the result undefined is an error, named or not.
-  const part = <T>(
-    read: (value: unknown, sheet: Sheet, path: string, errors: SceneError[]) => T | undefined,
-    value: unknown,
-    sheet: Sheet,
-    path: string,
-    errors: SceneError[],
-  ): { readonly options: T } | undefined => {
-    const before = errors.length;
-    const options = read(value, sheet, path, errors);
-    if (options === undefined && errors.length === before) {
-      errors.push({ path, message: "parameters the kind cannot read" });
-    }
-    return options === undefined ? undefined : { options };
-  };
 
   return {
     limit,
@@ -118,7 +91,7 @@ export function cellsKind(
         }
         allows.set(named, undefined);
         if (sheet !== undefined) {
-          const read = part(op.read.bind(op), value, sheet, at, errors);
+          const read = readPart((v, p, e) => op.read(v, sheet, p, e), value, at, errors);
           if (read !== undefined) {
             chosen.set(named, read.options);
             allows.set(named, read.options);
@@ -126,26 +99,14 @@ export function cellsKind(
         }
       }
 
-      let goal: Scene["goal"] = null;
-      const goalMap = o.goal === undefined ? undefined : map(o.goal, "/goal", errors);
-      if (goalMap !== undefined) {
-        const entries = Object.entries(goalMap);
-        const [named, value] = entries[0] ?? ["", undefined];
-        const found = goals.get(named);
-        if (entries.length !== 1) {
-          errors.push({ path: "/goal", message: "one goal, by its name" });
-        } else if (found === undefined) {
-          errors.push({
-            path: pointer("/goal", named),
-            message: "no goal of the kind has this name",
-          });
-        } else if (sheet !== undefined) {
-          const reading = (v: unknown, s: Sheet, p: string, e: SceneError[]) =>
-            found.read(v, s, p, e, allows);
-          const read = part(reading, value, sheet, pointer("/goal", named), errors);
-          goal = read === undefined ? null : { goal: found, options: read.options };
-        }
-      }
+      const goal: Scene["goal"] = readGoal(
+        o.goal,
+        goals,
+        errors,
+        sheet === undefined
+          ? undefined
+          : (found: Goal, v, p, e) => found.read(v, sheet, p, e, allows),
+      );
 
       if (errors.length > 0 || sheet === undefined) {
         return { ok: false, errors };
@@ -154,9 +115,7 @@ export function cellsKind(
         ok: true,
         scene: {
           sheet,
-          operations: registry.operations
-            .filter((op) => chosen.has(op.name))
-            .map((op) => ({ op, options: chosen.get(op.name) })),
+          operations: inRegistryOrder(registry.operations, chosen),
           goal,
         },
       };
@@ -181,16 +140,9 @@ export function cellsKind(
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play(scene: Scene, state: State, move: Move): Played<State> {
-      const named = isObject(move) ? Object.keys(move) : [];
-      if (named.length !== 1) {
-        return refuse("not-a-move");
-      }
-      const opName = named[0] as string;
-      const chosen = scene.operations.find(({ op }) => op.name === opName);
-      if (chosen === undefined) {
-        return refuse(operations.has(opName) ? "op-not-in-scene" : "unknown-op");
-      }
-      return chosen.op.play(scene.sheet, chosen.options, state, move[opName] as Json);
+      return dispatch(scene.operations, operations, move, (op, options, held) =>
+        op.play(scene.sheet, options, state, held),
+      );
     },
 
     moves(scene: Scene, state: State): readonly Move[] {
@@ -198,6 +150,12 @@ export function cellsKind(
         op.moves(scene.sheet, options, state).map((move): Move => ({ [op.name]: move })),
       );
     },
+
+    leastMoves: (scene: Scene, state: State) =>
+      scene.operations.reduce(
+        (sum, { op, options }) => sum + (op.leastMoves?.(scene.sheet, options, state) ?? 0),
+        0,
+      ),
 
     implied: (scene: Scene, state: State) =>
       scene.operations.reduce(

@@ -17,12 +17,14 @@
 | `-workspaces-widgets` — epic E3, at its archive | 2026-12-02T03:06 … 2026-12-02T09:50 | 5 | 311 / 1,509 | 137.3 / 185.6 | 1 | $125.08 | 132.9 |
 | `-workspaces-widgets` — epic E4, at its archive | 2026-12-02T09:50 … 2026-12-03T16:58 | 3 | 519 / 3,722 | 193.1 / 182.9 | 3 | $315.76 | 114.0 |
 | `-workspaces-widgets` — epic E5, at its archive | 2026-12-03T16:58 … 2026-12-04T02:43 | 2 | 300 / 1,879 | 164.2 / 144.4 | 1 | $119.37 | 90.1 |
+| `-workspaces-widgets` — epic E8, at its archive | 2026-12-04T02:43 … 2026-12-04T16:40 | 3 | 332 / 1,784 | 163.7 / 159.9 | 2 | $125.63 | 115.7 |
 
 - The row of epic E1 is its window from its first day, 2026-12-01, to the start of the session that archived it, 2026-12-02T00:44. The epic was seven tasks of documents, with no code. With 342 main calls, at least the 300 a reference needs, it is the repository's reference: a later row is compared with its 132.9 thousand for a main call and its 132.5 among the first 80. No threshold of a new analysis is met.
 - The row of epic E2 starts where E1's ends, 2026-12-02T00:44, not at the start of its first day, which would count E1's last tasks again; so it holds the session that archived E1 and planned E2, and the sessions of its first six tasks, to the start of the session of its last task, which archived it, 2026-12-02T03:06. The epic was the repository's first code. Its 158.4 thousand for a main call are 19% above the reference, 132.9, and its 157.0 among the first 80 are 18% above 132.5: under the threshold's 25%. `docs-budgets.json` raises no budget, and the repository is not a quarter old. No threshold is met, so no analysis is set.
 - The row of epic E3 starts where E2's ends, 2026-12-02T03:06, though its first day is the same 2026-12-02, so as not to count E2 again; so it holds four sessions of their own — the one that archived E2, the planning of E3, the putting off of the deletion of the drafts and the epic's first task — and then one session, from 2026-12-02T04:16, that ran the other eleven tasks, each in a subagent of its own, to the start of the subagent that archived the epic, 2026-12-02T09:50. That session's 53 main calls only led the tasks, and its subagents' 1,461 calls did them: the tasks' work is in the subagents' 185.6 thousand a call, which the threshold does not count. The 137.3 thousand for a main call are 3% above the reference, 132.9, and the 132.9 among the first 80 are 0.3% above 132.5: under the threshold's 25%. `docs-budgets.json` raises no budget, and the repository is not a quarter old. No threshold is met, so no analysis is set.
 - The row of epic E4 starts where E3's ends, 2026-12-02T09:50, and ends at the start of its archive in the same session, 2026-12-03T16:58. It holds three sessions, each leading its tasks in subagents of their own: the end of E3's orchestrator session, which went on past E3's archive to lead the tasks outside an epic between the two epics, its one compaction of the main calls, two more in its subagents; the planning of E4, a short one; and E4's orchestrator session, which led all fourteen tasks, two at a time, merged them into the epic's branch and ran its checks, with no compaction. Both conditions of the threshold are met. The 193.1 thousand for a main call are 45% above the reference, 132.9, over 519 main calls; by the analysis's first step, the 114.0 among a session's first 80 are 14% below 132.5, so the excess is the length of the two orchestrator sessions, not what the sessions read. `docs-budgets.json` has had four raises since the repository's first — the questions' table once, a section of the architecture three times, which the epic's last summary split into three and took back. Its analysis is measurements 1.2.
 - The row of epic E5 starts where E4's ends, 2026-12-03T16:58, and ends at the start of its archive in the same session, 2026-12-04T02:43. It holds two sessions: the planning of E5 and E5's orchestrator session, which led all fourteen tasks in subagents, two at a time, merged them into the epic's branch, ran its checks, closed SonarCloud's and CodeQL's findings on the pull request and archived the epic, with one compaction of its main calls. Its 164.2 thousand for a main call are 24% above the reference, 132.9, over 300 main calls: under the threshold's 25%; the 90.1 among a session's first 80 are 32% below 132.5. The tasks' work is in the subagents' 1,879 calls at 144.4 thousand a call, which the threshold does not count (В18). `docs-budgets.json` has raised no budget since the last analysis: its one change dropped the repository's own limit of `run/QUESTIONS.md` for spec's. No threshold is met, so no analysis is set.
+- The row of epic E8 starts where E5's ends, 2026-12-04T02:43, and ends at the start of its archive in the same session, 2026-12-04T16:40; E6 and E7 are epics for later, with no rows yet. It holds three sessions: the end of E5's closing session, the planning of E8 and E8's orchestrator session, which led all twelve tasks in subagents, two at a time, merged them into the epic's branch, ran its checks, closed SonarCloud's findings on the pull request and archived the epic, with two compactions of its main calls. Its 163.7 thousand for a main call are 23% above the reference, 132.9, over 332 main calls: under the threshold's 25%; the 115.7 among a session's first 80 are 13% below 132.5. The tasks' work is in the subagents' 1,784 calls at 159.9 thousand a call, which the threshold does not count (В18). `docs-budgets.json` has raised no budget since the last analysis. No threshold is met, so no analysis is set.
 
 Last analysis: measurements 1.2, 2026-12-03.
 
@@ -71,7 +73,7 @@ Last analysis: measurements 1.2, 2026-12-03.
 **What changes.**
 - The budgets: a raise is kept for a text that cannot be split along its parts — one table, one entry, one row —; the planning of an epic splits first a file or a section its tasks will grow that stands within a fifth of its limit, and a task that would still pass a limit splits the text along its parts instead of raising it. `docs-budgets.json` drops the questions' limit. That the documents' check could list what stands near its limit is a question for spec, В19.
 - The orchestrator: each executor rebases its commit onto the epic's branch, resolves the conflicts and takes the next free numbers itself before it reports, so the orchestrator merges fast-forward and resolves nothing; a report is at most 15 lines, a check's log a file; the orchestrator keeps the epic's state in a file of its scratchpad, so a compaction or a new session loses nothing. By the shares above, that moves the merges and part of the reports and commands out — an estimate of a seventh to a fifth of what it gathers, to be measured at the archive of the first epic run this way.
-- The session's length is not capped: its excess costs about $6 of an epic's $315, and a new session every few tasks would need the author, who is away while an epic runs. Whether the threshold should hold an orchestrator's main calls to a task session's reference at all, and count the tasks run in subagents, is a question for spec, В18. The re-reading of the drawing's largest modules is Д24.
+- The session's length is not capped: its excess costs about $6 of an epic's $315, and a new session every few tasks would need the author, who is away while an epic runs. Whether the threshold should hold an orchestrator's main calls to a task session's reference at all, and count the tasks run in subagents, is a question for spec, В18. The drawing's largest modules are split by what each operation lays and plays, so that a task reads its own.
 
 ## 2. State graphs of the kind `cells`
 
@@ -252,6 +254,43 @@ The limit of work of 6 000 000:
 - Figures of six cells on 26 × 26 still take 1.3 to 1.6 s on the stand-in to stop: the reading of the scene and the listing of its first state's 121,136 moves come before any work is counted, and the first state alone passes the limit. A probe in Node, written for this measurement and not kept, put about 0.15 s of Node's 0.3 s in the reading and 0.07 s in the listing.
 - The weight of a move, 64 characters of key beside its state's key, and the places paper leaves out of its key come from two earlier runs of the same night, recorded here for what they decided. A probe in Node over the scenes above and paper with few lines drawn on 26 × 26 put a unit of work at 11 to 46 ns over every scene of a million or more units once a move weighs 64 and paper counts its places, where a move that weighed 1 left figures of six cells at 77 ns a unit beside folds at about 21. A run of `just graphs` with the key alone and a limit of work of 5 000 000, the load average 3.4 as it began and 2.0 at the end, stopped paper of 26 × 26 after 1.8 s on the stand-in, more time a unit than any scene within the limit of states: paper's small states lay out the whole sheet at each move.
 
+### 2.5. A state's moves counted before they are listed
+
+**The measurement.** `just graphs 5 cells`, the scenes of 2.4, on 2026-12-04, on an AMD Ryzen AI 9 365 laptop in the devcontainer, with no other agent or run on the machine, by Node 24.21.0 and, by Playwright 1.65.0, Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone; the median of five runs in a row, at the limits of `kinds/cells/index.ts`, 3 000 states and work of 6 000 000. Two runs: before, the package built from the code before the count — the search counting a state's work once the kind had listed its moves, the polyomino making every place of its figures as it read the scene —, the load average 3.6 as it began and 3.2 at the end; after, with the count — `leastMoves` of the interface, the polyomino counting the first state's places from its forms and making them only for a state within the limit —, 4.0 and 2.9. The last two columns are the run before.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms | Node before, ms | Chromium 6× slower before, ms |
+|---|---|---|---|---|---|---|---|---|---|
+| fold, 4 × 4 — the task `grid-56-d5-2` | 36 | 44,550 | 1.0 | 0.7 | 1.0 | 2.0 | 4.8 | 1.9 | 3.7 |
+| paint, 4 × 4 — the task `grid-56-d3-5` | 2,048 | 3,210,240 | 43.9 | 28.8 | 100.0 | 95.0 | 219.8 | 74.4 | 190.8 |
+| fold, 6 × 6 | 576 | 2,058,240 | 27.2 | 16.5 | 27.0 | 50.0 | 100.3 | 26.5 | 100.3 |
+| fold, 7 × 7 | past the limit of work | — | 69.6 | 51.4 | 60.0 | 61.0 | 326.0 | 69.7 | 331.2 |
+| fold, 8 × 8 | past the limit of states | — | 72.7 | 50.3 | 64.0 | 65.0 | 318.7 | 71.2 | 312.7 |
+| paper, 6 × 6 | past the limit of work | — | 112.7 | 93.1 | 88.0 | 87.0 | 535.6 | 112.3 | 535.1 |
+| path right and down, 6 × 6 | 923 | 116,660 | 3.6 | 4.7 | 4.0 | 5.0 | 20.1 | 3.4 | 19.0 |
+| path across the sides, 4 × 4 | 2,305 | 316,300 | 8.4 | 6.8 | 10.0 | 10.0 | 42.2 | 6.8 | 42.0 |
+| cut along sides, 2 × 4 | 1,024 | 591,370 | 7.6 | 6.0 | 8.0 | 8.0 | 38.2 | 9.0 | 36.3 |
+| cut along lines, 6 × 7 | 2,048 | 3,490,827 | 55.8 | 41.6 | 52.0 | 49.0 | 238.2 | 56.3 | 242.8 |
+| cut along parts, 2 × 5 | 650 | 356,949 | 6.6 | 5.3 | 6.0 | 6.0 | 30.4 | 6.3 | 31.7 |
+| dominoes, 4 × 4 less two corners | 2,328 | 1,216,484 | 27.9 | 17.9 | 28.0 | 21.0 | 112.8 | 25.7 | 113.1 |
+| a figure of four cells, 4 × 4 — the task `grid-56-d5-3` | 114 | 10,283 | 0.6 | 0.5 | 1.0 | 1.0 | 3.7 | 0.6 | 3.2 |
+| counter by ±1 and ±26, 26 × 26 | 676 | 250,833 | 2.9 | 1.9 | 5.0 | 2.0 | 13.0 | 3.2 | 14.7 |
+| sieve of 11 widths, 26 × 26 | 2,048 | 1,096,715 | 15.2 | 9.4 | 13.0 | 11.0 | 57.6 | 14.8 | 62.4 |
+| fold, 9 × 9 | past the limit of states | — | 45.4 | 31.5 | 49.0 | 49.0 | 199.4 | 46.0 | 219.6 |
+| paper, 8 × 8 | past the limit of work | — | 84.9 | 61.4 | 68.0 | 66.0 | 387.0 | 86.0 | 398.1 |
+| paint, 26 × 26 | past the limit of states | — | 3.7 | 2.9 | 4.0 | 4.0 | 20.3 | 4.0 | 16.3 |
+| path across the sides, 5 × 5 | past the limit of states | — | 7.3 | 7.7 | 12.0 | 12.0 | 48.2 | 7.5 | 48.1 |
+| tear, 5 × 8 — the stamps of `gaps-56-d3-1` | past the limit of states | — | 27.2 | 19.2 | 30.0 | 22.0 | 122.1 | 27.2 | 125.8 |
+| cut along lines, 26 × 26 | past the limit of states | — | 46.9 | 33.3 | 41.0 | 50.0 | 214.5 | 47.7 | 229.5 |
+| dominoes, 4 × 4 | past the limit of states | — | 19.6 | 13.8 | 23.0 | 17.0 | 94.9 | 19.4 | 87.6 |
+| fold, 26 × 26, a number in every cell | past the limit of work | — | 80.8 | 34.2 | 51.0 | 42.0 | 209.2 | 79.5 | 220.2 |
+| paper, 26 × 26 | past the limit of work | — | 28.9 | 24.0 | 25.0 | 26.0 | 174.8 | 30.7 | 164.1 |
+| figures of six cells, 26 × 26 | past the limit of work | — | 2.6 | 1.4 | 1.0 | 1.0 | 9.1 | 207.4 | 1,039.7 |
+| paint, 26 × 26, a number in every cell, 11 cells unpainted | past the limit of work | — | 56.1 | 44.8 | 65.0 | 53.0 | 316.5 | 57.2 | 287.9 |
+
+- Figures of six cells on 26 × 26 stop in 9.1 ms on the stand-in, from 1.04 s before, and in 0.93 s in a second run before: the first state's 121,136 moves are counted from the 216 forms and none is made. Every scene stops past the limits within 0.54 s on the stand-in now, paper of 6 × 6 the slowest.
+- Every other scene takes what it took before, within a run's spread: the count is what the kind counts first, and no other operation counts.
+- A first version of the search, which computed a move's weight by a closure inside its loop over the states, took 1.4 to 1.7 times as long on the stand-in over the scenes within the limits — fold of 7 × 7, 569 and 716 ms against 324 and 331 ms, paper of 6 × 6, 801 and 780 against 524 and 535 —, in two runs, each beside a run before, while Chromium at full speed and Node took what they took before. The count went into a function of its own, out of the loop, and the run after above is that code.
+
 ## 3. The canvas of `cells` against the prototype
 
 ### 3.1. A fold of the sheet of 4 × 4 on the table, frame by frame
@@ -376,3 +415,26 @@ As the script prints it — the frames in flight below upright, past upright, at
 - In Chromium the four files of the vectors took 93–106 s each and the drawing's other tests 73 s, against 789 s of its one file before, which played each vector four times, one after another.
 - Dealt by their place in the list, a few long vectors — `path-maze.json`, 62 s in WebKit and Firefox together, `route-par-56-d3-3.json` 44 s, `polyomino-grid-56-d3-4.json` 42 s, `fold-4x4-a1.json` 41 s — fell into two of the four files, which took 193 and 173 s against 114 and 115; dealt by weight, a vector's moves and the openings of its sequences, the four took 143–162 s.
 - WebKit's and Firefox's time is now that of their slowest file, the drawing's other tests among them, 161 s: a fifth file of vectors would leave it as it is.
+
+## 6. State graphs of the kind `line`
+
+### 6.1. The open line and the ring at the limits of `cells`
+
+**The measurement.** `just graphs 5 line`, `scripts/graphs.ts` with the kind `line`, on 2026-12-04, on an AMD Ryzen AI 9 365 laptop in the devcontainer, with no other agent or run on the machine, the load average 1.7 as it ran: the median of five runs in a row of each scene's whole state graph, by the built package, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. The limits are those `kinds/line/index.ts` sets, the values of `cells`': 3 000 states and work of 6 000 000. The scenes are the course's largest of posts and the largest of each operation within the limit of states, on the open line and on the ring, and of the three together; past it, posts on twelve places and the three on the longest line.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| posts, 11 places — the task `gaps-12-d5-4` | 2,048 | 962,571 | 19.7 | 14.2 | 42.0 | 22.0 | 101.9 |
+| posts, a ring of 11 places | 2,048 | 962,571 | 16.8 | 10.3 | 30.0 | 17.0 | 78.6 |
+| cuts, 13 places | 2,048 | 1,080,331 | 19.2 | 13.7 | 29.0 | 24.0 | 105.3 |
+| cuts, a ring of 11 places | 2,048 | 1,075,211 | 21.1 | 11.7 | 28.0 | 22.0 | 89.7 |
+| a jumper by 1 both ways, 101 places | 101 | 16,950 | 0.7 | 0.3 | 0.0 | 0.0 | 2.3 |
+| a jumper by 1 both ways, a ring of 101 places | 101 | 16,950 | 0.6 | 0.2 | 0.0 | 0.0 | 2.2 |
+| posts, cuts and a jumper, 5 places | 1,280 | 756,740 | 15.3 | 7.0 | 14.0 | 13.0 | 58.6 |
+| posts, cuts and a jumper, a ring of 4 places | 1,024 | 605,184 | 9.1 | 5.4 | 11.0 | 10.0 | 48.0 |
+| posts, 12 places | past the limit of states | — | 22.3 | 13.5 | 30.0 | 26.0 | 100.5 |
+| posts, cuts and a jumper, 101 places | past the limit of states | — | 3.5 | 2.4 | 6.0 | 4.0 | 15.5 |
+
+- The slowest graph within the limits takes 0.11 s on the stand-in for a phone, a tenth of the second a hint has; the slowest scene past them stops in 0.10 s. Firefox and WebKit time by the whole millisecond, so a graph of the jumper reads 0.
+- A state of the line carries a few numbers, so its largest graphs within the limit of states take about a sixth of the work, 0.96 to 1.08 million; a long line with many posts given, whose every state lists and keys them, would reach the limit of work first, as a sheet of `cells` does. A unit of work takes 77 to 106 ns on the stand-in over the scenes of half a million and more, as the course's paint of `cells` takes, so a graph within the limit of work of 6 000 000 ends within about 0.64 s there: the values of `cells`' limits keep a graph of the line within the second.
+- The ring costs what the open line does: posts on a ring of eleven places are the open line's graph, and a ring's cuts on eleven places are the open line's on eleven inner places.

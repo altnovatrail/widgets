@@ -13,6 +13,7 @@
     "scripts/**/*.ts",
     "shell/**/*.test.ts",
     "drawing/**/*.test.ts",
+    "drawing/**/*.fixture.ts",
     "drawing/**/*.engines.ts",
     "template/*.ts",
     "template/**/*.test.ts",

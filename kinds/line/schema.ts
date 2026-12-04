@@ -1,0 +1,180 @@
+// The JSON Schema 2020-12 of the kind line, assembled from the line's own parts and the parts of
+// each operation and goal of a registry: its root a scene, and under $defs a move, a state, a
+// place and a counter. It follows the conventions of the module format's schemas, so that a
+// validator in Go reads it as one in JavaScript does; a scene, a move or a state that the kind's
+// reading refuses for a reason a schema cannot say — a place off the line, a counter of an
+// operation the scene does not allow — may still match it.
+import type { Json } from "../../cores/kind.js";
+import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
+import type { Registry, Schema } from "./operation.js";
+import { lineCounters } from "./posts.js";
+
+/** The $id of the kind's schema at a version: a name, which need not resolve. */
+export function schemaId(version: string): string {
+  return `https://altnovatrail.github.io/widgets/kinds/line/${version}/line.schema.json`;
+}
+
+const places = (description: string): Schema => ({
+  description,
+  type: "array",
+  items: { description: "A place, by its number.", $ref: "#/$defs/place" },
+  uniqueItems: true,
+});
+
+export function lineSchema(registry: Registry): Schema {
+  const options: Record<string, Json> = {};
+  const moves: Record<string, Json> = {};
+  const state: Record<string, Json> = {
+    posts: places("The places a post stands on now, by their numbers, in ascending order."),
+  };
+  const counters = Object.entries(lineCounters).map(([name, c]) => `${name}: ${c.description}`);
+  for (const op of registry.operations) {
+    options[op.name] = op.schema.options;
+    moves[op.name] = op.schema.move;
+    if (op.schema.state !== undefined) {
+      state[op.schema.state.member] = op.schema.state.schema;
+    }
+    for (const [name, c] of Object.entries(op.counters ?? {})) {
+      counters.push(`${name}, where the scene allows ${op.name}: ${c.description}`);
+    }
+  }
+  const names = counters.map((counter) => counter.slice(0, counter.search(/[,:]/)));
+  const goals: Record<string, Json> = {};
+  for (const goal of registry.goals) {
+    goals[goal.name] = goal.schema;
+  }
+
+  return {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    $id: schemaId(registry.version),
+    title: "A scene of the widget kind line",
+    description:
+      "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
+    type: "object",
+    properties: {
+      line: {
+        description: "The line as the scene gives it.",
+        $ref: "#/$defs/line",
+        unevaluatedProperties: false,
+      },
+      operations: {
+        description:
+          "The operations a learner may play on the scene, each by its name with its parameters; none, for a line only to look at.",
+        type: "object",
+        properties: options,
+        unevaluatedProperties: false,
+      },
+      goal: {
+        description: "What a state is to meet, one goal by its name with its parameters.",
+        type: "object",
+        properties: goals,
+        minProperties: 1,
+        maxProperties: 1,
+        unevaluatedProperties: false,
+      },
+    },
+    required: ["line", "operations"],
+    unevaluatedProperties: false,
+    $defs: {
+      place: {
+        description:
+          "A place of the line by its number: the line's first number for its first place, and each next place the next number.",
+        type: "integer",
+        minimum: 0,
+        maximum: maxNumber,
+      },
+      counter: {
+        description: `A counter, a number of a state the widget shows, by its name: ${counters.join(" ")}`,
+        enum: names,
+      },
+      line: {
+        description:
+          "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, and the posts that stand on them at the start.",
+        type: "object",
+        properties: {
+          places: {
+            description: "The count of places.",
+            type: "integer",
+            minimum: 2,
+            maximum: maxPlaces,
+          },
+          first: {
+            description:
+              "The number of the first place, as the statement numbers it — a floor, a page, a post —, so that the last place's number is at most the greatest a place has; 0 where left out.",
+            type: "integer",
+            minimum: 0,
+            maximum: maxNumber,
+          },
+          spacing: {
+            description:
+              "The length from a place to the next, in the statement's unit — metres, steps, minutes; 1 where left out.",
+            type: "integer",
+            minimum: 1,
+            maximum: maxSpacing,
+          },
+          vertical: {
+            description:
+              "Whether the line is drawn upright, its first place at the bottom, as floors, stairs or a well; it changes no rule, and a ring is never upright. False where left out.",
+            type: "boolean",
+          },
+          closed: {
+            description:
+              "Whether the line is closed into a ring, its last place next to its first, as bushes round a flowerbed or a fence round a garden: as many gaps as posts, no end to cut at, and a jumper going on round it. False where left out.",
+            type: "boolean",
+          },
+          sides: {
+            description:
+              "A ring's sides, where it is drawn as a figure with corners, as a square flowerbed or a garden's fence: each side by its count of gaps, the first place a corner and each next corner a side on, the sides' gaps together the ring's places. A round ring where left out; it changes no rule.",
+            type: "array",
+            items: {
+              description: "A side's count of gaps.",
+              type: "integer",
+              minimum: 1,
+              maximum: maxPlaces - 1,
+            },
+            minItems: 3,
+            maxItems: maxPlaces,
+          },
+          posts: places("The places a post stands on at the scene's start, each once."),
+        },
+        required: ["places"],
+        dependentRequired: { sides: ["closed"] },
+        allOf: [
+          {
+            not: {
+              properties: {
+                closed: { description: "A ring.", const: true },
+                vertical: { description: "Upright.", const: true },
+              },
+              required: ["closed", "vertical"],
+            },
+          },
+          {
+            not: {
+              properties: {
+                closed: { description: "An open line.", const: false },
+                sides: { description: "Sides given." },
+              },
+              required: ["closed", "sides"],
+            },
+          },
+        ],
+      },
+      move: {
+        description:
+          "A move: one member, named by the operation it plays, holding what a move of the operation holds.",
+        type: "object",
+        properties: moves,
+        minProperties: 1,
+        maxProperties: 1,
+      },
+      state: {
+        description:
+          "A state: the posts, and a member for each operation of the scene that keeps one.",
+        type: "object",
+        properties: state,
+        required: ["posts"],
+      },
+    },
+  };
+}

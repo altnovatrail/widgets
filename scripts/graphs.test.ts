@@ -3,7 +3,7 @@
 // ci-test builds the package before the tests.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { measure, page, respond, scenes, table } from "./graphs.ts";
+import { kindNamed, measure, page, respond, scenes, table } from "./graphs.ts";
 
 const root = new URL("../", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("package.json", root), "utf8")) as {
@@ -15,6 +15,15 @@ describe("the scenes", () => {
     const measured = scenes();
     expect(new Set(measured.map((s) => s.name)).size).toBe(measured.length);
     expect(measured[0]?.scene).toMatchObject({ operations: { fold: { color: "red" } } });
+    const lines = scenes("line");
+    expect(new Set(lines.map((s) => s.name)).size).toBe(lines.length);
+    expect(lines[0]?.scene).toMatchObject({ line: { places: 11, spacing: 2 } });
+  });
+
+  test("are of the kind a command line names, cells where it names none", () => {
+    expect(kindNamed(undefined)).toBe("cells");
+    expect(kindNamed("line")).toBe("line");
+    expect(() => kindNamed("dice")).toThrow("the kind is one of cells, line: dice");
   });
 });
 
@@ -29,7 +38,7 @@ describe("the measuring", () => {
     graphs,
     async () => {
       const measured = scenes().filter((s) => /^(fold, 4 × 4|paint, )/.test(s.name));
-      const timings = await measure({ measured, runs: 3 });
+      const timings = await measure({ measured, runs: 3, kind: "cells" });
       expect(timings.map((t) => [t.name, t.states, t.work])).toEqual([
         ["fold, 4 × 4 — the task `grid-56-d5-2`", 36, 44_550],
         ["paint, 4 × 4 — the task `grid-56-d3-5`", 2048, 3_210_240],
@@ -42,10 +51,26 @@ describe("the measuring", () => {
     },
   );
 
+  test("measures the line's scenes by the kind line", graphs, async () => {
+    const timings = await measure({ measured: scenes("line"), runs: 1, kind: "line" });
+    expect(timings.map((t) => [t.name, t.states])).toEqual([
+      ["posts, 11 places — the task `gaps-12-d5-4`", 2048],
+      ["posts, a ring of 11 places", 2048],
+      ["cuts, 13 places", 2048],
+      ["cuts, a ring of 11 places", 2048],
+      ["a jumper by 1 both ways, 101 places", 101],
+      ["a jumper by 1 both ways, a ring of 101 places", 101],
+      ["posts, cuts and a jumper, 5 places", 1280],
+      ["posts, cuts and a jumper, a ring of 4 places", 1024],
+      ["posts, 12 places", "states"],
+      ["posts, cuts and a jumper, 101 places", "states"],
+    ]);
+  });
+
   test("throws on a scene that does not decide for another reason than the limit", async () => {
-    await expect(measure({ measured: [{ name: "none", scene: {} }], runs: 1 })).rejects.toThrow(
-      "the scene none does not decide: invalid",
-    );
+    await expect(
+      measure({ measured: [{ name: "none", scene: {} }], runs: 1, kind: "cells" }),
+    ).rejects.toThrow("the scene none does not decide: invalid");
   });
 });
 
@@ -60,6 +85,7 @@ describe("the page", () => {
       "@altnovatrail/widgets/cores/enumerate": "/lib/cores/enumerate.js",
       "@altnovatrail/widgets/cores/random": "/lib/cores/random.js",
       "@altnovatrail/widgets/kinds/cells": "/lib/kinds/cells/index.js",
+      "@altnovatrail/widgets/kinds/line": "/lib/kinds/line/index.js",
     });
   });
 

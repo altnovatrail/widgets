@@ -17,6 +17,14 @@ export const mostCells = 6;
 export interface PolyominoOptions {
   /** How many figures may lie on the sheet at once. */
   readonly pieces: number;
+  /** Every way a figure may lie, each once, its squares at its grid's corner in reading order. */
+  readonly forms: readonly (readonly Square[])[];
+  /** How many places on the sheet off its holes the forms lie on: the first state's moves. */
+  readonly fits: number;
+}
+
+/** Every place of the scene's figures, made the first time a state needs them. */
+interface Places {
   /**
    * Every place a figure may lie, each its cells by index in reading order, ordered by those cells;
    * a move lays one of them.
@@ -106,18 +114,49 @@ function everyShape(n: number): Square[][] {
   return shapes;
 }
 
+/** The rows and the columns a form spans. */
+function spans(form: readonly Square[]): [number, number] {
+  return [Math.max(...form.map(([r]) => r)) + 1, Math.max(...form.map(([, c]) => c)) + 1];
+}
+
+/** Each place on the sheet where a form lies, its cells by index, holes and all. */
+function* placesOn(sheet: Sheet, form: readonly Square[]): Generator<number[]> {
+  const [height, width] = spans(form);
+  for (let top = 0; top + height <= sheet.rows; top++) {
+    for (let left = 0; left + width <= sheet.cols; left++) {
+      yield form.map(([r, c]) => (top + r) * sheet.cols + left + c);
+    }
+  }
+}
+
+/**
+ * How many places on the sheet off the holes the forms lie on, without making them: two forms,
+ * each at its grid's corner, never lie on the same cells.
+ */
+function fitsOf(sheet: Sheet, forms: readonly (readonly Square[])[]): number {
+  let fits = 0;
+  for (const form of forms) {
+    const [height, width] = spans(form);
+    if (sheet.holes.size === 0) {
+      fits += Math.max(0, sheet.rows - height + 1) * Math.max(0, sheet.cols - width + 1);
+      continue;
+    }
+    for (let top = 0; top + height <= sheet.rows; top++) {
+      for (let left = 0; left + width <= sheet.cols; left++) {
+        if (!form.some(([r, c]) => sheet.holes.has((top + r) * sheet.cols + left + c))) fits++;
+      }
+    }
+  }
+  return fits;
+}
+
 /** Every place on the sheet off the holes where one of the forms lies, each once, in order. */
 function placingsOf(sheet: Sheet, all: readonly (readonly Square[])[]): number[][] {
   const found = new Map<string, number[]>();
   for (const form of all) {
-    const height = Math.max(...form.map(([r]) => r)) + 1;
-    const width = Math.max(...form.map(([, c]) => c)) + 1;
-    for (let top = 0; top + height <= sheet.rows; top++) {
-      for (let left = 0; left + width <= sheet.cols; left++) {
-        const cells = form.map(([r, c]) => (top + r) * sheet.cols + left + c);
-        if (cells.some((cell) => sheet.holes.has(cell))) continue;
-        found.set(cells.join(","), cells);
-      }
+    for (const cells of placesOn(sheet, form)) {
+      if (cells.some((cell) => sheet.holes.has(cell))) continue;
+      found.set(cells.join(","), cells);
     }
   }
   return [...found.values()].sort((a, b) => {
@@ -128,10 +167,47 @@ function placingsOf(sheet: Sheet, all: readonly (readonly Square[])[]): number[]
   });
 }
 
+// The places of each scene's figures, by its parameters. They are made the first time a state needs
+// them, not as the scene is read: on a large sheet they are a hundred thousand and more, and a scene
+// whose first state's moves pass the limit of work stops on their count alone.
+const placesByOptions = new WeakMap<PolyominoOptions, Places>();
+
+/**
+ * The places of the scene's figures, each its cells by index, as a state's figures name them. The
+ * sheet is the one the options were read by: the places are kept by the options alone.
+ */
+export function placesOf(sheet: Sheet, options: PolyominoOptions): Places {
+  let places = placesByOptions.get(options);
+  if (places === undefined) {
+    const placings = placingsOf(sheet, options.forms);
+    places = { placings, placed: new Map(placings.map((placing, i) => [placing.join(","), i])) };
+    placesByOptions.set(options, places);
+  }
+  return places;
+}
+
 /** The figures a state has laid, by their places, and the cells they cover. */
 export interface Laid {
   readonly figures: readonly number[];
   readonly covered: ReadonlySet<number>;
+}
+
+// The places still free in each state, by its figures read, which the count of its moves and their
+// list share.
+const freeByLaid = new WeakMap<Laid, readonly number[]>();
+
+/** The places of the state's figures that no figure laid covers a cell of, by their indices. */
+function freeOf(sheet: Sheet, options: PolyominoOptions, laid: Laid): readonly number[] {
+  let free = freeByLaid.get(laid);
+  if (free === undefined) {
+    const found: number[] = [];
+    placesOf(sheet, options).placings.forEach((placing, i) => {
+      if (placing.every((cell) => !laid.covered.has(cell))) found.push(i);
+    });
+    free = found;
+    freeByLaid.set(laid, free);
+  }
+  return free;
 }
 
 // The figures of each state read so far, by the array of its member "polyomino", for each scene's
@@ -164,6 +240,8 @@ export function laidOf(sheet: Sheet, options: PolyominoOptions, state: State): L
 
 function readLaid(sheet: Sheet, options: PolyominoOptions, value: readonly Json[]): Laid | null {
   if (value.length > options.pieces) return null;
+  if (value.length === 0) return { figures: [], covered: new Set() };
+  const { placed } = placesOf(sheet, options);
   const figures: number[] = [];
   const covered = new Set<number>();
   let last = -1;
@@ -172,7 +250,7 @@ function readLaid(sheet: Sheet, options: PolyominoOptions, value: readonly Json[
     const cells = figure.map((name) =>
       typeof name === "string" ? cellAt(sheet, name) : undefined,
     );
-    const placing = options.placed.get(cells.join(","));
+    const placing = placed.get(cells.join(","));
     const first = cells[0];
     if (placing === undefined || first === undefined || first <= last) return null;
     for (const cell of cells as number[]) {
@@ -187,10 +265,11 @@ function readLaid(sheet: Sheet, options: PolyominoOptions, value: readonly Json[
 
 /** The member of the state with the figures given, by their places. */
 function laidJson(sheet: Sheet, options: PolyominoOptions, figures: readonly number[]): Json {
+  const { placings } = placesOf(sheet, options);
   return [...figures]
     .sort((a, b) => a - b)
     .map((placing) =>
-      (options.placings[placing] as readonly number[]).map((cell) => cellName(sheet, cell)),
+      (placings[placing] as readonly number[]).map((cell) => cellName(sheet, cell)),
     );
 }
 
@@ -352,16 +431,14 @@ export const polyomino: Operation<PolyominoOptions> = {
       cells === undefined
         ? shapes.flatMap((shape) => forms(shape, flags.turn, flags.flip))
         : everyShape(cells);
-    const placings = placingsOf(sheet, all);
-    if (placings.length === 0) {
+    // Shapes given may turn into one another, so a form is kept once.
+    const once = [...new Map(all.map((form) => [formKey(form), form])).values()];
+    const fits = fitsOf(sheet, once);
+    if (fits === 0) {
       errors.push({ path, message: "no figure fits on the sheet off its holes" });
       return undefined;
     }
-    return {
-      pieces,
-      placings,
-      placed: new Map(placings.map((placing, i) => [placing.join(","), i])),
-    };
+    return { pieces, forms: once, fits };
   },
 
   start: (): Json => [],
@@ -377,8 +454,9 @@ export const polyomino: Operation<PolyominoOptions> = {
       if (cell === undefined) return refuse("no-cell");
       const laid = laidOf(sheet, options, state);
       if (laid === undefined) return refuse("no-figures");
+      const { placings } = placesOf(sheet, options);
       const figures = laid.figures.filter(
-        (placing) => !(options.placings[placing] as readonly number[]).includes(cell),
+        (placing) => !(placings[placing] as readonly number[]).includes(cell),
       );
       if (figures.length === laid.figures.length) return refuse("not-laid");
       return { ok: true, state: { ...state, polyomino: laidJson(sheet, options, figures) } };
@@ -392,7 +470,7 @@ export const polyomino: Operation<PolyominoOptions> = {
     if (laid === undefined) return refuse("no-figures");
     if (laid.figures.length >= options.pieces) return refuse("all-laid");
     if (cells.some((cell) => sheet.holes.has(cell))) return refuse("hole");
-    const placing = options.placed.get([...cells].sort((a, b) => a - b).join(","));
+    const placing = placesOf(sheet, options).placed.get([...cells].sort((a, b) => a - b).join(","));
     if (placing === undefined || new Set(cells).size !== cells.length) return refuse("not-a-shape");
     if (cells.some((cell) => laid.covered.has(cell))) return refuse("overlap");
     return {
@@ -407,9 +485,20 @@ export const polyomino: Operation<PolyominoOptions> = {
     if (laid === undefined || laid.figures.length >= options.pieces) {
       return [];
     }
-    return options.placings
-      .filter((placing) => placing.every((cell) => !laid.covered.has(cell)))
-      .map((placing) => ({ lay: { cells: placing.map((cell) => cellName(sheet, cell)) } }));
+    const { placings } = placesOf(sheet, options);
+    return freeOf(sheet, options, laid).map((i) => ({
+      lay: { cells: (placings[i] as readonly number[]).map((cell) => cellName(sheet, cell)) },
+    }));
+  },
+
+  // The first state's places are counted from the forms, so that a scene whose first state passes
+  // the limit of work stops before they are made.
+  leastMoves(sheet, options, state) {
+    const laid = laidOf(sheet, options, state);
+    if (laid === undefined || laid.figures.length >= options.pieces) {
+      return 0;
+    }
+    return laid.figures.length === 0 ? options.fits : freeOf(sheet, options, laid).length;
   },
 };
 
@@ -569,7 +658,7 @@ function sameShape(sheet: Sheet, goal: Figures, state: State): State[] {
   if (goal.polyomino === undefined || figure === undefined) {
     return [state];
   }
-  const squares = (goal.polyomino.placings[figure] as readonly number[]).map(
+  const squares = (placesOf(sheet, goal.polyomino).placings[figure] as readonly number[]).map(
     (cell): Square => [Math.floor(cell / sheet.cols), cell % sheet.cols],
   );
   return placingsOf(sheet, forms(squares, true, true)).map((cells) => ({

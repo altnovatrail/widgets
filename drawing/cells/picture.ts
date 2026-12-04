@@ -7,7 +7,7 @@ import { cutsOf } from "../../kinds/cells/cut.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { foldLines, type PaperOptions } from "../../kinds/cells/paper.js";
 import { isClosed, type PathEnd, type PathOptions, pathOf } from "../../kinds/cells/path.js";
-import { laidOf, type PolyominoOptions } from "../../kinds/cells/polyomino.js";
+import { laidOf, type PolyominoOptions, placesOf } from "../../kinds/cells/polyomino.js";
 import { cellAt, cellName, type Mark, marksOf, type State } from "../../kinds/cells/sheet.js";
 import { type GridNode, nodeAt, type Side, sideAt, sideCells } from "../../kinds/cells/side.js";
 import { countedOf, isLeft, type SieveOptions } from "../../kinds/cells/sieve.js";
@@ -358,7 +358,7 @@ export function picture(scene: Scene, state: State): Picture {
       : {
           covered: laid?.covered ?? new Set<number>(),
           figures: (laid?.figures ?? []).map(
-            (placing) => figureOptions.placings[placing] as readonly number[],
+            (placing) => placesOf(sheet, figureOptions).placings[placing] as readonly number[],
           ),
         }),
   };

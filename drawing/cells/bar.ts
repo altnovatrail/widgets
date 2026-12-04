@@ -1,6 +1,7 @@
 // The bar over the sheet: the learner's undo and reset, the switch of the view, what the drawing
 // says of a move refused or a cell reached by keys, and what the solver says. Ctrl or Cmd with Z
-// undoes anywhere in the widget.
+// undoes anywhere in the widget, in any layout of the keyboard.
+import { keyLetter } from "../keys.js";
 import type { Language } from "./text.js";
 import { text } from "./text.js";
 
@@ -45,7 +46,7 @@ export function bar(doc: Document, acts: Acts): Bar {
   element.append(undo, reset, view, status, solver);
   const keys = (event: KeyboardEvent) => {
     const chord = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey;
-    if (chord && event.key.toLowerCase() === "z") {
+    if (chord && keyLetter(event.key, event.code) === "z") {
       event.preventDefault();
       acts.undo();
     }

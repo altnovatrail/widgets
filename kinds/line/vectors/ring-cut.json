@@ -1,0 +1,104 @@
+{
+  "description": "A ring of six places, a necklace, cut into three pieces: it has no end, so a cut at any place is taken, the first opens it into one piece, and the fewest cuts that leave three pieces are 3, as many as the pieces. A cut where the ring is cut already is refused.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "closed": true
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "pieces": 3
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "cuts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 1
+          }
+        },
+        "refused": "cut"
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 6
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 3, 6]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "at": 1
+          }
+        },
+        {
+          "cut": {
+            "at": 2
+          }
+        },
+        {
+          "cut": {
+            "at": 3
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "cuts": [1, 2, 3]
+      }
+    ]
+  }
+}

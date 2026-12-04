@@ -1,0 +1,177 @@
+{
+  "description": "The task gaps-34-d3-5: a boy on the first of 21 slabs jumps along the path, always skipping one slab; how many jumps to the last slab? The fewest jumps of two places, 10: the jumper takes a line too long for posts.",
+  "scene": {
+    "line": {
+      "places": 21,
+      "first": 1
+    },
+    "operations": {
+      "jump": {
+        "from": 1,
+        "step": 2
+      }
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "at": 21
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "at": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 9
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 11
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 13
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 15
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 17
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 19
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 21
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "witness": {
+      "path": [
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "at": 21
+      }
+    ]
+  }
+}

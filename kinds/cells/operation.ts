@@ -43,6 +43,12 @@ export interface Operation<Options = unknown> {
   /** What every move of the operation to try from the state holds, in a fixed order. */
   moves(sheet: Sheet, options: Options, state: State): readonly Json[];
   /**
+   * At least how many moves the operation lists from the state, counted without listing them, as
+   * the kind's leastMoves has it: an operation one of whose states may have tens of thousands of
+   * moves gives it, never more than moves lists.
+   */
+  leastMoves?(sheet: Sheet, options: Options, state: State): number;
+  /**
    * What a move from the state reads and writes of the operation's member that the member leaves
    * out, in characters as the state's canonical key would write it, as the kind's implied has it.
    */

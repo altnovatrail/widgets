@@ -153,6 +153,9 @@ describe("the release's files", () => {
         "cells.html",
         "cells.bundle.json",
         "cells.handles.json",
+        "line.html",
+        "line.bundle.json",
+        "line.handles.json",
         LIST,
         "LICENSE",
         "SHA256SUMS",
@@ -167,6 +170,12 @@ describe("the release's files", () => {
         readFileSync(new URL("../kinds/cells/cells.handles.json", import.meta.url), "utf8"),
       );
       expect(readFileSync(join(out, "cells.html"), "utf8")).toMatch(/^<!doctype html>/);
+      const lineFile = JSON.parse(readFileSync(join(out, "line.bundle.json"), "utf8"));
+      expect(validateBundleFile(lineFile)).toBe(true);
+      expect(lineFile).toMatchObject({
+        kind: "line",
+        digest: `sha256:${sha256(join(out, "line.html"))}`,
+      });
       expect(JSON.parse(readFileSync(join(out, LIST), "utf8"))).toEqual({ withdrawn: [] });
       expect(readFileSync(join(out, "SHA256SUMS"), "utf8")).toBe(
         files

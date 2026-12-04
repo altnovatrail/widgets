@@ -1,0 +1,246 @@
+// The handles of line through the shell, in Node with a drawing that lays nothing: the file keeps
+// the schema of handles and leads with the shell's own; a handle plays each operation's moves as
+// the rules do, every scene vector's moves among them; the solver's showings and the count reach
+// the drawing; and on a task's scene in child mode every handle of the class solve is refused.
+import { readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+import type { Json } from "../../cores/kind.ts";
+import type { Move, Scene } from "../../kinds/line/kind.ts";
+import file from "../../kinds/line/line.handles.json" with { type: "json" };
+import type { State } from "../../kinds/line/line.ts";
+import { registry } from "../../kinds/line/registry.ts";
+import { Handles } from "../../shell/handles.ts";
+import type {
+  Answers,
+  Drawing,
+  DrawnPart,
+  HandleSpec,
+  Settings,
+  Surface,
+  View,
+} from "../../shell/widget.ts";
+import {
+  fileOfHandles,
+  openShell,
+  playEveryVector,
+  type Vector,
+  vectorsWithStart,
+} from "../handles.fixture.ts";
+import type { Shown } from "../solver.ts";
+import { lineHandles } from "./handles.ts";
+import { layout } from "./layout.ts";
+import { picture, stageParts } from "./picture.ts";
+import * as show from "./show.ts";
+import type { Counting, Showings } from "./showing.ts";
+import { lineWidget } from "./widget.ts";
+
+type Node = { readonly [keyword: string]: unknown };
+const read = (url: URL): Node => JSON.parse(readFileSync(url, "utf8")) as Node;
+const kindSchema = read(new URL("../../kinds/line/line.schema.json", import.meta.url));
+const specs = file.handles as readonly unknown[] as readonly HandleSpec[];
+
+// A drawing that lays nothing: its parts are the stage's, and it records the showings.
+class Stand implements Drawing<Scene, State, Move>, Showings {
+  view?: View<Scene, State, Move>;
+  readonly counted: Counting[] = [];
+  readonly solved: { shown: Shown; answers: Answers<State, Move>; version: number }[] = [];
+  start(view: View<Scene, State, Move>): void {
+    this.view = view;
+  }
+  show(view: View<Scene, State, Move>): void {
+    this.view = view;
+  }
+  settings(_settings: Settings): void {}
+  parts(): readonly DrawnPart[] {
+    const view = this.view as View<Scene, State, Move>;
+    const shown = picture(view.scene, view.state);
+    return stageParts(shown, layout(view.scene.line, 640), "en").map((part) => ({
+      id: part.id,
+      label: part.label,
+      box: part.box,
+      look: part.look,
+    }));
+  }
+  size() {
+    return { ratio: 4 };
+  }
+  highlight(): void {}
+  clear(): void {}
+  camera(): void {}
+  count(what: Counting): void {
+    this.counted.push(what);
+  }
+  solver(shown: Shown, answers: Answers<State, Move>, version: number): void {
+    this.solved.push({ shown, answers, version });
+  }
+}
+
+async function opened(params: Record<string, unknown>) {
+  let stand: Stand | undefined;
+  const widget = await openShell(
+    lineWidget((_surface: Surface<Move>) => {
+      stand = new Stand();
+      return stand;
+    }),
+    params,
+  );
+  return { ...widget, stand: () => stand as Stand };
+}
+
+// The handle that plays a move, and its arguments: a jump's way is its argument direction.
+function handleOf(move: Move): { readonly name: string; readonly args: Json } {
+  const operations = Object.keys(move);
+  // A move of no operation, or of two, no handle makes.
+  if (operations.length !== 1) return { name: "", args: {} };
+  const operation = operations[0] as string;
+  const inner = move[operation] as Json;
+  if (operation === "jump") return { name: "jump", args: { direction: inner } };
+  return { name: operation, args: inner };
+}
+
+const vectors = vectorsWithStart<Scene, State, Move>(
+  new URL("../../kinds/line/vectors/", import.meta.url),
+);
+const vector = (name: string) =>
+  vectors.find((v) => v.name === name)?.vector as Vector<Scene, State, Move>;
+
+fileOfHandles("line", file, new Handles(lineWidget(() => new Stand())).list(), lineHandles, show);
+
+describe("the arguments of the handles of line", () => {
+  test("names a place as the kind's schema does, and a jump by the kind's ways", () => {
+    const defs = kindSchema.$defs as { place: { minimum: number; maximum: number } };
+    const argument = (handle: string, name: string) =>
+      (specs.find((h) => h.name === handle)?.inputSchema.properties as Node | undefined)?.[name];
+    for (const name of ["post", "cut"]) {
+      expect(argument(name, "at"), name).toMatchObject({
+        type: "integer",
+        minimum: defs.place.minimum,
+        maximum: defs.place.maximum,
+      });
+    }
+    // The ways a jump's move takes in the kind's schema are the ways of its handle.
+    const ways = JSON.stringify(kindSchema).match(/"enum":(\["forward","back"\])/)?.[1];
+    expect(ways).toBeDefined();
+    expect(argument("jump", "direction")).toMatchObject({ enum: JSON.parse(ways as string) });
+  });
+
+  test("has a handle for the moves of every operation of the registry", () => {
+    const moved = new Set(
+      vectors.flatMap(({ vector }) =>
+        vector.sequences.flat().map((step) => Object.keys(step.move)[0]),
+      ),
+    );
+    const operations = registry.operations.map((operation) => operation.name);
+    for (const operation of operations) expect(moved, operation).toContain(operation);
+    const moveHandles = lineHandles.filter(
+      (handle) => handle.class === "solve" && !handle.name.startsWith("show_"),
+    );
+    expect(moveHandles.map((handle) => handle.name)).toEqual(operations);
+  });
+});
+
+describe("the handles of line through the shell", () => {
+  test("play every scene vector's moves as the rules do, in grown-up mode", async () => {
+    const played = await playEveryVector(vectors, () => lineWidget(() => new Stand()), handleOf);
+    expect(played).toBeGreaterThan(20);
+  });
+
+  test("refuse every handle of the class solve on a task's scene in child mode", async () => {
+    const widget = await opened({
+      scene: vector("cases.json").scene as unknown as Json,
+      mode: "child",
+    });
+    const args: Record<string, Json> = {
+      post: { at: 2 },
+      cut: { at: 2 },
+      jump: { direction: "forward" },
+      show_count: { of: "gaps" },
+    };
+    for (const handle of lineHandles) {
+      const answer = await widget.call(handle.name, args[handle.name] ?? {}, 0);
+      expect(answer, handle.name).toMatchObject(
+        handle.class === "solve"
+          ? { outcome: "refused", version: 0, reason: "not-allowed" }
+          : { outcome: "done", version: 0 },
+      );
+    }
+    expect(widget.stand().counted).toEqual(["gaps"]);
+    expect(widget.stand().solved).toEqual([]);
+  });
+
+  test("count the posts or the gaps, and refuse a count of anything else", async () => {
+    const widget = await opened({
+      scene: vector("cases.json").scene as unknown as Json,
+      mode: "child",
+    });
+    expect(await widget.call("show_count", { of: "posts" }, 0)).toMatchObject({ outcome: "done" });
+    for (const args of [{}, { of: "places" }, { of: "posts", more: 1 }] as readonly Json[]) {
+      expect(await widget.call("show_count", args, 0), JSON.stringify(args)).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+    }
+    expect(widget.stand().counted).toEqual(["posts"]);
+  });
+
+  test("show the solver's answers at the state now, in grown-up mode", async () => {
+    const widget = await opened({ scene: vector("ring-jump.json").scene as unknown as Json });
+    expect(await widget.call("jump", { direction: "forward" }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    const shows = ["best_path", "outcomes", "distance", "graph"] as const;
+    for (const shown of shows) {
+      expect(await widget.call(`show_${shown}`, {}, 1), shown).toMatchObject({
+        outcome: "done",
+        version: 1,
+      });
+    }
+    const solved = widget.stand().solved;
+    expect(solved.map(({ shown, version }) => [shown, version])).toEqual(
+      shows.map((shown) => [shown, 1]),
+    );
+    const answers = solved[0]?.answers as Answers<State, Move>;
+    // From 0 the jumper reaches 1 by five jumps of 5 forward, or by seven back: one forward made,
+    // four are left.
+    expect(answers.distance).toBe(4);
+    expect(answers.best.map((stage) => stage.move)).toEqual(Array(4).fill({ jump: "forward" }));
+    expect(answers.next.map((next) => [next.move, next.outcome])).toEqual([
+      [{ jump: "forward" }, "closer"],
+      [{ jump: "back" }, "farther"],
+    ]);
+  });
+
+  test("refuse a showing of the solver where the scene has no goal, or a move the rules refuse", async () => {
+    const widget = await opened({ scene: vector("cases.json").scene as unknown as Json });
+    expect(await widget.call("show_best_path", {}, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "no-goal",
+    });
+    expect(await widget.call("post", { at: 5 }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "taken",
+    });
+    expect(await widget.call("jump", { direction: "back" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "no-back",
+    });
+    expect(await widget.call("jump", { direction: "up" }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(widget.stand().solved).toEqual([]);
+  });
+
+  test("play and show in a lesson's segment in child mode", async () => {
+    const widget = await opened({
+      mode: "child",
+      segment: {
+        scenes: { fence: vector("gaps-12-d1-1.json").scene as unknown as Json },
+        steps: [{ scene: "fence", moves: [] }],
+      },
+    });
+    expect(await widget.call("post", { at: 1 }, 0)).toMatchObject({ outcome: "done" });
+    expect(await widget.call("show_distance", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(widget.stand().solved[0]?.answers.distance).toBe(5);
+  });
+});

@@ -1,0 +1,121 @@
+{
+  "description": "The task gaps-12-d1-4: Tom reads his book from page 3 to page 7, both included; how many pages? A post on a page marks it read, and the fewest marks on every page from 3 to 7 are 5, not the 4 that 7 - 3 gives.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1
+    },
+    "operations": {
+      "post": {}
+    },
+    "goal": {
+      "every": {
+        "from": 3,
+        "to": 7
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "post": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [3, 4, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 6
+          }
+        },
+        "state": {
+          "posts": [3, 4, 5, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "post": {
+            "at": 7
+          }
+        },
+        "state": {
+          "posts": [3, 4, 5, 6, 7]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "post": {
+            "at": 3
+          }
+        },
+        {
+          "post": {
+            "at": 4
+          }
+        },
+        {
+          "post": {
+            "at": 5
+          }
+        },
+        {
+          "post": {
+            "at": 6
+          }
+        },
+        {
+          "post": {
+            "at": 7
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [3, 4, 5, 6, 7]
+      }
+    ]
+  }
+}

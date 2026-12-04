@@ -37,12 +37,13 @@ export default defineConfig({
       // compare and sum up is worked out in modules of their own, which the tests cover.
       exclude: [
         "**/*.test.ts",
+        "**/*.fixture.ts",
         "**/*.engines.ts",
         "**/*.check.ts",
         "scripts/look.ts",
         "scripts/compare-prototype.ts",
         "scripts/frame-time.ts",
-        "drawing/*/tableDrawing.ts",
+        "drawing/*/*Drawing.ts",
         "drawing/*/bar.ts",
         "drawing/*/main.ts",
         "template/dice/drawing.ts",

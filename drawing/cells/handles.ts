@@ -5,36 +5,17 @@
 // in the file of handles.
 import type { Json } from "../../cores/kind.js";
 import type { Move } from "../../kinds/cells/kind.js";
-import type { Answer, Arguments } from "../../shell/widget.js";
+import type { Arguments } from "../../shell/widget.js";
+import { moveHandle, solverHandle } from "../handles.js";
 import { type CellsHandle, showNames, spec, turnCamera } from "./show.js";
 import type { Shown } from "./showing.js";
 
-// A handle that plays the move its arguments make, by the kind's rules, as the tutor's.
-function move(name: string, made: (args: Arguments) => Move): CellsHandle {
-  return {
-    ...spec(name),
-    run(args, hand): Answer {
-      const taken = hand.play(made(args));
-      return taken.ok ? { ok: true } : taken;
-    },
-  };
-}
+const move = (name: string, made: (args: Arguments) => Move): CellsHandle =>
+  moveHandle(spec(name), made);
+const showing = (name: string, shown: Shown): CellsHandle => solverHandle(spec(name), shown);
 
 // A move of an operation whose move is its arguments as they are.
 const as = (operation: string) => (args: Arguments) => ({ [operation]: args }) as Move;
-
-// A handle that shows what the solver computes at the state now, where the scene has a goal.
-function showing(name: string, shown: Shown): CellsHandle {
-  return {
-    ...spec(name),
-    run(_args, hand): Answer {
-      const solved = hand.solver();
-      if (!solved.ok) return solved;
-      hand.drawing.solver(shown, solved.answers, hand.version);
-      return { ok: true };
-    },
-  };
-}
 
 /** The handles of cells beside the shell's, in the order of their file. */
 export const cellsHandles: readonly CellsHandle[] = [

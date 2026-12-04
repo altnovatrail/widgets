@@ -1,0 +1,227 @@
+// The line of the kind line: places in a row, numbered from the scene's first number on, each a
+// spacing from the next, and the posts that stand on places; open, or closed into a ring, whose
+// last place is next to its first, as bushes round a flowerbed or a fence round a garden. A place
+// is named by its number, as a statement names a floor, a page or a post, so a scene, a move and a
+// task's predicate use the numbers the statement uses; the length between two places is their
+// count of gaps times the spacing, in the statement's own unit — metres, steps, minutes.
+import { divideWithRemainder } from "../../cores/arith.js";
+import { array, integer, isObject, object, pointer } from "../../cores/json.js";
+import type { Json, SceneError } from "../../cores/kind.js";
+
+/** The most places a line holds: the numbers from 0 to 100 among them. */
+export const maxPlaces = 101;
+
+/** The greatest number of a place, the last place's too. */
+export const maxNumber = 10_000;
+
+/** The greatest spacing between two neighbouring places. */
+export const maxSpacing = 10_000;
+
+export interface Line {
+  /** The count of places. */
+  readonly places: number;
+  /** The number of the first place; each next place has the next number. */
+  readonly first: number;
+  /** The length from a place to the next, in the statement's unit. */
+  readonly spacing: number;
+  /** Whether the line is drawn upright, its first place at the bottom: floors, stairs, a well. */
+  readonly vertical: boolean;
+  /** Whether the line is closed into a ring, its last place next to its first. */
+  readonly closed: boolean;
+  /**
+   * The ring's sides, each by its count of gaps, where it is drawn as a figure with corners — a
+   * square flowerbed, a garden's fence —, the first place a corner and each next corner a side on;
+   * null for a round ring and for an open line. It changes no rule.
+   */
+  readonly sides: readonly number[] | null;
+  /** The places a post stands on at the scene's start, by their numbers, in ascending order. */
+  readonly posts: readonly number[];
+}
+
+/** A state of the kind: the posts under "posts", and a member for each operation that keeps one. */
+export type State = { readonly [member: string]: Json };
+
+/** The number of the line's last place. */
+export function lastPlace(line: Line): number {
+  return line.first + line.places - 1;
+}
+
+/**
+ * The number of the place a count of places on from a place, back where the count is negative: on
+ * a ring counted round it, by the core of exact arithmetic; on an open line the plain sum, which
+ * may fall off the line.
+ */
+export function placeOn(line: Line, place: number, by: number): number {
+  if (!line.closed) {
+    return place + by;
+  }
+  return line.first + divideWithRemainder(place - line.first + by, line.places).remainder;
+}
+
+/** Whether a value is the number of a place of the line. */
+export function isPlace(line: Line, value: unknown): value is number {
+  return (
+    Number.isInteger(value) &&
+    (value as number) >= line.first &&
+    (value as number) <= lastPlace(line)
+  );
+}
+
+/** A place of the line, by its number, or undefined with its error added. */
+export function readPlace(
+  line: Line,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): number | undefined {
+  if (!isPlace(line, value)) {
+    errors.push({
+      path,
+      message: `a place of the line, a whole number from ${line.first} to ${lastPlace(line)}`,
+    });
+    return undefined;
+  }
+  return value;
+}
+
+/** A boolean, or undefined with its error added. */
+export function readBoolean(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): boolean | undefined {
+  if (typeof value !== "boolean") {
+    errors.push({ path, message: "true or false" });
+    return undefined;
+  }
+  return value;
+}
+
+/**
+ * Places of the line by their numbers, none twice, in ascending order, or undefined with their
+ * errors added.
+ */
+export function readPlaces(
+  line: Line,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): number[] | undefined {
+  const before = errors.length;
+  const places: number[] = [];
+  array(value, path, errors)?.forEach((item, i) => {
+    const at = pointer(path, i);
+    const place = readPlace(line, item, at, errors);
+    if (place !== undefined && places.includes(place)) {
+      errors.push({ path: at, message: "a place named twice" });
+    } else if (place !== undefined) {
+      places.push(place);
+    }
+  });
+  return errors.length > before || !Array.isArray(value) ? undefined : places.sort((a, b) => a - b);
+}
+
+/** The sides of a ring by their counts of gaps, or undefined with their errors added. */
+function readSides(
+  value: unknown,
+  places: number,
+  path: string,
+  errors: SceneError[],
+): number[] | undefined {
+  const before = errors.length;
+  const sides: number[] = [];
+  array(value, path, errors, 3, maxPlaces)?.forEach((item, i) => {
+    const side = integer(item, pointer(path, i), errors, 1, maxPlaces - 1);
+    if (side !== undefined) sides.push(side);
+  });
+  if (errors.length > before) {
+    return undefined;
+  }
+  if (sides.reduce((sum, side) => sum + side, 0) !== places) {
+    errors.push({ path, message: `the sides' gaps together are the ring's places, ${places}` });
+    return undefined;
+  }
+  return sides;
+}
+
+/** The line of a scene, or undefined with its errors added. */
+export function readLine(value: unknown, path: string, errors: SceneError[]): Line | undefined {
+  const before = errors.length;
+  const o = object(
+    value,
+    path,
+    errors,
+    ["places"],
+    ["first", "spacing", "vertical", "closed", "sides", "posts"],
+  );
+  if (o === undefined) {
+    return undefined;
+  }
+  const places = integer(o.places, pointer(path, "places"), errors, 2, maxPlaces);
+  const first =
+    o.first === undefined ? 0 : integer(o.first, pointer(path, "first"), errors, 0, maxNumber);
+  const spacing =
+    o.spacing === undefined
+      ? 1
+      : integer(o.spacing, pointer(path, "spacing"), errors, 1, maxSpacing);
+  const vertical =
+    o.vertical === undefined ? false : readBoolean(o.vertical, pointer(path, "vertical"), errors);
+  const closed =
+    o.closed === undefined ? false : readBoolean(o.closed, pointer(path, "closed"), errors);
+  if (closed === true && vertical === true) {
+    errors.push({ path: pointer(path, "vertical"), message: "a ring is never drawn upright" });
+  }
+  let sides: number[] | null | undefined = null;
+  if (o.sides !== undefined && closed === false) {
+    errors.push({ path: pointer(path, "sides"), message: "sides only of a ring, a closed line" });
+  } else if (o.sides !== undefined && closed === true && places !== undefined) {
+    sides = readSides(o.sides, places, pointer(path, "sides"), errors);
+  }
+  if (
+    places === undefined ||
+    first === undefined ||
+    spacing === undefined ||
+    vertical === undefined ||
+    closed === undefined ||
+    sides === undefined
+  ) {
+    return undefined;
+  }
+  if (first + places - 1 > maxNumber) {
+    errors.push({ path, message: `the last place's number is at most ${maxNumber}` });
+    return undefined;
+  }
+  const line: Line = { places, first, spacing, vertical, closed, sides, posts: [] };
+  const posts =
+    o.posts === undefined ? [] : readPlaces(line, o.posts, pointer(path, "posts"), errors);
+  return posts === undefined || errors.length > before ? undefined : { ...line, posts };
+}
+
+/**
+ * The numbers of a state's member, a list of places, each once, in ascending order. A list that is
+ * no array, an item that is no place of the line and a place named again count as none, and the
+ * order the list gives is not read: a state reported from outside the kind may hold any of them,
+ * and no rule counts it.
+ */
+export function placesOf(line: Line, state: State, member: string): readonly number[] {
+  const value = state[member];
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const places = new Set(value.filter((item): item is number => isPlace(line, item)));
+  return [...places].sort((a, b) => a - b);
+}
+
+/** The places with one more, in ascending order: a new array, the old one left as it was. */
+export function withPlace(places: readonly number[], place: number): number[] {
+  return [...places, place].sort((a, b) => a - b);
+}
+
+/** The move's member "at", a place of the line, or undefined where the move holds no such place. */
+export function moveAt(line: Line, move: Json): number | undefined {
+  if (!isObject(move)) {
+    return undefined;
+  }
+  const keys = Object.keys(move);
+  return keys.length === 1 && keys[0] === "at" && isPlace(line, move.at) ? move.at : undefined;
+}

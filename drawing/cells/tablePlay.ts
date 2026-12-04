@@ -1,8 +1,8 @@
-// The sheet on the canvas as it plays, worked out apart from the document: the place the eye stands
-// at, its move to the other and its turn by a drag off the sheet or by the tutor, the framing, the
-// flap a fold or a drag turns and the paint that comes on, the pieces with the one chosen, dragged
-// or going to its cell, the figures laid, carried or being drawn, what a pointer touches through
-// the inverse ray — a side to cut among them —, and the parts' boxes. Time is the caller's, in
+// The sheet on the canvas as it plays, worked out apart from the document: the flap a fold or a drag
+// turns and the paint that comes on, the piece chosen, dragged or going to its cell, the figures
+// laid, carried or being drawn, the path drawn on from its end, what a pointer touches through the
+// inverse ray — a side to cut among them —, and the parts' boxes. The eye and the framing are
+// `tableEye.ts`'s; what an operation lays and plays is its own module's. Time is the caller's, in
 // milliseconds: the canvas's module gives each frame the time it is drawn at and replays the list
 // it gets back.
 import type { Move } from "../../kinds/cells/kind.js";
@@ -14,24 +14,11 @@ import type { Mark, TurnTo } from "./showing.js";
 import { advance, dragFlap, type Flap, folding, inkProgress, release, SPRING } from "./spring.js";
 import {
   type Area,
-  type Camera,
-  cameraOf,
   cellArea,
   cellAt,
-  centre,
   chooseLine,
   dragStarted,
-  easeFit,
-  eyeOf,
-  type Fit,
-  framing,
   inset,
-  leastSide,
-  MOVE,
-  orbit,
-  PRESETS,
-  type Preset,
-  presetAt,
   project,
   rayPaper,
   sideCells,
@@ -40,257 +27,25 @@ import {
   tabAt,
   tabPoint,
   tabSpots,
-  turned,
   type Vec2,
   type Vec3,
 } from "./table.js";
+import { type CanvasSize, type Position, TableEye } from "./tableEye.js";
+import { figuresOf, passing } from "./tableFigures.js";
+import type { Item } from "./tableItems.js";
 import {
-  type Item,
   LIGHTING,
   type Lighting,
   markList,
-  PATH_END,
-  ringed,
-  type TableFigure,
   type TableFlap,
-  type TablePath,
-  type TablePiece,
   type TableSheet,
   tableList,
-  type Written,
 } from "./tableList.js";
+import { aside, COUNTER, type Written, written } from "./tableNumbers.js";
+import { follows, PATH, pathAsked, pathLine } from "./tablePath.js";
+import { pieceSpots, piecesAt, type Slide, slideTime } from "./tablePieces.js";
+import { nearSide } from "./tableSides.js";
 import { type Language, lineLabel, pieceLabel, placeLabel } from "./text.js";
-
-/** Where the eye stands: on the table, as the prototype has it, or straight above the sheet. */
-export type Position = keyof typeof PRESETS;
-
-/** How far from a cell's middle, in cells, a tap names none of its sides: a square of 0.3 about it. */
-export const MIDDLE = 0.15;
-
-/**
- * The side of a cell a tap at a point of the plane lies nearest, where the scene cuts, of those
- * between two cells: the cell's whole square is their targets, split by nearness — by its
- * diagonals where all four lie between cells —, so that a side takes a share of both its cells
- * however small they are laid, and a cell on the border gives its outer share to its inner sides;
- * none in the middle, where the nearest is unsure, nor on a sheet of one cell.
- */
-export function nearSide(rows: number, cols: number, index: number, w: Vec3): Toward | undefined {
-  const [x, y] = centre(rows, cols, index);
-  const [dx, dy] = [w[0] - x, w[1] - y];
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < MIDDLE) return undefined;
-  const [row, col] = [Math.floor(index / cols), index % cols];
-  const sides: readonly [Toward, boolean, number][] = [
-    ["right", col + 1 < cols, 0.5 - dx],
-    ["left", col > 0, 0.5 + dx],
-    ["top", row > 0, 0.5 - dy],
-    ["bottom", row + 1 < rows, 0.5 + dy],
-  ];
-  let nearest: Toward | undefined;
-  let distance = Number.POSITIVE_INFINITY;
-  for (const [toward, between, d] of sides) {
-    if (between && d < distance) {
-      nearest = toward;
-      distance = d;
-    }
-  }
-  return nearest;
-}
-
-/**
- * The longer side, in cells, from which a sheet is first seen from above at any width: on the
- * table, at a phone's width, the far row of a larger sheet is laid smaller than a word at the
- * drawing's least size. A frame takes as long from either place, so its time sets no bound of its
- * own.
- */
-export const ABOVE_FROM = 10;
-
-/** The canvas's width to its height, the prototype's, which the widget asks the host for. */
-export const RATIO = 16 / 10;
-
-/** The least side of a pointer's target that WCAG 2.2 asks, in CSS pixels. */
-export const TARGET = 24;
-
-/**
- * Where the eye first stands over a sheet: above a large one; above a smaller one too where, on a
- * canvas of the width in CSS pixels and the proportion the widget asks, the table lays a cell
- * under a pointer's target and above lays none, so that a narrow widget gives a finger cells it
- * can take; on the table otherwise, and wherever the width is not known yet. The proportion, not
- * the canvas's height as it is: until the host gives the widget the height it asks, the canvas
- * fills whatever room the host first gave.
- */
-export function firstPosition(rows: number, cols: number, width = 0): Position {
-  if (Math.max(rows, cols) >= ABOVE_FROM) return "above";
-  if (width <= 0) return "table";
-  const least = (p: Position) => leastSide(rows, cols, PRESETS[p], width, width / RATIO);
-  return least("table") < TARGET && least("above") >= TARGET ? "above" : "table";
-}
-
-/** How long a piece takes to go to its cell, in milliseconds. */
-export const SLIDE = 280;
-
-// Slow at both ends.
-function ease(t: number): number {
-  const x = Math.min(1, Math.max(0, t));
-  return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
-}
-
-/**
- * How long the counter takes to count its way along a table, by the cells it counts: a piece's
- * time for one, longer by a step's time for each one more, and never longer than the longest.
- */
-export const COUNT_STEP = 60;
-export const COUNT_LONGEST = 1000;
-
-/** The piece that counts its way along a table, in the reading order, as it goes to its cell. */
-const COUNTER = "counter";
-
-/** The path's end, which a tap chooses as a piece and a drag from it draws the path on. */
-const PATH = "path";
-
-/**
- * How far past a side of the path's end, in cells, a drag from it goes before it steps across:
- * a finger wavering on the side steps no way and back.
- */
-export const STEP_PAST = 0.2;
-
-/**
- * The cells a drag from the path's end steps onto as it reaches a point of the plane, in order: along
- * the row or the column the point lies in — the end's own, the point no farther across than half a
- * cell —, to the cell the point lies in, each one once the point is STEP_PAST into it, so that a
- * quick drag along a row steps through every cell it passed; none where the point lies off both,
- * as it does past a corner, until it comes into a row or a column of the end.
- */
-export function pathSteps(rows: number, cols: number, end: number, at: Vec3): readonly number[] {
-  const [x, y] = centre(rows, cols, end);
-  const dx = at[0] - x;
-  const dy = at[1] - y;
-  const across = Math.abs(dx) >= Math.abs(dy);
-  if (Math.abs(across ? dy : dx) >= 0.5) return [];
-  const along = across ? dx : dy;
-  const n = Math.floor(Math.abs(along) + 0.5 - STEP_PAST);
-  const [row, col] = [Math.floor(end / cols), end % cols];
-  const cells: number[] = [];
-  for (let k = 1; k <= n; k++) {
-    // The plane's y runs toward the far edge, the rows' the other way.
-    const r = across ? row : row - Math.sign(along) * k;
-    const c = across ? col + Math.sign(along) * k : col;
-    if (r < 0 || r >= rows || c < 0 || c >= cols) break;
-    cells.push(r * cols + c);
-  }
-  return cells;
-}
-
-/**
- * Whether a change of the path is a drag's own — a step it asked, the step back it asked, or none,
- * as a refusal lays the state again —, counting the steps it may take back; a step back lets its
- * step be asked again.
- */
-function follows(
-  pressed: Pressed,
-  before: readonly number[] | undefined,
-  after: readonly number[] | undefined,
-): boolean {
-  if (before === undefined || after === undefined) return false;
-  const [short, long] = before.length <= after.length ? [before, after] : [after, before];
-  if (long.length - short.length > 1 || short.some((cell, i) => long[i] !== cell)) return false;
-  const last = (cells: readonly number[]) => cells[cells.length - 1];
-  if (after.length > before.length) {
-    if (!pressed.asked.has(`${last(before)}>${last(after)}`)) return false;
-    pressed.drew += 1;
-  } else if (after.length < before.length) {
-    if (!pressed.backing) return false;
-    pressed.backing = false;
-    pressed.drew -= 1;
-    pressed.asked.delete(`${last(after)}>${last(before)}`);
-  }
-  return true;
-}
-
-/** How long a piece takes to go from a cell to another, in milliseconds. */
-export function slideTime(counts: boolean, from: number, to: number): number {
-  if (!counts) return SLIDE;
-  return Math.min(COUNT_LONGEST, SLIDE + COUNT_STEP * Math.max(0, Math.abs(to - from) - 1));
-}
-
-/**
- * Where the counter stands on its way from a cell to another, at t from 0 to 1, on the plane: it
- * counts along the reading order through each cell between, and where it passes a row's end it
- * goes on until its middle is half a cell past the sheet's right edge, and comes in from half a
- * cell before the left edge to the next row's first cell — back the other way where it counts
- * back —, so that the learner sees the count carried into the next row.
- */
-export function countedAt(rows: number, cols: number, from: number, to: number, t: number): Vec3 {
-  const s = from + (to - from) * Math.min(1, Math.max(0, t));
-  const row = Math.floor(s / cols);
-  const along = s - row * cols;
-  const [x0, y0] = centre(rows, cols, row * cols);
-  if (along <= cols - 1) return [x0 + along, y0, 0];
-  // Past the row's last cell, a cell's way in each half: out of this row, then into the next.
-  const past = along - (cols - 1);
-  return past < 0.5 ? [x0 + cols - 1 + 2 * past, y0, 0] : [x0 - 2 + 2 * past, y0 - 1, 0];
-}
-
-/**
- * Where each piece on a cell stands, on the plane: alone in the cell's middle, its disc 0.72 of
- * a cell across, the counter's ring 0.9 round the cell's number, the path's end smaller, so that
- * the line reads into it, or two to a cell side by side, half a cell across at most, the first to
- * the far left.
- */
-export function pieceSpots(picture: Picture): ReadonlyMap<string, TablePiece> {
-  const spots = new Map<string, TablePiece>();
-  for (const piece of picture.pieces) {
-    if (piece.cell === undefined) continue;
-    const here = picture.pieces.filter((p) => p.cell === piece.cell);
-    const shift = here.length > 1 ? (here.indexOf(piece) % 2 === 0 ? -0.22 : 0.22) : 0;
-    const [x, y] = centre(picture.rows, picture.cols, piece.cell);
-    const alone = ringed(piece.name) ? 0.9 : piece.name === PATH ? PATH_END : 0.72;
-    spots.set(piece.name, {
-      name: piece.name,
-      at: [x + shift, y - shift, 0],
-      size: here.length > 1 ? Math.min(0.5, alone) : alone,
-      selected: false,
-    });
-  }
-  return spots;
-}
-
-/**
- * The number a place shows in its middle, in the ink that reads on its paint: a table's own number,
- * the ink muted and a stroke across where the sieve crossed it out, else its mark's; none where it
- * has neither.
- */
-export function written(picture: Picture, index: number): Written | undefined {
-  const place = picture.places[index];
-  const color = place?.mark?.color;
-  const ink = color === undefined ? "paper-ink" : `on-${color}`;
-  if (place?.number !== undefined) {
-    return place.crossed
-      ? {
-          text: String(place.number),
-          token: color === undefined ? "paper-muted" : ink,
-          crossed: true,
-        }
-      : { text: String(place.number), token: ink };
-  }
-  const number = place?.mark?.number;
-  return number === undefined ? undefined : { text: String(number), token: ink };
-}
-
-/** A mark's number on a cell of a table, which the table's own number leaves to its corner. */
-export function aside(picture: Picture, index: number): Written | undefined {
-  const place = picture.places[index];
-  const number = place?.mark?.number;
-  if (place?.number === undefined || number === undefined) return undefined;
-  const color = place.mark?.color;
-  return { text: String(number), token: color === undefined ? "paper-ink" : `on-${color}` };
-}
-
-/** The canvas's box in CSS pixels, and its pixels to a CSS pixel. */
-export interface CanvasSize {
-  readonly width: number;
-  readonly height: number;
-  readonly dpr: number;
-}
 
 /**
  * What a touch or a key asks of the sheet: a fold along a line with a side laid over; a tap on a
@@ -358,39 +113,6 @@ interface Pressed {
   readonly passed: number[];
 }
 
-/** How near a cell's centre a drag comes, in cells either way, for the cell to count as passed. */
-const PASSED = 0.3;
-
-/**
- * Adds to passed, in order and each once, the cells whose middles a drag comes near on its way from
- * one point of the table to the next: a quick drag that skips a cell between two of the pointer's
- * moves passes it still, and one that only crosses a cell's corner or overshoots into the next
- * cell's edge does not.
- */
-export function passing(rows: number, cols: number, from: Vec3, to: Vec3, passed: number[]): void {
-  const steps = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 0.1));
-  for (let i = 1; i <= steps; i++) {
-    const at: Vec3 = [
-      from[0] + ((to[0] - from[0]) * i) / steps,
-      from[1] + ((to[1] - from[1]) * i) / steps,
-      0,
-    ];
-    const index = cellAt(rows, cols, at);
-    if (index === undefined || passed.includes(index)) continue;
-    const [x, y] = centre(rows, cols, index);
-    if (Math.abs(at[0] - x) <= PASSED && Math.abs(at[1] - y) <= PASSED) passed.push(index);
-  }
-}
-
-/** A fit this near the one wanted is taken for it: a hundredth of a percent of its scale, a twentieth of a pixel. */
-function near(a: Fit, b: Fit): boolean {
-  return (
-    Math.abs(a.f - b.f) <= 1e-4 * b.f &&
-    Math.abs(a.cx - b.cx) * b.f <= 0.05 &&
-    Math.abs(a.cy - b.cy) * b.f <= 0.05
-  );
-}
-
 /** The sheet on the canvas: the state the shell gave, what the canvas shows of it, the eye and the flap. */
 export class TablePlay {
   #picture: Picture;
@@ -399,20 +121,7 @@ export class TablePlay {
   #after?: { readonly picture: Picture; readonly fresh: ReadonlySet<number> };
   // When each cell's paint came on; a cell missing has had it all along.
   #ink = new Map<number, number>();
-  #position: Position;
-  // Whether the eye's first place is set: by the canvas's width once it has one, or by the learner
-  // or the tutor moving the eye before that.
-  #placed: boolean;
-  // The eye turned off its place, by a drag or the tutor; none while it stands at its place.
-  #turn?: Preset;
-  #move?: { readonly from: Preset; readonly began: number };
-  // A pointer pressed off the sheet and off the tabs: where it was last, and whether it has gone
-  // far enough to turn the eye.
-  #spin?: { last: Vec2; readonly at: Vec2; turning: boolean };
-  #fit?: Fit;
-  // Whether the framing drawn last is still on its way to the one wanted.
-  #gliding = true;
-  #areas: readonly Area[] = [];
+  readonly #eye: TableEye;
   #turning?: Turning;
   #pressed?: Pressed;
   #aim?: { readonly line: string; readonly side: Side };
@@ -422,19 +131,11 @@ export class TablePlay {
   #marked: ReadonlySet<string> = new Set();
   // The piece the learner chose, which the next cell tapped sends there.
   #selected?: string;
-  // A piece going to its cell, from where it was, and where the learner let a dragged one go; the
-  // counter counting its way, the cells it goes from and to, unless it was dragged there.
-  #slide?: {
-    readonly name: string;
-    readonly from: Vec3;
-    readonly began: number;
-    readonly time: number;
-    readonly counts?: { readonly from: number; readonly to: number };
-  };
+  // A piece going to its cell.
+  #slide?: Slide;
   #dropped?: { readonly name: string; readonly at: Vec3 };
   // The cells of the figure being drawn by taps or keys, in the order they were added.
   #hand: readonly number[] = [];
-  #screen: CanvasSize = { width: 0, height: 0, dpr: 1 };
   /** Every change is laid at once: the eye jumps, the flap is pressed, the paint is on. */
   reduced = false;
   /** How the light falls on the flap, as the theme's look has it. */
@@ -444,8 +145,7 @@ export class TablePlay {
   constructor(picture: Picture, position?: Position) {
     this.#picture = picture;
     this.#shown = picture;
-    this.#position = position ?? firstPosition(picture.rows, picture.cols);
-    this.#placed = position !== undefined;
+    this.#eye = new TableEye(() => this.#picture, position);
   }
 
   /** The state the shell gave last. */
@@ -455,12 +155,12 @@ export class TablePlay {
 
   /** The place the eye stands at, goes to while it moves, or was turned off. */
   get position(): Position {
-    return this.#position;
+    return this.#eye.position;
   }
 
   /** Whether the eye stands, or goes, off its place, turned by a drag or the tutor. */
   get turned(): boolean {
-    return this.#turn !== undefined;
+    return this.#eye.turned;
   }
 
   /** The piece the learner has chosen, if any. */
@@ -469,13 +169,19 @@ export class TablePlay {
   }
 
   /**
-   * The canvas's size in CSS pixels; the first with a width sets where the eye first stands,
-   * unless the eye has moved since the scene was laid.
+   * The canvas's size in CSS pixels; each with a width stands the eye where the sheet and that
+   * width put it, at once, until its place is held.
    */
   resize(screen: CanvasSize): void {
-    this.#screen = screen;
-    this.#gliding = true;
-    this.#place();
+    this.#eye.resize(screen);
+  }
+
+  /**
+   * Holds the eye's place at every later width until the next scene: the learner has pressed or
+   * keyed in the widget.
+   */
+  hold(): void {
+    this.#eye.hold();
   }
 
   /**
@@ -490,12 +196,6 @@ export class TablePlay {
     this.#turning = undefined;
     this.#pressed = undefined;
     this.#ink.clear();
-    this.#areas = [];
-    this.#fit = undefined;
-    this.#gliding = true;
-    this.#move = undefined;
-    this.#turn = undefined;
-    this.#spin = undefined;
     this.#aim = undefined;
     this.#hover = undefined;
     this.#lit = undefined;
@@ -503,17 +203,7 @@ export class TablePlay {
     this.#slide = undefined;
     this.#dropped = undefined;
     this.#hand = [];
-    this.#placed = false;
-    this.#place();
-  }
-
-  // Stands the eye at its first place by the sheet, and by the canvas's width once it has one.
-  #place(): void {
-    if (this.#placed) return;
-    const { rows, cols } = this.#picture;
-    const { width } = this.#screen;
-    this.#position = firstPosition(rows, cols, width);
-    this.#placed = width > 0;
+    this.#eye.restart();
   }
 
   /** The cells of the figure being drawn by taps or keys. */
@@ -533,8 +223,10 @@ export class TablePlay {
    * learner let go past half, where it is this fold's — and shows the state before it until the
    * flap is pressed, or, for paper, laid; a piece animated goes to its cell from where it stood or
    * was let go; paint animated comes on; anything else is laid at once. The piece chosen is let go.
+   * A move, the learner's or the tutor's, holds the eye's place.
    */
   show(picture: Picture, move: Move | undefined, animate: boolean, now: number): void {
+    if (move !== undefined) this.#eye.hold();
     // A fold still in the air passes its paint first, coming on from now, so that the next state
     // never takes it unseen.
     if (this.#after !== undefined) this.#press(this.#after, now);
@@ -625,11 +317,7 @@ export class TablePlay {
    * second, eased, or at once with reduced motion.
    */
   toggle(now: number): void {
-    const from = this.#preset(now);
-    this.#placed = true;
-    if (this.#turn === undefined) this.#position = this.#position === "table" ? "above" : "table";
-    this.#turn = undefined;
-    this.#move = this.reduced ? undefined : { from, began: now };
+    this.#eye.toggle(now, this.reduced);
   }
 
   /**
@@ -638,25 +326,7 @@ export class TablePlay {
    * a second, eased, or at once with reduced motion. Angles that a place has are that place.
    */
   turnTo(to: TurnTo, now: number): void {
-    const from = this.#preset(now);
-    this.#placed = true;
-    if (to.place !== undefined) {
-      this.#position = to.place;
-      this.#turn = undefined;
-    }
-    const base = this.#turn ?? PRESETS[this.#position];
-    const azimuth = to.azimuth ?? base.azimuth;
-    const elevation = to.elevation ?? base.elevation;
-    // The same angle, a whole turn apart or not, as degrees in radians come out.
-    const same = (a: number, b: number) => Math.abs(Math.sin((a - b) / 2)) < 1e-9;
-    const place = (Object.keys(PRESETS) as Position[]).find(
-      (p) => same(PRESETS[p].azimuth, azimuth) && same(PRESETS[p].elevation, elevation),
-    );
-    if (place !== undefined) {
-      this.#position = place;
-      this.#turn = undefined;
-    } else this.#turn = turned(azimuth, elevation);
-    this.#move = this.reduced ? undefined : { from, began: now };
+    this.#eye.turnTo(to, now, this.reduced);
   }
 
   /** Frames the parts named, the whole sheet where none of them is the sheet's. */
@@ -673,7 +343,7 @@ export class TablePlay {
       else if (line !== undefined) {
         // From the tab's place at the prototype's distance to where the frame now lays it, which on
         // small cells stands farther out; framed closer, it comes back toward the edge.
-        const camera = this.#camera(Number.POSITIVE_INFINITY);
+        const camera = this.#eye.camera(Number.POSITIVE_INFINITY);
         const [spot] = tabSpots(camera, rows, cols, [line], 1, shown.edge);
         const [x0, y0] = tabPoint(rows, cols, line, shown.edge);
         const [x1, y1] = spot?.at ?? [x0, y0];
@@ -686,8 +356,7 @@ export class TablePlay {
         areas.push({ x: [x - 0.5, x + 0.5], y: [y - 0.5, y + 0.5] });
       }
     }
-    this.#areas = areas;
-    this.#gliding = true;
+    this.#eye.frame(areas);
   }
 
   /** The line a key has chosen, marked along its length, or none. */
@@ -775,52 +444,13 @@ export class TablePlay {
     }
   }
 
-  // Where the eye stands at a time; once its move is over, the place it went to.
-  #preset(now: number): Preset {
-    const move = this.#move;
-    const to = this.#turn ?? PRESETS[this.#position];
-    if (move === undefined) return to;
-    if (now - move.began >= MOVE) {
-      this.#move = undefined;
-      return to;
-    }
-    return presetAt(move.from, to, now - move.began);
-  }
-
-  // The eye, and the framing wanted, at a time, in CSS pixels.
-  #wanted(now: number): { readonly eye: ReturnType<typeof eyeOf>; readonly fit: Fit } {
-    const { rows, cols } = this.#picture;
-    const { width, height } = this.#screen;
-    const eye = eyeOf(rows, cols, this.#preset(now));
-    return { eye, fit: framing(eye, rows, cols, this.#areas, width, height) };
-  }
-
-  // The camera in CSS pixels as the canvas last drew it, the wanted one where it drew none.
-  #camera(now: number): Camera {
-    const { eye, fit } = this.#wanted(now);
-    return cameraOf(eye, this.#fit ?? fit, this.#screen.width, this.#screen.height);
-  }
-
   /**
    * Draws a frame at a time: the eye goes on along its move, the framing a step toward the one
-   * wanted — at once with reduced motion, on the first frame or while the eye moves —, the flap by
-   * the spring, a piece on its way, and the list is the sheet, its flap and the marks, in the
-   * canvas's own pixels.
+   * wanted, the flap by the spring, a piece on its way, and the list is the sheet, its flap and the
+   * marks, in the canvas's own pixels. A canvas with no room asks for no frames.
    */
   draw(now: number, marks: readonly Mark[], names: boolean): Frame {
-    const { eye, fit } = this.#wanted(now);
-    const { width, height, dpr } = this.#screen;
-    // A canvas with no room, in a frame hidden or collapsed, takes no framing and asks for no
-    // frames: the next resize draws it, and the first framing it takes is then laid at once.
-    const sized = width > 0 && height > 0;
-    // The eye's move is eased already: the framing keeps to it, and glides only after a resize or
-    // a new framing.
-    const eased = this.reduced || this.#move !== undefined ? fit : easeFit(this.#fit, fit);
-    const drawn = near(eased, fit) ? fit : eased;
-    if (sized) {
-      this.#fit = drawn;
-      this.#gliding = drawn !== fit;
-    }
+    const camera = this.#eye.draw(now, this.reduced);
     const turning = this.#turning;
     if (turning !== undefined && turning.flap.turn.phase !== "drag") {
       const stepped = advance(turning.flap.turn, (now - turning.last) / 1000);
@@ -840,13 +470,8 @@ export class TablePlay {
     }
     const moving = this.moving;
     const inking = [...this.#ink.values()].some((t) => now - t < SPRING.ink);
-    if (!sized) return { items: [], moving, animating: false };
-    const camera = cameraOf(
-      eye,
-      { ...drawn, f: drawn.f * dpr },
-      Math.round(width * dpr),
-      Math.round(height * dpr),
-    );
+    if (camera === undefined) return { items: [], moving, animating: false };
+    const { dpr } = this.#eye.screen;
     this.#marked = new Set(
       marks.map((m) => m.id).filter((id) => this.#shown.lines.some((l) => l.name === id)),
     );
@@ -870,7 +495,7 @@ export class TablePlay {
    * gliding, a flap turning by itself, a piece on its way to its cell.
    */
   get moving(): boolean {
-    return this.#going || this.#spin?.turning === true;
+    return this.#going || this.#eye.spinning;
   }
 
   // Whether something moves by itself, and wants frames: an eye turned by a drag moves only as the
@@ -878,11 +503,7 @@ export class TablePlay {
   get #going(): boolean {
     const phase = this.#turning?.flap.turn.phase;
     return (
-      this.#move !== undefined ||
-      (phase !== undefined && phase !== "drag") ||
-      this.#slide !== undefined ||
-      this.#gliding ||
-      this.#screen.width <= 0
+      this.#eye.going || (phase !== undefined && phase !== "drag") || this.#slide !== undefined
     );
   }
 
@@ -903,9 +524,14 @@ export class TablePlay {
     const color = shown.color;
     const mirror = shown.mirror === undefined ? undefined : gridLine(shown.mirror);
     const papered = shown.operations.has("paper");
-    const pieces = this.#pieces(now);
-    const path = this.#line(pieces);
-    const figures = this.#figures();
+    const pieces = piecesAt(this.#picture, this.#pressed, this.#slide, this.#selected, now);
+    const path = pathLine(this.#picture, pieces.find((p) => p.name === PATH)?.at);
+    const figures = figuresOf(
+      this.#shown.figures,
+      this.#picture.operations.has("polyomino"),
+      this.#pressed?.lifted === true ? this.#pressed : undefined,
+      this.#hand,
+    );
     return {
       rows: shown.rows,
       cols: shown.cols,
@@ -952,66 +578,6 @@ export class TablePlay {
     };
   }
 
-  // The figures as they lie, the one carried where the finger has it, and the one being drawn: by
-  // a drag through the cells it passed, or by taps.
-  #figures(): TableFigure[] {
-    const pressed = this.#pressed?.lifted === true ? this.#pressed : undefined;
-    const carried = pressed?.carry;
-    const figures: TableFigure[] = (this.#shown.figures ?? [])
-      .filter((cells) => cells[0] !== carried?.[0])
-      .map((cells) => ({ cells, look: "laid" }));
-    const drawn =
-      pressed !== undefined &&
-      pressed.piece === undefined &&
-      carried === undefined &&
-      this.#picture.operations.has("polyomino")
-        ? pressed.passed
-        : this.#hand;
-    if (drawn.length > 0) figures.push({ cells: drawn, look: "hand" });
-    if (pressed !== undefined && carried !== undefined) {
-      const by: Vec3 = [pressed.to[0] - pressed.from[0], pressed.to[1] - pressed.from[1], 0];
-      figures.push({ cells: carried, look: "carried", by });
-    }
-    return figures;
-  }
-
-  // The path's line through its cells' middles, its last point where its end is drawn: on its way
-  // to its cell, or beside a piece that shares the cell.
-  #line(pieces: readonly TablePiece[]): TablePath | undefined {
-    const route = this.#picture.path;
-    if (route === undefined) return undefined;
-    const { rows, cols } = this.#picture;
-    const points = route.cells.map((i) => centre(rows, cols, i));
-    const at = pieces.find((p) => p.name === PATH)?.at;
-    if (at !== undefined) points[points.length - 1] = at;
-    return { points, closed: route.closed };
-  }
-
-  // The pieces as they stand, the one chosen ringed, one dragged where the pointer is, one going
-  // to its cell on its way.
-  #pieces(now: number): TablePiece[] {
-    const pressed = this.#pressed;
-    const slide = this.#slide;
-    return [...pieceSpots(this.#picture).values()].map((spot) => {
-      let at = spot.at;
-      if (pressed?.lifted === true && pressed.piece === spot.name && spot.name !== PATH) {
-        at = pressed.to;
-      } else if (slide?.counts !== undefined && slide.name === spot.name) {
-        const { rows, cols } = this.#picture;
-        const { from, to } = slide.counts;
-        const t = ease((now - slide.began) / slide.time);
-        // Its spot's place off the cell's middle, where it shares the cell, kept on the way.
-        const [cx, cy] = centre(rows, cols, to);
-        const [x, y] = countedAt(rows, cols, from, to, t);
-        at = [x + at[0] - cx, y + at[1] - cy, 0];
-      } else if (slide?.name === spot.name) {
-        const k = 1 - ease((now - slide.began) / slide.time);
-        at = [at[0] + (slide.from[0] - at[0]) * k, at[1] + (slide.from[1] - at[1]) * k, 0];
-      }
-      return { ...spot, at, selected: spot.name === this.#selected };
-    });
-  }
-
   #flapShown(): TableFlap | undefined {
     const turning = this.#turning;
     if (turning === undefined) return undefined;
@@ -1036,7 +602,7 @@ export class TablePlay {
   ): DrawnPart[] | undefined {
     if (this.moving) return undefined;
     const shown = this.#picture;
-    const camera = this.#camera(Number.POSITIVE_INFINITY);
+    const camera = this.#eye.camera(Number.POSITIVE_INFINITY);
     const box = (points: readonly Vec2[]) => {
       const xs = points.map((p) => p[0]);
       const ys = points.map((p) => p[1]);
@@ -1123,9 +689,9 @@ export class TablePlay {
    */
   down(point: Vec2, now: number): Touch | undefined {
     if (this.#turning !== undefined || this.#slide !== undefined) this.finish();
-    this.#spin = undefined;
+    this.#eye.release();
     const shown = this.#picture;
-    const camera = this.#camera(now);
+    const camera = this.#eye.camera(now);
     const tab = tabAt(
       camera,
       shown.rows,
@@ -1157,7 +723,7 @@ export class TablePlay {
         backing: false,
         passed: [index],
       };
-    } else this.#spin = { last: point, at: point, turning: false };
+    } else this.#eye.press(point);
     return undefined;
   }
 
@@ -1170,22 +736,10 @@ export class TablePlay {
    * eye's turn.
    */
   move(point: Vec2, now: number): boolean | Touch {
-    const spin = this.#spin;
-    if (spin !== undefined) {
-      if (!spin.turning && Math.hypot(point[0] - spin.at[0], point[1] - spin.at[1]) < TAP_SLOP) {
-        return false;
-      }
-      spin.turning = true;
-      this.#placed = true;
-      this.#turn = orbit(this.#preset(now), point[0] - spin.last[0], point[1] - spin.last[1]);
-      this.#move = undefined;
-      // The sheet follows the finger: the next frame takes its framing at once, with no glide.
-      this.#fit = undefined;
-      spin.last = point;
-      return { kind: "turn" };
-    }
+    const spun = this.#eye.spin(point, now);
+    if (spun !== undefined) return spun ? { kind: "turn" } : false;
     const shown = this.#picture;
-    const camera = this.#camera(now);
+    const camera = this.#eye.camera(now);
     const pressed = this.#pressed;
     if (pressed === undefined) {
       // The tabs as the frame draws them: during a fold of paper, the paper's before it lands.
@@ -1213,7 +767,7 @@ export class TablePlay {
       if (!pressed.lifted && !drifted) return false;
       pressed.lifted = true;
       pressed.to = to;
-      return this.#drawPath(pressed, to);
+      return pathAsked(this.#picture, pressed, to);
     }
     if (!pressed.lifted && !(drifted && dragStarted(pressed.from, to))) return false;
     pressed.lifted = true;
@@ -1235,36 +789,6 @@ export class TablePlay {
     return true;
   }
 
-  // The steps a drag from the path's end asks at a point of the plane: back onto the cell before
-  // the end, where this drag drew the end, or on toward the point; none it asked already.
-  #drawPath(pressed: Pressed, to: Vec3): Touch | false {
-    const cells = this.#picture.path?.cells;
-    const end = cells?.[cells.length - 1];
-    if (cells === undefined || end === undefined) return false;
-    const steps = pathSteps(this.#picture.rows, this.#picture.cols, end, to);
-    const [first] = steps;
-    if (first === undefined) return false;
-    if (pressed.drew > 0 && first === cells[cells.length - 2]) {
-      if (pressed.backing) return false;
-      pressed.backing = true;
-      return { kind: "back" };
-    }
-    // The steps up to the first it asked already: that one was refused, or is still to come.
-    const fresh: number[] = [];
-    let from = end;
-    for (const to of steps) {
-      if (pressed.asked.has(`${from}>${to}`)) break;
-      fresh.push(to);
-      from = to;
-    }
-    from = end;
-    for (const to of fresh) {
-      pressed.asked.add(`${from}>${to}`);
-      from = to;
-    }
-    return fresh.length === 0 ? false : { kind: "path", to: fresh };
-  }
-
   /**
    * The pointer goes up: a press that never became a drag is a tap on its cell; a piece carried
    * onto another cell goes there; a figure carried is let go on the cell under the finger, or off
@@ -1276,7 +800,7 @@ export class TablePlay {
    * off the sheet asks nothing: its drag turned the eye as it went, and its tap is none.
    */
   up(now: number): Touch | undefined {
-    this.#spin = undefined;
+    this.#eye.release();
     const pressed = this.#pressed;
     this.#pressed = undefined;
     if (pressed === undefined) return undefined;
@@ -1342,7 +866,7 @@ export class TablePlay {
    */
   cancel(): void {
     this.#pressed = undefined;
-    this.#spin = undefined;
+    this.#eye.release();
     if (this.#turning?.flap.turn.phase === "drag") this.#turning = undefined;
   }
 

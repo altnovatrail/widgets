@@ -140,7 +140,9 @@ function search<Scene, State extends Json, Move extends Json>(
   }
   // The work is a sum over the states, whatever order they are found in, so a graph passes the
   // limit at a build exactly where it does on a device. A state's work is counted before its moves
-  // are played, so one with too many moves to try stops the search before they cost anything more.
+  // are played, so one with too many moves to try stops the search before they cost anything more;
+  // where the kind counts them before it lists them, before they are listed too, and since that
+  // count is never more than the list, the search stops at the same state either way.
   let work = 0;
   const nodes: Building<State, Move>[] = [];
   const byKey = new Map<string, number>();
@@ -176,15 +178,12 @@ function search<Scene, State extends Json, Move extends Json>(
       // The version a state is played at is its layer, though a widget may reach the state at a
       // later version, by an undo or a longer way: a kind on this core reads nothing of `at`.
       const at = { version: node.layer, seed };
-      const moves = kind.moves(scene, node.state);
-      if (moves.length > 0) {
-        const implied = kind.implied?.(scene, node.state) ?? 0;
-        work += moves.length * (node.key.length + implied + moveWork);
-      }
-      if (work > kind.workLimit) {
+      const listed = listMoves(kind, scene, node.state, node.key, work);
+      if (listed === null) {
         return { ok: false, undecided: "limit", passes: "work" };
       }
-      for (const move of moves) {
+      work = listed.work;
+      for (const move of listed.moves) {
         const played = kind.play(scene, node.state, move, at);
         if (!played.ok) {
           continue;
@@ -244,6 +243,44 @@ function search<Scene, State extends Json, Move extends Json>(
     },
   };
   return { ok: true, graph };
+}
+
+/**
+ * The moves the kind lists from a state and the work so far with theirs, or null where the work
+ * passes the kind's limit: before the moves are listed, where the kind counts them first. It stays
+ * out of the search's loop: a closure over the loop's state there slowed every graph by half on the
+ * stand-in for a phone (measurements 2.5).
+ */
+function listMoves<Scene, State extends Json, Move extends Json>(
+  kind: Kind<Scene, State, Move>,
+  scene: Scene,
+  state: State,
+  key: string,
+  before: number,
+): { readonly moves: readonly Move[]; readonly work: number } | null {
+  const least = kind.leastMoves?.(scene, state) ?? 0;
+  if (!Number.isSafeInteger(least) || least < 0) {
+    throw new RangeError(`a kind's count of a state's moves is a whole number: ${least}`);
+  }
+  let weight = 0;
+  if (least > 0) {
+    weight = key.length + (kind.implied?.(scene, state) ?? 0) + moveWork;
+    if (before + least * weight > kind.workLimit) {
+      return null;
+    }
+  }
+  const moves = kind.moves(scene, state);
+  if (moves.length < least) {
+    throw new RangeError(
+      `the kind listed ${moves.length} moves from a state it counted at least ${least} from`,
+    );
+  }
+  let work = before;
+  if (moves.length > 0) {
+    weight ||= key.length + (kind.implied?.(scene, state) ?? 0) + moveWork;
+    work += moves.length * weight;
+  }
+  return work > kind.workLimit ? null : { moves, work };
 }
 
 /** What the scene's goal asks: the fewest moves where the kind does not say, or the scene has no goal. */

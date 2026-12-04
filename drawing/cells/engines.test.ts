@@ -32,6 +32,7 @@ import {
   drawnTabs,
   type Message,
   named,
+  openMoving as openMovingOn,
   open as openOn,
   openPaused as openPausedOn,
   other as otherOn,
@@ -59,7 +60,7 @@ import {
   type Vec2,
   type Vec3,
 } from "./table.ts";
-import { TARGET } from "./tablePlay.ts";
+import { TARGET } from "./tableEye.ts";
 
 // How long a fold's flap takes to lay over, be pressed and open again, frame by frame at 60 a
 // second, in milliseconds.
@@ -136,6 +137,8 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
   const open = (scene: unknown, options: Record<string, unknown> = {}) =>
     openOn(tab, scene, options);
 
+  const openMoving = (scene: unknown, turned = false) => openMovingOn(tab, scene, turned);
+
   const parts = () => partsOf(tab);
 
   const switcher = () => switcherOn(tab);
@@ -174,9 +177,7 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
   });
 
   test("animates a fold, its parts moving until it settles", slow, async () => {
-    await open(vectors.find((v) => v.file === "fold-4x4-a1.json")?.vector.scene, {
-      reduced_motion: false,
-    });
+    await openMoving(named("fold-4x4-a1.json").scene);
     await click(tab, (await parts()).get("v2"));
     expect(await stateAt(1)).toEqual({ marks: { A1: { color: "red" }, A4: { color: "red" } } });
     const sent = await messages();
@@ -186,9 +187,7 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
   });
 
   test("cut short by a new state, reports the new state's parts alone", slow, async () => {
-    await open(vectors.find((v) => v.file === "fold-4x4-a1.json")?.vector.scene, {
-      reduced_motion: false,
-    });
+    await openMoving(named("fold-4x4-a1.json").scene);
     const look = (m: Message | undefined) =>
       ((m?.params?.parts ?? m?.result?.parts) as Part[] | undefined)?.find((p) => p.id === "A4")
         ?.label;
@@ -256,8 +255,7 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     slow,
     async (_, turned) => {
       const { scene } = named("empty-fold.json");
-      await open(scene, { reduced_motion: false });
-      if (turned) await other();
+      await openMoving(scene, turned);
       await click(tab, (await parts()).get("v1"));
       const state = await stateAt(1);
       await settled(tab);
@@ -453,33 +451,86 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
     },
   );
 
+  // Where the canvas says the eye stands.
+  const view = async () => (await widgetFrame(tab)).locator("canvas").getAttribute("data-view");
+
+  // Opens the sheet of 4 a side in an iframe as wide as given; where the eye first stands.
+  const at = async (width: number) => {
+    await tab.evaluate(
+      ({ params, width }) => (globalThis as unknown as Page).host.open(params, { width }),
+      {
+        params: {
+          scene: named("fold-4x4-a1.json").scene,
+          mode: "grown_up",
+          seed: "0",
+          language: "en",
+          theme: "light",
+          reduced_motion: true,
+        },
+        width,
+      },
+    );
+    await quiet();
+    return view();
+  };
+
   test(
     "stands the eye first above a small sheet at a phone's width, where the table lays its cells under a finger's size",
     slow,
     async () => {
-      const at = async (width: number) => {
-        await tab.evaluate(
-          ({ params, width }) => (globalThis as unknown as Page).host.open(params, { width }),
-          {
-            params: {
-              scene: named("fold-4x4-a1.json").scene,
-              mode: "grown_up",
-              seed: "0",
-              language: "en",
-              theme: "light",
-              reduced_motion: true,
-            },
-            width,
-          },
-        );
-        await quiet();
-        return (await widgetFrame(tab)).locator("canvas").getAttribute("data-view");
-      };
       expect(await at(PHONE_WIDTH)).toBe("above");
       expect(await (await switcher()).textContent()).toBe("View on the table");
       const cell = ((await parts()).get("A1") as Box).width;
       expect(cell).toBeGreaterThanOrEqual(TARGET);
       expect(await at(PAGE_WIDTH)).toBe("table");
+    },
+  );
+
+  test(
+    "stands the eye again at each width the host lays after the document loads, until the learner touches the widget",
+    slow,
+    async () => {
+      // The host lays the iframe at another width, and the widget asks the height it then wants.
+      const widen = async (width: number) => {
+        const before = (await messages()).length;
+        await tab.evaluate((width) => {
+          const { host } = globalThis as unknown as {
+            host: { width: number; frame: { style: { width: string } } };
+          };
+          host.width = width;
+          host.frame.style.width = `${width}px`;
+        }, width);
+        await tab.waitForFunction(
+          ({ before, width }) =>
+            (globalThis as unknown as Page).host.messages
+              .slice(before)
+              .some(
+                (m) =>
+                  (m as { params?: { size?: { width?: number } } }).params?.size?.width === width,
+              ),
+          { before, width },
+          POLL,
+        );
+        await quiet();
+        return view();
+      };
+      expect(await at(PHONE_WIDTH)).toBe("above");
+      expect(await widen(PAGE_WIDTH)).toBe("table");
+      expect(await (await switcher()).textContent()).toBe("View from above");
+      const table = ((await parts()).get("A1") as Box).width;
+      expect(await widen(PHONE_WIDTH)).toBe("above");
+      expect(((await parts()).get("A1") as Box).width).toBeGreaterThanOrEqual(TARGET);
+      // A tap on the table off the sheet asks nothing, but the learner has seen the sheet so.
+      const canvas = (await (await widgetFrame(tab)).locator("canvas").boundingBox()) as Box;
+      await tab.mouse.click(canvas.x + 4, canvas.y + 4);
+      expect(await widen(PAGE_WIDTH)).toBe("above");
+      expect(((await parts()).get("A1") as Box).width).toBeGreaterThan(table);
+      // As a key does, and the switch, whose place no width undoes either.
+      expect(await at(PHONE_WIDTH)).toBe("above");
+      await (await widgetFrame(tab)).locator("canvas").press("Shift");
+      expect(await widen(PAGE_WIDTH)).toBe("above");
+      await other();
+      expect(await widen(PHONE_WIDTH)).toBe("table");
     },
   );
 
@@ -627,7 +678,7 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
   );
 
   test(
-    "lays a figure by taps, carries it by a drag and off the sheet, and turns it by a key, from both places",
+    "lays a figure by taps, carries it by a drag and off the sheet, and turns it by a key in either layout, from both places",
     slow,
     async () => {
       // An S of four cells, turned but never turned over.
@@ -655,18 +706,25 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
           polyomino: [["A2", "B2", "B3", "C3"]],
         });
         await quiet();
+        // From the other place the keys come as under a Russian layout, which no engine here
+        // types in: the Cyrillic letter of the key and the key's place.
+        const letter = async (latin: string, cyrillic: string, ctrlKey = false) => {
+          if (!turned) return tab.keyboard.press(ctrlKey ? `Control+${latin}` : latin);
+          const code = `Key${latin.toUpperCase()}`;
+          await frame.locator("canvas").dispatchEvent("keydown", { key: cyrillic, code, ctrlKey });
+        };
         // Turned a quarter clockwise about B2 by R, the cursor taken there from A1, tapped last.
         await frame.locator("canvas").focus();
         await tab.keyboard.press("ArrowDown");
         await tab.keyboard.press("ArrowRight");
-        await tab.keyboard.press("r");
+        await letter("r", "к");
         expect(await stateAt(5), `${turned}`).toEqual({
           marks: {},
           polyomino: [["B2", "B3", "C1", "C2"]],
         });
         await quiet();
         // F turns it over, which the scene does not allow: said, and nothing played.
-        await tab.keyboard.press("f");
+        await letter("f", "а");
         expect(await frame.locator(".status").textContent()).toBe(
           "Those cells make no figure of the shapes here.",
         );
@@ -679,7 +737,14 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
         await tab.mouse.up();
         expect(await stateAt(6), `${turned}`).toEqual({ marks: {}, polyomino: [] });
         await quiet();
-        expect((await messages()).filter((m) => m.method === "state")).toHaveLength(6);
+        // Ctrl and Z undoes the lift.
+        await letter("z", "я", true);
+        expect(await stateAt(7), `${turned}`).toEqual({
+          marks: {},
+          polyomino: [["B2", "B3", "C1", "C2"]],
+        });
+        await quiet();
+        expect((await messages()).filter((m) => m.method === "state")).toHaveLength(7);
       }
     },
   );

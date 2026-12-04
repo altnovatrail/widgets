@@ -1,0 +1,155 @@
+{
+  "description": "The task gaps-34-d1-4, on an upright line: each flight between two floors has 18 steps; how many steps from floor 1 to floor 9? The floors are 18 steps apart, and the key is the distance of the climber on floor 9 from floor 1, 144: 8 flights, not 9.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "spacing": 18,
+      "vertical": true
+    },
+    "operations": {
+      "jump": {
+        "from": 1,
+        "step": 1
+      }
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "at": 9
+        },
+        "max": "distance"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "at": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 9
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 144,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "at": 9
+      }
+    ]
+  }
+}

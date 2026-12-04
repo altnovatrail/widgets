@@ -2,8 +2,7 @@
 // the schema of handles and leads with the shell's own; a handle plays each operation's moves as
 // the rules do, every scene vector's moves among them; the solver's showings reach the drawing;
 // and on a task's scene in child mode every handle of the class solve is refused.
-import { readdirSync, readFileSync } from "node:fs";
-import { Ajv2020 } from "ajv/dist/2020.js";
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { canonicalKey } from "../../cores/key.ts";
 import type { Json } from "../../cores/kind.ts";
@@ -11,21 +10,15 @@ import file from "../../kinds/cells/cells.handles.json" with { type: "json" };
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import { registry } from "../../kinds/cells/registry.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
-import { conventions } from "../../scripts/schema-conventions.ts";
-import shellFile from "../../shell/handles.json" with { type: "json" };
 import { Handles } from "../../shell/handles.ts";
-import type { ToHost } from "../../shell/messages.ts";
-import { protocolVersion } from "../../shell/protocol.ts";
-import { Shell } from "../../shell/shell.ts";
-import type {
-  Answers,
-  Drawing,
-  DrawnPart,
-  HandleSpec,
-  Settings,
-  Surface,
-  View,
-} from "../../shell/widget.ts";
+import type { Answers, Drawing, DrawnPart, Settings, Surface, View } from "../../shell/widget.ts";
+import {
+  fileOfHandles,
+  openShell,
+  playEveryVector,
+  type Vector,
+  vectorsWithStart,
+} from "../handles.fixture.ts";
 import { cellsHandles } from "./handles.ts";
 import { picture } from "./picture.ts";
 import * as show from "./show.ts";
@@ -34,9 +27,7 @@ import { cellsWidget } from "./widget.ts";
 
 type Node = { readonly [keyword: string]: unknown };
 const read = (url: URL): Node => JSON.parse(readFileSync(url, "utf8")) as Node;
-const handlesSchema = read(new URL("../../cores/handles.schema.json", import.meta.url));
 const kindSchema = read(new URL("../../kinds/cells/cells.schema.json", import.meta.url));
-const specs = file.handles as readonly unknown[] as readonly HandleSpec[];
 
 // A drawing that lays nothing: its parts are the sheet's places, and it records the showings.
 class Stand implements Drawing<Scene, State, Move>, Showings {
@@ -77,60 +68,16 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   }
 }
 
-let ids = 0;
 async function opened(params: Record<string, unknown>) {
-  const sent: ToHost[] = [];
   let stand: Stand | undefined;
-  const shell = new Shell(
-    {
-      postMessage: (message) => sent.push(structuredClone(message) as ToHost),
-      addEventListener() {},
-      start() {},
-      close() {},
-    },
+  const widget = await openShell(
     cellsWidget((_surface: Surface<Move>) => {
       stand = new Stand();
       return stand;
     }),
+    params,
   );
-  const send = async (message: unknown) => {
-    const before = sent.length;
-    await shell.receive(message);
-    return sent.slice(before);
-  };
-  const ready = await send({
-    jsonrpc: "2.0",
-    id: ++ids,
-    method: "init",
-    params: {
-      protocol: protocolVersion,
-      mode: "grown_up",
-      seed: "0",
-      language: "en",
-      theme: "light",
-      reduced_motion: true,
-      ...params,
-    },
-  });
-  expect(ready.at(-1), JSON.stringify(ready)).toHaveProperty("result");
-  let batch = 0;
-  return {
-    stand: () => stand as Stand,
-    /** Calls a handle at the version given, each call a reply of its own; gives its answer. */
-    async call(handle: string, args: Json, version: number) {
-      const out = await send({
-        jsonrpc: "2.0",
-        id: ++ids,
-        method: "call",
-        params: { handle, arguments: args, version, batch: ++batch },
-      });
-      const last = out.at(-1) as { result?: { outcome: string; version: number; reason?: string } };
-      const states = out.flatMap((m) =>
-        "method" in m && m.method === "state" ? [m.params.state] : [],
-      );
-      return { ...last.result, state: states.at(-1) };
-    },
-  };
+  return { ...widget, stand: () => stand as Stand };
 }
 
 // The handle that plays a move, and its arguments.
@@ -146,53 +93,21 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   return { name: operation, args: inner };
 }
 
-type Step = { move: Move; state?: State; refused?: string };
-type Vector = { scene: Scene; seed: string; start?: unknown; sequences: Step[][] };
-const folder = new URL("../../kinds/cells/vectors/", import.meta.url);
-const vectors = readdirSync(folder)
-  .filter((name) => name.endsWith(".json"))
-  .sort()
-  .map((name) => ({ name, vector: read(new URL(name, folder)) as unknown as Vector }))
-  .filter(({ vector }) => vector.start !== undefined);
-const vector = (name: string) => vectors.find((v) => v.name === name)?.vector as Vector;
+const vectors = vectorsWithStart<Scene, State, Move>(
+  new URL("../../kinds/cells/vectors/", import.meta.url),
+);
+const vector = (name: string) =>
+  vectors.find((v) => v.name === name)?.vector as Vector<Scene, State, Move>;
 
-describe("the file of handles of cells", () => {
-  test("passes the schema, each name once, each schema of arguments by the conventions", () => {
-    const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
-    const validate = ajv.compile(handlesSchema);
-    expect(validate(file), JSON.stringify(validate.errors)).toBe(true);
-    const names = specs.map((handle) => handle.name);
-    expect(new Set(names).size).toBe(names.length);
-    for (const handle of specs) {
-      expect(conventions(handle.inputSchema as Node), handle.name).toEqual([]);
-      ajv.compile(handle.inputSchema);
-    }
-  });
+fileOfHandles(
+  "cells",
+  file,
+  new Handles(cellsWidget(() => new Stand())).list(),
+  cellsHandles,
+  show,
+);
 
-  test("leads with the shell's handles as the shell's file has them", () => {
-    expect(specs.slice(0, shellFile.handles.length)).toEqual(shellFile.handles);
-  });
-
-  test("is what the widget runs, the shell's handles and the kind's, in its order", () => {
-    const run = new Handles(cellsWidget(() => new Stand())).list();
-    const spec = ({ name, description, inputSchema, class: c }: HandleSpec) => ({
-      name,
-      description,
-      inputSchema,
-      class: c,
-    });
-    expect(run.map(spec)).toEqual(specs);
-    expect(run.slice(shellFile.handles.length)).toEqual(cellsHandles);
-  });
-
-  test("takes its show handles from the module of show handles", () => {
-    const exported = new Set<unknown>(Object.values(show));
-    for (const handle of cellsHandles) {
-      expect(exported.has(handle), handle.name).toBe(handle.class === "show");
-    }
-    expect(() => show.spec("fly")).toThrow(/no handle fly/);
-  });
-
+describe("the arguments of the handles of cells", () => {
   test("names a cell, a line and a side by the patterns of the kind's schema", () => {
     const defs = kindSchema.$defs as { cell: { pattern: string }; side: { pattern: string } };
     const line = JSON.stringify(kindSchema).match(/"pattern":"(\^\[vh\][^"]*)"/)?.[1];
@@ -231,30 +146,7 @@ describe("the file of handles of cells", () => {
 
 describe("the handles of cells through the shell", () => {
   test("play every scene vector's moves as the rules do, in grown-up mode", async () => {
-    let played = 0;
-    for (const { name, vector: v } of vectors) {
-      for (const sequence of v.sequences) {
-        const widget = await opened({ scene: v.scene as unknown as Json, seed: v.seed });
-        const handles = new Handles(cellsWidget(() => new Stand()));
-        let version = 0;
-        for (const step of sequence) {
-          const { name: handle, args } = handleOf(step.move);
-          // A move no handle's arguments can carry — no move at all, an unknown operation — is
-          // the rules' to refuse, never the tutor's to make.
-          if (handles.get(handle) === undefined || !handles.fits(handle, args)) continue;
-          const answer = await widget.call(handle, args, version);
-          const what = `${name}: ${JSON.stringify(step.move)}`;
-          if (step.refused !== undefined) {
-            expect(answer, what).toMatchObject({ outcome: "refused", reason: step.refused });
-            continue;
-          }
-          version += 1;
-          expect(answer, what).toMatchObject({ outcome: "done", version });
-          expect(canonicalKey(answer.state as Json), what).toBe(canonicalKey(step.state as Json));
-          played += 1;
-        }
-      }
-    }
+    const played = await playEveryVector(vectors, () => cellsWidget(() => new Stand()), handleOf);
     expect(played).toBeGreaterThan(20);
   });
 

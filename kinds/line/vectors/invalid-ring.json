@@ -1,0 +1,34 @@
+{
+  "description": "Rings the kind refuses: one drawn upright, and sides whose gaps together are not the ring's places; the goal, which reads the line, is not read at all.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "closed": true,
+      "vertical": true,
+      "sides": [2, 2, 1]
+    },
+    "operations": {
+      "post": {}
+    },
+    "goal": {
+      "counters": {
+        "max": "pieces"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/vertical",
+        "message": "a ring is never drawn upright"
+      },
+      {
+        "path": "/line/sides",
+        "message": "the sides' gaps together are the ring's places, 6"
+      }
+    ]
+  }
+}

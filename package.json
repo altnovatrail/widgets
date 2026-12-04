@@ -46,7 +46,14 @@
     },
     "./kinds/cells/cells.schema.json": "./kinds/cells/cells.schema.json",
     "./kinds/cells/cells.handles.json": "./kinds/cells/cells.handles.json",
-    "./kinds/cells/vectors/*": "./kinds/cells/vectors/*"
+    "./kinds/cells/vectors/*": "./kinds/cells/vectors/*",
+    "./kinds/line": {
+      "types": "./lib/kinds/line/index.d.ts",
+      "default": "./lib/kinds/line/index.js"
+    },
+    "./kinds/line/line.schema.json": "./kinds/line/line.schema.json",
+    "./kinds/line/line.handles.json": "./kinds/line/line.handles.json",
+    "./kinds/line/vectors/*": "./kinds/line/vectors/*"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

@@ -1,10 +1,11 @@
 // The test host in the engines: each kind's bundle opened as the platform's host opens it, the
 // handles and a lesson on cells, and the seed and a kind's failure on the test kind. Every message
 // a kind's widget sends in every test is held to the protocol's schemas and versions. spec's
-// conformance tests of both sides are in cases.engines.test.ts.
+// conformance tests of both sides are in cases.engines.test.ts, the handles and a lesson on line
+// in line.engines.test.ts.
 import { readFileSync } from "node:fs";
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
-import type { At, Json, Kind } from "../cores/kind.ts";
+import type { At } from "../cores/kind.ts";
 import { cells } from "../kinds/cells/index.ts";
 import { type Bundle, bundle, kinds } from "../scripts/bundle.ts";
 import { protocolVersion } from "../shell/messages.ts";
@@ -15,6 +16,7 @@ import {
   launch,
   messages,
   parts,
+  played,
   quiet,
   reply,
   TEST_KIND,
@@ -84,16 +86,29 @@ describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene
     slow,
     async () => {
       const box = () => host.tab.locator("#widget iframe").boundingBox();
+      // The height the widget's last size asks at a width: a proportion, or a height at a width
+      // scaled to it. A widget whose words wrap when narrow may ask more at a phone's width.
+      const asked = async (width: number) => {
+        type Asked = { ratio?: number; width?: number; height?: number };
+        const size = (await messages(host.tab))
+          .map((m) => (m.params?.size ?? m.result?.size) as Asked | undefined)
+          .filter((s) => s !== undefined)
+          .at(-1);
+        expect(size).toBeDefined();
+        const { ratio = 1, width: at = 1, height } = size ?? {};
+        return Math.ceil(height !== undefined ? (height * width) / at : width / ratio);
+      };
       await open({}, { width: PHONE_WIDTH });
       await quiet(host.tab);
       const narrow = await box();
+      const narrowAsked = await asked(PHONE_WIDTH);
       await open();
       await quiet(host.tab);
       const wide = await box();
       expect(narrow?.width).toBe(PHONE_WIDTH);
       expect(wide?.width).toBe(PAGE_WIDTH);
-      // The widget asks a proportion or a height at a width, so the narrow one is no taller.
-      expect(narrow?.height ?? 0).toBeLessThanOrEqual(wide?.height ?? 0);
+      expect(narrow?.height).toBeCloseTo(narrowAsked, 0);
+      expect(wide?.height).toBeCloseTo(await asked(PAGE_WIDTH), 0);
     },
   );
 
@@ -166,19 +181,6 @@ describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene
     expect(await host.tab.locator("#widget .note").textContent()).toMatch(/no longer be checked/);
   });
 });
-
-// A move of a kind by its rules in Node, at the version it is played at, as the widget plays it.
-function played<Scene, State extends Json, Move extends Json>(
-  rules: Kind<Scene, State, Move>,
-  scene: Scene,
-  state: State,
-  move: Move,
-  at: At,
-): State {
-  const result = rules.play(scene, state, move, at);
-  if (!result.ok) throw new Error(`the rules refuse ${JSON.stringify(move)}: ${result.reason}`);
-  return result.state;
-}
 
 // The handles and the lesson on a kind of the release, cells, on a task's scene and in a lesson's
 // segment: each change a state of its own, the next version, its event marked whose it is.

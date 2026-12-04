@@ -200,24 +200,25 @@ _install:
 bundle folder="dist": _install
     node scripts/bundle.ts {{ quote(folder) }}
 
-# Serve the author's page of cells on the loopback interface: a host that opens the bundle with a
-# scene vector, a theme, a language, a mode and a width, at http://localhost:<port>/, which VS Code
-# forwards from the container. The bundle is built once, when the page starts.
-author port="8040": _install
-    node scripts/look.ts serve {{ port }}
+# Serve the author's page of a kind, cells or line, on the loopback interface: a host that opens
+# the bundle with a scene vector, a theme, a language, a mode and a width, at
+# http://localhost:<port>/, which VS Code forwards from the container. The bundle is built once,
+# when the page starts.
+author port="8040" kind="cells": _install
+    node scripts/look.ts serve {{ quote(port) }} {{ quote(kind) }}
 
-# Take screenshots of the drawing of cells on its scene vectors — as given, and where each first
+# Take screenshots of the drawing of a kind on its scene vectors — as given, and where each first
 # sequence ends — in Chromium, WebKit and Firefox, light and dark, into a folder with its index.md;
-# vectors by name narrow it, and --phone among them lays the iframe at a phone's width, 390 CSS
-# px. A few minutes, not part of ci-test.
+# vectors by name narrow it, --phone among them lays the iframe at a phone's width, 390 CSS px, and
+# --kind=line shoots line, cells where no kind is named. A few minutes, not part of ci-test.
 look folder *vectors: _install
     node scripts/look.ts shots {{ quote(folder) }} {{ vectors }}
 
-# Measure the time of whole state graphs of cells in Node and in Chromium, Firefox and WebKit, as
-# docs/measurements.md records it: a few minutes, not part of ci-test. Each scene's graph is built
-# runs times in a row, and the median printed as a row of its table.
-graphs runs="5": build
-    node scripts/graphs.ts {{ runs }}
+# Measure the time of whole state graphs of a kind, cells or line, in Node and in Chromium, Firefox
+# and WebKit, as docs/measurements.md records it: a few minutes, not part of ci-test. Each scene's
+# graph is built runs times in a row, and the median printed as a row of its table.
+graphs runs="5" kind="cells": build
+    node scripts/graphs.ts {{ quote(runs) }} {{ quote(kind) }}
 
 # Compare the frames of a fold of the sheet of 4 × 4 with A1 painted, on the table in the dark
 # theme, as the widget's canvas draws them, with the prototype's, pixel by pixel in Chromium, as

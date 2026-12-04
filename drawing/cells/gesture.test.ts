@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
+import { keyLetter } from "../keys.ts";
 import { gridLine, gridLines } from "./geometry.ts";
 import {
   carried,
@@ -266,7 +267,9 @@ describe("a touch", () => {
     test("by a key, turned about the cursor's cell or turned over in its own columns", () => {
       expect(figureKey(laid, 2, "r")).toBeUndefined();
       expect(figureKey(laid, 5, "x")).toBeUndefined();
-      const turn = figureKey(laid, 5, "R") as Placing;
+      expect(figureKey(laid, 5, undefined)).toBeUndefined();
+      // R under a Russian layout, where the key types К.
+      const turn = figureKey(laid, 5, keyLetter("К", "KeyR")) as Placing;
       expect([turn(0, 0), turn(1, 0), turn(1, 1), turn(2, 1)]).toEqual([
         [0, 2],
         [0, 1],
@@ -283,7 +286,7 @@ describe("a touch", () => {
       expect(relay(scene, state, laid, 4, figureKey(laid, 4, "r") as Placing)).toEqual({
         reason: "no-cell",
       });
-      const flip = figureKey(laid, 5, "F") as Placing;
+      const flip = figureKey(laid, 5, keyLetter("а", "KeyF")) as Placing;
       expect([flip(0, 0), flip(1, 0), flip(1, 1), flip(2, 1)]).toEqual([
         [0, 1],
         [1, 1],
