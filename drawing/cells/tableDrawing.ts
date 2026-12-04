@@ -26,6 +26,7 @@ import {
   drop,
   figureKey,
   foldMove,
+  keyLetter,
   layMove,
   type Placing,
   relay,
@@ -516,7 +517,9 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     const cut = alone ? cutKey(shown, this.#focus, event.key) : undefined;
     const to = arrow(shown, this.#focus, event.key);
     const bare = !event.ctrlKey && !event.metaKey && !event.altKey;
-    const turned = bare ? figureKey(shown, this.#focus, event.key) : undefined;
+    const turned = bare
+      ? figureKey(shown, this.#focus, keyLetter(event.key, event.code))
+      : undefined;
     if (turned !== undefined) {
       event.preventDefault();
       // The cursor goes with its cell, which stays under the figure.

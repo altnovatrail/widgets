@@ -627,7 +627,7 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
   );
 
   test(
-    "lays a figure by taps, carries it by a drag and off the sheet, and turns it by a key, from both places",
+    "lays a figure by taps, carries it by a drag and off the sheet, and turns it by a key in either layout, from both places",
     slow,
     async () => {
       // An S of four cells, turned but never turned over.
@@ -655,18 +655,25 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
           polyomino: [["A2", "B2", "B3", "C3"]],
         });
         await quiet();
+        // From the other place the keys come as under a Russian layout, which no engine here
+        // types in: the Cyrillic letter of the key and the key's place.
+        const letter = async (latin: string, cyrillic: string, ctrlKey = false) => {
+          if (!turned) return tab.keyboard.press(ctrlKey ? `Control+${latin}` : latin);
+          const code = `Key${latin.toUpperCase()}`;
+          await frame.locator("canvas").dispatchEvent("keydown", { key: cyrillic, code, ctrlKey });
+        };
         // Turned a quarter clockwise about B2 by R, the cursor taken there from A1, tapped last.
         await frame.locator("canvas").focus();
         await tab.keyboard.press("ArrowDown");
         await tab.keyboard.press("ArrowRight");
-        await tab.keyboard.press("r");
+        await letter("r", "к");
         expect(await stateAt(5), `${turned}`).toEqual({
           marks: {},
           polyomino: [["B2", "B3", "C1", "C2"]],
         });
         await quiet();
         // F turns it over, which the scene does not allow: said, and nothing played.
-        await tab.keyboard.press("f");
+        await letter("f", "а");
         expect(await frame.locator(".status").textContent()).toBe(
           "Those cells make no figure of the shapes here.",
         );
@@ -679,7 +686,14 @@ describe.each(engines())("the bundle of cells in %s", (engine) => {
         await tab.mouse.up();
         expect(await stateAt(6), `${turned}`).toEqual({ marks: {}, polyomino: [] });
         await quiet();
-        expect((await messages()).filter((m) => m.method === "state")).toHaveLength(6);
+        // Ctrl and Z undoes the lift.
+        await letter("z", "я", true);
+        expect(await stateAt(7), `${turned}`).toEqual({
+          marks: {},
+          polyomino: [["B2", "B3", "C1", "C2"]],
+        });
+        await quiet();
+        expect((await messages()).filter((m) => m.method === "state")).toHaveLength(7);
       }
     },
   );

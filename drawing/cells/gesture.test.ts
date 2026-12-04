@@ -15,6 +15,7 @@ import {
   figureKey,
   figureTap,
   foldMove,
+  keyLetter,
   layMove,
   narrower,
   type Placing,
@@ -263,10 +264,29 @@ describe("a touch", () => {
       });
     });
 
+    test("by a key's letter, the one it types or, in a layout of no Latin letters, its place's", () => {
+      expect(keyLetter("R", "KeyR")).toBe("r");
+      expect(keyLetter("к", "KeyR")).toBe("r");
+      expect(keyLetter("я", "KeyZ")).toBe("z");
+      // A layout of Latin letters keeps its own: Dvorak's R lies where a US keyboard has O.
+      expect(keyLetter("r", "KeyO")).toBe("r");
+      expect(keyLetter("p", "KeyR")).toBe("p");
+      // Turkish F's ı and Dvorak's semicolon lie where a US keyboard has R and Z.
+      expect(keyLetter("ı", "KeyR")).toBeUndefined();
+      expect(keyLetter(";", "KeyZ")).toBeUndefined();
+      expect(keyLetter("Process", "KeyR")).toBeUndefined();
+      expect(keyLetter("Dead", "KeyF")).toBeUndefined();
+      expect(keyLetter("Enter", "Enter")).toBeUndefined();
+      expect(keyLetter("1", "Digit1")).toBeUndefined();
+      expect(keyLetter("Unidentified", "")).toBeUndefined();
+    });
+
     test("by a key, turned about the cursor's cell or turned over in its own columns", () => {
       expect(figureKey(laid, 2, "r")).toBeUndefined();
       expect(figureKey(laid, 5, "x")).toBeUndefined();
-      const turn = figureKey(laid, 5, "R") as Placing;
+      expect(figureKey(laid, 5, undefined)).toBeUndefined();
+      // R under a Russian layout, where the key types К.
+      const turn = figureKey(laid, 5, keyLetter("К", "KeyR")) as Placing;
       expect([turn(0, 0), turn(1, 0), turn(1, 1), turn(2, 1)]).toEqual([
         [0, 2],
         [0, 1],
@@ -283,7 +303,7 @@ describe("a touch", () => {
       expect(relay(scene, state, laid, 4, figureKey(laid, 4, "r") as Placing)).toEqual({
         reason: "no-cell",
       });
-      const flip = figureKey(laid, 5, "F") as Placing;
+      const flip = figureKey(laid, 5, keyLetter("а", "KeyF")) as Placing;
       expect([flip(0, 0), flip(1, 0), flip(1, 1), flip(2, 1)]).toEqual([
         [0, 1],
         [1, 1],
