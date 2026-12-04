@@ -36,8 +36,10 @@ Open the repository in VS Code and choose "Reopen in Container"; clone it with `
 
 Its rules, one for each part:
 
-- [.claude/rules/typescript.md](.claude/rules/typescript.md) — the TypeScript code: the layer of cores and kinds, the scripts and their tests, the copies of spec's module format and widget protocol that the tests and the bundles read, with the tools, the CI and the packages they are checked with.
+- [.claude/rules/typescript.md](.claude/rules/typescript.md) — the TypeScript code: the scripts and their tests, the copies of spec's module format and widget protocol that the tests and the bundles read, with the tools, the CI and the packages they are checked with.
+- [.claude/rules/layer.md](.claude/rules/layer.md) — the layer of cores and kinds: its purity, a kind's schema and its scene vectors.
 - [.claude/rules/shell.md](.claude/rules/shell.md) — the shell: the widget's side of the protocol every kind shares, its program with the DOM and what it may not reach.
-- [.claude/rules/drawing.md](.claude/rules/drawing.md) — a kind's drawing, the entry and look of its bundle, the bundle's script and the scripts that shoot, compare and time the drawing.
+- [.claude/rules/drawing.md](.claude/rules/drawing.md) — a kind's drawing, the entry and look of its bundle and the bundle's script.
+- [.claude/rules/look.md](.claude/rules/look.md) — the scripts that shoot, compare and time a drawing.
 - [.claude/rules/template.md](.claude/rules/template.md) — the test host: its page and origins, the harness of the tests in the engines, the check of every message, the misbehaving widgets, spec's conformance tests, its own kind that draws at random and the author's page.
 - [.claude/rules/release.md](.claude/rules/release.md) — the release: its workflow, the files `just release-files` writes and the list of withdrawn bundles, which only grows.
