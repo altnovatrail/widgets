@@ -405,4 +405,61 @@ describe("the size of a polyomino's graph", () => {
     expect(graph({ rows: 4, cols: 4 }, { cells: 4 })).toBe("limit");
     expect(graph({ rows: 3, cols: 4 }, { shapes: [["A1", "B1", "B2"]], flip: false })).toBe(195);
   });
+
+  test("counts every state's moves before it lists them, as many as it lists", () => {
+    for (const input of [
+      { sheet: { rows: 3, cols: 3 }, operations: { polyomino: domino } },
+      { sheet: { rows: 4, cols: 4, holes: ["A1", "D4"] }, operations: { polyomino: domino } },
+      // An L given twice and turned into itself: each form is counted once.
+      {
+        sheet: { rows: 3, cols: 4, holes: ["B2"] },
+        operations: {
+          polyomino: {
+            shapes: [
+              ["A1", "B1", "B2"],
+              ["A2", "B1", "B2"],
+            ],
+            pieces: 2,
+          },
+        },
+      },
+    ]) {
+      const scene = read(input);
+      const g = stateGraph(cells, input, "0");
+      if (!g.ok) throw new Error(g.undecided);
+      for (const node of g.graph.nodes) {
+        expect(cells.leastMoves?.(scene, node.state)).toBe(tried(scene, node.state).length);
+      }
+    }
+    // Paint counts none of its moves first: the kind counts the figures' alone.
+    const painted = read({
+      sheet: { rows: 2, cols: 2 },
+      operations: { polyomino: domino, paint: { color: "red" } },
+    });
+    expect(cells.leastMoves?.(painted, cells.start(painted))).toBe(4);
+    expect(cells.moves(painted, cells.start(painted))).toHaveLength(8);
+    const scene = read({ sheet: { rows: 2, cols: 2 }, operations: { polyomino: domino } });
+    expect(cells.leastMoves?.(scene, { marks: {}, polyomino: "A1" })).toBe(0);
+    expect(cells.leastMoves?.(scene, laying(scene, ["A1", "A2"], ["B1", "B2"]))).toBe(0);
+  });
+
+  test("stops figures of six cells on 26 by 26 past the limit of work before it lists a move", () => {
+    const input = { sheet: { rows: 26, cols: 26 }, operations: { polyomino: { cells: 6 } } };
+    const scene = read(input);
+    expect(cells.leastMoves?.(scene, cells.start(scene))).toBe(121_136);
+    let listed = 0;
+    const counted = {
+      ...cells,
+      moves: (s: Scene, state: State) => {
+        listed++;
+        return cells.moves(s, state);
+      },
+    };
+    expect(stateGraph(counted, input, "0")).toEqual({
+      ok: false,
+      undecided: "limit",
+      passes: "work",
+    });
+    expect(listed).toBe(0);
+  });
 });

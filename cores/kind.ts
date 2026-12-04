@@ -61,6 +61,16 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
    */
   moves(scene: Scene, state: State): readonly Move[];
   /**
+   * At least how many moves `moves` lists from the state, counted without listing them, so that a
+   * state whose moves alone pass the limit of work stops the search before they are made: a kind
+   * one of whose states may have tens of thousands of moves gives it. It is a whole number and never
+   * more than moves lists: the search throws on a count that is no whole number, and on one above
+   * the list where the count alone keeps within the limit, while a count above the list that passes
+   * it would stop a scene the list does not. A kind that leaves it out, or gives 0, has its moves
+   * counted once listed, and the work and the limit are the same either way.
+   */
+  leastMoves?(scene: Scene, state: State): number;
+  /**
    * What a move from the state reads and writes that its canonical key leaves out, in characters as
    * the key would write it: a place the state keeps by leaving it out, which every move still
    * works on. A kind that leaves it out, or gives 0, keeps nothing so.

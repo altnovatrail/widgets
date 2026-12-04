@@ -252,6 +252,43 @@ The limit of work of 6 000 000:
 - Figures of six cells on 26 × 26 still take 1.3 to 1.6 s on the stand-in to stop: the reading of the scene and the listing of its first state's 121,136 moves come before any work is counted, and the first state alone passes the limit. A probe in Node, written for this measurement and not kept, put about 0.15 s of Node's 0.3 s in the reading and 0.07 s in the listing.
 - The weight of a move, 64 characters of key beside its state's key, and the places paper leaves out of its key come from two earlier runs of the same night, recorded here for what they decided. A probe in Node over the scenes above and paper with few lines drawn on 26 × 26 put a unit of work at 11 to 46 ns over every scene of a million or more units once a move weighs 64 and paper counts its places, where a move that weighed 1 left figures of six cells at 77 ns a unit beside folds at about 21. A run of `just graphs` with the key alone and a limit of work of 5 000 000, the load average 3.4 as it began and 2.0 at the end, stopped paper of 26 × 26 after 1.8 s on the stand-in, more time a unit than any scene within the limit of states: paper's small states lay out the whole sheet at each move.
 
+### 2.5. A state's moves counted before they are listed
+
+**The measurement.** `just graphs 5 cells`, the scenes of 2.4, on 2026-12-04, on an AMD Ryzen AI 9 365 laptop in the devcontainer, with no other agent or run on the machine, by Node 24.21.0 and, by Playwright 1.65.0, Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone; the median of five runs in a row, at the limits of `kinds/cells/index.ts`, 3 000 states and work of 6 000 000. Two runs: before, the package built from the code before the count — the search counting a state's work once the kind had listed its moves, the polyomino making every place of its figures as it read the scene —, the load average 3.6 as it began and 3.2 at the end; after, with the count — `leastMoves` of the interface, the polyomino counting the first state's places from its forms and making them only for a state within the limit —, 4.0 and 2.9. The last two columns are the run before.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms | Node before, ms | Chromium 6× slower before, ms |
+|---|---|---|---|---|---|---|---|---|---|
+| fold, 4 × 4 — the task `grid-56-d5-2` | 36 | 44,550 | 1.0 | 0.7 | 1.0 | 2.0 | 4.8 | 1.9 | 3.7 |
+| paint, 4 × 4 — the task `grid-56-d3-5` | 2,048 | 3,210,240 | 43.9 | 28.8 | 100.0 | 95.0 | 219.8 | 74.4 | 190.8 |
+| fold, 6 × 6 | 576 | 2,058,240 | 27.2 | 16.5 | 27.0 | 50.0 | 100.3 | 26.5 | 100.3 |
+| fold, 7 × 7 | past the limit of work | — | 69.6 | 51.4 | 60.0 | 61.0 | 326.0 | 69.7 | 331.2 |
+| fold, 8 × 8 | past the limit of states | — | 72.7 | 50.3 | 64.0 | 65.0 | 318.7 | 71.2 | 312.7 |
+| paper, 6 × 6 | past the limit of work | — | 112.7 | 93.1 | 88.0 | 87.0 | 535.6 | 112.3 | 535.1 |
+| path right and down, 6 × 6 | 923 | 116,660 | 3.6 | 4.7 | 4.0 | 5.0 | 20.1 | 3.4 | 19.0 |
+| path across the sides, 4 × 4 | 2,305 | 316,300 | 8.4 | 6.8 | 10.0 | 10.0 | 42.2 | 6.8 | 42.0 |
+| cut along sides, 2 × 4 | 1,024 | 591,370 | 7.6 | 6.0 | 8.0 | 8.0 | 38.2 | 9.0 | 36.3 |
+| cut along lines, 6 × 7 | 2,048 | 3,490,827 | 55.8 | 41.6 | 52.0 | 49.0 | 238.2 | 56.3 | 242.8 |
+| cut along parts, 2 × 5 | 650 | 356,949 | 6.6 | 5.3 | 6.0 | 6.0 | 30.4 | 6.3 | 31.7 |
+| dominoes, 4 × 4 less two corners | 2,328 | 1,216,484 | 27.9 | 17.9 | 28.0 | 21.0 | 112.8 | 25.7 | 113.1 |
+| a figure of four cells, 4 × 4 — the task `grid-56-d5-3` | 114 | 10,283 | 0.6 | 0.5 | 1.0 | 1.0 | 3.7 | 0.6 | 3.2 |
+| counter by ±1 and ±26, 26 × 26 | 676 | 250,833 | 2.9 | 1.9 | 5.0 | 2.0 | 13.0 | 3.2 | 14.7 |
+| sieve of 11 widths, 26 × 26 | 2,048 | 1,096,715 | 15.2 | 9.4 | 13.0 | 11.0 | 57.6 | 14.8 | 62.4 |
+| fold, 9 × 9 | past the limit of states | — | 45.4 | 31.5 | 49.0 | 49.0 | 199.4 | 46.0 | 219.6 |
+| paper, 8 × 8 | past the limit of work | — | 84.9 | 61.4 | 68.0 | 66.0 | 387.0 | 86.0 | 398.1 |
+| paint, 26 × 26 | past the limit of states | — | 3.7 | 2.9 | 4.0 | 4.0 | 20.3 | 4.0 | 16.3 |
+| path across the sides, 5 × 5 | past the limit of states | — | 7.3 | 7.7 | 12.0 | 12.0 | 48.2 | 7.5 | 48.1 |
+| tear, 5 × 8 — the stamps of `gaps-56-d3-1` | past the limit of states | — | 27.2 | 19.2 | 30.0 | 22.0 | 122.1 | 27.2 | 125.8 |
+| cut along lines, 26 × 26 | past the limit of states | — | 46.9 | 33.3 | 41.0 | 50.0 | 214.5 | 47.7 | 229.5 |
+| dominoes, 4 × 4 | past the limit of states | — | 19.6 | 13.8 | 23.0 | 17.0 | 94.9 | 19.4 | 87.6 |
+| fold, 26 × 26, a number in every cell | past the limit of work | — | 80.8 | 34.2 | 51.0 | 42.0 | 209.2 | 79.5 | 220.2 |
+| paper, 26 × 26 | past the limit of work | — | 28.9 | 24.0 | 25.0 | 26.0 | 174.8 | 30.7 | 164.1 |
+| figures of six cells, 26 × 26 | past the limit of work | — | 2.6 | 1.4 | 1.0 | 1.0 | 9.1 | 207.4 | 1,039.7 |
+| paint, 26 × 26, a number in every cell, 11 cells unpainted | past the limit of work | — | 56.1 | 44.8 | 65.0 | 53.0 | 316.5 | 57.2 | 287.9 |
+
+- Figures of six cells on 26 × 26 stop in 9.1 ms on the stand-in, from 1.04 s before, and in 0.93 s in a second run before: the first state's 121,136 moves are counted from the 216 forms and none is made. Every scene stops past the limits within 0.54 s on the stand-in now, paper of 6 × 6 the slowest.
+- Every other scene takes what it took before, within a run's spread: the count is what the kind counts first, and no other operation counts.
+- A first version of the search, which computed a move's weight by a closure inside its loop over the states, took 1.4 to 1.7 times as long on the stand-in over the scenes within the limits — fold of 7 × 7, 569 and 716 ms against 324 and 331 ms, paper of 6 × 6, 801 and 780 against 524 and 535 —, in two runs, each beside a run before, while Chromium at full speed and Node took what they took before. The count went into a function of its own, out of the loop, and the run after above is that code.
+
 ## 3. The canvas of `cells` against the prototype
 
 ### 3.1. A fold of the sheet of 4 × 4 on the table, frame by frame

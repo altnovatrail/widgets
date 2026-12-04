@@ -243,6 +243,54 @@ describe("prove", () => {
     expect(played).toBe(0);
   });
 
+  test("stops before it lists a state's moves where the kind counts them first", () => {
+    const scene = { capacities: [3, 5], goal: 4 };
+    // Two jugs list six moves from every state.
+    const counting = (workLimit: number, least: number) => {
+      const kind = jugs(1000, workLimit);
+      const calls = { listed: 0 };
+      return {
+        calls,
+        kind: {
+          ...kind,
+          leastMoves: () => least,
+          moves: (...args: Parameters<typeof kind.moves>) => {
+            calls.listed++;
+            return kind.moves(...args);
+          },
+        },
+      };
+    };
+    const whole = stateGraph(jugs(), scene, seed);
+    if (!whole.ok) {
+      throw new Error("undecided");
+    }
+    const { work } = whole.graph;
+    // The same work and the same limit whether the kind counts every move, some or none first.
+    for (const least of [0, 3, 6]) {
+      const within = counting(work, least);
+      const graph = stateGraph(within.kind, scene, seed);
+      expect(graph.ok && graph.graph.work).toBe(work);
+      expect(within.calls.listed).toBe(whole.graph.nodes.length);
+      expect(stateGraph(counting(work - 1, least).kind, scene, seed)).toEqual({
+        ok: false,
+        undecided: "limit",
+        passes: "work",
+      });
+    }
+    const first = counting(1, 6);
+    expect(stateGraph(first.kind, scene, seed)).toEqual({
+      ok: false,
+      undecided: "limit",
+      passes: "work",
+    });
+    expect(first.calls.listed).toBe(0);
+    expect(() => stateGraph(counting(work, 7).kind, scene, seed)).toThrow(/at least 7/);
+    for (const least of [-1, 1.5, Number.NaN]) {
+      expect(() => stateGraph(counting(work, least).kind, scene, seed)).toThrow(/whole number/);
+    }
+  });
+
   test("does not decide an invalid scene, and names its errors", () => {
     const errors = [
       { path: "/capacities", message: "two jugs or more, each of a whole capacity" },

@@ -151,6 +151,12 @@ export function cellsKind(
       );
     },
 
+    leastMoves: (scene: Scene, state: State) =>
+      scene.operations.reduce(
+        (sum, { op, options }) => sum + (op.leastMoves?.(scene.sheet, options, state) ?? 0),
+        0,
+      ),
+
     implied: (scene: Scene, state: State) =>
       scene.operations.reduce(
         (sum, { op, options }) => sum + (op.implied?.(scene.sheet, options, state) ?? 0),
