@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R58.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R59.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1236,3 +1236,25 @@
 - the version put in by the page's runner, beside the scene — the page's plain JavaScript would carry a rule the Node tests can hold in a function of their own.
 
 — *Consequence:* `template/harness.ts`; `template/cases.engines.test.ts`; `template/host.test.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The kind `cards`
+
+**R58. The kind `cards` is a scene of its own, read by `kinds/cards/scene.ts` with no registry: signs the scene names, each with its labelled values; groups of cards, each card a value for every sign, a card of a task its text besides; options that are no cards; taps by `choose`, one or many, from the groups named; a table whose rows are the cards of the groups named and whose columns are a sign and a value it has or lacks; and a goal of three forms — `signs`, a condition of literals joined by `all` and `any`; `like`, the values every card of a group shares; `differs`, a card that differs from every other card of the range by at least one of the signs named — over the groups `among` names, every group but the one it learns from where left out. Its answer is read off the scene: `Ask` of `cores/kind.ts` gains the key `parts`, the IDs of the cards that meet the goal sorted by UTF-16 code units, with the kind's witness, which `prove` of the search core gives as `{"key": […], "asks": "parts", "witness": {…}}`, by the schema of vectors in its version 1.2; a state meets the goal where what it holds chosen is the answer, and a scene of taps whose answer no taps could hold is refused.**
+- **The state graph.** The kind's moves are the taps, and the search core still lays every set of choices and holds it within the kind's limits, those of `cells` and `line`, before the answer is given: a lesson's walkthrough leads to the answer by taps, as on any kind. The key stands whatever the taps reach, an empty list where no card meets the goal, never `"unreachable"`.
+- **The witness** is the rule the goal reads — its condition, a group's shared values as an `all`, or the signs to differ by — and a row for each card of the range in the scene's order, with whether it fits each literal of the rule, or the first other card it does not differ from: what a hint names, with no state graph.
+- **IDs.** A card's, a group's and an option's ID is its part's, at most 24 characters with no colon; a sign's, a value's and a column's, kebab-case of at most 24; the table's parts are `row:<card>`, `col:<column>` and `cell:<card>:<column>`, so the longest stays within a part's 64 characters.
+- **The handles file** holds the shell's handles, as they are, until the kind's own come with its drawing; the package's check asks every kind for a file that lists one.
+
+— *Why:* a goal of signs is every stage of the interactive lesson on signs — horns and no hat, spots and two eyes, the Bips' rule, the odd one out, today's class —, and its answer is which cards meet it, which the scene alone says, so a search would add nothing to it; one more key of `Ask` keeps a module's build on the one call `prove` gives for every kind, and the graph within the limits keeps the shell's walkthrough as it is. The odd one out of the lesson's task is the card left without a pair — its hints pair the cards that are alike —, so a card meets it where no other card matches it on every sign named; the signs the goal names alone are compared, so a task whose creatures differ in colour too names every sign but colour. Options that are no cards serve an answer the learner does not know yet, which has no signs. Arrays keep the scene's order of signs, values and groups in any language that reads the scene; a card's signs are a map, whose order the signs give.
+
+— *Rejected:*
+- a member of the kind's interface that proves the key apart from the search core — a gate would choose the call by the kind, where one call serves every kind now;
+- the answer given without the state graph — a scene whose taps choose many of a dozen cards would have no bound on the device, where the shell lays its graph for a walkthrough;
+- `"unreachable"` where no card meets the goal — the key is the cards, and none is an answer a task for the pen may have;
+- a scene of taps whose answer no taps hold — its state graph would never meet the goal, and an answer of no card would be met before the first tap;
+- the odd one out as the card with a value no other card gives, or as the one that lacks a value every other card shares — each misses a card whose values are each shared but never together, which no alike card pairs;
+- a sign's value as a number or a boolean — a value is named, and the drawing reads a known sign's values by their IDs;
+- the options as a group of cards — an option has no signs to meet a goal by;
+- the table's cells in the state — a tap fills none; the pen's ticks are the sheet's to read.
+
+— *Consequence:* `cores/kind.ts`; `cores/search.ts`; `cores/search.test.ts`; `cores/vector.schema.json`; `kinds/cards/`; `kinds/vectors.test.ts`; `shell/shell.test.ts`; `package.json`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `docs/architecture.md`.

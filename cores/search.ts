@@ -66,7 +66,8 @@ export type GraphResult<State, Move> =
 
 /**
  * A scene's proof with its whole state graph: the key the goal asks with its witness — the path to
- * the state it ends in, or for a count a path to each state counted — and those states.
+ * the state it ends in, or for a count a path to each state counted — and those states; or the parts
+ * a kind reads off its scene, with its own witness.
  */
 export type Proof<State, Move> =
   | {
@@ -81,6 +82,12 @@ export type Proof<State, Move> =
       readonly asks: "count";
       readonly paths: readonly (readonly Move[])[];
       readonly ends: readonly State[];
+      readonly graph: StateGraph<State, Move>;
+    }
+  | {
+      readonly key: readonly string[];
+      readonly asks: "parts";
+      readonly witness: { readonly [member: string]: Json };
       readonly graph: StateGraph<State, Move>;
     }
   | {
@@ -343,9 +350,11 @@ function pathTo<State, Move>(graph: StateGraph<State, Move>, end: StateNode<Stat
  * it asks: the fewest moves to the goal, with the path of the first state in the graph's order that
  * meets it; how many states meet it, with a path to each, the first of each class where the scene
  * gives symmetries; how many ways of the fewest moves reach it, with the first; or the greatest or
- * least measure of a state that meets it, with the path to the first state of it. Where no state of
- * the graph meets the goal, the key is "unreachable", the whole graph its witness. The order of the
- * graph follows the kind's order of moves, so the same scene gives the same proof on every run. A
+ * least measure of a state that meets it, with the path to the first state of it; or the parts the
+ * kind reads off its scene, with its own witness, whatever states the graph reaches. Where no state
+ * of the graph meets any other goal, the key is "unreachable", the whole graph its witness. The
+ * order of the graph follows the kind's order of moves, so the same scene gives the same proof on
+ * every run. A
  * scene with no goal has nothing to prove once its graph is within the limit; past the limit it
  * does not decide, as any scene, nor where a count of ways passes what a key holds exactly.
  */
@@ -366,11 +375,15 @@ export function prove<Scene, State extends Json, Move extends Json>(
     return { undecided: "no-goal" };
   }
   const graph = result.graph;
+  const ask = asked(kind, read.scene);
+  if (ask.key === "parts") {
+    // The parts are read off the scene, whatever states its moves reach.
+    return { key: ask.parts, asks: "parts", witness: ask.witness, graph };
+  }
   const first = graph.nodes.find((node) => node.goal);
   if (first === undefined) {
     return { key: "unreachable", ends: [], graph };
   }
-  const ask = asked(kind, read.scene);
   switch (ask.key) {
     case "count": {
       const ends = counted(graph, ask.images);
@@ -440,6 +453,9 @@ export function proofJson<State extends Json, Move extends Json>(
       witness: { layers: proof.graph.layers.map((layer) => layer.length) },
       ends: [],
     };
+  }
+  if (proof.asks === "parts") {
+    return { key: proof.key, asks: "parts", witness: proof.witness };
   }
   if (proof.asks === "count") {
     return { key: proof.key, asks: "count", witness: { paths: proof.paths }, ends: proof.ends };

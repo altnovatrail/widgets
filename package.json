@@ -38,6 +38,13 @@
       "default": "./lib/cores/random.js"
     },
     "./cores/vector.schema.json": "./cores/vector.schema.json",
+    "./kinds/cards": {
+      "types": "./lib/kinds/cards/index.d.ts",
+      "default": "./lib/kinds/cards/index.js"
+    },
+    "./kinds/cards/cards.schema.json": "./kinds/cards/cards.schema.json",
+    "./kinds/cards/cards.handles.json": "./kinds/cards/cards.handles.json",
+    "./kinds/cards/vectors/*": "./kinds/cards/vectors/*",
     "./kinds/cells": {
       "types": "./lib/kinds/cells/index.d.ts",
       "default": "./lib/kinds/cells/index.js"

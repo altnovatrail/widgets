@@ -1,0 +1,51 @@
+// The parts of a scene of cards, each with its ID, which the widget's parts carry and a handle, a
+// mark of the pen and a lesson's step name: a card, a group and an option by the ID the scene gives
+// it; a row of the table by its card, a column by its own ID, a cell by both. They follow the scene
+// alone, never the layout, so a part keeps its ID on an iPad and on a phone.
+import type { Scene } from "./scene.js";
+
+export type Part =
+  | { readonly id: string; readonly of: "group"; readonly group: string }
+  | { readonly id: string; readonly of: "card"; readonly card: string; readonly group: string }
+  | { readonly id: string; readonly of: "option" }
+  | { readonly id: string; readonly of: "row"; readonly card: string }
+  | { readonly id: string; readonly of: "column"; readonly column: string }
+  | {
+      readonly id: string;
+      readonly of: "cell";
+      readonly card: string;
+      readonly column: string;
+    };
+
+export const rowId = (card: string): string => `row:${card}`;
+export const columnId = (column: string): string => `col:${column}`;
+export const cellId = (card: string, column: string): string => `cell:${card}:${column}`;
+
+/**
+ * Every part of the scene, in its order: each group and its cards, the options, then the table's
+ * rows, columns and cells, row by row.
+ */
+export function parts(scene: Scene): Part[] {
+  const all: Part[] = [];
+  for (const group of scene.groups) {
+    all.push({ id: group.id, of: "group", group: group.id });
+    for (const card of group.cards) {
+      all.push({ id: card.id, of: "card", card: card.id, group: group.id });
+    }
+  }
+  for (const option of scene.options) all.push({ id: option.id, of: "option" });
+  if (scene.table !== null) {
+    const { rows, columns } = scene.table;
+    const cards = scene.groups.filter((g) => rows.includes(g.id)).flatMap((g) => g.cards);
+    for (const card of cards) all.push({ id: rowId(card.id), of: "row", card: card.id });
+    for (const column of columns) {
+      all.push({ id: columnId(column.id), of: "column", column: column.id });
+    }
+    for (const card of cards) {
+      for (const column of columns) {
+        all.push({ id: cellId(card.id, column.id), of: "cell", card: card.id, column: column.id });
+      }
+    }
+  }
+  return all;
+}

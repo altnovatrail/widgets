@@ -1,0 +1,274 @@
+{
+  "description": "Taps that choose many among twelve cards: every set of them is a state, 4,096, past the limit of states.",
+  "scene": {
+    "signs": [
+      {
+        "id": "colour",
+        "label": "colour",
+        "values": [
+          {
+            "id": "blue",
+            "label": "blue"
+          },
+          {
+            "id": "pink",
+            "label": "pink"
+          },
+          {
+            "id": "yellow",
+            "label": "yellow"
+          },
+          {
+            "id": "purple",
+            "label": "purple"
+          },
+          {
+            "id": "green",
+            "label": "green"
+          },
+          {
+            "id": "orange",
+            "label": "orange"
+          }
+        ]
+      },
+      {
+        "id": "pattern",
+        "label": "pattern",
+        "values": [
+          {
+            "id": "plain",
+            "label": "plain"
+          },
+          {
+            "id": "stripes",
+            "label": "stripes"
+          },
+          {
+            "id": "spots",
+            "label": "spots"
+          }
+        ]
+      },
+      {
+        "id": "eyes",
+        "label": "eyes",
+        "values": [
+          {
+            "id": "1",
+            "label": "one eye"
+          },
+          {
+            "id": "2",
+            "label": "two eyes"
+          },
+          {
+            "id": "3",
+            "label": "three eyes"
+          }
+        ]
+      },
+      {
+        "id": "horns",
+        "label": "horns",
+        "values": [
+          {
+            "id": "no",
+            "label": "no horns"
+          },
+          {
+            "id": "yes",
+            "label": "horns"
+          }
+        ]
+      },
+      {
+        "id": "hat",
+        "label": "hat",
+        "values": [
+          {
+            "id": "no",
+            "label": "no hat"
+          },
+          {
+            "id": "yes",
+            "label": "a hat"
+          }
+        ]
+      },
+      {
+        "id": "legs",
+        "label": "legs",
+        "values": [
+          {
+            "id": "2",
+            "label": "two legs"
+          },
+          {
+            "id": "3",
+            "label": "three legs"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "cards",
+        "cards": [
+          {
+            "id": "a",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "b",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "c",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "d",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "e",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "f",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "g",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "h",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "i",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "j",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "k",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "l",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {
+      "many": true
+    },
+    "goal": {
+      "signs": {
+        "sign": "colour",
+        "is": "blue"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "limit"
+  }
+}

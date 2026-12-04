@@ -1,0 +1,483 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cards/1.0/cards.schema.json",
+  "title": "A scene of the widget kind cards",
+  "description": "Cards in groups, each giving a value to every sign the scene names; options to choose among; how a tap chooses; a table of signs, its rows the cards and its columns conditions of signs; and at most one goal, whose answer is the cards that meet it. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "type": "object",
+  "properties": {
+    "signs": {
+      "description": "The signs the cards give values to, each with its values: a colour, a pattern, eyes, a hat, or any other the scene names.",
+      "type": "array",
+      "items": {
+        "description": "A sign.",
+        "$ref": "#/$defs/sign",
+        "unevaluatedProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 10
+    },
+    "groups": {
+      "description": "The groups of cards, in the order they are drawn: the examples a goal learns from, the cards to choose among, the cards to mark with the pen.",
+      "type": "array",
+      "items": {
+        "description": "A group.",
+        "$ref": "#/$defs/group",
+        "unevaluatedProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "options": {
+      "description": "Options to choose among that are no cards, each a label, as an answer that the learner does not know yet; a tap chooses them wherever the scene lets a tap choose.",
+      "type": "array",
+      "items": {
+        "description": "An option.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The option's ID, its part's.",
+            "$ref": "#/$defs/id"
+          },
+          "label": {
+            "description": "The option's words.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "unevaluatedProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "choose": {
+      "description": "How a tap chooses, where it does: none where left out, a scene only to look at and mark with the pen.",
+      "type": "object",
+      "properties": {
+        "many": {
+          "description": "Whether a tap adds to what is chosen; where false or left out, a tap chooses one and lets the one before go.",
+          "type": "boolean"
+        },
+        "from": {
+          "description": "The groups whose cards a tap chooses; every group where left out. The options are chosen whatever it names.",
+          "type": "array",
+          "items": {
+            "description": "A group, by its ID.",
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "table": {
+      "description": "The table of signs: a row for each card of the groups named, a column for each condition, and an empty cell where they cross, for the pen to tick or cross. A tap fills no cell.",
+      "type": "object",
+      "properties": {
+        "rows": {
+          "description": "The groups whose cards are the rows; every group where left out.",
+          "type": "array",
+          "items": {
+            "description": "A group, by its ID.",
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "columns": {
+          "description": "The columns, in order.",
+          "type": "array",
+          "items": {
+            "description": "A column: its ID, its heading and the condition it asks of a card.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The column's ID.",
+                "$ref": "#/$defs/name"
+              },
+              "label": {
+                "description": "The column's heading, as horns or no hat.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "oneOf": [
+              {
+                "description": "A column that holds where a card gives the sign this value.",
+                "properties": {
+                  "sign": {
+                    "description": "The sign, by its ID.",
+                    "$ref": "#/$defs/name"
+                  },
+                  "is": {
+                    "description": "The value, by its ID.",
+                    "$ref": "#/$defs/name"
+                  }
+                },
+                "required": [
+                  "sign",
+                  "is"
+                ]
+              },
+              {
+                "description": "A column that holds where a card gives the sign any value but this one.",
+                "properties": {
+                  "sign": {
+                    "description": "The sign, by its ID.",
+                    "$ref": "#/$defs/name"
+                  },
+                  "not": {
+                    "description": "The value, by its ID.",
+                    "$ref": "#/$defs/name"
+                  }
+                },
+                "required": [
+                  "sign",
+                  "not"
+                ]
+              }
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "columns"
+      ],
+      "unevaluatedProperties": false
+    },
+    "goal": {
+      "description": "What a card is to meet, over the cards of the groups it ranges over: a condition of signs, the values every card of a group shares, or a difference from every other card by the signs named. The answer is the cards that meet it, and a state meets the goal where it holds them chosen.",
+      "type": "object",
+      "properties": {
+        "signs": {
+          "description": "A condition of signs, which a card meets.",
+          "$ref": "#/$defs/condition",
+          "unevaluatedProperties": false
+        },
+        "like": {
+          "description": "A group, by its ID, whose cards' shared values a card must give, every one: the group teaches its rule by example.",
+          "$ref": "#/$defs/id"
+        },
+        "differs": {
+          "description": "The signs a card must differ by from every other card of the range, at least one of them for each other card: the odd one out by those signs, the others left out.",
+          "type": "array",
+          "items": {
+            "description": "A sign, by its ID.",
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true
+        },
+        "among": {
+          "description": "The groups whose cards the goal ranges over; where left out, every group but the one it learns from.",
+          "type": "array",
+          "items": {
+            "description": "A group, by its ID.",
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        }
+      },
+      "oneOf": [
+        {
+          "description": "A goal of the form signs.",
+          "properties": {
+            "signs": {
+              "description": "The goal's signs."
+            }
+          },
+          "required": [
+            "signs"
+          ]
+        },
+        {
+          "description": "A goal of the form like.",
+          "properties": {
+            "like": {
+              "description": "The goal's like."
+            }
+          },
+          "required": [
+            "like"
+          ]
+        },
+        {
+          "description": "A goal of the form differs.",
+          "properties": {
+            "differs": {
+              "description": "The goal's differs."
+            }
+          },
+          "required": [
+            "differs"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+  "required": [
+    "signs",
+    "groups"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "id": {
+      "description": "The ID of a card, a group or an option, the ID of its part: each once in the scene.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,23}$"
+    },
+    "name": {
+      "description": "The ID of a sign, a value or a column, in kebab-case.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,23}$"
+    },
+    "sign": {
+      "description": "A sign, its label and its values.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The sign's ID, each once in the scene.",
+          "$ref": "#/$defs/name"
+        },
+        "label": {
+          "description": "The sign's name, as colour.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "values": {
+          "description": "The values a card may give the sign.",
+          "type": "array",
+          "items": {
+            "description": "A value.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The value's ID, each once in its sign.",
+                "$ref": "#/$defs/name"
+              },
+              "label": {
+                "description": "The value's words, as blue or two eyes.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "values"
+      ]
+    },
+    "card": {
+      "description": "A card: a creature drawn from its signs, or the card of a task, its statement's text.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The card's ID, its part's.",
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "description": "The statement of a task, drawn in place of a creature.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "signs": {
+          "description": "The value the card gives each sign of the scene, every one, by its ID.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A sign's ID.",
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "description": "The value's ID.",
+            "$ref": "#/$defs/name"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "signs"
+      ]
+    },
+    "group": {
+      "description": "A group of cards, with its heading where it has one.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The group's ID, its part's.",
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "description": "The group's heading, as Bips.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "cards": {
+          "description": "The group's cards, in the order they are drawn.",
+          "type": "array",
+          "items": {
+            "description": "A card.",
+            "$ref": "#/$defs/card",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "id",
+        "cards"
+      ]
+    },
+    "condition": {
+      "description": "A condition of signs: a sign has a value, or any other; or conditions joined, all of them or any.",
+      "type": "object",
+      "oneOf": [
+        {
+          "description": "A literal that holds where a card gives the sign this value.",
+          "properties": {
+            "sign": {
+              "description": "The sign, by its ID.",
+              "$ref": "#/$defs/name"
+            },
+            "is": {
+              "description": "The value, by its ID.",
+              "$ref": "#/$defs/name"
+            }
+          },
+          "required": [
+            "sign",
+            "is"
+          ]
+        },
+        {
+          "description": "A literal that holds where a card gives the sign any value but this one.",
+          "properties": {
+            "sign": {
+              "description": "The sign, by its ID.",
+              "$ref": "#/$defs/name"
+            },
+            "not": {
+              "description": "The value, by its ID.",
+              "$ref": "#/$defs/name"
+            }
+          },
+          "required": [
+            "sign",
+            "not"
+          ]
+        },
+        {
+          "description": "Every condition holds.",
+          "properties": {
+            "all": {
+              "description": "The conditions joined.",
+              "type": "array",
+              "items": {
+                "description": "A condition.",
+                "$ref": "#/$defs/condition",
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "all"
+          ]
+        },
+        {
+          "description": "At least one condition holds.",
+          "properties": {
+            "any": {
+              "description": "The conditions joined.",
+              "type": "array",
+              "items": {
+                "description": "A condition.",
+                "$ref": "#/$defs/condition",
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "any"
+          ]
+        }
+      ]
+    },
+    "move": {
+      "description": "A tap on a card or an option, by its ID.",
+      "type": "object",
+      "properties": {
+        "choose": {
+          "description": "The card or the option, by its ID.",
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "choose"
+      ]
+    },
+    "state": {
+      "description": "What is chosen.",
+      "type": "object",
+      "properties": {
+        "chosen": {
+          "description": "The cards and options chosen, by their IDs sorted by UTF-16 code units.",
+          "type": "array",
+          "items": {
+            "description": "A card or an option, by its ID.",
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "chosen"
+      ]
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once; none where no card meets it.",
+      "type": "array",
+      "items": {
+        "description": "A card, by its ID.",
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    }
+  }
+}

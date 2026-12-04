@@ -1,0 +1,113 @@
+{
+  "description": "The recognition of the lesson on signs: three cards of tasks, each its statement's text and its class, and a tap chooses one; th1 is of today's class.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "counting",
+            "label": "Counting in a picture"
+          },
+          {
+            "id": "attributes",
+            "label": "Find it by its signs"
+          },
+          {
+            "id": "weights",
+            "label": "Which is heavier"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "How many apples are on the tree?",
+            "signs": {
+              "class": "counting"
+            }
+          },
+          {
+            "id": "th1",
+            "text": "Which basket holds three apples and no pears?",
+            "signs": {
+              "class": "attributes"
+            }
+          },
+          {
+            "id": "th2",
+            "text": "Which is heavier: the cat or the rabbit?",
+            "signs": {
+              "class": "weights"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "class",
+        "is": "attributes"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th1"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["th1"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "class",
+        "is": "attributes"
+      },
+      "rows": [
+        {
+          "card": "th0",
+          "fits": [false]
+        },
+        {
+          "card": "th1",
+          "fits": [true]
+        },
+        {
+          "card": "th2",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}

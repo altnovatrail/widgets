@@ -1,0 +1,113 @@
+{
+  "description": "A scene the kind refuses for what its schema cannot say: an ID given twice, a value the sign lacks, a card that leaves a sign out and a sign the scene does not name.",
+  "scene": {
+    "signs": [
+      {
+        "id": "colour",
+        "label": "colour",
+        "values": [
+          {
+            "id": "blue",
+            "label": "blue"
+          },
+          {
+            "id": "pink",
+            "label": "pink"
+          },
+          {
+            "id": "yellow",
+            "label": "yellow"
+          },
+          {
+            "id": "purple",
+            "label": "purple"
+          },
+          {
+            "id": "green",
+            "label": "green"
+          },
+          {
+            "id": "orange",
+            "label": "orange"
+          }
+        ]
+      },
+      {
+        "id": "pattern",
+        "label": "pattern",
+        "values": [
+          {
+            "id": "plain",
+            "label": "plain"
+          },
+          {
+            "id": "stripes",
+            "label": "stripes"
+          },
+          {
+            "id": "spots",
+            "label": "spots"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "cards",
+        "cards": [
+          {
+            "id": "A",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain"
+            }
+          },
+          {
+            "id": "A",
+            "signs": {
+              "colour": "blue",
+              "pattern": "dots"
+            }
+          },
+          {
+            "id": "B",
+            "signs": {
+              "colour": "pink"
+            }
+          },
+          {
+            "id": "C",
+            "signs": {
+              "colour": "pink",
+              "pattern": "plain",
+              "hat": "yes"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/groups/0/cards/1/id",
+        "message": "this ID is given twice"
+      },
+      {
+        "path": "/groups/0/cards/1/signs/pattern",
+        "message": "a value of the sign \"pattern\""
+      },
+      {
+        "path": "/groups/0/cards/2/signs",
+        "message": "the sign \"pattern\" is missing"
+      },
+      {
+        "path": "/groups/0/cards/3/signs/hat",
+        "message": "no sign of the scene has this ID"
+      }
+    ]
+  }
+}
