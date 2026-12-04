@@ -47,7 +47,7 @@ export function near(
     return;
   }
   if (expected !== null && typeof expected === "object") {
-    expect(Object.keys(actual as object).sort(), at).toEqual(Object.keys(expected).sort());
+    expect(new Set(Object.keys(actual as object)), at).toEqual(new Set(Object.keys(expected)));
     for (const [k, v] of Object.entries(expected)) {
       near((actual as Record<string, unknown>)[k], v, tolerance, `${at}.${k}`, floor);
     }
