@@ -10,7 +10,13 @@ import path from "node:path";
 export const solvers = ["cores/enumerate.ts", "cores/search.ts"];
 
 /** The other modules of cores/, which a show module may reach: no solver among them. */
-export const notSolvers = ["cores/json.ts", "cores/key.ts", "cores/kind.ts", "cores/random.ts"];
+export const notSolvers = [
+  "cores/arith.ts",
+  "cores/json.ts",
+  "cores/key.ts",
+  "cores/kind.ts",
+  "cores/random.ts",
+];
 
 // Folders that hold no source of this repository's.
 const skipped = new Set([".git", "node_modules", "lib", "coverage", "spec", "docs", "format"]);
