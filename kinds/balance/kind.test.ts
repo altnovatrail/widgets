@@ -597,8 +597,15 @@ describe("the schema", () => {
       false,
     ],
     [
-      "a number among the things asked",
+      "a number beside the things asked",
       { ...row, goal: { weight: [one("heart"), { number: 2 }] } },
+      true,
+      true,
+    ],
+    ["a number alone asked", { ...row, goal: { weight: [{ number: 2 }] } }, false, false],
+    [
+      "a number among the things a count asks",
+      { ...rabbit, goal: { count: "carrot", as: [one("rabbit"), { number: 2 }] } },
       false,
       false,
     ],

@@ -14,7 +14,14 @@ import {
   type Term,
 } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
-import { type Balance, type Extreme, type Item, maxNumber, type Scene } from "./scene.js";
+import {
+  askedNumbersOf,
+  type Balance,
+  type Extreme,
+  type Item,
+  maxNumber,
+  type Scene,
+} from "./scene.js";
 
 /**
  * The heaviest weight the core gives a thing, the lightest 1: a thing weighs something, and a
@@ -185,7 +192,8 @@ export interface Refusal {
  * scene is refused: at /balances, balances no weights from 1 to the scene's top fit, or that the
  * core does not decide within its limit, with a goal or without; at /goal, a goal whose steps tell
  * nothing and whose weights never answer apart, things asked whose number the weights that fit
- * leave open, or a search past the core's limit.
+ * leave open or that come, with the numbers beside them, past what a pan holds, or a search past
+ * the core's limit.
  */
 export function answerOf(
   scene: Scene,
@@ -232,6 +240,11 @@ export function answerOf(
       if (other !== null) {
         return { path: "/goal", message: "things asked that the balances give one number" };
       }
+    }
+    // A pan holds numbers up to maxNumber, so a "?" that comes to more is a number no move shows.
+    const beside = askedNumbersOf(scene.goal).reduce((sum, n) => sum + n, 0);
+    if (value + beside > maxNumber) {
+      return { path: "/goal", message: `things asked that come to at most ${maxNumber}` };
     }
     return null;
   }

@@ -1,5 +1,5 @@
 {
-  "description": "Numbers where the scene cannot take them: a number of 0 on a pan, numbers that come to 100 on a pan, past 99, and a number among the things asked, which hold things alone. Each is refused where it stands.",
+  "description": "Numbers where the scene cannot take them: a number of 0 on a pan, numbers that come to 100 on a pan, past 99, and a number alone asked, with no thing beside it. Each is refused where it stands.",
   "scene": {
     "things": {
       "circle": {
@@ -52,9 +52,6 @@
     "goal": {
       "weight": [
         {
-          "thing": "circle"
-        },
-        {
           "number": 2
         }
       ]
@@ -74,8 +71,8 @@
         "message": "numbers that come to at most 99 on a pan"
       },
       {
-        "path": "/goal/weight/1",
-        "message": "a thing: the things asked hold no number"
+        "path": "/goal/weight",
+        "message": "a thing at least: numbers alone ask nothing"
       }
     ]
   }

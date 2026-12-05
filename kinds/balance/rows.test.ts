@@ -34,7 +34,7 @@ const level = (left: unknown[], right: unknown[]) => ({ left, right, tilt: "leve
 // The rows read with no goal, then asked the circle's number, whether the rows tell it or not.
 const asked = (...balances: readonly unknown[]): Scene => {
   const { goal: _, ...look } = rows(...balances);
-  return { ...read(look), goal: { weight: [one("circle")] } };
+  return { ...read(look), goal: { weight: [one("circle")], numbers: [] } };
 };
 
 describe("numbers on the pans", () => {
@@ -49,7 +49,7 @@ describe("numbers on the pans", () => {
     });
   });
 
-  test("lie only on the balances of a scene of moves, never among the things asked", () => {
+  test("lie only on the balances of a scene of moves and beside the things a number asks", () => {
     const { moves: _, ...tap } = rows(level([one("circle"), n(2)], [n(9)]));
     expect(
       errorsOf({ ...tap, options: ["circle", "square"], goal: { which: "heaviest" } }),
@@ -64,7 +64,17 @@ describe("numbers on the pans", () => {
     ]);
     const asked = { ...rows(level([one("circle"), n(2)], [n(9)])), goal: { weight: [n(2)] } };
     expect(errorsOf(asked)).toEqual([
-      { path: "/goal/weight/0", message: "a thing: the things asked hold no number" },
+      { path: "/goal/weight", message: "a thing at least: numbers alone ask nothing" },
+    ]);
+    const past = { path: "/goal", message: "things asked that come to at most 99" };
+    // The circle is 7: 7 and 93 are 100, and three circles of 40 are 120, past what a pan holds.
+    expect(errorsOf({ ...asked, goal: { weight: [one("circle"), n(93)] } })).toEqual([past]);
+    expect(errorsOf({ ...asked, goal: { weight: [one("circle"), n(92)] } })).toEqual([]);
+    const forty = rows(level([one("circle")], [n(40)]));
+    expect(errorsOf({ ...forty, goal: { weight: [one("circle", 3)] } })).toEqual([past]);
+    const beside = { ...asked, goal: { weight: [one("circle"), n(50), n(50)] } };
+    expect(errorsOf(beside)).toEqual([
+      { path: "/goal/weight", message: "numbers that come to at most 99 on a pan" },
     ]);
     const counted = { ...asked, goal: { count: "circle", as: [n(2)] } };
     expect(errorsOf(counted)).toEqual([
@@ -161,6 +171,31 @@ describe("the moves on numbers", () => {
       rows(level([one("circle"), one("square")], [n(7)]), level([one("square")], [n(3)])),
     );
     expect(measureOf(two, startOf(two))).toBeUndefined();
+  });
+
+  test('ask a number beside a shape on the "?", and measure a row that holds both', () => {
+    const goal = { weight: [one("circle"), n(5)] };
+    const plus = read({
+      ...rows(level([one("circle"), n(5)], [n(12)]), level([one("circle")], [one("square")])),
+      goal,
+    });
+    const start = startOf(plus);
+    expect(start.asked).toEqual([one("circle"), n(5)]);
+    // The first row holds the circle and 5, the "?" itself, against 12.
+    expect(measureOf(plus, start)).toBe(12);
+    const square = weigh(plus, start, { swap: "circle", balance: "?", by: 2 });
+    expect(square).toEqual({ ok: true, state: { ...start, asked: [one("square"), n(5)] } });
+    expect(measureOf(plus, (square as { state: Weighed }).state)).toBe(12);
+    // A pan of the circle and another number, or the circle alone, is not the "?".
+    const other = read({ ...rows(level([one("circle"), n(4)], [n(12)])), goal });
+    expect(measureOf(other, startOf(other))).toBeUndefined();
+    const alone = read({ ...rows(level([one("circle")], [n(7)])), goal });
+    expect(measureOf(alone, startOf(alone))).toBeUndefined();
+    const key = proofJson(prove(balance, { ...rows(level([one("circle")], [n(7)])), goal }, "0"));
+    expect(key).toMatchObject({
+      key: [12],
+      witness: { path: [{ swap: "circle", balance: "?", by: 1 }] },
+    });
   });
 
   test("take a state's numbers only as one sum from 1 to 99, after the things", () => {

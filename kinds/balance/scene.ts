@@ -4,9 +4,9 @@
 // the moves a learner makes on level balances in their place, where a pan may hold numbers too,
 // each a weight of its own, as a row of shapes "= 14" reads; and the goal: which thing is the
 // heaviest or the lightest, which ball of like ones is heavier or lighter than the rest, how many
-// of one thing weigh as much as some things, or which number some things stand for. The reading
-// never reaches the core of constraints: that some weights fit the balances, and the answer, are
-// the kind's to find.
+// of one thing weigh as much as some things, or which number some things stand for, with numbers
+// beside them, as "a star + 5". The reading never reaches the core of constraints: that some
+// weights fit the balances, and the answer, are the kind's to find.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, type Look, maxIdLength, pictures, readLook } from "../line/things.js";
@@ -96,14 +96,14 @@ export interface Balance {
 /**
  * What the balances are asked: the heaviest or the lightest thing; the one ball, of like balls, that
  * is heavier or lighter than the rest; how many of one thing, count, weigh as much as the things
- * as, on a pan of their own; or which number the things of weight stand for together, on a pan of
- * their own.
+ * as, on a pan of their own; or which number the things of weight stand for together, with the
+ * numbers beside them, as "a star + 5", on a pan of their own.
  */
 export type Goal =
   | { readonly which: Extreme }
   | { readonly odd: Odd }
   | { readonly count: string; readonly as: readonly Item[] }
-  | { readonly weight: readonly Item[] };
+  | { readonly weight: readonly Item[]; readonly numbers: readonly number[] };
 
 /** The things asked, on the pan of the "?", where the goal asks a count or a number. */
 export function askedOf(goal: Goal | null): readonly Item[] | undefined {
@@ -111,6 +111,10 @@ export function askedOf(goal: Goal | null): readonly Item[] | undefined {
   if (goal !== null && "weight" in goal) return goal.weight;
   return undefined;
 }
+
+/** The numbers beside the things asked on the pan of the "?", in the scene's order; none for a count. */
+export const askedNumbersOf = (goal: Goal | null): readonly number[] =>
+  goal !== null && "numbers" in goal ? goal.numbers : [];
 
 export interface Scene {
   /** Every thing the scene names, by its ID, in the scene's order. */
@@ -303,8 +307,13 @@ function readGoal(
     const o = object(value, "/goal", errors, ["weight"]);
     if (o === undefined) return null;
     const before = errors.length;
-    const weight = readPan(o.weight, "/goal/weight", errors, things, asked).items;
-    return errors.length > before ? null : { weight };
+    const { items, numbers } = readPan(o.weight, "/goal/weight", errors, things);
+    if (errors.length > before) return null;
+    if (items.length === 0) {
+      errors.push({ path: "/goal/weight", message: "a thing at least: numbers alone ask nothing" });
+      return null;
+    }
+    return { weight: items, numbers };
   }
   if (isObject(value) && Object.hasOwn(value, "odd")) {
     const o = object(value, "/goal", errors, ["odd"]);
@@ -320,7 +329,8 @@ function readGoal(
 
 /**
  * A scene of the kind, or every error it names. Options and moves are one or the other: a tap
- * chooses the answer, or the learner changes the balances, whose pans alone may then hold numbers.
+ * chooses the answer, or the learner changes the balances, whose pans may then hold numbers, as may
+ * the things a number asks, and nothing else.
  * A goal of a count or of a number needs moves, its answer a balance they reach; any other goal
  * needs options, its answer a tap on one of them.
  */

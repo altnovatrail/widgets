@@ -26,7 +26,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.2";
+export const version = "1.3";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -96,7 +96,7 @@ export function balanceSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind balance",
     description:
-      "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, or the moves a learner makes on the balances; and at most one goal: which thing is the heaviest or the lightest, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, or which number some things stand for, where the pans of a scene of moves may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, or the moves a learner makes on the balances; and at most one goal: which thing is the heaviest or the lightest, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, or which number some things stand for, where the pans of a scene of moves, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       things: {
@@ -331,10 +331,15 @@ export function balanceSchema(): Schema {
       },
       "weight-goal": {
         description:
-          'Which number some things stand for together, as a row of shapes and numbers asks it of a shape, the things on a pan of their own against a "?". A state meets it where a level balance holds those things on one pan and only a number on the other, or the pan of the "?" holds only a number; the key is that number, the same on every such state.',
+          'Which number some things stand for together, with the numbers beside them, as a row of shapes and numbers asks it of a shape or of "a star + 5", the things on a pan of their own against a "?". A state meets it where a level balance holds that pan on one side and only a number on the other, or the pan of the "?" holds only a number; the key is that number, the same on every such state.',
         type: "object",
         properties: {
-          weight: pan('The things asked, on the pan against the "?".'),
+          weight: {
+            ...scalePan(
+              'The things asked and the numbers beside them, on the pan against the "?".',
+            ),
+            contains: thingAlone,
+          },
         },
         required: ["weight"],
       },

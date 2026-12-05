@@ -1,0 +1,246 @@
+{
+  "description": "The task shape-sums-three-stars-from-ten: one row, two red stars = 10, and the \"?\" asks what three stars make. The row shared by 2 gives the star, 5, put in each star's place on the \"?\", one at a time, which holds 5 + 5 + 5 = 15, the key, the task's.",
+  "scene": {
+    "things": {
+      "star": {
+        "shape": "star",
+        "color": "red"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "star",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 10
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "weight": [
+        {
+          "thing": "star",
+          "count": 3
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "star",
+              "count": 2
+            }
+          ],
+          "right": [
+            {
+              "number": 10
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "star",
+          "count": 3
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "share": 2,
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "star",
+              "count": 3
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "star",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "star",
+              "count": 2
+            },
+            {
+              "number": 5
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "star",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "star",
+              "count": 1
+            },
+            {
+              "number": 10
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "star",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "number": 15
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [15],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "share": 2,
+          "balance": 1
+        },
+        {
+          "swap": "star",
+          "balance": "?",
+          "by": 1
+        },
+        {
+          "swap": "star",
+          "balance": "?",
+          "by": 1
+        },
+        {
+          "swap": "star",
+          "balance": "?",
+          "by": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "star",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "number": 5
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "number": 15
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,358 @@
+{
+  "description": "The task shape-sums-circle-on-both-sides: two rows, two purple circles + an orange triangle = a circle + 10 and two triangles = 6, and the \"?\" asks the circle's number. A circle crossed out on each side of the first row, one off both pans, leaves a circle and a triangle against 10; the second row shared by 2 gives the triangle, 3, put in its place on the first row, and 3 off both pans leaves the circle against 7, the key, the task's, in the solution's order.",
+  "scene": {
+    "things": {
+      "circle": {
+        "shape": "circle",
+        "color": "purple"
+      },
+      "triangle": {
+        "shape": "triangle",
+        "color": "orange"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "circle",
+            "count": 2
+          },
+          {
+            "thing": "triangle"
+          }
+        ],
+        "right": [
+          {
+            "thing": "circle"
+          },
+          {
+            "number": 10
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "triangle",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 6
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "weight": [
+        {
+          "thing": "circle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "circle",
+              "count": 2
+            },
+            {
+              "thing": "triangle",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "circle",
+              "count": 1
+            },
+            {
+              "number": 10
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "triangle",
+              "count": 2
+            }
+          ],
+          "right": [
+            {
+              "number": 6
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "circle",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "off": "circle",
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                },
+                {
+                  "thing": "triangle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 10
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "triangle",
+                  "count": 2
+                }
+              ],
+              "right": [
+                {
+                  "number": 6
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "circle",
+              "count": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": 2,
+          "balance": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                },
+                {
+                  "thing": "triangle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 10
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "triangle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 3
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "circle",
+              "count": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "triangle",
+          "balance": 1,
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                },
+                {
+                  "number": 3
+                }
+              ],
+              "right": [
+                {
+                  "number": 10
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "triangle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 3
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "circle",
+              "count": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "off": 3,
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 7
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "triangle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 3
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "circle",
+              "count": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [7],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "off": "circle",
+          "balance": 1
+        },
+        {
+          "share": 2,
+          "balance": 2
+        },
+        {
+          "swap": "triangle",
+          "balance": 1,
+          "by": 2
+        },
+        {
+          "off": 3,
+          "balance": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "circle",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "number": 7
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "thing": "triangle",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "number": 3
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "circle",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

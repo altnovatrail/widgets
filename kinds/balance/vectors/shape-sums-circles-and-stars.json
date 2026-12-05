@@ -1,0 +1,474 @@
+{
+  "description": "The task shape-sums-circles-and-stars: two rows, an orange circle + a yellow star = 7 and three circles = 15, and the \"?\" asks what a circle and two stars make. The second row shared by 3 gives the circle, 5, put in its place on the first row, and 5 off both pans leaves the star against 2; each star and the circle are then put by their numbers on the \"?\", which holds 2 + 2 + 5 = 9, the key, the task's.",
+  "scene": {
+    "things": {
+      "circle": {
+        "shape": "circle",
+        "color": "orange"
+      },
+      "star": {
+        "shape": "star",
+        "color": "yellow"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "circle"
+          },
+          {
+            "thing": "star"
+          }
+        ],
+        "right": [
+          {
+            "number": 7
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "circle",
+            "count": 3
+          }
+        ],
+        "right": [
+          {
+            "number": 15
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "weight": [
+        {
+          "thing": "circle"
+        },
+        {
+          "thing": "star",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "circle",
+              "count": 1
+            },
+            {
+              "thing": "star",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "number": 7
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "circle",
+              "count": 3
+            }
+          ],
+          "right": [
+            {
+              "number": 15
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "circle",
+          "count": 1
+        },
+        {
+          "thing": "star",
+          "count": 2
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "share": 3,
+          "balance": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                },
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 7
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "circle",
+              "count": 1
+            },
+            {
+              "thing": "star",
+              "count": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "circle",
+          "balance": 1,
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                },
+                {
+                  "number": 5
+                }
+              ],
+              "right": [
+                {
+                  "number": 7
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "circle",
+              "count": 1
+            },
+            {
+              "thing": "star",
+              "count": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "off": 5,
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "circle",
+              "count": 1
+            },
+            {
+              "thing": "star",
+              "count": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "star",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "circle",
+              "count": 1
+            },
+            {
+              "thing": "star",
+              "count": 1
+            },
+            {
+              "number": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "star",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "circle",
+              "count": 1
+            },
+            {
+              "number": 4
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "circle",
+          "balance": "?",
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "number": 9
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [9],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "share": 3,
+          "balance": 2
+        },
+        {
+          "swap": "circle",
+          "balance": 1,
+          "by": 2
+        },
+        {
+          "off": 5,
+          "balance": 1
+        },
+        {
+          "swap": "star",
+          "balance": "?",
+          "by": 1
+        },
+        {
+          "swap": "star",
+          "balance": "?",
+          "by": 1
+        },
+        {
+          "swap": "circle",
+          "balance": "?",
+          "by": 2
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "star",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "number": 2
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "thing": "circle",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "number": 5
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "number": 9
+          }
+        ]
+      }
+    ]
+  }
+}

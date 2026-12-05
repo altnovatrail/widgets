@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R92.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R93.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2006,3 +2006,23 @@
 - a key of its own for leaving, as Delete — the brief names none, and the button takes Enter and Space as any button.
 
 — *Consequence:* `drawing/line/change.ts`; `drawing/line/change.test.ts`; `drawing/line/gesture.ts`; `drawing/line/picture.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/text.ts`; `drawing/line/style.css`; `drawing/line/handles.ts`; `drawing/line/handles.test.ts`; `drawing/line/sample.ts`; `drawing/line/sample.test.ts`; `drawing/line/play.engines.ts`; `drawing/line/engines.test.ts`; `kinds/line/line.handles.json`; `docs/architecture.md`; `run/DEBT.md`.
+
+## A shape on both sides and a sum on the "?" of `balance`
+
+**R92. A row of `shape-sums` that has a shape on both its sides, and a "?" that is a sum of shapes and numbers, take no move and no goal of their own: a shape crossed out on each side is `off` of the thing, and the "?" is the pan of the goal `weight`, its things with their counts and, beside them, numbers, `{"weight": [{"thing": "star"}, {"number": 5}]}`, a thing among them at least, which swaps fill shape by shape until it holds only a number, the key; a "?" past 99, the most a pan holds, is refused. The path is the search core's fewest moves, and where two are as short, the kind's fixed order of moves, a thing off both pans before a share. The grade-1 tasks give their balances, so the survey's classes of weighing — a weighing the learner chooses, an adversary that chooses its outcome, sets of weights — are not the kind's. The schema is 1.3.**
+
+- **Crossed out.** "Cross out one circle on each side" is one of a thing off both pans of a level balance, a move the kind has; a swap of a shape on both pans stays refused, so it comes off first.
+- **The "?" a sum** is filled as the solutions write "At the question mark: 5 + 2 + 2 = 9": each shape put by the row that weighs it alone, one at a time, its numbers added, and the "?" read once it holds one number; "a star + 5" starts with 5 beside the star.
+- **The order.** The solutions take both ways: `circle-on-both-sides` crosses out first, `heart-beside-circle` shares the other row first; the two moves are apart, and either order comes to the same row in as many moves. The kind's order follows the first; the second's own order is a second sequence of its vector, which meets the same key.
+
+— *Why:* the solutions cross out and fill the "?" "as on a level balance", by moves the kind already keeps sound whatever the weights, and its key is read off a state they reach, as a row's number is. A number beside the shapes asked is a weight on the "?" as on any pan, so the "?" is a pan of the same forms; a "?" of numbers alone asks what the scene already shows. No fixed order follows both solutions, and a hint goes on from wherever the learner stands, so either start is led on; an order of the scene's own would be a member an author writes for a walkthrough alone. The survey gives the classes of weighing to `olympiad-math` ([widget-kinds.html at 503200d](https://github.com/altnovatrail/widgets/blob/503200db77d0493d4f7dd40d98a06d9eb9064339/docs/draft/widget-kinds.html)), and no task of the two grade-1 topics asks the learner to choose a weighing.
+
+— *Rejected:*
+- a move "cross out" of its own — `off` of a thing under a second name, a second way to one state;
+- a goal of a sum whose key the kind adds from the shapes' numbers once the rows tell them — a walkthrough that ends before the solution's last line, "at the question mark", and an answer no move reaches;
+- the sum as an equation on the core of exact arithmetic — no move to show or hint, a second solver beside the balances;
+- the row with one shape unknown first, or a share before a thing off both pans, as the order — on alike rows the two solutions start apart, so either order follows one of them and leaves the other;
+- an order of moves set by the scene — a member for a walkthrough alone, which the key and the hint never read;
+- an adversary that chooses how a weighing comes out, now — no grade-1 task asks it, and it waits on the core of games, which `boxes` needs first.
+
+— *Consequence:* `kinds/balance/scene.ts`; `kinds/balance/level.ts`; `kinds/balance/schema.ts`; `kinds/balance/balance.schema.json`; `kinds/balance/kind.test.ts`; `kinds/balance/rows.test.ts`; `kinds/balance/vectors/*.json`; `docs/architecture.md`.

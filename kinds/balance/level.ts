@@ -7,12 +7,14 @@
 // not is refused. A number on a pan is a weight of its own, and a pan's numbers weigh as their sum.
 // The goal of a count is a level balance with the things asked on one pan and only the thing counted
 // on the other, or the pan of the "?" — the things asked, changed by the swaps — holding only the
-// thing counted; the goal of a number is the same with only a number in place of the thing counted.
+// thing counted; the goal of a number is the same with only a number in place of the thing counted,
+// and the things it asks may hold numbers beside them, as "a star + 5".
 // The count or the number is its key, measured, which every such state shares, as the moves are
 // sound.
 import { isObject } from "../../cores/json.js";
 import type { Played } from "../../cores/kind.js";
 import {
+  askedNumbersOf,
   askedOf,
   type Item,
   maxCount,
@@ -93,7 +95,9 @@ export function startOf(scene: Scene): Weighed {
     right: order(laid(b.right, b.numbers.right)),
   }));
   const asked = askedOf(scene.goal);
-  return asked === undefined ? { balances } : { balances, asked: order(laid(asked)) };
+  return asked === undefined
+    ? { balances }
+    : { balances, asked: order(laid(asked, askedNumbersOf(scene.goal))) };
 }
 
 /**
@@ -341,8 +345,8 @@ export function weighsFrom(scene: Scene, state: unknown): Weigh[] {
 /**
  * The measure of the goal where the state shows it: how many of the thing counted weigh as much as
  * the things asked, or the number they stand for — the "?" holding only the thing counted, or only
- * a number, or a level balance with the things asked on one pan and only that on the other;
- * undefined where it shows none.
+ * a number, or a level balance with the things asked, and the numbers beside them, on one pan and
+ * only that on the other; undefined where it shows none.
  */
 export function measureOf(scene: Scene, state: unknown): number | undefined {
   const goal = scene.goal;
@@ -358,18 +362,14 @@ export function measureOf(scene: Scene, state: unknown): number | undefined {
   };
   const onAsked = only(state.asked);
   if (onAsked !== undefined) return onAsked;
-  const as = orderOf(scene)(laid(asked));
+  const as = orderOf(scene)(laid(asked, askedNumbersOf(goal)));
   const same = (pan: Pan) =>
     pan.length === as.length &&
     pan.every((item, i) => {
-      const other = as[i];
-      return (
-        other !== undefined &&
-        isHeld(item) &&
-        isHeld(other) &&
-        item.thing === other.thing &&
-        item.count === other.count
-      );
+      const other = as[i] as Held | Sum;
+      return isHeld(item)
+        ? isHeld(other) && item.thing === other.thing && item.count === other.count
+        : !isHeld(other) && item.number === other.number;
     });
   for (const [i, pans] of state.balances.entries()) {
     if (scene.balances[i]?.tilt !== "level") continue;
