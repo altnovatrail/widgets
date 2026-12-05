@@ -14,8 +14,8 @@ import {
   GAP_COUNT,
   lineMarks,
   moveParts,
-  PATH_OFF,
   partClasses,
+  pathOff,
   stageMarks,
 } from "./showing.ts";
 import { text } from "./text.ts";
@@ -117,14 +117,15 @@ describe("the marks", () => {
       {
         kind: "path",
         ring: { at: { x: x(5), y: 80 }, r: 11 },
-        label: { at: { x: x(5), y: 80 + PATH_OFF }, text: "1 3" },
+        label: { at: { x: x(5), y: 80 + pathOff(l) }, text: "1 3" },
       },
       { kind: "cursor", ring: { at: { x: x(4), y: 80 }, r: 20 } },
       { kind: "lesson", ring: { at: { x: x(3), y: 80 }, r: 14 } },
       { kind: "highlight", band: `M ${x(3)} 80 L ${x(4)} 80` },
     ]);
     // A path's number lies beyond the place's own.
-    expect(PATH_OFF).toBeGreaterThan(LABEL_OFF);
+    expect(pathOff(l)).toBeGreaterThan(l.numberOff);
+    expect(l.numberOff).toBe(LABEL_OFF);
   });
 
   test("give each kind on a place a ring of its own size, the hint a dot within them all", () => {

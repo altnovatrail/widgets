@@ -1,0 +1,73 @@
+{
+  "description": "The drawing's gallery of pictures, the clothes, the fruit, the things of a queue's front and the children. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "things": {
+        "dress": {
+          "picture": "dress"
+        },
+        "t-shirt": {
+          "picture": "t-shirt"
+        },
+        "lemon": {
+          "picture": "lemon"
+        },
+        "pear": {
+          "picture": "pear"
+        },
+        "maple-leaf": {
+          "picture": "maple-leaf"
+        },
+        "rock": {
+          "picture": "rock"
+        },
+        "shell": {
+          "picture": "shell"
+        },
+        "house": {
+          "picture": "house"
+        },
+        "tent": {
+          "picture": "tent"
+        },
+        "juice-box": {
+          "picture": "juice-box"
+        },
+        "girl": {
+          "picture": "girl"
+        },
+        "boy": {
+          "picture": "boy"
+        }
+      },
+      "holds": [
+        "dress",
+        "t-shirt",
+        "lemon",
+        "pear",
+        "maple-leaf",
+        "rock",
+        "shell",
+        "house",
+        "tent",
+        "juice-box",
+        "girl",
+        "boy"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

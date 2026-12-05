@@ -1,10 +1,12 @@
 // Where the line lies on the widget's stage, in CSS pixels: each place's point and the side its
 // post stands out to, by the line's shape — a row, upright, a round ring or a ring with corners —
-// and the stage's width; which places carry their number; the target each place takes a touch in;
-// the path along the line from one place to another; a jumper's hop; and the camera's framing of
-// parts, with its scale between the stage and the screen. Nothing here names the DOM.
+// and the stage's width; the side of a thing on a place; which places carry their number, and how
+// far from it; the target each place takes a touch in; the path along the line from one place to
+// another; a jumper's hop; and the camera's framing of parts, with its scale between the stage and
+// the screen. Nothing here names the DOM.
 import type { Line } from "../../kinds/line/line.js";
 import type { Box, Point } from "../frame.js";
+import { labelOff, thingSize } from "./thing.js";
 
 export {
   type Box,
@@ -41,6 +43,10 @@ export interface Layout {
   readonly radius: number;
   /** The least distance between neighbouring places. */
   readonly pitch: number;
+  /** The side of a thing on a place, by the pitch; 0 where the line's places hold none. */
+  readonly thing: number;
+  /** How far a place's number lies from it, to the side away from the post, clear of its thing. */
+  readonly numberOff: number;
   /** Whether each place's number is written beside it. */
   readonly labelled: readonly boolean[];
 }
@@ -257,8 +263,11 @@ export function layout(line: Line, width: number): Layout {
     const b = spots[(i + 1) % n] as Spot;
     pitch = Math.min(pitch, length(sub(b.at, a.at)));
   }
+  const holds = line.things.size > 0 || line.holds !== null;
+  const thing = holds ? thingSize(pitch) : 0;
+  const numberOff = holds ? labelOff(thing, LABEL_OFF) : LABEL_OFF;
   // The numbers of a ring lie inside it, where the room between them is less.
-  const inner = shape === "round" && radius > 0 ? (pitch * (radius - LABEL_OFF)) / radius : pitch;
+  const inner = shape === "round" && radius > 0 ? (pitch * (radius - numberOff)) / radius : pitch;
   return {
     shape,
     width,
@@ -267,6 +276,8 @@ export function layout(line: Line, width: number): Layout {
     centre,
     radius,
     pitch,
+    thing,
+    numberOff,
     labelled: labels(line, inner, labelRoom(line, shape)),
   };
 }
@@ -385,16 +396,17 @@ export function midway(l: Layout, from: number, to: number): Pick<Spot, "at" | "
 
 /**
  * The target a place takes a touch in: along the line as far as halfway to its neighbours, no
- * farther than the reach, and across it out over its post and in over its number; on a ring a
- * square on the place.
+ * farther than the reach, and across it out over its post and in over its number, wherever a thing
+ * moves the number; on a ring a square on the place.
  */
 export function placeBox(l: Layout, index: number): Box {
   const { at } = l.spots[index] as Spot;
   const side = Math.min(l.pitch, REACH);
+  const inward = IN + l.numberOff - LABEL_OFF;
   if (l.shape === "row")
-    return { x: at.x - side / 2, y: at.y - OUT, width: side, height: OUT + IN };
+    return { x: at.x - side / 2, y: at.y - OUT, width: side, height: OUT + inward };
   if (l.shape === "upright") {
-    return { x: at.x - IN, y: at.y - side / 2, width: OUT + IN, height: side };
+    return { x: at.x - inward, y: at.y - side / 2, width: OUT + inward, height: side };
   }
   return { x: at.x - side / 2, y: at.y - side / 2, width: side, height: side };
 }

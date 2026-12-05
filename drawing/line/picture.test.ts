@@ -138,6 +138,33 @@ describe("the stage's parts", () => {
     expect(text("ru").gap(4, 4)).toBe("Промежуток по кругу от 4 к нему же");
     expect(text("en").gap(4, 4)).toBe("The gap round from 4 back to it");
   });
+
+  test("say what a place holds where the line has things: a thing, the ? or empty", () => {
+    const row = scene({
+      line: {
+        places: 4,
+        first: 1,
+        things: { red: { bead: "red" }, star: { shape: "star", color: "yellow" } },
+        holds: ["red", "?", null, "star"],
+        box: ["red", "star"],
+        posts: [1],
+      },
+      operations: { post: {}, fill: {} },
+    });
+    const shown = picture(row, { posts: [1], filled: { "3": "star" } });
+    expect(shown.held).toEqual(["red", "?", "star", "star"]);
+    expect([1, 2, 3, 4].map((n) => placeLabel(shown, n, "en"))).toEqual([
+      "Place 1: red, a post",
+      "Place 2: ?",
+      "Place 3: yellow star",
+      "Place 4: yellow star",
+    ]);
+    const empty = picture(row, { posts: [] });
+    expect(placeLabel(empty, 3, "ru")).toBe("Место 3: пусто");
+    expect(picture(cases, { posts: [] }).held).toBeNull();
+    const bare = scene({ line: { places: 3, holds: [null, "?", null] }, operations: {} });
+    expect(picture(bare, { posts: [] }).held).toEqual([null, "?", null]);
+  });
 });
 
 describe("the words", () => {

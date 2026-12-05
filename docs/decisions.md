@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R69.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R70.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1493,3 +1493,24 @@
 - the kind's answer where the rule cannot say what a place holds — two whole copies give every place of a part a thing, so no such place is left.
 
 — *Consequence:* `cores/kind.ts`; `cores/search.ts`; `cores/search.test.ts`; `cores/enumerate.test.ts`; `cores/vector.schema.json`; `kinds/line/pattern.ts`; `kinds/line/pattern.test.ts`; `kinds/line/registry.ts`; `kinds/line/schema.ts`; `kinds/line/things.ts`; `kinds/line/line.schema.json`; `kinds/line/vectors/`; `.claude/rules/layer.md`; `docs/architecture.md`.
+
+## The drawing of things of `line`
+
+**R69. A thing of `line` is drawn by `drawing/line/thing.ts`, with no DOM, from its data alone, as figures in a square of 100 by 100 scaled to its size, every paint a token of the look in either theme: a bead a ball of its colour with a shine; a shape its figure in its colour; on a bead and a shape the mark of its colour — red a dot, orange a bar across, yellow a bar upright, green a plus, blue a cross, purple two dots, pink a ring, white none —; a card its number in figures, or its dots in three columns, as a die lays up to six; a picture one of `drawing/line/pictures.ts`, the repository's own flat figures; the "?" a dashed ring round the sign, an empty place a dashed ring. Its side is 2 CSS px less than the pitch of its row up to 32, the gap growing by half the rest beyond, at most 48, and 32 in Pip's box. A place's label says what it holds — "red", "yellow star", "7", "5 dots", "bus", "?", "empty" — in English and Russian.**
+- **The marks of colours.** Eight marks that differ in shape at the smallest size a bead is drawn, 22 CSS px, each in a paint of its colour that stands out on it; a shape carries its colour's mark at its middle, smaller.
+- **The pictures.** One for each picture of the kind's list, in the paints the beads and shapes have and brown, tan, grey, dark, skin, glass and a shine; white and dark take an edge of 1 CSS px, so a sheep shows on a light stage and a panda's ears on a dark one. A new picture of the list comes with its figures, which a test holds within the square.
+- **A card.** Its figures smaller for each digit more, so 100 fits a card of 22 CSS px; 7 to 12 dots in three columns, the outer of three or four and the middle between, so a child counts them by rows.
+- **On the stage.** Each place shows what it holds in the state, centred on its point, the line through it as a string through a bead, and the numbers of places move out clear of it, the place's target and a path's numbers with them. The row the lesson lays — the hairline, the box, the room for twelve, the gaps' frames — comes with the panel apart.
+- **The gallery.** The vectors `things-beads`, `things-shapes`, `things-cards` and three of pictures lay every look on a row only to look at, for the author's page and the screenshots.
+
+— *Why:* the lesson's beads are told apart by colour alone in its rows, and a child who does not tell red from green would see one bead where there are two; a mark of the colour keeps the hue the lesson names and adds a sign every child sees. The widget does not know the lesson's language — the lesson of patterns speaks English under a Russian interface (spec's brief, `draft/lesson-patterns/README.md`) —, so a sign that needs no language serves either. The sizes are the brief's for a phone of 390 CSS px, whose sheet lays a row of 9 places 32 apart and of 12 places 24 apart; on an iPad's wider sheet a gap that grows keeps beads from touching. Figures as data let a test hold every thing of the kind's lists within its square, its paints to the look's tokens in both themes and its colours' marks apart, where the module with the document is out of the coverage; the bundle loads nothing, so the pictures are its own paths. A place's label is what a screen reader and the tutor's log of calls read, so it says what the place holds as the brief names it.
+
+— *Rejected:*
+- a letter of the colour on a bead, as the brief's mockup draws it — a letter is of a language: the interface's would contradict the lesson's words where they differ, the lesson's is unknown to the widget, English names purple and pink both with P, and a child of the first grade may not read yet;
+- stripes or spots over the whole bead — a row's rule could be read as stripes, a sign of its own beside the colour;
+- emoji or a font's pictures — each system draws them its own way, and the bundle fetches no face;
+- a picture file for each picture — the bundle loads nothing;
+- one size of a thing for every row — twelve things of 30 CSS px pass a phone's sheet, and nine of 22 look lost on an iPad;
+- the colours as literals in the figures — a theme would change code.
+
+— *Consequence:* `drawing/line/thing.ts`; `drawing/line/pictures.ts`; `drawing/line/shapes.ts`; `drawing/line/thing.test.ts`; `drawing/line/text.ts`; `drawing/line/picture.ts`; `drawing/line/picture.test.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/layout.ts`; `drawing/line/layout.test.ts`; `drawing/line/showing.ts`; `drawing/line/showing.test.ts`; `drawing/line/style.css`; `drawing/line/sample.ts`; `kinds/line/vectors/`; `docs/architecture.md`.

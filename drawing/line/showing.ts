@@ -8,16 +8,7 @@ import { isPlace, type State } from "../../kinds/line/line.js";
 import type { Lesson, Stage } from "../../shell/widget.js";
 import type { SolverShowing } from "../handles.js";
 import { allMarks, type Mark, type Tutor } from "../solver.js";
-import {
-  beside,
-  between,
-  DIGIT,
-  LABEL_OFF,
-  type Layout,
-  midway,
-  POST,
-  type Point,
-} from "./layout.js";
+import { beside, between, DIGIT, type Layout, midway, POST, type Point } from "./layout.js";
 import { gapId, indexOf, type Picture } from "./picture.js";
 
 /** What the tutor may have counted one by one along the line. */
@@ -84,7 +75,7 @@ const RING: Readonly<Record<string, number>> = {
 };
 
 /** How far a path's number lies from its place, beyond the place's own number. */
-export const PATH_OFF = LABEL_OFF + 15;
+export const pathOff = (l: Layout): number => l.numberOff + 15;
 
 /**
  * Whether a number at a point stands clear of every number kept so far, by its width and theirs
@@ -117,7 +108,7 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
     if (spot !== undefined) {
       const r = RING[mark.kind.split(" ")[0] as string] ?? (RING.highlight as number);
       const label =
-        mark.label === undefined ? undefined : { at: beside(spot, -PATH_OFF), text: mark.label };
+        mark.label === undefined ? undefined : { at: beside(spot, -pathOff(l)), text: mark.label };
       const shows = label !== undefined && standsClear(labels, label.at, label.text);
       if (shows) labels.push(label);
       laid.push({ kind: mark.kind, ring: { at: spot.at, r }, ...(shows ? { label } : {}) });

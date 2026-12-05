@@ -1,10 +1,10 @@
 // The drawing of line as SVG in the widget's document: the bar, the counters, the stage with the
-// line, its places and numbers, the posts and the gaps between them, the cuts, the jumper and the
-// stretch a goal asks, and the jumps' buttons; the learner's taps, strokes and keys as moves; and
-// the marks of the tutor, a lesson's step and the solver, with the posts or the gaps counted. What
-// lies where and what a touch means is worked out in layout.ts, picture.ts, gesture.ts and
-// showing.ts; this module lays it and listens. The only motion is the jumper's hop, frame by frame
-// while it runs.
+// line, its places and numbers, the things on them, the posts and the gaps between them, the cuts,
+// the jumper and the stretch a goal asks, and the jumps' buttons; the learner's taps, strokes and
+// keys as moves; and the marks of the tutor, a lesson's step and the solver, with the posts or the
+// gaps counted. What lies where and what a touch means is worked out in layout.ts, picture.ts,
+// thing.ts, gesture.ts and showing.ts; this module lays it and listens. The only motion is the
+// jumper's hop, frame by frame while it runs.
 import type { Move, Scene } from "../../kinds/line/kind.js";
 import type { State } from "../../kinds/line/line.js";
 import type { Size } from "../../shell/messages.js";
@@ -33,7 +33,6 @@ import {
   hopCurve,
   JUMPER,
   LABEL,
-  LABEL_OFF,
   type Layout,
   layout,
   onScreen,
@@ -53,6 +52,7 @@ import {
   placeLabel,
   stageParts,
 } from "./picture.js";
+import { attributes, type Drawn } from "./shapes.js";
 import {
   type Counting,
   counts,
@@ -63,6 +63,7 @@ import {
   stageMarks,
 } from "./showing.js";
 import { type Language, language, refusal, text } from "./text.js";
+import { heldFigures, placed } from "./thing.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -504,8 +505,14 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     }
     l.spots.forEach((spot, i) => {
       out.push(this.#line("tick", beside(spot, -4), beside(spot, 4)));
+      const held = shown.held?.[i];
+      if (held !== undefined) {
+        const g = this.#el("g", "thing", { transform: placed(spot.at, l.thing) });
+        g.append(...heldFigures(held, line.things).map((drawn) => this.#figure(drawn)));
+        out.push(g);
+      }
       if (l.labelled[i]) {
-        const p = beside(spot, -LABEL_OFF);
+        const p = beside(spot, -l.numberOff);
         const label = this.#el("text", "label", {
           x: String(p.x),
           y: String(p.y),
@@ -627,6 +634,14 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const element = this.#doc.createElementNS(SVG, name);
     if (className !== "") element.setAttribute("class", className);
     for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    return element;
+  }
+
+  // A figure of a thing as its SVG element, a text's words its content.
+  #figure(drawn: Drawn): SVGElement {
+    const { class: className = "", ...rest } = attributes(drawn);
+    const element = this.#el(drawn.el, className, rest);
+    if (drawn.el === "text") element.textContent = drawn.text;
     return element;
   }
 

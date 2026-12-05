@@ -1,7 +1,16 @@
 // The drawing's words in the interface language: the parts' labels for a screen reader and the
 // log of calls, the bar's buttons and the jumps', the counters' names, what it says of a move
-// the rules refused, and what it says of the solver where a lesson's step or the tutor asks. A
-// language it lacks falls back to English.
+// the rules refused, what it says of the solver where a lesson's step or the tutor asks, and the
+// names of the things on places. A language it lacks falls back to English.
+
+import {
+  ASKED,
+  type Color,
+  type Held,
+  type Picture,
+  type Shape,
+  type Thing,
+} from "../../kinds/line/things.js";
 
 export type Language = "en" | "ru";
 
@@ -144,4 +153,195 @@ export function refusal(reason: string, lang: Language): string {
 /** A counter's name, the code itself for a counter the words lack. */
 export function counterName(name: string, lang: Language): string {
   return counters[lang][name] ?? name;
+}
+
+// A Russian adjective of colour agrees with its noun: masculine, feminine or neuter, by its index.
+type Gender = 0 | 1 | 2;
+
+const colourWords: Record<Language, Readonly<Record<Color, readonly [string, string, string]>>> = {
+  en: {
+    red: ["red", "red", "red"],
+    orange: ["orange", "orange", "orange"],
+    yellow: ["yellow", "yellow", "yellow"],
+    green: ["green", "green", "green"],
+    blue: ["blue", "blue", "blue"],
+    purple: ["purple", "purple", "purple"],
+    pink: ["pink", "pink", "pink"],
+    white: ["white", "white", "white"],
+  },
+  ru: {
+    red: ["красный", "красная", "красное"],
+    orange: ["оранжевый", "оранжевая", "оранжевое"],
+    yellow: ["жёлтый", "жёлтая", "жёлтое"],
+    green: ["зелёный", "зелёная", "зелёное"],
+    blue: ["синий", "синяя", "синее"],
+    purple: ["фиолетовый", "фиолетовая", "фиолетовое"],
+    pink: ["розовый", "розовая", "розовое"],
+    white: ["белый", "белая", "белое"],
+  },
+};
+
+const shapeWords: Record<Language, Readonly<Record<Shape, readonly [string, Gender]>>> = {
+  en: {
+    circle: ["circle", 0],
+    square: ["square", 0],
+    triangle: ["triangle", 0],
+    diamond: ["diamond", 0],
+    star: ["star", 0],
+    moon: ["moon", 0],
+    heart: ["heart", 0],
+  },
+  ru: {
+    circle: ["круг", 0],
+    square: ["квадрат", 0],
+    triangle: ["треугольник", 0],
+    diamond: ["ромб", 0],
+    star: ["звезда", 1],
+    moon: ["луна", 1],
+    heart: ["сердце", 2],
+  },
+};
+
+const pictureWords: Record<Language, Readonly<Record<Picture, string>>> = {
+  en: {
+    balloon: "balloon",
+    bell: "bell",
+    bicycle: "bicycle",
+    boat: "boat",
+    bus: "bus",
+    car: "car",
+    drum: "drum",
+    flag: "flag",
+    gift: "gift",
+    helicopter: "helicopter",
+    kite: "kite",
+    robot: "robot",
+    ship: "ship",
+    "teddy-bear": "teddy bear",
+    tractor: "tractor",
+    trophy: "cup",
+    trumpet: "trumpet",
+    dress: "dress",
+    "t-shirt": "T-shirt",
+    lemon: "lemon",
+    pear: "pear",
+    "maple-leaf": "maple leaf",
+    rock: "stone",
+    shell: "shell",
+    house: "house",
+    tent: "tent",
+    "juice-box": "juice box",
+    girl: "girl",
+    boy: "boy",
+    bear: "bear",
+    camel: "camel",
+    chick: "chick",
+    cow: "cow",
+    crab: "crab",
+    duck: "duck",
+    elephant: "elephant",
+    fox: "fox",
+    frog: "frog",
+    giraffe: "giraffe",
+    goat: "goat",
+    grasshopper: "grasshopper",
+    hedgehog: "hedgehog",
+    kangaroo: "kangaroo",
+    koala: "koala",
+    monkey: "monkey",
+    owl: "owl",
+    panda: "panda",
+    pig: "pig",
+    rabbit: "rabbit",
+    sheep: "sheep",
+    tiger: "tiger",
+    zebra: "zebra",
+  },
+  ru: {
+    balloon: "воздушный шарик",
+    bell: "колокольчик",
+    bicycle: "велосипед",
+    boat: "лодка",
+    bus: "автобус",
+    car: "машина",
+    drum: "барабан",
+    flag: "флажок",
+    gift: "подарок",
+    helicopter: "вертолёт",
+    kite: "воздушный змей",
+    robot: "робот",
+    ship: "корабль",
+    "teddy-bear": "плюшевый мишка",
+    tractor: "трактор",
+    trophy: "кубок",
+    trumpet: "труба",
+    dress: "платье",
+    "t-shirt": "футболка",
+    lemon: "лимон",
+    pear: "груша",
+    "maple-leaf": "кленовый лист",
+    rock: "камень",
+    shell: "ракушка",
+    house: "домик",
+    tent: "палатка",
+    "juice-box": "коробка сока",
+    girl: "девочка",
+    boy: "мальчик",
+    bear: "медведь",
+    camel: "верблюд",
+    chick: "цыплёнок",
+    cow: "корова",
+    crab: "краб",
+    duck: "утка",
+    elephant: "слон",
+    fox: "лиса",
+    frog: "лягушка",
+    giraffe: "жираф",
+    goat: "коза",
+    grasshopper: "кузнечик",
+    hedgehog: "ёж",
+    kangaroo: "кенгуру",
+    koala: "коала",
+    monkey: "обезьяна",
+    owl: "сова",
+    panda: "панда",
+    pig: "свинья",
+    rabbit: "кролик",
+    sheep: "овца",
+    tiger: "тигр",
+    zebra: "зебра",
+  },
+};
+
+// The Russian noun for dots after a number: 1 точка, 2–4 точки, 5–20 точек, 21 точка.
+function russianDots(n: number): string {
+  const tens = n % 100;
+  const ones = n % 10;
+  if (tens >= 11 && tens <= 14) return "точек";
+  if (ones === 1) return "точка";
+  if (ones >= 2 && ones <= 4) return "точки";
+  return "точек";
+}
+
+/** What a thing is, in words: a bead by its colour, a shape with its colour, a card, a picture. */
+export function thingName(thing: Thing, lang: Language): string {
+  if ("bead" in thing) return colourWords[lang][thing.bead][1];
+  if ("shape" in thing) {
+    const [noun, gender] = shapeWords[lang][thing.shape];
+    return `${colourWords[lang][thing.color][gender]} ${noun}`;
+  }
+  if ("card" in thing) {
+    const n = thing.card;
+    if (!thing.dots) return String(n);
+    if (lang === "ru") return n === 0 ? "без точек" : `${n} ${russianDots(n)}`;
+    return n === 0 ? "no dots" : `${n} ${n === 1 ? "dot" : "dots"}`;
+  }
+  return pictureWords[lang][thing.picture];
+}
+
+/** What a place holds, in words: a thing by its name, the asked "?", or empty. */
+export function heldName(held: Held, things: ReadonlyMap<string, Thing>, lang: Language): string {
+  if (held === null) return lang === "ru" ? "пусто" : "empty";
+  const thing = things.get(held);
+  return thing === undefined ? ASKED : thingName(thing, lang);
 }

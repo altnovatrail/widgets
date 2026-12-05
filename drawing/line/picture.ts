@@ -1,14 +1,16 @@
 // What the drawing of line shows, worked out from the scene and the state alone: the posts, the
 // gaps between neighbouring posts, the cuts, the jumper with its start, the stretch a goal asks
-// posts on, and the counters with the values a goal asks of them; and the parts the stage lays —
-// each place, each gap and the jumper —, their IDs, labels, looks and boxes. Nothing here names
-// the DOM.
+// posts on, the counters with the values a goal asks of them, and what each place holds where the
+// line has things; and the parts the stage lays — each place, each gap and the jumper —, their IDs,
+// labels, looks and boxes. Nothing here names the DOM.
 
+import { thingAt } from "../../kinds/line/box.js";
 import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
 import type { Jumper } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
 import { isPlace, type Line, placesOf, type State } from "../../kinds/line/line.js";
 import { lineCounters } from "../../kinds/line/posts.js";
+import type { Held } from "../../kinds/line/things.js";
 import {
   type Box,
   boxAround,
@@ -18,7 +20,7 @@ import {
   placeBox,
   stretchPoints,
 } from "./layout.js";
-import { counterName, type Language, text } from "./text.js";
+import { counterName, heldName, type Language, text } from "./text.js";
 
 /** A counter as the widget shows it: its value, and what the goal asks of it. */
 export interface Counted {
@@ -44,6 +46,11 @@ export interface Picture {
   /** The stretch a goal asks a post on every place of. */
   readonly stretch?: Stretch;
   readonly counters: readonly Counted[];
+  /**
+   * What each place holds in the state, the first place's first — a thing by its ID, the asked
+   * "?" or null, empty —; null where the line names neither things nor what its places hold.
+   */
+  readonly held: readonly Held[] | null;
 }
 
 /** What the widget shows of a state of a scene. */
@@ -102,6 +109,10 @@ export function picture(scene: Scene, state: State): Picture {
     gaps,
     ...(stretch === undefined ? {} : { stretch }),
     counters,
+    held:
+      line.things.size === 0 && line.holds === null
+        ? null
+        : Array.from({ length: line.places }, (_, i) => thingAt(line, state, line.first + i)),
   };
 }
 
@@ -119,10 +130,14 @@ export interface StagePart {
 /** The ID of the gap between two posts. */
 export const gapId = (gap: readonly [number, number]): string => `${gap[0]}-${gap[1]}`;
 
-/** A place's label: its number, and what stands on it. */
+/** A place's label: its number, and what stands on it — its thing, the "?" or empty, a post, a cut. */
 export function placeLabel(shown: Picture, place: number, lang: Language): string {
   const said = text(lang);
+  const held = shown.held;
   const what = [
+    ...(held === null
+      ? []
+      : [heldName(held[indexOf(shown.line, place)] ?? null, shown.line.things, lang)]),
     ...(shown.posts.includes(place) ? [said.post] : []),
     ...(shown.cuts.includes(place) ? [said.cutAt] : []),
     ...(shown.jumper?.from === place ? [said.start] : []),

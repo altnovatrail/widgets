@@ -1,0 +1,106 @@
+{
+  "description": "The drawing's gallery of cards: numbers in figures of one, two and three digits, and every number in dots from 0 to 12. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 17,
+      "first": 1,
+      "things": {
+        "c0": {
+          "card": 0
+        },
+        "c7": {
+          "card": 7
+        },
+        "c42": {
+          "card": 42
+        },
+        "c100": {
+          "card": 100
+        },
+        "d0": {
+          "card": 0,
+          "dots": true
+        },
+        "d1": {
+          "card": 1,
+          "dots": true
+        },
+        "d2": {
+          "card": 2,
+          "dots": true
+        },
+        "d3": {
+          "card": 3,
+          "dots": true
+        },
+        "d4": {
+          "card": 4,
+          "dots": true
+        },
+        "d5": {
+          "card": 5,
+          "dots": true
+        },
+        "d6": {
+          "card": 6,
+          "dots": true
+        },
+        "d7": {
+          "card": 7,
+          "dots": true
+        },
+        "d8": {
+          "card": 8,
+          "dots": true
+        },
+        "d9": {
+          "card": 9,
+          "dots": true
+        },
+        "d10": {
+          "card": 10,
+          "dots": true
+        },
+        "d11": {
+          "card": 11,
+          "dots": true
+        },
+        "d12": {
+          "card": 12,
+          "dots": true
+        }
+      },
+      "holds": [
+        "c0",
+        "c7",
+        "c42",
+        "c100",
+        "d0",
+        "d1",
+        "d2",
+        "d3",
+        "d4",
+        "d5",
+        "d6",
+        "d7",
+        "d8",
+        "d9",
+        "d10",
+        "d11",
+        "d12"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

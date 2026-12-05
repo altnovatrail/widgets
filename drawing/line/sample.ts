@@ -21,6 +21,7 @@ export const SAMPLE: readonly string[] = [
   "gaps-12-d1-5.json",
   "gaps-12-d2-1.json",
   "gaps-12-d4-4.json",
+  "patterns-cards-up-by-two.json",
   "ring-cut.json",
   "ring-every.json",
   "ring-jump.json",
@@ -35,11 +36,11 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  * The operations and the members of the line that the drawing does not draw or play yet: until it
  * does, the engines, the sample and the handles' tests leave out every vector whose scene allows
  * such an operation or names such a member, and its moves have no handle; `just look` and the
- * author's page still lay such a vector, as a line with none of them. Both lists are empty once
- * the drawing draws every operation of the registry and every member of the line.
+ * author's page still lay such a vector, with what the drawing draws of it. Both lists are empty
+ * once the drawing draws every operation of the registry and every member of the line.
  */
 export const UNDRAWN: readonly string[] = ["fill", "choose"];
-export const UNDRAWN_MEMBERS: readonly string[] = ["things", "holds", "box", "room"];
+export const UNDRAWN_MEMBERS: readonly string[] = ["box", "room"];
 
 /** Whether the drawing draws every operation the vector's scene allows and every member of its line. */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean => {

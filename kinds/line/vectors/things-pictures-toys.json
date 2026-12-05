@@ -1,0 +1,93 @@
+{
+  "description": "The drawing's gallery of pictures, the toys, the garland and the band. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 17,
+      "first": 1,
+      "things": {
+        "balloon": {
+          "picture": "balloon"
+        },
+        "bell": {
+          "picture": "bell"
+        },
+        "bicycle": {
+          "picture": "bicycle"
+        },
+        "boat": {
+          "picture": "boat"
+        },
+        "bus": {
+          "picture": "bus"
+        },
+        "car": {
+          "picture": "car"
+        },
+        "drum": {
+          "picture": "drum"
+        },
+        "flag": {
+          "picture": "flag"
+        },
+        "gift": {
+          "picture": "gift"
+        },
+        "helicopter": {
+          "picture": "helicopter"
+        },
+        "kite": {
+          "picture": "kite"
+        },
+        "robot": {
+          "picture": "robot"
+        },
+        "ship": {
+          "picture": "ship"
+        },
+        "teddy-bear": {
+          "picture": "teddy-bear"
+        },
+        "tractor": {
+          "picture": "tractor"
+        },
+        "trophy": {
+          "picture": "trophy"
+        },
+        "trumpet": {
+          "picture": "trumpet"
+        }
+      },
+      "holds": [
+        "balloon",
+        "bell",
+        "bicycle",
+        "boat",
+        "bus",
+        "car",
+        "drum",
+        "flag",
+        "gift",
+        "helicopter",
+        "kite",
+        "robot",
+        "ship",
+        "teddy-bear",
+        "tractor",
+        "trophy",
+        "trumpet"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

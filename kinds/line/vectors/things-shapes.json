@@ -1,0 +1,95 @@
+{
+  "description": "The drawing's gallery of shapes: every shape in two colours, every colour twice among them, each with its colour's mark. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 14,
+      "first": 1,
+      "things": {
+        "circ-red": {
+          "shape": "circle",
+          "color": "red"
+        },
+        "circ-white": {
+          "shape": "circle",
+          "color": "white"
+        },
+        "squa-orange": {
+          "shape": "square",
+          "color": "orange"
+        },
+        "squa-red": {
+          "shape": "square",
+          "color": "red"
+        },
+        "tria-yellow": {
+          "shape": "triangle",
+          "color": "yellow"
+        },
+        "tria-orange": {
+          "shape": "triangle",
+          "color": "orange"
+        },
+        "diam-green": {
+          "shape": "diamond",
+          "color": "green"
+        },
+        "diam-yellow": {
+          "shape": "diamond",
+          "color": "yellow"
+        },
+        "star-blue": {
+          "shape": "star",
+          "color": "blue"
+        },
+        "star-green": {
+          "shape": "star",
+          "color": "green"
+        },
+        "moon-purple": {
+          "shape": "moon",
+          "color": "purple"
+        },
+        "moon-blue": {
+          "shape": "moon",
+          "color": "blue"
+        },
+        "hear-pink": {
+          "shape": "heart",
+          "color": "pink"
+        },
+        "hear-purple": {
+          "shape": "heart",
+          "color": "purple"
+        }
+      },
+      "holds": [
+        "circ-red",
+        "circ-white",
+        "squa-orange",
+        "squa-red",
+        "tria-yellow",
+        "tria-orange",
+        "diam-green",
+        "diam-yellow",
+        "star-blue",
+        "star-green",
+        "moon-purple",
+        "moon-blue",
+        "hear-pink",
+        "hear-purple"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
