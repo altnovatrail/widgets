@@ -347,6 +347,27 @@ body {
   stroke: var(--amber);
   stroke-width: 3;
 }
+/* A row of things: its line a hairline under them. Pip's box under the line, past a hairline across
+   the stage, its caption and the hairlines between its cells; the place chosen for a fill and the
+   thing of the box chosen each on a disc of the marks' violet behind it. */
+.track.hair {
+  stroke: var(--track);
+  stroke-width: 1;
+}
+.rule {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.caption {
+  fill: var(--muted);
+  font-weight: 600;
+}
+.picked,
+.chosen {
+  fill: var(--goal-band);
+  stroke: var(--violet);
+  stroke-width: 2;
+}
 /* A thing on a place, drawn in a square of 100 scaled to its size: its strokes keep 1 CSS px at any
    size, and a touch passes through it to the stage. A ring is a path of two circles, so the paths
    fill by the even-odd rule. */

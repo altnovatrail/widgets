@@ -28,6 +28,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-jump": "The jumper jumps forward or back.",
     "no-back": "The jumper does not jump back here.",
     "off-line": "That jump would land off the line.",
+    given: "The row gives that place its thing.",
+    "not-in-box": "That thing is not in Pip's box.",
   },
   ru: {
     "no-place": "Такого места на линии нет.",
@@ -37,6 +39,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-jump": "Прыгают только вперёд или назад.",
     "no-back": "Назад здесь не прыгают.",
     "off-line": "Этот прыжок уведёт с линии.",
+    given: "Вещь на этом месте дана в ряду.",
+    "not-in-box": "Этой вещи нет в коробке Пипа.",
   },
 };
 
@@ -98,6 +102,13 @@ const words = {
     metShort: "The goal is met, but its best is out of reach now.",
     short: "The goal can still be met, but not at its best.",
     layered: "States by moves from the start",
+    box: "Pip's box",
+    boxThing: (name: string, chosen: boolean) => `Pip's box: ${name}${chosen ? ", chosen" : ""}`,
+    between: (a: number, b: number) => `The gap between places ${a} and ${b}`,
+    picked: (place: string) => `${place}. Now tap a thing of Pip's box.`,
+    pickFirst: "Tap a place first, then a thing of Pip's box.",
+    boxKeys:
+      "The arrows go on past the places to Pip's box. Enter on a place to fill chooses it, and on a thing of the box puts it there.",
   },
   ru: {
     undo: "Отменить",
@@ -135,6 +146,14 @@ const words = {
     metShort: "Цель выполнена, но лучшего теперь не достичь.",
     short: "Цель ещё выполнима, но не лучшим образом.",
     layered: "Состояния по числу ходов от начала",
+    box: "Коробка Пипа",
+    boxThing: (name: string, chosen: boolean) =>
+      `Коробка Пипа: ${name}${chosen ? ", выбрано" : ""}`,
+    between: (a: number, b: number) => `Промежуток между местами ${a} и ${b}`,
+    picked: (place: string) => `${place}. Теперь нажмите вещь в коробке Пипа.`,
+    pickFirst: "Сначала нажмите место, потом вещь в коробке Пипа.",
+    boxKeys:
+      "Стрелки ведут дальше мест к коробке Пипа. Enter на месте, которое заполняют, выбирает его, а на вещи коробки кладёт её туда.",
   },
 };
 

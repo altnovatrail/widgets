@@ -30,7 +30,6 @@ import type { Shown } from "../solver.ts";
 import { lineHandles } from "./handles.ts";
 import { layout } from "./layout.ts";
 import { picture, stageParts } from "./picture.ts";
-import { isDrawn, UNDRAWN } from "./sample.ts";
 import * as show from "./show.ts";
 import type { Counting, Showings } from "./showing.ts";
 import { lineWidget } from "./widget.ts";
@@ -99,9 +98,17 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   return { name: operation, args: inner };
 }
 
+// The operations of Pip's box, whose moves have no handle yet: the vectors whose scenes play them
+// are left out here until their handles come with the lesson's.
+const UNHANDLED: readonly string[] = ["fill", "choose"];
+const handled = (scene: unknown): boolean =>
+  Object.keys((scene as { operations?: object }).operations ?? {}).every(
+    (name) => !UNHANDLED.includes(name),
+  );
+
 const vectors = vectorsWithStart<Scene, State, Move>(
   new URL("../../kinds/line/vectors/", import.meta.url),
-).filter(({ vector }) => isDrawn(vector));
+).filter(({ vector }) => handled(vector.scene));
 const vector = (name: string) =>
   vectors.find((v) => v.name === name)?.vector as Vector<Scene, State, Move>;
 
@@ -133,7 +140,7 @@ describe("the arguments of the handles of line", () => {
     );
     const operations = registry.operations
       .map((operation) => operation.name)
-      .filter((name) => !UNDRAWN.includes(name));
+      .filter((name) => !UNHANDLED.includes(name));
     for (const operation of operations) expect(moved, operation).toContain(operation);
     const moveHandles = lineHandles.filter(
       (handle) => handle.class === "solve" && !handle.name.startsWith("show_"),

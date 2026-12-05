@@ -1,9 +1,13 @@
 // What the learner's touches and keys on the line mean, as moves of the kind: a tap on a place
 // puts a post there where the scene allows posts, else cuts there, else, where the jumper would
 // land on it, jumps there; a stroke across the line at a place cuts it; the jumps' buttons jump;
-// the arrows move the keys' cursor along the places; Shift with Enter cuts. Nothing here names the DOM.
+// the arrows move the keys' cursor along the places; Shift with Enter cuts. On a line with Pip's box
+// a tap on a place to fill chooses it, and a tap on a thing of the box then puts the thing there,
+// or with no place chosen is the choice of the thing. Nothing here names the DOM.
+import { toFill } from "../../kinds/line/box.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { lastPlace, placeOn } from "../../kinds/line/line.js";
+import { cellAt } from "./box.js";
 import { crossed, type Layout, nearest, type Point, type Shape } from "./layout.js";
 import type { Picture } from "./picture.js";
 
@@ -75,10 +79,76 @@ export function cursorStep(
 export const DRIFT = 10;
 
 /**
+ * The item the keys' cursor goes to on a line with Pip's box, its things counted past the places:
+ * on the line as `cursorStep` has it — but a ring's Down and Up, an upright line's Right, go down
+ * to the box, and a row's Right goes on from its last place into it —; in the box Left and Right
+ * along it, Up back to the place the cursor left, `back`; Home and End to the ends of the line or
+ * of the box, where the cursor is. Undefined for another key.
+ */
+export function itemStep(
+  shape: Shape,
+  places: number,
+  box: number,
+  index: number,
+  key: string,
+  back: number,
+): number | undefined {
+  if (box === 0) return cursorStep(shape, places, index, key);
+  if (index < places) {
+    const down = shape === "upright" ? key === "ArrowRight" : key === "ArrowDown";
+    const onward = shape === "row" && key === "ArrowRight" && index === places - 1;
+    if (down || onward) return places;
+    if ((shape === "round" || shape === "figure") && key === "ArrowUp") return undefined;
+    return cursorStep(shape, places, index, key);
+  }
+  const at = index - places;
+  if (key === "ArrowUp") return back;
+  if (key === "Home") return places;
+  if (key === "End") return places + box - 1;
+  if (key === "ArrowRight") return places + Math.min(box - 1, at + 1);
+  if (key === "ArrowLeft") return places + Math.max(0, at - 1);
+  return undefined;
+}
+
+/** What a tap, or Enter, on a place or a thing of Pip's box does. */
+export interface Tapped {
+  readonly move?: Move;
+  /** The place now chosen for a fill, by its number, or null where none is; left out where it stays. */
+  readonly picked?: number | null;
+  /** Whether the bar is to say to tap a place first: a thing of the box tapped with none chosen. */
+  readonly pickFirst?: true;
+}
+
+/**
+ * What a tap does on an item of the keys' sequence — a place by its index, or past the places a
+ * thing of the box —, with the place chosen for a fill, if any: a place to fill where the scene
+ * plays fills is chosen, and tapped again, let go, with the move a tap makes there; a thing of the
+ * box goes on the place chosen, or with none is the choice of it where the scene plays choices;
+ * any other place makes the move a tap makes.
+ */
+export function tapItem(shown: Picture, index: number, picked: number | undefined): Tapped {
+  const places = shown.line.places;
+  if (index >= places) {
+    const thing = shown.box[index - places];
+    if (thing === undefined) return {};
+    if (picked !== undefined && shown.fill)
+      return { move: { fill: { at: picked, thing } }, picked: null };
+    if (shown.choose) return { move: { choose: thing } };
+    return shown.fill ? { pickFirst: true } : {};
+  }
+  const place = shown.line.first + index;
+  const move = tapMove(shown, place);
+  if (picked === place) return move === undefined ? { picked: null } : { move, picked: null };
+  if (shown.fill && toFill(shown.line, place)) return { picked: place };
+  return move === undefined ? {} : { move };
+}
+
+/**
  * What a press released means, from where it went down to where it came up on the stage, at the
- * stage's scale on the screen: a tap on the nearest place, its move where it makes one; or a
- * stroke, which cuts the place it crosses where the scene allows cuts, and else, where a tap
- * would put a post, says how to cut. `focus` is the place's index a tap moves the keys' cursor to.
+ * stage's scale on the screen: a tap on a thing of the box, or on the nearest place, as `tapItem`
+ * has it; or a stroke, which cuts the place it crosses where the scene allows cuts, and else, where
+ * a tap would put a post, says how to cut. `focus` is the item's index a tap moves the keys' cursor
+ * to, a thing of the box's past the places.
  */
 export function release(
   shown: Picture,
@@ -86,19 +156,32 @@ export function release(
   from: Point,
   to: Point,
   scale: number,
-): { readonly move?: Move; readonly focus?: number; readonly cutHow?: true } {
+  picked?: number,
+): Tapped & { readonly focus?: number; readonly cutHow?: true } {
   if (Math.hypot(to.x - from.x, to.y - from.y) * scale > DRIFT) {
     const index = crossed(l, from, to);
     if (index !== undefined && shown.cut)
       return { move: cutMove(l.spots[index]?.number as number) };
     return shown.cut && shown.post ? { cutHow: true } : {};
   }
-  const index = nearest(l, to);
+  const cell = l.box === undefined ? undefined : cellAt(l.box, to);
+  const index = cell === undefined ? nearest(l, to) : l.spots.length + cell;
   if (index === undefined) return {};
-  const move = tapMove(shown, l.spots[index]?.number as number);
-  return move === undefined ? { focus: index } : { move, focus: index };
+  return { ...tapItem(shown, index, picked), focus: index };
 }
 
-/** The move Enter or Space makes on a place: Shift with either cuts where the scene allows cuts. */
-export const keyMove = (shown: Picture, place: number, shift: boolean): Move | undefined =>
-  shift && shown.cut ? cutMove(place) : tapMove(shown, place);
+/**
+ * What Enter or Space does on an item of the keys' sequence, as `tapItem` has it, but Shift with
+ * either on a place cuts there where the scene allows cuts.
+ */
+export function keyTap(
+  shown: Picture,
+  index: number,
+  shift: boolean,
+  picked: number | undefined,
+): Tapped {
+  if (shift && shown.cut && index < shown.line.places) {
+    return { move: cutMove(shown.line.first + index) };
+  }
+  return tapItem(shown, index, picked);
+}

@@ -9,7 +9,7 @@ import type { Lesson, Stage } from "../../shell/widget.js";
 import type { SolverShowing } from "../handles.js";
 import { allMarks, type Mark, type Tutor } from "../solver.js";
 import { beside, between, DIGIT, type Layout, midway, POST, type Point } from "./layout.js";
-import { gapId, indexOf, type Picture } from "./picture.js";
+import { boxCentre, boxPart, gapId, indexOf, type Picture } from "./picture.js";
 
 /** What the tutor may have counted one by one along the line. */
 export type Counting = "posts" | "gaps";
@@ -24,8 +24,9 @@ export interface Showings extends SolverShowing<State, Move> {
 }
 
 /**
- * The parts a move acts on: the place a post goes on or a cut is made at, and for a jump the place
- * it lands on and the button that makes it — so a jump's mark goes where a tap or a key plays it.
+ * The parts a move acts on: the place a post goes on or a cut is made at; for a jump the place it
+ * lands on and the button that makes it; for a fill the place and the thing of the box, and for a
+ * choice the thing — so a move's mark goes where a tap or a key plays it.
  */
 export function moveParts(shown: Picture, stage: Stage<State, Move>): readonly string[] {
   const { move } = stage;
@@ -34,8 +35,14 @@ export function moveParts(shown: Picture, stage: Stage<State, Move>): readonly s
     const lands = stage.state.at;
     return isPlace(shown.line, lands) ? [String(lands), jump] : [jump];
   }
-  const inner = (move.post ?? move.cut) as { readonly at?: unknown } | undefined;
-  return isPlace(shown.line, inner?.at) ? [String(inner.at)] : [];
+  const inBox = (thing: unknown) =>
+    typeof thing === "string" && shown.box.includes(thing) ? [boxPart(thing)] : [];
+  if (Object.hasOwn(move, "choose")) return inBox(move.choose);
+  const inner = (move.post ?? move.cut ?? move.fill) as
+    | { readonly at?: unknown; readonly thing?: unknown }
+    | undefined;
+  const place = isPlace(shown.line, inner?.at) ? [String(inner.at)] : [];
+  return Object.hasOwn(move, "fill") ? [...place, ...inBox(inner?.thing)] : place;
 }
 
 /**
@@ -94,9 +101,17 @@ function standsClear(
 }
 
 /**
- * The marks on the stage: those on a place as rings, a path's numbers beyond the place's own —
- * where one would overlap another, left out —, and those on a gap as bands along it; a mark on
- * another part — the jumper, a counter, a jump's button — the drawing lays on that part.
+ * A mark's ring round a thing of a side: its kind's own size, grown by as much as half the thing
+ * passes 8 px, so that each ring keeps its place among the others round a large thing.
+ */
+export const ringOf = (kind: string, side: number): number =>
+  (RING[kind.split(" ")[0] as string] ?? (RING.highlight as number)) + Math.max(0, side / 2 - 8);
+
+/**
+ * The marks on the stage: those on a place or a thing of Pip's box as rings, a path's numbers
+ * beyond the place's own — where one would overlap another, left out —, and those on a gap as bands
+ * along it; a mark on another part — the jumper, a counter, a jump's button — the drawing lays on
+ * that part.
  */
 export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): readonly Laid[] {
   const line = shown.line;
@@ -106,12 +121,18 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
     const number = Number(mark.id);
     const spot = /^[0-9]+$/.test(mark.id) ? l.spots[indexOf(line, number)] : undefined;
     if (spot !== undefined) {
-      const r = RING[mark.kind.split(" ")[0] as string] ?? (RING.highlight as number);
+      const r = ringOf(mark.kind, l.thing);
       const label =
         mark.label === undefined ? undefined : { at: beside(spot, -pathOff(l)), text: mark.label };
       const shows = label !== undefined && standsClear(labels, label.at, label.text);
       if (shows) labels.push(label);
       laid.push({ kind: mark.kind, ring: { at: spot.at, r }, ...(shows ? { label } : {}) });
+      continue;
+    }
+    const inBox = shown.box.findIndex((thing) => boxPart(thing) === mark.id);
+    const at = inBox < 0 ? undefined : boxCentre(l, inBox);
+    if (at !== undefined) {
+      laid.push({ kind: mark.kind, ring: { at, r: ringOf(mark.kind, l.box?.size ?? 0) } });
       continue;
     }
     const gap = shown.gaps.find((g) => gapId(g) === mark.id);
@@ -149,7 +170,7 @@ export const GAP_COUNT = 13;
 /**
  * The numbers of the posts, and of the gaps between neighbouring posts, one by one along the line
  * from 1 — on a ring the gap past the last post last —, each where it is counted: a post's beyond
- * its top, a gap's out from the middle of its rail; where a number would overlap one written
+ * its top, a gap's out from the middle of its rail, under a row of things; where a number would overlap one written
  * before it, as on a dense line, it is left out, so the numbers written still read in order.
  */
 export function counts(shown: Picture, l: Layout, what: ReadonlySet<Counting>): readonly Counted[] {
@@ -163,13 +184,15 @@ export function counts(shown: Picture, l: Layout, what: ReadonlySet<Counting>): 
   if (what.has("posts")) {
     shown.posts.forEach((place, i) => {
       const spot = l.spots[indexOf(line, place)];
-      if (spot !== undefined) add("posts", beside(spot, POST_COUNT), i);
+      if (spot !== undefined) add("posts", beside(spot, POST_COUNT + l.out), i);
     });
   }
   if (what.has("gaps")) {
     shown.gaps.forEach((gap, i) => {
       const middle = midway(l, indexOf(line, gap[0]), indexOf(line, gap[1]));
-      add("gaps", beside(middle, GAP_COUNT), i);
+      // On a row of things the rail runs under the things, so its number stands under the places' own.
+      const off = l.under > 0 ? -(l.numberOff - l.under + GAP_COUNT) : GAP_COUNT;
+      add("gaps", beside(middle, off), i);
     });
   }
   return out;

@@ -12,8 +12,10 @@ import {
   crossed,
   fitOf,
   framing,
+  HAIR,
   hopAt,
   hopCurve,
+  LABEL,
   labels,
   layout,
   MARGIN,
@@ -150,10 +152,15 @@ describe("the numbers of places", () => {
     const plain = layout(line(6), PAGE_WIDTH);
     expect([plain.thing, plain.numberOff]).toEqual([0, 18]);
     const beads = layout(line(6, { holds: [null, null, null, null, null, null] }), PAGE_WIDTH);
-    expect(beads.thing).toBe(48);
-    expect(beads.numberOff).toBe(33);
+    // A row of things in slots of at most 64, its number under the hairline under its things.
+    expect(beads.pitch).toBe(64);
+    expect(beads.thing).toBe(46);
+    expect(beads.under).toBe(23 + HAIR);
+    expect(beads.numberOff).toBe(beads.under + 4 + LABEL / 2);
     // The number stays within the stage, below the row.
-    expect(80 + beads.numberOff + 6).toBeLessThanOrEqual(ROW_HEIGHT);
+    const y = beads.spots[0]?.at.y as number;
+    expect(y + beads.numberOff + LABEL / 2).toBeLessThanOrEqual(beads.height);
+    expect(layout(line(6), PAGE_WIDTH).height).toBe(ROW_HEIGHT);
     // A ring at a phone's width writes its numbers where things push them in, closer together:
     // never more of them than with no things.
     const written = (n: number, holds: boolean) =>

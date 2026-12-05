@@ -8,7 +8,7 @@ import type { State } from "../../kinds/line/line.ts";
 import type { Answers, Lesson } from "../../shell/widget.ts";
 import { barLines } from "../solver.ts";
 import { LABEL_OFF, layout, POST } from "./layout.ts";
-import { picture } from "./picture.ts";
+import { itemId, itemLabel, picture } from "./picture.ts";
 import {
   counts,
   GAP_COUNT,
@@ -16,6 +16,7 @@ import {
   moveParts,
   partClasses,
   pathOff,
+  ringOf,
   stageMarks,
 } from "./showing.ts";
 import { text } from "./text.ts";
@@ -58,6 +59,24 @@ describe("the parts a move acts on", () => {
     // A state that holds no place of the line marks the button alone.
     expect(moveParts(shown, { move: { jump: "back" }, state: { posts: [] } })).toEqual(["back"]);
     expect(moveParts(shown, { move: { jump: "up" }, state })).toEqual([]);
+  });
+
+  test("are a fill's place and its thing of the box, and a choice's thing", () => {
+    const beads = picture(
+      scene({
+        line: { places: 3, first: 1, things: { red: { bead: "red" } }, box: ["red"] },
+        operations: { fill: {}, choose: {} },
+      }),
+      { posts: [], filled: {}, chosen: null },
+    );
+    const at = { posts: [] };
+    expect(moveParts(beads, { move: { fill: { at: 2, thing: "red" } }, state: at })).toEqual([
+      "2",
+      "box-red",
+    ]);
+    expect(moveParts(beads, { move: { fill: { at: 9, thing: "blue" } }, state: at })).toEqual([]);
+    expect(moveParts(beads, { move: { choose: "red" }, state: at })).toEqual(["box-red"]);
+    expect(moveParts(beads, { move: { choose: "blue" }, state: at })).toEqual([]);
   });
 });
 
@@ -173,6 +192,44 @@ describe("the marks", () => {
     expect(partClasses("back", marks)).toBe("path");
     expect(partClasses("posts", marks)).toBe("marked");
     expect(partClasses("gaps", marks)).toBe("");
+  });
+
+  test("grow their rings round a large thing, on a place and in Pip's box, the keys' cursor there too", () => {
+    expect(ringOf("highlight", 0)).toBe(17);
+    expect(ringOf("cursor", 46)).toBe(20 + 15);
+    expect(ringOf("outcome closer", 22)).toBe(8 + 3);
+    const beads = scene({
+      line: {
+        places: 3,
+        first: 1,
+        things: { red: { bead: "red" }, blue: { bead: "blue" } },
+        holds: ["red", null, "blue"],
+        box: ["red", "blue"],
+      },
+      operations: { fill: {} },
+    });
+    const shownBeads = picture(beads, { posts: [], filled: {} });
+    const laid = layout(beads.line, 640);
+    const cell = laid.box?.cells[1] as { x: number; y: number; width: number; height: number };
+    const rings = stageMarks(shownBeads, laid, [
+      { id: "2", kind: "highlight" },
+      { id: "box-blue", kind: "cursor" },
+      { id: "box-green", kind: "cursor" },
+    ]);
+    expect(rings).toEqual([
+      { kind: "highlight", ring: { at: laid.spots[1]?.at, r: ringOf("highlight", laid.thing) } },
+      {
+        kind: "cursor",
+        ring: {
+          at: { x: cell.x + cell.width / 2, y: cell.y + cell.height / 2 },
+          r: ringOf("cursor", laid.box?.size as number),
+        },
+      },
+    ]);
+    expect(itemId(shownBeads, 4)).toBe("box-blue");
+    expect(itemId(shownBeads, 1)).toBe("2");
+    expect(itemLabel(shownBeads, 4, "ru")).toBe("Коробка Пипа: синяя");
+    expect(itemLabel(shownBeads, 1, "en")).toBe("Place 2: empty");
   });
 });
 

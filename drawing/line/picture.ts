@@ -2,22 +2,27 @@
 // gaps between neighbouring posts, the cuts, the jumper with its start, the stretch a goal asks
 // posts on, the counters with the values a goal asks of them, and what each place holds where the
 // line has things; and the parts the stage lays — each place, each gap and the jumper —, their IDs,
-// labels, looks and boxes. Nothing here names the DOM.
+// labels, looks and boxes, a line of things its gaps between neighbouring places and Pip's box with
+// each of its things too. Nothing here names the DOM.
 
-import { thingAt } from "../../kinds/line/box.js";
+import { chosenOf, thingAt } from "../../kinds/line/box.js";
 import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
 import type { Jumper } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
 import { isPlace, type Line, placesOf, type State } from "../../kinds/line/line.js";
 import { lineCounters } from "../../kinds/line/posts.js";
 import type { Held } from "../../kinds/line/things.js";
+import { cellCentre } from "./box.js";
 import {
   type Box,
   boxAround,
+  gapFrame,
+  holdsThings,
   JUMPER,
   type Layout,
   perch,
   placeBox,
+  type Spot,
   stretchPoints,
 } from "./layout.js";
 import { counterName, heldName, type Language, text } from "./text.js";
@@ -51,6 +56,13 @@ export interface Picture {
    * "?" or null, empty —; null where the line names neither things nor what its places hold.
    */
   readonly held: readonly Held[] | null;
+  /** Whether the scene lets the learner put a thing of the box on a place, and choose one by a tap. */
+  readonly fill: boolean;
+  readonly choose: boolean;
+  /** The things of Pip's box by their IDs, in its order; none where the line has no box. */
+  readonly box: readonly string[];
+  /** The thing of the box chosen, or null. */
+  readonly chosen: string | null;
 }
 
 /** What the widget shows of a state of a scene. */
@@ -109,11 +121,40 @@ export function picture(scene: Scene, state: State): Picture {
     gaps,
     ...(stretch === undefined ? {} : { stretch }),
     counters,
-    held:
-      line.things.size === 0 && line.holds === null
-        ? null
-        : Array.from({ length: line.places }, (_, i) => thingAt(line, state, line.first + i)),
+    held: holdsThings(line)
+      ? Array.from({ length: line.places }, (_, i) => thingAt(line, state, line.first + i))
+      : null,
+    fill: named.has("fill"),
+    choose: named.has("choose"),
+    box: line.box,
+    chosen: chosenOf(line, state),
   };
+}
+
+/** The part of a thing of Pip's box, by the thing's ID. */
+export const boxPart = (thing: string): string => `box-${thing}`;
+
+/**
+ * Whether the stage keeps room out from a line of things for posts, a cut's stroke and the
+ * jumper: where the scene plays any of them, or has posts.
+ */
+export const raised = (shown: Picture): boolean =>
+  shown.post || shown.cut || shown.jumper !== undefined || shown.line.posts.length > 0;
+
+/** The part of an item of the keys' sequence: a place by its index, or past them a thing of the box. */
+export function itemId(shown: Picture, index: number): string {
+  const places = shown.line.places;
+  return index < places
+    ? String(shown.line.first + index)
+    : boxPart(shown.box[index - places] as string);
+}
+
+/** The label of an item of the keys' sequence, as its part has it. */
+export function itemLabel(shown: Picture, index: number, lang: Language): string {
+  const places = shown.line.places;
+  if (index < places) return placeLabel(shown, shown.line.first + index, lang);
+  const thing = shown.box[index - places] as string;
+  return text(lang).boxThing(heldName(thing, shown.line.things, lang), shown.chosen === thing);
 }
 
 /** The index of a place among the line's, by its number. */
@@ -154,7 +195,22 @@ function placeLook(shown: Picture, place: number): string {
   return shows.filter((what) => what !== "").join(" ");
 }
 
-/** The parts the stage lays: each place, each gap between posts and the jumper, by their stage boxes. */
+/** The box round two boxes. */
+const union = (a: Box, b: Box): Box =>
+  boxAround(
+    [a, b].flatMap((c) => [
+      { x: c.x, y: c.y },
+      { x: c.x + c.width, y: c.y + c.height },
+    ]),
+    0,
+  );
+
+/**
+ * The parts the stage lays, by their stage boxes: each place; on a line of things each gap between
+ * neighbouring places, round a ring the last's to the first; each gap between posts, one part with a
+ * gap between places of the same ID, its box round both; the jumper; and Pip's box with each of its
+ * things.
+ */
 export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart[] {
   const said = text(lang);
   const line = shown.line;
@@ -164,14 +220,28 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     look: placeLook(shown, spot.number),
     box: placeBox(l, i),
   }));
+  const between = new Map<string, StagePart>();
+  if (shown.held !== null) {
+    const pairs = line.closed ? l.spots.length : l.spots.length - 1;
+    for (let i = 0; i < pairs; i++) {
+      const a = (l.spots[i] as Spot).number;
+      const b = (l.spots[(i + 1) % l.spots.length] as Spot).number;
+      const id = gapId([a, b]);
+      between.set(id, { id, label: said.between(a, b), look: "", box: gapFrame(l, i).box });
+    }
+  }
   for (const gap of shown.gaps) {
-    parts.push({
-      id: gapId(gap),
+    const id = gapId(gap);
+    const box = boxAround(stretchPoints(l, indexOf(line, gap[0]), indexOf(line, gap[1])), 8);
+    const same = between.get(id);
+    between.set(id, {
+      id,
       label: said.gap(gap[0], gap[1]),
       look: "",
-      box: boxAround(stretchPoints(l, indexOf(line, gap[0]), indexOf(line, gap[1])), 8),
+      box: same === undefined ? box : union(same.box, box),
     });
   }
+  parts.push(...between.values());
   if (shown.jumper !== undefined) {
     const at = perch(l, indexOf(line, shown.jumper.at));
     const r = JUMPER.radius + 4;
@@ -182,8 +252,24 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
       box: { x: at.x - r, y: at.y - r, width: 2 * r, height: 2 * r },
     });
   }
+  const laid = l.box;
+  if (laid !== undefined) {
+    parts.push({ id: "box", label: said.box, look: "", box: laid.box });
+    shown.box.forEach((thing, i) => {
+      parts.push({
+        id: boxPart(thing),
+        label: itemLabel(shown, line.places + i, lang),
+        look: shown.chosen === thing ? "chosen" : "",
+        box: laid.cells[i] as Box,
+      });
+    });
+  }
   return parts;
 }
+
+/** Where a thing of Pip's box stands on the stage, by its index in the box. */
+export const boxCentre = (l: Layout, index: number) =>
+  l.box === undefined ? undefined : cellCentre(l.box.cells[index] as Box);
 
 /** A counter's label and what it shows: its name, its value, and what the goal asks of it. */
 export function counterText(

@@ -19,7 +19,8 @@ import type {
 } from "../../shell/widget.js";
 import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
 import { type Bar, bar } from "./bar.js";
-import { cursorStep, enterDoes, jumpMove, keyMove, landing, release } from "./gesture.js";
+import { cellCentre } from "./box.js";
+import { enterDoes, itemStep, jumpMove, keyTap, landing, release, type Tapped } from "./gesture.js";
 import {
   band,
   beside,
@@ -46,10 +47,13 @@ import {
 import {
   counterText,
   indexOf,
+  itemId,
+  itemLabel,
   jumps,
   type Picture,
   picture,
   placeLabel,
+  raised,
   stageParts,
 } from "./picture.js";
 import { attributes, type Drawn } from "./shapes.js";
@@ -63,7 +67,7 @@ import {
   stageMarks,
 } from "./showing.js";
 import { type Language, language, refusal, text } from "./text.js";
-import { heldFigures, placed } from "./thing.js";
+import { heldFigures, placed, thingFigures } from "./thing.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -91,7 +95,12 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #framed?: Framed;
   /** The parts the camera frames, so a new width frames them again on its layout. */
   #cameraParts: readonly string[] = [];
+  /** The keys' item: a place by its index, or past the places a thing of Pip's box. */
   #focus = 0;
+  /** The place chosen for a fill, by its number, until a thing of the box goes on it. */
+  #picked?: number;
+  /** The place the keys' cursor last stood on, where it goes back to from the box. */
+  #back = 0;
   #press?: { readonly id: number; readonly at: Point };
   #hop?: { readonly from: number; readonly to: number; readonly began: number };
   #frame?: { readonly request: number; readonly timer: ReturnType<typeof setTimeout> };
@@ -142,13 +151,13 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     svg.addEventListener("blur", () => this.#lay());
     this.#view = view;
     this.#shown = picture(view.scene, view.state);
-    this.#layout = layout(view.scene.line, this.#width());
+    this.#layout = this.#layoutAt(this.#width());
     this.settings(settings);
     this.#asked = this.size().height ?? -1;
     new ResizeObserver(() => {
       const width = this.#width();
       if (width !== this.#layout?.width) {
-        this.#layout = layout((this.#view as View<Scene, State, Move>).scene.line, width);
+        this.#layout = this.#layoutAt(width);
         this.#framed = this.#frameOf(this.#cameraParts);
       }
       const height = this.size().height ?? -1;
@@ -169,11 +178,14 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#shown = picture(view.scene, view.state);
     this.#cancelFrame();
     this.#hop = undefined;
+    // A place chosen for a fill is let go by every new state: the fill made, undone or reset.
+    this.#picked = undefined;
     if (scene) {
       this.#focus = 0;
+      this.#back = 0;
       this.#framed = undefined;
       this.#cameraParts = [];
-      this.#layout = layout(view.scene.line, this.#width());
+      this.#layout = this.#layoutAt(this.#width());
     }
     const from = before?.jumper?.at;
     const to = this.#shown.jumper?.at;
@@ -309,6 +321,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     return boxes.length === 0 ? undefined : framing(l, boxes);
   }
 
+  #layoutAt(width: number): Layout {
+    const shown = this.#shown as Picture;
+    return layout(shown.line, width, raised(shown));
+  }
+
   #width(): number {
     const width = this.#svg?.parentElement?.clientWidth ?? 0;
     return width > 0 ? width : NOMINAL;
@@ -349,10 +366,26 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#press = undefined;
     if (press === undefined || press.id !== event.pointerId || l === undefined) return;
     if (shown === undefined) return;
-    const meant = release(shown, l, press.at, this.#point(event), this.#fit().scale);
+    const meant = release(shown, l, press.at, this.#point(event), this.#fit().scale, this.#picked);
     if (meant.focus !== undefined) this.#focus = meant.focus;
+    if (this.#focus < l.spots.length) this.#back = this.#focus;
+    if (meant.cutHow) this.#bar?.say(text(this.#lang).cutHow);
+    else this.#tapped(meant);
+  }
+
+  // Plays what a tap or Enter meant, and lays or says the place it chooses for a fill.
+  #tapped(meant: Tapped): void {
+    const shown = this.#shown as Picture;
+    const said = text(this.#lang);
+    if (meant.picked !== undefined) {
+      this.#picked = meant.picked ?? undefined;
+      if (meant.picked !== null) {
+        this.#bar?.say(said.picked(placeLabel(shown, meant.picked, this.#lang)));
+      }
+      this.#lay();
+    }
     if (meant.move !== undefined) this.#play(meant.move);
-    else if (meant.cutHow) this.#bar?.say(text(this.#lang).cutHow);
+    else if (meant.pickFirst) this.#bar?.say(said.pickFirst);
   }
 
   #key(event: KeyboardEvent): void {
@@ -360,18 +393,20 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const shown = this.#shown;
     if (l === undefined || shown === undefined || event.target !== this.#svg) return;
     const bare = !event.ctrlKey && !event.metaKey && !event.altKey;
-    const to = bare ? cursorStep(l.shape, l.spots.length, this.#focus, event.key) : undefined;
-    const place = l.spots[this.#focus]?.number as number;
+    const places = l.spots.length;
+    if (this.#focus < places) this.#back = this.#focus;
+    const to = bare
+      ? itemStep(l.shape, places, shown.box.length, this.#focus, event.key, this.#back)
+      : undefined;
     if (to !== undefined) {
       event.preventDefault();
       this.#focus = to;
-      this.#bar?.say(placeLabel(shown, l.spots[to]?.number as number, this.#lang));
+      this.#bar?.say(itemLabel(shown, to, this.#lang));
       this.#lay();
     } else if (bare && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
       if (event.repeat) return;
-      const move = keyMove(shown, place, event.shiftKey);
-      if (move !== undefined) this.#play(move);
+      this.#tapped(keyTap(shown, this.#focus, event.shiftKey, this.#picked));
     }
   }
 
@@ -386,14 +421,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const said = text(this.#lang);
     const line = shown.line;
     const view = this.#view as View<Scene, State, Move>;
-    const cursor = this.#doc.activeElement === svg ? l.spots[this.#focus]?.number : undefined;
-    const marks = lineMarks(
-      shown,
-      view.lesson,
-      this.#tutor,
-      this.#highlights,
-      cursor === undefined ? undefined : String(cursor),
-    );
+    const cursor = this.#doc.activeElement === svg ? itemId(shown, this.#focus) : undefined;
+    const marks = lineMarks(shown, view.lesson, this.#tutor, this.#highlights, cursor);
     const classes = (base: string, id: string) => {
       const more = partClasses(id, marks);
       return more === "" ? base : `${base} ${more}`;
@@ -463,6 +492,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         said.keys,
         ...(does === undefined ? [] : [said.enter(does)]),
         ...(shown.post && shown.cut ? [said.shiftCut] : []),
+        ...(shown.box.length > 0 ? [said.boxKeys] : []),
       ].join(" "),
     );
     svg.setAttribute("width", String(l.width));
@@ -495,7 +525,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         }),
       );
     }
-    out.push(this.#el("path", "track", { d: track(l) }));
+    out.push(this.#el("path", l.under > 0 ? "track hair" : "track", { d: track(l) }));
     for (const gap of shown.gaps) {
       const d = between(l, at(gap[0]), at(gap[1]));
       out.push(this.#el("path", "gap", { d }));
@@ -504,7 +534,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       if ("band" in mark) out.push(this.#el("path", `mark-band ${mark.kind}`, { d: mark.band }));
     }
     l.spots.forEach((spot, i) => {
-      out.push(this.#line("tick", beside(spot, -4), beside(spot, 4)));
+      // A thing marks its place itself, a tick only a bare place.
+      if (shown.held === null) out.push(this.#line("tick", beside(spot, -4), beside(spot, 4)));
+      if (spot.number === this.#picked) {
+        out.push(this.#circle("picked", spot.at, l.thing / 2 + 4));
+      }
       const held = shown.held?.[i];
       if (held !== undefined) {
         const g = this.#el("g", "thing", { transform: placed(spot.at, l.thing) });
@@ -551,8 +585,10 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     }
     for (const place of shown.posts) {
       const spot = l.spots[at(place)];
-      if (spot !== undefined) out.push(this.#line("post", beside(spot, 2), beside(spot, POST)));
+      if (spot === undefined) continue;
+      out.push(this.#line("post", beside(spot, 2 + l.out), beside(spot, POST + l.out)));
     }
+    out.push(...this.#box(shown, l));
     out.push(...this.#rings(laid));
     for (const counted of counts(shown, l, this.#counting)) {
       out.push(this.#text(`count ${counted.what}`, counted.at, counted.text));
@@ -568,6 +604,44 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#jumper = g as SVGGElement;
       out.push(g);
     } else this.#jumper = undefined;
+    return out;
+  }
+
+  // Pip's box: the hairline above it, its caption, and its things in their cells, the one chosen
+  // on a disc of its own, hairlines between the cells.
+  #box(shown: Picture, l: Layout): SVGElement[] {
+    const laid = l.box;
+    if (laid === undefined) return [];
+    const out: SVGElement[] = [
+      this.#line(
+        "rule",
+        { x: laid.rule.from, y: laid.rule.y },
+        { x: laid.rule.to, y: laid.rule.y },
+      ),
+    ];
+    const caption = this.#text("caption", laid.caption, text(this.#lang).box);
+    caption.setAttribute("text-anchor", laid.caption.anchor);
+    out.push(caption);
+    shown.box.forEach((id, i) => {
+      const cell = laid.cells[i];
+      const thing = shown.line.things.get(id);
+      if (cell === undefined || thing === undefined) return;
+      const at = cellCentre(cell);
+      // A hairline between two cells of one line, none before a line's first.
+      if (cell.x > laid.box.x + 1) {
+        out.push(
+          this.#line(
+            "rule",
+            { x: cell.x, y: cell.y + 4 },
+            { x: cell.x, y: cell.y + cell.height - 4 },
+          ),
+        );
+      }
+      if (shown.chosen === id) out.push(this.#circle("chosen", at, laid.size / 2 + 4));
+      const g = this.#el("g", "thing", { transform: placed(at, laid.size) });
+      g.append(...thingFigures(thing).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+    });
     return out;
   }
 

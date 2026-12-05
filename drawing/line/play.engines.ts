@@ -16,21 +16,25 @@ import {
   type Tab,
   weightOf,
 } from "../play.engines.ts";
-import { isDrawn, SAMPLE } from "./sample.ts";
+import { SAMPLE } from "./sample.ts";
 
 type Move = Record<string, unknown>;
 export type Vector = Played<
-  { line: { vertical?: boolean; closed?: boolean }; operations: Record<string, unknown> },
+  {
+    line: {
+      vertical?: boolean;
+      closed?: boolean;
+      first?: number;
+      holds?: readonly (string | null)[];
+      things?: Readonly<Record<string, unknown>>;
+    };
+    operations: Record<string, unknown>;
+  },
   Move
 >;
 
-/**
- * The scene vectors of line with a start, which a learner plays, by their files' names, but those
- * the drawing does not draw yet.
- */
-export const vectors = playable<Vector>(
-  new URL("../../kinds/line/vectors/", import.meta.url),
-).filter(({ vector }) => isDrawn(vector));
+/** The scene vectors of line with a start, which a learner plays, by their files' names. */
+export const vectors = playable<Vector>(new URL("../../kinds/line/vectors/", import.meta.url));
 
 /** The scene vector of a file. */
 export const named = namedIn(vectors);
@@ -74,19 +78,36 @@ export async function stroke(
   await page.mouse.up();
 }
 
+/** Whether a place is one to fill on the scene's line: the "?" or empty, by what the scene gives it. */
+function toFill(scene: Vector["scene"], place: number): boolean {
+  const held = scene.line.holds?.[place - (scene.line.first ?? 0)];
+  return held === undefined || held === null || held === "?";
+}
+
 /**
  * A move of the kind as the learner makes it on the widget: a place tapped for a post, or for a cut
  * where the scene has no posts to put, else a stroke across the line there; a jump's button
- * pressed.
+ * pressed; a fill as a place tapped and then the thing in Pip's box; a choice as the thing in the
+ * box tapped. Where the scene plays fills, a tap on a place to fill chooses it, so a post there is
+ * a second tap.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const at = await partsOf(page);
   const [op] = Object.keys(move) as [string];
   const inner = move[op];
   if (op === "jump") return click(page, at.get(inner as string));
-  const place = String((inner as { at: number }).at);
+  if (op === "choose") return click(page, at.get(`box-${inner as string}`));
+  const { at: number, thing } = inner as { at: number; thing?: string };
+  const place = String(number);
+  if (op === "fill") {
+    await click(page, at.get(place));
+    return click(page, at.get(`box-${thing as string}`));
+  }
   if (op === "cut" && Object.hasOwn(scene.operations, "post")) {
     return stroke(page, scene, at.get(place), at);
+  }
+  if (Object.hasOwn(scene.operations, "fill") && toFill(scene, number)) {
+    await click(page, at.get(place));
   }
   return click(page, at.get(place));
 }

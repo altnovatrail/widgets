@@ -54,10 +54,17 @@ bundleInEngines("line", (on) => {
       expect(ready.result, file).toMatchObject({ kind: "line", version: 0 });
       const at = await parts();
       const ops = vector.scene.operations;
-      const tapped = Object.hasOwn(ops, "post") || Object.hasOwn(ops, "cut");
+      const tapped = ["post", "cut", "fill"].some((op) => Object.hasOwn(ops, op));
       for (const [id, box] of at) {
         const place = /^[0-9]+$/.test(id);
-        if ((place && tapped) || id === "forward" || id === "back") {
+        if (
+          /^[0-9]+-[0-9]+$/.test(id) &&
+          (vector.scene.line.holds !== undefined || vector.scene.line.things !== undefined)
+        ) {
+          // The frame of a gap between places is at least 12 px along the line.
+          expect(Math.max(box.width, box.height), `${file}: ${id}`).toBeGreaterThanOrEqual(12);
+        }
+        if ((place && tapped) || id === "forward" || id === "back" || id.startsWith("box-")) {
           expect(box.width, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
           expect(box.height, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
         }
@@ -96,6 +103,47 @@ bundleInEngines("line", (on) => {
       expect(await stateAt(2)).toEqual({ posts: [2, 5], cuts: [3], at: 1 });
       await frame.getByRole("button", { name: "Jump forward" }).press("Enter");
       expect(await stateAt(3)).toEqual({ posts: [2, 5], cuts: [3], at: 3 });
+    },
+  );
+
+  test(
+    "fills by touch and keys: a place, then a thing of Pip's box; the box alone says to tap a place first",
+    slow,
+    async () => {
+      await open(named("patterns-key-notebook.json").scene);
+      await click(tab, (await parts()).get("box-blue"));
+      expect(await status()).toBe("Tap a place first, then a thing of Pip's box.");
+      await click(tab, (await parts()).get("9"));
+      expect(await status()).toBe("Place 9: empty. Now tap a thing of Pip's box.");
+      const frame = await widgetFrame(tab);
+      expect(await frame.locator("svg circle.picked").count()).toBe(1);
+      await click(tab, (await parts()).get("box-blue"));
+      expect(await stateAt(1)).toEqual({ posts: [], filled: { "9": "blue" } });
+      expect(await frame.locator("svg circle.picked").count()).toBe(0);
+      // The keys: Up from the box back to the place left, Enter on a place, Down to the box and
+      // Enter on a thing; End goes to the box's last thing.
+      await frame.locator("svg").focus();
+      await tab.keyboard.press("ArrowUp");
+      expect(await status()).toBe("Place 9: blue");
+      await tab.keyboard.press("ArrowRight");
+      expect(await status()).toBe("Place 10: empty");
+      await tab.keyboard.press("Enter");
+      expect(await status()).toBe("Place 10: empty. Now tap a thing of Pip's box.");
+      await tab.keyboard.press("ArrowDown");
+      expect(await status()).toBe("Pip's box: red");
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(2)).toEqual({ posts: [], filled: { "9": "blue", "10": "red" } });
+      await tab.keyboard.press("End");
+      expect(await status()).toBe("Pip's box: yellow");
+      // The shell's undo takes the last fill back.
+      await frame.getByRole("button", { name: "Undo" }).click();
+      expect(await stateAt(3)).toEqual({ posts: [], filled: { "9": "blue" } });
+      // A choice by a tap on the box, where no place is chosen.
+      await open(named("patterns-riddle.json").scene);
+      await click(tab, (await parts()).get("box-yellow"));
+      expect(await stateAt(1)).toEqual({ posts: [], chosen: "yellow" });
+      expect((await parts()).get("box-yellow")).toBeDefined();
+      expect(await (await widgetFrame(tab)).locator("svg circle.chosen").count()).toBe(1);
     },
   );
 

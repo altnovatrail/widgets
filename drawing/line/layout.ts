@@ -1,11 +1,13 @@
 // Where the line lies on the widget's stage, in CSS pixels: each place's point and the side its
 // post stands out to, by the line's shape — a row, upright, a round ring or a ring with corners —
-// and the stage's width; the side of a thing on a place; which places carry their number, and how
-// far from it; the target each place takes a touch in; the path along the line from one place to
-// another; a jumper's hop; and the camera's framing of parts, with its scale between the stage and
-// the screen. Nothing here names the DOM.
+// and the stage's width, a row of things in slots kept for its room; the side of a thing on a
+// place; which places carry their number, and how far from it; the target each place takes a touch
+// in, and the frame of the gap between two neighbouring places; Pip's box under the line; the path
+// along the line from one place to another; a jumper's hop; and the camera's framing of parts, with
+// its scale between the stage and the screen. Nothing here names the DOM.
 import type { Line } from "../../kinds/line/line.js";
 import type { Box, Point } from "../frame.js";
+import { type BoxLaid, boxLayout } from "./box.js";
 import { labelOff, thingSize } from "./thing.js";
 
 export {
@@ -49,6 +51,12 @@ export interface Layout {
   readonly numberOff: number;
   /** Whether each place's number is written beside it. */
   readonly labelled: readonly boolean[];
+  /** How far a thing reaches out from its place, half its side: posts, the jumper and targets stand past it. */
+  readonly out: number;
+  /** How far under its places a row of things draws its line, a hairline; 0 on every other line. */
+  readonly under: number;
+  /** Pip's box under the line, where the line has one. */
+  readonly box?: BoxLaid;
 }
 
 /** The room beside an open line, and round a ring, for the posts, the jumper's hops and the words. */
@@ -65,6 +73,20 @@ export const RADIUS = 150;
 export const FIGURE_HEIGHT = 300;
 /** The least side of a pointer's target that WCAG 2.2 asks, in CSS pixels. */
 export const TARGET = 24;
+/**
+ * A row of things: its widest slot, how far its slots keep from the stage's sides, the room above
+ * its things for the marks' rings — or for posts, a cut's stroke and the jumper where the scene
+ * plays them —, and how far under its things the hairline lies.
+ */
+export const SLOT = 64;
+export const SLOT_EDGE = 5;
+export const ABOVE = 18;
+export const RAISED = 56;
+export const HAIR = 5;
+/** A thing on a round ring is at most this share of the ring's radius: on a phone's sheet, 200 across. */
+export const RING_THING = 6 / 17;
+/** The least side of the frame of a gap between two places along the line. */
+export const GAP_LEAST = 12;
 /** The greatest side of a place's target along the line, so that a long gap is no target. */
 export const REACH = 48;
 /** How far a place's target reaches out to its post's side, and to the other. */
@@ -183,17 +205,43 @@ export function labels(line: Line, pitch: number, room: number): boolean[] {
   return Array.from({ length: n }, (_, i) => shown.includes(i));
 }
 
-/** Where the line lies on a stage of a width, in CSS pixels. */
-export function layout(line: Line, width: number): Layout {
+/** Whether a line's places hold things: it names things, or what its places hold. */
+export const holdsThings = (line: Line): boolean => line.things.size > 0 || line.holds !== null;
+
+/**
+ * Where the line lies on a stage of a width, in CSS pixels. `raised` keeps room out from a row or a
+ * ring of things for posts, a cut's stroke and the jumper, where the scene plays them or has posts.
+ */
+export function layout(line: Line, width: number, raised = line.posts.length > 0): Layout {
   const shape = shapeOf(line);
   const n = line.places;
   const number = (i: number) => line.first + i;
+  const holds = holdsThings(line);
+  // An open line is laid for its room, so a line that grows into it keeps each place where it was.
+  const slots = Math.max(n, line.room);
   let spots: Spot[];
   let height: number;
   let centre: Point;
   let radius = 0;
-  if (shape === "row") {
-    const s = (width - 2 * MARGIN) / (n - 1);
+  let thing: number | undefined;
+  let under = 0;
+  if (shape === "row" && holds) {
+    // Each place in the middle of a slot, the slots side by side and centred.
+    const s = Math.min(SLOT, Math.max(0, width - 2 * SLOT_EDGE) / slots);
+    thing = thingSize(s);
+    const y = thing / 2 + (raised ? RAISED : ABOVE);
+    const x0 = (width - slots * s) / 2;
+    spots = Array.from({ length: n }, (_, i) => ({
+      number: number(i),
+      at: { x: x0 + (i + 0.5) * s, y },
+      normal: { x: 0, y: -1 },
+    }));
+    under = thing / 2 + HAIR;
+    // Under the hairline the places' numbers, and under them a path's numbers.
+    height = y + under + 4 + LABEL + 15 + LABEL / 2 + 2;
+    centre = { x: width / 2, y };
+  } else if (shape === "row") {
+    const s = (width - 2 * MARGIN) / (slots - 1);
     spots = Array.from({ length: n }, (_, i) => ({
       number: number(i),
       at: { x: MARGIN + i * s, y: ROW_Y },
@@ -202,24 +250,32 @@ export function layout(line: Line, width: number): Layout {
     height = ROW_HEIGHT;
     centre = { x: width / 2, y: ROW_Y };
   } else if (shape === "upright") {
-    const s = Math.min(UPRIGHT_PITCH, UPRIGHT_SPAN / (n - 1));
+    const s = Math.min(UPRIGHT_PITCH, UPRIGHT_SPAN / (slots - 1));
     const x = width / 2 - MARGIN;
     spots = Array.from({ length: n }, (_, i) => ({
       number: number(i),
-      at: { x, y: MARGIN + (n - 1 - i) * s },
+      at: { x, y: MARGIN + (slots - 1 - i) * s },
       normal: { x: 1, y: 0 },
     }));
-    height = (n - 1) * s + 2 * MARGIN;
+    height = (slots - 1) * s + 2 * MARGIN;
     centre = { x, y: height / 2 };
   } else if (shape === "round") {
     radius = Math.max(0, Math.min(RADIUS, width / 2 - RING_MARGIN));
-    centre = { x: width / 2, y: RING_MARGIN + radius };
+    let margin = RING_MARGIN;
+    if (holds) {
+      thing = Math.min(
+        thingSize(2 * radius * Math.sin(Math.PI / n)),
+        Math.floor(radius * RING_THING),
+      );
+      if (!raised) margin = thing / 2 + ABOVE;
+    }
+    centre = { x: width / 2, y: margin + radius };
     spots = Array.from({ length: n }, (_, i) => {
       const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
       const normal = { x: Math.cos(a), y: Math.sin(a) };
       return { number: number(i), at: add(centre, normal, radius), normal };
     });
-    height = 2 * (RING_MARGIN + radius);
+    height = 2 * (margin + radius);
   } else {
     const sides = line.sides as readonly number[];
     const room = Math.max(0, width - 2 * RING_MARGIN);
@@ -263,22 +319,27 @@ export function layout(line: Line, width: number): Layout {
     const b = spots[(i + 1) % n] as Spot;
     pitch = Math.min(pitch, length(sub(b.at, a.at)));
   }
-  const holds = line.things.size > 0 || line.holds !== null;
-  const thing = holds ? thingSize(pitch) : 0;
-  const numberOff = holds ? labelOff(thing, LABEL_OFF) : LABEL_OFF;
+  const side = holds ? (thing ?? thingSize(pitch)) : 0;
+  // A row of things writes its numbers under its hairline; another line clear of its things.
+  const numberOff =
+    under > 0 ? under + 4 + LABEL / 2 : holds ? labelOff(side, LABEL_OFF) : LABEL_OFF;
   // The numbers of a ring lie inside it, where the room between them is less.
   const inner = shape === "round" && radius > 0 ? (pitch * (radius - numberOff)) / radius : pitch;
+  const box = line.box.length > 0 ? boxLayout(line.box.length, width, height) : undefined;
   return {
     shape,
     width,
-    height,
+    height: box?.bottom ?? height,
     spots,
     centre,
     radius,
     pitch,
-    thing,
+    thing: side,
     numberOff,
     labelled: labels(line, inner, labelRoom(line, shape)),
+    out: side / 2,
+    under,
+    ...(box === undefined ? {} : { box }),
   };
 }
 
@@ -320,7 +381,7 @@ export function between(l: Layout, from: number, to: number): string {
     const large = 2 * count > n ? 1 : 0;
     return `M ${pt(a.at)} A ${r} ${r} 0 ${large} 1 ${pt((spots[to] as Spot).at)}`;
   }
-  const route = along(l, from, to).map((i) => (spots[i] as Spot).at);
+  const route = along(l, from, to).map((i) => beside(spots[i] as Spot, -l.under));
   return `M ${route.map(pt).join(" L ")}`;
 }
 
@@ -331,7 +392,7 @@ export function between(l: Layout, from: number, to: number): string {
  */
 export function band(l: Layout, from: number, to: number): string {
   if (from !== to) return between(l, from, to);
-  const at = pt((l.spots[from] as Spot).at);
+  const at = pt(beside(l.spots[from] as Spot, -l.under));
   return `M ${at} L ${at}`;
 }
 
@@ -342,12 +403,13 @@ export function track(l: Layout): string {
 }
 
 /**
- * The points a stretch of the line passes from a place to another, forward: the places, and on a
- * round ring the arc's points between them, so that a box round them holds the arc.
+ * The points a stretch of the line passes from a place to another, forward: the places, a row of
+ * things' on its hairline under them, and on a round ring the arc's points between them, so
+ * that a box round them holds the arc.
  */
 export function stretchPoints(l: Layout, from: number, to: number): Point[] {
   const route = along(l, from, to);
-  if (l.shape !== "round") return route.map((i) => (l.spots[i] as Spot).at);
+  if (l.shape !== "round") return route.map((i) => beside(l.spots[i] as Spot, -l.under));
   const n = l.spots.length;
   const points: Point[] = [];
   route.forEach((i, k) => {
@@ -397,16 +459,19 @@ export function midway(l: Layout, from: number, to: number): Pick<Spot, "at" | "
 /**
  * The target a place takes a touch in: along the line as far as halfway to its neighbours, no
  * farther than the reach, and across it out over its post and in over its number, wherever a thing
- * moves the number; on a ring a square on the place.
+ * moves the number, a row's no higher than its stage's top; on a ring a square on the place.
  */
 export function placeBox(l: Layout, index: number): Box {
   const { at } = l.spots[index] as Spot;
   const side = Math.min(l.pitch, REACH);
   const inward = IN + l.numberOff - LABEL_OFF;
-  if (l.shape === "row")
-    return { x: at.x - side / 2, y: at.y - OUT, width: side, height: OUT + inward };
+  if (l.shape === "row") {
+    const out = Math.min(OUT + l.out, at.y);
+    return { x: at.x - side / 2, y: at.y - out, width: side, height: out + inward };
+  }
+  const out = OUT + l.out;
   if (l.shape === "upright") {
-    return { x: at.x - inward, y: at.y - side / 2, width: OUT + inward, height: side };
+    return { x: at.x - inward, y: at.y - side / 2, width: out + inward, height: side };
   }
   return { x: at.x - side / 2, y: at.y - side / 2, width: side, height: side };
 }
@@ -428,9 +493,35 @@ export function nearest(l: Layout, p: Point): number | undefined {
   return best;
 }
 
-/** Where the jumper stands on a place: out from it along its post's side. */
+/** Where the jumper stands on a place: out from it along its post's side, past its thing. */
 export function perch(l: Layout, index: number): Point {
-  return beside(l.spots[index] as Spot, JUMPER.lift);
+  return beside(l.spots[index] as Spot, JUMPER.lift + l.out);
+}
+
+/**
+ * The frame of the gap between a place and the next, by the first's index, round a ring past the
+ * last: centred between the two, as high across the line as a thing and along it the room between
+ * their things, at least `GAP_LEAST`, so over their edges where they stand closer; as a box on the
+ * stage, round the frame turned with the line. `along` and `across` are the frame's own sides.
+ */
+export function gapFrame(
+  l: Layout,
+  index: number,
+): { readonly box: Box; readonly along: number; readonly across: number } {
+  const a = (l.spots[index] as Spot).at;
+  const b = (l.spots[(index + 1) % l.spots.length] as Spot).at;
+  const d = sub(b, a);
+  const u = unit(d);
+  const along = Math.max(GAP_LEAST, length(d) - l.thing);
+  const across = l.thing;
+  const width = Math.abs(u.x) * along + Math.abs(u.y) * across;
+  const height = Math.abs(u.y) * along + Math.abs(u.x) * across;
+  const mid = add(a, d, 0.5);
+  return {
+    box: { x: mid.x - width / 2, y: mid.y - height / 2, width, height },
+    along,
+    across,
+  };
 }
 
 /**
