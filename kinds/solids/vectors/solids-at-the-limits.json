@@ -1,0 +1,67 @@
+{
+  "description": "A building at the kind's limits, the course's as well as the lesson's: one row of five towers of 4, 1, 3, 1 and 1 cubes, ten in all, a tower of four. From the left side the row is one column, as high as its tallest tower, 4, the tower at the left making it and the rest hidden; Pip's box holds 4 and 3.",
+  "scene": {
+    "building": {
+      "rows": [[4, 1, 3, 1, 1]]
+    },
+    "box": [
+      {
+        "id": "a",
+        "shows": [3]
+      },
+      {
+        "id": "b",
+        "shows": [4]
+      }
+    ],
+    "words": {
+      "arrow": "Front"
+    },
+    "goal": {
+      "view": "left"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": "front"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "b",
+          "eye": "front"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-b"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["front-1"],
+      "others": ["front-2", "front-3", "front-4", "front-5"]
+    }
+  }
+}

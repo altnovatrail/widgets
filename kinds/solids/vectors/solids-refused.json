@@ -1,0 +1,67 @@
+{
+  "description": "What the schema allows and the kind refuses on a building it reads: a view given from the front that is not the building's, a view asked from above with no label and no caption in the words, two pictures alike in Pip's box, an ID given twice and a side kept room for twice.",
+  "scene": {
+    "building": {
+      "rows": [[1, 2, 0], [3, 0, 1]]
+    },
+    "views": [
+      {
+        "id": "front",
+        "from": "front",
+        "shows": [3, 2, 2]
+      },
+      {
+        "id": "q",
+        "from": "top",
+        "ask": true
+      },
+      {
+        "id": "q",
+        "from": "front",
+        "ask": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": [1, 2, 3]
+      },
+      {
+        "id": "b",
+        "shows": [1, 2, 3]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "front": "From the front"
+    },
+    "room": ["left", "left"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/views/0",
+        "message": "the building's view from the front"
+      },
+      {
+        "path": "/views/2/id",
+        "message": "this ID is given twice"
+      },
+      {
+        "path": "/box/1",
+        "message": "a picture unlike every other of the box"
+      },
+      {
+        "path": "/room/1",
+        "message": "this side is given twice"
+      },
+      {
+        "path": "/views/1",
+        "message": "a label, or the words' caption \"top\""
+      }
+    ]
+  }
+}

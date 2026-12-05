@@ -1,0 +1,58 @@
+{
+  "description": "Two grids to paint beside each other, from the front, three columns by three squares, and from above, three by two, with three pictures in Pip's box: every way of painting fifteen squares passes the kind's limit of states, so the scene does not decide and enters no module. A lesson paints one grid at a time.",
+  "scene": {
+    "building": {
+      "rows": [[1, 2, 0], [3, 0, 1]]
+    },
+    "views": [
+      {
+        "id": "front",
+        "from": "front",
+        "paint": true
+      },
+      {
+        "id": "top",
+        "from": "top",
+        "paint": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": [1, 2, 3]
+      },
+      {
+        "id": "b",
+        "shows": [3, 2, 1]
+      },
+      {
+        "id": "c",
+        "top": [[1, 1, 0], [1, 0, 1]]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "front": "From the front",
+      "top": "From above"
+    },
+    "goal": {
+      "view": "back"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {
+        "front": [],
+        "top": []
+      },
+      "chosen": null,
+      "eye": "front"
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "limit"
+  }
+}

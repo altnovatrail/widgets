@@ -1,0 +1,469 @@
+import { Ajv2020 } from "ajv/dist/2020.js";
+import { describe, expect, test } from "vitest";
+import type { Json } from "../../cores/kind.ts";
+import { proofJson, prove, stateGraph } from "../../cores/search.ts";
+import { conventions } from "../../scripts/schema-conventions.ts";
+import shell from "../../shell/handles.json" with { type: "json" };
+import { limit, solids } from "./index.ts";
+import type { Move, Scene, State } from "./kind.ts";
+import { schemaId, solidsSchema, version } from "./schema.ts";
+import handles from "./solids.handles.json" with { type: "json" };
+import { gridOf, makersOf, sideView, squaresOf, topView, towerPart } from "./views.ts";
+
+const read = (input: unknown): Scene => {
+  const r = solids.read(input);
+  if (!r.ok) throw new Error(JSON.stringify(r.errors));
+  return r.scene;
+};
+
+const errorsOf = (input: unknown) => {
+  const r = solids.read(input);
+  return r.ok ? [] : r.errors;
+};
+
+const at = { version: 0, seed: "0" };
+
+// The building of the key of the lesson of views: the back row 1, 2 and 0, the front row 3, 0 and 1.
+const rows = [
+  [1, 2, 0],
+  [3, 0, 1],
+];
+const key = {
+  building: { rows },
+  views: [{ id: "front", from: "front", paint: true }],
+  box: [
+    { id: "a", shows: [1, 2, 3] },
+    { id: "b", shows: [3, 2, 1] },
+    {
+      id: "c",
+      top: [
+        [1, 1, 0],
+        [1, 0, 1],
+      ],
+    },
+  ],
+  words: { arrow: "Front", front: "From the front" },
+  room: ["top"],
+  goal: { view: "back" },
+};
+
+// A scene with one member left out.
+const without = (scene: object, member: string) =>
+  Object.fromEntries(Object.entries(scene).filter(([name]) => name !== member));
+
+describe("the views of a building", () => {
+  test("from each side, each column as high as its tallest tower, as the eye meets them", () => {
+    expect(sideView(rows, "front")).toEqual([3, 2, 1]);
+    expect(sideView(rows, "back")).toEqual([1, 2, 3]);
+    expect(sideView(rows, "left")).toEqual([2, 3]);
+    expect(sideView(rows, "right")).toEqual([3, 2]);
+    expect(topView(rows)).toEqual([
+      [1, 1, 0],
+      [1, 0, 1],
+    ]);
+    expect(sideView([[2, 1, 3]], "back")).toEqual([3, 1, 2]);
+    expect(sideView([[2, 1, 3]], "right")).toEqual([3]);
+  });
+
+  test("names a tower by its row and place, the front row alone on a building of one row", () => {
+    expect(towerPart(rows, 0, 0)).toBe("back-1");
+    expect(towerPart(rows, 1, 2)).toBe("front-3");
+    expect(towerPart([[2, 1, 3]], 0, 1)).toBe("front-2");
+  });
+
+  test("names the tower that makes each column, the nearest of the tallest, and the others", () => {
+    // From the front, the tower at the back left hides behind the tall one, as Pip cannot see it.
+    expect(makersOf(rows, "front")).toEqual({
+      columns: ["front-1", "back-2", "front-3"],
+      others: ["back-1"],
+    });
+    // Two towers alike in a line: the one nearer the eye makes the column, from either side.
+    const twins = [
+      [2, 0],
+      [2, 1],
+    ];
+    expect(makersOf(twins, "front")).toEqual({
+      columns: ["front-1", "front-2"],
+      others: ["back-1"],
+    });
+    expect(makersOf(twins, "back")).toEqual({
+      columns: ["front-2", "back-1"],
+      others: ["front-1"],
+    });
+    expect(makersOf(twins, "left")).toEqual({
+      columns: ["back-1", "front-1"],
+      others: ["front-2"],
+    });
+    expect(makersOf(twins, "right")).toEqual({
+      columns: ["front-1", "back-1"],
+      others: ["front-2"],
+    });
+    expect(makersOf(twins, "top")).toEqual({
+      rows: [
+        ["back-1", null],
+        ["front-1", "front-2"],
+      ],
+    });
+  });
+
+  test("lays a grid as wide as the side's places or rows and as high as the tallest tower", () => {
+    expect(gridOf(rows, "front")).toEqual({ columns: 3, levels: 3 });
+    expect(gridOf(rows, "left")).toEqual({ columns: 2, levels: 3 });
+    expect(gridOf(rows, "top")).toEqual({ columns: 3, levels: 2 });
+    expect(squaresOf(rows, "front")).toEqual(["1-1", "1-2", "1-3", "2-1", "2-2", "3-1"]);
+    expect(squaresOf(rows, "top")).toEqual(["1-1", "1-2", "2-2", "3-1"]);
+    expect(squaresOf(rows, "right")).toEqual(["1-1", "1-2", "1-3", "2-1", "2-2"]);
+  });
+});
+
+describe("the rules", () => {
+  const scene = read(key);
+  const start = solids.start(scene);
+
+  test("start with nothing painted and nothing chosen, the building seen from the front", () => {
+    expect(start).toEqual({ painted: { front: [] }, chosen: null, eye: "front" });
+    expect(solids.start(read(without(key, "views")))).toEqual({
+      painted: {},
+      chosen: null,
+      eye: "front",
+    });
+  });
+
+  test("refuse a state that is none of the scene's, and it meets nothing", () => {
+    const states: unknown[] = [
+      null,
+      { ...start, eye: "back" },
+      { ...start, chosen: "z" },
+      { ...start, painted: [] },
+      { ...start, painted: { front: [], top: [] } },
+      { ...start, painted: { front: ["2-1", "1-1"] } },
+      { ...start, painted: { front: ["1-1", "1-1"] } },
+      { ...start, painted: { front: ["4-1"] } },
+      { ...start, painted: { front: [1] } },
+      { ...start, painted: { front: "1-1" } },
+      { ...start, more: 1 },
+    ];
+    for (const state of states) {
+      const played = solids.play(scene, state as State, { choose: "a" }, at);
+      expect(played, JSON.stringify(state)).toEqual({ ok: false, reason: "not-a-state" });
+      expect(solids.meets(scene, state as State)).toBe(false);
+    }
+  });
+
+  test("list every square of each grid to paint, then every picture of the box", () => {
+    expect(solids.moves(scene, start)).toEqual([
+      ...["1-1", "1-2", "1-3", "2-1", "2-2", "2-3", "3-1", "3-2", "3-3"].map((s) => ({
+        paint: `view-front-${s}`,
+      })),
+      { choose: "a" },
+      { choose: "b" },
+      { choose: "c" },
+    ]);
+  });
+
+  test("meet a goal of a side by a grid of that side painted as the view shows, and no other", () => {
+    const fromBehind = read({
+      ...key,
+      views: [
+        { id: "front", from: "front", paint: true },
+        { id: "behind", from: "back", paint: true },
+      ],
+      words: { ...key.words, back: "From behind" },
+    });
+    let state = solids.start(fromBehind);
+    for (const square of ["1-1", "2-1", "2-2", "3-1", "3-2", "3-3"]) {
+      const played = solids.play(fromBehind, state, { paint: `view-behind-${square}` }, at);
+      if (!played.ok) throw new Error(played.reason);
+      state = played.state;
+    }
+    expect(solids.meets(fromBehind, state)).toBe(true);
+    // The same squares on the grid from the front, Pip's own picture, meet nothing.
+    const front = { ...state, painted: { front: state.painted.behind ?? [], behind: [] } };
+    expect(solids.meets(fromBehind, front)).toBe(false);
+  });
+
+  test("ask no key of a scene with no goal, and the picture's part of one with a goal", () => {
+    expect(solids.hasGoal(read(without(key, "goal")))).toBe(false);
+    expect(solids.asks?.(read(without(key, "goal")))).toEqual({ key: "fewest" });
+    expect(proofJson(prove(solids, key, "0"))).toEqual({
+      key: ["box-a"],
+      asks: "parts",
+      witness: { columns: ["front-3", "back-2", "front-1"], others: ["back-1"] },
+    });
+  });
+});
+
+describe("the reading", () => {
+  test("refuses a view given from a side that is not the building's, and a goal no picture answers", () => {
+    expect(
+      errorsOf({ ...key, views: [{ id: "v", from: "left", shows: [3, 2], label: "Ann's" }] }),
+    ).toEqual([{ path: "/views/0", message: "the building's view from the left" }]);
+    expect(
+      errorsOf({
+        ...key,
+        views: [
+          {
+            id: "v",
+            top: [
+              [1, 1, 1],
+              [1, 0, 1],
+            ],
+            label: "Ann's",
+          },
+        ],
+      }),
+    ).toEqual([{ path: "/views/0", message: "the building's view from above" }]);
+    expect(errorsOf({ ...key, goal: { view: "top" }, box: key.box.slice(0, 2) })).toEqual([
+      { path: "/box", message: "a picture of the building's view from above" },
+    ]);
+    expect(errorsOf(without(key, "box"))).toEqual([
+      { path: "", message: 'the member "box" is missing: a goal\'s answer is a thing of it' },
+    ]);
+  });
+
+  test("takes a view given with no side named, whatever it shows", () => {
+    const ben = read({
+      ...without(key, "goal"),
+      views: [{ id: "ben", shows: [2, 3, 1], label: "Ben's picture" }],
+    });
+    expect(ben.views).toEqual([
+      { id: "ben", shows: [2, 3, 1], from: null, label: "Ben's picture" },
+    ]);
+  });
+});
+
+describe("the limits", () => {
+  test("hold a task's grid of nine squares beside five pictures, and refuse a second grid", () => {
+    const task = {
+      building: {
+        rows: [
+          [0, 3, 0],
+          [1, 1, 2],
+        ],
+      },
+      views: [
+        { id: "q", from: "front", ask: true },
+        { id: "front", from: "front", paint: true },
+      ],
+      box: [[1, 1, 2], [2, 3, 1], [1, 3, 2], [1, 3, 3], [3]].map((shows, i) => ({
+        id: "abcde"[i] as string,
+        shows,
+      })),
+      words: { arrow: "Front", front: "From the front" },
+      goal: { view: "front" },
+    };
+    const graph = stateGraph(solids, task, "0");
+    expect(graph.ok && graph.graph.nodes.length).toBe(2 ** 9 * 6);
+    expect(2 ** 9 * 6).toBeLessThanOrEqual(limit);
+    const two = { ...task, views: [...task.views, { id: "top", from: "top", paint: true }] };
+    expect(
+      proofJson(prove(solids, { ...two, words: { ...task.words, top: "From above" } }, "0")),
+    ).toEqual({
+      undecided: "limit",
+    });
+  });
+});
+
+describe("the schema", () => {
+  test("is the file kinds/solids/solids.schema.json", async () => {
+    const text = `${JSON.stringify(solidsSchema(), null, 2)}\n`;
+    await expect(text).toMatchFileSnapshot("./solids.schema.json");
+  });
+
+  test("names its version in its $id and keeps the conventions of the format's schemas", () => {
+    expect(solidsSchema().$id).toBe(schemaId(version));
+    expect(conventions(solidsSchema())).toEqual([]);
+  });
+
+  const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
+  ajv.addSchema(solidsSchema());
+  const id = schemaId(version);
+  const sceneValid = ajv.compile({ $ref: id });
+  const moveValid = ajv.compile({ $ref: `${id}#/$defs/move`, unevaluatedProperties: false });
+  const stateValid = ajv.compile({ $ref: `${id}#/$defs/state`, unevaluatedProperties: false });
+  const keyValid = ajv.compile({ $ref: `${id}#/$defs/key` });
+
+  // A scene, whether the schema takes it, and whether the kind reads it. The kind refuses some
+  // that the schema takes — rows of unlike lengths, eleven cubes, two pictures alike —, never the
+  // reverse.
+  const samples: readonly (readonly [string, unknown, boolean, boolean])[] = [
+    ["the key of the lesson", key, true, true],
+    ["a building alone", { building: { rows }, words: { arrow: "Front" } }, true, true],
+    [
+      "every form of a view",
+      {
+        ...key,
+        views: [
+          { id: "front", from: "front", paint: true },
+          { id: "q", from: "top", ask: true, label: "?" },
+          { id: "ben", shows: [2, 3, 1], label: "Ben's picture" },
+          {
+            id: "top",
+            top: [
+              [1, 1, 0],
+              [1, 0, 1],
+            ],
+          },
+        ],
+        words: { ...key.words, top: "From above" },
+      },
+      true,
+      true,
+    ],
+    [
+      "a building of five places, ten cubes",
+      {
+        ...without(key, "views"),
+        building: { rows: [[4, 1, 3, 1, 1]] },
+        goal: { view: "front" },
+        box: [{ id: "a", shows: [4, 1, 3, 1, 1] }],
+      },
+      true,
+      true,
+    ],
+    ["a third row", { ...key, building: { rows: [...rows, [1, 1, 1]] } }, false, false],
+    [
+      "a tower of five",
+      {
+        ...key,
+        building: {
+          rows: [
+            [5, 0, 0],
+            [1, 1, 1],
+          ],
+        },
+      },
+      false,
+      false,
+    ],
+    ["six places", { ...key, building: { rows: [[1, 1, 1, 1, 1, 1]] } }, false, false],
+    ["a goal with no box", without(key, "box"), false, false],
+    ["no words", without(key, "words"), false, false],
+    ["words with no arrow", { ...key, words: { front: "From the front" } }, false, false],
+    [
+      "words of a side of no name",
+      { ...key, words: { ...key.words, under: "Under" } },
+      false,
+      false,
+    ],
+    ["a goal of no side", { ...key, goal: { view: "below" } }, false, false],
+    ["a view to paint from no side", { ...key, views: [{ id: "v", paint: true }] }, false, false],
+    [
+      "a view given from above by a side",
+      { ...key, views: [{ id: "v", from: "top", shows: [1] }] },
+      false,
+      false,
+    ],
+    [
+      "a view of two forms",
+      { ...key, views: [{ id: "v", from: "front", paint: true, ask: true }] },
+      false,
+      false,
+    ],
+    [
+      "a view to paint that is not",
+      { ...key, views: [{ id: "v", from: "front", paint: false }] },
+      false,
+      false,
+    ],
+    ["a picture of no column", { ...key, box: [{ id: "a", shows: [] }] }, false, false],
+    ["a picture from above of a 2", { ...key, box: [{ id: "a", top: [[2]] }] }, false, false],
+    [
+      "six pictures",
+      { ...key, box: [1, 2, 3, 4, 0, 1].map((n, i) => ({ id: `p${i}`, shows: [n] })) },
+      false,
+      false,
+    ],
+    ["an ID in capitals", { ...key, box: [{ id: "A", shows: [1] }] }, false, false],
+    ["room for a side twice", { ...key, room: ["top", "top"] }, false, false],
+    ["a member more", { ...key, title: "x" }, false, false],
+    [
+      "rows of unlike lengths",
+      {
+        ...key,
+        building: {
+          rows: [
+            [1, 2, 0],
+            [3, 0],
+          ],
+        },
+      },
+      true,
+      false,
+    ],
+    ["eleven cubes", { ...key, building: { rows: [[4, 4, 3]] } }, true, false],
+    ["no cube", { ...key, building: { rows: [[0, 0, 0]] } }, true, false],
+    ["two pictures alike", { ...key, box: [key.box[0], { ...key.box[0], id: "d" }] }, true, false],
+    ["a view's ID twice", { ...key, views: [key.views[0], key.views[0]] }, true, false],
+    ["a view with no caption", { ...key, words: { arrow: "Front" } }, true, false],
+    [
+      "a view from above of rows of unlike lengths",
+      { ...key, views: [{ id: "v", top: [[1, 1, 0], [1]], label: "x" }] },
+      true,
+      false,
+    ],
+    ["no picture of the side asked", { ...key, goal: { view: "left" } }, true, false],
+    [
+      "a view whose part would be another's square",
+      { ...key, views: [key.views[0], { id: "front-1-2", shows: [3, 2, 1], from: "front" }] },
+      false,
+      false,
+    ],
+    [
+      "a view's ID that ends in one number",
+      { ...key, views: [key.views[0], { id: "front-1", shows: [3, 2, 1], from: "front" }] },
+      true,
+      true,
+    ],
+    [
+      "a view given with no side and no label",
+      { ...key, views: [{ id: "ben", shows: [2, 3, 1] }] },
+      false,
+      false,
+    ],
+  ];
+
+  test.each(samples)("takes %s as the kind reads it", (_name, scene, schema, kind) => {
+    expect(sceneValid(scene), JSON.stringify(sceneValid.errors)).toBe(schema);
+    expect(solids.read(scene).ok).toBe(kind);
+  });
+
+  test("takes the moves, states and keys the kind makes, and no other", () => {
+    const scene = read(key);
+    const graph = stateGraph(solids, key, "0");
+    for (const node of graph.ok ? graph.graph.nodes : []) {
+      expect(stateValid(node.state), JSON.stringify(node.state)).toBe(true);
+    }
+    expect(graph.ok && graph.graph.nodes.length).toBe(2 ** 9 * 4);
+    for (const move of solids.moves(scene, solids.start(scene))) {
+      expect(moveValid(move), JSON.stringify(move)).toBe(true);
+    }
+    for (const move of [
+      { paint: "view-front-6-1" },
+      { paint: "front-1-1" },
+      { choose: "A" },
+      { look: "back" },
+      { choose: "a", paint: "view-front-1-1" },
+      { choose: "a", more: 1 },
+      { paint: `view-${"a".repeat(13)}-1-1` },
+    ] as Move[]) {
+      expect(moveValid(move), JSON.stringify(move)).toBe(false);
+    }
+    for (const state of [
+      { painted: {}, chosen: null },
+      { painted: { front: ["1-5"] }, chosen: null, eye: "front" },
+      { painted: { front: ["1-1", "1-1"] }, chosen: null, eye: "front" },
+      { painted: {}, chosen: null, eye: "back" },
+    ]) {
+      expect(stateValid(state), JSON.stringify(state)).toBe(false);
+    }
+    expect(keyValid(["box-a"])).toBe(true);
+    for (const k of [[], ["a"], ["box-a", "box-b"], ["box-A"], "untold", 1] as Json[]) {
+      expect(keyValid(k), JSON.stringify(k)).toBe(false);
+    }
+  });
+});
+
+test("the handles file is the shell's handles, as they are, until the kind's drawing adds its own", () => {
+  expect(handles).toEqual(shell);
+});

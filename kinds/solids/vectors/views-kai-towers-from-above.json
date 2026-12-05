@@ -1,0 +1,97 @@
+{
+  "description": "The task views-kai-towers-from-above: One row of towers of 2, 0 and 1 cubes, seen from above: E, the left and right squares. A, the view from the front, is the trap wrong-side-view and meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "scene": {
+    "building": {
+      "rows": [[2, 0, 1]]
+    },
+    "views": [
+      {
+        "id": "q",
+        "from": "top",
+        "ask": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": [2, 0, 1]
+      },
+      {
+        "id": "b",
+        "top": [[1, 0, 0]]
+      },
+      {
+        "id": "c",
+        "top": [[1, 0, 1], [1, 0, 0]]
+      },
+      {
+        "id": "d",
+        "top": [[1, 1, 1]]
+      },
+      {
+        "id": "e",
+        "top": [[1, 0, 1]]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "top": "From above"
+    },
+    "goal": {
+      "view": "top"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": "front"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "e"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "e",
+          "eye": "front"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "e"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-e"],
+    "asks": "parts",
+    "witness": {
+      "rows": [["front-1", null, "front-3"]]
+    }
+  }
+}

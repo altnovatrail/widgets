@@ -1,0 +1,71 @@
+{
+  "description": "The riddle of the lesson of views, and its box at the end: one row of towers of 2, 1 and 3 cubes, an arrow at the front; Mo walks round to the back. Pip's box holds 2, 1 and 3, the view from the front, the trap back-not-swapped; 3, 1 and 2, the answer; and one row of three squares, the view from above. The key is b; a tap on a meets nothing.",
+  "scene": {
+    "building": {
+      "rows": [[2, 1, 3]]
+    },
+    "box": [
+      {
+        "id": "a",
+        "shows": [2, 1, 3]
+      },
+      {
+        "id": "b",
+        "shows": [3, 1, 2]
+      },
+      {
+        "id": "c",
+        "top": [[1, 1, 1]]
+      }
+    ],
+    "words": {
+      "arrow": "Front"
+    },
+    "goal": {
+      "view": "back"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": "front"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "b",
+          "eye": "front"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-b"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["front-3", "front-2", "front-1"],
+      "others": []
+    }
+  }
+}

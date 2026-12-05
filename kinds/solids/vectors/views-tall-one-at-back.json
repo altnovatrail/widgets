@@ -1,0 +1,204 @@
+{
+  "description": "The task views-tall-one-at-back, as the lesson's own stage lays it: two rows, the back row 0, 3 and 0 cubes, the front row 1, 1 and 2, the view from the front asked, an empty grid of three columns by three squares to paint beside it, and the task's five pictures in Pip's box. From the front each column is as high as its tallest tower, 1, 3 and 2, D; the tall tower at the back makes the middle column and hides the front middle one. A, the front row alone, is the trap one-clue-only and meets nothing; D chosen meets the goal, and so does the grid painted as the view shows, whatever is chosen. Its graph, every way of painting nine squares with each picture chosen or none, is 3,072 states, within the kind's limits.",
+  "scene": {
+    "building": {
+      "rows": [[0, 3, 0], [1, 1, 2]]
+    },
+    "views": [
+      {
+        "id": "q",
+        "from": "front",
+        "ask": true
+      },
+      {
+        "id": "front",
+        "from": "front",
+        "paint": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": [1, 1, 2]
+      },
+      {
+        "id": "b",
+        "shows": [2, 3, 1]
+      },
+      {
+        "id": "c",
+        "top": [[0, 1, 0], [1, 1, 1]]
+      },
+      {
+        "id": "d",
+        "shows": [1, 3, 2]
+      },
+      {
+        "id": "e",
+        "shows": [1, 3, 3]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "front": "From the front"
+    },
+    "goal": {
+      "view": "front"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {
+        "front": []
+      },
+      "chosen": null,
+      "eye": "front"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {
+            "front": []
+          },
+          "chosen": "a",
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "d"
+        },
+        "state": {
+          "painted": {
+            "front": []
+          },
+          "chosen": "d",
+          "eye": "front"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "paint": "view-front-1-1"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1"]
+          },
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-2-1"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "2-1"]
+          },
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-2-2"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "2-1", "2-2"]
+          },
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-3-1"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "2-1", "2-2", "3-1"]
+          },
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-3-2"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "2-1", "2-2", "3-1", "3-2"]
+          },
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-2-3"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "2-1", "2-2", "2-3", "3-1", "3-2"]
+          },
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "paint": "view-front-3-3"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "2-1", "2-2", "2-3", "3-1", "3-2", "3-3"]
+          },
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-3-3"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "2-1", "2-2", "2-3", "3-1", "3-2"]
+          },
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-d"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["front-1", "back-2", "front-3"],
+      "others": ["front-2"]
+    }
+  }
+}

@@ -119,6 +119,7 @@ describe("the page", () => {
       "@altnovatrail/widgets/kinds/cards": "/lib/kinds/cards/index.js",
       "@altnovatrail/widgets/kinds/cells": "/lib/kinds/cells/index.js",
       "@altnovatrail/widgets/kinds/line": "/lib/kinds/line/index.js",
+      "@altnovatrail/widgets/kinds/solids": "/lib/kinds/solids/index.js",
     });
   });
 

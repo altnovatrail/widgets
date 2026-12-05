@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R94.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R95.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2046,3 +2046,27 @@
 - the lesson of ordering in `template/line.engines.test.ts` — one worker would play both lessons in turn, and the file would pass what one reading holds.
 
 — *Consequence:* `drawing/line/told.ts`; `drawing/line/told.test.ts`; `drawing/line/handles.ts`; `drawing/line/handles.test.ts`; `drawing/line/showing.ts`; `drawing/line/showing.test.ts`; `drawing/line/suppose.ts`; `drawing/line/text.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/style.css`; `drawing/solver.ts`; `kinds/line/line.handles.json`; `template/line-ordering.engines.test.ts`; `template/line.engines.test.ts`; `template/scenarios.engines.ts`; `.claude/rules/template.md`; `docs/architecture.md`; `run/DEBT.md`.
+
+## The kind `solids`
+
+**R94. The kind `solids` is a scene of its own, read by `kinds/solids/scene.ts` with no registry: a building of cube towers, rows from the back, 1 or 2 rows of 1 to 5 places, a tower of 0 to 4 cubes, 1 to 10 cubes in all — one set of bounds for the topics `views` and `cubes-and-dice` —; views, each a grid to paint, a view asked or a view given; Pip's box, pictures of the building from a side or from above, no two alike; the scene's words; the sides the panel keeps room for; and the goal `view`, which picture shows the building from a side or from above, read off the towers with no search, its key the picture's part, `["box-b"]`, its witness the tower that makes each column and the others. A tap paints or empties a square of a grid to paint, `{"paint": "view-front-2-1"}`, by the square's part, and chooses a picture, `{"choose": "b"}`; the state is the squares painted on every grid to paint, sorted, the picture chosen and the eye, `front`. A state meets the goal where the picture is chosen or a grid of that side is painted as the view shows. The limits are line's, 5 000 states and work of 10 000 000. The schema is 1.0.**
+
+- **The bounds** are the largest building of either topic — a row of five towers, a tower of four, ten cubes —, beside the lesson of views' two rows of three; a third row is refused, as no task lays one.
+- **A grid to paint** has a column for each place or row as the eye meets them, as high as the building's tallest tower, or from above a row of squares for each row of the building, 1 the front; each square is free, so a square in the air is a state the lesson rings.
+- **A view's ID** ends in no two numbers, so that no view's part is a square's of another view, and a view given with no side named has a label, its only caption.
+- **The state** keeps a list for every grid to paint, empty at the start, sorted by column and level, so one position is one JSON, and the eye beside it, which the move that turns the building will change.
+
+— *Why:* spec's briefs of the lessons of views and of cubes and dice set out the scene, the parts, the moves and the state, and leave the bounds to the kind; one set of bounds serves both topics with one schema and one drawing, and the drawing lays its sizes once for the largest building a lesson may lay. A grid of free squares is what the brief's second step checks, Pip ringing a square in the air. A square's part is what a tap hits and the tutor reads, so the move needs no second member. Every grid's list kept from the start gives a step that expects a state one form whatever the child painted, and the eye kept now keeps the state's form when `look` turns the building. The graph of every way of painting a grid is what a hint walks: the brief's task of its own stage, a grid of three columns by three squares beside five pictures, is 3,072 states, past `cells`' 3 000, and within line's limits, which were measured within a second on the stand-in for a phone. A picture's part is the one form a tap gives, as line's box gives it, so `modules`' gate maps it to the option by the order the task lays them.
+
+— *Rejected:*
+- the bounds of the brief of views, two rows of three places and a tower of three, widened when the count comes — a schema made wider and a drawing sized again, for the same kind;
+- a registry of operations, as `line`'s or `cells`' — one mode of two taps, a goal and the modes to come, as `balance` has;
+- a tap that sets a column's height, the squares below filled — no square in the air, which the lesson's step rings;
+- the move `{"paint": {"view": "front", "at": "2-1"}}` — two members where the square's part names both;
+- a grid as high as a tower may be, four — the brief's grid of three columns by three squares on a building whose tallest tower is three;
+- the list of a grid only once a square is painted — two forms of one position for a step's expected state;
+- the eye left out until `look` — the state's form would change under the lessons' expected states;
+- a view given from a named side whatever it shows — a scene that lies about the building;
+- `cells`' limits — the brief's own task does not fit them.
+
+— *Consequence:* `kinds/solids/scene.ts`; `kinds/solids/views.ts`; `kinds/solids/kind.ts`; `kinds/solids/schema.ts`; `kinds/solids/index.ts`; `kinds/solids/solids.schema.json`; `kinds/solids/solids.handles.json`; `kinds/solids/kind.test.ts`; `kinds/solids/vectors/*.json`; `kinds/vectors.test.ts`; `shell/shell.test.ts`; `package.json`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `docs/architecture.md`.

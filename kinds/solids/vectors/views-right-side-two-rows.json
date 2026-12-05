@@ -1,0 +1,98 @@
+{
+  "description": "The task views-right-side-two-rows: Two rows, the back row 3, 1 and 0 cubes, the front row 1, 2 and 1, from the right side: a column for each row, the front row on the left as Sven sees it, each as high as its row's tallest tower, 2 and 3, C. A, left and right kept as from the left, meets nothing. The key is the picture's part in Pip's box, the task's options laid in its order.",
+  "scene": {
+    "building": {
+      "rows": [[3, 1, 0], [1, 2, 1]]
+    },
+    "views": [
+      {
+        "id": "q",
+        "from": "right",
+        "ask": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": [3, 2]
+      },
+      {
+        "id": "b",
+        "shows": [3, 2, 1]
+      },
+      {
+        "id": "c",
+        "shows": [2, 3]
+      },
+      {
+        "id": "d",
+        "shows": [2]
+      },
+      {
+        "id": "e",
+        "shows": [3, 3]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "right": "From the right"
+    },
+    "goal": {
+      "view": "right"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": "front"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "c",
+          "eye": "front"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-c"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["front-2", "back-1"],
+      "others": ["back-2", "front-1", "front-3"]
+    }
+  }
+}

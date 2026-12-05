@@ -14,6 +14,8 @@ import { cells } from "../kinds/cells/index.ts";
 import { registry } from "../kinds/cells/registry.ts";
 import { line } from "../kinds/line/index.ts";
 import { registry as lineRegistry } from "../kinds/line/registry.ts";
+import { solids } from "../kinds/solids/index.ts";
+import { version as solidsVersion } from "../kinds/solids/schema.ts";
 import type { Port } from "./channel.ts";
 import { allowed } from "./handles.ts";
 import type { InitParams, ToHost } from "./messages.ts";
@@ -1133,6 +1135,7 @@ const kinds: Readonly<Record<string, { rules: Kind<any, Json, Json>; version: st
   cards: { rules: cards, version: cardsVersion },
   cells: { rules: cells, version: registry.version },
   line: { rules: line, version: lineRegistry.version },
+  solids: { rules: solids, version: solidsVersion },
 };
 
 describe("every kind", () => {

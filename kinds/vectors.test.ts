@@ -12,6 +12,7 @@ import { balance } from "./balance/index.ts";
 import { cards } from "./cards/index.ts";
 import { cells } from "./cells/index.ts";
 import { line } from "./line/index.ts";
+import { solids } from "./solids/index.ts";
 
 // biome-ignore lint/suspicious/noExplicitAny: a table of kinds of every scene, state and move.
 const kinds: Readonly<Record<string, Kind<any, Json, Json>>> = {
@@ -19,6 +20,7 @@ const kinds: Readonly<Record<string, Kind<any, Json, Json>>> = {
   cards,
   cells,
   line,
+  solids,
 };
 
 interface Step {

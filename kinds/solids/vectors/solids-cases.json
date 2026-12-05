@@ -1,0 +1,210 @@
+{
+  "description": "Every move and refusal on a scene with no goal: two rows, the back row 1, 2 and 0 cubes, the front row 3, 0 and 1; a grid to paint from the front, Ben's picture given with no side named, and the view from above asked; Pip's box of two. A tap paints a square and a second empties it, the list kept by column and by level; a square of Ben's picture or of the view asked is not to paint, and a square past the grid, of no view or of no form is no part; a thing the box lacks is refused; a move of no name, of a value no ID, or of two members is no move; a tap chooses a thing, another in its place, and the one chosen again lets it go. The scene has nothing to prove.",
+  "scene": {
+    "building": {
+      "rows": [[1, 2, 0], [3, 0, 1]]
+    },
+    "views": [
+      {
+        "id": "front",
+        "from": "front",
+        "paint": true
+      },
+      {
+        "id": "ben",
+        "shows": [2, 3, 1],
+        "label": "Ben's picture"
+      },
+      {
+        "id": "q",
+        "from": "top",
+        "ask": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": [1, 2, 3]
+      },
+      {
+        "id": "b",
+        "shows": [3, 2, 1]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "front": "From the front",
+      "top": "From above"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {
+        "front": []
+      },
+      "chosen": null,
+      "eye": "front"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": "view-front-2-1"
+        },
+        "state": {
+          "painted": {
+            "front": ["2-1"]
+          },
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-1-3"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-3", "2-1"]
+          },
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-1-1"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "1-3", "2-1"]
+          },
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-1-3"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "2-1"]
+          },
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-ben-1-1"
+        },
+        "refused": "not-to-paint"
+      },
+      {
+        "move": {
+          "paint": "view-q-1-1"
+        },
+        "refused": "not-to-paint"
+      },
+      {
+        "move": {
+          "paint": "view-front-4-1"
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "paint": "view-front-1-4"
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "paint": "view-z-1-1"
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "paint": "front-1-1"
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "choose": "e"
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fly": "a"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "paint": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "paint": "view-front-1-1",
+          "choose": "a"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "2-1"]
+          },
+          "chosen": "a",
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "2-1"]
+          },
+          "chosen": "b",
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "2-1"]
+          },
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

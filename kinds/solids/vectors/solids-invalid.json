@@ -1,0 +1,96 @@
+{
+  "description": "A scene against the schema in each part: a tower of five cubes, a view of no form and one from no side, a picture of no column, a box of six, words of nothing but spaces and a member the words do not name, a side of no name to keep room for, a goal of no side, and a member the scene does not name.",
+  "scene": {
+    "building": {
+      "rows": [[1, 5]]
+    },
+    "views": [
+      {
+        "id": "a",
+        "from": "below",
+        "ask": true
+      },
+      {
+        "id": "b"
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": []
+      },
+      {
+        "id": "b",
+        "shows": [1]
+      },
+      {
+        "id": "c",
+        "shows": [2]
+      },
+      {
+        "id": "d",
+        "shows": [3]
+      },
+      {
+        "id": "e",
+        "shows": [4]
+      },
+      {
+        "id": "f",
+        "shows": [0]
+      }
+    ],
+    "words": {
+      "arrow": "  ",
+      "below": "Below"
+    },
+    "room": ["under"],
+    "goal": {
+      "view": "under"
+    },
+    "title": "x"
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/title",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/building/rows/0/1",
+        "message": "a whole number from 0 to 4"
+      },
+      {
+        "path": "/views/0/from",
+        "message": "a side or above"
+      },
+      {
+        "path": "/views/1",
+        "message": "a view to paint, asked or given: paint, ask, shows or top"
+      },
+      {
+        "path": "/box",
+        "message": "an array of 1 to 5 items"
+      },
+      {
+        "path": "/words/below",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/words/arrow",
+        "message": "words of 1 to 32 characters, not only spaces"
+      },
+      {
+        "path": "/room/0",
+        "message": "a side or above"
+      },
+      {
+        "path": "/goal/view",
+        "message": "a side or above"
+      }
+    ]
+  }
+}
