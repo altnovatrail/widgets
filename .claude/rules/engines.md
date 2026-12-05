@@ -1,0 +1,16 @@
+---
+paths:
+  - "drawing/**/*.engines.test.ts"
+  - "drawing/**/*.engines.ts"
+  - "drawing/**/sample.ts"
+  - "drawing/**/sample.test.ts"
+---
+
+# A kind's drawing in the engines
+
+A drawing's tests in the browsers' engines, and the sample of scene vectors they play beyond Chromium. What a drawing lays and why is in [docs/architecture.md](../../docs/architecture.md); the drawing's own rule is [drawing.md](drawing.md).
+
+- **The files.** `drawing/<kind>/engines.test.ts` and the files of the vectors' shares, `drawing/<kind>/vectors-<n>.engines.test.ts`, open the bundle through the test host in the engines of `engines()`, Chromium in `ci-test`, WebKit and Firefox in `ci-engines`, every message held to the protocol.
+- **The shares** play the scene vectors with a start by touch on the parts the widget reports, holding each state to the vector's: in Chromium every one, and the sample `SAMPLE` of `drawing/<kind>/sample.ts`; in WebKit and Firefox the sample — for `cells` each from both places of the eye, but Chromium's other vectors from its first —; and, where the kind moves, the sample again with its motion, in every engine. `drawing/<kind>/play.engines.ts` deals the vectors among the shares by weight, their moves and openings, so a new vector needs no change and a file numbered next makes one more share.
+- **What a new thing needs.** A new operation's move needs its gesture there; a new thing a vector draws — an operation, a goal, a member of the scene, a move — fails `sample.test.ts` until a vector of the sample draws it, and a vector of the sample whose things the others draw leaves it.
+- **Targets.** A target a touch makes a move on is 24 CSS px or more on every vector played.

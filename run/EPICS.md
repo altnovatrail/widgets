@@ -7,6 +7,4 @@ Table 2 of [RUN.md](../RUN.md).
 
 ## Table 2. Epics for later
 
-| ID | Epic | Result | Basis |
-|---|---|---|---|
-| E6 | The next widget kinds | The kinds after `cells` and the open line and ring of `line`: the rest of `line` — the timeline with lanes and the double line, and on the open line and the ring the classes its table leaves for later, alternation, cycles and order, and what its sections list as not the kind's yet —, then the other kinds by the order the course's lessons need them, each with its rules and solver on the cores, its scene vectors, its drawing and bundle, its handles and its scenarios in the test host, released by the same recipe; the cores of games and constraints as the kinds bring them | the inventory of kinds in `docs/architecture.md`; E3's «Не входит»; E8's «Не входит» |
+None: E6, in table 1, took every kind left — the lessons of grade 1 in the order of E38 of spec.
