@@ -1,0 +1,93 @@
+{
+  "description": "Clues the kind refuses, with every error it names: a clue of two forms, an ID the kind keeps for its own clues, an ID given twice, a name no thing of the queue has — the bus, which has none —, one name twice in a clue, and a place off the line.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 0,
+      "things": {
+        "bus": {
+          "picture": "bus"
+        },
+        "ann": {
+          "picture": "girl",
+          "name": "Ann"
+        },
+        "bo": {
+          "picture": "boy",
+          "name": "Bo"
+        }
+      },
+      "holds": ["bus", "?", "?", "ann"],
+      "box": ["bo", "ann"],
+      "clues": [
+        {
+          "id": "two",
+          "name": "bo",
+          "at": [1],
+          "not": [2]
+        },
+        {
+          "id": "given",
+          "name": "bo",
+          "at": [1]
+        },
+        {
+          "id": "bo-ann",
+          "before": ["bo", "ann"]
+        },
+        {
+          "id": "bo-ann",
+          "before": ["bus", "ann"]
+        },
+        {
+          "id": "twice",
+          "just-before": ["bo", "bo"]
+        },
+        {
+          "id": "off",
+          "name": "bo",
+          "not": [4]
+        }
+      ]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "order": {
+        "who": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/clues/0",
+        "message": "a clue of one form: at, not, before, just-before"
+      },
+      {
+        "path": "/line/clues/1/id",
+        "message": "an ID other than given and one-each"
+      },
+      {
+        "path": "/line/clues/3/id",
+        "message": "an ID of one clue"
+      },
+      {
+        "path": "/line/clues/3/before/0",
+        "message": "a name of the queue: a thing with a name, on a place or in Pip's box"
+      },
+      {
+        "path": "/line/clues/4/just-before",
+        "message": "two names, not one twice"
+      },
+      {
+        "path": "/line/clues/5/not/0",
+        "message": "a whole number from 0 to 3"
+      }
+    ]
+  }
+}

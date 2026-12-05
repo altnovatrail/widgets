@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R75.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R76.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1637,3 +1637,26 @@
 - a key for a scene with no solution — a task's scene never has one, and its kind refuses it as it reads it.
 
 — *Consequence:* `cores/constraints.ts`; `cores/constraints.test.ts`; `cores/kind.ts`; `cores/search.ts`; `cores/search.test.ts`; `cores/enumerate.test.ts`; `cores/vector.schema.json`; `scripts/package.test.ts`; `drawing/solver.ts`; `drawing/cells/showing.test.ts`; `.claude/rules/layer.md`; `docs/architecture.md`; each kind that finds its answer from clues.
+
+## Names on places by clues of `line`
+
+**R75. A queue of `line` is names on places by clues, on the core of constraints: a name is a member of a picture, `{"picture": "girl", "name": "Eva"}`, a text in the module's language; the names given on places and those hidden in Pip's box, each on one "?", as many hidden as "?", the front the line's first place; the clues a member of the line, `clues`, each with an ID — `at` and `not` a name's places, `before` and `just-before` two names —; the goal `order` asks `who` stands on a place, its key the name's part of the box, or `where` a name stands, its key the place's number, or `untold`, with the derivation's steps or two queues as its witness; a state meets it where the names put on the "?" fit every clue, or, with none put there, the thing of the box chosen is the answer. The schema is 1.6.**
+- **The problem.** A variable for each name, the given in place order, then the hidden in the box's; a given name's values every place of the queue, a hidden name's the "?"; a constraint for each name given, `given`, for each clue, by its ID, and for each pair of names, `one-each`, so that a step names the clue it follows from.
+- **The reading.** A queue that is none — names round a ring, a name on two places, no name hidden, not one hidden for each "?" — and a clue that names no name of the queue are refused as the line is read; clues that no queue fits, or that the core does not decide within its limit of work, as the goal is read, by the one call of `tell` that gives its key, so a task's scene always has an answer and the line's reading, which a module of show handles reaches, reaches no solver.
+- **The box** holds what a learner puts on a "?" or chooses: the names hidden, and the names a task gives as its options, so that the key of `who` is the option's part; `where` needs none, a card of the number chosen meeting it.
+
+— *Why:* the course's tasks of ordering name children in a queue, some shown and some behind a "?", and ask who stands on a place, which a task's options name, or on which place a name stands, a number, or answer "It cannot be told"; the core of constraints finds the answer and the chain of a hint as their solutions write it. A name is a text of the module's language, which an ID in kebab-case of at most 12 characters cannot hold, and the drawing writes it under the picture. The clues are the scene's, whatever the goal: the drawing shows them on the bar, a scene with no goal shows them too, and a queue that changes reads them before its moves. A constraint for each pair of names keeps each step one a child takes — a name off a place another holds —, so the chain stalls where a child's does and a try passes it, as the swing's queue tries Gus second; one `distinct` of every name refuses a value by counting the places left, which no child writes. The names put on the "?" are the learner's queue, which speaks for itself, as a thing on a row's "?" does; a tap answers where nothing is put. The front at the first place lets a bus, a flag or a tent stand at place 0, so a child's place is the number the task counts.
+
+— *Rejected:*
+- clues that no queue fits refused as the line is read, by a search of their own — the line's reading would reach the solver from a module of show handles, and a read would run the core twice;
+- a name as the thing's ID — an ID holds no name of another language, and a state and a key would change with the language;
+- the clues as a parameter of the goal — a goal of a queue that changes would repeat them, and a scene with no goal could not show them;
+- a box of the names hidden alone — a task's option given on a place would have no part for the key of `who`;
+- the option "It cannot be told" as a thing of the box now — no drawing lays it yet; until it does an untold scene has no state that meets it (Д35);
+- one `distinct` of every name — steps by counting places, and the swing's queue derived with no try;
+- a given name's values its place alone — a step derived from it would name no clue;
+- a hidden name's values every place of the queue — a step for each name off each place given, which the "?" already rule out;
+- "the tallest" or "the youngest" as a question of its own — a line laid the tallest first asks who is first;
+- a state met by the choice alone, or by the fills alone — a step of a lesson may expect either, and fills on the "?" are the fuller answer.
+
+— *Consequence:* `kinds/line/clues.ts`; `kinds/line/queue.ts`; `kinds/line/order.ts`; `kinds/line/order.test.ts`; `kinds/line/things.ts`; `kinds/line/line.ts`; `kinds/line/schema.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/kind.test.ts`; `kinds/line/vectors/ordering-*.json`; `kinds/line/vectors/order-*.json`; `drawing/line/sample.ts`; `drawing/line/layout.test.ts`; `docs/architecture.md`.

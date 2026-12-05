@@ -5,11 +5,12 @@ import { cut } from "./cut.js";
 import { counters, every } from "./goals.js";
 import { jump } from "./jump.js";
 import type { Registry } from "./operation.js";
+import { order } from "./order.js";
 import { pattern } from "./pattern.js";
 import { post } from "./posts.js";
 
 export const registry: Registry = {
-  version: "1.5",
+  version: "1.6",
   operations: [post, cut, jump, fill, choose],
-  goals: [counters, every, pattern],
+  goals: [counters, every, pattern, order],
 };

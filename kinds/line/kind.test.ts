@@ -57,6 +57,7 @@ describe("the line", () => {
       holds: null,
       box: [],
       room: 3,
+      clues: [],
     });
     expect(readLine({ places: 3, posts: [2, 0] }, "/line", errors)?.posts).toEqual([0, 2]);
     expect(readLine({ places: 8, closed: true, sides: [2, 2, 2, 2] }, "/line", errors)).toEqual({
@@ -71,6 +72,7 @@ describe("the line", () => {
       holds: null,
       box: [],
       room: 8,
+      clues: [],
     });
     expect(errors).toEqual([]);
   });

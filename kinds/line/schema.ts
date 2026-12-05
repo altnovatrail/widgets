@@ -4,8 +4,10 @@
 // validator in Go reads it as one in JavaScript does; a scene, a move or a state that the kind's
 // reading refuses for a reason a schema cannot say — a place off the line, a counter of an
 // operation the scene does not allow — may still match it.
+import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
+import { cluesSchema } from "./clues.js";
 import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import type { Registry, Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
@@ -46,6 +48,7 @@ export function lineSchema(registry: Registry): Schema {
     goals[goal.name] = goal.schema;
   }
   const things = thingsSchema(maxPlaces);
+  const clues = cluesSchema(maxPlaces);
 
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
@@ -140,6 +143,7 @@ export function lineSchema(registry: Registry): Schema {
           },
           posts: places("The places a post stands on at the scene's start, each once."),
           ...things.members,
+          clues: clues.member,
         },
         required: ["places"],
         dependentRequired: { sides: ["closed"] },
@@ -171,9 +175,19 @@ export function lineSchema(registry: Registry): Schema {
               required: ["closed", "room"],
             },
           },
+          {
+            not: {
+              properties: {
+                closed: { description: "A ring.", const: true },
+                clues: { description: "Clues given." },
+              },
+              required: ["closed", "clues"],
+            },
+          },
         ],
       },
       ...things.defs,
+      ...clues.defs,
       move: {
         description:
           "A move: one member, named by the operation it plays, holding what a move of the operation holds.",
@@ -191,7 +205,7 @@ export function lineSchema(registry: Registry): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it, or, where the goal asks the thing on a row's \"?\", that thing's part of Pip's box.",
+          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of Pip's box; or untold, where the clues of a queue leave the answer open.",
         oneOf: [
           searchKeySchema,
           {
@@ -205,6 +219,7 @@ export function lineSchema(registry: Registry): Schema {
             minItems: 1,
             maxItems: 1,
           },
+          untoldKeySchema,
         ],
       },
     },

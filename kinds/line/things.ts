@@ -49,6 +49,9 @@ export const maxThings = 24;
 /** The most things Pip's box holds. */
 export const maxBox = 10;
 
+/** The longest name of a thing, in characters: a child's or an animal's in a queue, as "Eva". */
+export const maxName = 24;
+
 /** The greatest number a card shows in figures. */
 export const maxCard = 100;
 
@@ -65,12 +68,15 @@ export const maxIdLength = 12;
 /** An ID of a thing: kebab-case, as the cards' signs and values are named. */
 export const idPattern = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
-/** How a thing looks: a bead of a colour, a shape of a colour, a card of a number, a picture. */
+/**
+ * How a thing looks: a bead of a colour, a shape of a colour, a card of a number, a picture, which
+ * may carry a name — a child or an animal in a queue, "a girl (Eva)" —, in the module's language.
+ */
 export type Thing =
   | { readonly bead: Color }
   | { readonly shape: Shape; readonly color: Color }
   | { readonly card: number; readonly dots: boolean }
-  | { readonly picture: Picture };
+  | { readonly picture: Picture; readonly name?: string };
 
 /** What a place holds as the scene gives it: a thing by its ID, the asked "?", or null, empty. */
 export type Held = string | null;
@@ -132,7 +138,7 @@ function readThing(value: unknown, path: string, errors: SceneError[]): Thing | 
     return card === undefined || errors.length > before ? undefined : { card, dots };
   }
   if (has("picture")) {
-    const o = object(value, path, errors, ["picture"]);
+    const o = object(value, path, errors, ["picture"], ["name"]);
     const picture = string(
       o?.picture,
       pointer(path, "picture"),
@@ -140,8 +146,20 @@ function readThing(value: unknown, path: string, errors: SceneError[]): Thing | 
       pictures,
       "a picture of the set",
     );
-    return picture === undefined || errors.length > before
-      ? undefined
+    // A name's length is in characters, as the schema's maxLength counts them.
+    const name = o?.name;
+    if (
+      name !== undefined &&
+      (typeof name !== "string" || !/\S/.test(name) || [...name].length > maxName)
+    ) {
+      errors.push({
+        path: pointer(path, "name"),
+        message: `a name of 1 to ${maxName} characters, not only spaces`,
+      });
+    }
+    if (picture === undefined || errors.length > before) return undefined;
+    return typeof name === "string"
+      ? { picture: picture as Picture, name }
       : { picture: picture as Picture };
   }
   errors.push({ path, message: "a thing: a bead, a shape, a card or a picture" });
@@ -294,8 +312,18 @@ export function thingsSchema(maxPlaces: number): {
             ["card", "dots"],
           ),
           form(
-            "A picture of the set.",
-            { picture: { description: "The picture.", enum: [...pictures] } },
+            "A picture of the set, with a name where it is a child or an animal of a queue.",
+            {
+              picture: { description: "The picture.", enum: [...pictures] },
+              name: {
+                description:
+                  'The name under the picture, in the module\'s language, as "Eva", not only spaces; none where left out.',
+                type: "string",
+                minLength: 1,
+                maxLength: maxName,
+                pattern: "\\S",
+              },
+            },
             ["picture"],
           ),
         ],

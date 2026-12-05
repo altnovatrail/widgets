@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.5/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.6/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -145,6 +145,23 @@
           "minProperties": 1,
           "maxProperties": 1,
           "unevaluatedProperties": false
+        },
+        "order": {
+          "description": "A question of the queue the line's clues place, its answer read off the scene with no search by the core of constraints: \"who\", the name on a place, its part of Pip's box the key, which the box holds; \"where\", the place of a name, its number the key; \"untold\" where two queues that fit the clues answer apart. A state meets it where the names put on the \"?\" fit every clue and the answer is told, or, with none put there, the thing of the box chosen is the answer — the name, or for a place a card of its number.",
+          "type": "object",
+          "properties": {
+            "who": {
+              "description": "The place whose name the goal asks: a \"?\" or a name's place.",
+              "$ref": "#/$defs/place"
+            },
+            "where": {
+              "description": "The name whose place the goal asks, by its thing's ID.",
+              "$ref": "#/$defs/thing-id"
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -280,6 +297,17 @@
           "type": "integer",
           "minimum": 2,
           "maximum": 101
+        },
+        "clues": {
+          "description": "The clues of the statement that place the names of a queue, in its order, on an open line: each name given on a place or hidden in Pip's box, as many hidden as the line has \"?\", each standing on a \"?\". A queue no clue fits, or one the core of constraints does not decide within its limit of work, is refused; so are a name on two places and a clue that names no name of the queue.",
+          "type": "array",
+          "items": {
+            "description": "A clue.",
+            "$ref": "#/$defs/clue",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
         }
       },
       "required": [
@@ -340,6 +368,23 @@
             "required": [
               "closed",
               "room"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "A ring.",
+                "const": true
+              },
+              "clues": {
+                "description": "Clues given."
+              }
+            },
+            "required": [
+              "closed",
+              "clues"
             ]
           }
         }
@@ -451,7 +496,7 @@
           ]
         },
         {
-          "description": "A picture of the set.",
+          "description": "A picture of the set, with a name where it is a child or an animal of a queue.",
           "type": "object",
           "properties": {
             "picture": {
@@ -510,10 +555,178 @@
                 "tiger",
                 "zebra"
               ]
+            },
+            "name": {
+              "description": "The name under the picture, in the module's language, as \"Eva\", not only spaces; none where left out.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "pattern": "\\S"
             }
           },
           "required": [
             "picture"
+          ]
+        }
+      ]
+    },
+    "clue": {
+      "description": "A clue of the statement that places names of the queue, each name a thing with a name given on a place or hidden in Pip's box; the front of the queue is the line's first place.",
+      "oneOf": [
+        {
+          "description": "The name stands on one of the places: Abi is first.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most 24 characters, never given, a name given on its place, or one-each, two names on one place.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 24,
+              "not": {
+                "description": "A word the kind names its own clues by.",
+                "enum": [
+                  "given",
+                  "one-each"
+                ]
+              }
+            },
+            "name": {
+              "description": "The name.",
+              "$ref": "#/$defs/thing-id"
+            },
+            "at": {
+              "description": "The places, by their numbers.",
+              "type": "array",
+              "items": {
+                "description": "A place, by its number.",
+                "$ref": "#/$defs/place"
+              },
+              "minItems": 1,
+              "maxItems": 101,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "at"
+          ]
+        },
+        {
+          "description": "The name stands on none of the places: Kim is not first.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most 24 characters, never given, a name given on its place, or one-each, two names on one place.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 24,
+              "not": {
+                "description": "A word the kind names its own clues by.",
+                "enum": [
+                  "given",
+                  "one-each"
+                ]
+              }
+            },
+            "name": {
+              "description": "The name.",
+              "$ref": "#/$defs/thing-id"
+            },
+            "not": {
+              "description": "The places, by their numbers.",
+              "type": "array",
+              "items": {
+                "description": "A place, by its number.",
+                "$ref": "#/$defs/place"
+              },
+              "minItems": 1,
+              "maxItems": 101,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "not"
+          ]
+        },
+        {
+          "description": "The first name stands nearer the front than the second: Ike stands behind Fay, Zak is older than Ren where the oldest stands first.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most 24 characters, never given, a name given on its place, or one-each, two names on one place.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 24,
+              "not": {
+                "description": "A word the kind names its own clues by.",
+                "enum": [
+                  "given",
+                  "one-each"
+                ]
+              }
+            },
+            "before": {
+              "description": "The two names, the one in front first.",
+              "type": "array",
+              "prefixItems": [
+                {
+                  "description": "The name in front.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                {
+                  "description": "The name behind.",
+                  "$ref": "#/$defs/thing-id"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "id",
+            "before"
+          ]
+        },
+        {
+          "description": "The first name stands on the place just in front of the second: Leo stands just in front of Eva.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most 24 characters, never given, a name given on its place, or one-each, two names on one place.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 24,
+              "not": {
+                "description": "A word the kind names its own clues by.",
+                "enum": [
+                  "given",
+                  "one-each"
+                ]
+              }
+            },
+            "just-before": {
+              "description": "The two names, the one in front first.",
+              "type": "array",
+              "prefixItems": [
+                {
+                  "description": "The name in front.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                {
+                  "description": "The name behind.",
+                  "$ref": "#/$defs/thing-id"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "id",
+            "just-before"
           ]
         }
       ]
@@ -642,7 +855,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it, or, where the goal asks the thing on a row's \"?\", that thing's part of Pip's box.",
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of Pip's box; or untold, where the clues of a queue leave the answer open.",
       "oneOf": [
         {
           "description": "The key of a scene, the form of the kind solver's proof: a whole number, whatever the goal asks — the fewest moves, a count, a maximum or a minimum —, or unreachable, where no state meets the goal.",
@@ -669,6 +882,10 @@
           },
           "minItems": 1,
           "maxItems": 1
+        },
+        {
+          "description": "The scene's clues leave the answer open: two of their solutions answer apart.",
+          "const": "untold"
         }
       ]
     }

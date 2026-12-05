@@ -1,0 +1,135 @@
+{
+  "description": "The task ordering-height-shortest-place: three children in a line, the tallest first, on places 1 to 3, Pia, Jin and Dev in Pip's box. Pia is taller than Jin, Dev shorter than Jin: the goal asks where Dev stands, and the key is 3, the task's. Pia, Jin and Dev put on the places meet it.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "pia": {
+          "picture": "girl",
+          "name": "Pia"
+        },
+        "jin": {
+          "picture": "boy",
+          "name": "Jin"
+        },
+        "dev": {
+          "picture": "boy",
+          "name": "Dev"
+        }
+      },
+      "holds": ["?", "?", "?"],
+      "box": ["pia", "jin", "dev"],
+      "clues": [
+        {
+          "id": "pia-jin",
+          "before": ["pia", "jin"]
+        },
+        {
+          "id": "dev-jin",
+          "before": ["jin", "dev"]
+        }
+      ]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "order": {
+        "where": "dev"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "pia"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "pia"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "jin"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "pia",
+            "2": "jin"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "dev"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "pia",
+            "2": "jin",
+            "3": "dev"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "name": "pia",
+          "lost": [3],
+          "left": [1, 2],
+          "by": ["pia-jin"]
+        },
+        {
+          "name": "jin",
+          "lost": [1, 3],
+          "left": [2],
+          "by": ["pia-jin", "dev-jin"]
+        },
+        {
+          "name": "pia",
+          "lost": [2],
+          "left": [1],
+          "by": ["pia-jin"]
+        },
+        {
+          "name": "dev",
+          "lost": [1, 2],
+          "left": [3],
+          "by": ["dev-jin"]
+        }
+      ]
+    }
+  }
+}

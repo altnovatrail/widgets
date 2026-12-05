@@ -4,10 +4,12 @@
 // is named by its number, as a statement names a floor, a page or a post, so a scene, a move and a
 // task's predicate use the numbers the statement uses; the length between two places is their
 // count of gaps times the spacing, in the statement's own unit — metres, steps, minutes. The things
-// the places hold and Pip's box are the line's too, read by things.ts.
+// the places hold and Pip's box are the line's too, read by things.ts, and so are the clues that
+// place names on them, read by clues.ts.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
+import { type Clue, type Frame, readClues } from "./clues.js";
 import { readThings, type Things } from "./things.js";
 
 /** The most places a line holds: the numbers from 0 to 100 among them. */
@@ -38,6 +40,8 @@ export interface Line extends Things {
   readonly sides: readonly number[] | null;
   /** The places a post stands on at the scene's start, by their numbers, in ascending order. */
   readonly posts: readonly number[];
+  /** The clues that place the names of a queue on the line, in the scene's order; none where left out. */
+  readonly clues: readonly Clue[];
 }
 
 /** A state of the kind: the posts under "posts", and a member for each operation that keeps one. */
@@ -154,7 +158,10 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     path,
     errors,
     ["places"],
-    ["first", "spacing", "vertical", "closed", "sides", "posts", "things", "holds", "box", "room"],
+    [
+      ...["first", "spacing", "vertical", "closed", "sides", "posts", "things", "holds", "box"],
+      ...["room", "clues"],
+    ],
   );
   if (o === undefined) {
     return undefined;
@@ -197,10 +204,25 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
   if (things === undefined) {
     return undefined;
   }
-  const line: Line = { places, first, spacing, vertical, closed, sides, posts: [], ...things };
+  const frame: Frame = { places, first, closed, ...things };
+  const clues =
+    o.clues === undefined ? [] : readClues(o.clues, frame, pointer(path, "clues"), errors);
+  const line: Line = {
+    places,
+    first,
+    spacing,
+    vertical,
+    closed,
+    sides,
+    posts: [],
+    clues: [],
+    ...things,
+  };
   const posts =
     o.posts === undefined ? [] : readPlaces(line, o.posts, pointer(path, "posts"), errors);
-  return posts === undefined || errors.length > before ? undefined : { ...line, posts };
+  return posts === undefined || clues === undefined || errors.length > before
+    ? undefined
+    : { ...line, posts, clues };
 }
 
 /**

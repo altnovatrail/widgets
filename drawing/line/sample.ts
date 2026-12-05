@@ -21,13 +21,14 @@ export const SAMPLE: readonly string[] = [
   "gaps-12-d1-5.json",
   "gaps-12-d2-1.json",
   "gaps-12-d4-4.json",
+  "ordering-drum-not-first.json",
+  "ordering-swing-queue-gus.json",
   "patterns-fork.json",
   "patterns-key-notebook.json",
   "patterns-sam.json",
   "ring-cut.json",
   "ring-every.json",
   "ring-jump.json",
-  "things-cases.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
