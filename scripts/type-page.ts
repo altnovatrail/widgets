@@ -1,7 +1,7 @@
 // The page that measures, on the device that opens it, how wide each class of characters of a card
 // of cards is in the system's own faces, against the width the drawing reckons it at:
 //
-//   node scripts/type-page.ts <file>   writes the page, one file of HTML with nothing to load
+//   node scripts/type-page.ts > <file>   prints the page, one file of HTML with nothing to load
 //
 // just type-page runs it, and just author serves the same page at /type. Its characters, their
 // widths as reckoned and its faces are the drawing's own, read from drawing/cards/picture.ts and
