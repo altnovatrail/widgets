@@ -238,7 +238,10 @@ describe("the polyomino", () => {
     expect(op({ shapes: [], cells: 7, flip: false, pieces: 0 })).toEqual([
       { path: "/operations/polyomino/shapes", message: "an array of at least 1 items" },
       { path: "/operations/polyomino/cells", message: "a whole number from 2 to 6" },
-      { path: "/operations/polyomino", message: "the shapes or a count of cells, one of them" },
+      {
+        path: "/operations/polyomino",
+        message: "the shapes, a count of cells or a set, one of them",
+      },
       {
         path: "/operations/polyomino/flip",
         message: "every shape of a count of cells lies every way already",
@@ -246,7 +249,10 @@ describe("the polyomino", () => {
       { path: "/operations/polyomino/pieces", message: "a whole number from 1 to 676" },
     ]);
     expect(op({})).toEqual([
-      { path: "/operations/polyomino", message: "the shapes or a count of cells, one of them" },
+      {
+        path: "/operations/polyomino",
+        message: "the shapes, a count of cells or a set, one of them",
+      },
     ]);
     expect(op({ cells: 5 })).toEqual([
       { path: "/operations/polyomino", message: "no figure fits on the sheet off its holes" },
@@ -378,8 +384,11 @@ describe("the goals of figures", () => {
     ).toEqual([]);
   });
 
-  test("a state whose figures the rules never lay meets no goal of figures", () => {
-    for (const goal of registry.goals.filter((g) => g.name.startsWith("polyomino_"))) {
+  test("a state whose figures the rules never lay meets no goal of figures of shapes", () => {
+    const ofShapes = registry.goals.filter(
+      (g) => g.name.startsWith("polyomino_") && g.name !== "polyomino_fill",
+    );
+    for (const goal of ofShapes) {
       const scene = read({
         sheet: { rows: 1, cols: 2 },
         operations: { polyomino: { ...domino, pieces: 1 } },

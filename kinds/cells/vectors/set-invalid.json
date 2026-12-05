@@ -1,0 +1,70 @@
+{
+  "description": "An invalid set: one figure alone, then a figure with no ID, an ID named twice, an ID that is no kebab-case, a figure of cells not joined, and two figures of one shape turned; beside it, the shapes given too. The kind names every error by its JSON Pointer and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "cells": ["A1", "A2"]
+          },
+          {
+            "id": "a",
+            "cells": ["A1", "A2"]
+          },
+          {
+            "id": "a",
+            "cells": ["A1", "A2", "A3"]
+          },
+          {
+            "id": "B",
+            "cells": ["A1", "B1", "B2"]
+          },
+          {
+            "id": "c",
+            "cells": ["A1", "B2"]
+          },
+          {
+            "id": "d",
+            "cells": ["A1", "B1"]
+          }
+        ],
+        "shapes": [["A1", "A2"]]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/polyomino",
+        "message": "the shapes, a count of cells or a set, one of them"
+      },
+      {
+        "path": "/operations/polyomino/set/0",
+        "message": "the member \"id\" is missing"
+      },
+      {
+        "path": "/operations/polyomino/set/2/id",
+        "message": "a figure named twice"
+      },
+      {
+        "path": "/operations/polyomino/set/3/id",
+        "message": "an ID in kebab-case, at most 12 characters"
+      },
+      {
+        "path": "/operations/polyomino/set/4/cells",
+        "message": "cells not joined by their sides into one figure"
+      },
+      {
+        "path": "/operations/polyomino/set/5/cells",
+        "message": "the figures a and d are one shape, so a figure laid would not tell which"
+      }
+    ]
+  }
+}

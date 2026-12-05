@@ -1,0 +1,41 @@
+{
+  "description": "The goal polyomino_fill beside a polyomino of shapes with no set, and beside paint: the answer names figures of a set, and the cells to fill are the scene's own, so the kind refuses both, and the goal's member it does not take.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2
+    },
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "A2"]]
+      },
+      "paint": {
+        "color": "red"
+      }
+    },
+    "goal": {
+      "polyomino_fill": {
+        "more": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/polyomino_fill/more",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal/polyomino_fill",
+        "message": "the scene allows paint beside polyomino: the cells to fill are the scene's own, which the figures alone cover"
+      },
+      {
+        "path": "/goal/polyomino_fill",
+        "message": "the operation polyomino gives no set, so no figure is named in the answer"
+      }
+    ]
+  }
+}

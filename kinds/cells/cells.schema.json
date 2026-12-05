@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.10/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.11/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -542,6 +542,11 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "polyomino_fill": {
+          "description": "The figures laid cover the cells to fill, each that is no hole and carries no colour, and no other cell; the key is the parts of the figures, figure-<id>, read off the scene. The scene allows the operation polyomino alone, with a set, and exactly one choice of its figures, each once and no more than its pieces, covers those cells.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
         "thing_at": {
           "description": "The thing that lies where the statement says, one of four ways: in a cell; one step after another from a thing; between two things; or the n-th thing from an end. The key is the thing's part, thing-<id>; a state meets the goal where the cell chosen holds the thing.",
           "type": "object",
@@ -957,9 +962,42 @@
           "unevaluatedProperties": false
         },
         "polyomino": {
-          "description": "Figures of cells joined by their sides laid on the sheet and lifted off it: the shapes given, or every shape of a count of cells, one of them, the count with no turn and no flip. A figure covers whole cells, never a hole or another figure; it lies over a wall and over paint.",
+          "description": "Figures of cells joined by their sides laid on the sheet and lifted off it: the shapes given, every shape of a count of cells, or a task's set of figures, one of them, the count with no turn and no flip. A figure covers whole cells, never a hole or another figure; it lies over a wall and over paint.",
           "type": "object",
           "properties": {
+            "set": {
+              "description": "A task's set of figures, 2 to 10, each by an ID and laid at most once, so that a goal asks which of them fill the cells: no two of one shape, turned and turned over as the scene allows.",
+              "type": "array",
+              "items": {
+                "description": "A figure of the set, its part \"figure-<id>\".",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "description": "The figure's ID, kebab-case, at most 12 characters, each once in the set.",
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                    "maxLength": 12
+                  },
+                  "cells": {
+                    "description": "A shape, by the cells it covers on a grid of its own, as A1, A2 and B2 for an L of three cells; where on that grid does not matter. Its cells are joined by their sides.",
+                    "type": "array",
+                    "items": {
+                      "description": "A cell of the shape.",
+                      "$ref": "#/$defs/cell"
+                    },
+                    "minItems": 2,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "cells"
+                ],
+                "unevaluatedProperties": false
+              },
+              "minItems": 2,
+              "maxItems": 10
+            },
             "shapes": {
               "description": "The shapes of the figures, a domino or any other.",
               "type": "array",
@@ -982,11 +1020,11 @@
               "maximum": 6
             },
             "turn": {
-              "description": "Whether a figure of the shapes given may be turned by a quarter, a half or three quarters; true where left out.",
+              "description": "Whether a figure of the shapes or the set given may be turned by a quarter, a half or three quarters; true where left out.",
               "type": "boolean"
             },
             "flip": {
-              "description": "Whether a figure of the shapes given may be turned over, its left and right changed; true where left out.",
+              "description": "Whether a figure of the shapes or the set given may be turned over, its left and right changed; true where left out.",
               "type": "boolean"
             },
             "pieces": {
@@ -996,6 +1034,41 @@
               "maximum": 676
             }
           },
+          "oneOf": [
+            {
+              "description": "The shapes given.",
+              "properties": {
+                "shapes": {
+                  "description": "The shapes given."
+                }
+              },
+              "required": [
+                "shapes"
+              ]
+            },
+            {
+              "description": "Every shape of a count of cells.",
+              "properties": {
+                "cells": {
+                  "description": "Every shape of a count of cells."
+                }
+              },
+              "required": [
+                "cells"
+              ]
+            },
+            {
+              "description": "A task's set of figures.",
+              "properties": {
+                "set": {
+                  "description": "A task's set of figures."
+                }
+              },
+              "required": [
+                "set"
+              ]
+            }
+          ],
           "unevaluatedProperties": false
         },
         "rectangle": {
@@ -2122,6 +2195,18 @@
               },
               "minItems": 2,
               "maxItems": 2
+            },
+            {
+              "description": "The parts of the figures of the set that fill the cells, \"figure-<id>\", each once.",
+              "type": "array",
+              "items": {
+                "description": "A part of a figure of the set, \"figure-<id>\".",
+                "type": "string",
+                "pattern": "^figure-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+              },
+              "minItems": 1,
+              "maxItems": 10,
+              "uniqueItems": true
             },
             {
               "description": "The part of the option that leads to the goal, \"option-<id>\", the one ID of the key.",

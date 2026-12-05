@@ -40,6 +40,7 @@ export const SAMPLE: readonly string[] = [
   "path-enum-12-d3-5.json",
   "path-maze.json",
   "perimeter-grid-56-d2-1.json",
+  "pieces-box-lid-pair.json",
   "pieces-hole.json",
   "polyomino-grid-56-d3-4.json",
   "polyomino-grid-56-d4-1.json",

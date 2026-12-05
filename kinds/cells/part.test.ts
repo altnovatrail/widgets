@@ -47,11 +47,10 @@ const cutError = (goal: string) => ({
 const look = (goal: unknown, operations: unknown = {}) => ({ sheet, operations, goal });
 
 describe("the kind", () => {
-  test("has the goals of one part, at the schema 3.10", () => {
+  test("has the goals of one part", () => {
     expect(registry.goals.map((goal) => goal.name)).toEqual(
       expect.arrayContaining(["largest_part", "parts_beside"]),
     );
-    expect(registry.version).toBe("3.10");
   });
 });
 

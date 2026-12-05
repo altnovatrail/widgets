@@ -10,6 +10,7 @@
 // tap does where a tap does another thing; the arrows take the keyboard's cursor from cell to cell. The rules then take the move or refuse it: the drawing never judges one.
 import { cells } from "../../kinds/cells/index.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
+import { type PolyominoOptions, setFigureOn } from "../../kinds/cells/polyomino.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { GridLine } from "./geometry.js";
 import { type Picture, paperExtent } from "./picture.js";
@@ -211,7 +212,19 @@ export function relay(
   const lifted = cells.play(scene, state, lift, AT);
   if (!lifted.ok) return { reason: lifted.reason };
   const laid = cells.play(scene, lifted.state, lay, AT);
-  return laid.ok ? { moves: [lift, lay] } : { reason: laid.reason };
+  if (!laid.ok) return { reason: laid.reason };
+  // In a set, a figure turned over may be another figure's shape, which the rules would take: the
+  // figure carried stays itself, as a shape the scene does not turn so is refused.
+  const options = scene.operations.find(({ op }) => op.name === "polyomino")?.options as
+    | PolyominoOptions
+    | undefined;
+  if (
+    options?.set !== undefined &&
+    setFigureOn(scene.sheet, options, moved) !== setFigureOn(scene.sheet, options, figure)
+  ) {
+    return { reason: "not-a-shape" };
+  }
+  return { moves: [lift, lay] };
 }
 
 // The rules of cells draw nothing at random and read no version.
