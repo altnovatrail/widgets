@@ -91,6 +91,13 @@ describe("the answer", () => {
     expect(answerOf(riddle.line, goalOf(riddle), { ...start, chosen: "red" }).places).toEqual([
       { place: 8, thing: { bead: "yellow" }, right: false },
     ]);
+    // A thing on the "?" speaks for the row, whatever the box has chosen.
+    const onRow = (put: string, chosen: string) =>
+      answerOf(riddle.line, goalOf(riddle), { ...start, filled: { "8": put }, chosen }).places;
+    expect(onRow("blue", "yellow")).toEqual([
+      { place: 8, thing: { bead: "yellow" }, right: false },
+    ]);
+    expect(onRow("yellow", "red")).toEqual([{ place: 8, thing: { bead: "yellow" }, right: true }]);
   });
 
   test("continues the row on every place to fill, those filled right so", () => {

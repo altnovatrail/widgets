@@ -201,6 +201,13 @@ describe("what the goal asks", () => {
     expect(line.meets(scene, play(scene, [{ fill: { at: 8, thing: "blue" } }]))).toBe(false);
     expect(line.meets(scene, play(scene, [{ fill: { at: 8, thing: "yellow" } }]))).toBe(true);
     expect(line.meets(scene, play(scene, [{ choose: "yellow" }]))).toBe(true);
+    // A thing on the "?" speaks for the row: a wrong one is no answer whatever the box has chosen,
+    // and a right one answers whatever it has.
+    const wrongOnRow = play(scene, [{ choose: "yellow" }, { fill: { at: 8, thing: "blue" } }]);
+    expect(line.meets(scene, wrongOnRow)).toBe(false);
+    expect(line.meets(scene, { ...wrongOnRow, filled: { "8": "yellow" }, chosen: "red" })).toBe(
+      true,
+    );
   });
 
   test('the thing on the "?" of a step: the one card of the box with its number', () => {
@@ -239,6 +246,9 @@ describe("what the goal asks", () => {
     expect(line.meets(scene, play(scene, [{ fill: { at: 5, thing: "c1" } }]))).toBe(false);
     expect(line.meets(scene, play(scene, [{ fill: { at: 5, thing: "three" } }]))).toBe(true);
     expect(line.meets(scene, play(scene, [{ choose: "three" }]))).toBe(true);
+    expect(
+      line.meets(scene, play(scene, [{ choose: "three" }, { fill: { at: 5, thing: "c1" } }])),
+    ).toBe(false);
   });
 
   test("a count of a thing once the part continues the row, whatever the learner fills", () => {

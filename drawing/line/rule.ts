@@ -3,10 +3,16 @@
 // the thing the rule puts on each place the goal asks about, the things of Pip's box that answer it,
 // and the things a count counts once the row is continued, numbered in turn. Both are read off the
 // scene with no search, as the goal's key is; the drawing lays them.
-import { chosenOf, thingAt, toFill } from "../../kinds/line/box.js";
+import { thingAt, toFill } from "../../kinds/line/box.js";
 import type { Scene } from "../../kinds/line/kind.js";
 import type { Line, State } from "../../kinds/line/line.js";
-import { holdsWhat, type PatternOptions, patternOf } from "../../kinds/line/pattern.js";
+import {
+  answerAt,
+  answers,
+  holdsWhat,
+  type PatternOptions,
+  patternOf,
+} from "../../kinds/line/pattern.js";
 import type { Thing } from "../../kinds/line/things.js";
 import { cellCentre } from "./box.js";
 import { beside, type Layout, loop, type Point, roundedBox } from "./layout.js";
@@ -58,8 +64,8 @@ export interface Answer {
 
 /**
  * The answer of a goal of patterns at a state: the thing the rule puts on the "?" the goal asks
- * about, else on every place to fill, right where the place holds it or, on the "?", where the thing
- * chosen answers, as the goal is met; the thing of the box it asks, or the cards of the box that
+ * about, else on every place to fill, right where the place holds it or, on the "?", wherever what
+ * answers it — the thing put there, else the thing chosen — meets the goal; the thing of the box it asks, or the cards of the box that
  * show the number; and the places of the thing a count counts.
  */
 export function answerOf(line: Line, goal: PatternOptions, state: State): Answer {
@@ -70,13 +76,7 @@ export function answerOf(line: Line, goal: PatternOptions, state: State): Answer
   const places = Array.from({ length: line.places }, (_, i) => line.first + i).filter((place) =>
     goal.at === null ? toFill(line, place) : place === goal.at,
   );
-  const chosen = chosenOf(line, state);
-  const chose = (() => {
-    if (goal.at === null || chosen === null) return false;
-    if (goal.thing !== null) return chosen === goal.thing;
-    const card = line.things.get(chosen);
-    return card !== undefined && "card" in card && card.card === goal.value;
-  })();
+  const chose = goal.at !== null && answers(line, goal, answerAt(line, goal.at, state));
   return {
     places: places.flatMap((place) => {
       const wanted = pattern.row[indexOf(line, place)] as string | number;

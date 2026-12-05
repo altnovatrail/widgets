@@ -1,0 +1,111 @@
+{
+  "description": "The riddle's string with both moves of Pip's box: a tap on a thing of the box with no place chosen, and a fill of the \"?\". The goal asks the thing on the \"?\", yellow. A thing put on the \"?\" speaks for the row: yellow chosen meets the goal while the \"?\" is empty, a blue bead put there then does not, whatever the box has chosen, and yellow put there does, whatever is chosen after.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["blue", "yellow", "yellow", "blue", "yellow", "yellow", "blue", "?"],
+      "box": ["blue", "yellow", "red"]
+    },
+    "operations": {
+      "fill": {},
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "yellow"
+        },
+        "state": {
+          "posts": [],
+          "filled": {},
+          "chosen": "yellow"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 8,
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "8": "blue"
+          },
+          "chosen": "yellow"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 8,
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "8": "yellow"
+          },
+          "chosen": "yellow"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "red"
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "8": "yellow"
+          },
+          "chosen": "red"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-yellow"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "part": ["blue", "yellow", "yellow"],
+        "copies": [1, 4]
+      },
+      "row": ["blue", "yellow", "yellow", "blue", "yellow", "yellow", "blue", "yellow"]
+    }
+  }
+}

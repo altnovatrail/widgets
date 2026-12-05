@@ -171,6 +171,21 @@ export function holdsWhat(
 const showsNumber = (line: Line, held: string | null, value: number | null) =>
   held !== null && cardOf(line.things.get(held))?.card === value;
 
+/**
+ * The thing that answers the "?" a goal asks about in a state: the thing put on it, else, where
+ * nothing is, the thing of the box chosen, or null. A fill speaks for the row, so a wrong thing on
+ * the "?" is no answer whatever the box has chosen.
+ */
+export function answerAt(line: Line, at: number, state: State): string | null {
+  const put = thingAt(line, state, at);
+  return put !== null && put !== ASKED ? put : chosenOf(line, state);
+}
+
+/** Whether the thing that answers the "?" is the one a goal of the thing or the number asks. */
+export function answers(line: Line, goal: PatternOptions, held: string | null): boolean {
+  return goal.thing !== null ? held === goal.thing : showsNumber(line, held, goal.value);
+}
+
 /** The goal's witness: the rule, and what it puts on each place. */
 function witness(pattern: Pattern): { readonly [member: string]: Json } {
   const rule = pattern.rule;
@@ -292,10 +307,7 @@ export const pattern: Goal<PatternOptions> = {
         );
       });
     }
-    const held = [thingAt(line, state, goal.at), chosenOf(line, state)];
-    return goal.thing !== null
-      ? held.includes(goal.thing)
-      : held.some((id) => showsNumber(line, id, goal.value));
+    return answers(line, goal, answerAt(line, goal.at, state));
   },
 
   asks(_line: Line, goal: PatternOptions): Ask<State> {
