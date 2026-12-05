@@ -540,6 +540,20 @@ describe("the schema", () => {
       false,
     ],
     ["taps of many as a word", { ...base, choose: { many: "yes" } }, false, false],
+    // A label's length counts characters, as the schema's does, not the halves of one past the
+    // basic plane.
+    [
+      "a label of 80 characters past the basic plane",
+      { ...base, options: [{ id: "u", label: "\u{1F600}".repeat(80) }] },
+      true,
+      true,
+    ],
+    [
+      "a label of 81 characters past the basic plane",
+      { ...base, options: [{ id: "u", label: "\u{1F600}".repeat(81) }] },
+      false,
+      false,
+    ],
     ["an ID twice", { signs, groups: [five, five] }, true, false],
     [
       "a sign the scene lacks",

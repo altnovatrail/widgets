@@ -28,6 +28,7 @@ import {
   cellMark,
   chosenOf,
   chosenTag,
+  cursorSaid,
   markBox,
   panelLines,
   panelMarks,
@@ -61,7 +62,11 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
   /** The parts the camera frames, so a new width frames them again on its layout. */
   #cameraParts: readonly string[] = [];
   #focus = 0;
-  #press?: { readonly id: number; readonly at: Point };
+  /**
+   * A touch's start on the layout it began on: a new scene or width lays the parts anew under the
+   * finger, so a touch that ends on another layout chooses nothing.
+   */
+  #press?: { readonly id: number; readonly at: Point; readonly on: Layout };
   /** The height the widget last asked the host for; -1 while it has none. */
   #asked = -1;
   /** The shell is owed word once the parts stand. */
@@ -240,7 +245,7 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
 
   #down(event: PointerEvent): void {
     if (!event.isPrimary || this.#layout === undefined) return;
-    this.#press = { id: event.pointerId, at: this.#point(event) };
+    this.#press = { id: event.pointerId, at: this.#point(event), on: this.#layout };
   }
 
   #up(event: PointerEvent): void {
@@ -248,7 +253,7 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
     const l = this.#layout;
     const view = this.#view;
     this.#press = undefined;
-    if (press === undefined || press.id !== event.pointerId || l === undefined) return;
+    if (press === undefined || press.id !== event.pointerId || press.on !== l) return;
     if (view === undefined) return;
     const move = tap(l, press.at, this.#point(event));
     if (move === undefined) return;
@@ -270,9 +275,7 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
       const part = panelParts(view.scene, view.state, this.#layout as Layout, this.#lang).find(
         (p) => p.id === id,
       );
-      this.#say(
-        part === undefined ? "" : [part.label, part.look].filter((w) => w !== "").join(", "),
-      );
+      this.#say(cursorSaid(part));
       this.#lay();
     } else if (bare && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
@@ -378,13 +381,8 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
       g.append(...laid.lines.map((t) => this.#text(t)));
       if (on) {
         const b = laid.box;
-        g.append(
-          this.#rect(
-            "ring",
-            { x: b.x - 1.5, y: b.y - 1.5, width: b.width + 3, height: b.height + 3 },
-            15.5,
-          ),
-        );
+        const ring = markBox(b, "ring");
+        g.append(this.#rect("ring", ring, ring.r));
         tags.push(this.#tag("tag", chosenTag(b, said.chosenTag, l.device, l.width)));
       } else if (shown.has(laid.id)) {
         tags.push(this.#tag("tag pip", pipTag(laid.box, said.pipShows, l.device, l.width)));

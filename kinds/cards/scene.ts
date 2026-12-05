@@ -100,8 +100,10 @@ export interface Scene {
   readonly goal: Goal | null;
 }
 
+// A text's length is in characters, as the schema's maxLength counts them, not UTF-16 code units.
 const label = (value: unknown, path: string, errors: SceneError[], max = maxLabel) => {
-  if (typeof value !== "string" || value.length < 1 || value.length > max) {
+  const length = typeof value === "string" ? [...value].length : 0;
+  if (typeof value !== "string" || length < 1 || length > max) {
     errors.push({ path, message: `a text of 1 to ${max} characters` });
     return undefined;
   }

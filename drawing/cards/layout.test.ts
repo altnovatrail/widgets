@@ -212,6 +212,23 @@ describe("the panel's sections", () => {
     ).toBeGreaterThan(1);
   });
 
+  test("lay a group that holds a card of the goal's answer on its own, its cards named", () => {
+    const pen = (among?: string[]) =>
+      read({
+        signs,
+        groups: [
+          { id: "first", cards: [creature("a1"), creature("a2", "pink")] },
+          { id: "last", cards: [creature("b1", "pink")] },
+        ],
+        goal: { signs: { sign: "colour", is: "pink" }, ...(among ? { among } : {}) },
+      });
+    expect([...examples(pen())]).toEqual([]);
+    const a2 = layout(pen(), PAGE_WIDTH).cards.find((c) => c.id === "a2");
+    expect(a2?.lines.some((line) => line.look === "id" && line.text === "a2")).toBe(true);
+    // A goal none of the first group's cards meets leaves it a band of examples.
+    expect([...examples(pen(["last"]))]).toEqual(["first"]);
+  });
+
   test("give a scene of one group no band, and the same parts at any width of a device", () => {
     expect(examples(named("key.json")).size).toBe(0);
     const a = layout(named("riddle.json"), PAGE_WIDTH);

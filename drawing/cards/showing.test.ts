@@ -15,6 +15,7 @@ import {
   cellMark,
   chosenOf,
   chosenTag,
+  cursorSaid,
   markBox,
   panelLines,
   panelMarks,
@@ -114,8 +115,18 @@ describe("the marks", () => {
       expect(m.y + m.height / 2).toBe(box.y + box.height / 2);
     }
     expect(markBox(box, "another").width).toBe(box.width + 12);
-    // The answer lies within its card, inside the ring of the card chosen.
+    // The answer lies within its card, inside the ring of the card chosen, which hugs its face
+    // within every other mark.
     expect(markBox(box, "answer").width).toBeLessThan(box.width);
+    expect(markBox(box, "ring")).toEqual({ x: 98.5, y: 48.5, width: 107, height: 119, r: 15.5 });
+    expect(markBox(box, "ring").width).toBeLessThan(markBox(box, "cursor").width);
+  });
+
+  test("tell a screen reader the part the keys' cursor reaches, and whether it is chosen", () => {
+    const box = { x: 0, y: 0, width: 10, height: 10 };
+    expect(cursorSaid({ id: "A", label: "A: blue", look: "chosen", box })).toBe("A: blue, chosen");
+    expect(cursorSaid({ id: "A", label: "A: blue", look: "", box })).toBe("A: blue");
+    expect(cursorSaid(undefined)).toBe("");
   });
 
   test("the tag of a card is centred on its top edge, smaller on a phone, within the panel", () => {

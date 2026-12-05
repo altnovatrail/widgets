@@ -96,10 +96,10 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
  *   two ways; where every move leads one layer on, as moves right and down do, that is every way;
  * - max, min — the greatest or least measure of a state that meets it, a safe integer, since the
  *   rules are exact;
- * - parts — which of the scene's parts meet the goal, by their IDs sorted by UTF-16 code units,
- *   none where none does, read off the scene with no search, and the witness that shows it, of the
- *   kind's own form: a kind whose answer is no number gives them, and its states meet the goal
- *   where they hold that answer.
+ * - parts — which of the scene's parts meet the goal, by their IDs, none where none does, read off
+ *   the scene with no search, and the witness that shows it, of the kind's own form: a kind whose
+ *   answer is no number gives them, and its states meet the goal where they hold that answer. The
+ *   proof's key gives each ID once, sorted by UTF-16 code units, whatever order the kind gives.
  * Where no state meets the goal, the key is "unreachable", whatever the goal asks but parts, whose
  * key is the parts whatever states the moves reach.
  */

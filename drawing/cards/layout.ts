@@ -5,6 +5,7 @@
 // and a column for each condition. Sections are split by hairlines, and no part has a frame of its
 // own. The state changes nothing here, so a tap moves
 // no part, and a new width lays the same parts again. Nothing here names the DOM.
+import { answer } from "../../kinds/cards/goal.js";
 import type { Scene } from "../../kinds/cards/kind.js";
 import { cellId, columnId, rowId } from "../../kinds/cards/parts.js";
 import type { Card, Group } from "../../kinds/cards/scene.js";
@@ -167,15 +168,18 @@ export const TARGET = 24;
 
 /**
  * The groups that stand in a band of examples, on a scene of two groups or more: every group but
- * the last that no tap chooses from and the table has no row of — the examples above the cards a
- * lesson asks about, as the Bips and the not-Bips above the five to choose or to mark.
+ * the last that no tap chooses from, the table has no row of and that holds no card of the goal's
+ * answer — the examples above the cards a lesson asks about, as the Bips and the not-Bips above
+ * the five to choose or to mark. A card of the answer is never a small card with no ID, since the
+ * tutor's answer names it.
  */
 export function examples(scene: Scene): ReadonlySet<string> {
   const main = new Set([...(scene.choose?.from ?? []), ...(scene.table?.rows ?? [])]);
+  const answered = new Set(answer(scene)?.parts ?? []);
   return new Set(
     scene.groups
       .slice(0, -1)
-      .filter((g) => !main.has(g.id))
+      .filter((g) => !main.has(g.id) && !g.cards.some((card) => answered.has(card.id)))
       .map((g) => g.id),
   );
 }

@@ -43,6 +43,23 @@ describe("a kind's bundle", () => {
     expect(html).toContain('class="skeleton"');
   });
 
+  test("lets the host's page show through, the document and its body, until init gives the theme", () => {
+    for (const kind of kinds()) {
+      const css = readFileSync(new URL(`../drawing/${kind}/style.css`, import.meta.url), "utf8");
+      const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(([, , body]) =>
+        /\bbackground:\s*transparent\s*;/.test(body ?? ""),
+      );
+      const selectors = rules.flatMap(([, selector]) =>
+        (selector ?? "")
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .split(",")
+          .map((one) => one.trim()),
+      );
+      expect(selectors, kind).toContain(":root:not([data-theme])");
+      expect(selectors, kind).toContain(":root:not([data-theme]) body");
+    }
+  });
+
   test("of line is one document that loads nothing too, its file naming line's version", async () => {
     const b = await bundle("line");
     expect(b.html.match(/<script\b/gi)).toHaveLength(1);

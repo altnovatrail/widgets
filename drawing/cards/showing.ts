@@ -28,6 +28,11 @@ export interface PanelPart {
   readonly box: Box;
 }
 
+/** What a screen reader is told of the part the keys' cursor reaches: its label, and its look. */
+export function cursorSaid(part: PanelPart | undefined): string {
+  return part === undefined ? "" : [part.label, part.look].filter((w) => w !== "").join(", ");
+}
+
 /**
  * Every part of the scene in its order, with its label and its box: a card and an option show
  * whether it is chosen, every other part nothing of the state.
@@ -194,10 +199,11 @@ export function chosenTag(
 
 /**
  * How far out from its part each kind of mark is drawn, so that every one shows at once: the
- * answer within its card, inside the ring of the card chosen.
+ * answer within its card, inside the ring of the card chosen, which hugs the card's face.
  */
 const OUT: Readonly<Record<string, number>> = {
   answer: -4,
+  ring: 1.5,
   cursor: 3,
   highlight: 6,
   lesson: 9,

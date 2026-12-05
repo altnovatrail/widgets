@@ -354,9 +354,9 @@ function pathTo<State, Move>(graph: StateGraph<State, Move>, end: StateNode<Stat
  * kind reads off its scene, with its own witness, whatever states the graph reaches. Where no state
  * of the graph meets any other goal, the key is "unreachable", the whole graph its witness. The
  * order of the graph follows the kind's order of moves, so the same scene gives the same proof on
- * every run. A
- * scene with no goal has nothing to prove once its graph is within the limit; past the limit it
- * does not decide, as any scene, nor where a count of ways passes what a key holds exactly.
+ * every run, and a key of parts gives each ID once, sorted by UTF-16 code units. A scene with no
+ * goal has nothing to prove once its graph is within the limit; past the limit it does not
+ * decide, as any scene, nor where a count of ways passes what a key holds exactly.
  */
 export function prove<Scene, State extends Json, Move extends Json>(
   kind: Kind<Scene, State, Move>,
@@ -377,8 +377,10 @@ export function prove<Scene, State extends Json, Move extends Json>(
   const graph = result.graph;
   const ask = asked(kind, read.scene);
   if (ask.key === "parts") {
-    // The parts are read off the scene, whatever states its moves reach.
-    return { key: ask.parts, asks: "parts", witness: ask.witness, graph };
+    // The parts are read off the scene, whatever states its moves reach; a module's build compares
+    // keys as written, so the order is the proof's, not the kind's.
+    const key = [...new Set(ask.parts)].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    return { key, asks: "parts", witness: ask.witness, graph };
   }
   const first = graph.nodes.find((node) => node.goal);
   if (first === undefined) {

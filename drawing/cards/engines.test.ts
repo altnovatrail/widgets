@@ -91,6 +91,41 @@ bundleInEngines("cards", (on) => {
     },
   );
 
+  test("chooses nothing by a touch the panel was laid anew under", slow, async () => {
+    await open(named("riddle.json").scene);
+    const choosable = ["A", "B", "C", "D", "E", "unsure"];
+    const centre = (b: Box) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+    const inside = (p: { x: number; y: number }, b: Box) =>
+      p.x > b.x && p.x < b.x + b.width && p.y > b.y && p.y < b.y + b.height;
+    const page = await parts();
+    const wide = await width("390px");
+    try {
+      await quiet(tab);
+      const phone = await parts();
+      // A point that a card a tap chooses covers at either width, so a touch there that ends on
+      // the phone's panel would choose a card were it read on the layout it began on.
+      const at = choosable
+        .map((id) => centre(page.get(id) as Box))
+        .find((p) => choosable.some((id) => inside(p, phone.get(id) as Box)));
+      expect(at).toBeDefined();
+      const { x, y } = at as { x: number; y: number };
+      await width(wide);
+      await quiet(tab);
+      await tab.mouse.move(x, y);
+      await tab.mouse.down();
+      await width("390px");
+      await quiet(tab);
+      await tab.mouse.up();
+      await settled(tab);
+      expect(await states()).toHaveLength(0);
+      await click(tab, (await parts()).get("A"));
+      expect(await stateAt(1)).toEqual({ chosen: ["A"] });
+    } finally {
+      await width(wide);
+      await settled(tab);
+    }
+  });
+
   test("chooses nothing by a tap on a scene only for the pen, a cell neither", slow, async () => {
     await open(named("key.json").scene);
     await click(tab, (await parts()).get("B"));
