@@ -28,6 +28,7 @@ export const cellsHandles: readonly CellsHandle[] = [
   move("sieve", as("sieve")),
   move("path", as("path")),
   move("cut", as("cut")),
+  move("rectangle", as("rectangle")),
   move("polyomino_lay", (args) => ({
     polyomino: { lay: args as { readonly [name: string]: Json } },
   })),

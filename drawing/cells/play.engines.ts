@@ -26,20 +26,15 @@ import {
   stood,
   type Tab,
 } from "../play.engines.ts";
-import { drawn, SAMPLE } from "./sample.ts";
+import { SAMPLE } from "./sample.ts";
 import { TAB, tabsShown, type Vec2 } from "./table.ts";
 
 export type Part = { id: string; label: string; box: Box; changed: number };
 type Move = Record<string, Record<string, unknown>>;
 export type Vector = Played<{ sheet: unknown; operations: Record<string, unknown> }, Move>;
 
-/**
- * The scene vectors of cells with a start, which a learner plays, by their files' names, but those
- * the canvas does not draw yet.
- */
-export const vectors = playable<Vector>(
-  new URL("../../kinds/cells/vectors/", import.meta.url),
-).filter(({ vector }) => drawn(vector));
+/** The scene vectors of cells with a start, which a learner plays, by their files' names. */
+export const vectors = playable<Vector>(new URL("../../kinds/cells/vectors/", import.meta.url));
 
 /** The scene vector of a file. */
 export const named = namedIn(vectors);
@@ -113,7 +108,8 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * line whose tab is left out dragged across the line in the sheet's middle row or column, or a fold
  * of paper dragged across its line there, from the cell beside the line on the side laid over to the
  * cell across it, or a cut dragged from a cell beside its side onto the cell across it, or a figure
- * laid by a drag through each of its cells, and lifted by a tap on one.
+ * laid by a drag through each of its cells, and lifted by a tap on one, or a rectangle dragged from
+ * one corner to the other, a rectangle of one cell out to a cell beside and back.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const at = await partsOf(page);
@@ -156,6 +152,15 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
       page,
       walk(cells).map((name) => at.get(name)),
     );
+  }
+  if (op === "rectangle") {
+    const [from, to] = [at.get(inner.from as string), at.get(inner.to as string)];
+    if (inner.from !== inner.to) return drag(page, from, to);
+    // Out to a cell beside, the next column's or the next row's, and back.
+    const name = inner.from as string;
+    const [row, col] = [letters.indexOf(name[0] as string), Number(name.slice(1)) - 1];
+    const beside = [cell(row, col + 1), cell(row, col - 1), cell(row + 1, col), cell(row - 1, col)];
+    return trace(page, [from, beside.find((box) => box !== undefined), to]);
   }
   if (op === "sieve") {
     // The cell that holds the width's number.

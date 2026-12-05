@@ -5,8 +5,9 @@
 // cell goes there; a cut parts the side a tap lies nearest, a drag crosses from a cell onto the
 // next one, or Shift and an arrow name; a drag across cells, or taps on them and again on one, lay
 // a figure on them, a tap lifts it, and a drag carries it or a key turns it, lifted and laid again,
-// and Shift and Enter do for figures alone what a tap does; the arrows take the keyboard's cursor
-// from cell to cell. The rules then take the move or refuse it: the drawing never judges one.
+// and Shift and Enter do for figures alone what a tap does; a drag from a cell to another, or a tap
+// on each, draws the rectangle with those cells at its corners, and Shift and Enter do for it what a
+// tap does where a tap does another thing; the arrows take the keyboard's cursor from cell to cell. The rules then take the move or refuse it: the drawing never judges one.
 import { cells } from "../../kinds/cells/index.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
@@ -34,6 +35,8 @@ export interface Tapped {
   readonly how?: true;
   /** The cells of the figure being drawn by taps, the cell tapped added last. */
   readonly hand?: readonly number[];
+  /** The rectangle's first corner, the cell tapped, whose opposite corner the next tap names. */
+  readonly corner?: number;
 }
 
 /**
@@ -49,7 +52,9 @@ export interface Tapped {
  * is cut, where it names one. The path's end is a piece of the picture: beside paint or another
  * piece it is chosen first, and alone it is the one piece. Where the scene lays figures, a tap on
  * a free cell that does nothing else adds the cell to the hand, so that a figure is laid without a
- * drag.
+ * drag. Where the scene draws rectangles, a tap on a free cell that does nothing else is the
+ * rectangle's first corner; with a first corner taken, a tap on any cell is the opposite one, which
+ * draws it, since the corner shows as the rectangle's.
  */
 export function tap(
   picture: Picture,
@@ -58,7 +63,9 @@ export function tap(
   touched?: string,
   near?: Toward,
   hand: readonly number[] = [],
+  corner?: number,
 ): Tapped {
+  if (corner !== undefined) return { move: rectangleMove(picture, corner, index) };
   if (hand.includes(index)) return { move: layMove(picture, hand) };
   const chosen = picture.pieces.find((piece) => piece.name === selected);
   const here = picture.pieces.filter((piece) => piece.cell === index);
@@ -99,6 +106,9 @@ export function tap(
   if (picture.operations.has("polyomino") && picture.places[index]?.hole !== true) {
     return { hand: [...hand, index] };
   }
+  if (picture.operations.has("rectangle") && picture.places[index]?.hole !== true) {
+    return { corner: index };
+  }
   return picture.operations.has("cut") ? { how: true } : {};
 }
 
@@ -134,6 +144,36 @@ export function figureTap(
   }
   if (hand.includes(index)) return { move: layMove(picture, hand) };
   return picture.places[index]?.hole === true ? {} : { hand: [...hand, index] };
+}
+
+/**
+ * Whether a tap on a free cell takes the rectangle's first corner on the scene, which nothing the
+ * scene allows before it in a tap takes: so the canvas's label names Enter for it only where it
+ * does, and Shift and Enter elsewhere.
+ */
+export function cornersByTaps(picture: Picture): boolean {
+  const free = picture.places.find(
+    (place) => !place.hole && picture.pieces.every((piece) => piece.cell !== place.index),
+  );
+  return free !== undefined && tap(picture, undefined, free.index).corner !== undefined;
+}
+
+/**
+ * Shift and Enter on a cell where the scene draws rectangles and lays no figures, whose key it is
+ * there: the tap that only the rectangle takes, so that the keyboard draws one where a tap on a free
+ * cell paints, moves a piece or punches the paper. With a first corner taken it draws the rectangle
+ * to the cell; else the cell is the first corner, but a hole. Undefined where the scene draws no
+ * rectangles, which leaves the key Enter's.
+ */
+export function cornerTap(picture: Picture, index: number, corner?: number): Tapped | undefined {
+  if (!picture.operations.has("rectangle")) return undefined;
+  if (corner !== undefined) return { move: rectangleMove(picture, corner, index) };
+  return picture.places[index]?.hole === true ? {} : { corner: index };
+}
+
+/** The rectangle with two cells at its opposite corners, in the order the learner named them. */
+export function rectangleMove(picture: Picture, from: number, to: number): Move {
+  return { rectangle: { from: cell(picture, from), to: cell(picture, to) } };
 }
 
 /** Where a cell of a figure goes, by its row and column: the figure carried, turned or flipped. */

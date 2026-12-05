@@ -759,6 +759,47 @@ bundleInEngines("cells", (on) => {
     expect((await messages()).filter((m) => m.method === "state")).toHaveLength(2);
   });
 
+  test(
+    "draws a rectangle by a drag, by two taps and by the keys, from both places, and on a trap says to draw it again",
+    slow,
+    async () => {
+      const scene = named("rectangle-grid-56-d5-1.json").scene;
+      const rectangle = (from: string, to: string) => ({ marks: {}, rectangle: { from, to } });
+      for (const turned of [false, true]) {
+        await open(scene);
+        if (turned) await other();
+        const at = await parts();
+        const frame = await widgetFrame(tab);
+        await drag(tab, at.get("C6"), at.get("A1"));
+        expect(await stateAt(1), `${turned}`).toEqual(rectangle("A1", "C6"));
+        await quiet();
+        await click(tab, at.get("F6"));
+        expect(await frame.locator(".status").textContent()).toMatch(/^Tap the opposite corner/);
+        // The words wrap onto a line of the bar's own, which lays the sheet lower.
+        await quiet();
+        await click(tab, (await parts()).get("D4"));
+        expect(await stateAt(2), `${turned}`).toEqual(rectangle("D4", "F6"));
+        await quiet();
+        // From D4, the cell tapped last: Enter there, the arrows up and left to A1, Enter again.
+        await frame.locator("canvas").focus();
+        await tab.keyboard.press("Enter");
+        for (const key of ["ArrowUp", "ArrowUp", "ArrowUp", "ArrowLeft", "ArrowLeft", "ArrowLeft"])
+          await tab.keyboard.press(key);
+        await tab.keyboard.press("Enter");
+        expect(await stateAt(3), `${turned}`).toEqual(rectangle("A1", "D4"));
+        await quiet();
+        expect(await on.call("show_distance", {}, 3, 1), `${turned}`).toMatchObject({
+          result: { outcome: "done" },
+        });
+        await quiet();
+        expect(await frame.locator(".solver").textContent()).toBe(
+          "This rectangle does not meet the goal: draw it again.",
+        );
+        expect((await messages()).filter((m) => m.method === "state")).toHaveLength(3);
+      }
+    },
+  );
+
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(vectors[0]?.vector.scene);
     const { light, dark } = await laysSettings(tab, (frame) =>

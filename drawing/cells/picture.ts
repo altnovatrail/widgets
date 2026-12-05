@@ -1,13 +1,14 @@
 // What the drawing shows of a scene and a state, worked out apart from the document: each place of
 // the sheet with what lies on it, the walls, the sides cut, the marks of nodes and sides, the
-// pieces, the figures laid, the lines a fold may follow, and the scene's goal as the sheet shows it. The canvas draws
-// this; the tests read it in Node.
+// pieces, the figures laid, the rectangle drawn, the lines a fold may follow, and the scene's goal
+// as the sheet shows it. The canvas draws this; the tests read it in Node.
 import { isObject } from "../../cores/json.js";
 import { cutsOf } from "../../kinds/cells/cut.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { foldLines, type PaperOptions } from "../../kinds/cells/paper.js";
 import { isClosed, type PathEnd, type PathOptions, pathOf } from "../../kinds/cells/path.js";
 import { laidOf, type PolyominoOptions, placesOf } from "../../kinds/cells/polyomino.js";
+import { type RectangleOptions, rectangleOf } from "../../kinds/cells/rectangle.js";
 import { cellAt, cellName, type Mark, marksOf, type State } from "../../kinds/cells/sheet.js";
 import { type GridNode, nodeAt, type Side, sideAt, sideCells } from "../../kinds/cells/side.js";
 import { countedOf, isLeft, type SieveOptions } from "../../kinds/cells/sieve.js";
@@ -52,6 +53,8 @@ export interface Place {
   readonly cut: readonly Toward[];
   /** A figure laid covers the cell. */
   readonly covered: boolean;
+  /** The rectangle drawn holds the cell. */
+  readonly framed: boolean;
 }
 
 /** A node or a side of the grid with the mark the scene gives it. */
@@ -121,6 +124,8 @@ export interface Picture {
   readonly covered?: ReadonlySet<number>;
   /** The figures laid, each its cells in reading order, where the scene lays figures. */
   readonly figures?: readonly (readonly number[])[];
+  /** The rectangle drawn, by its rows and columns, where the scene draws one and the rules draw it. */
+  readonly rectangle?: Extent;
 }
 
 /** A cell's sides, from the top round to the left. */
@@ -247,6 +252,20 @@ export function picture(scene: Scene, state: State): Picture {
     | PolyominoOptions
     | undefined;
   const laid = figureOptions === undefined ? undefined : laidOf(sheet, figureOptions, state);
+  // The rectangle as the rules read it: none before one is drawn, or where the state holds one
+  // they never draw.
+  const rectangleOptions = options("rectangle") as RectangleOptions | undefined;
+  const drawnRectangle =
+    rectangleOptions === undefined ? undefined : rectangleOf(sheet, rectangleOptions, state);
+  const rectangle =
+    drawnRectangle === undefined || drawnRectangle === null
+      ? undefined
+      : {
+          r0: drawnRectangle.top,
+          r1: drawnRectangle.bottom,
+          c0: drawnRectangle.left,
+          c1: drawnRectangle.right,
+        };
   const places = Array.from({ length: sheet.rows * sheet.cols }, (_, index): Place => {
     const hole = sheet.holes.has(index);
     const count = layers[index] ?? 0;
@@ -254,6 +273,7 @@ export function picture(scene: Scene, state: State): Picture {
     const mark = paper === "flat" ? marks.get(index) : undefined;
     // A table's number is the cell's own, shown, as its mark, while its own face is up.
     const number = sheet.first === undefined || paper !== "flat" ? undefined : sheet.first + index;
+    const [row, col] = [Math.floor(index / sheet.cols), index % sheet.cols];
     const width =
       number === undefined || sieve?.by.includes(number) !== true
         ? undefined
@@ -266,8 +286,8 @@ export function picture(scene: Scene, state: State): Picture {
     return {
       index,
       name: cellName(sheet, index),
-      row: Math.floor(index / sheet.cols),
-      col: index % sheet.cols,
+      row,
+      col,
       hole,
       paper,
       layers: count,
@@ -282,6 +302,12 @@ export function picture(scene: Scene, state: State): Picture {
       ...(width === undefined ? {} : { width }),
       cut: AROUND.filter((toward) => cutSides.get(index)?.includes(toward) === true),
       covered: laid?.covered.has(index) === true,
+      framed:
+        rectangle !== undefined &&
+        row >= rectangle.r0 &&
+        row <= rectangle.r1 &&
+        col >= rectangle.c0 &&
+        col <= rectangle.c1,
     };
   });
   const walls: Wall[] = [];
@@ -361,6 +387,7 @@ export function picture(scene: Scene, state: State): Picture {
             (placing) => placesOf(sheet, figureOptions).placings[placing] as readonly number[],
           ),
         }),
+    ...(rectangle === undefined ? {} : { rectangle }),
   };
 }
 
@@ -379,6 +406,7 @@ export function placeLook(place: Place, pieces: readonly Piece[]): string {
     place.onPath,
     place.cut,
     place.covered,
+    place.framed,
   ]);
 }
 
