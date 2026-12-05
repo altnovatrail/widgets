@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
+import { parse } from "yaml";
 import type { Json } from "../../cores/kind.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
@@ -622,4 +624,14 @@ describe("within the limits", () => {
 
 test("the handles file opens with the shell's handles, as they are", () => {
   expect(handles.handles.slice(0, shell.handles.length)).toEqual(shell.handles);
+});
+
+// spec's example of a handles file is the one of cards, which the copy of the protocol carries,
+// so a change of either the kind's handles or spec's example fails here until both agree.
+test("the handles file is spec's example of the handles of cards, name for name and word for word", () => {
+  const example = new URL(
+    "../../widget-protocol/examples/handles/valid/cards.yaml",
+    import.meta.url,
+  );
+  expect(handles).toEqual(parse(readFileSync(example, "utf8")));
 });

@@ -97,7 +97,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene: ring the cards that meet the goal, and put a tick in each cell of the table of signs whose card fits its column's sign and a cross in the others. It chooses nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
+      "description": "Show the answer the solver reads off the scene: ring the cards that meet the goal, and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

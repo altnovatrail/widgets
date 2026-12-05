@@ -1,6 +1,8 @@
 ---
 paths:
+  - "drawing/**/engines.test.ts"
   - "drawing/**/*.engines.test.ts"
+  - "drawing/sample.fixture.ts"
   - "drawing/**/*.engines.ts"
   - "drawing/**/sample.ts"
   - "drawing/**/sample.test.ts"

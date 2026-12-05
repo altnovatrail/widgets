@@ -482,11 +482,11 @@ describe("spec's conformance tests", () => {
     expect(caseErrors({ side: "host", title: "No document.", must: ["Nothing."] })).not.toEqual([]);
   });
 
-  test("speak to a bundle in its own version, but where a case names a higher or another major one", () => {
-    const init = (protocol: unknown) => ({
+  test("speak to a bundle in its own version a case's init marked scene of its major one, and run no case of a later minor one", () => {
+    const init = (protocol: unknown, scene = true) => ({
       over: "port" as const,
       from: "parent" as const,
-      scene: true,
+      scene,
       message: { jsonrpc: "2.0", id: 1, method: "init", params: { protocol, seed: "1" } },
     });
     const connect = { over: "window" as const, from: "parent" as const, message: {} };
@@ -495,6 +495,7 @@ describe("spec's conformance tests", () => {
       connect,
       init("1.0"),
       init("1.1"),
+      init("1.0", false),
       init("2.0"),
       init("0.3"),
       init(1),
@@ -504,20 +505,25 @@ describe("spec's conformance tests", () => {
       connect,
       init("1.1"),
       init("1.1"),
+      init("1.0", false),
       init("2.0"),
       init("0.3"),
       init(1),
       unreadable,
     ]);
-    expect(spokenIn([init("10.0"), init("1.2"), init("1.x")], "1.1")).toEqual([
+    expect(spokenIn([init("10.0"), init("1.x"), init("0.1")], "1.1")).toEqual([
       init("10.0"),
-      init("1.2"),
       init("1.x"),
+      init("0.1"),
     ]);
     expect(spokenIn([init("2.3")], "2.10")).toEqual([init("2.10")]);
-    // Every widget case of the copy is then one a widget of this version answers as written.
+    expect(spokenIn([init("1.0"), init("1.2")], "1.1")).toBeUndefined();
+    expect(spokenIn([init("2.10")], "2.9")).toBeUndefined();
+    expect(spokenIn([init("1.2", false)], "1.1")).toEqual([init("1.2", false)]);
+    // Every widget case of the copy that runs is then one a widget of this version answers as
+    // written; one of a later minor version is skipped by the engines' file.
     for (const { name, steps: written = [] } of cases("widget")) {
-      const versions = spokenIn(written, protocolVersion)
+      const versions = (spokenIn(written, protocolVersion) ?? [])
         .map((step) => (step.message as { params?: { protocol?: unknown } }).params?.protocol)
         .filter(
           (named) =>

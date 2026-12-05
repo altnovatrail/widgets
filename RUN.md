@@ -1,6 +1,6 @@
 # RUN.md — work plan of widgets
 
-What widgets does, does not do and has still to decide — [docs/architecture.md](docs/architecture.md); why — [docs/decisions.md](docs/decisions.md). The platform is in `spec/`, a submodule at tag v0.27.0: the component's card — the one in `spec/docs/architecture.md` whose heading names `widgets`; the order of repositories — `spec/docs/repositories.md`; learners' data and law — `spec/docs/privacy.md`; the platform's decisions — `spec/docs/decisions.md`. Small tasks, one at a time, each reviewed by the author; only the current epic is in detail. The first epic details the component by its card: no code, it decides what to build. Other tables, each a file opening with its rules: 2, epics for later — [run/EPICS.md](run/EPICS.md); 3, questions to the author — [run/QUESTIONS.md](run/QUESTIONS.md); 4, debt — [run/DEBT.md](run/DEBT.md). Open tasks outside an epic — [run/TASKS.md](run/TASKS.md).
+What widgets does, does not do and has still to decide — [docs/architecture.md](docs/architecture.md); why — [docs/decisions.md](docs/decisions.md). The platform is in `spec/`, a submodule at tag v0.27.2: the component's card — the one in `spec/docs/architecture.md` whose heading names `widgets`; the order of repositories — `spec/docs/repositories.md`; learners' data and law — `spec/docs/privacy.md`; the platform's decisions — `spec/docs/decisions.md`. Small tasks, one at a time, each reviewed by the author; only the current epic is in detail. The first epic details the component by its card: no code, it decides what to build. Other tables, each a file opening with its rules: 2, epics for later — [run/EPICS.md](run/EPICS.md); 3, questions to the author — [run/QUESTIONS.md](run/QUESTIONS.md); 4, debt — [run/DEBT.md](run/DEBT.md). Open tasks outside an epic — [run/TASKS.md](run/TASKS.md).
 
 Language: rules and tables in English, terse, for the session; the bodies of tasks in table 1 and in `run/TASKS.md` in Russian — the author writes and reviews them.
 
@@ -140,6 +140,12 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
   - удалить строки В21–В24.
 - **Как проверить:** `just ci`; `docs-check-repo`; `grep -n '^| В2[1-4] ' run/QUESTIONS.md` — пусто; случаи соответствия идут в трёх движках.
 - **Разделы:** spec v0.27.2: `widget-protocol/README.md`, `widget-protocol/examples/handles/valid/cards.yaml`, решение spec об уроке на листе, карточка `widgets`; docs/architecture.md 1, 3.2, 3.6, 3.15, 3.17; R57, R58, R61, R62; В21–В24; `.claude/rules/template.md`.
+- **Выяснилось при планировании (решено исполнителем; записи R57, R61):**
+  - равенство `kinds/cards/cards.handles.json` и примера spec держит тест в Node `kinds/cards/kind.test.ts`, читая копию `widget-protocol/examples/handles/valid/cards.yaml`: копия есть в `ci-test` без `spec/`, а `ci-licenses` держит её равной spec побайтно; отвергнуто: тест, читающий `spec/` (его нет в `ci-test`), и файлы без проверки (разойдутся незаметно) — R61, на месте;
+  - `spokenIn` возвращает `undefined` для случая младшей версии выше бандла; такой случай — пропущенный тест под своим именем в `template/cases.engines.test.ts`, не выброшенный молча; `init` без пометки `scene` — как написан — R57, на месте;
+  - v0.27.2 решила и В8 (поля сегмента `interactive`, правила шлюза, проверка утечек — вариант (a)): строка удалена, docs/architecture.md 3 и 3.6 — без ссылок на неё;
+  - «place» глоссария v0.27.2 расходится с «the widget's place» протокола — строка В27 «В реестр spec».
+- **Сделано (2026-12-05):** spec на v0.27.2, копия протокола обновлена `just widget-protocol`; `spokenIn` по тексту протокола v0.27.2, слова `show_answer` по примеру spec и тест их равенства; docs/architecture.md 1, 3, 3.2, 3.6, 3.17, R57, R61, R62 — по карточке и решению spec об уроке на листе; В8, В21–В24 удалены, В27 открыта; ветка `e6`; проверено `just ci`, `docs-check-repo`, code-review.
 
 #### T80. Д31, Д33: полоса `cells` — место слов и лист только для просмотра
 
