@@ -1,0 +1,51 @@
+{
+  "description": "The task patterns-cards-up-by-two: cards 4, 6, a \"?\", 10, 12, 14, a row only to look at whose number grows by 2 from a card to the next. The key is 8, the task's key, read off the scene: no card of it holds 8.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "c4": {
+          "card": 4
+        },
+        "c6": {
+          "card": 6
+        },
+        "c10": {
+          "card": 10
+        },
+        "c12": {
+          "card": 12
+        },
+        "c14": {
+          "card": 14
+        }
+      },
+      "holds": ["c4", "c6", "?", "c10", "c12", "c14"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 2
+      },
+      "row": [4, 6, 8, 10, 12, 14]
+    }
+  }
+}

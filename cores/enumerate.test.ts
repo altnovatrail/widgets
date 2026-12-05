@@ -346,6 +346,13 @@ describe("the schema of vectors", () => {
       const json = proofJson(prove(walker(), scene, seed));
       expect(proof(json), JSON.stringify(proof.errors)).toBe(true);
     }
+    const read: Json[] = [
+      { key: ["b", "c"], asks: "parts", witness: { rule: "c" } },
+      { key: 6, asks: "value", witness: { row: [1, 2] } },
+    ];
+    for (const json of read) {
+      expect(proof(json), JSON.stringify(proof.errors)).toBe(true);
+    }
   });
 
   test("refuses a key that names its ask and witness apart", () => {
@@ -356,6 +363,9 @@ describe("the schema of vectors", () => {
       { key: 0, asks: "count", witness: { paths: [] }, ends: [] },
       { key: 2, asks: "max", witness: { path: [] }, ends: [] },
       { key: 0, asks: "paths", witness: { path: [] }, ends: [[0, 0]] },
+      { key: -1, asks: "value", witness: {} },
+      { key: ["b"], asks: "value", witness: {} },
+      { key: 6, asks: "value" },
     ];
     for (const json of wrong) {
       expect(proof(json), JSON.stringify(json)).toBe(false);

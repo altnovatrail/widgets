@@ -1,5 +1,5 @@
 {
-  "description": "The fourth step of the key, in the notebook: the row grown to 12 places in the room the first steps kept, places 9 to 12 empty, filled from the box. The same four fills in two orders reach one state, its places in ascending order whatever the order of the moves; a fill on a place the scene gives a thing, of a thing not in the box, off the line or malformed is refused; a fill replaces the thing put on a place before, and the same thing again leaves the state as it is.",
+  "description": "The fourth step of the key, in the notebook: the row grown to 12 places in the room the first steps kept, places 9 to 12 empty, filled from the box. The same four fills in two orders reach one state, its places in ascending order whatever the order of the moves; a fill on a place the scene gives a thing, of a thing not in the box, off the line or malformed is refused; a fill replaces the thing put on a place before, and the same thing again leaves the state as it is. The goal asks the row continued, the state the step expects: blue, red, red, blue on places 9 to 12, four fills the fewest; a wrong bead on a place meets nothing.",
   "scene": {
     "line": {
       "places": 12,
@@ -21,6 +21,11 @@
     },
     "operations": {
       "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "row"
+      }
     }
   },
   "seed": "0",
@@ -97,7 +102,7 @@
             "12": "blue"
           }
         },
-        "goal": false
+        "goal": true
       }
     ],
     [
@@ -199,7 +204,7 @@
             "12": "blue"
           }
         },
-        "goal": false
+        "goal": true
       }
     ],
     [
@@ -257,6 +262,45 @@
     ]
   ],
   "proof": {
-    "undecided": "no-goal"
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "fill": {
+            "at": 9,
+            "thing": "blue"
+          }
+        },
+        {
+          "fill": {
+            "at": 10,
+            "thing": "red"
+          }
+        },
+        {
+          "fill": {
+            "at": 11,
+            "thing": "red"
+          }
+        },
+        {
+          "fill": {
+            "at": 12,
+            "thing": "blue"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "filled": {
+          "9": "blue",
+          "10": "red",
+          "11": "red",
+          "12": "blue"
+        }
+      }
+    ]
   }
 }

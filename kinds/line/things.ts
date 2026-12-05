@@ -63,7 +63,7 @@ export const maxDots = 12;
 export const maxIdLength = 12;
 
 /** An ID of a thing: kebab-case, as the cards' signs and values are named. */
-const idPattern = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+export const idPattern = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 /** How a thing looks: a bead of a colour, a shape of a colour, a card of a number, a picture. */
 export type Thing =

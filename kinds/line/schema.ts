@@ -9,7 +9,7 @@ import { searchKeySchema } from "../../cores/search.js";
 import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import type { Registry, Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
-import { thingsSchema } from "./things.js";
+import { idPattern, thingsSchema } from "./things.js";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(version: string): string {
@@ -189,7 +189,24 @@ export function lineSchema(registry: Registry): Schema {
         properties: state,
         required: ["posts"],
       },
-      key: searchKeySchema,
+      key: {
+        description:
+          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it, or, where the goal asks the thing on a row's \"?\", that thing's part of Pip's box.",
+        oneOf: [
+          searchKeySchema,
+          {
+            description: "The part of Pip's box that holds the thing asked, the one ID of the key.",
+            type: "array",
+            items: {
+              description: 'A part of the box, "box-<id>".',
+              type: "string",
+              pattern: `^box-${idPattern.source.slice(1)}`,
+            },
+            minItems: 1,
+            maxItems: 1,
+          },
+        ],
+      },
     },
   };
 }

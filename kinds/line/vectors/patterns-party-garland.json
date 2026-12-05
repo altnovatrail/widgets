@@ -1,0 +1,69 @@
+{
+  "description": "The task patterns-party-garland: a garland of nine, balloon, gift, bell, balloon, a \"?\" in the middle, bell, balloon, gift, bell — two whole copies round the \"?\". The key is the gift, the task's key.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "things": {
+        "balloon": {
+          "picture": "balloon"
+        },
+        "gift": {
+          "picture": "gift"
+        },
+        "bell": {
+          "picture": "bell"
+        },
+        "drum": {
+          "picture": "drum"
+        },
+        "kite": {
+          "picture": "kite"
+        }
+      },
+      "holds": ["balloon", "gift", "bell", "balloon", "?", "bell", "balloon", "gift", "bell"],
+      "box": ["balloon", "bell", "drum", "gift", "kite"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "gift"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "gift"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-gift"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "part": ["balloon", "gift", "bell"],
+        "copies": [1, 7]
+      },
+      "row": ["balloon", "gift", "bell", "balloon", "gift", "bell", "balloon", "gift", "bell"]
+    }
+  }
+}

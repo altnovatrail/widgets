@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of the lesson of patterns: Pip's string blue, yellow, yellow, blue, yellow, yellow, blue and a \"?\" on places 1 to 8, Pip's box of blue, yellow and red, and a tap on a thing of the box with no place chosen, the guess. A tap chooses a thing, another tap another, the same tap again lets it go, and a thing not in the box is refused; the row stays as the scene gives it.",
+  "description": "The riddle of the lesson of patterns: Pip's string blue, yellow, yellow, blue, yellow, yellow, blue and a \"?\" on places 1 to 8, Pip's box of blue, yellow and red, and a tap on a thing of the box with no place chosen, the guess. A tap chooses a thing, another tap another, the same tap again lets it go, and a thing not in the box is refused; the row stays as the scene gives it. The goal asks the thing on the \"?\": yellow, its part of the box the key, which the tap on yellow meets.",
   "scene": {
     "line": {
       "places": 8,
@@ -20,6 +20,11 @@
     },
     "operations": {
       "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "thing"
+      }
     }
   },
   "seed": "0",
@@ -40,7 +45,7 @@
           "posts": [],
           "chosen": "yellow"
         },
-        "goal": false
+        "goal": true
       },
       {
         "move": {
@@ -77,6 +82,14 @@
     ]
   ],
   "proof": {
-    "undecided": "no-goal"
+    "key": ["box-yellow"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "part": ["blue", "yellow", "yellow"],
+        "copies": [1, 4]
+      },
+      "row": ["blue", "yellow", "yellow", "blue", "yellow", "yellow", "blue", "yellow"]
+    }
   }
 }

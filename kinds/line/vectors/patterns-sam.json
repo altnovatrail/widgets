@@ -1,5 +1,5 @@
 {
-  "description": "The task of the lesson's own stage: a string of 12 places, red, red, blue, red, red, blue and six empty places, the box of red, blue and yellow, the learner filling the empty places as they like. Every way of filling them, each place empty or one of three beads, is a state: 4,096, within the kind's limits.",
+  "description": "The task of the lesson's own stage: a string of 12 places, red, red, blue, red, red, blue and six empty places, the box of red, blue and yellow, the learner filling the empty places as they like. Every way of filling them, each place empty or one of three beads, is a state: 4,096, within the kind's limits. The goal asks how many blue beads the string holds once the part continues it, 4, the task's key, read off the scene, so it stands whatever the learner fills.",
   "scene": {
     "line": {
       "places": 12,
@@ -20,6 +20,11 @@
     },
     "operations": {
       "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "count": "blue"
+      }
     }
   },
   "seed": "0",
@@ -135,11 +140,32 @@
             "12": "blue"
           }
         },
-        "goal": false
+        "goal": true
       }
     ]
   ],
   "proof": {
-    "undecided": "no-goal"
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["red", "red", "blue"],
+        "copies": [1, 4]
+      },
+      "row": [
+        "red",
+        "red",
+        "blue",
+        "red",
+        "red",
+        "blue",
+        "red",
+        "red",
+        "blue",
+        "red",
+        "red",
+        "blue"
+      ]
+    }
   }
 }
