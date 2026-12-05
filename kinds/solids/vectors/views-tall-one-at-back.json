@@ -53,7 +53,7 @@
         "front": []
       },
       "chosen": null,
-      "eye": "front"
+      "eye": null
     },
     "goal": false
   },
@@ -68,7 +68,7 @@
             "front": []
           },
           "chosen": "a",
-          "eye": "front"
+          "eye": null
         },
         "goal": false
       },
@@ -81,7 +81,7 @@
             "front": []
           },
           "chosen": "d",
-          "eye": "front"
+          "eye": null
         },
         "goal": true
       }
@@ -96,7 +96,7 @@
             "front": ["1-1"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": false
       },
@@ -109,7 +109,7 @@
             "front": ["1-1", "2-1"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": false
       },
@@ -122,7 +122,7 @@
             "front": ["1-1", "2-1", "2-2"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": false
       },
@@ -135,7 +135,7 @@
             "front": ["1-1", "2-1", "2-2", "3-1"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": false
       },
@@ -148,7 +148,7 @@
             "front": ["1-1", "2-1", "2-2", "3-1", "3-2"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": false
       },
@@ -161,7 +161,7 @@
             "front": ["1-1", "2-1", "2-2", "2-3", "3-1", "3-2"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": true
       },
@@ -174,7 +174,7 @@
             "front": ["1-1", "2-1", "2-2", "2-3", "3-1", "3-2", "3-3"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": false
       },
@@ -187,7 +187,7 @@
             "front": ["1-1", "2-1", "2-2", "2-3", "3-1", "3-2"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": true
       }

@@ -46,7 +46,7 @@
         "top": []
       },
       "chosen": null,
-      "eye": "front"
+      "eye": null
     },
     "goal": false
   },
@@ -61,7 +61,7 @@
             "top": ["1-2"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": false
       },
@@ -74,7 +74,7 @@
             "top": ["1-2", "2-2"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": false
       },
@@ -87,7 +87,7 @@
             "top": ["1-1", "1-2", "2-2"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": false
       },
@@ -100,7 +100,7 @@
             "top": ["1-1", "1-2", "2-1", "2-2"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": false
       },
@@ -113,7 +113,7 @@
             "top": ["1-1", "1-2", "2-1", "2-2", "3-1"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": false
       },
@@ -126,7 +126,7 @@
             "top": ["1-1", "1-2", "2-2", "3-1"]
           },
           "chosen": null,
-          "eye": "front"
+          "eye": null
         },
         "goal": true
       }

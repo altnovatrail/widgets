@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R98.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R99.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2048,12 +2048,12 @@
 
 ## The kind `solids`
 
-**R94. The kind `solids` is a scene of its own, read by `kinds/solids/scene.ts` with no registry: a building of cube towers, rows from the back, 1 or 2 rows of 1 to 5 places, a tower of 0 to 4 cubes, 1 to 10 cubes in all — one set of bounds for the topics `views` and `cubes-and-dice` —; views, each a grid to paint, a view asked or a view given; Pip's box, pictures of the building from a side or from above, no two alike; the scene's words; the sides the panel keeps room for; and the goal `view`, which picture shows the building from a side or from above, read off the towers with no search, its key the picture's part, `["box-b"]`, its witness the tower that makes each column and the others. A tap paints or empties a square of a grid to paint, `{"paint": "view-front-2-1"}`, by the square's part, and chooses a picture, `{"choose": "b"}`; the state is the squares painted on every grid to paint, sorted, the picture chosen and the eye, `front`. A state meets the goal where the picture is chosen or a grid of that side is painted as the view shows. The limits are line's, 5 000 states and work of 10 000 000. The schema is 1.0.**
+**R94. The kind `solids` is a scene of its own, read by `kinds/solids/scene.ts` with no registry: a building of cube towers, rows from the back, 1 or 2 rows of 1 to 5 places, a tower of 0 to 4 cubes, 1 to 10 cubes in all — one set of bounds for the topics `views` and `cubes-and-dice` —; views, each a grid to paint, a view asked or a view given; Pip's box, pictures of the building from a side or from above, no two alike; the scene's words; the sides the panel keeps room for; and the goal `view`, which picture shows the building from a side or from above, read off the towers with no search, its key the picture's part, `["box-b"]`, its witness the tower that makes each column and the others. A tap paints or empties a square of a grid to paint, `{"paint": "view-front-2-1"}`, by the square's part, and chooses a picture, `{"choose": "b"}`; the state is the squares painted on every grid to paint, sorted, the picture chosen and the eye, `null` until the building is looked at from a side. A state meets the goal where the picture is chosen or a grid of that side is painted as the view shows. The limits are line's, 5 000 states and work of 10 000 000. The schema is 1.0.**
 
 - **The bounds** are the largest building of either topic — a row of five towers, a tower of four, ten cubes —, beside the lesson of views' two rows of three; a third row is refused, as no task lays one.
 - **A grid to paint** has a column for each place or row as the eye meets them, as high as the building's tallest tower, or from above a row of squares for each row of the building, 1 the front; each square is free, so a square in the air is a state the lesson rings.
 - **A view's ID** ends in no two numbers, so that no view's part is a square's of another view, and a view given with no side named has a label, its only caption.
-- **The state** keeps a list for every grid to paint, empty at the start, sorted by column and level, so one position is one JSON, and the eye beside it, which the move that turns the building will change.
+- **The state** keeps a list for every grid to paint, empty at the start, sorted by column and level, so one position is one JSON, and the eye beside it, which only the move that turns the building changes.
 
 — *Why:* spec's briefs of the lessons of views and of cubes and dice set out the scene, the parts, the moves and the state, and leave the bounds to the kind; one set of bounds serves both topics with one schema and one drawing, and the drawing lays its sizes once for the largest building a lesson may lay. A grid of free squares is what the brief's second step checks, Pip ringing a square in the air. A square's part is what a tap hits and the tutor reads, so the move needs no second member. Every grid's list kept from the start gives a step that expects a state one form whatever the child painted, and the eye kept now keeps the state's form when `look` turns the building. The graph of every way of painting a grid is what a hint walks: the brief's task of its own stage, a grid of three columns by three squares beside five pictures, is 3,072 states, past `cells`' 3 000, and within line's limits, which were measured within a second on the stand-in for a phone. A picture's part is the one form a tap gives, as line's box gives it, so `modules`' gate maps it to the option by the order the task lays them.
 
@@ -2126,3 +2126,28 @@
 - the ten pictures the topic weighs and `cells` did not list kept out of cells — a list of exceptions to the one set the two kinds share.
 
 — *Consequence:* `drawing/line/pictures.ts`; `drawing/line/text.ts`; `kinds/line/things.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/vectors/`; `kinds/balance/scene.ts`; `kinds/balance/schema.ts`; `kinds/balance/kind.test.ts`; `kinds/cells/things.ts`; `kinds/cells/registry.ts`; `kinds/cells/set.test.ts`; `kinds/cells/cells.schema.json`; `docs/architecture.md`.
+
+## Sides, buildings and the eye of `solids`
+
+**R98. A thing of Pip's box of `solids` may be, beside a picture, a side in words, `{"id": "back", "side": "back"}`, its label or the scene's caption of the side, or a building, `{"id": "a", "rows": […]}`, with `"front": "left"` where the task draws it with its front at the left, its rows written as from the front. Two goals join `view`, read off the scene with no search, their key the thing's part: `{"side": "ben"}`, the side of the box from which the building shows `ben`, a view given with no side named; and `{"building": true}`, the building of the box that gives every view of a scene that lays no building of its own, each view given from a side named or from above. A scene may name a view given from a side, `"look": "ben"`; then the move `{"look": "back"}` puts the eye at the front, back, left or right, the state's `eye`, `null` until a look, and `eyeView` gives the panel the eye's view and the column to ring beside `ben`. The schema is 1.1.**
+
+- **Things alike** are refused by what they are — the same side, the same towers —, a label and a front aside; a side with no label needs the scene's caption of it.
+- **One answer.** Two sides that show the view, as a building alike from the front and from behind, or two buildings that give every view, refuse the scene at the box, as no thing that answers does.
+- **A scene of the goal of a building** lays no tower and no grid: a building beside the goal, a view to paint, a view asked, a view with no side named and `look` are refused; the witness is what makes each view in the answer's building, by the view's ID.
+- **The eye.** Before a look the building is drawn from the front and nothing is laid; a look from the front lays the view from the front, so the fork's option "in front" is a state of its own. The same side again leaves the state; a look from above is refused, `no-side`, and on a scene that names no view, `op-not-in-scene`.
+- **The ring** is the place of a column one view lacks where their lengths differ, else the first column whose height differs, else none.
+
+— *Why:* spec's brief of the lesson of views asks the goals of a side and of a building, and the move `look` that the fork's options play; the eight tasks of the topic `views` that wait for them lay their options as sides in words and as buildings, two of them "with its front on the left", a fact of the picture that the widget can only read off the scene. A building goal's scene with no building keeps the answer out of what the panel draws and the tutor reads. A state at the start that is no look keeps the fork's start from laying the front view before the child chooses. The looks are moves of the graph only where the scene names a view, since on a task's grid of nine squares beside five pictures they would multiply 3,072 states by five, past the kind's limit. The brief's fork rings the place of Ben's third column, which the right side lacks, though its first columns differ too.
+
+— *Rejected:*
+- the front at the left only in the drawing, by the task — the widget sees the scene alone;
+- a turned building's rows written as drawn — two writings of one building, which the goal would turn back;
+- the scene's building as the answer of the goal of a building, hidden by the drawing — the scene would hold its answer;
+- the eye `front` at the start — the fork's option "in front" would be the start, its view laid before any choice or never;
+- a member `looked` beside the eye — two members for one fact;
+- `look` on every scene — the graph of a task's grid past the limit;
+- `{"look": {"from": "back"}}` — two levels where the side alone names the move, as `paint` and `choose` take their value;
+- the first column that differs, whatever the lengths — not the ring the brief draws;
+- a goal of a side on a view whose side is named — a scene that tells its answer.
+
+— *Consequence:* `kinds/solids/scene.ts`; `kinds/solids/views.ts`; `kinds/solids/kind.ts`; `kinds/solids/schema.ts`; `kinds/solids/solids.schema.json`; `kinds/solids/kind.test.ts`; `kinds/solids/vectors/*.json`; `docs/architecture.md`.

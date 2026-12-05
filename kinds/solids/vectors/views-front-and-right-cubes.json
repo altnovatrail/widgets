@@ -1,0 +1,103 @@
+{
+  "description": "The task views-front-and-right-cubes: Yuki's views of one building, from the front columns of 1, 1 and 2, from the right 1 and 2; each building of Pip's box drawn with its front at the left. From the right two rows, the front 1 high and the back 2: E, the back row 0, 0 and 2 cubes, the front row 1, 1 and 1. A is one row; B is 1, 2 and 2 from the front, C's back tower is 3, and D, turned round, is 2, 1 and 1.",
+  "scene": {
+    "views": [
+      {
+        "id": "front",
+        "from": "front",
+        "shows": [1, 1, 2]
+      },
+      {
+        "id": "right",
+        "from": "right",
+        "shows": [1, 2]
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "rows": [[1, 1, 2]],
+        "front": "left"
+      },
+      {
+        "id": "b",
+        "rows": [[0, 2, 2], [1, 1, 0]],
+        "front": "left"
+      },
+      {
+        "id": "c",
+        "rows": [[0, 0, 3], [1, 1, 1]],
+        "front": "left"
+      },
+      {
+        "id": "d",
+        "rows": [[1, 1, 1], [2, 0, 0]],
+        "front": "left"
+      },
+      {
+        "id": "e",
+        "rows": [[0, 0, 2], [1, 1, 1]],
+        "front": "left"
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "front": "From the front",
+      "right": "From the right"
+    },
+    "goal": {
+      "building": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "d"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "d",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "e"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "e",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-e"],
+    "asks": "parts",
+    "witness": {
+      "views": {
+        "front": {
+          "columns": ["front-1", "front-2", "back-3"],
+          "others": ["front-3"]
+        },
+        "right": {
+          "columns": ["front-3", "back-3"],
+          "others": ["front-1", "front-2"]
+        }
+      }
+    }
+  }
+}

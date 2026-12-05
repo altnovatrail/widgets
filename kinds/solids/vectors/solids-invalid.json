@@ -72,16 +72,16 @@
         "message": "a view to paint, asked or given: paint, ask, shows or top"
       },
       {
-        "path": "/box",
-        "message": "an array of 1 to 5 items"
-      },
-      {
         "path": "/words/below",
         "message": "no member of this name is allowed here"
       },
       {
         "path": "/words/arrow",
         "message": "words of 1 to 32 characters, not only spaces"
+      },
+      {
+        "path": "/box",
+        "message": "an array of 1 to 5 items"
       },
       {
         "path": "/room/0",

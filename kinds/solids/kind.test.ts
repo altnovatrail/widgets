@@ -5,10 +5,10 @@ import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
 import { limit, solids } from "./index.ts";
-import type { Move, Scene, State } from "./kind.ts";
+import { eyeView, type Move, type Scene, type State } from "./kind.ts";
 import { schemaId, solidsSchema, version } from "./schema.ts";
 import handles from "./solids.handles.json" with { type: "json" };
-import { gridOf, makersOf, sideView, squaresOf, topView, towerPart } from "./views.ts";
+import { gridOf, makersOf, ringOf, sideView, squaresOf, topView, towerPart } from "./views.ts";
 
 const read = (input: unknown): Scene => {
   const r = solids.read(input);
@@ -120,12 +120,12 @@ describe("the rules", () => {
   const scene = read(key);
   const start = solids.start(scene);
 
-  test("start with nothing painted and nothing chosen, the building seen from the front", () => {
-    expect(start).toEqual({ painted: { front: [] }, chosen: null, eye: "front" });
+  test("start with nothing painted, nothing chosen and no eye, the building drawn from the front", () => {
+    expect(start).toEqual({ painted: { front: [] }, chosen: null, eye: null });
     expect(solids.start(read(without(key, "views")))).toEqual({
       painted: {},
       chosen: null,
-      eye: "front",
+      eye: null,
     });
   });
 
@@ -229,6 +229,237 @@ describe("the reading", () => {
     expect(ben.views).toEqual([
       { id: "ben", shows: [2, 3, 1], from: null, label: "Ben's picture" },
     ]);
+  });
+});
+
+// The fork of the lesson of views: the back row 1, 0 and 2 cubes, the front row 0, 3 and 1, and
+// Ben's picture beside it, the view the eye's view is laid beside.
+const fork = {
+  building: {
+    rows: [
+      [1, 0, 2],
+      [0, 3, 1],
+    ],
+  },
+  views: [{ id: "ben", shows: [2, 3, 1], label: "Ben's picture" }],
+  words: { arrow: "Front" },
+  look: "ben",
+};
+
+describe("the eye", () => {
+  const scene = read(fork);
+  const start = solids.start(scene);
+  const look = (side: string) => {
+    const played = solids.play(scene, start, { look: side } as Move, at);
+    if (!played.ok) throw new Error(played.reason);
+    return played.state;
+  };
+
+  test("rings the first column that differs, or the place of a column one view lacks", () => {
+    expect(ringOf([1, 3, 2], [2, 3, 1])).toBe(1);
+    expect(ringOf([3, 2], [2, 3, 1])).toBe(3);
+    expect(ringOf([2, 3, 1, 1], [2, 3, 1])).toBe(4);
+    expect(ringOf([2, 3, 1], [2, 3, 1])).toBeNull();
+  });
+
+  test("lays nothing before a look, and the eye's view beside Ben's after one", () => {
+    expect(start.eye).toBeNull();
+    expect(eyeView(scene, start)).toBeNull();
+    expect(eyeView(scene, look("front"))).toEqual({ view: "ben", shows: [1, 3, 2], ring: 1 });
+    expect(eyeView(scene, look("right"))).toEqual({ view: "ben", shows: [3, 2], ring: 3 });
+    expect(eyeView(scene, look("back"))).toEqual({ view: "ben", shows: [2, 3, 1], ring: null });
+    expect(eyeView(scene, look("left"))).toEqual({ view: "ben", shows: [2, 3], ring: 3 });
+  });
+
+  test("lists the four sides after the box, and refuses a look where the scene names no view", () => {
+    expect(solids.moves(scene, start)).toEqual(
+      ["front", "back", "left", "right"].map((side) => ({ look: side })),
+    );
+    const plain = read(key);
+    expect(solids.play(plain, solids.start(plain), { look: "back" }, at)).toEqual({
+      ok: false,
+      reason: "op-not-in-scene",
+    });
+    expect(
+      solids.play(scene, { ...start, eye: "back" }, { look: "top" } as unknown as Move, at),
+    ).toEqual({ ok: false, reason: "no-side" });
+    // An eye on a scene that names no view to look at is none of its states.
+    expect(
+      solids.play(plain, { ...solids.start(plain), eye: "back" }, { choose: "a" }, at),
+    ).toEqual({ ok: false, reason: "not-a-state" });
+    expect(eyeView(plain, { ...solids.start(plain), eye: "back" })).toBeNull();
+  });
+
+  test("refuses a view to look at that is no view given from a side", () => {
+    expect(errorsOf({ ...fork, look: "q" })).toEqual([
+      { path: "/look", message: "a view given from a side, of the building laid" },
+    ]);
+    const asked = {
+      ...fork,
+      views: [{ id: "q", from: "front", ask: true, label: "?" }],
+      look: "q",
+    };
+    expect(errorsOf(asked)).toEqual([
+      { path: "/look", message: "a view given from a side, of the building laid" },
+    ]);
+    expect(errorsOf({ ...fork, look: "Ben" })).toEqual([
+      { path: "/look", message: "an ID in kebab-case, at most 12 characters" },
+    ]);
+  });
+});
+
+// The task views-hana-draws-a-side: Hana's drawing of two columns, from the left.
+const hana = {
+  building: {
+    rows: [
+      [0, 1, 3],
+      [2, 1, 0],
+    ],
+  },
+  views: [{ id: "hana", shows: [3, 2], label: "Hana's drawing" }],
+  box: [
+    { id: "front", side: "front" },
+    { id: "right", side: "right", label: "right" },
+    { id: "top", side: "top" },
+    { id: "left", side: "left" },
+  ],
+  words: { arrow: "Front", front: "front", top: "top", left: "left" },
+  goal: { side: "hana" },
+};
+
+describe("the goal of a side", () => {
+  test("is the side of the box whose view is the one given, met where it is chosen", () => {
+    const scene = read(hana);
+    expect(scene.answer?.thing).toBe("left");
+    const chosen = (id: string) => ({ ...solids.start(scene), chosen: id });
+    expect(solids.meets(scene, chosen("left"))).toBe(true);
+    expect(solids.meets(scene, chosen("right"))).toBe(false);
+    expect(proofJson(prove(solids, hana, "0"))).toMatchObject({ key: ["box-left"] });
+  });
+
+  test("refuses a box with no side that answers, or two, and a view whose side is named", () => {
+    expect(errorsOf({ ...hana, box: hana.box.slice(0, 3) })).toEqual([
+      { path: "/box", message: 'the side the view "hana" is seen from' },
+    ]);
+    const row = {
+      ...hana,
+      building: { rows: [[1, 2, 1]] },
+      views: [{ id: "hana", shows: [1, 2, 1], label: "x" }],
+    };
+    expect(
+      errorsOf({ ...row, box: [...hana.box, { id: "back", side: "back", label: "back" }] }),
+    ).toEqual([
+      { path: "/box", message: "one thing alone that answers the goal, not front and back" },
+    ]);
+    expect(errorsOf({ ...hana, views: [{ id: "hana", from: "left", shows: [3, 2] }] })).toEqual([
+      { path: "/goal/side", message: "a view given from a side the scene does not name" },
+    ]);
+    expect(errorsOf({ ...hana, goal: { side: "nobody" } })).toEqual([
+      { path: "/goal/side", message: "a view given from a side the scene does not name" },
+    ]);
+  });
+
+  test("refuses a goal of no member, of two, and of a building that is not true", () => {
+    expect(errorsOf({ ...hana, goal: {} })).toEqual([
+      { path: "/goal", message: "one member: view, side or building" },
+    ]);
+    expect(errorsOf({ ...hana, goal: { side: "hana", view: "left" } })).toEqual([
+      { path: "/goal", message: "one member: view, side or building" },
+    ]);
+    expect(errorsOf({ ...without(hana, "building"), goal: { building: 1 } })).toContainEqual({
+      path: "/goal/building",
+      message: "true",
+    });
+    expect(errorsOf({ ...hana, goal: { side: "Hana" } })).toContainEqual({
+      path: "/goal/side",
+      message: "an ID in kebab-case, at most 12 characters",
+    });
+    // A building that is not true is that error alone: the scene's building is still its own.
+    expect(errorsOf({ ...hana, goal: { building: false } })).toEqual([
+      { path: "/goal/building", message: "true" },
+    ]);
+    expect(errorsOf({ ...hana, goal: { side: "a".repeat(13) } })).toEqual([
+      { path: "/goal/side", message: "an ID in kebab-case, at most 12 characters" },
+    ]);
+    // A view the reading refused is said once, not again where the goal or the look names it.
+    const bad = { ...hana, views: [{ id: "hana", shows: [3, 9], label: "Hana's drawing" }] };
+    expect(errorsOf(bad)).toEqual([
+      { path: "/views/0/shows/1", message: "a whole number from 0 to 4" },
+    ]);
+    expect(errorsOf({ ...bad, look: "hana" })).toEqual([
+      { path: "/views/0/shows/1", message: "a whole number from 0 to 4" },
+    ]);
+  });
+});
+
+// The task views-front-and-left-two-rows: Leila's views from the front and from the left.
+const leila = {
+  views: [
+    { id: "front", from: "front", shows: [2, 1, 3] },
+    { id: "left", from: "left", shows: [3, 2] },
+  ],
+  box: [
+    {
+      id: "a",
+      rows: [
+        [1, 0, 3],
+        [2, 1, 0],
+      ],
+      front: "left",
+    },
+    { id: "d", rows: [[1, 0, 3]] },
+  ],
+  words: { arrow: "Front", front: "From the front", left: "From the left" },
+  goal: { building: true },
+};
+
+describe("the goal of a building", () => {
+  test("lays no building, and is the building of the box that gives every view", () => {
+    const scene = read(leila);
+    expect(scene.rows).toBeNull();
+    expect(scene.box[0]).toEqual({ id: "a", rows: leila.box[0]?.rows, front: "left" });
+    expect(scene.answer?.thing).toBe("a");
+    expect(solids.start(scene)).toEqual({ painted: {}, chosen: null, eye: null });
+    expect(solids.meets(scene, { painted: {}, chosen: "a", eye: null })).toBe(true);
+    expect(solids.meets(scene, { painted: {}, chosen: "d", eye: null })).toBe(false);
+  });
+
+  test("refuses a building beside it, a view it cannot read, no views, and no building that fits", () => {
+    expect(errorsOf({ ...leila, building: { rows: [[1]] } })).toEqual([
+      { path: "/building", message: "no building: the goal asks which building it is" },
+    ]);
+    expect(errorsOf({ ...leila, views: [{ id: "ben", shows: [3, 2], label: "Ben's" }] })).toEqual([
+      { path: "/views/0", message: "a view given from a side named or from above" },
+    ]);
+    expect(errorsOf(without(leila, "views"))).toEqual([
+      { path: "", message: 'the member "views" is missing: the building gives them' },
+    ]);
+    expect(errorsOf({ ...leila, box: leila.box.slice(1) })).toEqual([
+      { path: "/box", message: "a building that gives every view" },
+    ]);
+    expect(errorsOf({ ...leila, look: "front" })).toContainEqual({
+      path: "/look",
+      message: "a view given from a side, of the building laid",
+    });
+    expect(errorsOf(without(without(leila, "goal"), "box"))).toEqual([
+      { path: "", message: 'the member "building" is missing' },
+    ]);
+  });
+
+  test("refuses things alike — the same side twice, the same building twice — and a front not left", () => {
+    expect(
+      errorsOf({ ...leila, box: [...leila.box, { id: "e", rows: [[1, 0, 3]], front: "left" }] }),
+    ).toEqual([{ path: "/box/2", message: "a thing unlike every other of the box" }]);
+    expect(
+      errorsOf({ ...hana, box: [...hana.box, { id: "f", side: "front", label: "front" }] }),
+    ).toEqual([{ path: "/box/4", message: "a thing unlike every other of the box" }]);
+    expect(
+      errorsOf({ ...leila, box: [{ ...leila.box[0], front: "right" }, leila.box[1]] }),
+    ).toEqual([{ path: "/box/0/front", message: "left" }]);
+    expect(errorsOf({ ...hana, box: [{ id: "x", side: "front", label: " " }] })).toContainEqual({
+      path: "/box/0/label",
+      message: "words of 1 to 32 characters, not only spaces",
+    });
   });
 });
 
@@ -421,6 +652,86 @@ describe("the schema", () => {
       false,
       false,
     ],
+    ["the fork, a view to look at", fork, true, true],
+    ["a view to look at with no building", { ...without(fork, "building") }, false, false],
+    [
+      "a view to look at that is asked",
+      { ...fork, look: "ben", views: [{ id: "ben", from: "front", ask: true, label: "?" }] },
+      true,
+      false,
+    ],
+    ["the goal of a side", hana, true, true],
+    ["a side of no name", { ...hana, box: [{ id: "a", side: "below" }] }, false, false],
+    [
+      "a side with words of a building",
+      { ...hana, box: [{ id: "a", side: "left", rows: [[1]] }] },
+      false,
+      false,
+    ],
+    [
+      "a goal of a side whose view names its side",
+      { ...hana, views: [{ id: "hana", from: "left", shows: [3, 2] }] },
+      true,
+      false,
+    ],
+    [
+      "a side with no caption",
+      { ...hana, box: [...hana.box, { id: "back", side: "back" }] },
+      true,
+      false,
+    ],
+    ["the goal of a building", leila, true, true],
+    ["a goal of a building beside a building", { ...leila, building: { rows } }, false, false],
+    ["a goal of a building with no views", without(leila, "views"), false, false],
+    [
+      "a goal of a building with a view to paint",
+      { ...leila, views: [{ id: "v", from: "top", paint: true }] },
+      false,
+      false,
+    ],
+    [
+      "a goal of a building with a view of no side",
+      { ...leila, views: [{ id: "v", shows: [3, 2], label: "Ann's" }] },
+      false,
+      false,
+    ],
+    [
+      "a goal of a building and of a side",
+      { ...leila, goal: { building: true, side: "front" } },
+      false,
+      false,
+    ],
+    [
+      "a goal of a building that is not true",
+      { ...leila, goal: { building: false } },
+      false,
+      false,
+    ],
+    [
+      "a building of the box drawn with its front at the right",
+      { ...leila, box: [{ id: "a", rows: [[1]], front: "right" }] },
+      false,
+      false,
+    ],
+    [
+      "a building of the box of a third row",
+      { ...leila, box: [{ id: "a", rows: [[1], [1], [1]] }] },
+      false,
+      false,
+    ],
+    ["no building and no goal", without(key, "building"), false, false],
+    [
+      "two buildings alike",
+      { ...leila, box: [leila.box[1], { ...leila.box[1], id: "e" }] },
+      true,
+      false,
+    ],
+    [
+      "a building of the box of eleven cubes",
+      { ...leila, box: [{ id: "a", rows: [[4, 4, 3]] }] },
+      true,
+      false,
+    ],
   ];
 
   test.each(samples)("takes %s as the kind reads it", (_name, scene, schema, kind) => {
@@ -442,7 +753,7 @@ describe("the schema", () => {
       { paint: "view-front-6-1" },
       { paint: "front-1-1" },
       { choose: "A" },
-      { look: "back" },
+      { look: "top" },
       { choose: "a", paint: "view-front-1-1" },
       { choose: "a", more: 1 },
       { paint: `view-${"a".repeat(13)}-1-1` },
@@ -453,7 +764,7 @@ describe("the schema", () => {
       { painted: {}, chosen: null },
       { painted: { front: ["1-5"] }, chosen: null, eye: "front" },
       { painted: { front: ["1-1", "1-1"] }, chosen: null, eye: "front" },
-      { painted: {}, chosen: null, eye: "back" },
+      { painted: {}, chosen: null, eye: "top" },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }

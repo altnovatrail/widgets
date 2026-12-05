@@ -1,0 +1,96 @@
+{
+  "description": "The task views-building-from-two-sides: Zara's two views of one building, from above two rows of squares, the back row filled in the middle and on the right, the front row on the left and in the middle, and from the right columns of 1 and 2. The scene lays no building of its own: the goal asks which building of Pip's box gives both views, A, the back row 0, 2 and 1 cubes, the front row 1, 1 and 0. B swaps the rows' heights from the right, C and E fail from above, D is 1 high at the back. The key is the building's part, its witness what makes each view of it.",
+  "scene": {
+    "views": [
+      {
+        "id": "top",
+        "top": [[0, 1, 1], [1, 1, 0]]
+      },
+      {
+        "id": "right",
+        "from": "right",
+        "shows": [1, 2]
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "rows": [[0, 2, 1], [1, 1, 0]]
+      },
+      {
+        "id": "b",
+        "rows": [[0, 1, 1], [2, 1, 0]]
+      },
+      {
+        "id": "c",
+        "rows": [[0, 2, 1], [1, 1, 1]]
+      },
+      {
+        "id": "d",
+        "rows": [[0, 1, 1], [1, 1, 0]]
+      },
+      {
+        "id": "e",
+        "rows": [[0, 2, 1], [0, 1, 0]]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "top": "From above",
+      "right": "From the right"
+    },
+    "goal": {
+      "building": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "b",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-a"],
+    "asks": "parts",
+    "witness": {
+      "views": {
+        "top": {
+          "rows": [[null, "back-2", "back-3"], ["front-1", "front-2", null]]
+        },
+        "right": {
+          "columns": ["front-2", "back-2"],
+          "others": ["back-3", "front-1"]
+        }
+      }
+    }
+  }
+}

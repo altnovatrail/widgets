@@ -30,7 +30,7 @@
     "state": {
       "painted": {},
       "chosen": null,
-      "eye": "front"
+      "eye": null
     },
     "goal": false
   },
@@ -43,7 +43,7 @@
         "state": {
           "painted": {},
           "chosen": "a",
-          "eye": "front"
+          "eye": null
         },
         "goal": false
       },
@@ -54,7 +54,7 @@
         "state": {
           "painted": {},
           "chosen": "b",
-          "eye": "front"
+          "eye": null
         },
         "goal": true
       }

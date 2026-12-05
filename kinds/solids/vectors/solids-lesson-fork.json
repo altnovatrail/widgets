@@ -1,0 +1,96 @@
+{
+  "description": "The fork of the lesson of views: two rows, the back row 1, 0 and 2 cubes, the front row 0, 3 and 1; Ben's picture beside it, no side named, columns of 2, 3 and 1, the view the eye's view is laid beside. Each option plays look from the start: in front, the view 1, 3 and 2, its first column ringed; at the right side, 3 and 2, the place of Ben's third column ringed; behind, 2, 3 and 1, nothing ringed. The same side again leaves the state; a look from above is no side, and a look on a scene that names no view to look at is refused. The scene has no goal: the circle after it is a mark.",
+  "scene": {
+    "building": {
+      "rows": [[1, 0, 2], [0, 3, 1]]
+    },
+    "views": [
+      {
+        "id": "ben",
+        "shows": [2, 3, 1],
+        "label": "Ben's picture"
+      }
+    ],
+    "words": {
+      "arrow": "Front"
+    },
+    "room": ["front", "right", "back"],
+    "look": "ben"
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "look": "front"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "look": "front"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": "front"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "look": "right"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": "right"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "look": "back"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": "back"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "look": "top"
+        },
+        "refused": "no-side"
+      },
+      {
+        "move": {
+          "look": 1
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

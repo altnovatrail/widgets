@@ -1,31 +1,17 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/solids/1.0/solids.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/solids/1.1/solids.schema.json",
   "title": "A scene of the widget kind solids",
-  "description": "A building of cubes on a floor of squares, its towers in one or two rows with an arrow at the front; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; Pip's box, the pictures a tap chooses among; the scene's words for the arrow and the captions; the sides the panel keeps room for; and at most one goal, which picture of the box shows the building from a side or from above. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A building of cubes on a floor of squares, its towers in one or two rows with an arrow at the front; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; Pip's box, the things a tap chooses among, pictures of the building, sides and buildings; the scene's words for the arrow and the captions; the sides the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, or which building gives every view the scene lays, a scene that lays no building of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "building": {
-      "description": "The building, with an arrow at its front.",
+      "description": "The building, with an arrow at its front; none where the goal asks which building it is.",
       "type": "object",
       "properties": {
         "rows": {
-          "description": "Its towers: rows from the back, 2 at most, the front row last, each of as many places from the left, each place how many cubes stand on its square; 1 to 10 cubes in all.",
-          "type": "array",
-          "items": {
-            "description": "A row of towers, places from the left.",
-            "type": "array",
-            "items": {
-              "description": "How many cubes stand on the place's square.",
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 4
-            },
-            "minItems": 1,
-            "maxItems": 5
-          },
-          "minItems": 1,
-          "maxItems": 2
+          "description": "Its towers.",
+          "$ref": "#/$defs/rows"
         }
       },
       "required": [
@@ -199,10 +185,10 @@
       "maxItems": 4
     },
     "box": {
-      "description": "Pip's box: the pictures a tap chooses among, in the order the box shows them and a task lays its options, no two alike; each its part box-<id>.",
+      "description": "Pip's box: the things a tap chooses among, in the order the box shows them and a task lays its options, no two alike; each its part box-<id>.",
       "type": "array",
       "items": {
-        "description": "A picture of a building, by an ID of its own.",
+        "description": "A picture of a building, a side or a building, by an ID of its own.",
         "oneOf": [
           {
             "description": "A view from a side.",
@@ -238,6 +224,53 @@
             "required": [
               "id",
               "top"
+            ]
+          },
+          {
+            "description": "A side, or above, in words: its label, or the scene's caption of it.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The side's ID.",
+                "$ref": "#/$defs/id"
+              },
+              "side": {
+                "description": "The side, or above.",
+                "$ref": "#/$defs/from"
+              },
+              "label": {
+                "description": "The side's words in the lesson's language.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "id",
+              "side"
+            ]
+          },
+          {
+            "description": "A building.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The building's ID.",
+                "$ref": "#/$defs/id"
+              },
+              "rows": {
+                "description": "Its towers.",
+                "$ref": "#/$defs/rows"
+              },
+              "front": {
+                "description": "Where its front is drawn: at the left, as a task's pictures may lay a building; at the bottom where left out.",
+                "const": "left"
+              }
+            },
+            "required": [
+              "id",
+              "rows"
             ]
           }
         ],
@@ -309,30 +342,123 @@
       "maxItems": 5,
       "uniqueItems": true
     },
+    "look": {
+      "description": "The view given from a side that the eye's view is laid beside, its first column that differs ringed, once the move look puts the eye at a side; with it the building may be looked at.",
+      "$ref": "#/$defs/id"
+    },
     "goal": {
-      "description": "Which picture of Pip's box shows the building from a side or from above. Its answer is read off the scene with no search, and a state meets the goal where that picture is chosen, or where a grid of that side is painted as the view shows.",
-      "type": "object",
-      "properties": {
-        "view": {
-          "description": "The side, or above.",
-          "$ref": "#/$defs/from"
+      "description": "Which thing of Pip's box answers: the picture of a side, the side a view is seen from, or the building of the views. Its answer is read off the scene with no search, and a state meets the goal where that thing is chosen, or, for a picture, where a grid of that side is painted as the view shows.",
+      "oneOf": [
+        {
+          "description": "The picture of a side.",
+          "$ref": "#/$defs/view-goal"
+        },
+        {
+          "description": "The side of a view.",
+          "$ref": "#/$defs/side-goal"
+        },
+        {
+          "description": "The building of the views.",
+          "$ref": "#/$defs/building-goal"
         }
-      },
-      "required": [
-        "view"
       ],
       "unevaluatedProperties": false
     }
   },
   "required": [
-    "building",
     "words"
   ],
   "dependentRequired": {
     "goal": [
       "box"
+    ],
+    "look": [
+      "building"
     ]
   },
+  "oneOf": [
+    {
+      "description": "A building, and no goal of a building.",
+      "properties": {
+        "building": {
+          "description": "The building."
+        }
+      },
+      "required": [
+        "building"
+      ],
+      "not": {
+        "properties": {
+          "goal": {
+            "description": "The goal of a building.",
+            "$ref": "#/$defs/building-goal",
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "The goal of a building, no building, and views each given from a side named or from above, which the building of the box gives.",
+      "properties": {
+        "goal": {
+          "description": "The goal of a building.",
+          "$ref": "#/$defs/building-goal",
+          "unevaluatedProperties": false
+        },
+        "views": {
+          "description": "The views given.",
+          "items": {
+            "description": "A view given from a side named or from above.",
+            "anyOf": [
+              {
+                "description": "From a side named.",
+                "properties": {
+                  "shows": {
+                    "description": "Its columns."
+                  },
+                  "from": {
+                    "description": "Its side."
+                  }
+                },
+                "required": [
+                  "shows",
+                  "from"
+                ]
+              },
+              {
+                "description": "From above.",
+                "properties": {
+                  "top": {
+                    "description": "Its squares."
+                  }
+                },
+                "required": [
+                  "top"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "goal",
+        "views"
+      ],
+      "not": {
+        "properties": {
+          "building": {
+            "description": "The building."
+          }
+        },
+        "required": [
+          "building"
+        ]
+      }
+    }
+  ],
   "unevaluatedProperties": false,
   "$defs": {
     "id": {
@@ -357,6 +483,63 @@
         "left",
         "right",
         "top"
+      ]
+    },
+    "rows": {
+      "description": "A building's towers: rows from the back, 2 at most, the front row last, each of as many places from the left, each place how many cubes stand on its square; 1 to 10 cubes in all.",
+      "type": "array",
+      "items": {
+        "description": "A row of towers, places from the left.",
+        "type": "array",
+        "items": {
+          "description": "How many cubes stand on the place's square.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "minItems": 1,
+        "maxItems": 5
+      },
+      "minItems": 1,
+      "maxItems": 2
+    },
+    "view-goal": {
+      "description": "Which picture of the box shows the building from a side or from above: met where it is chosen, or where a grid of that side is painted as the view shows.",
+      "type": "object",
+      "properties": {
+        "view": {
+          "description": "The side, or above.",
+          "$ref": "#/$defs/from"
+        }
+      },
+      "required": [
+        "view"
+      ]
+    },
+    "side-goal": {
+      "description": "Which side of the box names where a view given with no side named is seen from: met where it is chosen.",
+      "type": "object",
+      "properties": {
+        "side": {
+          "description": "The view's ID.",
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "side"
+      ]
+    },
+    "building-goal": {
+      "description": "Which building of the box gives every view the scene lays: met where it is chosen.",
+      "type": "object",
+      "properties": {
+        "building": {
+          "description": "The building asked.",
+          "const": true
+        }
+      },
+      "required": [
+        "building"
       ]
     },
     "shows": {
@@ -396,7 +579,7 @@
       "pattern": "^[1-5]-[1-4]$"
     },
     "move": {
-      "description": "A tap on a square of a grid to paint, which paints it or empties it, or on a picture of Pip's box, which chooses it, the one chosen again let go.",
+      "description": "A tap on a square of a grid to paint, which paints it or empties it, or on a thing of Pip's box, which chooses it, the one chosen again let go; or the eye put at a side, on a scene that names a view to look at.",
       "oneOf": [
         {
           "description": "A tap on a square of a grid to paint.",
@@ -415,11 +598,11 @@
           "maxProperties": 1
         },
         {
-          "description": "A tap on a picture of Pip's box.",
+          "description": "A tap on a thing of Pip's box.",
           "type": "object",
           "properties": {
             "choose": {
-              "description": "The picture, by its ID.",
+              "description": "The thing, by its ID.",
               "$ref": "#/$defs/id"
             }
           },
@@ -427,11 +610,30 @@
             "choose"
           ],
           "maxProperties": 1
+        },
+        {
+          "description": "The eye put at a side.",
+          "type": "object",
+          "properties": {
+            "look": {
+              "description": "The side.",
+              "enum": [
+                "front",
+                "back",
+                "left",
+                "right"
+              ]
+            }
+          },
+          "required": [
+            "look"
+          ],
+          "maxProperties": 1
         }
       ]
     },
     "state": {
-      "description": "The squares painted on each grid to paint, the picture chosen and where the building is drawn from.",
+      "description": "The squares painted on each grid to paint, the thing chosen and the side the building is looked at from.",
       "type": "object",
       "properties": {
         "painted": {
@@ -454,10 +656,10 @@
           "maxProperties": 4
         },
         "chosen": {
-          "description": "The picture of Pip's box chosen, or null where none is.",
+          "description": "The thing of Pip's box chosen, or null where none is.",
           "anyOf": [
             {
-              "description": "The picture chosen.",
+              "description": "The thing chosen.",
               "$ref": "#/$defs/id"
             },
             {
@@ -467,8 +669,14 @@
           ]
         },
         "eye": {
-          "description": "Where the building is drawn from: the front.",
-          "const": "front"
+          "description": "The side the building is looked at from, its view laid beside the scene's; null before any look, the building drawn from the front.",
+          "enum": [
+            null,
+            "front",
+            "back",
+            "left",
+            "right"
+          ]
         }
       },
       "required": [
@@ -478,10 +686,10 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the part of the picture of Pip's box that shows the building from the side the goal names, the one ID of the key.",
+      "description": "The key of a scene, the form of the kind solver's proof: the part of the thing of Pip's box that answers the goal, the one ID of the key.",
       "type": "array",
       "items": {
-        "description": "A picture's part, \"box-<id>\".",
+        "description": "A thing's part, \"box-<id>\".",
         "type": "string",
         "pattern": "^box-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
       },

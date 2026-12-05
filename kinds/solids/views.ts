@@ -143,3 +143,15 @@ export function bySquare(a: string, b: string): number {
   const [bc = 0, bl = 0] = b.split("-").map(Number);
   return ac - bc || al - bl;
 }
+
+/**
+ * A view from a side laid beside another, as `look` lays the eye's view beside a view given: the
+ * column to ring, from the left — where one has a column the other lacks, the first such place, on
+ * the longer view, the given one where the eye's lacks it and the eye's where it has one more,
+ * else the first column whose height differs, on both —, or null where the two are alike.
+ */
+export function ringOf(eye: readonly number[], given: readonly number[]): number | null {
+  if (eye.length !== given.length) return Math.min(eye.length, given.length) + 1;
+  const column = eye.findIndex((high, i) => high !== given[i]);
+  return column === -1 ? null : column + 1;
+}

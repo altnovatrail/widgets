@@ -1,0 +1,98 @@
+{
+  "description": "The task views-front-and-left-two-rows: Leila's views of one building, from the front columns of 2, 1 and 3, from the left 3 and 2. A, the back row 1, 0 and 3 cubes, the front row 2, 1 and 0, gives both; B is 3, 1 and 1 from the front, C 3, 1 and 3, D one row, and E, turned round, 3, 1 and 2.",
+  "scene": {
+    "views": [
+      {
+        "id": "front",
+        "from": "front",
+        "shows": [2, 1, 3]
+      },
+      {
+        "id": "left",
+        "from": "left",
+        "shows": [3, 2]
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "rows": [[1, 0, 3], [2, 1, 0]]
+      },
+      {
+        "id": "b",
+        "rows": [[3, 0, 1], [2, 1, 0]]
+      },
+      {
+        "id": "c",
+        "rows": [[1, 0, 3], [3, 1, 0]]
+      },
+      {
+        "id": "d",
+        "rows": [[1, 0, 3]]
+      },
+      {
+        "id": "e",
+        "rows": [[0, 1, 2], [3, 0, 1]]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "front": "From the front",
+      "left": "From the left"
+    },
+    "goal": {
+      "building": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "c",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-a"],
+    "asks": "parts",
+    "witness": {
+      "views": {
+        "front": {
+          "columns": ["front-1", "front-2", "back-3"],
+          "others": ["back-1"]
+        },
+        "left": {
+          "columns": ["back-3", "front-1"],
+          "others": ["back-1", "front-2"]
+        }
+      }
+    }
+  }
+}

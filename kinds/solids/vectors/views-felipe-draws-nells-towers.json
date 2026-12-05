@@ -1,0 +1,91 @@
+{
+  "description": "The task views-felipe-draws-nells-towers: two rows, the back row 2, 2 and 3 cubes, the front row 1, 0 and 0; Felipe's picture, no side named, columns of 3, 2 and 2. Three columns are the front or the back; from the front the tower of 3 is on the right, 2, 2 and 3, so the picture is from behind, back. The task's options are sides in words, laid in Pip's box in their order; front, the trap back-not-swapped, meets nothing. The key is the side's part, its witness what makes the view from behind.",
+  "scene": {
+    "building": {
+      "rows": [[2, 2, 3], [1, 0, 0]]
+    },
+    "views": [
+      {
+        "id": "felipe",
+        "shows": [3, 2, 2],
+        "label": "Felipe's picture"
+      }
+    ],
+    "box": [
+      {
+        "id": "front",
+        "side": "front"
+      },
+      {
+        "id": "left",
+        "side": "left"
+      },
+      {
+        "id": "back",
+        "side": "back"
+      },
+      {
+        "id": "right",
+        "side": "right"
+      },
+      {
+        "id": "top",
+        "side": "top"
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "front": "front",
+      "left": "left",
+      "back": "back",
+      "right": "right",
+      "top": "top"
+    },
+    "goal": {
+      "side": "felipe"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "front"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "front",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "back"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "back",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-back"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["back-3", "back-2", "back-1"],
+      "others": ["front-1"]
+    }
+  }
+}
