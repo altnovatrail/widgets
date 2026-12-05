@@ -468,24 +468,45 @@ export function kindNamed(value: string | undefined): Measurable {
   return kind as Measurable;
 }
 
-async function main(runs: number, kind: Measurable): Promise<void> {
-  const { chromium, firefox, webkit } = await import("playwright");
-  const measured = scenes(kind);
-  const columns = [`Node ${process.version}`];
-  const results = [await measure({ measured, runs, kind })];
-  const engines = [
-    { label: "Chromium", type: chromium, slowdown: 1 },
-    { label: "Firefox", type: firefox, slowdown: 1 },
-    { label: "WebKit", type: webkit, slowdown: 1 },
-    { label: `Chromium, ${SLOWDOWN}× slower`, type: chromium, slowdown: SLOWDOWN },
-  ];
-  for (const { label, type, slowdown } of engines) {
-    const browser = await type.launch();
+/** A browser a measurement runs in: its engine, and how many times slower its processor runs. */
+export interface Column {
+  readonly label: string;
+  readonly engine: "chromium" | "firefox" | "webkit";
+  readonly slowdown: number;
+}
+
+/** The columns of a measurement after Node's: the three engines, then the stand-in for a phone. */
+export const COLUMNS: readonly Column[] = [
+  { label: "Chromium", engine: "chromium", slowdown: 1 },
+  { label: "Firefox", engine: "firefox", slowdown: 1 },
+  { label: "WebKit", engine: "webkit", slowdown: 1 },
+  { label: `Chromium, ${SLOWDOWN}× slower`, engine: "chromium", slowdown: SLOWDOWN },
+];
+
+/** What an origin answers for a path. */
+export type Answers = (path: string) => ReturnType<typeof respond>;
+
+/**
+ * What run gives in each column's browser, on the page at ORIGIN's root, every path of ORIGIN
+ * answered by answers and every other request refused, labelled with the column and the browser's
+ * version. run is sent into the page as its text, so it reads nothing from outside its own body but
+ * its argument.
+ */
+export async function inEngines<A, R>(
+  columns: readonly Column[],
+  answers: Answers,
+  run: (arg: A) => Promise<R>,
+  arg: A,
+): Promise<{ readonly label: string; readonly result: R }[]> {
+  const playwright = await import("playwright");
+  const results: { label: string; result: R }[] = [];
+  for (const { label, engine, slowdown } of columns) {
+    const browser = await playwright[engine].launch();
     try {
       const context = await browser.newContext();
       await routeOrigins(context, (origin, path) => {
         if (origin !== ORIGIN) return undefined;
-        const { status, contentType, body } = respond(path);
+        const { status, contentType, body } = answers(path);
         return { status, headers: { "content-type": contentType }, body };
       });
       const tab = await context.newPage();
@@ -494,12 +515,22 @@ async function main(runs: number, kind: Measurable): Promise<void> {
         const session = await context.newCDPSession(tab);
         await session.send("Emulation.setCPUThrottlingRate", { rate: slowdown });
       }
-      results.push(await tab.evaluate(measure, { measured, runs, kind }));
-      columns.push(`${label} ${browser.version()}`);
+      const result = (await tab.evaluate(run as (arg: unknown) => Promise<unknown>, arg)) as R;
+      results.push({ label: `${label} ${browser.version()}`, result });
     } finally {
       await browser.close();
     }
   }
+  return results;
+}
+
+async function main(runs: number, kind: Measurable): Promise<void> {
+  const measured = scenes(kind);
+  const arg = { measured, runs, kind };
+  const node = await measure(arg);
+  const engines = await inEngines(COLUMNS, (path) => respond(path), measure, arg);
+  const columns = [`Node ${process.version}`, ...engines.map(({ label }) => label)];
+  const results = [node, ...engines.map(({ result }) => result)];
   console.log(`${cpus()[0]?.model ?? "an unknown processor"}, the median of ${runs} runs\n`);
   console.log(table(columns, results));
 }

@@ -227,6 +227,14 @@ look folder *vectors: _install
 graphs runs="5" kind="cells": build
     node scripts/graphs.ts {{ quote(runs) }} {{ quote(kind) }}
 
+# Measure the time of the core of constraints — every solution, the derivation by steps and the
+# answer to a question — on the course's tasks of clues and on larger problems, in Node and in
+# Chromium, Firefox and WebKit, as docs/measurements.md records it: a few minutes, not part of
+# ci-test. Each call runs runs times in a row within the core's limit of work, or the limit named,
+# and the median is printed as a row of its table.
+constraints runs="5" limit="": _install
+    node scripts/constraints.ts {{ quote(runs) }} {{ quote(limit) }}
+
 # Compare the frames of a fold of the sheet of 4 × 4 with A1 painted, on the table in the dark
 # theme, as the widget's canvas draws them, with the prototype's, pixel by pixel in Chromium, as
 # docs/measurements.md records it: the share of pixels that differ in each frame is printed, and the

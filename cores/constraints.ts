@@ -9,6 +9,16 @@
 import type { Json } from "./kind.js";
 
 /**
+ * The limit of work of every kind on this core, which the kind gives to solve, derive and tell: the
+ * time of a unit of work, at its slowest over the calls measured of 100,000 units and more, times
+ * the limit is under a second on the stand-in for a phone, and the course's tasks measured decide at
+ * a small part of it (measurements 10.1). The core does all the work it counts, whatever the kind,
+ * so one limit holds for every kind; a change of it, or of how the core counts work, proves every
+ * scene again.
+ */
+export const constraintsLimit = 15_000_000;
+
+/**
  * The form of the key this core adds, as the scene schema of a kind on it declares it under
  * $defs/key beside the form of a told answer — a whole number, or a part as `line` and `cards`
  * declare theirs —: "untold", where two solutions answer apart.

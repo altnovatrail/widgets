@@ -593,3 +593,72 @@ As the script prints it — the frames in flight below upright, past upright, at
 - The panel has no motion: a tap lays it anew once, so no frame was measured.
 - Firefox and WebKit time by the whole millisecond, so their small graphs read 0 or 1.
 
+## 10. The core of constraints
+
+### 10.1. Every solution, the derivation and the answer, at the core's limit of work
+
+**The measurement.** `just constraints`, `scripts/constraints.ts`, on 2026-12-05, on the AMD Ryzen AI 9 365 laptop of 6.1 in the devcontainer, with no other run of the epic on the machine, the host's load average about 3.7 and the container's 3.1 as the first run began, 1.7 at the end of the second: the median of five runs in a row of each call on each problem — `solve` for every solution, `derive` by steps and `tell`, the answer to the problem's question — in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. Node runs the core's source and each browser the same source bundled into one module. The problems are eight tasks of the course's topics of ordering, who has what and rows and columns, the largest of each kind of clue ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)), each answering as its key does; then larger than any of them: names on places with one clue, squares of 5 × 5 and 6 × 6 with a few numbers given and with one solution, and eight names on seven places, a contradiction the search finds only at the last name. Two runs one after the other: the first with a limit of work of 200,000,000, to time a unit of work; the second with the limit of 15,000,000 that `cores/constraints.ts` sets, below.
+
+The second run, at the core's limit:
+
+| Scene | Call | Ends | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|---|
+| ordering-bus-queue-places | solve | one | 856 | 0.1 | 0.1 | 0.0 | 0.0 | 0.1 |
+| ordering-bus-queue-places | derive | solved | 462 | 0.2 | 0.1 | 0.0 | 0.0 | 1.0 |
+| ordering-bus-queue-places | tell | told | 1,318 | 0.1 | 0.1 | 0.0 | 0.0 | 1.3 |
+| ordering-swing-queue-gus | solve | one | 212 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| ordering-swing-queue-gus | derive | solved | 234 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
+| ordering-swing-queue-gus | tell | told | 446 | 0.1 | 0.0 | 0.0 | 0.0 | 0.9 |
+| ordering-ship-queue-undecided | solve | many | 524 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| ordering-ship-queue-undecided | derive | open | 678 | 0.1 | 0.1 | 0.0 | 0.0 | 0.7 |
+| ordering-ship-queue-undecided | tell | untold | 504 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
+| who-has-what-four-islands-bisi | solve | one | 220 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| who-has-what-four-islands-bisi | derive | solved | 499 | 0.1 | 0.1 | 0.0 | 0.0 | 0.5 |
+| who-has-what-four-islands-bisi | tell | told | 719 | 0.1 | 0.1 | 0.0 | 0.0 | 0.2 |
+| who-has-what-houses-one-to-four | solve | one | 280 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| who-has-what-houses-one-to-four | derive | solved | 255 | 0.1 | 0.0 | 0.0 | 0.0 | 0.1 |
+| who-has-what-houses-one-to-four | tell | told | 535 | 0.1 | 0.0 | 0.0 | 0.0 | 0.1 |
+| rows-and-columns-shapes-four | solve | one | 4,592 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
+| rows-and-columns-shapes-four | derive | solved | 4,121 | 0.4 | 0.3 | 1.0 | 1.0 | 2.4 |
+| rows-and-columns-shapes-four | tell | told | 8,713 | 0.5 | 0.3 | 1.0 | 0.0 | 2.2 |
+| rows-and-columns-pond-four | solve | one | 744 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rows-and-columns-pond-four | derive | solved | 1,926 | 0.2 | 0.1 | 0.0 | 0.0 | 0.9 |
+| rows-and-columns-pond-four | tell | told | 2,670 | 0.2 | 0.1 | 0.0 | 0.0 | 1.4 |
+| rows-and-columns-frame-five-column | solve | one | 423 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
+| rows-and-columns-frame-five-column | derive | solved | 559 | 0.1 | 0.1 | 0.0 | 0.0 | 0.8 |
+| rows-and-columns-frame-five-column | tell | told | 982 | 0.1 | 0.0 | 0.0 | 0.0 | 0.1 |
+| 6 names on 6 places, one in front of another | solve | many | 26,160 | 0.3 | 0.2 | 0.0 | 0.0 | 1.4 |
+| 6 names on 6 places, one in front of another | derive | open | 15,453 | 0.4 | 0.3 | 0.0 | 0.0 | 1.3 |
+| 6 names on 6 places, one in front of another | tell | untold | 372 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| 8 names on 8 places, one in front of another | solve | many | 2,494,504 | 12.1 | 6.6 | 23.0 | 13.0 | 52.2 |
+| 8 names on 8 places, one in front of another | derive | open | 570,752 | 3.5 | 1.2 | 3.0 | 3.0 | 11.7 |
+| 8 names on 8 places, one in front of another | tell | untold | 780 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a square of 5 × 5, 4 numbers given | solve | many | 719,190 | 1.9 | 1.1 | 3.0 | 2.0 | 9.3 |
+| a square of 5 × 5, 4 numbers given | derive | open | 275,238 | 2.2 | 1.3 | 3.0 | 4.0 | 12.0 |
+| a square of 5 × 5, 4 numbers given | tell | untold | 3,235 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a square of 6 × 6, 5 numbers given | solve | past the limit | 15,000,007 | 29.0 | 17.8 | 50.0 | 41.0 | 110.0 |
+| a square of 6 × 6, 5 numbers given | derive | past the limit | 15,000,009 | 27.7 | 31.3 | 66.0 | 62.0 | 140.0 |
+| a square of 6 × 6, 5 numbers given | tell | untold | 117,741 | 0.2 | 0.3 | 0.0 | 0.0 | 0.7 |
+| a square of 5 × 5, 10 numbers given, one solution | solve | one | 5,220 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a square of 5 × 5, 10 numbers given, one solution | derive | solved | 8,361 | 0.3 | 0.6 | 1.0 | 1.0 | 1.6 |
+| a square of 5 × 5, 10 numbers given, one solution | tell | told | 13,581 | 0.3 | 0.6 | 1.0 | 1.0 | 1.8 |
+| a square of 6 × 6, 14 numbers given, one solution | solve | one | 67,806 | 0.1 | 0.2 | 0.0 | 0.0 | 0.5 |
+| a square of 6 × 6, 14 numbers given, one solution | derive | solved | 34,557 | 1.1 | 1.9 | 2.0 | 2.0 | 5.7 |
+| a square of 6 × 6, 14 numbers given, one solution | tell | told | 102,363 | 1.2 | 2.2 | 2.0 | 3.0 | 5.7 |
+| 8 names on 7 places | solve | none | 863,044 | 1.8 | 3.5 | 4.0 | 4.0 | 9.7 |
+| 8 names on 7 places | derive | contradiction | 95,893 | 0.8 | 1.5 | 2.0 | 1.0 | 4.2 |
+| 8 names on 7 places | tell | none | 958,937 | 2.6 | 5.1 | 7.0 | 6.0 | 14.0 |
+
+The first run, at 200,000,000, gave every other row the same end and work, at times within a few milliseconds of these; the square of 6 × 6 with five numbers given:
+
+| Scene | Call | Ends | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|---|
+| a square of 6 × 6, 5 numbers given | solve | past the limit | 200,000,005 | 271.6 | 362.4 | 664.0 | 410.0 | 1429.4 |
+| a square of 6 × 6, 5 numbers given | derive | open | 37,995,149 | 65.0 | 82.1 | 107.0 | 142.0 | 337.2 |
+| a square of 6 × 6, 5 numbers given | tell | untold | 117,741 | 0.2 | 0.2 | 0.0 | 0.0 | 1.2 |
+
+- The course's tasks take at most 8,713 units of work, the square of four's answer, under 3 ms on the stand-in for a phone: a small part of the limit and of the second a hint has.
+- A unit of work takes 7 to 21 ns on the stand-in over the calls of half a million units and more — a search, a derivation and an answer —, 44 ns over the derivation of the square of 5 × 5, 275,238 units, and at most 56 ns over the calls of 100,000 units and more, the answer of the square of 6 × 6 with one solution; under that it is the call's fixed cost, a fraction of a millisecond. At 56 ns a unit, the limit of 15,000,000 ends within 0.84 s on the stand-in; at the limit itself the search ends in 0.11 s and the derivation in 0.14 s there.
+- Only the square of 6 × 6 with five numbers given passes the limit, searched for every solution or derived by steps, and it stops at the same work in Node and in each engine; its answer, two solutions that differ, takes 117,741 units, since two solutions are found without listing all. A derivation of it to the end took 38 million units and 0.34 s on the stand-in, and every solution of it passes even 200 million.
+- No problem measured asks for propagation: the course's tasks are four names and squares of three and four, and the largest problems a kind would show end within the limit's second.
+- Firefox and WebKit time by the whole millisecond, so their small calls read 0 or 1.
