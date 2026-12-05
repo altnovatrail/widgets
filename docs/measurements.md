@@ -553,27 +553,28 @@ As the script prints it — the frames in flight below upright, past upright, at
 | others | `—…«»✓✗` | 1.00 | 1.00 | 1.02 |
 
 - Chromium and WebKit find the same faces and widths; Firefox is about 0.02 wider in every class.
-- A device's own faces were not measured: Д29.
+- A device's own faces, at a card's sizes too: measurements 8.2.
 
-### 8.2. The widest characters of an iPad's and a phone's own faces
+### 8.2. The widest characters at a card's sizes, in the engines and on an iPhone, an iPad and an Android phone
 
-**The measurement.** The page that `just type-page` writes, from `TYPE_CLASSES` of `drawing/cards/picture.ts` and the faces of `drawing/cards/style.css`, measures every character of each class at the weights 600 and 700, at 100 px and at each size a card's lines are laid at, 10, 11.5, 12 and 15 px, laid in a span of the document, as a card's lines are, and by `measureText` of a canvas, as the measurement in the engines did, and keeps the widest of each class in its type's size by either at any size; a device opens it from a private page of claude.ai. On 2026-12-05, in the devcontainer, the same page in Playwright's three engines at the versions `package-lock.json` pins, laid and drawn within 0.002 of each other; the widest of the three engines for each class, against the width reckoned before and after:
+**The measurement.** The page that `just type-page` writes, from `TYPE_CLASSES` of `drawing/cards/picture.ts` and the faces of `drawing/cards/style.css`, measures every character of each class at the weights 600 and 700, at 100 px and at each size a card's lines are laid at, 10, 11.5, 12 and 15 px, laid in a span of the document, as a card's lines are, and by `measureText` of a canvas, as the measurement in the engines did, and keeps the widest of each class in its type's size by either at any size; a device opens it from a private page of claude.ai. On 2026-12-05: in the devcontainer, the same page in Playwright's three engines at the versions `package-lock.json` pins; and the author's three devices, as their browsers name themselves — an iPhone on iOS 18.7 in the app of Claude 1.261204.19, its screen 390 × 844 CSS px at 3 px a CSS px; an iPad on iPadOS 27.2.1 in Chrome 158 for iOS, whose agent names the iPhone's AppleWebKit 605.1.15, 820 × 1180 at 2; and an Android 10 phone in Chrome 158, which names no model, 393 × 873 at 2.75. On every device a class's width laid and drawn is within 0.002, and the table gives the wider, with the class's widest character; the iPad gives the iPhone's numbers class by class.
 
-| Class | Widest character | Container, widest | Engine | Reckoned before | Reckoned now |
+| Class | Container, widest of the three | iPhone and iPad | Android | Reckoned before | Reckoned now |
 |---|---|---|---|---|---|
-| space | the space | 0.321 | Firefox | 0.34 | 0.34 |
-| narrow | `t` | 0.340 | Firefox | 0.36 | 0.36 |
-| Latin lower case | `a` | 0.560 | Firefox | 0.58 | 0.58 |
-| wide Latin | `m` | 0.840 | Firefox | 0.86 | 0.86 |
-| Latin upper case and digits | `D` | 0.681 | Firefox | 0.70 | 0.70 |
-| Cyrillic lower case | `ф` | 0.840 | Firefox | 0.86 | 0.86 |
-| Cyrillic upper case | `О` | 0.792 | Firefox | 0.82 | 0.82 |
-| wide Cyrillic | `Ю` | 0.992 | Firefox | 1.00 | 1.00 |
-| others | `✓` | 1.043 | Chromium | 1.04 | 1.08 |
-| past the basic plane | `🍎` | 1.300 | Firefox | 1.30 | 1.34 |
+| space | 0.321, Firefox | 0.278 | 0.249 | 0.34 | 0.34 |
+| narrow | 0.340 `t`, Firefox | 0.497 `-` | 0.355 `r` | 0.36 | 0.52 |
+| Latin lower case | 0.560 `a`, Firefox | 0.664 `b` | 0.569 `o` | 0.58 | 0.68 |
+| wide Latin | 0.840 `m`, Firefox | 1.048 `%` | 0.898 `@` | 0.86 | 1.07 |
+| Latin upper case and digits | 0.681 `D`, Firefox | 0.798 `O` | 0.712 `H` | 0.70 | 0.82 |
+| Cyrillic lower case | 0.840 `ф`, Firefox | 0.930 `щ` | 0.872 `щ` | 0.86 | 0.95 |
+| Cyrillic upper case | 0.792 `О`, Firefox | 0.836 `Ц` | 0.767 `Ъ` | 0.82 | 0.86 |
+| wide Cyrillic | 0.992 `Ю`, Firefox | 1.077 `Ю` | 1.000 `Щ` | 1.00 | 1.10 |
+| others | 1.043 `✓`, Chromium | 0.967 `…` | 0.830 `✓` | 1.04 | 1.12 |
+| past the basic plane | 1.300 `🍎`, Firefox | 1.478 `🍎` | 1.245 `🍎` | 1.30 | 1.50 |
 
-- At 100 px alone the widths are those of the measurement in the engines; at a card's sizes `✓` in Chromium grows past the reckoning of its class, and `🍎` in Firefox reaches it, so both classes are raised by 0.04, again a little past the widest.
-- An iPad's, an Android phone's and an iPhone's own faces are not measured yet: Д29.
+- At 100 px alone the container gives the widths of the measurement in the engines; at a card's sizes `✓` in Chromium passes the reckoning of 1.04, and `🍎` in Firefox reaches its 1.30.
+- Apple's devices are the widest: eight classes of ten pass the reckoning before, the narrow by 0.14 and wide Latin by 0.19. Their first face named, `system-ui`, is the system's own, so nothing is put in its place, and its letters are wider than the container's and Android's faces; the page keeps only the widest of the sizes, so which size gives it is not measured. The Android phone passes in three classes, by 0.04 at most.
+- Each class is now reckoned a little past the widest of the three engines and the three devices, as before; "others", which reckons every character no class lists, stays wider than every letter.
 
 ## 9. State graphs of the kind `cards`
 

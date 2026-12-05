@@ -223,26 +223,27 @@ export interface TypeClass {
 
 /**
  * The classes a character is reckoned by, a little wider than the widest of each in the system's
- * faces in the three engines at the weights and sizes of a card's lines (measurements 8.1, 8.2). Each lists every
- * character it holds, but the last two, which hold every character of no class above, the basic
- * plane's and those past it, and list a few to measure. The page that measures a device's faces
- * measures these very characters.
+ * faces at the weights and sizes of a card's lines, in the three engines and on an iPhone, an iPad
+ * and an Android phone (measurements 8.1, 8.2): Apple's own face, the widest, sets most. Each lists
+ * every character it holds, but the last two, which hold every character of no class above, the
+ * basic plane's and those past it, and list a few to measure; any other character is reckoned
+ * wider than every letter. The page that measures a device's faces measures these very characters.
  */
 export const TYPE_CLASSES: readonly TypeClass[] = [
   { name: "space", characters: " ", reckoned: 0.34 },
-  { name: "narrow", characters: "iljtfr.,:;'!|()[]-", reckoned: 0.36 },
-  { name: "Latin lower case", characters: "abcdeghknopqsuvxyz", reckoned: 0.58 },
-  { name: "wide Latin", characters: "mwMW@%&", reckoned: 0.86 },
+  { name: "narrow", characters: "iljtfr.,:;'!|()[]-", reckoned: 0.52 },
+  { name: "Latin lower case", characters: "abcdeghknopqsuvxyz", reckoned: 0.68 },
+  { name: "wide Latin", characters: "mwMW@%&", reckoned: 1.07 },
   {
     name: "Latin upper case and digits",
     characters: "ABCDEFGHIJKLNOPQRSTUVXYZ0123456789?",
-    reckoned: 0.7,
+    reckoned: 0.82,
   },
-  { name: "Cyrillic lower case", characters: "абвгдеёжзийклмнопрстуфхцчшщъыьэюя", reckoned: 0.86 },
-  { name: "Cyrillic upper case", characters: "АБВГДЕЁЗИЙКЛНОПРСТУХЦЧЪЬЭЯ", reckoned: 0.82 },
-  { name: "wide Cyrillic", characters: "ЖМШЩЫЮФ", reckoned: 1 },
-  { name: "others", characters: "—…«»✓✗", reckoned: 1.08 },
-  { name: "past the basic plane", characters: "🍎🐱🎈🌟", reckoned: 1.34 },
+  { name: "Cyrillic lower case", characters: "абвгдеёжзийклмнопрстуфхцчшщъыьэюя", reckoned: 0.95 },
+  { name: "Cyrillic upper case", characters: "АБВГДЕЁЗИЙКЛНОПРСТУХЦЧЪЬЭЯ", reckoned: 0.86 },
+  { name: "wide Cyrillic", characters: "ЖМШЩЫЮФ", reckoned: 1.1 },
+  { name: "others", characters: "—…«»✓✗", reckoned: 1.12 },
+  { name: "past the basic plane", characters: "🍎🐱🎈🌟", reckoned: 1.5 },
 ];
 
 const LISTED = TYPE_CLASSES.length - 2;
