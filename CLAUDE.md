@@ -41,6 +41,6 @@ Its rules, one for each part:
 - [.claude/rules/shell.md](.claude/rules/shell.md) — the shell: the widget's side of the protocol every kind shares, its program with the DOM and what it may not reach.
 - [.claude/rules/drawing.md](.claude/rules/drawing.md) — a kind's drawing, the entry and look of its bundle and the bundle's script.
 - [.claude/rules/engines.md](.claude/rules/engines.md) — a drawing's tests in the engines, the shares of its scene vectors and their sample.
-- [.claude/rules/look.md](.claude/rules/look.md) — the scripts that shoot, compare and time a drawing.
+- [.claude/rules/look.md](.claude/rules/look.md) — the scripts that shoot, compare and time a drawing, and the page that measures a card's characters on a device.
 - [.claude/rules/template.md](.claude/rules/template.md) — the test host: its page and origins, the harness of the tests in the engines, the check of every message, the misbehaving widgets, spec's conformance tests, its own kind that draws at random and the author's page.
 - [.claude/rules/release.md](.claude/rules/release.md) — the release: its workflow, the files `just release-files` writes and the list of withdrawn bundles, which only grows.

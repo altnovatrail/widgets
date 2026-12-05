@@ -555,6 +555,26 @@ As the script prints it — the frames in flight below upright, past upright, at
 - Chromium and WebKit find the same faces and widths; Firefox is about 0.02 wider in every class.
 - A device's own faces were not measured: Д29.
 
+### 8.2. The widest characters of an iPad's and a phone's own faces
+
+**The measurement.** The page that `just type-page` writes, from `TYPE_CLASSES` of `drawing/cards/picture.ts` and the faces of `drawing/cards/style.css`, measures every character of each class at the weights 600 and 700, at 100 px and at each size a card's lines are laid at, 10, 11.5, 12 and 15 px, laid in a span of the document, as a card's lines are, and by `measureText` of a canvas, as the measurement in the engines did, and keeps the widest of each class in its type's size by either at any size; a device opens it from a private page of claude.ai. On 2026-12-05, in the devcontainer, the same page in Playwright's three engines at the versions `package-lock.json` pins, laid and drawn within 0.002 of each other; the widest of the three engines for each class, against the width reckoned before and after:
+
+| Class | Widest character | Container, widest | Engine | Reckoned before | Reckoned now |
+|---|---|---|---|---|---|
+| space | the space | 0.321 | Firefox | 0.34 | 0.34 |
+| narrow | `t` | 0.340 | Firefox | 0.36 | 0.36 |
+| Latin lower case | `a` | 0.560 | Firefox | 0.58 | 0.58 |
+| wide Latin | `m` | 0.840 | Firefox | 0.86 | 0.86 |
+| Latin upper case and digits | `D` | 0.681 | Firefox | 0.70 | 0.70 |
+| Cyrillic lower case | `ф` | 0.840 | Firefox | 0.86 | 0.86 |
+| Cyrillic upper case | `О` | 0.792 | Firefox | 0.82 | 0.82 |
+| wide Cyrillic | `Ю` | 0.992 | Firefox | 1.00 | 1.00 |
+| others | `✓` | 1.043 | Chromium | 1.04 | 1.08 |
+| past the basic plane | `🍎` | 1.300 | Firefox | 1.30 | 1.34 |
+
+- At 100 px alone the widths are those of the measurement in the engines; at a card's sizes `✓` in Chromium grows past the reckoning of its class, and `🍎` in Firefox reaches it, so both classes are raised by 0.04, again a little past the widest.
+- An iPad's, an Android phone's and an iPhone's own faces are not measured yet: Д29.
+
 ## 9. State graphs of the kind `cards`
 
 ### 9.1. Taps that choose one or many, up to the limit of states

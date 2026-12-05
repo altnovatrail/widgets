@@ -207,6 +207,12 @@ bundle folder="dist": _install
 author port="8040" kind="cells": _install
     node scripts/look.ts serve {{ quote(port) }} {{ quote(kind) }}
 
+# Write the page that measures how wide each class of a card's characters is in a device's own
+# faces, against the width the drawing reckons it at, as docs/measurements.md records it: one file
+# of HTML that loads nothing, for a person to open on a device; just author serves it at /type.
+type-page file: _install
+    node scripts/type-page.ts {{ quote(file) }}
+
 # Take screenshots of the drawing of a kind on its scene vectors — as given, and where each first
 # sequence ends — in Chromium, WebKit and Firefox, light and dark, into a folder with its index.md;
 # vectors by name narrow it, --phone among them lays the iframe at a phone's width, 390 CSS px, and

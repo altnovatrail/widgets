@@ -18,7 +18,9 @@ import {
   reckon,
   type Shape,
   describe as say,
+  TYPE_CLASSES,
   taskBox,
+  typeSizes,
   VIEW,
   wrap,
 } from "./picture.ts";
@@ -331,6 +333,39 @@ describe("wrapping", () => {
     expect(advance("—")).toBeLessThan(advance("🍎"));
     expect(reckon("ab")).toBeCloseTo(advance("a") + advance("b"));
     expect(reckon("🍎")).toBe(advance("🍎"));
+  });
+
+  test("lists each letter, digit and mark of a class once, and reckons it at its class", () => {
+    const listed = TYPE_CLASSES.slice(0, -2).flatMap((c) => Array.from(c.characters));
+    expect(new Set(listed).size).toBe(listed.length);
+    const range = (from: string, to: string) =>
+      Array.from({ length: to.charCodeAt(0) - from.charCodeAt(0) + 1 }, (_, i) =>
+        String.fromCharCode(from.charCodeAt(0) + i),
+      );
+    const letters = [
+      ...range("a", "z"),
+      ...range("A", "Z"),
+      ...range("0", "9"),
+      ...range("а", "я"),
+      ...range("А", "Я"),
+      "ё",
+      "Ё",
+      "?",
+    ];
+    expect(listed).toEqual(expect.arrayContaining(letters));
+    for (const c of TYPE_CLASSES) {
+      for (const character of Array.from(c.characters)) {
+        expect(advance(character), `${c.name}: ${character}`).toBe(c.reckoned);
+      }
+    }
+    // Every size a card's lines are laid at, once each.
+    expect(typeSizes()).toEqual([10, 11.5, 12, 15]);
+    // The last two hold every character no class above lists.
+    expect(advance("€")).toBe(advance("—"));
+    expect(advance("🦊")).toBe(advance("🍎"));
+    expect(Array.from(TYPE_CLASSES.at(-1)?.characters ?? "").every((c) => c.length === 2)).toBe(
+      true,
+    );
   });
 });
 
