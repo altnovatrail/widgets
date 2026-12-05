@@ -234,7 +234,10 @@ describe("a fill", () => {
     expect(refusal(ring, fill(0, "blue"))).toBe("given");
   });
 
-  test("has a graph of every way to fill the places, each empty or one of the box", () => {
+  // The whole graph of a row of twelve: half a second alone, but past five on a loaded host.
+  test("has a graph of every way to fill the places, each empty or one of the box", {
+    timeout: 30_000,
+  }, () => {
     const scene = {
       line: {
         places: 12,
