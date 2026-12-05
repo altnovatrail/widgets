@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.2/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.3/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -538,6 +538,31 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 100
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "cells_beside": {
+          "description": "One cell at least carries the colour, as many as cells names where it names them; the key is the greatest count of the cells that share a whole side with one of them and do not carry the colour, a wall on the side too, each cell once and a hole never.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour of the cells the others lie beside.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            },
+            "cells": {
+              "description": "How many cells carry the colour; any number where it is left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 676
             }
           },
           "required": [

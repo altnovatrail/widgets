@@ -154,6 +154,14 @@ describe("the picture of a scene", () => {
     expect(picture(turn, cells.start(turn)).turn).toBe(true);
   });
 
+  test("marks no cell a count of the cells beside reads, which the label never names", () => {
+    const garden = read(vector("beside-grid-56-d2-3.json").scene);
+    const shown = picture(garden, cells.start(garden));
+    expect(shown.places.filter((p) => p.goal)).toEqual([]);
+    expect(shown).toMatchObject({ color: "red", aim: "paint" });
+    expect(placeLabel(shown.places[1] as Place, shown, "en")).toBe("A2");
+  });
+
   test("writes a number in the ink that reads on its paint, and the layers apart", () => {
     const scene = read({
       sheet: {
@@ -312,7 +320,7 @@ describe("the widget of cells", () => {
   test("gives the shell the kind, its schema's version and a camera", () => {
     const drawing = {};
     const widget = cellsWidget(() => drawing as never);
-    expect(widget).toMatchObject({ name: "cells", version: "3.2", camera: true });
+    expect(widget).toMatchObject({ name: "cells", version: "3.3", camera: true });
     expect(widget.rules).toBe(cells);
     expect(widget.drawing({} as never)).toBe(drawing);
   });

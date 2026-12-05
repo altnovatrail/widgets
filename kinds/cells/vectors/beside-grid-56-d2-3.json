@@ -1,0 +1,86 @@
+{
+  "description": "The course's task grid-56-d2-3: a garden of 4 by 4 beds, roses on B2, B3, C2 and C3, a figure of red cells on a sheet only to look at. The goal asks the greatest count of the cells that share a whole side with a red one and are not red; the sheet has one state, so it is the garden's own, 8 — A2, A3, B1, B4, C1, C4, D2 and D3 —, the task's key, the corner beds, which touch the roses at a point, not among them. The scene allows no operation, so paint is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "marks": {
+        "B2": {
+          "color": "red"
+        },
+        "B3": {
+          "color": "red"
+        },
+        "C2": {
+          "color": "red"
+        },
+        "C3": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {},
+    "goal": {
+      "cells_beside": {
+        "color": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "B2": {
+          "color": "red"
+        },
+        "B3": {
+          "color": "red"
+        },
+        "C2": {
+          "color": "red"
+        },
+        "C3": {
+          "color": "red"
+        }
+      }
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {
+          "B2": {
+            "color": "red"
+          },
+          "B3": {
+            "color": "red"
+          },
+          "C2": {
+            "color": "red"
+          },
+          "C3": {
+            "color": "red"
+          }
+        }
+      }
+    ]
+  }
+}

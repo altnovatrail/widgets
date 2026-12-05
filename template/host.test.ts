@@ -64,7 +64,11 @@ describe("the host's page", () => {
   });
 
   test("opens the first scene vector with a start that plays a move, and names a kind that has none", () => {
-    expect(firstScene("cells")).toEqual(vectorScenes("cells")[0]?.scene);
+    // The scenarios and spec's cases play the bishop's board: a vector named before it that plays a
+    // move would take its place unseen.
+    expect(firstScene("cells")).toEqual(
+      vectorScenes("cells").find((s) => s.name === "bishop-grid-56-d1-1")?.scene,
+    );
     const repository = mkdtempSync(join(tmpdir(), "host-"));
     try {
       const folder = join(repository, "kinds", "bare", "vectors");
