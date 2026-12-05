@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R73.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R74.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1590,3 +1590,23 @@
 - the reckoning checked only by hand — a change of a face or a class would pass the frame unseen.
 
 — *Consequence:* `drawing/cards/picture.ts`; `drawing/cards/picture.test.ts`; `scripts/type-page.ts`; `scripts/type-page.test.ts`; `scripts/type-page.engines.test.ts`; `scripts/look.ts`; `scripts/bundle.test.ts`; `justfile`; `.claude/rules/look.md`; `docs/architecture.md`; `docs/measurements.md`; `run/DEBT.md`.
+
+## The core of constraints
+
+**R73. The core of constraints, `cores/constraints.ts`, finds every solution of a problem of variables over small whole numbers by a search of its own, depth first: the variables in the kind's order, each one's values ascending, and as each is given every constraint that can refuse it by then checked, with no propagation; its constraints are `in`, `out`, `distinct`, `less`, `next`, `adjacent`, `apart` and `sum`, each a clue of its own; it gives the first two solutions or all, and the value every solution shares; its work is each value tried and each constraint checked by the count of its variables, stopped past the caller's limit; it is no entry point of the package.**
+- **The search.** A partial assignment is the variables before the one being given, which a fixed order reaches by one path alone, so the search holds one assignment and keeps no state it has seen; the solutions come in the order of the search, the same on every run and in every engine.
+- **A check** refuses only what no solution completes: a constraint of one variable or two once each has its value, `distinct` against its members given before, `sum` by the least and the most the members still free can add; on a full assignment each is exact. A domain is never narrowed ahead.
+- **The answer.** The first two solutions tell none, one and many apart; all, where the kind asks, give what every solution shares, read off each by the kind — a variable's value or the variable that holds a value —, so "It cannot be told" is two solutions that differ on it.
+- **The work.** Each value tried counts one and each constraint checked the count of its variables, added in full before the checks, whichever refuses the value; past the caller's limit the result is `{"undecided": "limit"}`. The kind gives the limit, as it gives the search core its limits.
+
+— *Why:* the scenes of the course's tasks of ordering, who has what and rows and columns are four to six names on places and squares of three and four, and a depth-first search over them holds one assignment, where the search core would key and keep every partial assignment of a layer, though in a fixed order none is reached twice, so its merging of equal states would buy nothing for its memory. The solutions and their order are the same with propagation as without it: propagation changes only the work, which the measurement of the limit weighs, and the derivation by steps that a hint shows rests on the same checks, a value refused where its check fails. A clue kept as a constraint, a given among them, can be named by a step that follows from it. A check reads the values of its variables, so their count is what bounds its time, and a count is the same at a build and on a device, where a clock is not. The core is reached through a kind's proof, as the core of exact arithmetic is.
+
+— *Rejected:*
+- the search core under the constraints, a partial assignment as a state and a value as a move, the core of enumeration counting the solutions — the whole graph of partial assignments kept and keyed by layers for states no two paths reach;
+- propagation at each step — a value alone left to a variable, a value with one place left, the consistency of a pair — before a measurement asks for it: more code for the same solutions;
+- the givens as narrowed domains — a step derived from a given would name no clue;
+- a question as a variable alone — who is third is the variable that holds a value, which the kind reads off each solution;
+- a count of the values tried alone — a value checked against many constraints costs more than one checked against none;
+- `./cores/constraints` an entry point now — an interface to keep for a consumer that does not exist.
+
+— *Consequence:* `cores/constraints.ts`; `cores/constraints.test.ts`; `scripts/show-imports.ts`; `.claude/rules/layer.md`; `docs/architecture.md`; each kind that finds its answer from clues.
