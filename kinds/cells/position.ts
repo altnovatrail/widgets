@@ -129,6 +129,19 @@ function counted(sheet: Sheet, o: Record<string, unknown>, path: string, errors:
 
 export const thingId = (description: string): Schema => ({ description, $ref: "#/$defs/thing-id" });
 
+/** The form of the key of every goal that asks a thing in a cell: its part, one ID. */
+export const thingKey: Schema = {
+  description: 'The part of the thing asked, "thing-<id>", the one ID of the key.',
+  type: "array",
+  items: {
+    description: 'A part of a thing, "thing-<id>".',
+    type: "string",
+    pattern: "^thing-[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+  },
+  minItems: 1,
+  maxItems: 1,
+};
+
 // A form of the goal, closed by unevaluatedProperties beside the oneOf, which sees the members of
 // the one form that matched.
 export const goalForm = (description: string, properties: Record<string, Schema>): Schema => ({
@@ -196,17 +209,7 @@ export const thingAt: Goal<ThingAtOptions> = {
       ),
     ],
   },
-  key: {
-    description: 'The part of the thing asked, "thing-<id>", the one ID of the key.',
-    type: "array",
-    items: {
-      description: 'A part of a thing, "thing-<id>".',
-      type: "string",
-      pattern: "^thing-[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-    },
-    minItems: 1,
-    maxItems: 1,
-  },
+  key: thingKey,
 
   read(value, sheet, path, errors) {
     const before = errors.length;

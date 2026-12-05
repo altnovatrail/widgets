@@ -1,0 +1,77 @@
+{
+  "description": "A strip on a board of 3 by 3 with a hole on B2 and a wall between A3 and B3, and no goal: from A1, right, right, down, then a frame of left twice. The first two arrows go; the third, down across the wall, is refused, and the figure stays on A3, so the strip's later arrows are never done and the state's moves end there. A move that holds a member is refused as no move.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "holes": ["B2"],
+      "walls": [["A3", "B3"]]
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "figure": {
+          "bead": "red"
+        },
+        "arrows": [
+          "right",
+          "right",
+          "down",
+          {
+            "repeat": 2,
+            "arrows": ["left"]
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "wall"
+      },
+      {
+        "move": {
+          "strip": {
+            "arrow": 1
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

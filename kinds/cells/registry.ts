@@ -28,10 +28,11 @@ import { thingAt } from "./position.js";
 import { rectangle, rectangleAreaPerimeter } from "./rectangle.js";
 import { sieve, sieveLeast } from "./sieve.js";
 import { step, stepOn, stepReach } from "./step.js";
+import { strip, stripEnd } from "./strip.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "3.7",
+  version: "3.8",
   operations: [
     fold,
     paint,
@@ -46,6 +47,7 @@ export const registry: Registry = {
     polyomino,
     rectangle,
     choose,
+    strip,
   ],
   goals: [
     allPainted,
@@ -82,5 +84,6 @@ export const registry: Registry = {
     polyominoShapes,
     thingAt,
     thingCount,
+    stripEnd,
   ],
 };

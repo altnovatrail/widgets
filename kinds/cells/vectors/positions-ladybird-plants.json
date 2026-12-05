@@ -1,0 +1,99 @@
+{
+  "description": "The task positions-ladybird-plants: six plants in a row, the ladybird on the tulip, A3, and its moves a strip of three arrows, right, right, left. It passes the sunflower and the fir tree and lands back on the sunflower, A4, the task's key. Two arrows done, on the fir tree, the trap of stopping early, meet nothing.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 6,
+      "things": {
+        "cactus": {
+          "picture": "cactus"
+        },
+        "rose": {
+          "picture": "rose"
+        },
+        "tulip": {
+          "picture": "tulip"
+        },
+        "sunflower": {
+          "picture": "sunflower"
+        },
+        "fir-tree": {
+          "picture": "fir-tree"
+        },
+        "palm-tree": {
+          "picture": "palm-tree"
+        }
+      },
+      "holds": {
+        "A1": "cactus",
+        "A2": "rose",
+        "A3": "tulip",
+        "A4": "sunflower",
+        "A5": "fir-tree",
+        "A6": "palm-tree"
+      }
+    },
+    "operations": {
+      "strip": {
+        "from": "A3",
+        "figure": {
+          "picture": "ladybird"
+        },
+        "arrows": ["right", "right", "left"]
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-sunflower"],
+    "asks": "parts",
+    "witness": {
+      "at": "A4",
+      "way": ["A3", "A4", "A5"]
+    }
+  }
+}

@@ -65,7 +65,7 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  * author's page still lay such a vector, as a sheet with none of them. Both lists are empty once
  * the drawing draws every operation of the registry and every member of the sheet.
  */
-export const UNDRAWN: readonly string[] = ["choose"];
+export const UNDRAWN: readonly string[] = ["choose", "strip"];
 export const UNDRAWN_MEMBERS: readonly string[] = ["things", "holds"];
 
 /** Whether the drawing draws every operation the vector's scene allows and every member of its sheet. */

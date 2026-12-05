@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.7/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.8/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -276,6 +276,78 @@
         "choose": {
           "description": "Choose a cell that holds a thing by a tap, the answer to which thing it holds: the cell chosen again lets it go; the sheet holds things; no parameters.",
           "type": "object",
+          "unevaluatedProperties": false
+        },
+        "strip": {
+          "description": "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The cell the figure starts on, never a hole.",
+              "$ref": "#/$defs/cell"
+            },
+            "figure": {
+              "description": "How the figure looks, a thing's look that faces no way; where left out, the mark of a finger.",
+              "$ref": "#/$defs/thing",
+              "unevaluatedProperties": false
+            },
+            "arrows": {
+              "description": "The strip in the order it is done, 1 to 12 items, each an arrow or a frame.",
+              "type": "array",
+              "items": {
+                "description": "An arrow, or a frame of arrows.",
+                "oneOf": [
+                  {
+                    "description": "An arrow: one cell that way.",
+                    "enum": [
+                      "up",
+                      "left",
+                      "right",
+                      "down"
+                    ]
+                  },
+                  {
+                    "description": "A frame: its arrows done in order, so many times over.",
+                    "type": "object",
+                    "properties": {
+                      "repeat": {
+                        "description": "How many times the frame's arrows are done.",
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 9
+                      },
+                      "arrows": {
+                        "description": "The frame's arrows, 1 to 6.",
+                        "type": "array",
+                        "items": {
+                          "description": "An arrow: one cell that way.",
+                          "enum": [
+                            "up",
+                            "left",
+                            "right",
+                            "down"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 6
+                      }
+                    },
+                    "required": [
+                      "repeat",
+                      "arrows"
+                    ]
+                  }
+                ],
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "from",
+            "arrows"
+          ],
           "unevaluatedProperties": false
         }
       },
@@ -958,6 +1030,11 @@
               ]
             }
           ]
+        },
+        "strip_end": {
+          "description": "The figure has done every arrow of the strip; the key is the part of the thing on the cell it lands on, thing-<id>. The scene allows the operation strip, whose figure can do every arrow and lands on a cell that holds a thing.",
+          "type": "object",
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -1390,7 +1467,19 @@
                 "teapot",
                 "umbrella",
                 "lorry",
-                "scooter"
+                "scooter",
+                "bee",
+                "ladybird",
+                "sunflower",
+                "cactus",
+                "palm-tree",
+                "puzzle-piece",
+                "tree",
+                "castle",
+                "mountain",
+                "snowman",
+                "island",
+                "moon"
               ]
             },
             "name": {
@@ -1677,6 +1766,11 @@
             "cell"
           ],
           "unevaluatedProperties": false
+        },
+        "strip": {
+          "description": "Do the next arrow of the strip: the figure goes one cell its way, never off the sheet, onto a hole or across a wall.",
+          "type": "object",
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -1843,6 +1937,12 @@
               "type": "null"
             }
           ]
+        },
+        "strip_at": {
+          "description": "The place on the strip: how many arrows are done, each frame's counted as often as it repeats them.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 648
         }
       },
       "required": [

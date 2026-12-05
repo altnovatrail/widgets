@@ -36,7 +36,10 @@ const placeMarks = (description: string, def: string): Schema => ({
  * and oneOf would refuse a key that fits both.
  */
 function keySchema(registry: Registry): Json {
-  const own = registry.goals.flatMap((goal) => (goal.key === undefined ? [] : [goal.key]));
+  // Goals that ask the same form share one object of it, listed once.
+  const own = [
+    ...new Set(registry.goals.flatMap((goal) => (goal.key === undefined ? [] : [goal.key]))),
+  ];
   if (own.length === 0) {
     return searchKeySchema;
   }

@@ -1,0 +1,34 @@
+{
+  "description": "An invalid goal of a strip: a scene that allows the tap alone, so no figure moves; the kind names the error at the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2,
+      "things": {
+        "cat": {
+          "picture": "cat"
+        }
+      },
+      "holds": {
+        "A2": "cat"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strip_end",
+        "message": "the scene allows no operation strip, so no figure moves"
+      }
+    ]
+  }
+}

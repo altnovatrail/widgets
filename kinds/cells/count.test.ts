@@ -61,9 +61,8 @@ const counted = (sheet: unknown, goal: unknown) => {
 };
 
 describe("the kind", () => {
-  test("has the goal of a count of things in its registry, at the schema 3.7", () => {
+  test("has the goal of a count of things in its registry", () => {
     expect(registry.goals.map((goal) => goal.name)).toContain("thing_count");
-    expect(registry.version).toBe("3.7");
   });
 });
 

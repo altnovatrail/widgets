@@ -1,0 +1,64 @@
+{
+  "description": "An invalid strip: it starts on a hole, its figure faces us, an arrow goes north, a frame repeats once and holds no arrow; and a goal of a strip in a scene that allows none. The kind names each error and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "holes": ["A1"],
+      "things": {
+        "cat": {
+          "picture": "cat"
+        }
+      },
+      "holds": {
+        "B2": "cat"
+      }
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "figure": {
+          "picture": "bee",
+          "faces": "us"
+        },
+        "arrows": [
+          "north",
+          {
+            "repeat": 1,
+            "arrows": []
+          }
+        ]
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/strip/from",
+        "message": "a cell that is not a hole"
+      },
+      {
+        "path": "/operations/strip/figure/faces",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/operations/strip/arrows/0",
+        "message": "one of up, left, right, down"
+      },
+      {
+        "path": "/operations/strip/arrows/1/repeat",
+        "message": "a whole number from 2 to 9"
+      },
+      {
+        "path": "/operations/strip/arrows/1/arrows",
+        "message": "an array of 1 to 6 items"
+      }
+    ]
+  }
+}
