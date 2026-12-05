@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R99.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R100.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2151,3 +2151,24 @@
 - a goal of a side on a view whose side is named — a scene that tells its answer.
 
 — *Consequence:* `kinds/solids/scene.ts`; `kinds/solids/views.ts`; `kinds/solids/kind.ts`; `kinds/solids/schema.ts`; `kinds/solids/solids.schema.json`; `kinds/solids/kind.test.ts`; `kinds/solids/vectors/*.json`; `docs/architecture.md`.
+## The drawing of `balance`
+
+**R99. The panel of `balance` is laid by `drawing/balance/layout.ts`, with no DOM, from the scene, the width and the interface language alone, at the brief's sizes for a phone and grown for an iPad: the balances side by side in the scene's order, each a stand with its number, a beam tilted to the lower pan or level and two pans of things in lines; one under another where they do not fit in one line or a pan holds more than two lines of two; the options as pills in lines of one sort, a thing's by its picture and its name, a word's by the scene's words, else the interface's; the row of the chain last, its ">" drawn as chevrons. Its parts are named as the brief names them, each copy of a thing a part, so the kind refuses a thing's ID that is another's and a number, `ball-2` beside `ball`. A scene of moves or of `odd` is drawn as the same balances, its moves no tap.**
+
+- **Read from the scene alone.** The tilt is the scene's and the state is not read, so no tap moves a part and the pen's marks keep their places; every balance keeps the room of a tipped one, so a level balance beside a tipped one keeps its pivot and foot in line.
+- **The lines of options.** The options keep the scene's order, as the task lays them, a line holding pills of one sort, so the brief's three things stand in one line and its two words in a second; a word too long for a line wraps within the pill.
+- **The parts.** A copy of a thing laid twice or more on a pan is its ID and its number, `b2-right-basketball-2`, as the brief names it, and a number on a pan its value, its copies numbered alike, in the scene's order; two things `ball` and `ball-2` would name two parts alike, so the reading refuses the second, which the schema cannot say.
+- **Beyond the lesson.** A scene of moves draws its balances as the scene gives them, for the pen; a scene of `odd` its balls and options as any scene of options.
+
+— *Why:* the brief lays the panel so — balances side by side at 149 on a phone's sheet of 306, a beam of 130, the lower pan 12 below the higher, a pan of 56 with two things of 26 in a line, options 36 high, places 36 square with a ">" of 16, three balances or a pan of more than four things one under another — and the widget knows its width, not the device, as `cards` and `line` do. Laid from the scene and the width, every box is reckoned in Node, where a test holds every vector at both widths, and no engine's layout of text moves a part. A ">" of type would differ by face and engine; a chevron does not. The level balances and the ball apart are taught by no stage of the lesson, but a module may still show such a scene, and the same balances drawn for the pen tell what its statement tells.
+
+— *Rejected:*
+- three balances in lines of two and one — the brief lays them one under another, so each balance reads left to right in its own line;
+- the options reordered, the things before the words — the order is the task's, which its solution names;
+- every option in one flow, broken where the width ends — a word's pill would stand between things, and the brief's two words would not have their own line;
+- a scene of moves or of `odd` left undrawn — a module could not show the tasks it proves, and the balances are the same;
+- the state's balances drawn on a scene of moves — its moves are no tap of this panel, and a picture that changed under the pen's marks would leave them behind;
+- a thing with no name written by its picture's word in the interface language — the lesson's words are in the module's language, and the pill would mix the two;
+- a copy named apart from the brief's form, `b2-right-basketball#2` — the brief names the parts the tutor and the reading of marks see, and a scene needs no such pair of IDs.
+
+— *Consequence:* `drawing/balance/layout.ts`; `drawing/balance/layout.test.ts`; `kinds/balance/scene.ts`; `kinds/balance/kind.test.ts`; `drawing/balance/picture.ts`; `drawing/balance/picture.test.ts`; `drawing/balance/text.ts`; `drawing/balance/style.css`; `docs/architecture.md`; `run/DEBT.md`.

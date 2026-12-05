@@ -166,6 +166,13 @@ function readThings(value: unknown, errors: SceneError[]): Map<string, Look<Pict
       errors.push({ path: at, message: "an ID other than same and untold, the options' words" });
       continue;
     }
+    // The panel names the copies of a thing on a pan by its ID and their number, "basketball-2".
+    if (
+      ids.some((other) => id.startsWith(`${other}-`) && /^\d+$/.test(id.slice(other.length + 1)))
+    ) {
+      errors.push({ path: at, message: "an ID other than another thing's and a number" });
+      continue;
+    }
     const before = errors.length;
     const thing = readLook(value[id], at, errors, pictures);
     if (thing === undefined && errors.length === before) {

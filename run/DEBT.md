@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д43.
+Numbers are not reused: next — Д44.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -16,3 +16,4 @@ Numbers are not reused: next — Д43.
 | Д39 | A task's set of figures of the polyomino of `cells` (`kinds/cells/polyomino.ts`, `kinds/cells/set.ts`) is not drawn as a set: the drawing lays and lifts its figures as any figures, but no figure of the set stands beside the sheet with its letter, a figure laid shows no letter, and nothing tells which figures are left | T130 | a scene of `pieces` shows a hole or a board with nothing to choose from, so a learner lays shapes by guess, and a laid figure's letter, the task's answer, is seen nowhere | T93, by the brief of the lesson of `pieces`: the set drawn beside the sheet, each figure with its letter, dragged from there onto the sheet; a figure laid marked with its letter and gone from the set until lifted |
 | Д40 | The kind `line` reads a scene that allows `fill` beside `change` (`kinds/line/box.ts`, `kinds/line/change.ts`): a fill takes only the empty places behind the queue, where a name joins, its member `filled` beside `queue`, which alone the goal reads; the drawing gives every tap there to the changes, so the fill is its handle's alone | T145 | a module's scene with both offers the learner a fill no tap makes and no goal reads | the next major version of the schema of `line`: the pair refused, by the kind's reading and a `not` of the schema, with its case in a vector of refusals |
 | Д42 | The handle `suppose` of `line` (`kinds/line/line.handles.json`, `drawing/line/handles.ts`) takes a part or a queue, not the ways of gears: its input schema has no branch `ways`, so a tutor cannot play `suppose {ways}` on a line of gears, which the kind reads and plays | T147 | a lesson of gears whose fork the tutor would play refuses the call | with the handles of gears, T150 |
+| Д43 | The balls of a scene of `odd` of `balance` are drawn alike on the pans and in the options (`drawing/balance/layout.ts`): a thing of `balance` carries no letter, as a thing of `line` may, so ball A and ball D are the same red bead | T162 | a module that shows the ball apart on the panel lays balls no child can tell apart; no lesson of grade 1 lays one | when a lesson or the tutor shows the ball apart: a letter of a thing of `balance` by the schema's next minor version, written on the ball |

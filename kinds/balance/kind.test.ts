@@ -123,6 +123,17 @@ describe("the scene", () => {
     expect(scene.answer).toBeNull();
   });
 
+  test("refuses a thing's ID that names a copy of another on a pan", () => {
+    expect(
+      errorsOf({
+        things: { ball: pic("basketball"), "ball-2": pic("basketball"), "ball-b": pic("kite") },
+        balances: [{ left: [one("ball", 2)], right: [one("ball-b")], tilt: "left" }],
+      }),
+    ).toEqual([
+      { path: "/things/ball-2", message: "an ID other than another thing's and a number" },
+    ]);
+  });
+
   test("names every error of a scene it refuses", () => {
     expect(errorsOf(1)).toEqual([{ path: "", message: "an object" }]);
     expect(errorsOf({ things: fruit })).toEqual([
