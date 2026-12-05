@@ -1,0 +1,214 @@
+{
+  "description": "The task balance-basket-apples: two level balances, a basket against a melon and two apples, and a melon against five apples. The goal asks how many apples weigh as much as the basket, and the key is 7, the task's: on balance 1 the melon is put by the five apples of balance 2, which leaves the basket against seven apples. An apple off balance 1, where apples lie on one pan alone, would not keep it level, and is refused.",
+  "scene": {
+    "things": {
+      "basket": {
+        "picture": "basket"
+      },
+      "melon": {
+        "picture": "melon"
+      },
+      "apple": {
+        "picture": "apple"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "basket"
+          }
+        ],
+        "right": [
+          {
+            "thing": "melon"
+          },
+          {
+            "thing": "apple",
+            "count": 2
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "melon"
+          }
+        ],
+        "right": [
+          {
+            "thing": "apple",
+            "count": 5
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "count": "apple",
+      "as": [
+        {
+          "thing": "basket"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "basket",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "melon",
+              "count": 1
+            },
+            {
+              "thing": "apple",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "melon",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "apple",
+              "count": 5
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "basket",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "off": "apple",
+          "balance": 1
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "swap": "melon",
+          "balance": 1,
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "basket",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "apple",
+                  "count": 7
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "melon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "apple",
+                  "count": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "basket",
+              "count": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [7],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "swap": "melon",
+          "balance": 1,
+          "by": 2
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "basket",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "apple",
+                "count": 7
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "thing": "melon",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "apple",
+                "count": 5
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "basket",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

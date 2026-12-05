@@ -23,7 +23,8 @@ describe("the scenes", () => {
   test("are of the kind a command line names, cells where it names none", () => {
     expect(kindNamed(undefined)).toBe("cells");
     expect(kindNamed("line")).toBe("line");
-    expect(() => kindNamed("dice")).toThrow("the kind is one of cards, cells, line: dice");
+    expect(kindNamed("balance")).toBe("balance");
+    expect(() => kindNamed("dice")).toThrow("the kind is one of balance, cards, cells, line: dice");
   });
 });
 
@@ -79,6 +80,21 @@ describe("the measuring", () => {
       ["the fork, many of six", 64],
       ["many of eleven", 2048],
       ["many of twelve", "states"],
+    ]);
+  });
+
+  test("measures the scenes of balance by the kind balance", graphs, async () => {
+    const timings = await measure({ measured: scenes("balance"), runs: 1, kind: "balance" });
+    expect(timings.map((t) => [t.name, t.states])).toEqual([
+      ["the task `balance-teapot-cups-spoons`", 11],
+      ["the task `balance-potato-onions`", 8],
+      ["a tap among ten options", 11],
+      ["swaps through five balances", 64],
+      ["off, three things of nine", 999],
+      ["off, three things of nine and one of three", 2997],
+      ["off, four things of nine", "states"],
+      ["swaps through six balances", "states"],
+      ["off, six balances of four things of nine, IDs of 12 characters", "work"],
     ]);
   });
 

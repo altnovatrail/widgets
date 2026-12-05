@@ -1,0 +1,147 @@
+{
+  "description": "The task balance-pineapples-strawberries: one level balance, two pineapples against eight strawberries. The goal asks how many strawberries weigh as much as one pineapple, and the key is 4, the task's: both pans shared by 2 leave one pineapple against four strawberries. Shared by 3 they would leave a part, and the move is refused.",
+  "scene": {
+    "things": {
+      "pineapple": {
+        "picture": "pineapple"
+      },
+      "strawberry": {
+        "picture": "strawberry"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "pineapple",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "thing": "strawberry",
+            "count": 8
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "count": "strawberry",
+      "as": [
+        {
+          "thing": "pineapple"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "pineapple",
+              "count": 2
+            }
+          ],
+          "right": [
+            {
+              "thing": "strawberry",
+              "count": 8
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "pineapple",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "share": 3,
+          "balance": 1
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "share": 2,
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "pineapple",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "strawberry",
+                  "count": 4
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "pineapple",
+              "count": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [4],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "share": 2,
+          "balance": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "pineapple",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "strawberry",
+                "count": 4
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "pineapple",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

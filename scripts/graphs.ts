@@ -1,6 +1,6 @@
-// After just build: the time of whole state graphs of a kind, cards, cells or line, in Node and in
-// the three engines of the browsers, Chromium also with its processor slowed down as a phone's
-// stands in.
+// After just build: the time of whole state graphs of a kind, balance, cards, cells or line, in
+// Node and in the three engines of the browsers, Chromium also with its processor slowed down as a
+// phone's stands in.
 //
 //   node scripts/graphs.ts [runs] [kind]
 //
@@ -73,7 +73,7 @@ function numbered(n: number): unknown {
 }
 
 /** The kinds measured, by the names their entry points export them under. */
-export const kinds = ["cards", "cells", "line"] as const;
+export const kinds = ["balance", "cards", "cells", "line"] as const;
 export type Measurable = (typeof kinds)[number];
 
 const vectorScene = (file: string, kind: Measurable = "cells"): unknown =>
@@ -99,6 +99,98 @@ function cardsScenes(): Measured[] {
     { name: "the fork, many of six", scene: vectorScene("fork-taps.json", "cards") },
     { name: "many of eleven", scene: eleven },
     { name: "many of twelve", scene: twelve },
+  ];
+}
+
+/**
+ * The scenes of balance measured: the course's two largest of moves on level balances; a tap among
+ * ten options, the most; swaps through five balances, each a thing alone against two lighter ones;
+ * one balance with three things of nine on both pans taken off, and beside it a balance of three
+ * more, at the limit of states; past it, four things of nine, and swaps through six balances; past
+ * the limit of work, six balances of four things of nine with IDs of 12 characters, whose states
+ * carry the most and list the most moves.
+ */
+function balanceScenes(): Measured[] {
+  const one = (thing: string, count = 1) => ({ thing, count });
+  const beads = (ids: readonly string[]) =>
+    Object.fromEntries(ids.map((id) => [id, { bead: "red" }]));
+  const moves = ["off", "swap", "share"];
+  // Both pans alike: so many of each thing on each, which off takes down one by one.
+  const alike = (ids: readonly string[], count: number) => ({
+    left: ids.map((id) => one(id, count)),
+    right: ids.map((id) => one(id, count)),
+    tilt: "level",
+  });
+  // Each thing alone against two lighter ones, its weight theirs: a 6, b 4, c 3, d 2, e 2, f g h 1.
+  const chain = [
+    ["a", "b", "d"],
+    ["b", "d", "e"],
+    ["c", "d", "f"],
+    ["d", "f", "g"],
+    ["e", "g", "h"],
+  ].map(([alone, x, y]) => ({
+    left: [one(alone as string)],
+    right: [one(x as string), one(y as string)],
+    tilt: "level",
+  }));
+  const eight = beads(["a", "b", "c", "d", "e", "f", "g", "h"]);
+  const options = ["a", "b", "c", "d", "e", "f", "g", "h", "same", "untold"];
+  const long = ["a", "b", "c", "d"].map((id) => id.repeat(12));
+  return [
+    {
+      name: "the task `balance-teapot-cups-spoons`",
+      scene: vectorScene("balance-teapot-cups-spoons.json", "balance"),
+    },
+    {
+      name: "the task `balance-potato-onions`",
+      scene: vectorScene("balance-potato-onions.json", "balance"),
+    },
+    {
+      name: "a tap among ten options",
+      scene: {
+        things: eight,
+        balances: [{ left: [one("a")], right: [one("b")], tilt: "left" }],
+        options,
+        goal: { which: "heaviest" },
+      },
+    },
+    { name: "swaps through five balances", scene: { things: eight, balances: chain, moves } },
+    {
+      name: "off, three things of nine",
+      scene: { things: beads(["a", "b", "c"]), balances: [alike(["a", "b", "c"], 9)], moves },
+    },
+    {
+      name: "off, three things of nine and one of three",
+      scene: {
+        things: beads(["a", "b", "c", "d"]),
+        balances: [alike(["a", "b", "c"], 9), alike(["d"], 3)],
+        moves,
+      },
+    },
+    {
+      name: "off, four things of nine",
+      scene: {
+        things: beads(["a", "b", "c", "d"]),
+        balances: [alike(["a", "b", "c", "d"], 9)],
+        moves,
+      },
+    },
+    {
+      name: "swaps through six balances",
+      scene: {
+        things: eight,
+        balances: [...chain, { left: [one("a")], right: [one("c", 2)], tilt: "level" }],
+        moves,
+      },
+    },
+    {
+      name: "off, six balances of four things of nine, IDs of 12 characters",
+      scene: {
+        things: beads(long),
+        balances: Array.from({ length: 6 }, () => alike(long, 9)),
+        moves,
+      },
+    },
   ];
 }
 
@@ -228,6 +320,9 @@ export function scenes(kind: Measurable = "cells"): Measured[] {
   }
   if (kind === "cards") {
     return cardsScenes();
+  }
+  if (kind === "balance") {
+    return balanceScenes();
   }
   return [
     { name: "fold, 4 × 4 — the task `grid-56-d5-2`", scene: vectorScene("fold-4x4-a1.json") },

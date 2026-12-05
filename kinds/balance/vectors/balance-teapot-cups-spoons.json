@@ -1,0 +1,257 @@
+{
+  "description": "The task balance-teapot-cups-spoons: two level balances, a teapot against two cups and a teapot against six spoons. The goal asks how many spoons weigh as much as one cup, and the key is 3, the task's: on balance 2 the teapot is put by the two cups it weighs as much as on balance 1, and both pans shared by 2 leave a cup against three spoons. A cup put by balance 2, where no cup lies alone, would not keep the balance level, and is refused.",
+  "scene": {
+    "things": {
+      "teapot": {
+        "picture": "teapot"
+      },
+      "cup": {
+        "picture": "cup"
+      },
+      "spoon": {
+        "picture": "spoon"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "teapot"
+          }
+        ],
+        "right": [
+          {
+            "thing": "cup",
+            "count": 2
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "teapot"
+          }
+        ],
+        "right": [
+          {
+            "thing": "spoon",
+            "count": 6
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "count": "spoon",
+      "as": [
+        {
+          "thing": "cup"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "teapot",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "cup",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "teapot",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "spoon",
+              "count": 6
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "cup",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": "cup",
+          "balance": 1,
+          "by": 2
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "swap": "teapot",
+          "balance": 2,
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "teapot",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "cup",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "cup",
+                  "count": 2
+                }
+              ],
+              "right": [
+                {
+                  "thing": "spoon",
+                  "count": 6
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "cup",
+              "count": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": 2,
+          "balance": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "teapot",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "cup",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "cup",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "spoon",
+                  "count": 3
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "cup",
+              "count": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [3],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "swap": "teapot",
+          "balance": 2,
+          "by": 1
+        },
+        {
+          "share": 2,
+          "balance": 2
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "teapot",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "cup",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "thing": "cup",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "spoon",
+                "count": 3
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "cup",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

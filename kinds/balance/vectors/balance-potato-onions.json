@@ -1,0 +1,268 @@
+{
+  "description": "The task balance-potato-onions: two level balances, two cucumbers against eight onions, and a potato against a cucumber and an onion. The goal asks how many onions weigh as much as the potato, and the key is 5, the task's: balance 1 shared by 2 leaves a cucumber against four onions, and on balance 2 the cucumber is put by them, which leaves the potato against five onions. The swap before the share is refused: balance 1 weighs two cucumbers, not one.",
+  "scene": {
+    "things": {
+      "potato": {
+        "picture": "potato"
+      },
+      "cucumber": {
+        "picture": "cucumber"
+      },
+      "onion": {
+        "picture": "onion"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "cucumber",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "thing": "onion",
+            "count": 8
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "potato"
+          }
+        ],
+        "right": [
+          {
+            "thing": "cucumber"
+          },
+          {
+            "thing": "onion"
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "count": "onion",
+      "as": [
+        {
+          "thing": "potato"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "cucumber",
+              "count": 2
+            }
+          ],
+          "right": [
+            {
+              "thing": "onion",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "potato",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "cucumber",
+              "count": 1
+            },
+            {
+              "thing": "onion",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "potato",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": "cucumber",
+          "balance": 2,
+          "by": 1
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "share": 2,
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "cucumber",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "onion",
+                  "count": 4
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "potato",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "cucumber",
+                  "count": 1
+                },
+                {
+                  "thing": "onion",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "potato",
+              "count": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "cucumber",
+          "balance": 2,
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "cucumber",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "onion",
+                  "count": 4
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "potato",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "onion",
+                  "count": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "potato",
+              "count": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [5],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "share": 2,
+          "balance": 1
+        },
+        {
+          "swap": "cucumber",
+          "balance": 2,
+          "by": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "cucumber",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "onion",
+                "count": 4
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "thing": "potato",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "onion",
+                "count": 5
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "potato",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

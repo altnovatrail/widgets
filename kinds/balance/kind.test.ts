@@ -45,6 +45,29 @@ const band = {
   goal: { which: "heaviest" },
 };
 
+// A scene with one member left out.
+const without = (scene: object, member: string) =>
+  Object.fromEntries(Object.entries(scene).filter(([name]) => name !== member));
+
+const rabbit = {
+  things: { rabbit: pic("rabbit"), carrot: pic("carrot") },
+  balances: [{ left: [one("rabbit"), one("carrot")], right: [one("carrot", 5)], tilt: "level" }],
+  moves: ["off", "swap", "share"],
+  goal: { count: "carrot", as: [one("rabbit")] },
+};
+const books = {
+  things: { book: pic("book"), notebook: pic("notebook") },
+  balances: [{ left: [one("book")], right: [one("notebook", 3)], tilt: "level" }],
+  moves: ["off", "swap", "share"],
+  goal: { count: "notebook", as: [one("book", 2), one("notebook")] },
+};
+const balls = {
+  things: { a: { bead: "red" }, b: { bead: "red" }, c: { bead: "red" }, d: { bead: "red" } },
+  balances: [weigh("a", "b", "level"), weigh("c", "d", "right")],
+  options: ["a", "b", "c", "d", "untold"],
+  goal: { odd: "heavier" },
+};
+
 // A scene of eight balls, the most things, each a bead, with the balances given.
 const eight = (balances: readonly unknown[]) =>
   given({
@@ -470,6 +493,46 @@ describe("the schema", () => {
       true,
       false,
     ],
+    ["a count with moves", rabbit, true, true],
+    ["moves only to try", without(rabbit, "goal"), true, true],
+    ["a count with no moves", without(rabbit, "moves"), false, false],
+    [
+      "a count with options",
+      { ...without(rabbit, "moves"), options: ["rabbit", "carrot"] },
+      false,
+      false,
+    ],
+    ["options and moves", { ...band, moves: ["off"] }, false, false],
+    [
+      "the heaviest with moves and no options",
+      { ...without(band, "options"), moves: ["off"] },
+      false,
+      false,
+    ],
+    ["a move of no name", { ...rabbit, moves: ["fly"] }, false, false],
+    ["a move twice", { ...rabbit, moves: ["off", "off"] }, false, false],
+    ["two goals in one", { ...balls, goal: { odd: "heavier", which: "heaviest" } }, false, false],
+    ["a count with no things asked", { ...rabbit, goal: { count: "carrot" } }, false, false],
+    ["the ball apart", balls, true, true],
+    ["the ball apart heavier or lighter only", { ...balls, goal: { odd: "apart" } }, false, false],
+    [
+      "a count of a thing the scene lacks",
+      { ...rabbit, goal: { count: "onion", as: [one("rabbit")] } },
+      true,
+      false,
+    ],
+    [
+      "a count whose things asked are the thing counted",
+      { ...rabbit, goal: { count: "carrot", as: [one("carrot", 2)] } },
+      true,
+      false,
+    ],
+    [
+      "balls weighed unlike balls",
+      { ...balls, balances: [{ left: [one("a")], right: [one("b"), one("c")], tilt: "left" }] },
+      true,
+      false,
+    ],
   ];
 
   test.each(samples)("takes %s as the kind reads it", (_name, scene, schema, kind) => {
@@ -484,11 +547,33 @@ describe("the schema", () => {
     for (const state of [{ chosen: null }, { chosen: "untold" }, { chosen: "drum" }]) {
       expect(stateValid(state)).toBe(true);
     }
+    const weighed = read(books);
+    const graph = stateGraph(balance, books, "0");
+    for (const node of graph.ok ? graph.graph.nodes : []) {
+      expect(stateValid(node.state), JSON.stringify(node.state)).toBe(true);
+      for (const move of balance.moves(weighed, node.state)) expect(moveValid(move)).toBe(true);
+    }
+    expect(graph.ok && graph.graph.nodes.length).toBeGreaterThan(1);
     expect(keyValid(["option-drum"])).toBe(true);
     expect(keyValid("untold")).toBe(true);
+    expect(keyValid([7])).toBe(true);
+    expect(keyValid("unreachable")).toBe(true);
     expect(moveValid({ choose: "Drum" })).toBe(false);
+    expect(moveValid({ swap: "book", balance: "!", by: 1 })).toBe(false);
+    expect(moveValid({ share: 1, balance: 1 })).toBe(false);
+    expect(moveValid({ off: "book", balance: 7 })).toBe(false);
     expect(stateValid({ chosen: ["drum"] })).toBe(false);
-    for (const key of [[], ["drum"], ["option-drum", "option-guitar"], "same", 1] as Json[]) {
+    expect(stateValid({ chosen: null, balances: [] })).toBe(false);
+    expect(stateValid({ balances: [{ left: [{ thing: "book" }], right: [] }] })).toBe(false);
+    for (const key of [
+      [],
+      ["drum"],
+      ["option-drum", "option-guitar"],
+      [7, 1],
+      [-1],
+      "same",
+      1,
+    ] as Json[]) {
       expect(keyValid(key), JSON.stringify(key)).toBe(false);
     }
   });

@@ -663,3 +663,26 @@ The first run, at 200,000,000, gave every other row the same end and work, at ti
 - Only the square of 6 × 6 with five numbers given passes the limit, searched for every solution or derived by steps, and it stops at the same work in Node and in each engine; its answer, two solutions that differ, takes 117,741 units, since two solutions are found without listing all. A derivation of it to the end took 38 million units and 0.34 s on the stand-in, and every solution of it passes even 200 million.
 - No problem measured asks for propagation: the course's tasks are four names and squares of three and four, and the largest problems a kind would show end within the limit's second.
 - Firefox and WebKit time by the whole millisecond, so their small calls read 0 or 1.
+
+## 11. State graphs of the kind `balance`
+
+### 11.1. Moves on level balances, at the limits of `cells`
+
+**The measurement.** `just graphs 5 balance`, `scripts/graphs.ts` with the kind `balance`, on 2026-12-05, on the AMD Ryzen AI 9 365 laptop of 6.1 in the devcontainer, with no other agent or run on the machine, the load average 3.7 as it began and 4.1 as it ended: the median of five runs in a row of each scene's whole state graph, by the built package, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. The limits are those `kinds/balance/index.ts` sets, the values of `cells`': 3 000 states and work of 6 000 000. The scenes are the course's two largest of moves on level balances; a tap among ten options, the most; swaps through five balances, each a thing alone against two lighter ones; one balance with three things of nine on both pans, taken off one at a time, and beside it a balance of three more, at the limit of states; past it, four things of nine, and swaps through six balances; past the limit of work, six balances of four things of nine with IDs of 12 characters.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| the task `balance-teapot-cups-spoons` | 11 | 3,280 | 1.2 | 0.8 | 2.0 | 1.0 | 4.7 |
+| the task `balance-potato-onions` | 8 | 3,117 | 0.8 | 0.3 | 1.0 | 0.0 | 2.5 |
+| a tap among ten options | 11 | 8,670 | 0.3 | 0.2 | 0.0 | 1.0 | 2.2 |
+| swaps through five balances | 64 | 102,384 | 6.0 | 3.0 | 6.0 | 3.0 | 31.4 |
+| off, three things of nine | 999 | 681,516 | 28.3 | 11.1 | 25.0 | 15.0 | 91.7 |
+| off, three things of nine and one of three | 2,997 | 4,141,944 | 87.0 | 42.1 | 86.0 | 112.0 | 421.3 |
+| off, four things of nine | past the limit of states | — | 60.3 | 25.4 | 71.0 | 56.0 | 291.7 |
+| swaps through six balances | past the limit of states | — | 117.1 | 46.1 | 141.0 | 87.0 | 728.4 |
+| off, six balances of four things of nine, IDs of 12 characters | past the limit of work | — | 98.2 | 33.8 | 77.0 | 49.0 | 375.1 |
+
+- The course's scenes take a few milliseconds even on the stand-in for a phone: its largest, `teapot-cups-spoons`, has 11 states and takes 4.7 ms there.
+- The largest graph within the limits, 2,997 states and 4.1 million of work, takes 0.42 s on the stand-in, about 102 ns a unit of work, so a graph at the limit of work of 6 000 000 ends in about 0.61 s there: the values of `cells`' keep a graph of balances within the second a hint has.
+- Swaps through six balances stop at the limit of states in 0.73 s on the stand-in, the slowest scene: each of their states lists swaps of several things into several balances, so the search lays many states before it stops. A scene past the limit of work stops in 0.38 s.
+- Firefox and WebKit time by the whole millisecond, so their small graphs read 0 to 2.

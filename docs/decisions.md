@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R83.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R84.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1810,3 +1810,25 @@
 - the goal met by a tap on the thing landed on — a hint would tap the answer, never playing the strip a solution plays.
 
 — *Consequence:* `kinds/cells/strip.ts`; `kinds/cells/strip.test.ts`; `kinds/cells/position.ts`; `kinds/cells/schema.ts`; `kinds/cells/things.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/count.test.ts`; `kinds/cells/vectors/paths-*.json`; `kinds/cells/vectors/positions-ladybird-plants.json`; `kinds/cells/vectors/positions-shelf-two-left-of-robot.json`; `kinds/cells/vectors/positions-map-left-down-down.json`; `kinds/cells/vectors/strip-*.json`; `drawing/cells/sample.ts`; `drawing/cells/picture.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Moves on level balances and the ball apart
+
+**R83. A scene of `balance` has `moves` in place of options — `off`, one of a thing off both pans; `swap`, one of a thing on a balance or on the pan of the "?" put by the other pan of a level balance where it lies alone, once; `share`, every count on both pans shared by a whole number —, each keeping a level balance level, a move after which it would not refused as `not-level`; the state is the balances' pans, each in the scene's order of things, and the pan of the "?" where the goal asks a count. The goal `count`, how many of one thing weigh as much as the things asked, is met where a level balance holds those things against only the thing counted, or the "?" holds only it, and its key is that number by the search core's key `measures`, `[7]`, the fewest moves its path. The goal `odd`, the one ball of like balls heavier or lighter than the rest, stands on the core of constraints, one variable and each balance `in` or `out`, its witness the core's derivation balance by balance, its key the ball's option or `untold`. The limits are the values of `cells`', 3 000 states and work of 6 000 000. The schema is 1.1.**
+
+- **The moves** are the three the tasks' solutions make — "Take one carrot off each pan", "put 5 apples in place of the melon", "Share the 8 strawberries between the 2 pineapples" —, and the swap goes one thing at a time, as "Two books weigh as much as 3 + 3 = 6 notebooks". A swap of a thing on both pans is refused, since it comes off both first; a pan never empties, nor passes a scene's bounds of a pan, so the graph is finite.
+- **The "?"** is the pan of the things asked, which no balance of the scene holds as such — two books and a notebook —; swaps change it until only the thing counted is left. Where a balance holds the things asked, as the rabbit, the goal is met on it too, so the solution's one move is the proof's.
+- **The ball apart** is one thing in the scene's order, each balance a clue that keeps it off or on a pan, the derivation of the balances up to each the step a solution reads.
+
+— *Why:* the moves are what a lesson shows and a hint suggests: the search core's fewest moves follow the solutions' own — one carrot off, a swap and a share —, and the key is read off the state they reach, where a weight from the core of exact arithmetic would be a number no child sees on a balance. Each move holds whatever weights fit the balances, so every state that meets the goal measures the same, which the search core checks; refusing a move that would tip the balance is what the learner is to learn. The key `measures` takes a number measured on a state as it is, with no change to the cores. A ball's balances are clues with one answer or "It cannot be told", what the core of constraints is for; a step per balance reads as the solutions do, where the core's own derivation loses every value at once. The tasks' graphs hold eleven states at most, but a learner's scene may hold three things of nine on both pans; the values of `cells`' keep such a graph within a second on the stand-in for a phone (measurements 11.1), and a scene past them enters no module.
+
+— *Rejected:*
+- the count as a weight off the scene by the core of exact arithmetic, the key a value with no search — no move to show or hint, and the topic's solutions are moves;
+- the count as the fewest moves' end read only off a given balance — two books and a notebook lie on no balance, and the "?" is how the solution's last balance comes to be;
+- moves that add the same to both pans or double them — the solutions take things away, swap and share, and adding makes a graph no bound of a pan keeps small;
+- a swap that names the pan of a thing on both pans — a member more in every move, where taking it off both first is the solution's way;
+- the ball apart by a search of the kind's own — the core of constraints is what a kind whose answer follows from clues stands on;
+- the core's derivation of all the balances at once as the witness — one step that loses A, B and C together, which no solution writes;
+- a new key of one number beside `measures` — a change to the cores, the interface and the schema of vectors for a list of one;
+- balances of a count checked without the bound of weights, by elimination over fractions — a second check of the balances beside the one every goal of the kind takes, for chains past twelve of a thing that no task of the topic lays.
+
+— *Consequence:* `kinds/balance/scene.ts`; `kinds/balance/level.ts`; `kinds/balance/odd.ts`; `kinds/balance/kind.ts`; `kinds/balance/schema.ts`; `kinds/balance/index.ts`; `kinds/balance/balance.schema.json`; `kinds/balance/kind.test.ts`; `kinds/balance/level.test.ts`; `kinds/balance/vectors/*.json`; `scripts/graphs.ts`; `scripts/graphs.test.ts`; `justfile`; `docs/architecture.md`; `docs/measurements.md`.

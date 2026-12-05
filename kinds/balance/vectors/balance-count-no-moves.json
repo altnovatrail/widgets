@@ -1,0 +1,48 @@
+{
+  "description": "A goal of a count with no moves: its answer is a balance the moves reach, so the kind refuses the scene.",
+  "scene": {
+    "things": {
+      "rabbit": {
+        "picture": "rabbit"
+      },
+      "carrot": {
+        "picture": "carrot"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "rabbit"
+          }
+        ],
+        "right": [
+          {
+            "thing": "carrot",
+            "count": 4
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "goal": {
+      "count": "carrot",
+      "as": [
+        {
+          "thing": "rabbit"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "",
+        "message": "the member \"moves\" is missing: they reach a count"
+      }
+    ]
+  }
+}

@@ -1,8 +1,10 @@
 // A scene of the kind balance: things, each by an ID of its own with how it looks; balances, each
 // with the things on its two pans, so many of each, and which pan is lower or that it is level; the
-// options a tap chooses the answer among — a thing, "They weigh the same", "It cannot be told" —;
-// and the goal, which thing is the heaviest or the lightest. The reading never reaches the core of
-// constraints: that some weights fit the balances, and the answer, are the kind's to find.
+// options a tap chooses the answer among — a thing, "They weigh the same", "It cannot be told" —, or
+// the moves a learner makes on level balances in their place; and the goal: which thing is the
+// heaviest or the lightest, which ball of like ones is heavier or lighter than the rest, or how many
+// of one thing weigh as much as some things. The reading never reaches the core of constraints:
+// that some weights fit the balances, and the answer, are the kind's to find.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, type Look, maxIdLength, pictures, readLook } from "../line/things.js";
@@ -16,6 +18,8 @@ export const balancePictures = [
   ...["egg", "cake", "pie", "apple", "banana", "peach", "strawberry", "hat", "boot", "scarf"],
   ...["rocket", "nesting-doll", "guitar", "basketball", "brick", "cat", "mouse"],
   ...["alarm-clock", "paperclip", "key", "pencil", "crayon", "ruler"],
+  ...["carrot", "pineapple", "teapot", "cup", "spoon", "basket", "melon", "potato"],
+  ...["cucumber", "onion", "book", "notebook"],
 ] as const;
 export type BalancePicture = (typeof balancePictures)[number];
 
@@ -47,6 +51,18 @@ export type Tilt = (typeof tilts)[number];
 export const extremes = ["heaviest", "lightest"] as const;
 export type Extreme = (typeof extremes)[number];
 
+/** Which way the one ball of like balls differs from the rest. */
+export const odds = ["heavier", "lighter"] as const;
+export type Odd = (typeof odds)[number];
+
+/**
+ * The moves a learner may make on the balances, each keeping a level balance level: take one thing
+ * off both pans, put in a thing's place what weighs as much as it by another balance, share both
+ * pans alike.
+ */
+export const weighings = ["off", "swap", "share"] as const;
+export type Weighing = (typeof weighings)[number];
+
 /** A thing on a pan, so many of it. */
 export interface Item {
   readonly thing: string;
@@ -59,13 +75,25 @@ export interface Balance {
   readonly tilt: Tilt;
 }
 
+/**
+ * What the balances are asked: the heaviest or the lightest thing; the one ball, of like balls, that
+ * is heavier or lighter than the rest; or how many of one thing, count, weigh as much as the things
+ * as, on a pan of their own.
+ */
+export type Goal =
+  | { readonly which: Extreme }
+  | { readonly odd: Odd }
+  | { readonly count: string; readonly as: readonly Item[] };
+
 export interface Scene {
   /** Every thing the scene names, by its ID, in the scene's order. */
   readonly things: ReadonlyMap<string, Look<BalancePicture>>;
   readonly balances: readonly Balance[];
   /** The options a tap chooses among, things by their IDs and the words, in the order shown. */
   readonly options: readonly string[];
-  readonly goal: { readonly which: Extreme } | null;
+  /** The moves a learner may make on the balances, in the order of weighings; none with options. */
+  readonly moves: readonly Weighing[];
+  readonly goal: Goal | null;
 }
 
 /** The part of an option on the widget, which a key of the kind names. */
@@ -169,8 +197,58 @@ function readOptions(
   return options;
 }
 
-function readGoal(value: unknown, errors: SceneError[]): Scene["goal"] {
+function readMoves(value: unknown, errors: SceneError[]): Weighing[] {
+  const moves: Weighing[] = [];
+  if (value === undefined) return moves;
+  array(value, "/moves", errors, 1, weighings.length)?.forEach((item, i) => {
+    const at = pointer("/moves", i);
+    const name = string(item, at, errors, weighings, "off, swap or share") as Weighing | undefined;
+    if (name === undefined) return;
+    if (moves.includes(name)) {
+      errors.push({ path: at, message: "a move named twice" });
+    } else {
+      moves.push(name);
+    }
+  });
+  // In the order of weighings, whatever the scene's, as the solver lists them.
+  return weighings.filter((name) => moves.includes(name));
+}
+
+function readCount(
+  value: Readonly<Record<string, unknown>>,
+  errors: SceneError[],
+  things: ReadonlyMap<string, unknown>,
+): Scene["goal"] {
+  const o = object(value, "/goal", errors, ["count", "as"]);
+  if (o === undefined) return null;
+  const before = errors.length;
+  const as = readPan(o.as, "/goal/as", errors, things);
+  const count = o.count;
+  if (typeof count !== "string" || !things.has(count)) {
+    errors.push({ path: "/goal/count", message: "the ID of a thing of the scene" });
+    return null;
+  }
+  if (errors.length > before) return null;
+  if (as.every((item) => item.thing === count)) {
+    errors.push({ path: "/goal/as", message: "a thing other than the thing counted" });
+    return null;
+  }
+  return { count, as };
+}
+
+function readGoal(
+  value: unknown,
+  errors: SceneError[],
+  things: ReadonlyMap<string, unknown>,
+): Scene["goal"] {
   if (value === undefined) return null;
+  if (isObject(value) && Object.hasOwn(value, "count")) return readCount(value, errors, things);
+  if (isObject(value) && Object.hasOwn(value, "odd")) {
+    const o = object(value, "/goal", errors, ["odd"]);
+    if (o === undefined) return null;
+    const odd = string(o.odd, "/goal/odd", errors, odds, "heavier or lighter");
+    return odd === undefined ? null : { odd: odd as Odd };
+  }
   const o = object(value, "/goal", errors, ["which"]);
   if (o === undefined) return null;
   const which = string(o.which, "/goal/which", errors, extremes, "heaviest or lightest");
@@ -178,20 +256,29 @@ function readGoal(value: unknown, errors: SceneError[]): Scene["goal"] {
 }
 
 /**
- * A scene of the kind, or every error it names. A goal needs options: the answer is a tap on one
- * of them.
+ * A scene of the kind, or every error it names. Options and moves are one or the other: a tap
+ * chooses the answer, or the learner changes the balances. A goal of a count needs moves, its answer
+ * a balance they reach; any other goal needs options, its answer a tap on one of them.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
-  const o = object(input, "", errors, ["things", "balances"], ["options", "goal"]);
+  const o = object(input, "", errors, ["things", "balances"], ["options", "moves", "goal"]);
   if (o === undefined) return { ok: false, errors };
   const things = readThings(o.things, errors);
   const balances = readBalances(o.balances, errors, things);
   const options = readOptions(o.options, errors, things);
-  const goal = readGoal(o.goal, errors);
-  if (o.goal !== undefined && o.options === undefined) {
+  const moves = readMoves(o.moves, errors);
+  const goal = readGoal(o.goal, errors, things);
+  if (o.options !== undefined && o.moves !== undefined) {
+    errors.push({ path: "", message: "options or moves, not both: a tap or the balances changed" });
+  }
+  const counts = isObject(o.goal) && Object.hasOwn(o.goal, "count");
+  if (o.goal !== undefined && !counts && o.options === undefined) {
     errors.push({ path: "", message: 'the member "options" is missing: a goal\'s answer is one' });
   }
+  if (counts && o.moves === undefined) {
+    errors.push({ path: "", message: 'the member "moves" is missing: they reach a count' });
+  }
   if (errors.length > 0) return { ok: false, errors };
-  return { ok: true, scene: { things, balances, options, goal } };
+  return { ok: true, scene: { things, balances, options, moves, goal } };
 }

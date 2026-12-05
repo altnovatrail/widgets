@@ -1,41 +1,75 @@
-// The kind balance: balances with things on their pans, a tap that chooses the answer among the
-// scene's options, and a goal whose answer — the heaviest or the lightest thing, or "It cannot be
-// told" — is read off the scene with no search. Its state graph is the option chosen, which the
-// search core still lays and holds within the kind's limits, so that a lesson's walkthrough leads
-// to the answer by a tap.
+// The kind balance: balances with things on their pans, and either a tap that chooses the answer
+// among the scene's options — the heaviest or the lightest thing, the ball apart, or "It cannot be
+// told", read off the scene with no search — or moves on the balances, as a task's solution makes
+// them, toward a level balance that tells how many of one thing weigh as much as some things. The
+// state graph of a tap is the option chosen, which the search core still lays and holds within the
+// kind's limits, so that a lesson's walkthrough leads to the answer by a tap; that of the moves is
+// every way the balances can be changed, its fewest moves a hint.
 import { isObject } from "../../cores/json.js";
-import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
+import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
+import { countedOf, startOf, type Weigh, type Weighed, weigh, weighsFrom } from "./level.js";
+import { oddOf } from "./odd.js";
 import { type Scene as Given, optionPart, readScene } from "./scene.js";
-import { type Answer, answerOf, witnessOf } from "./weights.js";
+import { answerOf, witnessOf } from "./weights.js";
 
-/** A scene as the kind plays it: as read, with the goal's answer. */
+/** The answer of a goal a tap meets: its option, a thing or untold, and the witness that tells it. */
+export interface Answer {
+  readonly option: string;
+  readonly witness: { readonly [member: string]: Json };
+}
+
+/** A scene as the kind plays it: as read, with the answer of a goal a tap meets. */
 export interface Scene extends Given {
   readonly answer: Answer | null;
 }
 
 /** The option chosen, a thing by its ID or a word, or none. */
-export type State = { readonly chosen: string | null };
+export type Chosen = { readonly chosen: string | null };
 
-/** A tap on an option, by its ID. */
-export type Move = { readonly choose: string };
+/** The option chosen, in a scene of options; the balances as moved, in a scene of moves. */
+export type State = Chosen | Weighed;
+
+/** A tap on an option, by its ID, or a move on the balances. */
+export type Move = { readonly choose: string } | Weigh;
 
 /** The option a state holds chosen; one no option of the scene names counts as none. */
-function chosenOf(scene: Scene, state: State): string | null {
+function chosenOf(scene: Scene, state: unknown): string | null {
   const chosen = isObject(state) ? state.chosen : null;
   return typeof chosen === "string" && scene.options.includes(chosen) ? chosen : null;
 }
 
-/** The option that answers the goal: the thing told, or "untold". */
-function answerOption(answer: Answer): string {
-  return "told" in answer ? answer.told : "untold";
+/** The answer of a goal a tap meets, or why the scene is refused; null for any other goal. */
+function answerFor(
+  scene: Given,
+): Answer | { readonly path: string; readonly message: string } | null {
+  const goal = scene.goal;
+  // Balances no weights fit are refused with a goal or without, so none is drawn.
+  const weighed = answerOf(scene, goal !== null && "which" in goal ? goal.which : null);
+  if (weighed !== null && "path" in weighed) return weighed;
+  if (weighed !== null) {
+    return {
+      option: "told" in weighed ? weighed.told : "untold",
+      witness: witnessOf(scene, weighed),
+    };
+  }
+  if (goal === null || !("odd" in goal)) return null;
+  const odd = oddOf(scene, goal.odd);
+  if ("path" in odd) return odd;
+  return {
+    option: odd.told ?? "untold",
+    witness: {
+      steps: odd.steps.map((step) => ({ ...step, lost: [...step.lost], left: [...step.left] })),
+    },
+  };
 }
 
 /**
- * The kind balance with its limits of states and of work. A move refuses what is no tap,
- * not-a-move, and an ID no option of the scene names, not-an-option; the option chosen chosen
- * again is let go.
+ * The kind balance with its limits of states and of work. A tap refuses what is no tap,
+ * not-a-move, and an ID no option of the scene names, not-an-option; the option chosen chosen again
+ * is let go. A move on the balances refuses as weigh of ./level.ts says.
  */
 export function balanceKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
+  const weighs = (scene: Scene) => scene.moves.length > 0;
   return {
     limit,
     workLimit,
@@ -44,11 +78,10 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
       const read = readScene(input);
       if (!read.ok) return read;
       const scene = read.scene;
-      // Balances no weights fit are refused with a goal or without, so none is drawn.
-      const answer = answerOf(scene, scene.goal?.which ?? null);
+      const answer = answerFor(scene);
       if (answer === null) return { ok: true, scene: { ...scene, answer: null } };
       if ("path" in answer) return { ok: false, errors: [answer] };
-      if (!scene.options.includes(answerOption(answer))) {
+      if (!scene.options.includes(answer.option)) {
         return {
           ok: false,
           errors: [{ path: "/options", message: "options that hold the goal's answer" }],
@@ -57,10 +90,11 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
       return { ok: true, scene: { ...scene, answer } };
     },
 
-    start: (): State => ({ chosen: null }),
+    start: (scene: Scene): State => (weighs(scene) ? startOf(scene) : { chosen: null }),
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play(scene: Scene, state: State, move: Move): Played<State> {
+      if (weighs(scene)) return weigh(scene, state, move);
       const m: unknown = move;
       if (!isObject(m) || Object.keys(m).length !== 1 || typeof m.choose !== "string") {
         return { ok: false, reason: "not-a-move" };
@@ -72,20 +106,26 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
       };
     },
 
-    moves: (scene: Scene): readonly Move[] => scene.options.map((id) => ({ choose: id })),
+    moves: (scene: Scene, state: State): readonly Move[] =>
+      weighs(scene) ? weighsFrom(scene, state) : scene.options.map((id) => ({ choose: id })),
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 
-    meets: (scene: Scene, state: State): boolean =>
-      scene.answer !== null && chosenOf(scene, state) === answerOption(scene.answer),
+    meets(scene: Scene, state: State): boolean {
+      if (weighs(scene)) return countedOf(scene, state) !== undefined;
+      return scene.answer !== null && chosenOf(scene, state) === scene.answer.option;
+    },
 
     asks(scene: Scene): Ask<State> {
-      const { answer } = scene;
+      const { answer, goal } = scene;
+      if (goal !== null && "count" in goal) {
+        // The core measures only a state that meets the goal, which shows the count.
+        return { key: "measures", measures: (state) => [countedOf(scene, state) as number] };
+      }
       if (answer === null) return { key: "fewest" };
-      const witness = witnessOf(scene, answer);
-      return "told" in answer
-        ? { key: "parts", parts: [optionPart(answer.told)], witness }
-        : { key: "untold", witness };
+      return answer.option === "untold"
+        ? { key: "untold", witness: answer.witness }
+        : { key: "parts", parts: [optionPart(answer.option)], witness: answer.witness };
     },
   };
 }

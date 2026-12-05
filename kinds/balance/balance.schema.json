@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.0/balance.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.1/balance.schema.json",
   "title": "A scene of the widget kind balance",
-  "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among; and at most one goal, which thing is the heaviest or the lightest. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, or the moves a learner makes on the balances; and at most one goal: which thing is the heaviest or the lightest, which ball of like balls is heavier or lighter than the rest, or how many of one thing weigh as much as some things. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "things": {
@@ -49,21 +49,24 @@
       "maxItems": 10,
       "uniqueItems": true
     },
-    "goal": {
-      "description": "What the balances are asked: which thing is the heaviest, heavier than every other, or the lightest. Its answer is read off the scene with no search, a thing's option or \"untold\" where two sets of weights that fit every balance answer apart, and a state meets the goal where that option is chosen.",
-      "type": "object",
-      "properties": {
-        "which": {
-          "description": "The heaviest or the lightest.",
-          "enum": [
-            "heaviest",
-            "lightest"
-          ]
-        }
+    "moves": {
+      "description": "The moves a learner may make on the balances, each once, in place of options: off, one of a thing off both pans; swap, one of a thing put by what weighs as much as it on another level balance, where it lies alone, once; share, every count on both pans shared by a whole number. Each keeps a level balance level.",
+      "type": "array",
+      "items": {
+        "description": "A move by its name.",
+        "enum": [
+          "off",
+          "swap",
+          "share"
+        ]
       },
-      "required": [
-        "which"
-      ],
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "goal": {
+      "description": "What the balances are asked: which thing is the heaviest or the lightest, which ball of like balls is heavier or lighter than the rest, or how many of one thing weigh as much as some things.",
+      "$ref": "#/$defs/goal",
       "unevaluatedProperties": false
     }
   },
@@ -71,11 +74,98 @@
     "things",
     "balances"
   ],
-  "dependentRequired": {
-    "goal": [
-      "options"
-    ]
-  },
+  "allOf": [
+    {
+      "description": "Options or moves, not both: a tap chooses the answer, or the learner changes the balances.",
+      "not": {
+        "properties": {
+          "options": {
+            "description": "The options."
+          },
+          "moves": {
+            "description": "The moves."
+          }
+        },
+        "required": [
+          "options",
+          "moves"
+        ]
+      }
+    },
+    {
+      "description": "A goal of a count needs moves.",
+      "anyOf": [
+        {
+          "description": "No goal of a count.",
+          "not": {
+            "properties": {
+              "goal": {
+                "description": "A goal of a count.",
+                "$ref": "#/$defs/count-goal",
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          }
+        },
+        {
+          "description": "Moves.",
+          "properties": {
+            "moves": {
+              "description": "The moves that reach the count."
+            }
+          },
+          "required": [
+            "moves"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Any other goal needs options.",
+      "anyOf": [
+        {
+          "description": "No goal.",
+          "not": {
+            "properties": {
+              "goal": {
+                "description": "A goal."
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          }
+        },
+        {
+          "description": "A goal of a count.",
+          "properties": {
+            "goal": {
+              "description": "A goal of a count.",
+              "$ref": "#/$defs/count-goal",
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "goal"
+          ]
+        },
+        {
+          "description": "Options.",
+          "properties": {
+            "options": {
+              "description": "The options a tap chooses the answer among."
+            }
+          },
+          "required": [
+            "options"
+          ]
+        }
+      ]
+    }
+  ],
   "unevaluatedProperties": false,
   "$defs": {
     "thing-id": {
@@ -264,7 +354,19 @@
                 "key",
                 "pencil",
                 "crayon",
-                "ruler"
+                "ruler",
+                "carrot",
+                "pineapple",
+                "teapot",
+                "cup",
+                "spoon",
+                "basket",
+                "melon",
+                "potato",
+                "cucumber",
+                "onion",
+                "book",
+                "notebook"
               ]
             },
             "name": {
@@ -357,44 +459,291 @@
         }
       ]
     },
-    "move": {
-      "description": "A tap on an option, by its ID: the option chosen tapped again is let go.",
+    "which-goal": {
+      "description": "Which thing is the heaviest, heavier than every other, or the lightest. Its answer is read off the scene with no search, a thing's option or \"untold\" where two sets of weights that fit every balance answer apart, and a state meets the goal where that option is chosen.",
       "type": "object",
       "properties": {
-        "choose": {
-          "description": "The option.",
-          "$ref": "#/$defs/option"
-        }
-      },
-      "required": [
-        "choose"
-      ]
-    },
-    "state": {
-      "description": "The option chosen.",
-      "type": "object",
-      "properties": {
-        "chosen": {
-          "description": "The option chosen, or null for none.",
-          "anyOf": [
-            {
-              "description": "The option.",
-              "$ref": "#/$defs/option"
-            },
-            {
-              "description": "None.",
-              "type": "null"
-            }
+        "which": {
+          "description": "The heaviest or the lightest.",
+          "enum": [
+            "heaviest",
+            "lightest"
           ]
         }
       },
       "required": [
-        "chosen"
+        "which"
+      ]
+    },
+    "odd-goal": {
+      "description": "Which ball, of like balls each once on a balance and as many on each pan, is the one heavier, or lighter, than the rest, which weigh the same. Its answer is read off the scene with no search, the ball's option or \"untold\" where the balances leave two, and a state meets the goal where that option is chosen.",
+      "type": "object",
+      "properties": {
+        "odd": {
+          "description": "Heavier or lighter than the rest.",
+          "enum": [
+            "heavier",
+            "lighter"
+          ]
+        }
+      },
+      "required": [
+        "odd"
+      ]
+    },
+    "count-goal": {
+      "description": "How many of one thing weigh as much as some things, which stand on a pan of their own against a \"?\". A state meets it where a level balance holds those things on one pan and only the thing counted on the other, or the pan of the \"?\" holds only the thing counted; the key is how many, the same on every such state.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "description": "The thing counted, by its ID.",
+          "$ref": "#/$defs/thing-id"
+        },
+        "as": {
+          "description": "The things asked, on the pan against the \"?\", one of them at least another than the thing counted.",
+          "type": "array",
+          "items": {
+            "description": "A thing on the pan.",
+            "$ref": "#/$defs/item",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "count",
+        "as"
+      ]
+    },
+    "goal": {
+      "description": "A goal, one of three.",
+      "oneOf": [
+        {
+          "description": "The heaviest or the lightest thing.",
+          "$ref": "#/$defs/which-goal"
+        },
+        {
+          "description": "The ball apart.",
+          "$ref": "#/$defs/odd-goal"
+        },
+        {
+          "description": "A count.",
+          "$ref": "#/$defs/count-goal"
+        }
+      ]
+    },
+    "held": {
+      "description": "A thing on a pan of a state, so many of it, its count always given.",
+      "type": "object",
+      "properties": {
+        "thing": {
+          "description": "The thing, by its ID.",
+          "$ref": "#/$defs/thing-id"
+        },
+        "count": {
+          "description": "How many of it lie on the pan.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9
+        }
+      },
+      "required": [
+        "thing",
+        "count"
+      ]
+    },
+    "held-pan": {
+      "description": "A pan of a state, its things in the order of the scene's.",
+      "type": "array",
+      "items": {
+        "description": "A thing on the pan.",
+        "$ref": "#/$defs/held",
+        "unevaluatedProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "move": {
+      "description": "A tap on an option, by its ID: the option chosen tapped again is let go; or a move on the balances.",
+      "oneOf": [
+        {
+          "description": "A tap on an option.",
+          "type": "object",
+          "properties": {
+            "choose": {
+              "description": "The option.",
+              "$ref": "#/$defs/option"
+            }
+          },
+          "required": [
+            "choose"
+          ]
+        },
+        {
+          "description": "One of a thing off both pans of a balance.",
+          "type": "object",
+          "properties": {
+            "off": {
+              "description": "The thing, by its ID.",
+              "$ref": "#/$defs/thing-id"
+            },
+            "balance": {
+              "description": "The balance, counted from 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            }
+          },
+          "required": [
+            "off",
+            "balance"
+          ]
+        },
+        {
+          "description": "One of a thing on a balance, or on the pan of the \"?\", put by the other pan of balance by, where it lies alone, once, and the pans are level.",
+          "type": "object",
+          "properties": {
+            "swap": {
+              "description": "The thing, by its ID.",
+              "$ref": "#/$defs/thing-id"
+            },
+            "balance": {
+              "description": "The balance it lies on, counted from 1, or the \"?\".",
+              "anyOf": [
+                {
+                  "description": "A balance.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                },
+                {
+                  "description": "The \"?\".",
+                  "const": "?"
+                }
+              ]
+            },
+            "by": {
+              "description": "The balance that weighs the thing, counted from 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            }
+          },
+          "required": [
+            "swap",
+            "balance",
+            "by"
+          ]
+        },
+        {
+          "description": "Every count on both pans of a balance shared by a whole number.",
+          "type": "object",
+          "properties": {
+            "share": {
+              "description": "The whole number every count is shared by.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 9
+            },
+            "balance": {
+              "description": "The balance, counted from 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            }
+          },
+          "required": [
+            "share",
+            "balance"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "description": "The option chosen, or the balances as the learner's moves leave them.",
+      "oneOf": [
+        {
+          "description": "The option chosen.",
+          "type": "object",
+          "properties": {
+            "chosen": {
+              "description": "The option chosen, or null for none.",
+              "anyOf": [
+                {
+                  "description": "The option.",
+                  "$ref": "#/$defs/option"
+                },
+                {
+                  "description": "None.",
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "chosen"
+          ]
+        },
+        {
+          "description": "The balances, in the scene's order, each with its tilt the scene's, and the pan of the \"?\" where the goal asks a count.",
+          "type": "object",
+          "properties": {
+            "balances": {
+              "description": "The balances' pans.",
+              "type": "array",
+              "items": {
+                "description": "A balance's two pans.",
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "description": "The left pan.",
+                    "$ref": "#/$defs/held-pan"
+                  },
+                  "right": {
+                    "description": "The right pan.",
+                    "$ref": "#/$defs/held-pan"
+                  }
+                },
+                "required": [
+                  "left",
+                  "right"
+                ],
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 6
+            },
+            "asked": {
+              "description": "The pan of the \"?\".",
+              "$ref": "#/$defs/held-pan"
+            }
+          },
+          "required": [
+            "balances"
+          ]
+        }
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or untold, where two sets of weights that fit every balance answer apart.",
+      "description": "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; how many of a thing weigh as much as the things asked, the one measure of a goal of a count; or unreachable, where no moves reach it.",
       "oneOf": [
+        {
+          "description": "How many of the thing counted, the one measure of the key.",
+          "type": "array",
+          "items": {
+            "description": "How many.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        {
+          "description": "No state of the scene's state graph meets the goal.",
+          "const": "unreachable"
+        },
         {
           "description": "The part of the thing's option, the one ID of the key.",
           "type": "array",
