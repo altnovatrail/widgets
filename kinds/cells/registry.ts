@@ -22,13 +22,27 @@ import {
   polyominoShapes,
   polyominoTilings,
 } from "./polyomino.js";
+import { rectangle, rectangleAreaPerimeter } from "./rectangle.js";
 import { sieve, sieveLeast } from "./sieve.js";
 import { step, stepOn, stepReach } from "./step.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "3.3",
-  operations: [fold, paint, step, knight, bishop, paper, counter, sieve, path, cut, polyomino],
+  version: "3.4",
+  operations: [
+    fold,
+    paint,
+    step,
+    knight,
+    bishop,
+    paper,
+    counter,
+    sieve,
+    path,
+    cut,
+    polyomino,
+    rectangle,
+  ],
   goals: [
     allPainted,
     cellsPainted,
@@ -43,6 +57,7 @@ export const registry: Registry = {
     perimeter,
     area,
     cellsBeside,
+    rectangleAreaPerimeter,
     numberAt,
     counterIn,
     counterMissed,

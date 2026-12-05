@@ -1,0 +1,124 @@
+{
+  "description": "The rectangle's moves on a sheet of 2 by 3 with a hole at B2, with paint beside it and no goal: a move with no second corner or a corner off the sheet is refused as no cell, and a rectangle over the hole as a hole; a rectangle of one cell, a rectangle drawn again in place of it by its corners in the other order, and the same rectangle drawn again, which leaves the state as it was. Paint knows nothing of the rectangle. With no goal the scene has nothing to prove.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "holes": ["B2"]
+    },
+    "operations": {
+      "paint": {
+        "color": "red"
+      },
+      "rectangle": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "rectangle": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "rectangle": {
+            "from": "A1"
+          }
+        },
+        "refused": "no-cell"
+      },
+      {
+        "move": {
+          "rectangle": {
+            "from": "A1",
+            "to": "D5"
+          }
+        },
+        "refused": "no-cell"
+      },
+      {
+        "move": {
+          "rectangle": {
+            "from": "A1",
+            "to": "B2"
+          }
+        },
+        "refused": "hole"
+      },
+      {
+        "move": {
+          "rectangle": {
+            "from": "B3",
+            "to": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "B3",
+            "to": "B3"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rectangle": {
+            "from": "B3",
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "A3",
+            "to": "B3"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rectangle": {
+            "from": "A3",
+            "to": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "A3",
+            "to": "B3"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": {
+            "cell": "A3"
+          }
+        },
+        "state": {
+          "marks": {
+            "A3": {
+              "color": "red"
+            }
+          },
+          "rectangle": {
+            "from": "A3",
+            "to": "B3"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

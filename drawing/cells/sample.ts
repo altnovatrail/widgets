@@ -50,6 +50,17 @@ export const SAMPLE: readonly string[] = [
 ];
 
 /**
+ * The operations of the kind that the canvas does not draw or play yet: until it does, the engines,
+ * the sample and the handles' tests leave out every vector whose scene allows one, and its moves
+ * have no handle. The list is empty once the canvas draws every operation of the registry.
+ */
+export const UNDRAWN: readonly string[] = ["rectangle"];
+
+/** Whether the canvas draws every operation the vector's scene allows. */
+export const drawn = (vector: { readonly scene: unknown }): boolean =>
+  Object.keys(members(members(vector.scene).operations)).every((name) => !UNDRAWN.includes(name));
+
+/**
  * The width of the test host's iframe in CSS pixels, at which the engines play the vectors: where
  * the eye first stands goes by it.
  */
@@ -81,11 +92,11 @@ function moveThings(name: string, move: unknown, found: Set<string>): void {
  * holes, walls, marks — and what a mark of a cell, a node or a side carries; the place the eye first stands in; each
  * operation, and a piece chosen by a tap before its move, where the scene has more than one piece
  * or a piece beside paint, the path's end a piece; the goal; and the things of each move the vector plays to a state. A
- * vector the kind does not take, with no start, draws nothing.
+ * vector the kind does not take, with no start, or one the canvas does not draw yet, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined) return found;
+  if (vector.start === undefined || !drawn(vector)) return found;
   const scene = members(vector.scene);
   const sheet = members(scene.sheet);
   for (const [name, value] of Object.entries(sheet))

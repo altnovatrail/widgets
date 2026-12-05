@@ -1,0 +1,26 @@
+{
+  "description": "An invalid scene of the rectangle: on a sheet of 6 by 6, a goal that does not say whether the rectangle is a square finds rectangles of 3 by 6 and squares of 4 by 4 that meet it, so its key would be no one pair. The kind names the error at the goal and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 6,
+      "cols": 6
+    },
+    "operations": {
+      "rectangle": {}
+    },
+    "goal": {
+      "rectangle_area_perimeter": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/rectangle_area_perimeter",
+        "message": "rectangles of sides 3 and 6 and of sides 4 and 4 meet the goal on this sheet, so its key would be no one pair: square says which"
+      }
+    ]
+  }
+}

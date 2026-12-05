@@ -26,15 +26,20 @@ import {
   stood,
   type Tab,
 } from "../play.engines.ts";
-import { SAMPLE } from "./sample.ts";
+import { drawn, SAMPLE } from "./sample.ts";
 import { TAB, tabsShown, type Vec2 } from "./table.ts";
 
 export type Part = { id: string; label: string; box: Box; changed: number };
 type Move = Record<string, Record<string, unknown>>;
 export type Vector = Played<{ sheet: unknown; operations: Record<string, unknown> }, Move>;
 
-/** The scene vectors of cells with a start, which a learner plays, by their files' names. */
-export const vectors = playable<Vector>(new URL("../../kinds/cells/vectors/", import.meta.url));
+/**
+ * The scene vectors of cells with a start, which a learner plays, by their files' names, but those
+ * the canvas does not draw yet.
+ */
+export const vectors = playable<Vector>(
+  new URL("../../kinds/cells/vectors/", import.meta.url),
+).filter(({ vector }) => drawn(vector));
 
 /** The scene vector of a file. */
 export const named = namedIn(vectors);

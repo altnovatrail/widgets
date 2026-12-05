@@ -96,6 +96,10 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
  *   two ways; where every move leads one layer on, as moves right and down do, that is every way;
  * - max, min — the greatest or least measure of a state that meets it, a safe integer, since the
  *   rules are exact;
+ * - measures — whole numbers measured on a state that meets it, as the sides of a rectangle, the
+ *   same on every such state: a key that is no one number, read off the first such state in the
+ *   graph's order. A kind refuses, as it reads it, a scene whose states that meet the goal measure
+ *   apart, and the search throws on one as a fault of the kind;
  * - parts — which of the scene's parts meet the goal, by their IDs, none where none does, read off
  *   the scene with no search, and the witness that shows it, of the kind's own form: a kind whose
  *   answer is no number gives them, and its states meet the goal where they hold that answer. The
@@ -108,6 +112,7 @@ export type Ask<State> =
   | { readonly key: "count"; images?(state: State): readonly State[] }
   | { readonly key: "paths" }
   | { readonly key: "max" | "min"; measure(state: State): number }
+  | { readonly key: "measures"; measures(state: State): readonly number[] }
   | {
       readonly key: "parts";
       readonly parts: readonly string[];
@@ -130,7 +135,8 @@ export type Undecided =
  * of its layers. A number with no member asks is the fewest moves to the goal, a path of them its
  * witness; asks names any other key and its witness: count, a path to each state counted — one of
  * each class where the scene gives symmetries — in the graph's order; paths, the first of the
- * ways counted; max or min, the path to the first state of that measure; parts, the sorted IDs of
+ * ways counted; max or min, the path to the first state of that measure; measures, the path to the
+ * first state that meets the goal, whose measures the key is; parts, the sorted IDs of
  * the parts that meet the goal, with the kind's own witness and no ends. The ends are the states
  * the witness ends in, each meeting the goal. The member witness names its form, so that a core
  * whose witness is no path adds its own.
@@ -150,6 +156,12 @@ export type ProofJson =
   | {
       readonly key: number;
       readonly asks: "paths" | "max" | "min";
+      readonly witness: { readonly path: readonly Json[] };
+      readonly ends: readonly Json[];
+    }
+  | {
+      readonly key: readonly number[];
+      readonly asks: "measures";
       readonly witness: { readonly path: readonly Json[] };
       readonly ends: readonly Json[];
     }

@@ -1,0 +1,166 @@
+{
+  "description": "The task grid-56-d5-1: a rectangle drawn along the lines of a sheet of 6 by 6, not a square, with as many cells inside as sides of cells round its edge. A rectangle of 3 by 6 meets the goal, drawn either way round and by its corners in either order; the task's traps do not — the square of 4 by 4, which the goal leaves out, 2 by 5, 2 by 2 and 4 by 5 —, each drawn again in place of the one before. The key is the sides, 3 and 6, the shorter first, the first rectangle in the order of moves its witness.",
+  "scene": {
+    "sheet": {
+      "rows": 6,
+      "cols": 6
+    },
+    "operations": {
+      "rectangle": {}
+    },
+    "goal": {
+      "rectangle_area_perimeter": {
+        "square": false
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "rectangle": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "rectangle": {
+            "from": "A1",
+            "to": "C6"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "A1",
+            "to": "C6"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "rectangle": {
+            "from": "A1",
+            "to": "D4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "A1",
+            "to": "D4"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rectangle": {
+            "from": "F6",
+            "to": "A4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "A4",
+            "to": "F6"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "rectangle": {
+            "from": "B2",
+            "to": "C6"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "B2",
+            "to": "C6"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rectangle": {
+            "from": "A1",
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "A1",
+            "to": "B2"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rectangle": {
+            "from": "A1",
+            "to": "D5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "A1",
+            "to": "D5"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "rectangle": {
+            "from": "C1",
+            "to": "A6"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "A1",
+            "to": "C6"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [3, 6],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "rectangle": {
+            "from": "A1",
+            "to": "C6"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "rectangle": {
+          "from": "A1",
+          "to": "C6"
+        }
+      }
+    ]
+  }
+}

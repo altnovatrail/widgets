@@ -21,6 +21,7 @@ import {
 } from "../handles.fixture.ts";
 import { cellsHandles } from "./handles.ts";
 import { picture } from "./picture.ts";
+import { drawn, UNDRAWN } from "./sample.ts";
 import * as show from "./show.ts";
 import type { Showings, Shown, TurnTo } from "./showing.ts";
 import { cellsWidget } from "./widget.ts";
@@ -95,7 +96,7 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
 
 const vectors = vectorsWithStart<Scene, State, Move>(
   new URL("../../kinds/cells/vectors/", import.meta.url),
-);
+).filter(({ vector }) => drawn(vector));
 const vector = (name: string) =>
   vectors.find((v) => v.name === name)?.vector as Vector<Scene, State, Move>;
 
@@ -129,7 +130,9 @@ describe("the arguments of the handles of cells", () => {
         vector.sequences.flat().map((step) => Object.keys(step.move)[0]),
       ),
     );
-    const operations = registry.operations.map((operation) => operation.name);
+    const operations = registry.operations
+      .map((operation) => operation.name)
+      .filter((name) => !UNDRAWN.includes(name));
     for (const operation of operations) expect(moved, operation).toContain(operation);
     const moveHandles = cellsHandles.filter(
       (handle) => handle.class === "solve" && !handle.name.startsWith("show_"),

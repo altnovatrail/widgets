@@ -293,6 +293,21 @@ The limit of work of 6 000 000:
 - Every other scene takes what it took before, within a run's spread: the count is what the kind counts first, and no other operation counts.
 - A first version of the search, which computed a move's weight by a closure inside its loop over the states, took 1.4 to 1.7 times as long on the stand-in over the scenes within the limits — fold of 7 × 7, 569 and 716 ms against 324 and 331 ms, paper of 6 × 6, 801 and 780 against 524 and 535 —, in two runs, each beside a run before, while Chromium at full speed and Node took what they took before. The count went into a function of its own, out of the loop, and the run after above is that code.
 
+### 2.6. The rectangle of `cells`
+
+**The measurement.** `just graphs 5 cells`, the scenes of 2.5 and four of the rectangle, on 2026-12-05, on the same laptop in the devcontainer, with no other agent or run on the machine, by the versions of 2.5 — Node 24.21.0, Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone —; the median of five runs in a row, at the limits of `kinds/cells/index.ts`, 3 000 states and work of 6 000 000; the load average 2.3 as the run began and 1.8 at the end. The rectangle's scenes: the task `grid-56-d5-1`'s vector, 6 × 6 with its goal; 9 × 9, the largest square sheet within the limit of states; 10 × 10, past it; and 26 × 26, whose first state has 123,201 rectangles to try. The rows of the other scenes are not recorded here.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| a rectangle, 6 × 6 — the task `grid-56-d5-1` | 442 | 41,013 | 0.7 | 0.6 | 2.0 | 1.0 | 3.8 |
+| a rectangle, 9 × 9 | 2,026 | 188,325 | 2.5 | 2.3 | 4.0 | 3.0 | 12.9 |
+| a rectangle, 10 × 10 | past the limit of states | — | 2.2 | 2.0 | 5.0 | 2.0 | 17.8 |
+| a rectangle, 26 × 26 | past the limit of work | — | 0.1 | 0.1 | 0.0 | 0.0 | 0.1 |
+
+- The rectangle's graph is a star, the scene's own state and one state for each rectangle, which has no move of its own to try: the task's sheet ends in 3.8 ms on the stand-in, and 9 × 9, the most states the limit takes, in 12.9 ms, a fiftieth of the second a hint has.
+- 10 × 10 stops at its 3,001st state, as the first state's 3,025 rectangles are played, in 17.8 ms; 26 × 26 stops on the count of its first state's rectangles, none listed, in 0.1 ms.
+- The other scenes of the same run took what 2.5 gives within twice its times on the stand-in, the slowest past the limits paper of 6 × 6, 0.51 s, and fold of 7 × 7, 0.47 s.
+
 ## 3. The canvas of `cells` against the prototype
 
 ### 3.1. A fold of the sheet of 4 × 4 on the table, frame by frame

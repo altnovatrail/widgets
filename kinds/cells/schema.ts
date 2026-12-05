@@ -28,6 +28,27 @@ const placeMarks = (description: string, def: string): Schema => ({
   },
 });
 
+/**
+ * The form of the kind's key: the search core's, and beside it the form of each goal whose key is
+ * measures, no one number, as the goal gives it.
+ */
+function keySchema(registry: Registry): Json {
+  const own = registry.goals.flatMap((goal) => (goal.key === undefined ? [] : [goal.key]));
+  if (own.length === 0) {
+    return searchKeySchema;
+  }
+  const core = searchKeySchema as {
+    readonly [keyword: string]: Json;
+    readonly oneOf: readonly Json[];
+  };
+  return {
+    ...core,
+    description:
+      "The key of a scene, the form of the kind solver's proof: a whole number — the fewest moves, a count, a maximum or a minimum —, unreachable, where no state meets the goal, or the measures a goal asks of a state that meets it, in the goal's own form.",
+    oneOf: [...core.oneOf, ...own],
+  };
+}
+
 export function cellsSchema(registry: Registry): Schema {
   const options: Record<string, Json> = {};
   const moves: Record<string, Json> = {};
@@ -206,7 +227,7 @@ export function cellsSchema(registry: Registry): Schema {
         properties: state,
         required: ["marks"],
       },
-      key: searchKeySchema,
+      key: keySchema(registry),
     },
   };
 }

@@ -179,14 +179,15 @@ function lineScenes(): Measured[] {
 }
 
 /**
- * The scenes measured: the course's largest of folds, of paint and of one figure; sheets of folds,
- * of paper, of paths, of cuts, of dominoes and of the table of numbers about the kind's limit of
- * states, folds of 7 × 7 and paper of 6 × 6 past its limit of work; past the limit of states, the
- * course's sheet of stamps and sheets of folds, of paint, of paths, of cuts and of dominoes; past
- * the limit of work, paper of 8 × 8, the largest sheet whose states carry a mark on every cell, the
- * largest paper, whose states carry where every cell lies, the largest sheet of figures of six
- * cells, whose first state has the most moves to try, and paint on the largest sheet with a number
- * in every cell and 11 cells left to paint, as few states as the course's paint, each of 676 marks.
+ * The scenes measured: the course's largest of folds, of paint, of one figure and of a rectangle;
+ * sheets of folds, of paper, of paths, of cuts, of dominoes, of a rectangle and of the table of
+ * numbers about the kind's limit of states, folds of 7 × 7 and paper of 6 × 6 past its limit of
+ * work; past the limit of states, the course's sheet of stamps and sheets of folds, of paint, of
+ * paths, of cuts, of dominoes and of a rectangle; past the limit of work, paper of 8 × 8, the
+ * largest sheet whose states carry a mark on every cell, the largest paper, whose states carry where
+ * every cell lies, the largest sheets of figures of six cells and of a rectangle, whose first states
+ * have the most moves to try, and paint on the largest sheet with a number in every cell and 11
+ * cells left to paint, as few states as the course's paint, each of 676 marks.
  */
 export function scenes(kind: Measurable = "cells"): Measured[] {
   if (kind === "line") {
@@ -240,6 +241,14 @@ export function scenes(kind: Measurable = "cells"): Measured[] {
       scene: vectorScene("polyomino-grid-56-d5-3.json"),
     },
     {
+      name: "a rectangle, 6 × 6 — the task `grid-56-d5-1`",
+      scene: vectorScene("rectangle-grid-56-d5-1.json"),
+    },
+    {
+      name: "a rectangle, 9 × 9",
+      scene: { sheet: { rows: 9, cols: 9 }, operations: { rectangle: {} } },
+    },
+    {
       name: "counter by ±1 and ±26, 26 × 26",
       scene: {
         sheet: { rows: 26, cols: 26, numbers: { first: 1 } },
@@ -275,6 +284,10 @@ export function scenes(kind: Measurable = "cells"): Measured[] {
       scene: { sheet: { rows: 26, cols: 26 }, operations: { cut: { along: "line" } } },
     },
     { name: "dominoes, 4 × 4", scene: vectorScene("domino-limit.json") },
+    {
+      name: "a rectangle, 10 × 10",
+      scene: { sheet: { rows: 10, cols: 10 }, operations: { rectangle: {} } },
+    },
     { name: "fold, 26 × 26, a number in every cell", scene: numbered(26) },
     {
       name: "paper, 26 × 26",
@@ -283,6 +296,10 @@ export function scenes(kind: Measurable = "cells"): Measured[] {
     {
       name: "figures of six cells, 26 × 26",
       scene: { sheet: { rows: 26, cols: 26 }, operations: { polyomino: { cells: 6 } } },
+    },
+    {
+      name: "a rectangle, 26 × 26",
+      scene: { sheet: { rows: 26, cols: 26 }, operations: { rectangle: {} } },
     },
     {
       name: "paint, 26 × 26, a number in every cell, 11 cells unpainted",
