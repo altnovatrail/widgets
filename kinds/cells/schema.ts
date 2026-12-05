@@ -72,6 +72,21 @@ export function cellsSchema(registry: Registry): Schema {
       state[op.schema.state.beside.member] = op.schema.state.beside.schema;
     }
   }
+  // Each pair of operations a scene may not allow together, which the kind refuses too. The pair
+  // is named under properties beside required, as a strict validator asks of a required member.
+  const apart = registry.operations.flatMap((op) =>
+    (op.apart ?? []).map(
+      (other): Json => ({
+        description: `Not ${op.name} and ${other.name} together: ${other.why}.`,
+        not: {
+          properties: Object.fromEntries(
+            [op.name, other.name].map((name) => [name, { description: `The operation ${name}.` }]),
+          ),
+          required: [op.name, other.name],
+        },
+      }),
+    ),
+  );
   const goals: Record<string, Json> = {};
   for (const goal of registry.goals) {
     goals[goal.name] = goal.schema;
@@ -95,6 +110,7 @@ export function cellsSchema(registry: Registry): Schema {
           "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
         type: "object",
         properties: options,
+        ...(apart.length === 0 ? {} : { allOf: apart }),
         unevaluatedProperties: false,
       },
       goal: {

@@ -24,10 +24,15 @@ export interface Scene {
 /** A move: one member, named by its operation, holding what the operation's move holds. */
 export type Move = { readonly [operation: string]: Json };
 
-/** Throws where the registry could not make a kind: a name given twice, or a state member shared. */
+/**
+ * Throws where the registry could not make a kind: a name given twice, a state member shared, or
+ * an operation apart from itself or from one the registry lacks, with no why, or a pair named apart
+ * twice, from either side.
+ */
 function check(registry: Registry): void {
   checkRegistry("cells", registry.version, [...registry.operations, ...registry.goals]);
   const members = new Set(["marks"]);
+  const pairs = new Set<string>();
   for (const op of registry.operations) {
     const state = op.schema.state;
     if ((state === undefined) !== (op.start === undefined)) {
@@ -45,13 +50,32 @@ function check(registry: Registry): void {
         takeName(members, member, "a member of the state");
       }
     }
+    for (const other of op.apart ?? []) {
+      const pair = [op.name, other.name].sort().join(" and ");
+      if (other.name === op.name) {
+        throw new Error(`the operation ${op.name} names itself apart`);
+      }
+      if (!registry.operations.some((o) => o.name === other.name)) {
+        throw new Error(
+          `the operation ${op.name} is apart from ${other.name}, which the kind lacks`,
+        );
+      }
+      if (other.why === "") {
+        throw new Error(`the operation ${op.name} says no why it is apart from ${other.name}`);
+      }
+      if (pairs.has(pair)) {
+        throw new Error(`the operations ${pair} are named apart twice`);
+      }
+      pairs.add(pair);
+    }
   }
 }
 
 /**
  * The kind cells with the operations and goals of the registry and the given limits of states and
  * of work, none of work where none is given.
- * Throws where the registry repeats a name or a member of the state.
+ * Throws where the registry repeats a name or a member of the state, or names operations apart
+ * that it cannot: itself, one it lacks, with no why, or a pair twice.
  */
 export function cellsKind(
   registry: Registry,
@@ -90,6 +114,14 @@ export function cellsKind(
           continue;
         }
         allows.set(named, undefined);
+        for (const other of op.apart ?? []) {
+          if (Object.hasOwn(allowed ?? {}, other.name)) {
+            errors.push({
+              path: at,
+              message: `the scene allows ${other.name} beside ${named}: ${other.why}`,
+            });
+          }
+        }
         if (sheet !== undefined) {
           const read = readPart((v, p, e) => op.read(v, sheet, p, e), value, at, errors);
           if (read !== undefined) {

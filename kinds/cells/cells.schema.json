@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.4/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.5/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -274,6 +274,25 @@
           "unevaluatedProperties": false
         }
       },
+      "allOf": [
+        {
+          "description": "Not rectangle and polyomino together: the drag, the taps and Shift and Enter that would draw a rectangle lay a figure, so a learner could not draw one.",
+          "not": {
+            "properties": {
+              "rectangle": {
+                "description": "The operation rectangle."
+              },
+              "polyomino": {
+                "description": "The operation polyomino."
+              }
+            },
+            "required": [
+              "rectangle",
+              "polyomino"
+            ]
+          }
+        }
+      ],
       "unevaluatedProperties": false
     },
     "goal": {

@@ -284,7 +284,8 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
             ? [said.figureShift]
             : []),
         ...(shown.operations.has("polyomino") ? [said.figureTurns] : []),
-        // Where the scene lays figures, a tap, Shift and Enter and a drag are theirs.
+        // Where the scene lays figures, a tap, Shift and Enter and a drag are theirs, and the
+        // kind refuses a rectangle beside them.
         ...(cornersByTaps(shown)
           ? [said.rectangleKeys]
           : shown.operations.has("rectangle") && !shown.operations.has("polyomino")

@@ -338,10 +338,13 @@ describe("the drawing's words", () => {
     expect(paint).toContain(text("en").refused);
     expect(paint).toContain(refusal("overhang", "en"));
     expect(paint).not.toContain(text("en").cornerHow);
-    const drawn = room(new Set(["cut", "polyomino", "rectangle"]), "ru");
+    // A scene never lays figures beside a rectangle: the kind refuses it.
+    const drawn = room(new Set(["cut", "rectangle"]), "ru");
+    const laid = room(new Set(["polyomino"]), "ru");
     const said = text("ru");
-    for (const words of [said.cutHow, said.layHow, said.layShift, said.cornerHow, said.cornerShift])
+    for (const words of [said.cutHow, said.cornerHow, said.cornerShift])
       expect(drawn).toContain(words);
+    for (const words of [said.layHow, said.layShift]) expect(laid).toContain(words);
     expect(drawn).toContain(refusal("hole", "ru", "rectangle"));
   });
 
@@ -360,7 +363,7 @@ describe("the widget of cells", () => {
   test("gives the shell the kind, its schema's version and a camera", () => {
     const drawing = {};
     const widget = cellsWidget(() => drawing as never);
-    expect(widget).toMatchObject({ name: "cells", version: "3.4", camera: true });
+    expect(widget).toMatchObject({ name: "cells", version: "3.5", camera: true });
     expect(widget.rules).toBe(cells);
     expect(widget.drawing({} as never)).toBe(drawing);
   });

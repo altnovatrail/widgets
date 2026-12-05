@@ -167,6 +167,12 @@ export const rectangle: Operation<RectangleOptions> = {
       },
     },
   },
+  apart: [
+    {
+      name: "polyomino",
+      why: "the drag, the taps and Shift and Enter that would draw a rectangle lay a figure, so a learner could not draw one",
+    },
+  ],
 
   read(value, sheet, path, errors) {
     const before = errors.length;

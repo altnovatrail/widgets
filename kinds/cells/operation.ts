@@ -30,6 +30,12 @@ export interface Operation<Options = unknown> {
     };
   };
   /**
+   * The operations of the kind a scene may not allow beside this one, each by its name with why a
+   * learner could not play both: the kind refuses such a scene at this operation, and its schema
+   * says the same.
+   */
+  readonly apart?: readonly { readonly name: string; readonly why: string }[];
+  /**
    * The parameters, read as schema.options has them, by the sheet the scene has; undefined where
    * they cannot be read, with their errors added, so the parameters themselves are never undefined.
    */
@@ -93,7 +99,8 @@ export interface Goal<Options = unknown> {
 export interface Registry {
   /**
    * The version of the kind's schema, "major.minor": a new operation or goal is the next minor
-   * version, and a change of one a scene, a move or a state already uses is the next major one.
+   * version, as is a refusal of operations together that no scene uses, and a change of one a
+   * scene, a move or a state already uses is the next major one.
    */
   readonly version: string;
   /** In the order a state's moves are listed in, and a proof's path with them. */
