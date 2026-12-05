@@ -7,7 +7,7 @@
 // widths as reckoned and its faces are the drawing's own, read from drawing/cards/picture.ts and
 // drawing/cards/style.css, so the page measures what a card lays and nothing copied by hand.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { TYPE_CLASSES, type TypeClass, typeSizes } from "../drawing/cards/picture.ts";
 import { hashSource } from "./bundle.ts";
 
@@ -23,9 +23,14 @@ export const SIZES: readonly number[] = [100, ...typeSizes()];
 
 /** The faces a card's look names, from the font-family of its document. */
 export function faces(css: string): string {
-  const named = /html,\s*body\s*\{[^}]*font-family:\s*([^;]+);/.exec(css)?.[1];
-  if (named === undefined) throw new Error("the look of cards names no faces for its document");
-  return named.trim();
+  // Plain index arithmetic instead of one pattern over the whole sheet, which would backtrack.
+  const head = /html,\s*body\s*\{/.exec(css);
+  const open = head === null ? -1 : head.index + head[0].length;
+  const block = open < 0 ? "" : css.slice(open, css.indexOf("}", open));
+  const key = block.indexOf("font-family:");
+  const end = key < 0 ? -1 : block.indexOf(";", key);
+  if (end < 0) throw new Error("the look of cards names no faces for its document");
+  return block.slice(key + "font-family:".length, end).trim();
 }
 
 /** One class as the page measured it: its widest character at either weight, by either means. */
@@ -215,8 +220,6 @@ ${classes.map((c) => `<tr><td>${markup(c.name)}</td>${SKELETON.repeat(4)}</tr>`)
 }
 
 if (import.meta.main) {
-  const file = process.argv[2];
-  if (file === undefined) throw new Error("usage: node scripts/type-page.ts <file>");
-  writeFileSync(file, typePage().html);
-  console.log(`The page that measures a card's characters: ${file}`);
+  // The page goes to standard output, and the shell that runs the script names its file.
+  process.stdout.write(typePage().html);
 }

@@ -51,7 +51,9 @@ function check(registry: Registry): void {
       }
     }
     for (const other of op.apart ?? []) {
-      const pair = [op.name, other.name].sort().join(" and ");
+      const pair = [op.name, other.name]
+        .sort((a, b) => Number(a > b) - Number(a < b))
+        .join(" and ");
       if (other.name === op.name) {
         throw new Error(`the operation ${op.name} names itself apart`);
       }
