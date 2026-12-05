@@ -53,6 +53,8 @@ const counters: Record<Language, Record<string, string>> = {
     pieces: "Pieces",
     at: "Place",
     distance: "Distance",
+    landed: "Landed on",
+    missed: "Missed",
   },
   ru: {
     posts: "Столбы",
@@ -62,6 +64,8 @@ const counters: Record<Language, Record<string, string>> = {
     pieces: "Куски",
     at: "Место",
     distance: "Расстояние",
+    landed: "Был на местах",
+    missed: "Пропущено",
   },
 };
 

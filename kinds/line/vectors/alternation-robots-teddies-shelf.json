@@ -1,0 +1,181 @@
+{
+  "description": "The task alternation-robots-teddies-shelf: a shelf of 12 places, a robot, a teddy bear, a robot, a teddy bear, six empty places in the middle, a robot and a teddy bear, the box of the two. The key is 6, the robots of the full shelf, the task's key, read off the scene: the part read from the first place puts a robot on each odd place.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "things": {
+        "robot": {
+          "picture": "robot"
+        },
+        "teddy": {
+          "picture": "teddy-bear"
+        }
+      },
+      "holds": [
+        "robot",
+        "teddy",
+        "robot",
+        "teddy",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "robot",
+        "teddy"
+      ],
+      "box": ["robot", "teddy"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "count": "robot"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 5,
+            "thing": "robot"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "robot"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 6,
+            "thing": "teddy"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "robot",
+            "6": "teddy"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 7,
+            "thing": "robot"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "robot",
+            "6": "teddy",
+            "7": "robot"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 8,
+            "thing": "teddy"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "robot",
+            "6": "teddy",
+            "7": "robot",
+            "8": "teddy"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 9,
+            "thing": "robot"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "robot",
+            "6": "teddy",
+            "7": "robot",
+            "8": "teddy",
+            "9": "robot"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 10,
+            "thing": "teddy"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "robot",
+            "6": "teddy",
+            "7": "robot",
+            "8": "teddy",
+            "9": "robot",
+            "10": "teddy"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["robot", "teddy"],
+        "copies": [1, 3, 11]
+      },
+      "row": [
+        "robot",
+        "teddy",
+        "robot",
+        "teddy",
+        "robot",
+        "teddy",
+        "robot",
+        "teddy",
+        "robot",
+        "teddy",
+        "robot",
+        "teddy"
+      ]
+    }
+  }
+}

@@ -10,6 +10,7 @@ import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
 import type { Jumper } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
 import { isPlace, type Line, placesOf, type State } from "../../kinds/line/line.js";
+import { countersOf } from "../../kinds/line/operation.js";
 import { lineCounters } from "../../kinds/line/posts.js";
 import type { Held } from "../../kinds/line/things.js";
 import { cellCentre } from "./box.js";
@@ -107,8 +108,10 @@ export function picture(scene: Scene, state: State): Picture {
       add(name, counter.value(line, undefined, state));
   }
   for (const { op, options } of scene.operations) {
-    for (const [name, counter] of Object.entries(op.counters ?? {}))
-      add(name, counter.value(line, options, state));
+    for (const [name, counter] of countersOf(op, line, options)) {
+      if (!counter.named || targets.has(name) || measured?.name === name)
+        add(name, counter.value(line, options, state));
+    }
   }
 
   return {

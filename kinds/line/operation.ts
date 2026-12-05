@@ -17,6 +17,22 @@ export interface Counter<Options = unknown> {
   /** What the number counts, for the schema. */
   readonly description: string;
   value(line: Line, options: Options, state: State): number;
+  /**
+   * Whether the scene has the counter, by its line and the operation's parameters; every scene of
+   * the operation where left out. A goal that names a counter the scene lacks is refused.
+   */
+  has?(line: Line, options: Options): boolean;
+  /** Whether the widget shows it only where the scene's goal names it. */
+  readonly named?: boolean;
+}
+
+/** The counters an operation adds to a scene, by its line and parameters, with their names. */
+export function countersOf<Options>(
+  op: { readonly counters?: Readonly<Record<string, Counter<Options>>> | undefined },
+  line: Line,
+  options: Options,
+): [string, Counter<Options>][] {
+  return Object.entries(op.counters ?? {}).filter(([, c]) => c.has?.(line, options) ?? true);
 }
 
 /** A counter bound to a scene: the number of a state. */

@@ -10,6 +10,7 @@ import {
   answerAt,
   answers,
   holdsWhat,
+  type Pattern,
   type PatternOptions,
   patternOf,
 } from "../../kinds/line/pattern.js";
@@ -25,14 +26,18 @@ export type Copy = readonly [number, number];
 /**
  * Every whole copy of the part a line's row repeats, in order along the line, from the place the
  * part's first whole copy starts at back and forward — a copy that would pass an end of an open
- * line is none —; null where the row repeats no part.
+ * line is none —; null where the row repeats no part. The rule is the one the scene's goal read,
+ * where it has one, since the goal may take the part from the turns its statement tells, which the
+ * row alone does not show twice; a part with no whole copy is read from the line's first place.
  */
-export function copiesOf(line: Line): readonly Copy[] | null {
-  const pattern = patternOf(line);
+export function copiesOf(
+  line: Line,
+  pattern: Pattern | string = patternOf(line),
+): readonly Copy[] | null {
   if (typeof pattern === "string" || !("part" in pattern.rule)) return null;
   const p = pattern.rule.part.length;
   const n = line.places;
-  const start = ((pattern.rule.copies[0] as number) - line.first) % p;
+  const start = ((pattern.rule.copies[0] ?? line.first) - line.first) % p;
   const copies: Copy[] = [];
   for (let i = start; line.closed ? i < n : i + p <= n; i += p) {
     copies.push([line.first + i, line.first + ((i + p - 1) % n)]);

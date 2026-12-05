@@ -1,0 +1,44 @@
+{
+  "description": "The task ordering-brick-tower-both-ends: Tia's tower of 6 bricks, upright from the bottom, the red brick on place 2, fifth from the top and second from the bottom. The key is 6, the bricks of the tower, the task's key, read off the scene: 1 brick below the red one and 4 above it.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "vertical": true,
+      "things": {
+        "red": {
+          "shape": "square",
+          "color": "red"
+        },
+        "yellow": {
+          "shape": "square",
+          "color": "yellow"
+        }
+      },
+      "holds": ["yellow", "red", "yellow", "yellow", "yellow", "yellow"]
+    },
+    "operations": {},
+    "goal": {
+      "ends": {
+        "thing": "red",
+        "from": [2, 5]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "before": 1,
+      "after": 4
+    }
+  }
+}

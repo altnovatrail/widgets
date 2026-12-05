@@ -1,14 +1,16 @@
 // The goal of the topic of patterns: a row of things follows a rule read off the things the scene
 // gives — a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number
 // grows or falls by one step, shown at least twice — and the goal asks what the rule says: the row
-// continued to its last place, the thing at its "?", the number on the card there, or how many of
-// a thing the row holds once continued. The rule and the answer are read off the scene with no
-// search; a state meets the goal where it holds that answer. A row that follows no rule, or two
+// continued to its last place, the thing at its "?", the number on the card there, how many of a
+// thing the row holds once continued, or how many places a ring holds where it continues to so
+// many of a thing. Where the statement tells that two things take turns, the part is those two,
+// each given on some place, whole twice or not. The rule and the answer are read off the scene with
+// no search; a state meets the goal where it holds that answer. A row that follows no rule, or two
 // that disagree on a place to fill, is refused: a child could not tell which is meant either.
-import { object, pointer, string } from "../../cores/json.js";
+import { integer, map, object, pointer, string } from "../../cores/json.js";
 import type { Ask, Json, SceneError } from "../../cores/kind.js";
 import { chosenOf, thingAt, toFill } from "./box.js";
-import type { Line, State } from "./line.js";
+import { type Line, maxPlaces, readBoolean, type State } from "./line.js";
 import type { Goal } from "./operation.js";
 import { ASKED, maxCard, maxDots, type Thing } from "./things.js";
 
@@ -34,15 +36,15 @@ export interface Pattern {
 export const asks = ["row", "thing", "number"] as const;
 
 export interface PatternOptions {
-  readonly ask: (typeof asks)[number] | "count";
+  readonly ask: (typeof asks)[number] | "count" | "places";
   readonly pattern: Pattern;
   /** The place of the "?", where the goal asks what is there. */
   readonly at: number | null;
   /** The thing's ID the goal asks for, its part in the box. */
   readonly thing: string | null;
-  /** The number the goal asks for: on the card at the "?", or the count. */
+  /** The number the goal asks for: on the card at the "?", the count, or the ring's places. */
   readonly value: number | null;
-  /** The thing whose places the goal counts, where it asks a count. */
+  /** The thing whose places the goal counts, where it asks a count or the ring's places. */
   readonly counted: string | null;
 }
 
@@ -55,37 +57,82 @@ function givenRow(line: Line): (string | null)[] {
 }
 
 /**
+ * What each place of a part of p things holds, by its place in the part counted from the row's
+ * first place, null for one the scene gives on no place; or null where two places p apart hold two
+ * things, or a ring's places do not come round in whole parts.
+ */
+function eachOf(
+  line: Line,
+  given: readonly (string | null)[],
+  p: number,
+): (string | null)[] | null {
+  if (line.closed && line.places % p !== 0) return null;
+  const each: (string | null)[] = Array.from({ length: p }, () => null);
+  for (let i = 0; i < line.places; i++) {
+    const thing = given[i] ?? null;
+    if (thing === null) continue;
+    if (each[i % p] === null) each[i % p] = thing;
+    else if (each[i % p] !== thing) return null;
+  }
+  return each;
+}
+
+/** The places the whole copies of a part of p things start at, from a place of the part on. */
+function copiesFrom(line: Line, given: readonly (string | null)[], p: number, start: number) {
+  const n = line.places;
+  const copies: number[] = [];
+  for (let i = start; line.closed ? i < n : i + p <= n; i += p) {
+    let whole = true;
+    for (let j = 0; j < p && whole; j++) whole = given[(i + j) % n] !== null;
+    if (whole) copies.push(line.first + i);
+  }
+  return copies;
+}
+
+/** The rule of a part each place of which holds a thing, read from a place of it on. */
+const ruleOf = (
+  given: readonly (string | null)[],
+  each: readonly string[],
+  start: number,
+  copies: readonly number[],
+): Pattern => ({
+  rule: { part: each.map((_, j) => each[(start + j) % each.length] as string), copies },
+  row: given.map((_, i) => each[i % each.length] as string),
+});
+
+/**
  * The part of p things the row repeats, or null: every two places p apart, round the ring too,
  * hold one thing where the scene gives both, a ring's places come round in whole parts, and at
  * least two copies are given whole, each a whole number of parts from the other — neighbours or
  * with places to fill between them.
  */
 function partOf(line: Line, given: readonly (string | null)[], p: number): Pattern | null {
-  const n = line.places;
-  if (line.closed && n % p !== 0) return null;
-  const each: (string | null)[] = Array.from({ length: p }, () => null);
-  for (let i = 0; i < n; i++) {
-    const thing = given[i] ?? null;
-    if (thing === null) continue;
-    if (each[i % p] === null) each[i % p] = thing;
-    else if (each[i % p] !== thing) return null;
-  }
+  const each = eachOf(line, given, p);
+  if (each === null) return null;
   for (let start = 0; start < p; start++) {
-    const copies: number[] = [];
-    for (let i = start; line.closed ? i < n : i + p <= n; i += p) {
-      let whole = true;
-      for (let j = 0; j < p && whole; j++) whole = given[(i + j) % n] !== null;
-      if (whole) copies.push(line.first + i);
-    }
+    const copies = copiesFrom(line, given, p, start);
     // Two whole copies give every place of the part a thing.
-    if (copies.length >= 2) {
-      return {
-        rule: { part: each.map((_, j) => each[(start + j) % p] as string), copies },
-        row: given.map((_, i) => each[i % p] as string),
-      };
-    }
+    if (copies.length >= 2) return ruleOf(given, each as string[], start, copies);
   }
   return null;
+}
+
+/**
+ * The part of two things that the statement tells take turns, or why the row has none: every two
+ * places two apart hold one thing where the scene gives both, a ring's places are even, and each
+ * of the two is given on some place, the two apart. The words tell the part, so no copy need be
+ * given whole twice: the part is read from its first whole copy, or from the row's first place.
+ */
+function turnsOf(line: Line, given: readonly (string | null)[]): Pattern | string {
+  const each = eachOf(line, given, 2);
+  const [a, b] = each ?? [];
+  if (typeof a !== "string" || typeof b !== "string" || a === b) {
+    return "two things by turns, each given on a place, and on a ring an even count of places";
+  }
+  const [even, odd] = [0, 1].map((start) => copiesFrom(line, given, 2, start));
+  const start =
+    (odd?.[0] ?? Number.POSITIVE_INFINITY) < (even?.[0] ?? Number.POSITIVE_INFINITY) ? 1 : 0;
+  return ruleOf(given, [a, b], start, (start === 1 ? odd : even) ?? []);
 }
 
 const cardOf = (thing: Thing | undefined) =>
@@ -125,12 +172,14 @@ function stepOf(line: Line, given: readonly (string | null)[]): Pattern | string
 }
 
 /**
- * The rule of a line's row and what it puts on each place, or why the row has none: the shortest
- * part that fits, unless a part that fits too puts another thing on a place to fill; else the step
- * of its cards. A part and a step never both fit: a step never brings a number back.
+ * The rule of a line's row and what it puts on each place, or why the row has none: the two things
+ * by turns, where the statement tells it; else the shortest part that fits, unless a part that
+ * fits too puts another thing on a place to fill; else the step of its cards. A part and a step
+ * never both fit: a step never brings a number back.
  */
-export function patternOf(line: Line): Pattern | string {
+export function patternOf(line: Line, turns = false): Pattern | string {
   const given = givenRow(line);
+  if (turns) return turnsOf(line, given);
   const fits: Pattern[] = [];
   for (let p = 1; p <= maxPart; p++) {
     const part = partOf(line, given, p);
@@ -186,6 +235,31 @@ export function answers(line: Line, goal: PatternOptions, held: string | null): 
   return goal.thing !== null ? held === goal.thing : showsNumber(line, held, goal.value);
 }
 
+/** The thing and its count of a goal of a ring's places, or undefined with its error added. */
+function readTold(
+  value: unknown,
+  line: Line,
+  path: string,
+  errors: SceneError[],
+): readonly [string, number] | undefined {
+  const at = pointer(path, "places");
+  const members = map(value, at, errors);
+  if (members === undefined) return undefined;
+  const entries = Object.entries(members);
+  const [entry] = entries;
+  if (entry === undefined || entries.length > 1) {
+    errors.push({ path: at, message: "one thing, with its count" });
+    return undefined;
+  }
+  const [thing, count] = entry;
+  const known = line.things.has(thing);
+  if (!known) {
+    errors.push({ path: pointer(at, thing), message: "the ID of a thing of the line's things" });
+  }
+  const told = integer(count, pointer(at, thing), errors, 1, maxPlaces);
+  return told === undefined || !known ? undefined : [thing, told];
+}
+
 /** The goal's witness: the rule, and what it puts on each place. */
 function witness(pattern: Pattern): { readonly [member: string]: Json } {
   const rule = pattern.rule;
@@ -199,7 +273,7 @@ export const pattern: Goal<PatternOptions> = {
   name: "pattern",
   schema: {
     description:
-      'The row follows a rule the things the scene gives show: a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number grows or falls by one step, shown at least twice; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: "ask" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; "ask" thing, the thing the rule puts on the one "?", its part of Pip\'s box the key; "ask" number, the number on the card the rule puts there; "count", how many places hold the thing named once the part continues the row.',
+      'The row follows a rule the things the scene gives show: a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number grows or falls by one step, shown at least twice, or, where "turns" is true, two things by turns; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: "ask" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; "ask" thing, the thing the rule puts on the one "?", its part of Pip\'s box the key; "ask" number, the number on the card the rule puts there; "count", how many places hold the thing named once the part continues the row; "places", how many places a ring holds, where the part continued round it puts the count given of the thing named.',
     type: "object",
     properties: {
       ask: {
@@ -212,23 +286,50 @@ export const pattern: Goal<PatternOptions> = {
           "The thing whose places the goal counts once the part that repeats continues the row to its last place.",
         $ref: "#/$defs/thing-id",
       },
+      places: {
+        description:
+          "One thing by its ID, with how many of it the ring holds, as the statement tells: the key is the ring's count of places, which the kind refuses where the part continued round it puts another count of the thing there.",
+        type: "object",
+        propertyNames: { $ref: "#/$defs/thing-id" },
+        additionalProperties: {
+          description: "How many of the thing the ring holds.",
+          type: "integer",
+          minimum: 1,
+          maximum: maxPlaces,
+        },
+        minProperties: 1,
+        maxProperties: 1,
+      },
+      turns: {
+        description:
+          "Whether the statement tells that two things take turns: the part is those two, each given on some place, with no copy needed whole twice; false where left out.",
+        type: "boolean",
+      },
     },
-    minProperties: 1,
-    maxProperties: 1,
+    oneOf: (["ask", "count", "places"] as const).map((member) => ({
+      description: `What the goal asks, by ${member}.`,
+      properties: { [member]: { description: `The goal's ${member}.` } },
+      required: [member],
+    })),
     unevaluatedProperties: false,
   },
 
   read(value: unknown, line: Line, path: string, errors: SceneError[]): PatternOptions | undefined {
     const before = errors.length;
-    const o = object(value, path, errors, [], ["ask", "count"]);
+    const o = object(value, path, errors, [], ["ask", "count", "places", "turns"]);
     if (o === undefined) return undefined;
-    if ((o.ask === undefined) === (o.count === undefined)) {
-      errors.push({ path, message: 'what the goal asks: "ask", or "count" a thing' });
+    if ([o.ask, o.count, o.places].filter((member) => member !== undefined).length !== 1) {
+      errors.push({
+        path,
+        message: 'what the goal asks: "ask", "count" a thing, or "places" by a thing\'s count',
+      });
       return undefined;
     }
     const ask =
       o.ask === undefined
-        ? "count"
+        ? o.count === undefined
+          ? "places"
+          : "count"
         : (string(o.ask, pointer(path, "ask"), errors, asks, "row, thing or number") as
             | (typeof asks)[number]
             | undefined);
@@ -238,9 +339,12 @@ export const pattern: Goal<PatternOptions> = {
         message: "the ID of a thing of the line's things",
       });
     }
-    if (ask === undefined || errors.length > before) return undefined;
+    const told = o.places === undefined ? undefined : readTold(o.places, line, path, errors);
+    const turns =
+      o.turns === undefined ? false : readBoolean(o.turns, pointer(path, "turns"), errors);
+    if (ask === undefined || turns === undefined || errors.length > before) return undefined;
 
-    const pattern = patternOf(line);
+    const pattern = patternOf(line, turns);
     if (typeof pattern === "string") {
       errors.push({ path, message: pattern });
       return undefined;
@@ -260,17 +364,25 @@ export const pattern: Goal<PatternOptions> = {
       }
       return options;
     }
-    if (ask === "count") {
-      const counted = o.count as string;
+    if (ask === "count" || told !== undefined) {
+      const counted = told?.[0] ?? (o.count as string);
       if (!("part" in pattern.rule)) {
         errors.push({ path, message: "a count of a thing, in a row whose part repeats" });
         return undefined;
       }
-      return {
-        ...options,
-        value: pattern.row.filter((id) => id === counted).length,
-        counted,
-      };
+      const count = pattern.row.filter((id) => id === counted).length;
+      if (told === undefined) return { ...options, value: count, counted };
+      // A ring's places come round in whole parts, so the count of a thing tells how many they are.
+      if (!line.closed || count !== told[1]) {
+        errors.push({
+          path: pointer(path, "places"),
+          message: line.closed
+            ? `a ring whose part, continued round it, puts the count given of the thing there, not ${count}`
+            : "a ring, whose places the count of a thing tells: a row's may be one more or fewer",
+        });
+        return undefined;
+      }
+      return { ...options, value: line.places, counted };
     }
 
     const asked = (line.holds ?? []).flatMap((held, i) => (held === ASKED ? [i] : []));

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.7/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.8/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -131,7 +131,7 @@
           "unevaluatedProperties": false
         },
         "pattern": {
-          "description": "The row follows a rule the things the scene gives show: a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number grows or falls by one step, shown at least twice; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: \"ask\" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; \"ask\" thing, the thing the rule puts on the one \"?\", its part of Pip's box the key; \"ask\" number, the number on the card the rule puts there; \"count\", how many places hold the thing named once the part continues the row.",
+          "description": "The row follows a rule the things the scene gives show: a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number grows or falls by one step, shown at least twice, or, where \"turns\" is true, two things by turns; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: \"ask\" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; \"ask\" thing, the thing the rule puts on the one \"?\", its part of Pip's box the key; \"ask\" number, the number on the card the rule puts there; \"count\", how many places hold the thing named once the part continues the row; \"places\", how many places a ring holds, where the part continued round it puts the count given of the thing named.",
           "type": "object",
           "properties": {
             "ask": {
@@ -145,10 +145,62 @@
             "count": {
               "description": "The thing whose places the goal counts once the part that repeats continues the row to its last place.",
               "$ref": "#/$defs/thing-id"
+            },
+            "places": {
+              "description": "One thing by its ID, with how many of it the ring holds, as the statement tells: the key is the ring's count of places, which the kind refuses where the part continued round it puts another count of the thing there.",
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/thing-id"
+              },
+              "additionalProperties": {
+                "description": "How many of the thing the ring holds.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 101
+              },
+              "minProperties": 1,
+              "maxProperties": 1
+            },
+            "turns": {
+              "description": "Whether the statement tells that two things take turns: the part is those two, each given on some place, with no copy needed whole twice; false where left out.",
+              "type": "boolean"
             }
           },
-          "minProperties": 1,
-          "maxProperties": 1,
+          "oneOf": [
+            {
+              "description": "What the goal asks, by ask.",
+              "properties": {
+                "ask": {
+                  "description": "The goal's ask."
+                }
+              },
+              "required": [
+                "ask"
+              ]
+            },
+            {
+              "description": "What the goal asks, by count.",
+              "properties": {
+                "count": {
+                  "description": "The goal's count."
+                }
+              },
+              "required": [
+                "count"
+              ]
+            },
+            {
+              "description": "What the goal asks, by places.",
+              "properties": {
+                "places": {
+                  "description": "The goal's places."
+                }
+              },
+              "required": [
+                "places"
+              ]
+            }
+          ],
           "unevaluatedProperties": false
         },
         "order": {
@@ -166,6 +218,41 @@
           },
           "minProperties": 1,
           "maxProperties": 1,
+          "unevaluatedProperties": false
+        },
+        "ends": {
+          "description": "How many places an open row has, where a thing stands on the place counted from its first place and from its last as the statement counts them: the key is the two counts less the one counted twice, read off the scene with no search, and the kind refuses a row of another count of places, or without the thing on that place. A state meets it where the thing of Pip's box chosen is a card of the number.",
+          "type": "object",
+          "properties": {
+            "thing": {
+              "description": "The thing counted from both ends, given on one place of the row.",
+              "$ref": "#/$defs/thing-id"
+            },
+            "from": {
+              "description": "The thing's place counted from the row's first place, then from its last, each counting the thing's own: fifth from the top and second from the bottom, of a tower whose first place is at the bottom, is [2, 5]; three children in front of Efe and two behind is [4, 3].",
+              "type": "array",
+              "prefixItems": [
+                {
+                  "description": "Its place counted from the first place.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 101
+                },
+                {
+                  "description": "Its place counted from the last place.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 101
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "thing",
+            "from"
+          ],
           "unevaluatedProperties": false
         }
       },
@@ -187,7 +274,7 @@
       "maximum": 10000
     },
     "counter": {
-      "description": "A counter, a number of a state the widget shows, by its name: posts: The posts on the line. gaps: The gaps between neighbouring posts: on an open line one fewer than the posts, on a ring as many as the posts, a lone post's gap the way round from it back to it; none where there is no post. length: The gaps' lengths together, each its count of places times the spacing: on an open line from the first post to the last, 0 where there are fewer than two posts; on a ring the whole way round where there is a post, 0 where there is none. cuts, where the scene allows cut: The cuts made. pieces, where the scene allows cut: The pieces the cuts leave: on an open line one more than the cuts; on a ring as many as the cuts, and one where there is none. at, where the scene allows jump: The number of the place the jumper stands on. distance, where the scene allows jump: The length from the jumper's start to where it stands, their count of places apart times the spacing; on a ring, the shorter way round.",
+      "description": "A counter, a number of a state the widget shows, by its name: posts: The posts on the line. gaps: The gaps between neighbouring posts: on an open line one fewer than the posts, on a ring as many as the posts, a lone post's gap the way round from it back to it; none where there is no post. length: The gaps' lengths together, each its count of places times the spacing: on an open line from the first post to the last, 0 where there are fewer than two posts; on a ring the whole way round where there is a post, 0 where there is none. cuts, where the scene allows cut: The cuts made. pieces, where the scene allows cut: The pieces the cuts leave: on an open line one more than the cuts; on a ring as many as the cuts, and one where there is none. at, where the scene allows jump: The number of the place the jumper stands on. distance, where the scene allows jump: The length from the jumper's start to where it stands, their count of places apart times the spacing; on a ring, the shorter way round. landed, where the scene allows jump: The places the jumper has landed on, its start included: those a step apart from its start to where it stands. Only a jumper that never jumps back, on an open line, has it. missed, where the scene allows jump: The places of the line the jumper has not landed on, those behind its start included: the line's places but those it has landed on. Only a jumper that never jumps back, on an open line, has it.",
       "enum": [
         "posts",
         "gaps",
@@ -195,7 +282,9 @@
         "cuts",
         "pieces",
         "at",
-        "distance"
+        "distance",
+        "landed",
+        "missed"
       ]
     },
     "line": {

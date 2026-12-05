@@ -49,10 +49,15 @@ const play = (scene: Scene, moves: readonly Move[]): State => {
   return state;
 };
 
-const rule = (input: unknown) => patternOf(read(input).line);
+const rule = (input: unknown) =>
+  patternOf(
+    read(input).line,
+    (input as { goal?: { pattern?: { turns?: unknown } } }).goal?.pattern?.turns === true,
+  );
 
 const riddle = ["blue", "yellow", "yellow", "blue", "yellow", "yellow", "blue", ASKED];
 const box = ["red", "blue", "yellow"];
+const asked = 'what the goal asks: "ask", "count" a thing, or "places" by a thing\'s count';
 
 describe("the rule of a row", () => {
   test("is the shortest part of 1 to 4 things shown whole twice, with where each copy starts", () => {
@@ -271,8 +276,24 @@ describe("what the goal asks", () => {
   });
 
   test.each([
-    ["neither ask nor count", {}, "", 'what the goal asks: "ask", or "count" a thing'],
-    ["both", { ask: "row", count: "red" }, "", 'what the goal asks: "ask", or "count" a thing'],
+    ["neither ask nor count", {}, "", asked],
+    ["both", { ask: "row", count: "red" }, "", asked],
+    ["a count and places", { count: "red", places: { red: 2 } }, "", asked],
+    ["turns of no truth", { count: "red", turns: 1 }, "/turns", "true or false"],
+    [
+      "places of two things",
+      { places: { red: 2, blue: 1 } },
+      "/places",
+      "one thing, with its count",
+    ],
+    ["places of no map", { places: 2 }, "/places", "an object"],
+    [
+      "places of no thing",
+      { places: { green: 2 } },
+      "/places/green",
+      "the ID of a thing of the line's things",
+    ],
+    ["places of no count", { places: { red: 0 } }, "/places/red", "a whole number from 1 to 101"],
     ["another ask", { ask: "next" }, "/ask", "row, thing or number"],
     ["a count of no thing", { count: "green" }, "/count", "the ID of a thing of the line's things"],
     ["a count of no ID", { count: 3 }, "/count", "the ID of a thing of the line's things"],
@@ -313,6 +334,111 @@ describe("what the goal asks", () => {
   });
 });
 
+describe("two things by turns, as the statement tells", () => {
+  // Pia's string: a moon, a star, a gap, a star, a moon, a gap, a moon — the part whole once.
+  const things = {
+    moon: { shape: "moon", color: "blue" },
+    star: { shape: "star", color: "yellow" },
+  };
+  const pia = ["moon", "star", null, "star", "moon", null, "moon"];
+
+  test("needs no copy whole twice: each of the two given on a place is enough", () => {
+    expect(errors(row(pia, { count: "moon" }, { things }))).toEqual([
+      {
+        path: "/goal/pattern",
+        message:
+          "a part of 1 to 4 things shown whole at least twice, or cards whose numbers keep one step, shown at least twice",
+      },
+    ]);
+    expect(rule(row(pia, { count: "moon", turns: true }, { things }))).toEqual({
+      rule: { part: ["moon", "star"], copies: [1] },
+      row: ["moon", "star", "moon", "star", "moon", "star", "moon"],
+    });
+    expect(
+      proofJson(prove(line, row(pia, { count: "moon", turns: true }, { things }), "0")),
+    ).toEqual(expect.objectContaining({ key: 4, asks: "value" }));
+  });
+
+  test("reads the part from its first whole copy, else from the row's first place", () => {
+    const late = row(
+      [null, "star", null, "star", "moon", null],
+      { count: "star", turns: true },
+      { things },
+    );
+    expect(rule(late)).toMatchObject({ rule: { part: ["star", "moon"], copies: [4] } });
+    // The first whole copy starts on an even place, before one on an odd place.
+    const first = row(
+      [null, "star", "moon", null, "moon", "star"],
+      { count: "star", turns: true },
+      { things },
+    );
+    expect(rule(first)).toMatchObject({ rule: { part: ["star", "moon"], copies: [2] } });
+    const none = row(["moon", null, null, "star"], { count: "star", turns: true }, { things });
+    expect(rule(none)).toMatchObject({ rule: { part: ["moon", "star"], copies: [] } });
+  });
+
+  test("is refused where the two are not both given, are one, or disagree, and on an odd ring", () => {
+    const refused =
+      "two things by turns, each given on a place, and on a ring an even count of places";
+    for (const holds of [
+      ["moon", null, "moon", null],
+      ["moon", "moon", null, null],
+      ["moon", "star", "star", null],
+    ]) {
+      expect(errors(row(holds, { count: "moon", turns: true }, { things }))).toEqual([
+        { path: "/goal/pattern", message: refused },
+      ]);
+    }
+    expect(
+      errors(
+        row(["moon", "star", "moon"], { count: "moon", turns: true }, { things, closed: true }),
+      ),
+    ).toEqual([{ path: "/goal/pattern", message: refused }]);
+  });
+});
+
+describe("the places of a ring, by the count of a thing", () => {
+  // Nia's bracelet: six red beads, a white one between every two, closed into a ring.
+  const things = { red: { bead: "red" }, white: { bead: "white" } };
+  const nia = ["red", "white", "red", "white", "red", null, "red", null, "red", null, "red", null];
+  const ring = (goal: Json, holds = nia) =>
+    row(holds, goal, { things, closed: true, box: ["red", "white"] }, { fill: {} });
+
+  test("is the ring's places, where the part continued round it holds the count given", () => {
+    const scene = read(ring({ places: { red: 6 } }));
+    expect(proofJson(prove(line, ring({ places: { red: 6 } }), "0"))).toEqual(
+      expect.objectContaining({ key: 12, asks: "value" }),
+    );
+    expect(line.meets(scene, line.start(scene))).toBe(false);
+    const whites = [6, 8, 10, 12].map((at) => ({ fill: { at, thing: "white" } }));
+    expect(line.meets(scene, play(scene, whites))).toBe(true);
+  });
+
+  test("is refused where the ring holds another count, or on an open row", () => {
+    expect(errors(ring({ places: { red: 5 } }))).toEqual([
+      {
+        path: "/goal/pattern/places",
+        message:
+          "a ring whose part, continued round it, puts the count given of the thing there, not 6",
+      },
+    ]);
+    expect(
+      errors(row(nia, { places: { red: 6 } }, { things, box: ["red", "white"] }, { fill: {} })),
+    ).toEqual([
+      {
+        path: "/goal/pattern/places",
+        message:
+          "a ring, whose places the count of a thing tells: a row's may be one more or fewer",
+      },
+    ]);
+    expect(
+      errors(row(["c1", "c2", "c3", null], { places: { c1: 1 } }, { things: cards(1, 2, 3) })),
+    ).toEqual([
+      { path: "/goal/pattern", message: "a count of a thing, in a row whose part repeats" },
+    ]);
+  });
+});
+
 describe("the schema of the goal", () => {
   const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
   ajv.addSchema(lineSchema(registry));
@@ -331,6 +457,13 @@ describe("the schema of the goal", () => {
     [{}, false, false],
     [{ ask: "row", count: "blue" }, false, false],
     [{ count: "Blue" }, false, false],
+    [{ count: "blue", turns: false }, true, true],
+    [{ count: "blue", turns: true }, true, false],
+    [{ turns: true }, false, false],
+    [{ places: { blue: 3 } }, true, false],
+    [{ places: { blue: 3, yellow: 6 } }, false, false],
+    [{ places: { blue: 0 } }, false, false],
+    [{ ask: "row", places: { blue: 3 } }, false, false],
   ])("takes %j as the kind reads it", (goal, schema, kind) => {
     const scene = row(riddle, goal as Json, { box });
     expect(sceneValid(scene)).toBe(schema);

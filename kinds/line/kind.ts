@@ -12,7 +12,7 @@ import {
   takeName,
 } from "../../cores/registry.js";
 import { type Line, readLine, type State } from "./line.js";
-import type { Count, Goal, Operation, Registry } from "./operation.js";
+import { type Count, countersOf, type Goal, type Operation, type Registry } from "./operation.js";
 import { lineCounters } from "./posts.js";
 
 export interface Scene {
@@ -49,9 +49,9 @@ function check(registry: Registry): void {
   }
 }
 
-/** The counters of an operation bound to a scene's line and parameters, by their names. */
+/** The counters an operation adds to a scene, bound to its line and parameters, by their names. */
 function bound(op: Operation, line: Line, options: unknown): [string, Count][] {
-  return Object.entries(op.counters ?? {}).map(([named, counter]) => [
+  return countersOf(op, line, options).map(([named, counter]) => [
     named,
     (state: State) => counter.value(line, options, state),
   ]);
@@ -113,6 +113,8 @@ export function lineKind(
             : readPart((v, p, e) => op.read(v, line, p, e), value, at, errors);
         if (line !== undefined && read !== undefined) {
           chosen.set(named, read.options);
+          // A counter this scene of the operation lacks is no counter of the scene.
+          for (const counter of Object.keys(op.counters ?? {})) counters.delete(counter);
           for (const [counter, count] of bound(op, line, read.options)) {
             counters.set(counter, count);
           }

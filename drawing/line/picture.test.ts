@@ -102,6 +102,26 @@ describe("the picture", () => {
     expect(picture(stretch, { posts: [] }).stretch).toEqual({ from: 5, to: 2 });
     expect(picture(stretch, { posts: [] }).counters).toHaveLength(3);
   });
+
+  test("shows the places a jumper landed on or missed only where the goal names them", () => {
+    const names = (input: unknown) =>
+      picture(scene(input), { posts: [], at: 5 }).counters.map((c) => [c.name, c.value, c.asks]);
+    const crab = { line: { places: 12, first: 1 }, operations: { jump: { from: 3, step: 2 } } };
+    expect(names(crab)).toEqual([
+      ["at", 5, undefined],
+      ["distance", 2, undefined],
+    ]);
+    expect(names({ ...crab, goal: { counters: { min: "missed" } } })).toEqual([
+      ["at", 5, undefined],
+      ["distance", 2, undefined],
+      ["missed", 10, "min"],
+    ]);
+    expect(names({ ...crab, goal: { counters: { max: "landed" } } })).toContainEqual([
+      "landed",
+      2,
+      "max",
+    ]);
+  });
 });
 
 describe("the stage's parts", () => {
@@ -182,6 +202,8 @@ describe("the words", () => {
       asked: "",
     });
     expect(counterName("new_counter", "en")).toBe("new_counter");
+    expect(counterName("landed", "ru")).toBe("Был на местах");
+    expect(counterName("missed", "en")).toBe("Missed");
   });
 
   test("say each refusal of the kind in both languages, and any other as not allowed", () => {

@@ -60,16 +60,20 @@ export function vectorScenes(kind: string, repository: string = root): Scene[] {
 }
 
 /**
- * The scene of a kind's first scene vector with a start whose sequences play a move to a state, or
+ * The scene of a kind's first scene vector with a start whose sequences play a move to a state, its
+ * vector of cases, `cases.json`, first where it has one, or
  * of its first with a start where none does, which the scenarios and spec's widget cases open, so
  * that a learner's taps there make moves; it throws where the kind has none, rather than open the
  * widget on no scene.
  */
 export function firstScene(kind: string, repository: string = root): unknown {
+  const cases = "cases.json";
   const folder = join(repository, "kinds", kind, "vectors");
+  // A kind's vector of its cases, where it has one, comes first: the vectors of its tasks are named
+  // by the tasks, and one named before it would take its place unseen.
   const vectors = readdirSync(folder)
     .filter((file) => file.endsWith(".json"))
-    .sort()
+    .sort((a, b) => Number(b === cases) - Number(a === cases) || (a < b ? -1 : a > b ? 1 : 0))
     .map(
       (file) =>
         JSON.parse(readFileSync(join(folder, file), "utf8")) as {

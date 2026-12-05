@@ -1,0 +1,45 @@
+{
+  "description": "The task ordering-efe-in-front-behind: a queue with Efe fourth from the front, three children in front of him, and third from the back, two behind him. The key is 6, the children of the queue, the task's key, read off the scene: 3 + 1 + 2.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "girl": {
+          "picture": "girl"
+        },
+        "boy": {
+          "picture": "boy"
+        },
+        "efe": {
+          "picture": "boy",
+          "name": "Efe"
+        }
+      },
+      "holds": ["girl", "boy", "girl", "efe", "girl", "boy"]
+    },
+    "operations": {},
+    "goal": {
+      "ends": {
+        "thing": "efe",
+        "from": [4, 3]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "before": 3,
+      "after": 2
+    }
+  }
+}

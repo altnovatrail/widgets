@@ -1,0 +1,41 @@
+{
+  "description": "A row the goal tells is two things by turns, where only moons are given, on every other place: the place of the other thing is given nowhere, so the kind refuses the goal.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "moon": {
+          "shape": "moon",
+          "color": "blue"
+        },
+        "star": {
+          "shape": "star",
+          "color": "yellow"
+        }
+      },
+      "holds": ["moon", null, "moon", null, "moon"],
+      "box": ["moon", "star"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "count": "moon",
+        "turns": true
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern",
+        "message": "two things by turns, each given on a place, and on a ring an even count of places"
+      }
+    ]
+  }
+}

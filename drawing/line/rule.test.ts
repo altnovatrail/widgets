@@ -64,6 +64,35 @@ describe("the copies of a row's part", () => {
     expect(copiesOf(vector("patterns-cards-up-by-two").line)).toBeNull();
     expect(copiesOf(vector("patterns-fork").line)).toBeNull();
   });
+
+  test("follow the rule the goal read, the turns its statement tells, whole once or never", () => {
+    const pia = vector("alternation-moons-stars-gaps");
+    expect(copiesOf(pia.line)).toBeNull();
+    const halves = [
+      [1, 2],
+      [3, 4],
+      [5, 6],
+    ];
+    expect(copiesOf(pia.line, goalOf(pia).pattern)).toEqual(halves);
+    // No copy whole: the copies lie from the line's first place.
+    const none = scene({
+      line: {
+        places: 4,
+        first: 1,
+        things: {
+          moon: { shape: "moon", color: "blue" },
+          star: { shape: "star", color: "yellow" },
+        },
+        holds: ["moon", null, null, "star"],
+      },
+      operations: {},
+      goal: { pattern: { count: "moon", turns: true } },
+    });
+    expect(copiesOf(none.line, goalOf(none).pattern)).toEqual([
+      [1, 2],
+      [3, 4],
+    ]);
+  });
 });
 
 describe("the goal a showing of the answer answers", () => {

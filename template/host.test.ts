@@ -85,6 +85,16 @@ describe("the host's page", () => {
         JSON.stringify({ scene: { rows: 3 }, start, sequences: [[{ move: {}, state: {} }]] }),
       );
       expect(firstScene("bare", repository)).toEqual({ rows: 3 });
+      // The vector of the kind's cases opens before the tasks' vectors named before it.
+      writeFileSync(
+        join(folder, "cases.json"),
+        JSON.stringify({ scene: { rows: 4 }, start, sequences: [[{ move: {}, state: {} }]] }),
+      );
+      expect(firstScene("bare", repository)).toEqual({ rows: 4 });
+      expect(firstScene("line")).toEqual(
+        vectorScenes("line").find((s) => s.name === "cases")?.scene,
+      );
+      rmSync(join(folder, "cases.json"));
       rmSync(join(folder, "b-still.json"));
       rmSync(join(folder, "c-moves.json"));
       expect(() => firstScene("bare", repository)).toThrow(

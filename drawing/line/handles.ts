@@ -20,7 +20,8 @@ const showing = (name: string, shown: Shown): LineHandle => solverHandle(spec(na
 const showPeriod: LineHandle = {
   ...spec("show_period"),
   run(_args, hand) {
-    const copies = copiesOf(hand.scene.line);
+    const goal = ruleGoal(hand.scene);
+    const copies = copiesOf(hand.scene.line, typeof goal === "string" ? undefined : goal.pattern);
     if (copies === null) return { ok: false, reason: "no-rule" };
     hand.drawing.period(copies);
     return { ok: true };

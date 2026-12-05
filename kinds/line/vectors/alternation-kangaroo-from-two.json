@@ -1,0 +1,98 @@
+{
+  "description": "The task alternation-kangaroo-from-two: rocks 1 to 11, the kangaroo on rock 2 skipping one rock each jump. The key is 5, the most rocks it lands on, the task's key: 2, 4, 6, 8 and 10.",
+  "scene": {
+    "line": {
+      "places": 11,
+      "first": 1
+    },
+    "operations": {
+      "jump": {
+        "from": 2,
+        "step": 2
+      }
+    },
+    "goal": {
+      "counters": {
+        "max": "landed"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "at": 2
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 4
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 6
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 8
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 10
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "at": 10
+      }
+    ]
+  }
+}

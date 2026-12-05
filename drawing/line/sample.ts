@@ -17,15 +17,16 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/line/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "alternation-bracelet-red-white.json",
+  "alternation-crab-shells-from-three.json",
+  "alternation-moons-stars-gaps.json",
   "cases.json",
-  "gaps-12-d1-5.json",
   "gaps-12-d2-1.json",
   "gaps-12-d4-4.json",
+  "ordering-brick-tower-both-ends.json",
   "ordering-drum-not-first.json",
   "ordering-swing-queue-gus.json",
-  "patterns-fork.json",
   "patterns-key-notebook.json",
-  "patterns-sam.json",
   "ring-cut.json",
   "ring-every.json",
   "ring-jump.json",

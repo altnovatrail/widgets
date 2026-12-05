@@ -320,6 +320,32 @@ describe("the goals", () => {
     expect(line.asks?.(stretch)).toEqual({ key: "fewest" });
   });
 
+  test("ask the places a jumper lands on or misses as far as it can, only where it jumps forward on an open line", () => {
+    // The crab on shell 3 of 12, over one shell each hop: it lands on 3, 5, 7, 9 and 11.
+    const crab = (goal: unknown, more: Record<string, unknown> = {}, line = {}) => ({
+      line: { places: 12, first: 1, ...line },
+      operations: { jump: { from: 3, step: 2, ...more } },
+      goal: { counters: goal },
+    });
+    expect(proofJson(prove(line, crab({ max: "landed" }), seed))).toMatchObject({ key: 5 });
+    expect(proofJson(prove(line, crab({ min: "missed" }), seed))).toMatchObject({ key: 7 });
+    const scene = read(crab({ max: "landed" }));
+    const l = scene.line;
+    const options = scene.operations[0]?.options as never;
+    expect(jump.counters?.landed?.value(l, options, { posts: [], at: 3 })).toBe(1);
+    expect(jump.counters?.landed?.value(l, options, { posts: [], at: 9 })).toBe(4);
+    expect(jump.counters?.missed?.value(l, options, { posts: [], at: 9 })).toBe(8);
+    for (const [more, ring] of [
+      [{ back: true }, {}],
+      [{}, { closed: true }],
+    ] as const) {
+      expect(errorsOf(crab({ max: "landed" }, more, ring))).toEqual([
+        { path: "/goal/counters/max", message: "no counter of the scene has this name" },
+      ]);
+      expect(errorsOf(crab({ min: "distance" }, more, ring))).toEqual([]);
+    }
+  });
+
   test("meet nothing in a scene with no goal", () => {
     const scene = read({ line: { places: 2 }, operations: {} });
     expect(line.hasGoal(scene)).toBe(false);
