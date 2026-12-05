@@ -42,6 +42,8 @@ export interface PatternOptions {
   readonly thing: string | null;
   /** The number the goal asks for: on the card at the "?", or the count. */
   readonly value: number | null;
+  /** The thing whose places the goal counts, where it asks a count. */
+  readonly counted: string | null;
 }
 
 /** What the scene gives each place, a thing's ID, or null where it gives a "?" or nothing. */
@@ -150,7 +152,12 @@ export function patternOf(line: Line): Pattern | string {
 }
 
 /** Whether a place's thing is what the rule puts there: the same ID, or a card of its number. */
-function holdsWhat(line: Line, pattern: Pattern, held: string | null, wanted: string | number) {
+export function holdsWhat(
+  line: Line,
+  pattern: Pattern,
+  held: string | null,
+  wanted: string | number,
+): boolean {
   if (held === null || held === ASKED) return false;
   if (typeof wanted === "string") return held === wanted;
   const card = cardOf(line.things.get(held));
@@ -223,7 +230,14 @@ export const pattern: Goal<PatternOptions> = {
       errors.push({ path, message: pattern });
       return undefined;
     }
-    const options: PatternOptions = { ask, pattern, at: null, thing: null, value: null };
+    const options: PatternOptions = {
+      ask,
+      pattern,
+      at: null,
+      thing: null,
+      value: null,
+      counted: null,
+    };
     if (ask === "row") {
       if (!(line.holds ?? []).some((held) => held === null || held === ASKED)) {
         errors.push({ path, message: "a place to fill, on which the rule continues the row" });
@@ -237,7 +251,11 @@ export const pattern: Goal<PatternOptions> = {
         errors.push({ path, message: "a count of a thing, in a row whose part repeats" });
         return undefined;
       }
-      return { ...options, value: pattern.row.filter((id) => id === counted).length };
+      return {
+        ...options,
+        value: pattern.row.filter((id) => id === counted).length,
+        counted,
+      };
     }
 
     const asked = (line.holds ?? []).flatMap((held, i) => (held === ASKED ? [i] : []));

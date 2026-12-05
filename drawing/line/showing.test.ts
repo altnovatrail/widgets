@@ -7,7 +7,7 @@ import type { Move, Scene } from "../../kinds/line/kind.ts";
 import type { State } from "../../kinds/line/line.ts";
 import type { Answers, Lesson } from "../../shell/widget.ts";
 import { barLines } from "../solver.ts";
-import { LABEL_OFF, layout, POST } from "./layout.ts";
+import { gapFrame, LABEL_OFF, layout, loop, POST, roundedBox } from "./layout.ts";
 import { itemId, itemLabel, picture } from "./picture.ts";
 import {
   counts,
@@ -17,12 +17,13 @@ import {
   partClasses,
   pathOff,
   ringOf,
+  runsOf,
   stageMarks,
 } from "./showing.ts";
 import { text } from "./text.ts";
 
 const scene = (input: unknown): Scene => {
-  const read = line.read(input);
+  const read = line.read({ operations: {}, ...(input as object) });
   if (!read.ok) throw new Error(JSON.stringify(read.errors));
   return read.scene;
 };
@@ -230,6 +231,105 @@ describe("the marks", () => {
     expect(itemId(shownBeads, 1)).toBe("2");
     expect(itemLabel(shownBeads, 4, "ru")).toBe("Коробка Пипа: синяя");
     expect(itemLabel(shownBeads, 1, "en")).toBe("Place 2: empty");
+  });
+});
+
+describe("a group of places, a gap between places and Pip's box", () => {
+  const beads = scene({
+    line: {
+      places: 12,
+      first: 1,
+      things: { red: { bead: "red" }, blue: { bead: "blue" } },
+      holds: ["red", "red", "blue", "red", "red", "blue", "red", "red", null, null, null, null],
+      box: ["red", "blue"],
+    },
+    operations: { fill: {} },
+  });
+  const shownBeads = picture(beads, { posts: [], filled: {} });
+  const lb = layout(beads.line, 298);
+
+  test("find the runs of neighbouring places, round a ring past its last", () => {
+    expect(runsOf([8, 9, 10, 11, 0, 3], 12, false)).toEqual([[8, 11]]);
+    expect(runsOf([8, 9, 10, 11, 0, 3], 12, true)).toEqual([[8, 0]]);
+    expect(runsOf([2, 1, 5], 8, true)).toEqual([[1, 2]]);
+    expect(runsOf([0, 1, 2, 3], 4, true)).toEqual([[0, 3]]);
+    expect(runsOf([4], 8, false)).toEqual([]);
+  });
+
+  test("leave a line with no things its rings on neighbouring places", () => {
+    const fence = stageMarks(shown, l, [
+      { id: "3", kind: "highlight" },
+      { id: "4", kind: "highlight" },
+    ]);
+    expect(fence.every((mark) => "ring" in mark)).toBe(true);
+    expect(fence).toHaveLength(2);
+  });
+
+  test("outline a run of places once, by its kind, a place alone still ringed", () => {
+    const highlight = ["9", "10", "11", "12"].map((id) => ({ id, kind: "highlight" }));
+    const across = ringOf("highlight", lb.thing);
+    expect(
+      stageMarks(shownBeads, lb, [
+        ...highlight,
+        { id: "1", kind: "highlight" },
+        { id: "9", kind: "lesson" },
+        { id: "10", kind: "lesson" },
+      ]),
+    ).toEqual([
+      { kind: "highlight", outline: loop(lb, 8, 11, across, across, across) },
+      { kind: "highlight", ring: { at: lb.spots[0]?.at, r: across } },
+      { kind: "lesson", outline: expect.stringMatching(/^M /) },
+    ]);
+  });
+
+  test("frame a gap between places, and outline Pip's box", () => {
+    const box = lb.box?.box as { x: number; y: number; width: number; height: number };
+    expect(
+      stageMarks(shownBeads, lb, [
+        { id: "3-4", kind: "highlight" },
+        { id: "box", kind: "highlight" },
+        { id: "12-1", kind: "highlight" },
+      ]),
+    ).toEqual([
+      { kind: "highlight", outline: gapFrame(lb, 2).outline },
+      {
+        kind: "highlight",
+        outline: roundedBox(
+          { x: box.x - 3, y: box.y - 3, width: box.width + 6, height: box.height + 6 },
+          6,
+        ),
+      },
+    ]);
+  });
+
+  test("outline a run round a ring by an arc, the whole ring by two circles", () => {
+    const ring = scene({
+      line: { places: 8, first: 1, closed: true, things: { red: { bead: "red" } } },
+    });
+    const lr = layout(ring.line, 298);
+    const shownRing = picture(ring, { posts: [] });
+    const all = Array.from({ length: 8 }, (_, i) => ({ id: String(i + 1), kind: "highlight" }));
+    const [whole] = stageMarks(shownRing, lr, all);
+    expect(whole).toMatchObject({ outline: expect.stringMatching(/Z M .* Z$/) });
+    const [part] = stageMarks(shownRing, lr, all.slice(6).concat(all.slice(0, 1)));
+    expect(part).toEqual({
+      kind: "highlight",
+      outline: loop(lr, 6, 0, ringOf("highlight", lr.thing), ringOf("highlight", lr.thing), 0),
+    });
+    // A ring with corners turns under a run: its places are ringed one by one.
+    const square = scene({
+      line: {
+        places: 8,
+        first: 1,
+        closed: true,
+        sides: [2, 2, 2, 2],
+        things: { red: { bead: "red" } },
+      },
+    });
+    const ls = layout(square.line, 298);
+    const rings = stageMarks(picture(square, { posts: [] }), ls, all.slice(0, 2));
+    expect(rings.every((mark) => "ring" in mark)).toBe(true);
+    expect(loop(ls, 0, 1, 10, 10, 10)).toBeUndefined();
   });
 });
 

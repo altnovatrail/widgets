@@ -1,15 +1,30 @@
 // What the handles of line and a lesson's step show on the stage, worked out with no DOM: the parts
 // a move acts on, by which the solver's best path is numbered and each move's outcome marked; where
-// each mark lies on the stage, a ring on a place or a band along a gap; and the posts or the gaps
-// counted one by one along the line. The drawing lays them; the shell decides who may ask.
+// each mark lies on the stage, a ring on a place, a band along a gap or an outline round a group of
+// places, a gap between places or Pip's box; and the posts or the gaps counted one by one along
+// the line. The drawing lays them; the shell decides who may ask.
 
 import type { Move } from "../../kinds/line/kind.js";
 import { isPlace, type State } from "../../kinds/line/line.js";
+import type { PatternOptions } from "../../kinds/line/pattern.js";
 import type { Lesson, Stage } from "../../shell/widget.js";
 import type { SolverShowing } from "../handles.js";
 import { allMarks, type Mark, type Tutor } from "../solver.js";
-import { beside, between, DIGIT, type Layout, midway, POST, type Point } from "./layout.js";
+import {
+  beside,
+  between,
+  DIGIT,
+  gapFrame,
+  type Layout,
+  loop,
+  midway,
+  POST,
+  type Point,
+  roundedBox,
+  type Spot,
+} from "./layout.js";
 import { boxCentre, boxPart, gapId, indexOf, type Picture } from "./picture.js";
+import type { Copy } from "./rule.js";
 
 /** What the tutor may have counted one by one along the line. */
 export type Counting = "posts" | "gaps";
@@ -21,6 +36,16 @@ export interface Showings extends SolverShowing<State, Move> {
    * state has them each time it is laid, until clear.
    */
   count(what: Counting): void;
+  /**
+   * Outlines each copy of the part the row repeats, as the scene gives the row, until clear, the
+   * next reply or another scene.
+   */
+  period(copies: readonly Copy[]): void;
+  /**
+   * Lays the answer of the scene's goal of patterns at the state of a version: it goes once the
+   * drawing lays another version, and at clear.
+   */
+  answer(goal: PatternOptions, version: number): void;
 }
 
 /**
@@ -60,14 +85,45 @@ export function lineMarks(
   return allMarks((stage) => moveParts(shown, stage), lesson, tutor, highlights, cursor);
 }
 
-/** A mark as the stage lays it: a ring on a place, or a band along a gap, and its label. */
+/**
+ * A mark as the stage lays it: a ring on a place, and its label; a band along a gap between posts;
+ * or an outline round a group of places, a gap between places or Pip's box.
+ */
 export type Laid =
   | {
       readonly kind: string;
       readonly ring: { readonly at: Point; readonly r: number };
       readonly label?: { readonly at: Point; readonly text: string };
     }
-  | { readonly kind: string; readonly band: string };
+  | { readonly kind: string; readonly band: string }
+  | { readonly kind: string; readonly outline: string };
+
+/** The kinds of mark that a group of neighbouring places takes as one outline round them all. */
+const GROUPED: readonly string[] = ["highlight", "lesson"];
+
+/**
+ * The runs of neighbouring places among some, by their indices, each from its first to its last,
+ * forward: on a ring round past its last place. A place alone is no run.
+ */
+export function runsOf(indices: readonly number[], n: number, closed: boolean): [number, number][] {
+  const has = new Set(indices);
+  if (closed && has.size === n) return [[0, n - 1]];
+  const runs: [number, number][] = [];
+  for (const i of [...has].sort((a, b) => a - b)) {
+    const before = closed ? (i + n - 1) % n : i - 1;
+    if (has.has(before)) continue;
+    let last = i;
+    for (let next = closed ? (last + 1) % n : last + 1; has.has(next) && next !== i; ) {
+      last = next;
+      next = closed ? (last + 1) % n : last + 1;
+    }
+    if (last !== i) runs.push([i, last]);
+  }
+  return runs;
+}
+
+/** The room a box's outline keeps round it, and the rounding of its corners. */
+const BOX_OUT = 3;
 
 // The rings of a place's marks, by their kinds, each its own size so that several on one place all
 // show: the keys' outermost, then the highlight, the lesson's, the best path's and the outcome's,
@@ -88,7 +144,7 @@ export const pathOff = (l: Layout): number => l.numberOff + 15;
  * Whether a number at a point stands clear of every number kept so far, by its width and theirs
  * and a little room, so that a dense line's numbers never overlap.
  */
-function standsClear(
+export function standsClear(
   kept: readonly { readonly at: Point; readonly text: string }[],
   at: Point,
   words: string,
@@ -109,17 +165,50 @@ export const ringOf = (kind: string, side: number): number =>
 
 /**
  * The marks on the stage: those on a place or a thing of Pip's box as rings, a path's numbers
- * beyond the place's own — where one would overlap another, left out —, and those on a gap as bands
- * along it; a mark on another part — the jumper, a counter, a jump's button — the drawing lays on
- * that part.
+ * beyond the place's own — where one would overlap another, left out —, and those on a gap between
+ * posts as bands along it; a highlight's or a lesson's run of neighbouring places as one outline
+ * round them, a gap between places as its frame and Pip's box round its cells; a mark on another
+ * part — the jumper, a counter, a jump's button — the drawing lays on that part.
  */
 export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): readonly Laid[] {
   const line = shown.line;
   const laid: Laid[] = [];
   const labels: { at: Point; text: string }[] = [];
+  // Only a line of things groups its places: a fence's neighbouring places keep their rings, which
+  // its posts stand clear of.
+  const groups = shown.held === null ? [] : GROUPED;
+  const placeOf = (id: string) =>
+    /^[0-9]+$/.test(id) && l.spots[indexOf(line, Number(id))] !== undefined
+      ? indexOf(line, Number(id))
+      : undefined;
+  // Each run of neighbouring places a kind groups, by the places in it, outlined once.
+  const grouped = new Map<string, { readonly outline: string; drawn: boolean }>();
+  for (const kind of groups) {
+    const indices = marks.flatMap((mark) => {
+      const i = mark.kind === kind ? placeOf(mark.id) : undefined;
+      return i === undefined ? [] : [i];
+    });
+    for (const [from, to] of runsOf(indices, l.spots.length, line.closed)) {
+      const across = ringOf(kind, l.thing);
+      const whole = line.closed && from === 0 && to === l.spots.length - 1;
+      const outline = loop(l, from, to, across, whole ? Math.PI * l.radius : across, across);
+      if (outline === undefined) continue;
+      const run = { outline, drawn: false };
+      for (let i = from; ; i = (i + 1) % l.spots.length) {
+        grouped.set(`${kind} ${i}`, run);
+        if (i === to) break;
+      }
+    }
+  }
   for (const mark of marks) {
-    const number = Number(mark.id);
-    const spot = /^[0-9]+$/.test(mark.id) ? l.spots[indexOf(line, number)] : undefined;
+    const index = placeOf(mark.id);
+    const run = index === undefined ? undefined : grouped.get(`${mark.kind} ${index}`);
+    if (run !== undefined) {
+      if (!run.drawn) laid.push({ kind: mark.kind, outline: run.outline });
+      run.drawn = true;
+      continue;
+    }
+    const spot = index === undefined ? undefined : l.spots[index];
     if (spot !== undefined) {
       const r = ringOf(mark.kind, l.thing);
       const label =
@@ -141,9 +230,45 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
         kind: mark.kind,
         band: between(l, indexOf(line, gap[0]), indexOf(line, gap[1])),
       });
+      continue;
+    }
+    const first = shown.held === null ? -1 : gapBetween(shown, l, mark.id);
+    if (first >= 0) {
+      laid.push({ kind: mark.kind, outline: gapFrame(l, first).outline });
+      continue;
+    }
+    if (mark.id === "box" && l.box !== undefined) {
+      const b = l.box.box;
+      laid.push({
+        kind: mark.kind,
+        outline: roundedBox(
+          {
+            x: b.x - BOX_OUT,
+            y: b.y - BOX_OUT,
+            width: b.width + 2 * BOX_OUT,
+            height: b.height + 2 * BOX_OUT,
+          },
+          6,
+        ),
+      });
     }
   }
   return laid;
+}
+
+/**
+ * The index of the first of two neighbouring places whose gap an ID names, `"3-4"`, round a ring
+ * the last's to the first; -1 where it names none.
+ */
+function gapBetween(shown: Picture, l: Layout, id: string): number {
+  const n = l.spots.length;
+  const pairs = shown.line.closed ? n : n - 1;
+  for (let i = 0; i < pairs; i++) {
+    const a = (l.spots[i] as Spot).number;
+    const b = (l.spots[(i + 1) % n] as Spot).number;
+    if (gapId([a, b]) === id) return i;
+  }
+  return -1;
 }
 
 /** The classes a part other than the stage's takes for its marks: a counter's or a button's. */

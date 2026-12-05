@@ -3,8 +3,9 @@
 // and the stage's width, a row of things in slots kept for its room; the side of a thing on a
 // place; which places carry their number, and how far from it; the target each place takes a touch
 // in, and the frame of the gap between two neighbouring places; Pip's box under the line; the path
-// along the line from one place to another; a jumper's hop; and the camera's framing of parts, with
-// its scale between the stage and the screen. Nothing here names the DOM.
+// along the line from one place to another, and the outline round a run of places; a jumper's hop;
+// and the camera's framing of parts, with its scale between the stage and the screen. Nothing here
+// names the DOM.
 import type { Line } from "../../kinds/line/line.js";
 import type { Box, Point } from "../frame.js";
 import { type BoxLaid, boxLayout } from "./box.js";
@@ -507,21 +508,104 @@ export function perch(l: Layout, index: number): Point {
 export function gapFrame(
   l: Layout,
   index: number,
-): { readonly box: Box; readonly along: number; readonly across: number } {
+): {
+  readonly box: Box;
+  readonly along: number;
+  readonly across: number;
+  readonly outline: string;
+} {
   const a = (l.spots[index] as Spot).at;
   const b = (l.spots[(index + 1) % l.spots.length] as Spot).at;
   const d = sub(b, a);
   const u = unit(d);
+  const n = { x: -u.y, y: u.x };
   const along = Math.max(GAP_LEAST, length(d) - l.thing);
   const across = l.thing;
   const width = Math.abs(u.x) * along + Math.abs(u.y) * across;
   const height = Math.abs(u.y) * along + Math.abs(u.x) * across;
   const mid = add(a, d, 0.5);
+  const corner = (s: number, t: number) => add(add(mid, u, (s * along) / 2), n, (t * across) / 2);
   return {
     box: { x: mid.x - width / 2, y: mid.y - height / 2, width, height },
     along,
     across,
+    outline: `M ${[corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)].map(pt).join(" L ")} Z`,
   };
+}
+
+/** A rectangle with rounded corners, as an SVG path's data. */
+export function roundedBox(b: Box, corner: number): string {
+  const r = round(Math.max(0, Math.min(corner, b.width / 2, b.height / 2)));
+  const { x, y, width: w, height: h } = b;
+  const arc = (to: Point) => `A ${r} ${r} 0 0 1 ${pt(to)}`;
+  return [
+    `M ${pt({ x: x + r, y })}`,
+    `L ${pt({ x: x + w - r, y })}`,
+    arc({ x: x + w, y: y + r }),
+    `L ${pt({ x: x + w, y: y + h - r })}`,
+    arc({ x: x + w - r, y: y + h }),
+    `L ${pt({ x: x + r, y: y + h })}`,
+    arc({ x, y: y + h - r }),
+    `L ${pt({ x, y: y + r })}`,
+    arc({ x: x + r, y }),
+    "Z",
+  ].join(" ");
+}
+
+/**
+ * The outline round the places from one to another, by their indices, forward, round a ring past
+ * its last: out from the line as far as `across` on either side, along it as far as `beyond` past
+ * the end places; on a row or an upright line a rectangle with corners rounded by `corner`, on a
+ * round ring a band along the arc, its ends square to it, the whole ring two circles. As an SVG
+ * path's data; undefined on a ring with corners, whose sides turn under it.
+ */
+export function loop(
+  l: Layout,
+  from: number,
+  to: number,
+  across: number,
+  beyond: number,
+  corner: number,
+): string | undefined {
+  const a = (l.spots[from] as Spot).at;
+  const b = (l.spots[to] as Spot).at;
+  if (l.shape === "row" || l.shape === "upright") {
+    const x0 = Math.min(a.x, b.x);
+    const x1 = Math.max(a.x, b.x);
+    const y0 = Math.min(a.y, b.y);
+    const y1 = Math.max(a.y, b.y);
+    const [dx, dy] = l.shape === "row" ? [beyond, across] : [across, beyond];
+    return roundedBox(
+      { x: x0 - dx, y: y0 - dy, width: x1 - x0 + 2 * dx, height: y1 - y0 + 2 * dy },
+      corner,
+    );
+  }
+  if (l.shape !== "round" || l.radius <= across) return undefined;
+  const n = l.spots.length;
+  const c = l.centre;
+  const count = (((to - from) % n) + n) % n;
+  const angle = (i: number) => -Math.PI / 2 + (2 * Math.PI * i) / n;
+  const outer = l.radius + across;
+  const inner = l.radius - across;
+  const at = (a: number, r: number) => add(c, { x: Math.cos(a), y: Math.sin(a) }, r);
+  const start = angle(from) - beyond / l.radius;
+  const sweep = (2 * Math.PI * count) / n + (2 * beyond) / l.radius;
+  if (sweep >= 2 * Math.PI) {
+    const circle = (r: number) =>
+      `M ${pt(at(0, r))} A ${round(r)} ${round(r)} 0 1 1 ${pt(at(Math.PI, r))} A ${round(r)} ${round(r)} 0 1 1 ${pt(at(0, r))} Z`;
+    return `${circle(outer)} ${circle(inner)}`;
+  }
+  const end = start + sweep;
+  const large = sweep > Math.PI ? 1 : 0;
+  const R = round(outer);
+  const r = round(inner);
+  return [
+    `M ${pt(at(start, outer))}`,
+    `A ${R} ${R} 0 ${large} 1 ${pt(at(end, outer))}`,
+    `L ${pt(at(end, inner))}`,
+    `A ${r} ${r} 0 ${large} 0 ${pt(at(start, inner))}`,
+    "Z",
+  ].join(" ");
 }
 
 /**

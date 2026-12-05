@@ -148,6 +148,7 @@ const words = {
     counted: (n: number) =>
       n === 0 ? "This state is one of those counted." : `Moves to a state counted: ${n}`,
     noneCounted: "No state counted can be reached from here.",
+    readOff: "No move here gives the answer: it is read off the sheet.",
     best: (n: number) => (n === 0 ? "The best is reached." : `Moves to the best: ${n}`),
     metShort: "The goal is met, but its best can no longer be reached.",
     short: "The goal can still be met, but no longer at its best.",
@@ -213,6 +214,7 @@ const words = {
         ? "Это состояние — одно из тех, что считают."
         : `Ходов до состояния, которое считают: ${n}`,
     noneCounted: "Отсюда не достичь ни одного состояния, которое считают.",
+    readOff: "Ход здесь ответа не даст: его читают по листу.",
     best: (n: number) => (n === 0 ? "Лучшее достигнуто." : `Ходов до лучшего: ${n}`),
     metShort: "Цель достигнута, но лучшего уже не достичь.",
     short: "Цель ещё достижима, но уже не лучшим образом.",

@@ -135,6 +135,10 @@ test("says the distance in the words of what the key asks, a best lost apart fro
     expect(at("count", 0, 0)).toBe(said.counted(0));
     expect(at("count", 2, 2)).toBe(said.counted(2));
     expect(at("count", null, null)).toBe(said.noneCounted);
+    // A key read off the scene stands where no move reaches it.
+    expect(at("parts", null, null)).toBe(said.readOff);
+    expect(at("value", null, null)).toBe(said.readOff);
+    expect(at("parts", 1, 1)).toBe(said.distance(1));
     for (const asks of ["max", "min"] as const) {
       expect(at(asks, 0, 0)).toBe(said.best(0));
       expect(at(asks, 2, 0)).toBe(said.best(2));
@@ -150,6 +154,7 @@ test("says the distance in the words of what the key asks, a best lost apart fro
       said.counted(0),
       said.counted(2),
       said.noneCounted,
+      said.readOff,
       said.best(0),
       said.best(2),
       said.metShort,

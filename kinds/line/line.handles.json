@@ -134,6 +134,50 @@
       "class": "solve"
     },
     {
+      "name": "fill",
+      "description": "Put a thing of Pip's box on a place to fill — the \"?\" or an empty place —, in place of the one put there before, as the learner would by a tap on the place and then on the thing. Only where the scene lets the learner fill places; refused on a place the row gives a thing, on a thing not in the box, or where the line has no such place. The learner can undo it.",
+      "inputSchema": {
+        "description": "The place and the thing.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The place, by its number, as the line numbers its places from its first number on.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "thing": {
+            "description": "A thing of Pip's box, by the ID the line's things give it: its part in the box is \"box-<id>\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["at", "thing"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "choose",
+      "description": "Choose a thing of Pip's box, as the learner would by a tap on it with no place chosen — the guess of what goes on the \"?\" —; the one chosen before is let go, and the same thing again lets it go. Only where the scene lets the learner choose; refused on a thing not in the box. The learner can undo it.",
+      "inputSchema": {
+        "description": "The thing to choose.",
+        "type": "object",
+        "properties": {
+          "thing": {
+            "description": "A thing of Pip's box, by the ID the line's things give it: its part in the box is \"box-<id>\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["thing"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_best_path",
       "description": "Show on the line the solver's best path from the state now to the goal — on a maximum or a minimum, to its best —: the places each move acts on, numbered in turn, a jump's on the place it lands on, and the jump's button. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
@@ -155,7 +199,7 @@
     },
     {
       "name": "show_distance",
-      "description": "Say in the widget's bar the fewest moves left from the state now to the goal, as the best path leads, or that it can no longer be reached; on a maximum or a minimum whose best can no longer be reached, that the goal is met, or can still be met, short of its best. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
+      "description": "Say in the widget's bar the fewest moves left from the state now to the goal, as the best path leads, or that it can no longer be reached; where the answer is read off the row and no move gives it, that; on a maximum or a minimum whose best can no longer be reached, that the goal is met, or can still be met, short of its best. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -190,6 +234,26 @@
         "unevaluatedProperties": false
       },
       "class": "show"
+    },
+    {
+      "name": "show_period",
+      "description": "Outline on the row each copy of the part that repeats, as the things the scene gives show it — red, red, blue on places 1 to 3, 4 to 6 and on —, so that the learner sees where each copy starts and ends. Refused where the row repeats no part, as a row of cards that grows by a step. It stays until clear or your next reply. The state does not change.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer of the scene's question of the row's rule: the thing the rule puts on the \"?\" — or on every place to fill, where the question asks the row continued or a count —, framed on its place, and the thing of Pip's box that answers; on a count the things counted numbered in turn. A place that holds the right thing already is framed alone. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, or where its goal asks no rule of a row.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
     }
   ]
 }

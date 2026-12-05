@@ -20,6 +20,7 @@
   --jumper: #1d7a52;
   --jumper-eye: #ffffff;
   --green: #1d7a52;
+  --green-band: rgba(29, 122, 82, 0.14);
   --red: #e0533d;
   /* The skeleton's shapes, shown before the theme is known, suit either. */
   --skeleton: rgba(128, 128, 128, 0.22);
@@ -67,6 +68,7 @@
   --jumper: #3fae7a;
   --jumper-eye: #10140f;
   --green: #3fae7a;
+  --green-band: rgba(63, 174, 122, 0.2);
   --red: #e8644d;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
@@ -304,6 +306,44 @@ body {
 }
 .mark.lesson {
   stroke-dasharray: 6 4;
+}
+/* A group of neighbouring places, a gap between places and Pip's box are outlined, not ringed. */
+.mark-outline {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.mark-outline.lesson {
+  stroke-dasharray: 6 4;
+}
+/* The showings of the rule of a row, in the solver's green: each copy of its part a tinted band
+   behind the things; the answer's thing on its place on the stage's ground, framed dashed, and a
+   place that holds it already, or a thing of the box that answers, framed whole; a count's numbers. */
+.copy {
+  fill: var(--green-band);
+  stroke: var(--green);
+  stroke-width: 1.5;
+}
+.answer-ground {
+  fill: var(--stage);
+}
+.thing.shown {
+  opacity: 0.7;
+}
+.answer {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 3;
+}
+.answer.right {
+  stroke-dasharray: none;
+}
+.counted {
+  fill: var(--green);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .mark.hint {
   fill: var(--amber);

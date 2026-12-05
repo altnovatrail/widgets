@@ -250,6 +250,7 @@ describe("the words", () => {
         said.unreachable,
         said.counted(2),
         said.noneCounted,
+        said.readOff,
         said.best(2),
         said.metShort,
         said.short,

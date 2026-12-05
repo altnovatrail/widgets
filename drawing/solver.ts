@@ -122,6 +122,11 @@ export interface SolverWords {
   /** The moves to the nearest state a count counts, 0 on one. */
   counted(n: number): string;
   readonly noneCounted: string;
+  /**
+   * Where the key is read off the scene — a part, or a value — and no move leads to a state that
+   * meets the goal: the answer stands, though no move shows it.
+   */
+  readonly readOff: string;
   /** The moves to a state of a maximum's or a minimum's extreme measure, 0 on one. */
   best(n: number): string;
   /** The goal met on a maximum or a minimum where its extreme can no longer be reached. */
@@ -134,7 +139,8 @@ export interface SolverWords {
 /**
  * What the bar says of the distance, in the words of what the key asks: a count leads to a state
  * counted, a maximum or a minimum to its extreme, and where that is lost while the goal is met or
- * still within reach, it says so rather than that the goal cannot be reached.
+ * still within reach, it says so rather than that the goal cannot be reached; a key read off the
+ * scene that no move reaches stands, and it says so.
  */
 export function distanceLine<State extends Json, Move extends Json>(
   said: SolverWords,
@@ -142,6 +148,7 @@ export function distanceLine<State extends Json, Move extends Json>(
 ): string {
   const { asks, distance, nearest } = answers;
   if (asks === "count") return distance === null ? said.noneCounted : said.counted(distance);
+  if ((asks === "parts" || asks === "value") && distance === null) return said.readOff;
   if (asks === "max" || asks === "min") {
     if (distance !== null) return said.best(distance);
     if (nearest !== null) return nearest === 0 ? said.metShort : said.short;

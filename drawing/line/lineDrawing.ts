@@ -2,11 +2,12 @@
 // line, its places and numbers, the things on them, the posts and the gaps between them, the cuts,
 // the jumper and the stretch a goal asks, and the jumps' buttons; the learner's taps, strokes and
 // keys as moves; and the marks of the tutor, a lesson's step and the solver, with the posts or the
-// gaps counted. What lies where and what a touch means is worked out in layout.ts, picture.ts,
-// thing.ts, gesture.ts and showing.ts; this module lays it and listens. The only motion is the
-// jumper's hop, frame by frame while it runs.
+// gaps counted and the copies and the answer of a row's rule. What lies where and what a touch means
+// is worked out in layout.ts, picture.ts, thing.ts, gesture.ts, showing.ts and rule.ts; this module
+// lays it and listens. The only motion is the jumper's hop, frame by frame while it runs.
 import type { Move, Scene } from "../../kinds/line/kind.js";
 import type { State } from "../../kinds/line/line.js";
+import type { PatternOptions } from "../../kinds/line/pattern.js";
 import type { Size } from "../../shell/messages.js";
 import type {
   Answers,
@@ -56,6 +57,7 @@ import {
   raised,
   stageParts,
 } from "./picture.js";
+import { answerOf, type Copy, ruleLaid } from "./rule.js";
 import { attributes, type Drawn } from "./shapes.js";
 import {
   type Counting,
@@ -91,6 +93,10 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #tutor?: Tutor<State, Move> & { readonly version: number; readonly shows: Set<Shown> };
   /** What the tutor counted along the line. */
   readonly #counting = new Set<Counting>();
+  /** The copies of the row's part the tutor outlined, on the scene shown. */
+  #copies: readonly Copy[] = [];
+  /** The answer of the goal of patterns the tutor showed, at the version it showed it for. */
+  #answer?: { readonly goal: PatternOptions; readonly version: number };
   readonly #layer = layerKeeper<State>();
   #framed?: Framed;
   /** The parts the camera frames, so a new width frames them again on its layout. */
@@ -174,6 +180,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const before = this.#shown;
     const scene = view.scene !== this.#view?.scene;
     if (this.#tutor?.version !== view.version) this.#tutor = undefined;
+    if (this.#answer?.version !== view.version) this.#answer = undefined;
+    if (scene) this.#copies = [];
     this.#view = view;
     this.#shown = picture(view.scene, view.state);
     this.#cancelFrame();
@@ -285,6 +293,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   clear(): void {
     this.#tutor = undefined;
     this.#counting.clear();
+    this.#copies = [];
+    this.#answer = undefined;
     if (this.#framed !== undefined) this.#owed = true;
     this.#framed = undefined;
     this.#cameraParts = [];
@@ -293,6 +303,16 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
 
   count(what: Counting): void {
     this.#counting.add(what);
+    this.#lay();
+  }
+
+  period(copies: readonly Copy[]): void {
+    this.#copies = copies;
+    this.#lay();
+  }
+
+  answer(goal: PatternOptions, version: number): void {
+    this.#answer = { goal, version };
     this.#lay();
   }
 
@@ -515,6 +535,14 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const at = (place: number) => indexOf(line, place);
     const out: SVGElement[] = [];
     const laid = stageMarks(shown, l, marks);
+    const view = this.#view as View<Scene, State, Move>;
+    const rule = ruleLaid(
+      shown,
+      l,
+      this.#copies,
+      this.#answer === undefined ? undefined : answerOf(line, this.#answer.goal, view.state),
+      laid.flatMap((mark) => ("label" in mark && mark.label !== undefined ? [mark.label] : [])),
+    );
     const jumperMarked = marks.some(
       (mark) => mark.id === "jumper" && (mark.kind === "highlight" || mark.kind === "lesson"),
     );
@@ -533,6 +561,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     for (const mark of laid) {
       if ("band" in mark) out.push(this.#el("path", `mark-band ${mark.kind}`, { d: mark.band }));
     }
+    for (const d of rule.copies) out.push(this.#el("path", "copy", { d }));
     l.spots.forEach((spot, i) => {
       // A thing marks its place itself, a tick only a bare place.
       if (shown.held === null) out.push(this.#line("tick", beside(spot, -4), beside(spot, 4)));
@@ -589,6 +618,16 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       out.push(this.#line("post", beside(spot, 2 + l.out), beside(spot, POST + l.out)));
     }
     out.push(...this.#box(shown, l));
+    for (const shows of rule.things) {
+      out.push(this.#el("path", "answer-ground", { d: shows.ground }));
+      const g = this.#el("g", "thing shown", { transform: placed(shows.at, shows.side) });
+      g.append(...thingFigures(shows.thing).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+    }
+    for (const frame of rule.frames) {
+      out.push(this.#el("path", frame.right ? "answer right" : "answer", { d: frame.outline }));
+    }
+    for (const number of rule.numbers) out.push(this.#text("counted", number.at, number.text));
     out.push(...this.#rings(laid));
     for (const counted of counts(shown, l, this.#counting)) {
       out.push(this.#text(`count ${counted.what}`, counted.at, counted.text));
@@ -645,10 +684,13 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     return out;
   }
 
-  // The rings of the marks on places, the keys' cursor among them, and the best path's numbers.
+  // The rings of the marks on places, the keys' cursor among them, and the best path's numbers;
+  // the outlines of a group of places, a gap between places and Pip's box.
   #rings(laid: readonly Laid[]): SVGElement[] {
     const out: SVGElement[] = [];
     for (const mark of laid) {
+      if ("outline" in mark)
+        out.push(this.#el("path", `mark-outline ${mark.kind}`, { d: mark.outline }));
       if (!("ring" in mark)) continue;
       const kind = mark.kind === "cursor" ? "cursor" : `mark ${mark.kind}`;
       out.push(this.#circle(kind, mark.ring.at, mark.ring.r));
