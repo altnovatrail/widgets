@@ -1,0 +1,80 @@
+{
+  "description": "The fork of the lesson of patterns, on a necklace: a ring of eight beads read clockwise from the top, red, blue, yellow, yellow, red, blue, yellow and a \"?\", the box of red, blue and yellow. A fill on the ring is a fill on the open line: the \"?\" takes a thing of the box, and a given bead takes none.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["red", "blue", "yellow", "yellow", "red", "blue", "yellow", "?"],
+      "box": ["red", "blue", "yellow"]
+    },
+    "operations": {
+      "fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 8,
+            "thing": "red"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "8": "red"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 8,
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "8": "yellow"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "yellow"
+          }
+        },
+        "refused": "given"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

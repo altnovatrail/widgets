@@ -1,0 +1,34 @@
+{
+  "description": "The last stage of the lesson of patterns, Pip's box: the riddle's string again, a \"?\" on place 8 and the box under it, with no operation: the learner loops the part and circles the bead with the pen, which never moves the widget.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["blue", "yellow", "yellow", "blue", "yellow", "yellow", "blue", "?"],
+      "box": ["blue", "yellow", "red"]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

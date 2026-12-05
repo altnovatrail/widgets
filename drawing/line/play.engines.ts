@@ -16,7 +16,7 @@ import {
   type Tab,
   weightOf,
 } from "../play.engines.ts";
-import { SAMPLE } from "./sample.ts";
+import { isDrawn, SAMPLE } from "./sample.ts";
 
 type Move = Record<string, unknown>;
 export type Vector = Played<
@@ -24,8 +24,13 @@ export type Vector = Played<
   Move
 >;
 
-/** The scene vectors of line with a start, which a learner plays, by their files' names. */
-export const vectors = playable<Vector>(new URL("../../kinds/line/vectors/", import.meta.url));
+/**
+ * The scene vectors of line with a start, which a learner plays, by their files' names, but those
+ * the drawing does not draw yet.
+ */
+export const vectors = playable<Vector>(
+  new URL("../../kinds/line/vectors/", import.meta.url),
+).filter(({ vector }) => isDrawn(vector));
 
 /** The scene vector of a file. */
 export const named = namedIn(vectors);

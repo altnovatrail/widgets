@@ -55,14 +55,19 @@ describe("the measuring", () => {
     const timings = await measure({ measured: scenes("line"), runs: 1, kind: "line" });
     expect(timings.map((t) => [t.name, t.states])).toEqual([
       ["posts, 11 places — the task `gaps-12-d5-4`", 2048],
-      ["posts, a ring of 11 places", 2048],
-      ["cuts, 13 places", 2048],
-      ["cuts, a ring of 11 places", 2048],
+      ["posts, 12 places", 4096],
+      ["posts, a ring of 12 places", 4096],
+      ["cuts, 14 places", 4096],
+      ["cuts, a ring of 12 places", 4096],
       ["a jumper by 1 both ways, 101 places", 101],
       ["a jumper by 1 both ways, a ring of 101 places", 101],
       ["posts, cuts and a jumper, 5 places", 1280],
       ["posts, cuts and a jumper, a ring of 4 places", 1024],
-      ["posts, 12 places", "states"],
+      ["fill, 4 places of 12 — the key's notebook", 256],
+      ["fill, 6 places of 12 — the lesson's own task", 4096],
+      ["fill, 6 places of 12, IDs of 12 characters", 4096],
+      ["posts, 13 places", "states"],
+      ["fill, 7 places of 12", "states"],
       ["posts, cuts and a jumper, 101 places", "states"],
     ]);
   });

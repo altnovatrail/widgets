@@ -1,0 +1,82 @@
+{
+  "description": "The riddle of the lesson of patterns: Pip's string blue, yellow, yellow, blue, yellow, yellow, blue and a \"?\" on places 1 to 8, Pip's box of blue, yellow and red, and a tap on a thing of the box with no place chosen, the guess. A tap chooses a thing, another tap another, the same tap again lets it go, and a thing not in the box is refused; the row stays as the scene gives it.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["blue", "yellow", "yellow", "blue", "yellow", "yellow", "blue", "?"],
+      "box": ["blue", "yellow", "red"]
+    },
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "yellow"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "yellow"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "red"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "red"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "red"
+        },
+        "state": {
+          "posts": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "green"
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

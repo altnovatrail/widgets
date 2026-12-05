@@ -39,6 +39,10 @@ const line = (places: number, more: Partial<Line> = {}): Line => ({
   closed: false,
   sides: null,
   posts: [],
+  things: new Map(),
+  holds: null,
+  box: [],
+  room: places,
   ...more,
 });
 

@@ -1,0 +1,262 @@
+{
+  "description": "The fourth step of the key, in the notebook: the row grown to 12 places in the room the first steps kept, places 9 to 12 empty, filled from the box. The same four fills in two orders reach one state, its places in ascending order whatever the order of the moves; a fill on a place the scene gives a thing, of a thing not in the box, off the line or malformed is refused; a fill replaces the thing put on a place before, and the same thing again leaves the state as it is.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "room": 12,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["red", "red", "blue", "red", "red", "blue", "red", "red", null, null, null, null],
+      "box": ["red", "blue", "yellow"]
+    },
+    "operations": {
+      "fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 9,
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "9": "blue"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 10,
+            "thing": "red"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "9": "blue",
+            "10": "red"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 11,
+            "thing": "red"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "9": "blue",
+            "10": "red",
+            "11": "red"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 12,
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "9": "blue",
+            "10": "red",
+            "11": "red",
+            "12": "blue"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 12,
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "12": "blue"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 10,
+            "thing": "red"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "10": "red",
+            "12": "blue"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 9,
+            "thing": "red"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "9": "red",
+            "10": "red",
+            "12": "blue"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 9,
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "9": "blue",
+            "10": "red",
+            "12": "blue"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 9,
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "9": "blue",
+            "10": "red",
+            "12": "blue"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 11,
+            "thing": "red"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "9": "blue",
+            "10": "red",
+            "11": "red",
+            "12": "blue"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "blue"
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 9,
+            "thing": "green"
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 13,
+            "thing": "red"
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 9
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 9,
+            "thing": "red",
+            "by": 1
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "fill": 9
+        },
+        "refused": "no-place"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

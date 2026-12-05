@@ -104,34 +104,54 @@ function cardsScenes(): Measured[] {
 
 /**
  * The scenes of the line measured: the course's largest of posts; the largest of each operation
- * within the limit of states, on the open line and on the ring, and of the three together; past
- * it, posts on twelve places and posts, cuts and a jumper on the longest line.
+ * within the limit of states, on the open line and on the ring, and of the three together; the
+ * rows the lesson of patterns fills from Pip's box, the largest again with the longest IDs of
+ * things; past the limit of states, posts on thirteen places, a row of seven places to fill and
+ * posts, cuts and a jumper on the longest line.
  */
 function lineScenes(): Measured[] {
   const every = { every: {} };
+  // A row of 12 places, the first given by turns from three things, the last `empty` to fill from
+  // a box of the three.
+  const row = (ids: readonly string[], empty: number) => ({
+    line: {
+      places: 12,
+      first: 1,
+      things: Object.fromEntries(ids.map((id) => [id, { bead: "red" }])),
+      holds: Array.from({ length: 12 }, (_, i) => (i < 12 - empty ? ids[i % ids.length] : null)),
+      box: ids,
+    },
+    operations: { fill: {} },
+  });
+  // IDs as long as a thing's may be.
+  const longest = ["a", "b", "c"].map((letter) => letter.repeat(12));
   return [
     {
       name: "posts, 11 places — the task `gaps-12-d5-4`",
       scene: vectorScene("gaps-12-d5-4.json", "line"),
     },
     {
-      name: "posts, a ring of 11 places",
-      scene: { line: { places: 11, closed: true }, operations: { post: {} }, goal: every },
+      name: "posts, 12 places",
+      scene: { line: { places: 12 }, operations: { post: {} }, goal: every },
     },
     {
-      name: "cuts, 13 places",
+      name: "posts, a ring of 12 places",
+      scene: { line: { places: 12, closed: true }, operations: { post: {} }, goal: every },
+    },
+    {
+      name: "cuts, 14 places",
       scene: {
-        line: { places: 13 },
+        line: { places: 14 },
         operations: { cut: {} },
-        goal: { counters: { is: { pieces: 12 } } },
+        goal: { counters: { is: { pieces: 13 } } },
       },
     },
     {
-      name: "cuts, a ring of 11 places",
+      name: "cuts, a ring of 12 places",
       scene: {
-        line: { places: 11, closed: true },
+        line: { places: 12, closed: true },
         operations: { cut: {} },
-        goal: { counters: { is: { pieces: 11 } } },
+        goal: { counters: { is: { pieces: 12 } } },
       },
     },
     {
@@ -166,7 +186,20 @@ function lineScenes(): Measured[] {
         goal: every,
       },
     },
-    { name: "posts, 12 places", scene: vectorScene("limit.json", "line") },
+    {
+      name: "fill, 4 places of 12 — the key's notebook",
+      scene: vectorScene("patterns-key-notebook.json", "line"),
+    },
+    {
+      name: "fill, 6 places of 12 — the lesson's own task",
+      scene: vectorScene("patterns-sam.json", "line"),
+    },
+    {
+      name: "fill, 6 places of 12, IDs of 12 characters",
+      scene: row(longest, 6),
+    },
+    { name: "posts, 13 places", scene: vectorScene("limit.json", "line") },
+    { name: "fill, 7 places of 12", scene: row(["red", "blue", "yellow"], 7) },
     {
       name: "posts, cuts and a jumper, 101 places",
       scene: {

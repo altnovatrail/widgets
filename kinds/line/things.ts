@@ -1,0 +1,351 @@
+// The things a line's places hold — beads on a string, shapes in a row, cards with a number,
+// pictures of toys and animals — and Pip's box, the things a learner may put on a place. A scene
+// names each thing once, by an ID of its own, with how it looks; a place holds a thing the scene
+// gives by its ID, the asked "?", or nothing, an empty place, and the box lists the IDs of the
+// things it holds, each the part "box-<id>" on the widget. Things change no rule of posts, cuts or
+// a jumper: a goal reads them, and the box's operations put them on places.
+import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
+import type { SceneError } from "../../cores/kind.js";
+import type { Schema } from "./operation.js";
+
+/** The colours a bead or a shape has. */
+export const colors = [
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "blue",
+  "purple",
+  "pink",
+  "white",
+] as const;
+export type Color = (typeof colors)[number];
+
+/** The shapes a thing of a row of shapes has. */
+export const shapes = ["circle", "square", "triangle", "diamond", "star", "moon", "heart"] as const;
+export type Shape = (typeof shapes)[number];
+
+/**
+ * The pictures a thing may be: the toys, the garland, the band, the clothes, the fruit, the animals,
+ * the children and the things at the front of a queue that the rows of the topics of patterns,
+ * order and alternation draw.
+ */
+export const pictures = [
+  ...["balloon", "bell", "bicycle", "boat", "bus", "car", "drum", "flag", "gift"],
+  ...["helicopter", "kite", "robot", "ship", "teddy-bear", "tractor", "trophy", "trumpet"],
+  ...["dress", "t-shirt", "lemon", "pear", "maple-leaf", "rock", "shell", "house", "tent"],
+  ...["juice-box", "girl", "boy", "bear", "camel", "chick", "cow", "crab", "duck", "elephant"],
+  ...["fox", "frog", "giraffe", "goat", "grasshopper", "hedgehog", "kangaroo", "koala"],
+  ...["monkey", "owl", "panda", "pig", "rabbit", "sheep", "tiger", "zebra"],
+] as const;
+export type Picture = (typeof pictures)[number];
+
+/** What a place holds that the scene asks about: the "?" of "what goes here?". */
+export const ASKED = "?";
+
+/** The most things a scene names. */
+export const maxThings = 24;
+
+/** The most things Pip's box holds. */
+export const maxBox = 10;
+
+/** The greatest number a card shows in figures. */
+export const maxCard = 100;
+
+/** The greatest number a card shows in dots, which a child counts at a glance. */
+export const maxDots = 12;
+
+/**
+ * The longest ID of a thing. A state names the things put on places by their IDs, and the search
+ * core's work counts a state's length: with IDs this long, the lesson's largest row to fill, six
+ * empty places and a box of three, stays within the kind's limit of work.
+ */
+export const maxIdLength = 12;
+
+/** An ID of a thing: kebab-case, as the cards' signs and values are named. */
+const idPattern = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+
+/** How a thing looks: a bead of a colour, a shape of a colour, a card of a number, a picture. */
+export type Thing =
+  | { readonly bead: Color }
+  | { readonly shape: Shape; readonly color: Color }
+  | { readonly card: number; readonly dots: boolean }
+  | { readonly picture: Picture };
+
+/** What a place holds as the scene gives it: a thing by its ID, the asked "?", or null, empty. */
+export type Held = string | null;
+
+/** The things of a line, as its scene gives them. */
+export interface Things {
+  /** Every thing the scene names, by its ID. */
+  readonly things: ReadonlyMap<string, Thing>;
+  /**
+   * What each place holds at the start, in the order of the places, the first place's first; null
+   * where the line names none, its places then empty.
+   */
+  readonly holds: readonly Held[] | null;
+  /** The IDs of the things in Pip's box, in the order it shows them; none where it has no box. */
+  readonly box: readonly string[];
+  /**
+   * The places an open row keeps room for, so that a row that grows from one scene to the next keeps
+   * its places where they were: its own count of places where left out. It changes no rule.
+   */
+  readonly room: number;
+}
+
+const colorOf = (value: unknown, path: string, errors: SceneError[]) =>
+  string(value, path, errors, colors, `one of ${colors.join(", ")}`) as Color | undefined;
+
+/** A thing as a scene describes it, or undefined with its errors added. */
+function readThing(value: unknown, path: string, errors: SceneError[]): Thing | undefined {
+  const before = errors.length;
+  const has = (name: string) => isObject(value) && Object.hasOwn(value, name);
+  if (has("bead")) {
+    const o = object(value, path, errors, ["bead"]);
+    const bead = colorOf(o?.bead, pointer(path, "bead"), errors);
+    return bead === undefined || errors.length > before ? undefined : { bead };
+  }
+  if (has("shape")) {
+    const o = object(value, path, errors, ["shape", "color"]);
+    if (o === undefined) return undefined;
+    const shape = string(
+      o.shape,
+      pointer(path, "shape"),
+      errors,
+      shapes,
+      `one of ${shapes.join(", ")}`,
+    );
+    const color = colorOf(o.color, pointer(path, "color"), errors);
+    return shape === undefined || color === undefined || errors.length > before
+      ? undefined
+      : { shape: shape as Shape, color };
+  }
+  if (has("card")) {
+    const o = object(value, path, errors, ["card"], ["dots"]);
+    if (o === undefined) return undefined;
+    const dots = o.dots === undefined ? false : o.dots;
+    if (typeof dots !== "boolean") {
+      errors.push({ path: pointer(path, "dots"), message: "true or false" });
+      return undefined;
+    }
+    const card = integer(o.card, pointer(path, "card"), errors, 0, dots ? maxDots : maxCard);
+    return card === undefined || errors.length > before ? undefined : { card, dots };
+  }
+  if (has("picture")) {
+    const o = object(value, path, errors, ["picture"]);
+    const picture = string(
+      o?.picture,
+      pointer(path, "picture"),
+      errors,
+      pictures,
+      "a picture of the set",
+    );
+    return picture === undefined || errors.length > before
+      ? undefined
+      : { picture: picture as Picture };
+  }
+  errors.push({ path, message: "a thing: a bead, a shape, a card or a picture" });
+  return undefined;
+}
+
+/** The ID of a thing the scene names, or undefined with its error added. */
+function readId(
+  things: ReadonlyMap<string, Thing>,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): string | undefined {
+  if (typeof value !== "string" || !things.has(value)) {
+    errors.push({ path, message: "the ID of a thing of the line's things" });
+    return undefined;
+  }
+  return value;
+}
+
+/** The things a line's scene names, by their IDs, or undefined with their errors added. */
+function readCatalogue(value: unknown, path: string, errors: SceneError[]) {
+  const before = errors.length;
+  const things = new Map<string, Thing>();
+  if (!isObject(value)) {
+    errors.push({ path, message: "an object" });
+    return undefined;
+  }
+  const ids = Object.keys(value);
+  if (ids.length === 0 || ids.length > maxThings) {
+    errors.push({ path, message: `1 to ${maxThings} things` });
+  }
+  for (const id of ids) {
+    const at = pointer(path, id);
+    if (id.search(idPattern) === -1 || id.length > maxIdLength) {
+      errors.push({ path: at, message: `an ID in kebab-case, at most ${maxIdLength} characters` });
+      continue;
+    }
+    const thing = readThing(value[id], at, errors);
+    if (thing !== undefined) things.set(id, thing);
+  }
+  return errors.length > before ? undefined : things;
+}
+
+/**
+ * The things of a line — its members things, holds, box and room —, or undefined with their errors
+ * added: `o` is the line's object, and `line` its count of places, whether it is a ring and the
+ * most places a line has, which a row keeps room for at most.
+ */
+export function readThings(
+  o: { readonly [member: string]: unknown },
+  line: { readonly places: number; readonly closed: boolean; readonly most: number },
+  path: string,
+  errors: SceneError[],
+): Things | undefined {
+  const { places, closed, most } = line;
+  const before = errors.length;
+  const things =
+    o.things === undefined
+      ? new Map<string, Thing>()
+      : readCatalogue(o.things, pointer(path, "things"), errors);
+  if (things === undefined) return undefined;
+
+  let holds: Held[] | null = null;
+  if (o.holds !== undefined) {
+    const at = pointer(path, "holds");
+    const items = array(o.holds, at, errors);
+    if (items !== undefined && items.length !== places) {
+      errors.push({ path: at, message: `as many items as the line's places, ${places}` });
+    }
+    holds = [];
+    items?.forEach((item, i) => {
+      if (item === null || item === ASKED) holds?.push(item);
+      else holds?.push(readId(things, item, pointer(at, i), errors) ?? null);
+    });
+  }
+
+  const box: string[] = [];
+  if (o.box !== undefined) {
+    const at = pointer(path, "box");
+    array(o.box, at, errors, 1, maxBox)?.forEach((item, i) => {
+      const id = readId(things, item, pointer(at, i), errors);
+      if (id !== undefined && box.includes(id)) {
+        errors.push({ path: pointer(at, i), message: "a thing named twice" });
+      } else if (id !== undefined) {
+        box.push(id);
+      }
+    });
+  }
+
+  let room = places;
+  if (o.room !== undefined && closed) {
+    errors.push({
+      path: pointer(path, "room"),
+      message: "room only of an open line, never a ring",
+    });
+  } else if (o.room !== undefined) {
+    room = integer(o.room, pointer(path, "room"), errors, places, most) ?? places;
+  }
+  return errors.length > before ? undefined : { things, holds, box, room };
+}
+
+const id = (description: string): Schema => ({ description, $ref: "#/$defs/thing-id" });
+
+/** The parts of the kind's schema that things make: under $defs, and the line's members. */
+export function thingsSchema(maxPlaces: number): {
+  readonly defs: Readonly<Record<string, Schema>>;
+  readonly members: Readonly<Record<string, Schema>>;
+} {
+  const color = { description: "The colour.", enum: [...colors] };
+  // Each form is closed where a thing stands, by unevaluatedProperties beside its $ref there, which
+  // sees the members of the one form that matched.
+  const form = (description: string, properties: Record<string, Schema>, required: string[]) => ({
+    description,
+    type: "object",
+    properties,
+    required,
+  });
+  return {
+    defs: {
+      "thing-id": {
+        description: `The ID of a thing the line's things name: kebab-case, at most ${maxIdLength} characters, so that a state that names it keeps within the limit of work; its part in Pip's box is "box-<id>".`,
+        type: "string",
+        pattern: idPattern.source,
+        maxLength: maxIdLength,
+      },
+      thing: {
+        description: "How a thing looks: a bead, a shape, a card with a number or a picture.",
+        oneOf: [
+          form("A bead of a colour.", { bead: color }, ["bead"]),
+          form(
+            "A shape of a colour.",
+            { shape: { description: "The shape.", enum: [...shapes] }, color },
+            ["shape", "color"],
+          ),
+          form(
+            "A card with a number in figures.",
+            {
+              card: { description: "The number.", type: "integer", minimum: 0, maximum: maxCard },
+              dots: { description: "Not in dots; the same where left out.", const: false },
+            },
+            ["card"],
+          ),
+          form(
+            "A card with a number in dots, at most what a child counts at a glance.",
+            {
+              card: { description: "The number.", type: "integer", minimum: 0, maximum: maxDots },
+              dots: { description: "In dots.", const: true },
+            },
+            ["card", "dots"],
+          ),
+          form(
+            "A picture of the set.",
+            { picture: { description: "The picture.", enum: [...pictures] } },
+            ["picture"],
+          ),
+        ],
+      },
+    },
+    members: {
+      things: {
+        description:
+          "The things the line's places and Pip's box hold, each by an ID of its own, with how it looks; two things alike are one thing for a goal only where they are one ID.",
+        type: "object",
+        propertyNames: { $ref: "#/$defs/thing-id" },
+        additionalProperties: {
+          description: "How the thing looks.",
+          $ref: "#/$defs/thing",
+          unevaluatedProperties: false,
+        },
+        minProperties: 1,
+        maxProperties: maxThings,
+      },
+      holds: {
+        description:
+          'What each place holds at the start, in the order of the places, as many items as places: a thing by its ID, "?" for the place a task asks about, or null for an empty place. A place with a thing is given; "?" and empty places are filled. The places are empty where left out.',
+        type: "array",
+        items: {
+          description: 'A thing by its ID, "?", or null.',
+          oneOf: [
+            id("A thing the scene gives on the place."),
+            { description: "The place a task asks about.", const: ASKED },
+            { description: "An empty place.", type: "null" },
+          ],
+        },
+        minItems: 2,
+        maxItems: maxPlaces,
+      },
+      box: {
+        description:
+          'Pip\'s box: the things a learner may put on a place, by their IDs, in the order the box shows them; each its part "box-<id>".',
+        type: "array",
+        items: id("A thing of the box."),
+        minItems: 1,
+        maxItems: maxBox,
+        uniqueItems: true,
+      },
+      room: {
+        description:
+          "The places an open row keeps room for, at least its own, so that a row that grows from one scene to the next keeps its places where they were; it changes no rule, and a ring has none. The row's own count of places where left out.",
+        type: "integer",
+        minimum: 2,
+        maximum: maxPlaces,
+      },
+    },
+  };
+}

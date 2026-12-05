@@ -9,6 +9,7 @@ import { searchKeySchema } from "../../cores/search.js";
 import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import type { Registry, Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
+import { thingsSchema } from "./things.js";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(version: string): string {
@@ -44,6 +45,7 @@ export function lineSchema(registry: Registry): Schema {
   for (const goal of registry.goals) {
     goals[goal.name] = goal.schema;
   }
+  const things = thingsSchema(maxPlaces);
 
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
@@ -90,7 +92,7 @@ export function lineSchema(registry: Registry): Schema {
       },
       line: {
         description:
-          "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, and the posts that stand on them at the start.",
+          "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, the posts that stand on them at the start, and the things they hold, with Pip's box of things to put on them.",
         type: "object",
         properties: {
           places: {
@@ -137,6 +139,7 @@ export function lineSchema(registry: Registry): Schema {
             maxItems: maxPlaces,
           },
           posts: places("The places a post stands on at the scene's start, each once."),
+          ...things.members,
         },
         required: ["places"],
         dependentRequired: { sides: ["closed"] },
@@ -159,8 +162,18 @@ export function lineSchema(registry: Registry): Schema {
               required: ["closed", "sides"],
             },
           },
+          {
+            not: {
+              properties: {
+                closed: { description: "A ring.", const: true },
+                room: { description: "Room given." },
+              },
+              required: ["closed", "room"],
+            },
+          },
         ],
       },
+      ...things.defs,
       move: {
         description:
           "A move: one member, named by the operation it plays, holding what a move of the operation holds.",

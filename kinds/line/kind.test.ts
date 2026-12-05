@@ -53,6 +53,10 @@ describe("the line", () => {
       closed: false,
       sides: null,
       posts: [],
+      things: new Map(),
+      holds: null,
+      box: [],
+      room: 3,
     });
     expect(readLine({ places: 3, posts: [2, 0] }, "/line", errors)?.posts).toEqual([0, 2]);
     expect(readLine({ places: 8, closed: true, sides: [2, 2, 2, 2] }, "/line", errors)).toEqual({
@@ -63,6 +67,10 @@ describe("the line", () => {
       closed: true,
       sides: [2, 2, 2, 2],
       posts: [],
+      things: new Map(),
+      holds: null,
+      box: [],
+      room: 8,
     });
     expect(errors).toEqual([]);
   });
@@ -494,31 +502,31 @@ describe("the schema", () => {
 });
 
 describe("a line within the limits", () => {
-  test("proves eleven free places, and not twelve", () => {
+  test("proves twelve free places, and not thirteen", () => {
     const scene = (places: number): Json => ({
       line: { places },
       operations: { post: {} },
       goal: { every: {} },
     });
-    expect(proofJson(prove(line, scene(11), seed))).toMatchObject({ key: 11 });
-    expect(proofJson(prove(line, scene(12), seed))).toEqual({ undecided: "limit" });
+    expect(proofJson(prove(line, scene(12), seed))).toMatchObject({ key: 12 });
+    expect(proofJson(prove(line, scene(13), seed))).toEqual({ undecided: "limit" });
   });
 
-  test("proves a ring of eleven free places, eleven inner places to cut, and not twelve", () => {
+  test("proves a ring of twelve free places, twelve inner places to cut, and not thirteen", () => {
     const ring = (places: number): Json => ({
       line: { places, closed: true },
       operations: { post: {} },
       goal: { every: {} },
     });
-    expect(proofJson(prove(line, ring(11), seed))).toMatchObject({ key: 11 });
-    expect(proofJson(prove(line, ring(12), seed))).toEqual({ undecided: "limit" });
+    expect(proofJson(prove(line, ring(12), seed))).toMatchObject({ key: 12 });
+    expect(proofJson(prove(line, ring(13), seed))).toEqual({ undecided: "limit" });
     const log = (places: number): Json => ({
       line: { places },
       operations: { cut: {} },
       goal: { counters: { is: { pieces: places - 1 } } },
     });
-    expect(proofJson(prove(line, log(13), seed))).toMatchObject({ key: 11 });
-    expect(proofJson(prove(line, log(14), seed))).toEqual({ undecided: "limit" });
+    expect(proofJson(prove(line, log(14), seed))).toMatchObject({ key: 12 });
+    expect(proofJson(prove(line, log(15), seed))).toEqual({ undecided: "limit" });
   });
 });
 

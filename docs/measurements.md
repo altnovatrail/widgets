@@ -458,6 +458,32 @@ As the script prints it — the frames in flight below upright, past upright, at
 - A state of the line carries a few numbers, so its largest graphs within the limit of states take about a sixth of the work, 0.96 to 1.08 million; a long line with many posts given, whose every state lists and keys them, would reach the limit of work first, as a sheet of `cells` does. A unit of work takes 77 to 106 ns on the stand-in over the scenes of half a million and more, as the course's paint of `cells` takes, so a graph within the limit of work of 6 000 000 ends within about 0.64 s there: the values of `cells`' limits keep a graph of the line within the second.
 - The ring costs what the open line does: posts on a ring of eleven places are the open line's graph, and a ring's cuts on eleven places are the open line's on eleven inner places.
 
+### 6.2. Rows filled from Pip's box, at the kind's own limits
+
+**The measurement.** `just graphs 5 line`, `scripts/graphs.ts` with the kind `line`, on 2026-12-05, on the AMD Ryzen AI 9 365 laptop of 6.1 in the devcontainer, with no run of this repository beside it but the host under a load of other work, the load average 10.8 as it started and 12.2 as it ended: the median of five runs in a row of each scene's whole state graph, by the built package, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. The limits are those `kinds/line/index.ts` sets: 5 000 states and work of 10 000 000. The scenes are the course's largest of posts; the largest of each operation within the limit of states, on the open line and on the ring, and of the three together; the rows the lesson of patterns fills from the box — the fourth step of its key and the task of its own stage, six empty places and a box of three, the second again with IDs of things as long as they may be, 12 characters —; past the limit of states, posts on thirteen places, a row of seven places to fill and the three operations on the longest line.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| posts, 11 places — the task `gaps-12-d5-4` | 2,048 | 962,571 | 38.5 | 28.2 | 35.0 | 33.0 | 125.2 |
+| posts, 12 places | 4,096 | 2,136,076 | 68.0 | 40.4 | 74.0 | 66.0 | 198.3 |
+| posts, a ring of 12 places | 4,096 | 2,136,076 | 76.4 | 31.0 | 70.0 | 61.0 | 200.8 |
+| cuts, 14 places | 4,096 | 2,393,100 | 86.9 | 40.2 | 80.0 | 66.0 | 219.3 |
+| cuts, a ring of 12 places | 4,096 | 2,381,836 | 78.2 | 42.6 | 82.0 | 67.0 | 244.5 |
+| a jumper by 1 both ways, 101 places | 101 | 16,950 | 0.6 | 0.4 | 1.0 | 1.0 | 3.0 |
+| a jumper by 1 both ways, a ring of 101 places | 101 | 16,950 | 0.4 | 0.2 | 1.0 | 1.0 | 2.2 |
+| posts, cuts and a jumper, 5 places | 1,280 | 756,740 | 21.7 | 10.8 | 20.0 | 21.0 | 88.7 |
+| posts, cuts and a jumper, a ring of 4 places | 1,024 | 605,184 | 18.8 | 11.6 | 15.0 | 17.0 | 55.1 |
+| fill, 4 places of 12 — the key's notebook | 256 | 281,660 | 12.5 | 7.8 | 7.0 | 9.0 | 33.7 |
+| fill, 6 places of 12 — the lesson's own task | 4,096 | 7,700,754 | 248.5 | 130.5 | 175.0 | 225.0 | 774.5 |
+| fill, 6 places of 12, IDs of 12 characters | 4,096 | 9,573,138 | 204.9 | 140.0 | 186.0 | 214.0 | 813.6 |
+| posts, 13 places | past the limit of states | — | 55.2 | 25.0 | 57.0 | 69.0 | 236.1 |
+| fill, 7 places of 12 | past the limit of states | — | 87.5 | 48.5 | 81.0 | 102.0 | 321.6 |
+| posts, cuts and a jumper, 101 places | past the limit of states | — | 9.8 | 4.7 | 13.0 | 10.0 | 32.7 |
+
+- A row to fill has every way of filling it as a state, so the lesson's own task, 4,096 states, takes 7.7 million of work, past both limits of `cells`, 3 000 and 6 000 000, and 9.6 million where its things' IDs are 12 characters long; it ends in 0.77 and 0.81 s on the stand-in, the slowest graph within the limits. The fourth step of the key, 256 states, takes 0.03 s.
+- A unit of work takes 85 to 101 ns on the stand-in over the scenes of two million and more, so a graph at the limit of work of 10 000 000 would end in about 0.85 to 1.01 s there under this load. The host's load of other work slowed the run: the course's largest scene of posts took 125 ms on the stand-in where 6.1, at a load of 1.7, took 102, a fifth less, so on a quiet machine the limit of work ends in about 0.7 to 0.85 s. The lesson's largest row, its own task with IDs of 12 characters, takes 0.81 s under this load.
+- Twelve free places, posts or cuts, open or a ring, are 4,096 states and about 2.1 to 2.4 million of work, 0.20 to 0.24 s on the stand-in; past the limit of states, a scene stops within 0.32 s.
+
 ## 7. The solver on phones
 
 ### 7.1. Both kinds' graphs on an Android phone and an iPhone

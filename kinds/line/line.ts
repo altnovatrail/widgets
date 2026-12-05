@@ -3,10 +3,12 @@
 // last place is next to its first, as bushes round a flowerbed or a fence round a garden. A place
 // is named by its number, as a statement names a floor, a page or a post, so a scene, a move and a
 // task's predicate use the numbers the statement uses; the length between two places is their
-// count of gaps times the spacing, in the statement's own unit — metres, steps, minutes.
+// count of gaps times the spacing, in the statement's own unit — metres, steps, minutes. The things
+// the places hold and Pip's box are the line's too, read by things.ts.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
+import { readThings, type Things } from "./things.js";
 
 /** The most places a line holds: the numbers from 0 to 100 among them. */
 export const maxPlaces = 101;
@@ -17,7 +19,7 @@ export const maxNumber = 10_000;
 /** The greatest spacing between two neighbouring places. */
 export const maxSpacing = 10_000;
 
-export interface Line {
+export interface Line extends Things {
   /** The count of places. */
   readonly places: number;
   /** The number of the first place; each next place has the next number. */
@@ -152,7 +154,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     path,
     errors,
     ["places"],
-    ["first", "spacing", "vertical", "closed", "sides", "posts"],
+    ["first", "spacing", "vertical", "closed", "sides", "posts", "things", "holds", "box", "room"],
   );
   if (o === undefined) {
     return undefined;
@@ -191,7 +193,11 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     errors.push({ path, message: `the last place's number is at most ${maxNumber}` });
     return undefined;
   }
-  const line: Line = { places, first, spacing, vertical, closed, sides, posts: [] };
+  const things = readThings(o, { places, closed, most: maxPlaces }, path, errors);
+  if (things === undefined) {
+    return undefined;
+  }
+  const line: Line = { places, first, spacing, vertical, closed, sides, posts: [], ...things };
   const posts =
     o.posts === undefined ? [] : readPlaces(line, o.posts, pointer(path, "posts"), errors);
   return posts === undefined || errors.length > before ? undefined : { ...line, posts };

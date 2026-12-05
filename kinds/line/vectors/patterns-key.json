@@ -1,0 +1,35 @@
+{
+  "description": "The first three steps of the key of the lesson of patterns: red, red, blue, red, red, blue, red, red and a \"?\" on places 1 to 9, the box of red, blue and yellow under them, and room kept for 12 places, so that the row of the fourth step, three places longer, lays every place where it was. No operation: the steps are the pen's.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "room": 12,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["red", "red", "blue", "red", "red", "blue", "red", "red", "?"],
+      "box": ["red", "blue", "yellow"]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
