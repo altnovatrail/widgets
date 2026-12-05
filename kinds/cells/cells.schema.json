@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.9/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.10/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -448,6 +448,25 @@
         "parts": {
           "description": "Met by every state; the key is the most parts the sheet is in, a part the cells joined across sides that no cut, no wall and no hole parts. On a sheet only to look at, its one state's parts.",
           "type": "object",
+          "unevaluatedProperties": false
+        },
+        "largest_part": {
+          "description": "Met by every state; the key is the cells of the largest part, a part the cells joined across sides that no wall and no hole parts. The scene allows no operation cut.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "parts_beside": {
+          "description": "Met by every state; the key is how many other parts share a whole side with the part that holds the thing, each part counted once: parts that meet at a corner alone are not, and a hole is no part. The scene allows no operation cut.",
+          "type": "object",
+          "properties": {
+            "thing": {
+              "description": "The thing, a part's letter as a rule, which one cell holds.",
+              "$ref": "#/$defs/thing-id"
+            }
+          },
+          "required": [
+            "thing"
+          ],
           "unevaluatedProperties": false
         },
         "cut_ways": {

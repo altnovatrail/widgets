@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R88.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R89.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1926,3 +1926,20 @@
 - Развилка with no key — the tutor could not show its answer, where the lesson opens every class of handles.
 
 — *Consequence:* `kinds/line/things.ts`; `kinds/line/things.test.ts`; `kinds/line/box.ts`; `kinds/line/order.ts`; `kinds/line/order.test.ts`; `kinds/line/suppose.ts`; `kinds/line/suppose.test.ts`; `kinds/line/schema.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/kind.test.ts`; `kinds/line/vectors/ordering-*.json`; `kinds/line/vectors/order-untold-no-option.json`; `kinds/line/vectors/things-untold-invalid.json`; `kinds/line/vectors/suppose-no-things.json`; `drawing/line/sample.ts`; `drawing/line/sample.test.ts`; `drawing/line/text.ts`; `drawing/line/picture.test.ts`; `drawing/line/layout.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Parts by lines of `cells`
+
+**R88. A statement's thick lines are walls of a sheet only to look at, and the parts they make are those the cut reads, the cells joined across sides that no cut, wall or hole parts; how many is the cut's goal `parts`, as it is; two goals more read one part — `largest_part {}`, the cells of the largest part, and `parts_beside {"thing"}`, how many other parts share a whole side with the part that holds the thing —, both read once off the scene and given as a maximum that every state meets, and both refuse a scene that allows `cut`; a part's letter is a thing of the sheet's things in one of its cells. The schema is 3.10.**
+- **The parts beside.** A side between two cells of two parts is a wall, so the parts across those sides are counted, each once; parts that meet at a corner alone are not, and a hole is no part. The thing lies on one cell, else the scene is refused at the thing, since whose part is asked would not be told.
+- **No cut beside them.** A cut only parts the sheet more, so over the states of a scene that cuts the largest part is the sheet uncut, and the parts beside are those of the sheet cut all over, whatever the statement asks; such a scene is refused at the goal, as a count of ways refuses another operation. Paint, which parts nothing, may stand beside them.
+
+— *Why:* nine tasks of the topic `cutting` of `olympiad-tasks-1` ask how many pieces a bar, a square of fudge, a garden or a sheet of stamps is cut into, how many squares the biggest piece of stickers, toffee or a quilt holds, or how many parts of a cake or a farm, A to D, touch a given one along a side ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)); their pictures draw the parts with thick lines on a grid, which the sheet's walls are, and the solutions colour each part and count — the parts, the squares of each, the parts round one. A measure of a state is how `parts`, `cells_beside` and a figure's perimeter read such a sheet, so the new goals take the same form and need no tap; no move changes a wall, so the parts are read once. A letter that names a part lies in the part's cells in the picture; as a thing it is read and drawn as every thing of the sheet, with no mark of its own, and the part it names is the one its cell lies in, so the walls alone say the parts.
+
+— *Rejected:*
+- the letter as a member of the scene beside the walls, each part listed by its cells — the list would repeat what the walls say, could disagree with them, and the drawing would need a mark of its own;
+- the keys in the form `value` — a state meets such a goal only where it holds the answer, which needs a tap on a part the kind does not have, while the form `max` that every state meets is how `parts` already reads a sheet;
+- the goals read over the states of a scene that cuts, the most over them — the key would be the sheet uncut or cut all over, never the statement's, and the graph of cuts would be searched for a constant;
+- the parts beside counted by the sides between them — a long border would count one part many times, where the tasks count parts;
+- a goal of the cells of a part named by a thing — no task asks it yet.
+
+— *Consequence:* `kinds/cells/part.ts`; `kinds/cells/part.test.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/options.test.ts`; `kinds/cells/vectors/cutting-*.json`; `kinds/cells/vectors/largest-part-*.json`; `kinds/cells/vectors/parts-beside-*.json`; `drawing/cells/sample.ts`; `drawing/cells/picture.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

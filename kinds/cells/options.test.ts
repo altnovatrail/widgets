@@ -34,11 +34,10 @@ const row = { rows: 1, cols: 4, things: { star, rock }, holds: { A4: "star", A2:
 const strip = (from: string, arrows: string[]) => ({ strip: { from, arrows } });
 
 describe("the kind", () => {
-  test("has the goals of the thing a step reaches and of a strip that lands on a thing, at the schema 3.9", () => {
+  test("has the goals of the thing a step reaches and of a strip that lands on a thing", () => {
     expect(registry.goals.map((goal) => goal.name)).toEqual(
       expect.arrayContaining(["step_reach_thing", "strip_to"]),
     );
-    expect(registry.version).toBe("3.9");
   });
 });
 

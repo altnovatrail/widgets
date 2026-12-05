@@ -1,0 +1,56 @@
+{
+  "description": "The task cutting-garden-fence-beds: a garden of 3 by 4 that thick fences split into beds, one of a single square in the bottom right corner. The goal asks the most parts, 5, the task's key. The thick lines are walls of a sheet only to look at, its one state the key's; paint is refused, the scene allowing no operation.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "walls": [
+        ["A2", "A3"],
+        ["A2", "B2"],
+        ["A3", "B3"],
+        ["B1", "B2"],
+        ["B1", "C1"],
+        ["B2", "C2"],
+        ["B3", "B4"],
+        ["B4", "C4"],
+        ["C2", "C3"],
+        ["C3", "C4"]
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "parts": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "description": "The task cutting-stamps-tear: a sheet of stamps, 2 by 3, torn along its thick lines: the left column one piece, the long line on the right a top piece and a bottom one. The goal asks the most parts, 3, the task's key. The thick lines are walls of a sheet only to look at, its one state the key's; paint is refused, the scene allowing no operation.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "walls": [["A1", "A2"], ["A2", "B2"], ["A3", "B3"], ["B1", "B2"]]
+    },
+    "operations": {},
+    "goal": {
+      "parts": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {}
+      }
+    ]
+  }
+}

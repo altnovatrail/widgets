@@ -1,0 +1,34 @@
+{
+  "description": "An invalid goal of the parts beside: the goal names a thing the sheet's things lack. The kind names the error at the thing and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "things": {
+        "p": {
+          "letter": "P"
+        }
+      },
+      "holds": {
+        "A1": "p"
+      }
+    },
+    "operations": {},
+    "goal": {
+      "parts_beside": {
+        "thing": "q"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/parts_beside/thing",
+        "message": "the ID of a thing of the sheet's things"
+      }
+    ]
+  }
+}

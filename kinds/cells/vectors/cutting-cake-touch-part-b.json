@@ -1,0 +1,75 @@
+{
+  "description": "The task cutting-cake-touch-part-b: a square cake, 3 by 3, cut into four parts, A to D, each its letter on its first cell in reading order; part B, the right column's top two cells, shares a side with A on its left, A2 beside A3, and with D below it and on its left, C3 and B2, not with C, which meets it nowhere. The goal asks how many other parts share a side with the part of the letter B, 2, the task's key; its trap, 3, counts C too. The lines between parts are walls of a sheet only to look at, and the letters things of the sheet, so the key is its one state's; paint is refused, the scene allowing no operation.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "walls": [
+        ["A1", "B1"],
+        ["A2", "A3"],
+        ["A2", "B2"],
+        ["B1", "B2"],
+        ["B2", "B3"],
+        ["B3", "C3"],
+        ["C1", "C2"]
+      ],
+      "things": {
+        "part-a": {
+          "letter": "A"
+        },
+        "part-b": {
+          "letter": "B"
+        },
+        "part-c": {
+          "letter": "C"
+        },
+        "part-d": {
+          "letter": "D"
+        }
+      },
+      "holds": {
+        "A1": "part-a",
+        "A3": "part-b",
+        "B1": "part-c",
+        "B2": "part-d"
+      }
+    },
+    "operations": {},
+    "goal": {
+      "parts_beside": {
+        "thing": "part-b"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {}
+      }
+    ]
+  }
+}

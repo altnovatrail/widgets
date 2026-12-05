@@ -14,6 +14,7 @@ import type { Registry } from "./operation.js";
 import { paint } from "./paint.js";
 import { allPainted, cellsPainted } from "./painted.js";
 import { paper } from "./paper.js";
+import { largestPart, partsBeside } from "./part.js";
 import { path, pathClosed, pathCount, pathTo } from "./path.js";
 import {
   polyomino,
@@ -32,7 +33,7 @@ import { strip, stripEnd, stripTo } from "./strip.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "3.9",
+  version: "3.10",
   operations: [
     fold,
     paint,
@@ -73,6 +74,8 @@ export const registry: Registry = {
     pathCount,
     pathClosed,
     parts,
+    largestPart,
+    partsBeside,
     cutWays,
     cellsApart,
     nodes,

@@ -1,0 +1,58 @@
+{
+  "description": "The task cutting-fudge-square-pieces: a square of fudge, 4 by 4, cut along its thick lines: two long lines make four corners, and a short line splits the top left and the bottom right in two. The goal asks the most parts, 6, the task's key. The thick lines are walls of a sheet only to look at, its one state the key's; paint is refused, the scene allowing no operation.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "walls": [
+        ["A1", "A2"],
+        ["A2", "A3"],
+        ["B1", "B2"],
+        ["B1", "C1"],
+        ["B2", "B3"],
+        ["B2", "C2"],
+        ["B3", "C3"],
+        ["B4", "C4"],
+        ["C2", "C3"],
+        ["C3", "D3"],
+        ["C4", "D4"],
+        ["D2", "D3"]
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "parts": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {}
+      }
+    ]
+  }
+}
