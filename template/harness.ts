@@ -141,7 +141,7 @@ export function messages(tab: import("playwright").Page): Promise<Kept[]> {
   return tab.evaluate(() => (globalThis as unknown as Page).host.messages) as Promise<Kept[]>;
 }
 
-/** The widget's frame, where the drawing's own document is read: the iframe in the widget's place, never a neighbour. */
+/** The widget's frame, where the drawing's own document is read: the iframe in the widget's panel, never a neighbour. */
 export async function widgetFrame(
   tab: import("playwright").Page,
 ): Promise<import("playwright").Frame> {

@@ -1,6 +1,6 @@
 // spec's conformance tests in the engines: the host's side, each case's document opened by the test
 // host in place of a bundle, and the widget's side, each case played on each kind with a drawing,
-// the test host in the host's place. Every case of spec's copy has its test here, by its name.
+// the test host as the host. Every case of spec's copy has its test here, by its name.
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { type Bundle, bundle, kinds } from "../scripts/bundle.ts";
 import { protocolVersion } from "../shell/messages.ts";

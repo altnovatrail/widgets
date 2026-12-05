@@ -5,7 +5,7 @@
 // one script and look alone run; connect is posted once, with one port, at the load of the
 // widget's own document, and any later load of the iframe is the widget gone; the page's own CSP
 // lets an iframe load from the widgets' origin alone, so that a widget that navigates out
-// carries nothing away in a URL; until ready the place is a skeleton, and a widget that does not
+// carries nothing away in a URL; until ready the panel is a skeleton, and a widget that does not
 // answer in time is failed, as is one that sends what the protocol refuses: each message is read
 // as it comes, by the shell's own reader of the schemas in a second script of the page, built
 // from template/page.ts. For Playwright both origins are answered by routes, with no server and no
@@ -103,13 +103,13 @@ export const digest = (text: string): string =>
 // reading, `conformance` of the page's second script, is the one the tests run after.
 const script = String.raw`
 const config = JSON.parse(document.getElementById("config").textContent);
-const place = document.getElementById("widget");
+const panel = document.getElementById("widget");
 const say = (text, phase) => {
   const note = document.createElement("p");
   note.className = "note";
   note.textContent = text;
-  place.dataset.phase = phase;
-  place.replaceChildren(note);
+  panel.dataset.phase = phase;
+  panel.replaceChildren(note);
 };
 const host = {
   sessions: [],
@@ -126,7 +126,7 @@ const host = {
   waiting: new Map(),
   timer: undefined,
   width: config.width,
-  // Lays a new iframe of a document at the widgets' origin, as wide as asked, the place a
+  // Lays a new iframe of a document at the widgets' origin, as wide as asked, the panel a
   // skeleton, and resolves at the first load of its own document.
   lay(name, width = config.width) {
     host.opened?.({ failed: "replaced" });
@@ -151,8 +151,8 @@ const host = {
     skeleton.setAttribute("aria-hidden", "true");
     host.frame = frame;
     host.phase = "loading";
-    place.dataset.phase = "loading";
-    place.replaceChildren(frame, skeleton);
+    panel.dataset.phase = "loading";
+    panel.replaceChildren(frame, skeleton);
     return new Promise((resolve) => {
       let loads = 0;
       frame.addEventListener("load", () => {
@@ -185,15 +185,15 @@ const host = {
     if (answer.result !== undefined && host.phase === "loading") {
       clearTimeout(host.timer);
       host.phase = "ready";
-      place.dataset.phase = "ready";
-      place.querySelector(".skeleton")?.remove();
+      panel.dataset.phase = "ready";
+      panel.querySelector(".skeleton")?.remove();
     }
     const opened = host.opened;
     host.opened = undefined;
     if (answer.error !== undefined) host.fail("init-refused");
     opened?.(answer);
   },
-  // Plays a case of the widget's side of spec's conformance tests in the host's place: the kind's
+  // Plays a case of the widget's side of spec's conformance tests as the host: the kind's
   // bundle laid as open lays it, then each step posted as it is written, the kind's scene put into
   // the params where the step says so — from this page, or from the neighbour the tests laid —, to
   // the widget's window with the ports of new channels, or over the first port of the latest
@@ -256,7 +256,7 @@ const host = {
       host.fail("broken");
       return;
     }
-    // A widget that cannot go on says so, and the host shows its place as failed.
+    // A widget that cannot go on says so, and the host shows its panel as failed.
     if (message.method === "failed") {
       host.fail("failed");
       return;
@@ -273,7 +273,7 @@ const host = {
     const log = document.getElementById("log");
     if (log !== null) log.textContent = JSON.stringify(message) + "\n" + log.textContent.slice(0, 20000);
   },
-  // The port closed and the requests that wait answered, as the place's own end.
+  // The port closed and the requests that wait answered, as the panel's own end.
   shut() {
     clearTimeout(host.timer);
     host.port?.close();
@@ -295,7 +295,7 @@ const host = {
     host.opened = undefined;
   },
   // The host closes the widget at once, as for a withdrawn bundle: the port closed, the iframe
-  // out of the page, nothing sent to the widget, and a neutral phrase in its place.
+  // out of the page, nothing sent to the widget, and a neutral phrase in the panel.
   close() {
     host.phase = "closed";
     if (host.session !== undefined) host.session.ended = "closed";
@@ -385,7 +385,7 @@ export const PAGE_WIDTH = 640;
 /** A phone's width in portrait, in CSS pixels, at which a person or a test may open a widget. */
 export const PHONE_WIDTH = 390;
 
-/** The host's page: a form to open a scene where `form` is true, and the widget's place. */
+/** The host's page: a form to open a scene where `form` is true, and the widget's panel. */
 export function hostPage(options: {
   readonly kind: string;
   readonly widgets: string;
