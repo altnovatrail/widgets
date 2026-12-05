@@ -130,6 +130,18 @@ export function lineKind(
           : (found: Goal, v, p, e) => found.read(v, line, p, e, counters),
       );
 
+      if (goal !== null) {
+        for (const op of registry.operations) {
+          if (op.goalless === true && chosen.has(op.name)) {
+            errors.push({
+              path: pointer("/operations", op.name),
+              message:
+                "an operation the search lists no move of, which a scene with a goal may not allow",
+            });
+          }
+        }
+      }
+
       if (errors.length > 0 || line === undefined) {
         return { ok: false, errors };
       }

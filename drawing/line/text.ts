@@ -30,6 +30,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "off-line": "That jump would land off the line.",
     given: "The row gives that place its thing.",
     "not-in-box": "That thing is not in Pip's box.",
+    "no-part": "Suppose a part of one to four things.",
+    "no-thing": "The line has no such thing.",
   },
   ru: {
     "no-place": "Такого места на линии нет.",
@@ -41,6 +43,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "off-line": "Этот прыжок уведёт с линии.",
     given: "Вещь на этом месте дана в ряду.",
     "not-in-box": "Этой вещи нет в коробке Пипа.",
+    "no-part": "Часть-догадка — от одной до четырёх вещей.",
+    "no-thing": "Такой вещи на линии нет.",
   },
 };
 
@@ -94,6 +98,8 @@ const words = {
     post: "a post",
     cutAt: "cut",
     start: "the jumper's start",
+    agrees: "the part supposed agrees",
+    breaks: (name: string) => `the part supposed puts here: ${name}`,
     gap: (a: number, b: number): string =>
       a === b ? `The gap round from ${a} back to it` : `The gap from ${a} to ${b}`,
     jumper: (n: number) => `The jumper, on place ${n}`,
@@ -139,6 +145,8 @@ const words = {
     post: "столб",
     cutAt: "распил",
     start: "старт прыгуна",
+    agrees: "часть-догадка совпадает",
+    breaks: (name: string) => `часть-догадка ставит сюда: ${name}`,
     gap: (a: number, b: number): string =>
       a === b ? `Промежуток по кругу от ${a} к нему же` : `Промежуток от ${a} до ${b}`,
     jumper: (n: number) => `Прыгун на месте ${n}`,

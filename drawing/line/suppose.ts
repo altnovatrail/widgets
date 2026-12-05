@@ -1,0 +1,55 @@
+// What a supposition lays on the stage, worked out with no DOM: on each place the part is held
+// against, the part's thing small at the thing's corner — out from the line and forward along it —
+// on a disc of the stage's surface, so the thing given stays whole beside it; and a ring round the
+// first place whose given thing is not the part's. Where every given thing agrees, the part goes
+// round to the place to fill, which it leaves to the learner.
+import type { Thing } from "../../kinds/line/things.js";
+import type { Layout, Point } from "./layout.js";
+import { indexOf, type Picture } from "./picture.js";
+
+/** The side of a supposed thing: a share of the thing on its place, but never under the least. */
+export const SUPPOSED = { share: 0.4, least: 12 } as const;
+
+/** How far the break's ring lies out from the thing on its place. */
+export const BREAK_OUT = 3;
+
+export interface SupposedLaid {
+  /** Each supposed thing, centred on a point, at a side, on a disc of a radius. */
+  readonly things: readonly {
+    readonly at: Point;
+    readonly side: number;
+    readonly thing: Thing;
+    readonly disc: number;
+  }[];
+  /** The ring round the place where the part breaks, or none. */
+  readonly breaks?: { readonly at: Point; readonly r: number };
+}
+
+/** The side of a supposed thing beside a thing of a side. */
+export const supposedSide = (thing: number): number =>
+  Math.max(SUPPOSED.least, Math.round(thing * SUPPOSED.share));
+
+/** Where a supposition lies on the stage: nothing where none is made. */
+export function supposedLaid(shown: Picture, l: Layout): SupposedLaid {
+  const supposed = shown.supposed;
+  if (supposed === null) return { things: [] };
+  const line = shown.line;
+  const side = supposedSide(l.thing);
+  // The corner a small thing's middle stands at, a tenth of it in from the thing's own corner.
+  const corner = l.thing / 2 - side / 10;
+  const things = supposed.laid.flatMap(({ place, thing: id }) => {
+    const spot = l.spots[indexOf(line, place)];
+    const thing = line.things.get(id);
+    if (spot === undefined || thing === undefined) return [];
+    const { normal } = spot;
+    const at = {
+      x: spot.at.x + (normal.x - normal.y) * corner,
+      y: spot.at.y + (normal.y + normal.x) * corner,
+    };
+    return [{ at, side, thing, disc: side / 2 + 2 }];
+  });
+  const spot = supposed.breaks === null ? undefined : l.spots[indexOf(line, supposed.breaks)];
+  return spot === undefined
+    ? { things }
+    : { things, breaks: { at: spot.at, r: l.thing / 2 + BREAK_OUT } };
+}

@@ -9,7 +9,7 @@ import type { Json } from "../../cores/kind.ts";
 import type { Move, Scene } from "../../kinds/line/kind.ts";
 import file from "../../kinds/line/line.handles.json" with { type: "json" };
 import type { State } from "../../kinds/line/line.ts";
-import type { PatternOptions } from "../../kinds/line/pattern.ts";
+import { maxPart, type PatternOptions } from "../../kinds/line/pattern.ts";
 import { registry } from "../../kinds/line/registry.ts";
 import { Handles } from "../../shell/handles.ts";
 import type {
@@ -148,6 +148,10 @@ describe("the arguments of the handles of line", () => {
         maxLength: id.maxLength,
       });
     }
+    // A part supposed, as long as the kind's move of a supposition takes, of things by their IDs.
+    const supposed = argument("suppose", "part") as Node;
+    expect(supposed).toMatchObject({ type: "array", minItems: 1, maxItems: maxPart });
+    expect(supposed.items).toMatchObject({ pattern: id.pattern, maxLength: id.maxLength });
   });
 
   test("has a handle for the moves of every operation of the registry", () => {
@@ -184,6 +188,7 @@ describe("the handles of line through the shell", () => {
       jump: { direction: "forward" },
       fill: { at: 2, thing: "red" },
       choose: { thing: "red" },
+      suppose: { part: ["red"] },
       show_count: { of: "gaps" },
     };
     for (const handle of lineHandles) {

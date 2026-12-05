@@ -67,6 +67,7 @@ describe("the things of a line", () => {
           seven: { card: 7 },
           five: { card: 5, dots: true },
           bear: { picture: "teddy-bear" },
+          red: { bead: "red", letter: "К" },
         },
       },
       operations: {},
@@ -76,6 +77,7 @@ describe("the things of a line", () => {
       { card: 7, dots: false },
       { card: 5, dots: true },
       { picture: "teddy-bear" },
+      { bead: "red", letter: "К" },
     ]);
     expect(l.holds).toBeNull();
     expect(l.room).toBe(4);
@@ -127,8 +129,37 @@ describe("the things of a line", () => {
     expect(errors({ places: 2, holds: [null, "?"], room: 1 })).toEqual([
       { path: "/line/room", message: "a whole number from 2 to 101" },
     ]);
+    expect(errors({ places: 2, notebook: 1 })).toEqual([
+      { path: "/line/notebook", message: "true or false" },
+    ]);
+    expect(errors({ places: 2, closed: true, notebook: true })).toEqual([
+      {
+        path: "/line/notebook",
+        message: "a notebook's letters only under an open row, never a ring",
+      },
+    ]);
     expect(errors({ places: 2, holds: ["red", null] })).toEqual([
       { path: "/line/holds/0", message: "the ID of a thing of the line's things" },
+    ]);
+    // A letter's errors stand beside its look's.
+    const letter = "a letter of 1 to 2 characters, not only spaces";
+    expect(
+      errors({
+        places: 2,
+        things: {
+          a: { bead: "red", letter: "Red" },
+          b: { bead: "blue", letter: " " },
+          c: { card: 3, letter: 3 },
+          d: { bead: "pink", letter: "P", dots: true },
+          e: { letter: "E" },
+        },
+      }),
+    ).toEqual([
+      { path: "/line/things/a/letter", message: letter },
+      { path: "/line/things/b/letter", message: letter },
+      { path: "/line/things/c/letter", message: letter },
+      { path: "/line/things/d/dots", message: "no member of this name is allowed here" },
+      { path: "/line/things/e", message: "a thing: a bead, a shape, a card or a picture" },
     ]);
   });
 
@@ -307,6 +338,9 @@ describe("the schema of things", () => {
     ["an empty box", row({ box: [] }), false, false],
     ["room fewer than the places", row({ room: 2 }), true, false],
     ["room on a ring", row({ closed: true, room: 4 }), false, false],
+    ["room for a notebook's letters", row({ notebook: true }), true, true],
+    ["a notebook's letters round a ring", row({ closed: true, notebook: true }), false, false],
+    ["a notebook of a word", row({ notebook: "yes" }), false, false],
     ["no things", { line: { places: 3, things: {} }, operations: {} }, false, false],
     [
       "an ID in capitals",
@@ -325,6 +359,16 @@ describe("the schema of things", () => {
     ["a card in figures of 13", row({ things: { a: { card: 13 } } }), true, true],
     ["a picture of the set", row({ things: { a: { picture: "kangaroo" } } }), true, true],
     ["a picture of none", row({ things: { a: { picture: "unicorn" } } }), false, false],
+    ["a bead with its letter", row({ things: { a: { bead: "red", letter: "R" } } }), true, true],
+    [
+      "a picture with a name and a letter of two",
+      row({ things: { a: { picture: "girl", name: "Eva", letter: "Ev" } } }),
+      true,
+      true,
+    ],
+    ["a letter of three", row({ things: { a: { bead: "red", letter: "Red" } } }), false, false],
+    ["a letter of a space", row({ things: { a: { bead: "red", letter: " " } } }), false, false],
+    ["a letter alone", row({ things: { a: { letter: "R" } } }), false, false],
     [
       "a fill with a box",
       { line: { places: 3, things: beads, box: ["red"] }, operations: { fill: {}, choose: {} } },

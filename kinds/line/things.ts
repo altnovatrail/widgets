@@ -79,8 +79,14 @@ export type Look<P extends string> =
   | { readonly card: number; readonly dots: boolean }
   | { readonly picture: P; readonly name?: string };
 
-/** How a thing of a line looks: a look whose picture is of the line's set. */
-export type Thing = Look<Picture>;
+/**
+ * A thing of a line: a look whose picture is of the line's set, and the letter a notebook writes
+ * it by, in the lesson's language, where the scene gives one.
+ */
+export type Thing = Look<Picture> & { readonly letter?: string };
+
+/** The longest letter of a thing, in characters: one letter, or two where a lesson writes so. */
+export const maxLetter = 2;
 
 /** What a place holds as the scene gives it: a thing by its ID, the asked "?", or null, empty. */
 export type Held = string | null;
@@ -101,6 +107,12 @@ export interface Things {
    * its places where they were: its own count of places where left out. It changes no rule.
    */
   readonly room: number;
+  /**
+   * Whether an open row keeps room under its numbers for a notebook's letters whose things have none
+   * yet, so that a row whose next scene writes them keeps Pip's box where it was: false where left
+   * out. It changes no rule.
+   */
+  readonly notebook: boolean;
 }
 
 const colorOf = (value: unknown, path: string, errors: SceneError[]) =>
@@ -175,14 +187,32 @@ export function readLook<P extends string>(
   return undefined;
 }
 
-/** A thing of a line as a scene describes it, or undefined with its errors added. */
+/**
+ * A thing of a line as a scene describes it, its letter beside its look, or undefined with its
+ * errors added. A letter is the lesson's, in its language, so the kind reads only its length.
+ */
 function readThing(value: unknown, path: string, errors: SceneError[]): Thing | undefined {
   const before = errors.length;
-  const thing = readLook(value, path, errors, pictures);
+  let look = value;
+  let letter: string | undefined;
+  if (isObject(value) && Object.hasOwn(value, "letter")) {
+    const { letter: given, ...rest } = value;
+    look = rest;
+    if (typeof given === "string" && /\S/.test(given) && [...given].length <= maxLetter) {
+      letter = given;
+    } else {
+      errors.push({
+        path: pointer(path, "letter"),
+        message: `a letter of 1 to ${maxLetter} characters, not only spaces`,
+      });
+    }
+  }
+  const thing = readLook(look, path, errors, pictures);
   if (thing === undefined && errors.length === before) {
     errors.push({ path, message: "a thing: a bead, a shape, a card or a picture" });
   }
-  return thing;
+  if (thing === undefined || errors.length > before) return undefined;
+  return letter === undefined ? thing : { ...thing, letter };
 }
 
 /** The ID of a thing the scene names, or undefined with its error added. */
@@ -224,7 +254,7 @@ function readCatalogue(value: unknown, path: string, errors: SceneError[]) {
 }
 
 /**
- * The things of a line — its members things, holds, box and room —, or undefined with their errors
+ * The things of a line — its members things, holds, box, room and notebook —, or undefined with their errors
  * added: `o` is the line's object, and `line` its count of places, whether it is a ring and the
  * most places a line has, which a row keeps room for at most.
  */
@@ -278,7 +308,17 @@ export function readThings(
   } else if (o.room !== undefined) {
     room = integer(o.room, pointer(path, "room"), errors, places, most) ?? places;
   }
-  return errors.length > before ? undefined : { things, holds, box, room };
+  let notebook = false;
+  if (o.notebook !== undefined && closed) {
+    errors.push({
+      path: pointer(path, "notebook"),
+      message: "a notebook's letters only under an open row, never a ring",
+    });
+  } else if (o.notebook !== undefined) {
+    if (typeof o.notebook === "boolean") notebook = o.notebook;
+    else errors.push({ path: pointer(path, "notebook"), message: "true or false" });
+  }
+  return errors.length > before ? undefined : { things, holds, box, room, notebook };
 }
 
 const id = (description: string): Schema => ({ description, $ref: "#/$defs/thing-id" });
@@ -352,7 +392,17 @@ export function thingsSchema(maxPlaces: number): {
         maxLength: maxIdLength,
       },
       thing: {
-        description: "How a thing looks: a bead, a shape, a card with a number or a picture.",
+        description:
+          "How a thing looks — a bead, a shape, a card with a number or a picture —, and the letter a notebook writes it by, where the lesson gives one.",
+        properties: {
+          letter: {
+            description: `The letter a notebook writes the thing by, in the lesson's language, as "R" for a red bead: 1 to ${maxLetter} characters, not only spaces; the widget lays it under each place of a row that holds the thing. None where left out.`,
+            type: "string",
+            minLength: 1,
+            maxLength: maxLetter,
+            pattern: "\\S",
+          },
+        },
         oneOf: lookForms(pictures),
       },
     },
@@ -400,6 +450,11 @@ export function thingsSchema(maxPlaces: number): {
         type: "integer",
         minimum: 2,
         maximum: maxPlaces,
+      },
+      notebook: {
+        description:
+          "Whether an open row keeps room under its numbers for a notebook's row of letters, so that a row whose next scene gives its things letters keeps Pip's box where it was; a row whose things have letters keeps it anyway. It changes no rule, and a ring has none. False where left out.",
+        type: "boolean",
       },
     },
   };

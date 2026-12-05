@@ -2,8 +2,9 @@
 // calls in order, stopped at the first not done, in child mode and in grown-up mode; a batch taken
 // back by one undo; the steps of a lesson on counting gaps, a fence on the open line and a
 // flowerbed on the ring, laid by view; and the stages of the lesson of patterns, each hint of its
-// data a call of highlight, the state its fourth step expects the very JSON the lesson writes, and
-// its task of the stage solved alone a task's scene. Every state is held to what the kind's rules
+// data a call of highlight, the state its fourth step expects the very JSON the lesson writes with
+// the notebook's letters under the row, the fork's options played out as suppositions, and its task
+// of the stage solved alone a task's scene. Every state is held to what the kind's rules
 // give in Node, and every message the widget sends to the protocol.
 import { describe, expect, test } from "vitest";
 import { line } from "../kinds/line/index.ts";
@@ -32,9 +33,11 @@ const every = {
 
 const post = (place: number): Move => ({ post: { at: place } });
 const fill = (at: number, thing: string): Move => ({ fill: { at, thing } });
+const suppose = (...part: string[]): Move => ({ suppose: { part } });
 
 // The lesson of patterns, as its brief lays it: the riddle, the key's first three steps and its
-// fourth in the notebook, the fork on a necklace, the box; and the task of the stage solved alone.
+// fourth in the notebook with its letters, the fork on a necklace whose options are suppositions,
+// the box; and the task of the stage solved alone.
 const riddle = vectorScene("line", "patterns-riddle");
 const key = vectorScene("line", "patterns-key");
 const notebook = vectorScene("line", "patterns-key-notebook");
@@ -256,9 +259,16 @@ describe.each(engines())("the handles and the lessons of line in %s", (engine) =
   );
 
   test(
-    "lays the stages of the lesson of patterns by view, each hint of its data a highlight, and the fourth step's state as the lesson writes it",
+    "lays the stages of the lesson of patterns by view, each hint of its data a highlight, the fourth step's state as the lesson writes it and the fork's options as suppositions",
     slow,
     async () => {
+      // The fork's three options of the brief, each a supposition of the part that repeats.
+      const supposed = [
+        ["red", "blue"],
+        ["red", "blue", "yellow"],
+        ["red", "blue", "yellow", "yellow"],
+      ];
+      const options = supposed.map((part, option) => ({ option, move: suppose(...part) }));
       const ready = await open({
         mode: "child",
         segment: {
@@ -269,7 +279,7 @@ describe.each(engines())("the handles and the lessons of line in %s", (engine) =
             { scene: "key", moves: [] },
             { scene: "key", moves: [] },
             { scene: "notebook", moves: [] },
-            { scene: "necklace", moves: [] },
+            { scene: "necklace", moves: [], fork: options },
             { scene: "box", moves: [] },
           ],
         },
@@ -306,8 +316,12 @@ describe.each(engines())("the handles and the lessons of line in %s", (engine) =
       // Ключ, step 4: the row grows to twelve with every place where it stood; the hint outlines
       // places 9 to 12 as one group; the learner fills them by taps, a place then a bead.
       const before = await parts(tab());
+      expect(await drawn("text.letter")).toBe(0);
       await view({ step: 4 });
       expect(await drawn("path.copy")).toBe(0);
+      // The notebook's letters under every place that holds a bead, split after each copy.
+      expect(await drawn("text.letter")).toBe(8);
+      expect(await drawn("line.letter-bar")).toBe(2);
       const after = await parts(tab());
       for (let place = 1; place <= 9; place++) {
         expect(after.get(String(place)), String(place)).toEqual(before.get(String(place)));
@@ -320,6 +334,8 @@ describe.each(engines())("the handles and the lessons of line in %s", (engine) =
       await tapOn("10", "box-red");
       const last = (await states()).at(-1)?.params as { state?: unknown } | undefined;
       expect(JSON.stringify(last?.state)).toBe(expected);
+      expect(await drawn("text.letter")).toBe(12);
+      expect(await drawn("line.letter-bar")).toBe(3);
 
       // Развилка on the necklace: its hint rings place 1; its part shows whole once, so no rule
       // reads off it, and the tutor's copies are refused.
@@ -327,12 +343,25 @@ describe.each(engines())("the handles and the lessons of line in %s", (engine) =
       expect(await hint(["1"], 9, 7)).toEqual({ outcome: "done", version: 9 });
       const [period] = await reply({ version: 9, batch: 8 }, [{ handle: "show_period" }]);
       expect(period?.result).toEqual({ outcome: "refused", version: 9, reason: "no-rule" });
+      // Each option played out from the top: red, blue breaks at place 3, red, blue, yellow at 4,
+      // and the right one goes round to the "?" with no break, leaving it to the learner.
+      for (const [option, laid, breaks] of [
+        [0, 3, 1],
+        [1, 4, 1],
+        [2, 7, 0],
+      ] as const) {
+        await view({ step: 5, option });
+        expect(await drawn("g.thing.supposed"), String(option)).toBe(laid);
+        expect(await drawn("circle.break"), String(option)).toBe(breaks);
+      }
+      expect((await parts(tab())).get("8")).toBeDefined();
 
       // Шкатулка: the riddle's string again, its hint place 1, the tutor's answer the yellow bead.
       await view({ step: 6 });
-      expect(await hint(["1"], 10, 9)).toEqual({ outcome: "done", version: 10 });
-      const [answer] = await reply({ version: 10, batch: 10 }, [{ handle: "show_answer" }]);
-      expect(answer?.result).toEqual({ outcome: "done", version: 10 });
+      expect(await drawn("g.thing.supposed")).toBe(0);
+      expect(await hint(["1"], 13, 9)).toEqual({ outcome: "done", version: 13 });
+      const [answer] = await reply({ version: 13, batch: 10 }, [{ handle: "show_answer" }]);
+      expect(answer?.result).toEqual({ outcome: "done", version: 13 });
       expect(await drawn("path.answer")).toBe(2);
 
       const row = read(notebook);
@@ -346,6 +375,7 @@ describe.each(engines())("the handles and the lessons of line in %s", (engine) =
       const filled = statesOf(row, fills);
       const walk = (step: number) => ({ by: "walkthrough", step });
       const guess = read(riddle);
+      const ring = read(necklace);
       expect((await states()).map((m) => m.params)).toEqual([
         {
           version: 1,
@@ -360,7 +390,12 @@ describe.each(engines())("the handles and the lessons of line in %s", (engine) =
           event: { by: "learner", move },
         })),
         { version: 9, state: line.start(read(necklace)), event: walk(5) },
-        { version: 10, state: line.start(read(box)), event: walk(6) },
+        ...supposed.map((part, option) => ({
+          version: 10 + option,
+          state: played(line, ring, line.start(ring), suppose(...part), at(0)),
+          event: { ...walk(5), option },
+        })),
+        { version: 13, state: line.start(read(box)), event: walk(6) },
       ]);
     },
   );

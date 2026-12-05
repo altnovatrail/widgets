@@ -32,6 +32,7 @@ const checks = new Set([
   "pattern",
   "items",
   "minItems",
+  "maxItems",
   "uniqueItems",
 ]);
 
@@ -284,6 +285,7 @@ export class Schemas {
         });
       }
       if (typeof node.minItems === "number" && value.length < node.minItems) fail("minItems");
+      if (typeof node.maxItems === "number" && value.length > node.maxItems) fail("maxItems");
       if (
         node.uniqueItems === true &&
         value.some((item: unknown, i) => value.slice(0, i).some((other) => equal(item, other)))

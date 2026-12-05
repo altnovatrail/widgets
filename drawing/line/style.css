@@ -1,9 +1,9 @@
 /* The widget's look: the line on its stage, its posts and the rails of the gaps between them, the
    cuts, the jumper, the stretch a goal asks in the marks' violet, the counters above, the things on
-   places — each paint of a bead, a shape or a picture and each colour's mark —, and the marks of the
-   tutor, a lesson's step and the solver — each move's outcome in green, amber, red or grey —, in
-   the light theme and the dark one, which init and settings choose by data-theme on the root. No
-   font is fetched: the system's own faces serve. */
+   places — each paint of a bead, a shape or a picture and each colour's mark —, a notebook's
+   letters and a supposition, and the marks of the tutor, a lesson's step and the solver — each
+   move's outcome in green, amber, red or grey —, in the light theme and the dark one, which init and
+   settings choose by data-theme on the root. No font is fetched: the system's own faces serve. */
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -22,6 +22,7 @@
   --green: #1d7a52;
   --green-band: rgba(29, 122, 82, 0.14);
   --red: #e0533d;
+  --letter: #23308c;
   /* The skeleton's shapes, shown before the theme is known, suit either. */
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
@@ -70,6 +71,7 @@
   --green: #3fae7a;
   --green-band: rgba(63, 174, 122, 0.2);
   --red: #e8644d;
+  --letter: #a9b6ff;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   --thing-red: #e8584d;
@@ -344,6 +346,29 @@ body {
   fill: var(--green);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+/* A notebook's letters under a row of things, in the ink of a pen, and the bars between the copies
+   of its part. */
+.letter {
+  fill: var(--letter);
+  font-weight: 700;
+}
+.letter-bar {
+  stroke: var(--letter);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+/* A supposition: the part's thing small at each thing's corner on a disc of the surface, and a red
+   ring round the place where the part breaks. */
+.supposed-disc {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1;
+}
+.break {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3;
 }
 .mark.hint {
   fill: var(--amber);

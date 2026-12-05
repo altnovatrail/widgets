@@ -16,6 +16,7 @@ import {
   DIGIT,
   gapFrame,
   type Layout,
+  letterRoom,
   loop,
   midway,
   POST,
@@ -138,7 +139,7 @@ const RING: Readonly<Record<string, number>> = {
 };
 
 /** How far a path's number lies from its place, beyond the place's own number. */
-export const pathOff = (l: Layout): number => l.numberOff + 15;
+export const pathOff = (l: Layout): number => l.numberOff + 15 + letterRoom(l.letters);
 
 /**
  * Whether a number at a point stands clear of every number kept so far, by its width and theirs

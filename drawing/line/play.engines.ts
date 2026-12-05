@@ -1,7 +1,7 @@
 // What the engines' tests of line share: the scene vectors with a start, a move of the kind made by
 // touch on the parts the widget reports, a scene opened with its motion, and the plays of the
 // vectors, split into shares, as every kind's are in `drawing/play.engines.ts`.
-import { type Box, parts as partsOf, quiet } from "../../template/harness.ts";
+import { type Box, messages, parts as partsOf, quiet } from "../../template/harness.ts";
 import type { Page } from "../../template/host.ts";
 import {
   asGiven,
@@ -94,12 +94,14 @@ function toFill(scene: Vector["scene"], place: number): boolean {
  * where the scene has no posts to put, else a stroke across the line there; a jump's button
  * pressed; a fill as a place tapped and then the thing in Pip's box; a choice as the thing in the
  * box tapped. Where the scene plays fills, a tap on a place to fill chooses it, so a post there is
- * a second tap.
+ * a second tap. A supposition has no gesture — a lesson's fork plays it by its option, the tutor by
+ * its handle —, so it is the handle's call, at the version the widget last reported.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
-  const at = await partsOf(page);
   const [op] = Object.keys(move) as [string];
   const inner = move[op];
+  if (op === "suppose") return suppose(page, inner);
+  const at = await partsOf(page);
   if (op === "jump") return click(page, at.get(inner as string));
   if (op === "choose") return click(page, at.get(`box-${inner as string}`));
   const { at: number, thing } = inner as { at: number; thing?: string };
@@ -115,6 +117,19 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     await click(page, at.get(place));
   }
   return click(page, at.get(place));
+}
+
+/** The handle of a supposition called at the version the widget last reported, a batch of its own. */
+async function suppose(page: Tab, args: unknown): Promise<void> {
+  const reported = (await messages(page)).filter((m) => m.method === "state").at(-1);
+  const version = (reported?.params?.version as number | undefined) ?? 0;
+  const answer = await page.evaluate(
+    (params) => (globalThis as unknown as Page).host.request("call", params),
+    { handle: "suppose", arguments: args, version, batch: version + 1 },
+  );
+  if ((answer as { result?: { outcome?: string } }).result?.outcome !== "done") {
+    throw new Error(`the supposition was not made: ${JSON.stringify(answer)}`);
+  }
 }
 
 /** Opens a scene with its motion on a page with the clock, paused once the widget is ready. */

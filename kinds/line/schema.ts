@@ -10,7 +10,7 @@ import { searchKeySchema } from "../../cores/search.js";
 import { cluesSchema } from "./clues.js";
 import { gearsSchema } from "./gears.js";
 import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
-import type { Registry, Schema } from "./operation.js";
+import { allows, type Registry, type Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
 import { storySchema } from "./story.js";
 import { idPattern, thingsSchema } from "./things.js";
@@ -34,8 +34,22 @@ export function lineSchema(registry: Registry): Schema {
     posts: places("The places a post stands on now, by their numbers, in ascending order."),
   };
   const counters = Object.entries(lineCounters).map(([name, c]) => `${name}: ${c.description}`);
+  const scene: Json[] = [];
   for (const op of registry.operations) {
     options[op.name] = op.schema.options;
+    scene.push(...(op.scene ?? []));
+    if (op.goalless === true) {
+      scene.push({
+        description: `No goal where the scene allows ${op.name}, whose moves the search lists none of.`,
+        not: {
+          properties: {
+            operations: allows(op.name),
+            goal: { description: "A goal given." },
+          },
+          required: ["operations", "goal"],
+        },
+      });
+    }
     moves[op.name] = op.schema.move;
     if (op.schema.state !== undefined) {
       state[op.schema.state.member] = op.schema.state.schema;
@@ -84,6 +98,7 @@ export function lineSchema(registry: Registry): Schema {
       },
     },
     required: ["line", "operations"],
+    ...(scene.length > 0 ? { allOf: scene } : {}),
     unevaluatedProperties: false,
     $defs: {
       place: {
@@ -179,6 +194,15 @@ export function lineSchema(registry: Registry): Schema {
                 room: { description: "Room given." },
               },
               required: ["closed", "room"],
+            },
+          },
+          {
+            not: {
+              properties: {
+                closed: { description: "A ring.", const: true },
+                notebook: { description: "A notebook's room given." },
+              },
+              required: ["closed", "notebook"],
             },
           },
           {

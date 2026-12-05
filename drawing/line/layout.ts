@@ -56,6 +56,12 @@ export interface Layout {
   readonly out: number;
   /** How far under its places a row of things draws its line, a hairline; 0 on every other line. */
   readonly under: number;
+  /**
+   * The row of a notebook's letters under a row of things' numbers, where a thing of the line has a
+   * letter or the scene keeps room for them: how far under the places the letters' middle lies, and their size; kept whatever the
+   * state, so that the row and the box stay where they are as places are filled.
+   */
+  readonly letters?: { readonly off: number; readonly size: number };
   /** Pip's box under the line, where the line has one. */
   readonly box?: BoxLaid;
 }
@@ -101,6 +107,24 @@ export const LABEL = 12;
 export const DIGIT = 7.2;
 /** How far a number lies from its place, to the side away from the post. */
 export const LABEL_OFF = 18;
+/**
+ * A notebook's letters: their least and greatest size, a share of a thing's side between them, so
+ * that a phone's row of twelve writes them 16 px high and a wide stage 22; and the room between the
+ * places' numbers and the letters, and under the letters.
+ */
+export const LETTER = { least: 16, most: 22, share: 0.6, gap: 3, after: 2 } as const;
+
+/** The size of a notebook's letters under a row of things of a side. */
+export const letterSize = (thing: number): number =>
+  Math.min(LETTER.most, Math.max(LETTER.least, Math.round(thing * LETTER.share)));
+
+/** Whether a thing of the line has a letter a notebook writes it by. */
+export const lettered = (line: Line): boolean =>
+  [...line.things.values()].some((thing) => thing.letter !== undefined);
+
+/** The room a row of letters takes under a row of things' numbers, none where it has none. */
+export const letterRoom = (letters: Layout["letters"]): number =>
+  letters === undefined ? 0 : letters.size + LETTER.gap + LETTER.after;
 
 const STEPS = [1, 2, 5, 10, 20, 25, 50, 100];
 
@@ -226,6 +250,7 @@ export function layout(line: Line, width: number, raised = line.posts.length > 0
   let radius = 0;
   let thing: number | undefined;
   let under = 0;
+  let letters: Layout["letters"];
   if (shape === "row" && holds) {
     // Each place in the middle of a slot, the slots side by side and centred.
     const s = Math.min(SLOT, Math.max(0, width - 2 * SLOT_EDGE) / slots);
@@ -238,8 +263,13 @@ export function layout(line: Line, width: number, raised = line.posts.length > 0
       normal: { x: 0, y: -1 },
     }));
     under = thing / 2 + HAIR;
-    // Under the hairline the places' numbers, and under them a path's numbers.
-    height = y + under + 4 + LABEL + 15 + LABEL / 2 + 2;
+    // Under the hairline the places' numbers, under them the notebook's letters where a thing has
+    // one or the scene keeps room for them, and under those a path's numbers.
+    if (line.notebook || lettered(line)) {
+      const size = letterSize(thing);
+      letters = { off: under + 4 + LABEL + LETTER.gap + size / 2, size };
+    }
+    height = y + under + 4 + LABEL + 15 + LABEL / 2 + 2 + letterRoom(letters);
     centre = { x: width / 2, y };
   } else if (shape === "row") {
     const s = (width - 2 * MARGIN) / (slots - 1);
@@ -340,6 +370,7 @@ export function layout(line: Line, width: number, raised = line.posts.length > 0
     labelled: labels(line, inner, labelRoom(line, shape)),
     out: side / 2,
     under,
+    ...(letters === undefined ? {} : { letters }),
     ...(box === undefined ? {} : { box }),
   };
 }

@@ -1,0 +1,33 @@
+{
+  "description": "A supposition on a row that gives no thing on its places, only a \"?\" and empty places: the kind refuses it, as there is nothing to hold a part against.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        }
+      },
+      "holds": ["?", null, null],
+      "box": ["red", "blue"]
+    },
+    "operations": {
+      "fill": {},
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/suppose",
+        "message": "things the line gives on its places, against which a part is supposed"
+      }
+    ]
+  }
+}

@@ -133,10 +133,10 @@ describe("the answer", () => {
     const notebook = vector("patterns-key-notebook");
     const filled: State = { posts: [], filled: { "9": "blue", "10": "blue" } };
     expect(answerOf(notebook.line, goalOf(notebook), filled).places).toEqual([
-      { place: 9, thing: { bead: "blue" }, right: true },
-      { place: 10, thing: { bead: "red" }, right: false },
-      { place: 11, thing: { bead: "red" }, right: false },
-      { place: 12, thing: { bead: "blue" }, right: false },
+      { place: 9, thing: { bead: "blue", letter: "B" }, right: true },
+      { place: 10, thing: { bead: "red", letter: "R" }, right: false },
+      { place: 11, thing: { bead: "red", letter: "R" }, right: false },
+      { place: 12, thing: { bead: "blue", letter: "B" }, right: false },
     ]);
   });
 

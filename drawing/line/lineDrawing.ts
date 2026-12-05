@@ -1,10 +1,12 @@
 // The drawing of line as SVG in the widget's document: the bar, the counters, the stage with the
 // line, its places and numbers, the things on them, the posts and the gaps between them, the cuts,
-// the jumper and the stretch a goal asks, and the jumps' buttons; the learner's taps, strokes and
-// keys as moves; and the marks of the tutor, a lesson's step and the solver, with the posts or the
-// gaps counted and the copies and the answer of a row's rule. What lies where and what a touch means
-// is worked out in layout.ts, picture.ts, thing.ts, gesture.ts, showing.ts and rule.ts; this module
-// lays it and listens. The only motion is the jumper's hop, frame by frame while it runs.
+// the jumper and the stretch a goal asks, a notebook's letters under a row of things, the part
+// supposed and where it breaks, and the jumps' buttons; the learner's taps, strokes and keys as
+// moves; and the marks of the tutor, a lesson's step and the solver, with the posts or the gaps
+// counted and the copies and the answer of a row's rule. What lies where and what a touch means is
+// worked out in layout.ts, picture.ts, thing.ts, gesture.ts, showing.ts, rule.ts, letters.ts and
+// suppose.ts; this module lays it and listens. The only motion is the jumper's hop, frame by frame
+// while it runs.
 import type { Move, Scene } from "../../kinds/line/kind.js";
 import type { State } from "../../kinds/line/line.js";
 import type { PatternOptions } from "../../kinds/line/pattern.js";
@@ -45,6 +47,7 @@ import {
   track,
   whole,
 } from "./layout.js";
+import { lettersLaid } from "./letters.js";
 import {
   counterText,
   indexOf,
@@ -57,7 +60,7 @@ import {
   raised,
   stageParts,
 } from "./picture.js";
-import { answerOf, type Copy, ruleLaid } from "./rule.js";
+import { answerOf, type Copy, copiesOf, ruleGoal, ruleLaid } from "./rule.js";
 import { attributes, type Drawn } from "./shapes.js";
 import {
   type Counting,
@@ -68,6 +71,7 @@ import {
   type Showings,
   stageMarks,
 } from "./showing.js";
+import { supposedLaid } from "./suppose.js";
 import { type Language, language, refusal, text } from "./text.js";
 import { heldFigures, placed, thingFigures } from "./thing.js";
 
@@ -587,6 +591,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         out.push(label);
       }
     });
+    out.push(...this.#letters(shown, l));
+    out.push(...this.#supposed(shown, l));
     for (const place of shown.cuts) {
       const spot = l.spots[at(place)];
       if (spot === undefined) continue;
@@ -643,6 +649,41 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#jumper = g as SVGGElement;
       out.push(g);
     } else this.#jumper = undefined;
+    return out;
+  }
+
+  // The notebook's letters under the row and the bars between the copies of its part, by the rule
+  // the scene's goal reads where it has one.
+  #letters(shown: Picture, l: Layout): SVGElement[] {
+    const view = this.#view as View<Scene, State, Move>;
+    const goal = ruleGoal(view.scene);
+    const laid = lettersLaid(
+      shown,
+      l,
+      copiesOf(shown.line, typeof goal === "string" ? undefined : goal.pattern),
+    );
+    const size = String(l.letters?.size ?? LABEL);
+    const out: SVGElement[] = laid.letters.map((letter) => {
+      const element = this.#text("letter", letter.at, letter.text);
+      element.setAttribute("font-size", size);
+      return element;
+    });
+    for (const bar of laid.bars) out.push(this.#line("letter-bar", bar.from, bar.to));
+    return out;
+  }
+
+  // The part supposed: its things small at the corners of the things it is held against, each on
+  // a disc, and the ring round the place where it breaks.
+  #supposed(shown: Picture, l: Layout): SVGElement[] {
+    const laid = supposedLaid(shown, l);
+    const out: SVGElement[] = [];
+    for (const supposed of laid.things) {
+      out.push(this.#circle("supposed-disc", supposed.at, supposed.disc));
+      const g = this.#el("g", "thing supposed", { transform: placed(supposed.at, supposed.side) });
+      g.append(...thingFigures(supposed.thing).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+    }
+    if (laid.breaks !== undefined) out.push(this.#circle("break", laid.breaks.at, laid.breaks.r));
     return out;
   }
 

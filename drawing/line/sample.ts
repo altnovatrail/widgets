@@ -6,7 +6,7 @@
 // with no change.
 import { isObject } from "../../cores/json.js";
 import { line } from "../../kinds/line/index.js";
-import { holdsThings, layout } from "./layout.js";
+import { holdsThings, layout, lettered } from "./layout.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -26,6 +26,7 @@ export const SAMPLE: readonly string[] = [
   "ordering-brick-tower-both-ends.json",
   "ordering-drum-not-first.json",
   "ordering-swing-queue-gus.json",
+  "patterns-fork.json",
   "patterns-key-notebook.json",
   "ring-cut.json",
   "ring-every.json",
@@ -69,7 +70,7 @@ const drawn = (name: string, value: unknown): boolean =>
 
 /**
  * What a vector draws and plays, each thing a few words: the line's shape and its members beyond
- * its size; things on its places, by its shape; numbers left out where the places lie close; each
+ * its size; things on its places, and their letters, by its shape; numbers left out where the places lie close; each
  * operation; the goal and each of its parameters; and each move the vector plays to a state — a
  * jump by its way, a cut beside posts by a stroke across the line. A vector the kind does not take,
  * or with no start, draws nothing.
@@ -85,6 +86,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const laid = layout(read.scene.line, PLAYED_AT);
   found.add(`shape ${laid.shape}`);
   if (holdsThings(read.scene.line)) found.add(`things on a ${laid.shape}`);
+  if (lettered(read.scene.line)) found.add(`letters on a ${laid.shape}`);
   if (laid.labelled.includes(false)) found.add("numbers thinned");
   const operations = Object.keys(members(scene.operations));
   for (const name of operations) found.add(`operation ${name}`);

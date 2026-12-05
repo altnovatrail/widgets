@@ -167,7 +167,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     ["places"],
     [
       ...["first", "spacing", "vertical", "closed", "sides", "posts", "things", "holds", "box"],
-      ...["room", "clues", "story", "gears"],
+      ...["room", "notebook", "clues", "story", "gears"],
     ],
   );
   if (o === undefined) {

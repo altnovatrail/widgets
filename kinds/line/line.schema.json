@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.9/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.10/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -56,6 +56,11 @@
         },
         "choose": {
           "description": "Choose a thing of Pip's box by a tap, with no place chosen: the one chosen again lets it go; the line has a box; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "suppose": {
+          "description": "Suppose which part repeats, the move of a fork's option: the part is laid along the line from its first place against the things the scene gives, and the first that differs is marked; the line gives things on its places; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -318,6 +323,73 @@
     "line",
     "operations"
   ],
+  "allOf": [
+    {
+      "description": "A supposition only where the line gives a thing on a place to hold the part against.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing suppose.",
+            "not": {
+              "properties": {
+                "suppose": {
+                  "description": "suppose left out.",
+                  "not": {}
+                }
+              }
+            }
+          },
+          "line": {
+            "description": "A line that gives no thing on its places.",
+            "not": {
+              "properties": {
+                "holds": {
+                  "description": "Places of which one holds a thing.",
+                  "contains": {
+                    "description": "A thing by its ID.",
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+                  }
+                }
+              },
+              "required": [
+                "holds"
+              ]
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "line"
+        ]
+      }
+    },
+    {
+      "description": "No goal where the scene allows suppose, whose moves the search lists none of.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing suppose.",
+            "not": {
+              "properties": {
+                "suppose": {
+                  "description": "suppose left out.",
+                  "not": {}
+                }
+              }
+            }
+          },
+          "goal": {
+            "description": "A goal given."
+          }
+        },
+        "required": [
+          "operations",
+          "goal"
+        ]
+      }
+    }
+  ],
   "unevaluatedProperties": false,
   "$defs": {
     "place": {
@@ -445,6 +517,10 @@
           "minimum": 2,
           "maximum": 101
         },
+        "notebook": {
+          "description": "Whether an open row keeps room under its numbers for a notebook's row of letters, so that a row whose next scene gives its things letters keeps Pip's box where it was; a row whose things have letters keeps it anyway. It changes no rule, and a ring has none. False where left out.",
+          "type": "boolean"
+        },
         "clues": {
           "description": "The clues of the statement that place the names of a queue, in its order, on an open line: each name given on a place or hidden in Pip's box, as many hidden as the line has \"?\", each standing on a \"?\". A queue no clue fits, or one the core of constraints does not decide within its limit of work, is refused; so are a name on two places and a clue that names no name of the queue.",
           "type": "array",
@@ -569,6 +645,23 @@
                 "description": "A ring.",
                 "const": true
               },
+              "notebook": {
+                "description": "A notebook's room given."
+              }
+            },
+            "required": [
+              "closed",
+              "notebook"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "A ring.",
+                "const": true
+              },
               "clues": {
                 "description": "Clues given."
               }
@@ -622,7 +715,16 @@
       "maxLength": 12
     },
     "thing": {
-      "description": "How a thing looks: a bead, a shape, a card with a number or a picture.",
+      "description": "How a thing looks — a bead, a shape, a card with a number or a picture —, and the letter a notebook writes it by, where the lesson gives one.",
+      "properties": {
+        "letter": {
+          "description": "The letter a notebook writes the thing by, in the lesson's language, as \"R\" for a red bead: 1 to 2 characters, not only spaces; the widget lays it under each place of a row that holds the thing. None where left out.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2,
+          "pattern": "\\S"
+        }
+      },
       "oneOf": [
         {
           "description": "A bead of a colour.",
@@ -1062,6 +1164,26 @@
           "description": "The thing of the box, by its ID.",
           "$ref": "#/$defs/thing-id"
         },
+        "suppose": {
+          "description": "Suppose a part that repeats.",
+          "type": "object",
+          "properties": {
+            "part": {
+              "description": "The part supposed: 1 to 4 things of the line, by their IDs, in the order it repeats from the line's first place.",
+              "type": "array",
+              "items": {
+                "description": "A thing of the part, by its ID.",
+                "$ref": "#/$defs/thing-id"
+              },
+              "minItems": 1,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "part"
+          ],
+          "unevaluatedProperties": false
+        },
         "change": {
           "description": "Change the queue.",
           "$ref": "#/$defs/change",
@@ -1146,6 +1268,35 @@
               "type": "null"
             }
           ]
+        },
+        "supposed": {
+          "description": "The supposition made last, or null where none is.",
+          "oneOf": [
+            {
+              "description": "A part that repeats, supposed.",
+              "type": "object",
+              "properties": {
+                "part": {
+                  "description": "The part, by its things' IDs.",
+                  "type": "array",
+                  "items": {
+                    "description": "A thing of the part, by its ID.",
+                    "$ref": "#/$defs/thing-id"
+                  },
+                  "minItems": 1,
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "part"
+              ]
+            },
+            {
+              "description": "No supposition.",
+              "type": "null"
+            }
+          ],
+          "unevaluatedProperties": false
         },
         "queue": {
           "description": "The names of the queue now, front first, from the queue's front place on.",

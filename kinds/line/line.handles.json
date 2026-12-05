@@ -178,6 +178,31 @@
       "class": "solve"
     },
     {
+      "name": "suppose",
+      "description": "Suppose which part the row repeats, as a fork of a lesson does by its option: the part is laid small at the corner of each thing the line gives, from its first place on, and the first place whose thing differs is ringed; where none does, it goes round to the place to fill, which it leaves empty. It changes nothing else, and the next supposition takes its place. Only where the scene lets a part be supposed; refused on a part of no things or more than four, or a thing the line lacks. The learner can undo it.",
+      "inputSchema": {
+        "description": "The part supposed.",
+        "type": "object",
+        "properties": {
+          "part": {
+            "description": "The part, 1 to 4 things of the line in the order it repeats from the line's first place, each by the ID the line's things give it.",
+            "type": "array",
+            "items": {
+              "description": "A thing of the line, by its ID.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            "minItems": 1,
+            "maxItems": 4
+          }
+        },
+        "required": ["part"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_best_path",
       "description": "Show on the line the solver's best path from the state now to the goal — on a maximum or a minimum, to its best —: the places each move acts on, numbered in turn, a jump's on the place it lands on, and the jump's button. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {

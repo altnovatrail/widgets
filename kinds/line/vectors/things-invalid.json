@@ -1,5 +1,5 @@
 {
-  "description": "Things the kind refuses: an ID that is no kebab-case, a thing of no look, a card in dots past what a child counts at a glance, a colour and a picture of none of the set, a shape with no colour; what the places hold is not read until every thing is.",
+  "description": "Things the kind refuses: an ID that is no kebab-case, a thing of no look, a card in dots past what a child counts at a glance, a colour and a picture of none of the set, a shape with no colour, a letter of three characters; what the places hold is not read until every thing is.",
   "scene": {
     "line": {
       "places": 4,
@@ -22,6 +22,10 @@
         },
         "moon": {
           "shape": "moon"
+        },
+        "long": {
+          "bead": "red",
+          "letter": "Red"
         },
         "blue": {
           "bead": "blue"
@@ -61,6 +65,10 @@
       {
         "path": "/line/things/moon",
         "message": "the member \"color\" is missing"
+      },
+      {
+        "path": "/line/things/long/letter",
+        "message": "a letter of 1 to 2 characters, not only spaces"
       }
     ]
   }
