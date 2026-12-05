@@ -1,0 +1,196 @@
+{
+  "description": "Every change of a queue played on the sheet, with no story and no goal, and every refusal: no change, a name out of the queue leaving, the first passing, a name in the queue joining, a card of the box joining, a name not in the box joining, and a name joining the full queue; a state keeps the queue, front first, from the place behind the bus.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "things": {
+        "bus": {
+          "picture": "bus"
+        },
+        "ama": {
+          "picture": "girl",
+          "name": "Ama"
+        },
+        "bo": {
+          "picture": "boy",
+          "name": "Bo"
+        },
+        "cy": {
+          "picture": "boy",
+          "name": "Cy"
+        },
+        "dee": {
+          "picture": "girl",
+          "name": "Dee"
+        },
+        "eve": {
+          "picture": "girl",
+          "name": "Eve"
+        },
+        "fay": {
+          "picture": "girl",
+          "name": "Fay"
+        },
+        "n2": {
+          "card": 2
+        }
+      },
+      "holds": ["bus", "ama", "bo", "cy", null],
+      "box": ["dee", "ama", "eve", "n2"]
+    },
+    "operations": {
+      "change": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "queue": ["ama", "bo", "cy"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {}
+        },
+        "refused": "not-a-change"
+      },
+      {
+        "move": {
+          "change": {
+            "leaves": "dee"
+          }
+        },
+        "refused": "not-in-queue"
+      },
+      {
+        "move": {
+          "change": {
+            "passes": "ama"
+          }
+        },
+        "refused": "first"
+      },
+      {
+        "move": {
+          "change": {
+            "joins": "ama"
+          }
+        },
+        "refused": "in-queue"
+      },
+      {
+        "move": {
+          "change": {
+            "joins": "n2"
+          }
+        },
+        "refused": "not-a-name"
+      },
+      {
+        "move": {
+          "change": {
+            "joins": "fay"
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "change": {
+            "passes": "cy"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["ama", "cy", "bo"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "joins": "dee"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["ama", "cy", "bo", "dee"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "joins": "eve"
+          }
+        },
+        "refused": "full"
+      },
+      {
+        "move": {
+          "change": {
+            "leaves": "ama"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["cy", "bo", "dee"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "joins": "eve"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["cy", "bo", "dee", "eve"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "change": {
+            "leaves": "bo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["ama", "cy"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "joins": "dee"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["ama", "cy", "dee"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "joins": "ama"
+          }
+        },
+        "refused": "in-queue"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

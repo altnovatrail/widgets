@@ -1,0 +1,96 @@
+{
+  "description": "The task balance-pencil-crayons: two balances. Balance 1, a pencil on the left pan, which is lower, two crayons on the right; balance 2, a ruler on the left pan, which is lower, a crayon on the right. The goal asks the lightest, and the key is the crayon's option, the task's Crayon: the pencil is heavier than two crayons and so than one, the ruler than a crayon. A tap on the ruler meets nothing.",
+  "scene": {
+    "things": {
+      "pencil": {
+        "picture": "pencil"
+      },
+      "crayon": {
+        "picture": "crayon"
+      },
+      "ruler": {
+        "picture": "ruler"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "pencil"
+          }
+        ],
+        "right": [
+          {
+            "thing": "crayon",
+            "count": 2
+          }
+        ],
+        "tilt": "left"
+      },
+      {
+        "left": [
+          {
+            "thing": "ruler"
+          }
+        ],
+        "right": [
+          {
+            "thing": "crayon"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["pencil", "ruler", "same", "crayon", "untold"],
+    "goal": {
+      "which": "lightest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ruler"
+        },
+        "state": {
+          "chosen": "ruler"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "crayon"
+        },
+        "state": {
+          "chosen": "crayon"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-crayon"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "pencil",
+          "than": ["crayon"]
+        },
+        {
+          "balance": 2,
+          "heavier": "ruler",
+          "than": ["crayon"]
+        }
+      ]
+    }
+  }
+}

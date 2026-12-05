@@ -23,6 +23,7 @@ export const SAMPLE: readonly string[] = [
   "cut-cases.json",
   "cut-gaps-56-d2-1.json",
   "cut-grid-56-d4-1.json",
+  "cutting-toffee-tray-biggest.json",
   "domino-grid-56-d3-2.json",
   "domino-par-56-d3-2.json",
   "domino-par-56-d4-3.json",
@@ -39,6 +40,7 @@ export const SAMPLE: readonly string[] = [
   "path-enum-12-d3-5.json",
   "path-maze.json",
   "perimeter-grid-56-d2-1.json",
+  "pieces-box-lid-pair.json",
   "pieces-hole.json",
   "polyomino-grid-56-d3-4.json",
   "polyomino-grid-56-d4-1.json",
@@ -57,6 +59,31 @@ export const SAMPLE: readonly string[] = [
 export const PLAYED_AT = 640;
 
 const members = (value: unknown): Record<string, unknown> => (isObject(value) ? value : {});
+
+/**
+ * The operations and the members of the sheet that the drawing does not draw or play yet: until it
+ * does, the engines, the sample and the handles' tests leave out every vector whose scene allows
+ * such an operation or names such a member, and its moves have no handle; `just look` and the
+ * author's page still lay such a vector, as a sheet with none of them. Both lists are empty once
+ * the drawing draws every operation of the registry and every member of the sheet.
+ */
+export const UNDRAWN: readonly string[] = ["choose", "strip"];
+export const UNDRAWN_MEMBERS: readonly string[] = ["things", "holds"];
+/** The members of a scene beside its sheet, operations and goal that the drawing does not draw yet. */
+export const UNDRAWN_SCENE: readonly string[] = ["options"];
+
+/**
+ * Whether the drawing draws every operation the vector's scene allows, every member of its sheet
+ * and every member of the scene.
+ */
+export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
+  const scene = members(vector.scene);
+  return (
+    Object.keys(members(scene.operations)).every((name) => !UNDRAWN.includes(name)) &&
+    Object.keys(members(scene.sheet)).every((name) => !UNDRAWN_MEMBERS.includes(name)) &&
+    Object.keys(scene).every((name) => !UNDRAWN_SCENE.includes(name))
+  );
+};
 
 const empty = (value: unknown): boolean =>
   value === undefined ||
@@ -82,11 +109,11 @@ function moveThings(name: string, move: unknown, found: Set<string>): void {
  * holes, walls, marks — and what a mark of a cell, a node or a side carries; the place the eye first stands in; each
  * operation, and a piece chosen by a tap before its move, where the scene has more than one piece
  * or a piece beside paint, the path's end a piece; the goal; and the things of each move the vector plays to a state. A
- * vector the kind does not take, with no start, draws nothing.
+ * vector the kind does not take, with no start, or that the drawing does not draw yet, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined) return found;
+  if (vector.start === undefined || !isDrawn(vector)) return found;
   const scene = members(vector.scene);
   const sheet = members(scene.sheet);
   for (const [name, value] of Object.entries(sheet))

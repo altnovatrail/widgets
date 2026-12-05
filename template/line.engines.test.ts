@@ -1,8 +1,11 @@
-// The handles and a lesson on line, in the engines, as the platform's host plays them: a reply's
+// The handles and lessons on line, in the engines, as the platform's host plays them: a reply's
 // calls in order, stopped at the first not done, in child mode and in grown-up mode; a batch taken
-// back by one undo; and the steps of a lesson on counting gaps, a fence on the open line and a
-// flowerbed on the ring, laid by view. Every state is held to what the kind's rules give in Node,
-// and every message the widget sends to the protocol.
+// back by one undo; the steps of a lesson on counting gaps, a fence on the open line and a
+// flowerbed on the ring, laid by view; and the stages of the lesson of patterns, each hint of its
+// data a call of highlight, the state its fourth step expects the very JSON the lesson writes with
+// the notebook's letters under the row, the fork's options played out as suppositions, and its task
+// of the stage solved alone a task's scene. Every state is held to what the kind's rules
+// give in Node, and every message the widget sends to the protocol.
 import { describe, expect, test } from "vitest";
 import { line } from "../kinds/line/index.ts";
 import type { Move, Scene } from "../kinds/line/kind.ts";
@@ -29,12 +32,29 @@ const every = {
 };
 
 const post = (place: number): Move => ({ post: { at: place } });
+const fill = (at: number, thing: string): Move => ({ fill: { at, thing } });
+const suppose = (...part: string[]): Move => ({ suppose: { part } });
+
+// The lesson of patterns, as its brief lays it: the riddle, the key's first three steps and its
+// fourth in the notebook with its letters, the fork on a necklace whose options are suppositions,
+// the box; and the task of the stage solved alone.
+const riddle = vectorScene("line", "patterns-riddle");
+const key = vectorScene("line", "patterns-key");
+const notebook = vectorScene("line", "patterns-key-notebook");
+const necklace = vectorScene("line", "patterns-fork");
+const box = vectorScene("line", "patterns-box");
+const sam = vectorScene("line", "patterns-sam");
+// The state the fourth step of the key expects, as the lesson writes it.
+const expected = '{"posts":[],"filled":{"9":"blue","10":"red","11":"red","12":"blue"}}';
 
 /** The states the rules give from a scene's start by the moves in turn, each at its version. */
 const statesOf = (scene: Scene, moves: readonly Move[]) => statesFrom(line, scene, moves);
 
-describe.each(engines())("the handles and the lesson of line in %s", (engine) => {
-  const { tab, open, reply, states, undo, view, mode } = scenarios("line", engine);
+describe.each(engines())("the handles and the lessons of line in %s", (engine) => {
+  const { tab, open, reply, states, undo, view, mode, hint, drawn, tapOn } = scenarios(
+    "line",
+    engine,
+  );
 
   test(
     "runs a reply's move of each operation in order, each the tutor's, and takes the batch back by one undo",
@@ -220,6 +240,211 @@ describe.each(engines())("the handles and the lesson of line in %s", (engine) =>
         },
         { version: 4, state: round, event: { by: "walkthrough", step: 2 } },
         { version: 5, state: line.start(row), event: { by: "walkthrough", step: 0 } },
+      ]);
+    },
+  );
+
+  test(
+    "lays the stages of the lesson of patterns by view, each hint of its data a highlight, the fourth step's state as the lesson writes it and the fork's options as suppositions",
+    slow,
+    async () => {
+      // The fork's three options of the brief, each a supposition of the part that repeats.
+      const supposed = [
+        ["red", "blue"],
+        ["red", "blue", "yellow"],
+        ["red", "blue", "yellow", "yellow"],
+      ];
+      const options = supposed.map((part, option) => ({ option, move: suppose(...part) }));
+      const ready = await open({
+        mode: "child",
+        segment: {
+          scenes: { riddle, key, notebook, necklace, box },
+          steps: [
+            { scene: "riddle", moves: [] },
+            { scene: "key", moves: [] },
+            { scene: "key", moves: [] },
+            { scene: "key", moves: [] },
+            { scene: "notebook", moves: [] },
+            { scene: "necklace", moves: [], fork: options },
+            { scene: "box", moves: [] },
+          ],
+        },
+      });
+      expect(ready.result).toMatchObject({ kind: "line", version: 0 });
+
+      // Загадка: the hint rings place 1, and the learner guesses by a tap on a bead of the box.
+      expect(await hint(["1"], 0, 1)).toEqual({ outcome: "done", version: 0 });
+      expect(await drawn("circle.mark.highlight")).toBe(1);
+      await tapOn("box-yellow");
+
+      // Ключ, steps 1 to 3: place 1, the gap 3-4 framed, place 7; each view takes the hint away.
+      await view({ step: 1 });
+      expect(await drawn("circle.mark.highlight")).toBe(0);
+      expect(await hint(["1"], 2, 2)).toEqual({ outcome: "done", version: 2 });
+      await view({ step: 2 });
+      expect(await hint(["3-4"], 2, 3)).toEqual({ outcome: "done", version: 2 });
+      expect(await drawn("path.mark-outline.highlight")).toBe(1);
+      await view({ step: 3 });
+      expect(await hint(["7"], 2, 4)).toEqual({ outcome: "done", version: 2 });
+      // In the lesson's segment the tutor may show the rule: its copies, and the bead on the "?".
+      const shown = await reply({ version: 2, batch: 5 }, [
+        { handle: "show_period" },
+        { handle: "show_answer" },
+      ]);
+      expect(shown.map((a) => a.result)).toEqual([
+        { outcome: "done", version: 2 },
+        { outcome: "done", version: 2 },
+      ]);
+      expect(await drawn("path.copy")).toBe(3);
+      expect(await drawn("path.answer")).toBe(2);
+      expect(await drawn("g.thing.shown")).toBe(1);
+
+      // Ключ, step 4: the row grows to twelve with every place where it stood; the hint outlines
+      // places 9 to 12 as one group; the learner fills them by taps, a place then a bead.
+      const before = await parts(tab());
+      expect(await drawn("text.letter")).toBe(0);
+      await view({ step: 4 });
+      expect(await drawn("path.copy")).toBe(0);
+      // The notebook's letters under every place that holds a bead, split after each copy.
+      expect(await drawn("text.letter")).toBe(8);
+      expect(await drawn("line.letter-bar")).toBe(2);
+      const after = await parts(tab());
+      for (let place = 1; place <= 9; place++) {
+        expect(after.get(String(place)), String(place)).toEqual(before.get(String(place)));
+      }
+      expect(await hint(["9", "10", "11", "12"], 3, 6)).toEqual({ outcome: "done", version: 3 });
+      expect(await drawn("path.mark-outline.highlight")).toBe(1);
+      expect(await drawn("circle.mark.highlight")).toBe(0);
+      await tapOn("10", "box-blue", "9", "box-blue", "11", "box-red", "12", "box-blue");
+      // A wrong bead is put right by another fill on its place.
+      await tapOn("10", "box-red");
+      const last = (await states()).at(-1)?.params as { state?: unknown } | undefined;
+      expect(JSON.stringify(last?.state)).toBe(expected);
+      expect(await drawn("text.letter")).toBe(12);
+      expect(await drawn("line.letter-bar")).toBe(3);
+
+      // Развилка on the necklace: its hint rings place 1; its part shows whole once, so no rule
+      // reads off it, and the tutor's copies are refused.
+      await view({ step: 5 });
+      expect(await hint(["1"], 9, 7)).toEqual({ outcome: "done", version: 9 });
+      const [period] = await reply({ version: 9, batch: 8 }, [{ handle: "show_period" }]);
+      expect(period?.result).toEqual({ outcome: "refused", version: 9, reason: "no-rule" });
+      // Each option played out from the top: red, blue breaks at place 3, red, blue, yellow at 4,
+      // and the right one goes round to the "?" with no break, leaving it to the learner.
+      for (const [option, laid, breaks] of [
+        [0, 3, 1],
+        [1, 4, 1],
+        [2, 7, 0],
+      ] as const) {
+        await view({ step: 5, option });
+        expect(await drawn("g.thing.supposed"), String(option)).toBe(laid);
+        expect(await drawn("circle.break"), String(option)).toBe(breaks);
+      }
+      expect((await parts(tab())).get("8")).toBeDefined();
+
+      // Шкатулка: the riddle's string again, its hint place 1, the tutor's answer the yellow bead.
+      await view({ step: 6 });
+      expect(await drawn("g.thing.supposed")).toBe(0);
+      expect(await hint(["1"], 13, 9)).toEqual({ outcome: "done", version: 13 });
+      const [answer] = await reply({ version: 13, batch: 10 }, [{ handle: "show_answer" }]);
+      expect(answer?.result).toEqual({ outcome: "done", version: 13 });
+      expect(await drawn("path.answer")).toBe(2);
+
+      const row = read(notebook);
+      const fills = [
+        fill(10, "blue"),
+        fill(9, "blue"),
+        fill(11, "red"),
+        fill(12, "blue"),
+        fill(10, "red"),
+      ];
+      const filled = statesOf(row, fills);
+      const walk = (step: number) => ({ by: "walkthrough", step });
+      const guess = read(riddle);
+      const ring = read(necklace);
+      expect((await states()).map((m) => m.params)).toEqual([
+        {
+          version: 1,
+          state: played(line, guess, line.start(guess), { choose: "yellow" }, at(0)),
+          event: { by: "learner", move: { choose: "yellow" } },
+        },
+        { version: 2, state: line.start(read(key)), event: walk(1) },
+        { version: 3, state: line.start(row), event: walk(4) },
+        ...fills.map((move, i) => ({
+          version: 4 + i,
+          state: filled[i],
+          event: { by: "learner", move },
+        })),
+        { version: 9, state: line.start(read(necklace)), event: walk(5) },
+        ...supposed.map((part, option) => ({
+          version: 10 + option,
+          state: played(line, ring, line.start(ring), suppose(...part), at(0)),
+          event: { ...walk(5), option },
+        })),
+        { version: 13, state: line.start(read(box)), event: walk(6) },
+      ]);
+    },
+  );
+
+  test(
+    "refuses the fills and the rule's showings in child mode on the task of the stage solved alone, and shows and fills once grown-up mode opens",
+    slow,
+    async () => {
+      const scene = read(sam);
+      await open({ scene: sam, mode: "child" });
+      const shown = await reply({ version: 0, batch: 1 }, [
+        { handle: "highlight", arguments: { parts: ["7", "8", "9", "box"] } },
+        { handle: "fill", arguments: { at: 7, thing: "red" } },
+      ]);
+      expect(shown.map((a) => a.result)).toEqual([
+        { outcome: "done", version: 0 },
+        { outcome: "refused", version: 0, reason: "not-allowed" },
+      ]);
+      // Places 7 to 9 one group, and Pip's box, each outlined.
+      expect(await drawn("path.mark-outline.highlight")).toBe(2);
+      for (const [i, handle] of ["show_period", "show_answer"].entries()) {
+        const [answer] = await reply({ version: 0, batch: 2 + i }, [{ handle }]);
+        expect(answer?.result, handle).toEqual({
+          outcome: "refused",
+          version: 0,
+          reason: "not-allowed",
+        });
+      }
+      expect(await drawn("path.copy")).toBe(0);
+      // The learner fills place 7 by taps.
+      await tapOn("7", "box-red");
+
+      await mode("grown_up");
+      const solved = await reply({ version: 1, batch: 4 }, [
+        { handle: "show_period" },
+        { handle: "show_answer" },
+        { handle: "fill", arguments: { at: 8, thing: "red" } },
+        { handle: "fill", arguments: { at: 9, thing: "yellow" } },
+      ]);
+      expect(solved.map((a) => a.result)).toEqual([
+        { outcome: "done", version: 1 },
+        { outcome: "done", version: 1 },
+        { outcome: "done", version: 2 },
+        { outcome: "done", version: 3 },
+      ]);
+      // The copies stay as the state changes; the answer went with the version it was shown at.
+      expect(await drawn("path.copy")).toBe(4);
+      expect(await drawn("text.counted")).toBe(0);
+      const [counted] = await reply({ version: 3, batch: 5 }, [{ handle: "show_answer" }]);
+      expect(counted?.result).toEqual({ outcome: "done", version: 3 });
+      expect(await drawn("text.counted")).toBe(4);
+      // The tutor's fills are one step of the learner's undo; child mode brought back takes away
+      // what the tutor showed.
+      await undo();
+      await mode("child");
+      expect(await drawn("path.copy")).toBe(0);
+      const moves = [fill(7, "red"), fill(8, "red"), fill(9, "yellow")];
+      const laid = statesOf(scene, moves);
+      expect((await states()).map((m) => m.params)).toEqual([
+        { version: 1, state: laid[0], event: { by: "learner", move: moves[0] } },
+        { version: 2, state: laid[1], event: { by: "tutor", move: moves[1] } },
+        { version: 3, state: laid[2], event: { by: "tutor", move: moves[2] } },
+        { version: 4, state: laid[0], event: { by: "learner", rewind: "undo" } },
       ]);
     },
   );

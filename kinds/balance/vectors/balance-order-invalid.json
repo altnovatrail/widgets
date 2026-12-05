@@ -1,0 +1,82 @@
+{
+  "description": "A scene the kind refuses by its schema: a row of four places, more than its room; empty words of an option; a supposition that is no true or false; and a goal of the chain lightest first, which is no order the row is asked in.",
+  "scene": {
+    "things": {
+      "drum": {
+        "picture": "drum",
+        "name": "drum"
+      },
+      "teddy-bear": {
+        "picture": "teddy-bear",
+        "name": "teddy bear"
+      },
+      "bell": {
+        "picture": "bell",
+        "name": "bell"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "drum"
+          }
+        ],
+        "right": [
+          {
+            "thing": "teddy-bear"
+          }
+        ],
+        "tilt": "left"
+      },
+      {
+        "left": [
+          {
+            "thing": "bell"
+          }
+        ],
+        "right": [
+          {
+            "thing": "teddy-bear"
+          }
+        ],
+        "tilt": "right"
+      }
+    ],
+    "options": ["drum", "teddy-bear", "bell", "same", "untold"],
+    "words": {
+      "same": "They weigh the same",
+      "untold": ""
+    },
+    "order": {
+      "places": 4
+    },
+    "goal": {
+      "order": "lightest-first"
+    },
+    "suppose": "yes"
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/order",
+        "message": "heaviest-first, the order asked"
+      },
+      {
+        "path": "/words/untold",
+        "message": "words of 1 to 32 characters, not only spaces"
+      },
+      {
+        "path": "/order/places",
+        "message": "a whole number from 2 to 3"
+      },
+      {
+        "path": "/suppose",
+        "message": "true or false"
+      }
+    ]
+  }
+}

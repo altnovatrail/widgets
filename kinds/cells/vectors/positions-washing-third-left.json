@@ -1,0 +1,94 @@
+{
+  "description": "The task positions-washing-third-left: seven things of clothing in a row on a bed, a sheet of one row. The goal asks the third thing from the left: the gloves, A3, the task's key. A tap on the scarf, the task's trap, meets nothing; a tap on the gloves meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 7,
+      "things": {
+        "hat": {
+          "picture": "hat"
+        },
+        "scarf": {
+          "picture": "scarf"
+        },
+        "gloves": {
+          "picture": "gloves"
+        },
+        "socks": {
+          "picture": "socks"
+        },
+        "t-shirt": {
+          "picture": "t-shirt"
+        },
+        "dress": {
+          "picture": "dress"
+        },
+        "cap": {
+          "picture": "cap"
+        }
+      },
+      "holds": {
+        "A1": "hat",
+        "A2": "scarf",
+        "A3": "gloves",
+        "A4": "socks",
+        "A5": "t-shirt",
+        "A6": "dress",
+        "A7": "cap"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "nth": 3,
+        "end": "left"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-gloves"],
+    "asks": "parts",
+    "witness": {
+      "at": "A3",
+      "way": ["A1", "A2"]
+    }
+  }
+}

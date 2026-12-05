@@ -47,7 +47,17 @@ import { RATIO } from "./tableEye.js";
 import { type Pen, replay } from "./tableItems.js";
 import { lightingOf } from "./tableList.js";
 import { TablePlay, type Touch } from "./tablePlay.js";
-import { type Language, language, lineLabel, placeLabel, refusal, text } from "./text.js";
+import {
+  type Language,
+  language,
+  lineLabel,
+  placeLabel,
+  refusal,
+  rest,
+  room,
+  tapWords,
+  text,
+} from "./text.js";
 
 /** What the canvas reads of the window it is in, which the bundle's entry alone reaches. */
 export interface Screen {
@@ -76,6 +86,8 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
   /** Shift was held with the key that last pressed a tab's button. */
   #shift = false;
   readonly #layer = layerKeeper();
+  /** The bar says a cell's label the keys reached. */
+  #labelled = false;
   /** The height the widget last asked the host for; -1 while it has none. */
   #asked = -1;
   /** The shell was told the parts move, and is owed word once they stop. */
@@ -161,13 +173,18 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     if (view.scene !== this.#view?.scene) {
       play.restart(shown);
       this.#focus = 0;
+      // The words of the scene before go with it, and would not fit the new scene's room.
+      this.#say("");
     } else play.show(shown, change.move, change.animate, performance.now());
     this.#view = view;
     this.#lay();
   }
 
   settings(settings: Settings): void {
-    this.#lang = language(settings.language);
+    const lang = language(settings.language);
+    // Words said in another language would not fit the room the new one keeps.
+    if (lang !== this.#lang) this.#say("");
+    this.#lang = lang;
     const html = this.#doc.documentElement;
     html.dataset.theme = settings.theme;
     html.lang = settings.language;
@@ -267,7 +284,8 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
             ? [said.figureShift]
             : []),
         ...(shown.operations.has("polyomino") ? [said.figureTurns] : []),
-        // Where the scene lays figures, a tap, Shift and Enter and a drag are theirs.
+        // Where the scene lays figures, a tap, Shift and Enter and a drag are theirs, and the
+        // kind refuses a rectangle beside them.
         ...(cornersByTaps(shown)
           ? [said.rectangleKeys]
           : shown.operations.has("rectangle") && !shown.operations.has("polyomino")
@@ -315,6 +333,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
       if (line !== undefined)
         button.setAttribute("aria-label", lineLabel(line.vertical, line.k, this.#lang));
     }
+    this.#bar?.keep(rest(shown.operations, this.#lang), room(shown.operations, this.#lang));
     this.#laySolver();
     this.#draw();
   }
@@ -424,17 +443,23 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#lay();
   }
 
+  // Says the words in the bar, and whether they are a cell's label, which the bar keeps no room for.
+  #say(words: string, labelled = false): void {
+    this.#labelled = labelled;
+    this.#bar?.say(words);
+  }
+
   #act(act: () => boolean): void {
-    this.#bar?.say("");
+    this.#say("");
     act();
   }
 
   // Plays a move, saying why where the rules refuse it: whether they took it.
   #playMove(move: Move): boolean {
-    this.#bar?.say("");
+    this.#say("");
     const taken = this.#surface.play(move);
     if (!taken.ok) {
-      this.#bar?.say(refusal(taken.reason, this.#lang, Object.keys(move)[0]));
+      this.#say(refusal(taken.reason, this.#lang, Object.keys(move)[0]));
       this.#play?.show(this.#play.picture, undefined, false, performance.now());
       this.#draw();
     }
@@ -452,7 +477,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     } else if (touch?.kind === "cut") {
       const move = cutMove(shown, touch.from, touch.to);
       if (move !== undefined) this.#playMove(move);
-      else this.#bar?.say(text(this.#lang).cutHow);
+      else this.#say(text(this.#lang).cutHow);
     } else if (touch?.kind === "path") {
       for (const index of touch.to) if (!this.#playMove(drop(play.picture, "path", index))) break;
     } else if (touch?.kind === "back") this.#act(() => this.#surface.undo());
@@ -467,9 +492,10 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#focus = touch.index;
       const tapped = play.tapCell(touch.index, touch.piece, touch.near);
       if (tapped.move !== undefined) this.#playMove(tapped.move);
-      else if (tapped.how === true) this.#bar?.say(text(this.#lang).cutHow);
-      else if (tapped.began === true) this.#bar?.say(text(this.#lang).layHow);
-      else if (tapped.cornered === true) this.#bar?.say(text(this.#lang).cornerHow);
+      else {
+        const words = tapWords(tapped, this.#lang, this.#labelled);
+        if (words !== undefined) this.#say(words);
+      }
     }
   }
 
@@ -480,7 +506,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     const play = this.#play as TablePlay;
     const relaid = relay(view.scene, view.state, play.picture, index, place);
     if ("reason" in relaid) {
-      this.#bar?.say(refusal(relaid.reason, this.#lang));
+      this.#say(refusal(relaid.reason, this.#lang));
       play.show(play.picture, undefined, false, performance.now());
       return false;
     }
@@ -550,20 +576,20 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#draw();
     } else if (event.key === "Escape" && play.dropHand()) {
       event.preventDefault();
-      this.#bar?.say("");
+      this.#say("");
       this.#draw();
     } else if (cut !== undefined) {
       event.preventDefault();
       // The cell's label, which names its sides cut, says a cut taken to whoever hears the bar.
       if (!event.repeat && this.#playMove(cut)) {
         const now = play.picture;
-        this.#bar?.say(placeLabel(now.places[this.#focus] as Place, now, this.#lang));
+        this.#say(placeLabel(now.places[this.#focus] as Place, now, this.#lang), true);
       }
       this.#draw();
     } else if (to !== undefined) {
       event.preventDefault();
       this.#focus = to;
-      this.#bar?.say(placeLabel(shown.places[this.#focus] as Place, shown, this.#lang));
+      this.#say(placeLabel(shown.places[this.#focus] as Place, shown, this.#lang), true);
       this.#draw();
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -578,10 +604,10 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
       if (!figures && !framing) this.#touch({ kind: "cell", index: this.#focus });
       else if (figure?.move !== undefined) this.#playMove(figure.move);
       else if (figure?.began === true) {
-        this.#bar?.say(drawsByTaps(shown) ? said.layHow : said.layShift);
+        this.#say(drawsByTaps(shown) ? said.layHow : said.layShift);
       } else if (corner?.move !== undefined) this.#playMove(corner.move);
       else if (corner?.cornered === true) {
-        this.#bar?.say(cornersByTaps(shown) ? said.cornerHow : said.cornerShift);
+        this.#say(cornersByTaps(shown) ? said.cornerHow : said.cornerShift);
       }
       this.#draw();
     }

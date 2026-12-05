@@ -1,0 +1,40 @@
+{
+  "description": "A queue with no clues, two \"?\" and one name hidden in Pip's box: the goal asks where Bo stands, and is refused, since a \"?\" would hold no name.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "ann": {
+          "picture": "girl",
+          "name": "Ann"
+        },
+        "bo": {
+          "picture": "boy",
+          "name": "Bo"
+        }
+      },
+      "holds": ["ann", "?", "?"],
+      "box": ["bo"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "order": {
+        "where": "bo"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/order",
+        "message": "one \"?\" on the line for each name of Pip's box that no place holds: 2 for 1"
+      }
+    ]
+  }
+}

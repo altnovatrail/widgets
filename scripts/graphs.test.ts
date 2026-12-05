@@ -23,7 +23,8 @@ describe("the scenes", () => {
   test("are of the kind a command line names, cells where it names none", () => {
     expect(kindNamed(undefined)).toBe("cells");
     expect(kindNamed("line")).toBe("line");
-    expect(() => kindNamed("dice")).toThrow("the kind is one of cards, cells, line: dice");
+    expect(kindNamed("balance")).toBe("balance");
+    expect(() => kindNamed("dice")).toThrow("the kind is one of balance, cards, cells, line: dice");
   });
 });
 
@@ -55,14 +56,19 @@ describe("the measuring", () => {
     const timings = await measure({ measured: scenes("line"), runs: 1, kind: "line" });
     expect(timings.map((t) => [t.name, t.states])).toEqual([
       ["posts, 11 places — the task `gaps-12-d5-4`", 2048],
-      ["posts, a ring of 11 places", 2048],
-      ["cuts, 13 places", 2048],
-      ["cuts, a ring of 11 places", 2048],
+      ["posts, 12 places", 4096],
+      ["posts, a ring of 12 places", 4096],
+      ["cuts, 14 places", 4096],
+      ["cuts, a ring of 12 places", 4096],
       ["a jumper by 1 both ways, 101 places", 101],
       ["a jumper by 1 both ways, a ring of 101 places", 101],
       ["posts, cuts and a jumper, 5 places", 1280],
       ["posts, cuts and a jumper, a ring of 4 places", 1024],
-      ["posts, 12 places", "states"],
+      ["fill, 4 places of 12 — the key's notebook", 256],
+      ["fill, 6 places of 12 — the lesson's own task", 4096],
+      ["fill, 6 places of 12, IDs of 12 characters", 4096],
+      ["posts, 13 places", "states"],
+      ["fill, 7 places of 12", "states"],
       ["posts, cuts and a jumper, 101 places", "states"],
     ]);
   });
@@ -74,6 +80,21 @@ describe("the measuring", () => {
       ["the fork, many of six", 64],
       ["many of eleven", 2048],
       ["many of twelve", "states"],
+    ]);
+  });
+
+  test("measures the scenes of balance by the kind balance", graphs, async () => {
+    const timings = await measure({ measured: scenes("balance"), runs: 1, kind: "balance" });
+    expect(timings.map((t) => [t.name, t.states])).toEqual([
+      ["the task `balance-teapot-cups-spoons`", 11],
+      ["the task `balance-potato-onions`", 8],
+      ["a tap among ten options", 11],
+      ["swaps through five balances", 64],
+      ["off, three things of nine", 999],
+      ["off, three things of nine and one of three", 2997],
+      ["off, four things of nine", "states"],
+      ["swaps through six balances", "states"],
+      ["off, six balances of four things of nine, IDs of 12 characters", "work"],
     ]);
   });
 
@@ -94,9 +115,11 @@ describe("the page", () => {
       "@altnovatrail/widgets/cores/search": "/lib/cores/search.js",
       "@altnovatrail/widgets/cores/enumerate": "/lib/cores/enumerate.js",
       "@altnovatrail/widgets/cores/random": "/lib/cores/random.js",
+      "@altnovatrail/widgets/kinds/balance": "/lib/kinds/balance/index.js",
       "@altnovatrail/widgets/kinds/cards": "/lib/kinds/cards/index.js",
       "@altnovatrail/widgets/kinds/cells": "/lib/kinds/cells/index.js",
       "@altnovatrail/widgets/kinds/line": "/lib/kinds/line/index.js",
+      "@altnovatrail/widgets/kinds/solids": "/lib/kinds/solids/index.js",
     });
   });
 

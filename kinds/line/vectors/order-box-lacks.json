@@ -1,0 +1,57 @@
+{
+  "description": "The task ordering-juice-queue-second asking who is first, Ama, given on her place, with a box that holds only the names hidden: the key's part would be no part of the box, so the goal is refused.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 0,
+      "things": {
+        "juice": {
+          "picture": "juice-box"
+        },
+        "ama": {
+          "picture": "girl",
+          "name": "Ama"
+        },
+        "max": {
+          "picture": "boy",
+          "name": "Max"
+        },
+        "ivo": {
+          "picture": "boy",
+          "name": "Ivo"
+        },
+        "noa": {
+          "picture": "girl",
+          "name": "Noa"
+        }
+      },
+      "holds": ["juice", "ama", "?", "?", "max"],
+      "box": ["ivo", "noa"],
+      "clues": [
+        {
+          "id": "ivo-max",
+          "just-before": ["ivo", "max"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/order",
+        "message": "Pip's box, holding the name the clues put on the place"
+      }
+    ]
+  }
+}

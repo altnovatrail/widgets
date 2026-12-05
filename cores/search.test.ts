@@ -355,6 +355,53 @@ describe("prove", () => {
     });
   });
 
+  test("gives a whole number a kind reads off its scene as the key, whatever states its graph reaches", () => {
+    // The largest jug's capacity, an answer no state of the graph need hold.
+    const kind: Kind<Scene, State, Move> = {
+      ...jugs(),
+      asks: (scene) => ({
+        key: "value",
+        value: Math.max(...scene.capacities),
+        witness: { capacities: [...scene.capacities] },
+      }),
+    };
+    const proof = prove(kind, { capacities: [2, 4], goal: 9 }, seed);
+    expect(proofJson(proof)).toEqual({
+      key: 4,
+      asks: "value",
+      witness: { capacities: [2, 4] },
+    });
+    expect("graph" in proof && proof.graph.asks).toBe("value");
+    expect(proofJson(prove(kind, { capacities: [2, 4] }, seed))).toEqual({ undecided: "no-goal" });
+    for (const value of [-1, 1.5, Number.NaN, 2 ** 53]) {
+      const wrong: Kind<Scene, State, Move> = {
+        ...kind,
+        asks: () => ({ key: "value", value, witness: {} }),
+      };
+      expect(() => prove(wrong, { capacities: [2, 4], goal: 3 }, seed)).toThrow(RangeError);
+    }
+  });
+
+  test("gives untold where a kind reads its scene's clues as leaving the answer open", () => {
+    const kind: Kind<Scene, State, Move> = {
+      ...jugs(),
+      asks: (scene) => ({ key: "untold", witness: { solutions: [[...scene.capacities], [4, 2]] } }),
+    };
+    // No state holds 9, yet the key is read off the scene, never unreachable.
+    const proof = prove(kind, { capacities: [2, 4], goal: 9 }, seed);
+    expect(proofJson(proof)).toEqual({
+      key: "untold",
+      witness: {
+        solutions: [
+          [2, 4],
+          [4, 2],
+        ],
+      },
+    });
+    expect("graph" in proof && proof.graph.asks).toBe("untold");
+    expect(proofJson(prove(kind, { capacities: [2, 4] }, seed))).toEqual({ undecided: "no-goal" });
+  });
+
   test("gives the measures every state that meets the goal shares as the key, the path to the first", () => {
     // The amount in the larger jug, which is 4 in every state that meets the goal of 4.
     const kind: Kind<Scene, State, Move> = {

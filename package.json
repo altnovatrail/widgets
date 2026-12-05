@@ -38,6 +38,13 @@
       "default": "./lib/cores/random.js"
     },
     "./cores/vector.schema.json": "./cores/vector.schema.json",
+    "./kinds/balance": {
+      "types": "./lib/kinds/balance/index.d.ts",
+      "default": "./lib/kinds/balance/index.js"
+    },
+    "./kinds/balance/balance.schema.json": "./kinds/balance/balance.schema.json",
+    "./kinds/balance/balance.handles.json": "./kinds/balance/balance.handles.json",
+    "./kinds/balance/vectors/*": "./kinds/balance/vectors/*",
     "./kinds/cards": {
       "types": "./lib/kinds/cards/index.d.ts",
       "default": "./lib/kinds/cards/index.js"
@@ -58,7 +65,14 @@
     },
     "./kinds/line/line.schema.json": "./kinds/line/line.schema.json",
     "./kinds/line/line.handles.json": "./kinds/line/line.handles.json",
-    "./kinds/line/vectors/*": "./kinds/line/vectors/*"
+    "./kinds/line/vectors/*": "./kinds/line/vectors/*",
+    "./kinds/solids": {
+      "types": "./lib/kinds/solids/index.d.ts",
+      "default": "./lib/kinds/solids/index.js"
+    },
+    "./kinds/solids/solids.schema.json": "./kinds/solids/solids.schema.json",
+    "./kinds/solids/solids.handles.json": "./kinds/solids/solids.handles.json",
+    "./kinds/solids/vectors/*": "./kinds/solids/vectors/*"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

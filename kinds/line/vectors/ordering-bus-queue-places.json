@@ -1,0 +1,205 @@
+{
+  "description": "The task ordering-bus-queue-places: a bus at the front, place 0, then a \"?\", a \"?\", Eva and a \"?\"; Ali, Kim and Leo hidden in Pip's box. Leo stands just in front of Eva, Kim is not first: the goal asks where Ali stands, and the key is 1, the task's, read off the scene by the core of constraints with its derivation — Eva on her place, Leo just in front of her, Kim not first, Ali left the first place. Ali, Leo and Kim put on the \"?\" in that order meet the goal once the last is put; Kim first does not.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 0,
+      "things": {
+        "bus": {
+          "picture": "bus"
+        },
+        "eva": {
+          "picture": "girl",
+          "name": "Eva"
+        },
+        "ali": {
+          "picture": "boy",
+          "name": "Ali"
+        },
+        "kim": {
+          "picture": "girl",
+          "name": "Kim"
+        },
+        "leo": {
+          "picture": "boy",
+          "name": "Leo"
+        }
+      },
+      "holds": ["bus", "?", "?", "eva", "?"],
+      "box": ["ali", "kim", "leo"],
+      "clues": [
+        {
+          "id": "leo-eva",
+          "just-before": ["leo", "eva"]
+        },
+        {
+          "id": "kim-not-first",
+          "name": "kim",
+          "not": [1]
+        }
+      ]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "order": {
+        "where": "ali"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "ali"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "ali"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "leo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "ali",
+            "2": "leo"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "kim"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "ali",
+            "2": "leo",
+            "4": "kim"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "kim"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "kim"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "leo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "kim",
+            "2": "leo"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "ali"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "kim",
+            "2": "leo",
+            "4": "ali"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "name": "eva",
+          "lost": [1, 2, 4],
+          "left": [3],
+          "by": ["given"]
+        },
+        {
+          "name": "kim",
+          "lost": [1],
+          "left": [2, 4],
+          "by": ["kim-not-first"]
+        },
+        {
+          "name": "leo",
+          "lost": [1, 4],
+          "left": [2],
+          "by": ["leo-eva"]
+        },
+        {
+          "name": "ali",
+          "lost": [2],
+          "left": [1, 4],
+          "by": ["one-each"]
+        },
+        {
+          "name": "kim",
+          "lost": [2],
+          "left": [4],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ali",
+          "lost": [4],
+          "left": [1],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

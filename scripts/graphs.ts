@@ -1,6 +1,6 @@
-// After just build: the time of whole state graphs of a kind, cards, cells or line, in Node and in
-// the three engines of the browsers, Chromium also with its processor slowed down as a phone's
-// stands in.
+// After just build: the time of whole state graphs of a kind, balance, cards, cells or line, in
+// Node and in the three engines of the browsers, Chromium also with its processor slowed down as a
+// phone's stands in.
 //
 //   node scripts/graphs.ts [runs] [kind]
 //
@@ -73,7 +73,7 @@ function numbered(n: number): unknown {
 }
 
 /** The kinds measured, by the names their entry points export them under. */
-export const kinds = ["cards", "cells", "line"] as const;
+export const kinds = ["balance", "cards", "cells", "line"] as const;
 export type Measurable = (typeof kinds)[number];
 
 const vectorScene = (file: string, kind: Measurable = "cells"): unknown =>
@@ -103,35 +103,147 @@ function cardsScenes(): Measured[] {
 }
 
 /**
+ * The scenes of balance measured: the course's two largest of moves on level balances; a tap among
+ * ten options, the most; swaps through five balances, each a thing alone against two lighter ones;
+ * one balance with three things of nine on both pans taken off, and beside it a balance of three
+ * more, at the limit of states; past it, four things of nine, and swaps through six balances; past
+ * the limit of work, six balances of four things of nine with IDs of 12 characters, whose states
+ * carry the most and list the most moves.
+ */
+function balanceScenes(): Measured[] {
+  const one = (thing: string, count = 1) => ({ thing, count });
+  const beads = (ids: readonly string[]) =>
+    Object.fromEntries(ids.map((id) => [id, { bead: "red" }]));
+  const moves = ["off", "swap", "share"];
+  // Both pans alike: so many of each thing on each, which off takes down one by one.
+  const alike = (ids: readonly string[], count: number) => ({
+    left: ids.map((id) => one(id, count)),
+    right: ids.map((id) => one(id, count)),
+    tilt: "level",
+  });
+  // Each thing alone against two lighter ones, its weight theirs: a 6, b 4, c 3, d 2, e 2, f g h 1.
+  const chain = [
+    ["a", "b", "d"],
+    ["b", "d", "e"],
+    ["c", "d", "f"],
+    ["d", "f", "g"],
+    ["e", "g", "h"],
+  ].map(([alone, x, y]) => ({
+    left: [one(alone as string)],
+    right: [one(x as string), one(y as string)],
+    tilt: "level",
+  }));
+  const eight = beads(["a", "b", "c", "d", "e", "f", "g", "h"]);
+  const options = ["a", "b", "c", "d", "e", "f", "g", "h", "same", "untold"];
+  const long = ["a", "b", "c", "d"].map((id) => id.repeat(12));
+  return [
+    {
+      name: "the task `balance-teapot-cups-spoons`",
+      scene: vectorScene("balance-teapot-cups-spoons.json", "balance"),
+    },
+    {
+      name: "the task `balance-potato-onions`",
+      scene: vectorScene("balance-potato-onions.json", "balance"),
+    },
+    {
+      name: "a tap among ten options",
+      scene: {
+        things: eight,
+        balances: [{ left: [one("a")], right: [one("b")], tilt: "left" }],
+        options,
+        goal: { which: "heaviest" },
+      },
+    },
+    { name: "swaps through five balances", scene: { things: eight, balances: chain, moves } },
+    {
+      name: "off, three things of nine",
+      scene: { things: beads(["a", "b", "c"]), balances: [alike(["a", "b", "c"], 9)], moves },
+    },
+    {
+      name: "off, three things of nine and one of three",
+      scene: {
+        things: beads(["a", "b", "c", "d"]),
+        balances: [alike(["a", "b", "c"], 9), alike(["d"], 3)],
+        moves,
+      },
+    },
+    {
+      name: "off, four things of nine",
+      scene: {
+        things: beads(["a", "b", "c", "d"]),
+        balances: [alike(["a", "b", "c", "d"], 9)],
+        moves,
+      },
+    },
+    {
+      name: "swaps through six balances",
+      scene: {
+        things: eight,
+        balances: [...chain, { left: [one("a")], right: [one("c", 2)], tilt: "level" }],
+        moves,
+      },
+    },
+    {
+      name: "off, six balances of four things of nine, IDs of 12 characters",
+      scene: {
+        things: beads(long),
+        balances: Array.from({ length: 6 }, () => alike(long, 9)),
+        moves,
+      },
+    },
+  ];
+}
+
+/**
  * The scenes of the line measured: the course's largest of posts; the largest of each operation
- * within the limit of states, on the open line and on the ring, and of the three together; past
- * it, posts on twelve places and posts, cuts and a jumper on the longest line.
+ * within the limit of states, on the open line and on the ring, and of the three together; the
+ * rows the lesson of patterns fills from Pip's box, the largest again with the longest IDs of
+ * things; past the limit of states, posts on thirteen places, a row of seven places to fill and
+ * posts, cuts and a jumper on the longest line.
  */
 function lineScenes(): Measured[] {
   const every = { every: {} };
+  // A row of 12 places, the first given by turns from three things, the last `empty` to fill from
+  // a box of the three.
+  const row = (ids: readonly string[], empty: number) => ({
+    line: {
+      places: 12,
+      first: 1,
+      things: Object.fromEntries(ids.map((id) => [id, { bead: "red" }])),
+      holds: Array.from({ length: 12 }, (_, i) => (i < 12 - empty ? ids[i % ids.length] : null)),
+      box: ids,
+    },
+    operations: { fill: {} },
+  });
+  // IDs as long as a thing's may be.
+  const longest = ["a", "b", "c"].map((letter) => letter.repeat(12));
   return [
     {
       name: "posts, 11 places — the task `gaps-12-d5-4`",
       scene: vectorScene("gaps-12-d5-4.json", "line"),
     },
     {
-      name: "posts, a ring of 11 places",
-      scene: { line: { places: 11, closed: true }, operations: { post: {} }, goal: every },
+      name: "posts, 12 places",
+      scene: { line: { places: 12 }, operations: { post: {} }, goal: every },
     },
     {
-      name: "cuts, 13 places",
+      name: "posts, a ring of 12 places",
+      scene: { line: { places: 12, closed: true }, operations: { post: {} }, goal: every },
+    },
+    {
+      name: "cuts, 14 places",
       scene: {
-        line: { places: 13 },
+        line: { places: 14 },
         operations: { cut: {} },
-        goal: { counters: { is: { pieces: 12 } } },
+        goal: { counters: { is: { pieces: 13 } } },
       },
     },
     {
-      name: "cuts, a ring of 11 places",
+      name: "cuts, a ring of 12 places",
       scene: {
-        line: { places: 11, closed: true },
+        line: { places: 12, closed: true },
         operations: { cut: {} },
-        goal: { counters: { is: { pieces: 11 } } },
+        goal: { counters: { is: { pieces: 12 } } },
       },
     },
     {
@@ -166,7 +278,20 @@ function lineScenes(): Measured[] {
         goal: every,
       },
     },
-    { name: "posts, 12 places", scene: vectorScene("limit.json", "line") },
+    {
+      name: "fill, 4 places of 12 — the key's notebook",
+      scene: vectorScene("patterns-key-notebook.json", "line"),
+    },
+    {
+      name: "fill, 6 places of 12 — the lesson's own task",
+      scene: vectorScene("patterns-sam.json", "line"),
+    },
+    {
+      name: "fill, 6 places of 12, IDs of 12 characters",
+      scene: row(longest, 6),
+    },
+    { name: "posts, 13 places", scene: vectorScene("limit.json", "line") },
+    { name: "fill, 7 places of 12", scene: row(["red", "blue", "yellow"], 7) },
     {
       name: "posts, cuts and a jumper, 101 places",
       scene: {
@@ -195,6 +320,9 @@ export function scenes(kind: Measurable = "cells"): Measured[] {
   }
   if (kind === "cards") {
     return cardsScenes();
+  }
+  if (kind === "balance") {
+    return balanceScenes();
   }
   return [
     { name: "fold, 4 × 4 — the task `grid-56-d5-2`", scene: vectorScene("fold-4x4-a1.json") },
@@ -435,24 +563,45 @@ export function kindNamed(value: string | undefined): Measurable {
   return kind as Measurable;
 }
 
-async function main(runs: number, kind: Measurable): Promise<void> {
-  const { chromium, firefox, webkit } = await import("playwright");
-  const measured = scenes(kind);
-  const columns = [`Node ${process.version}`];
-  const results = [await measure({ measured, runs, kind })];
-  const engines = [
-    { label: "Chromium", type: chromium, slowdown: 1 },
-    { label: "Firefox", type: firefox, slowdown: 1 },
-    { label: "WebKit", type: webkit, slowdown: 1 },
-    { label: `Chromium, ${SLOWDOWN}× slower`, type: chromium, slowdown: SLOWDOWN },
-  ];
-  for (const { label, type, slowdown } of engines) {
-    const browser = await type.launch();
+/** A browser a measurement runs in: its engine, and how many times slower its processor runs. */
+export interface Column {
+  readonly label: string;
+  readonly engine: "chromium" | "firefox" | "webkit";
+  readonly slowdown: number;
+}
+
+/** The columns of a measurement after Node's: the three engines, then the stand-in for a phone. */
+export const COLUMNS: readonly Column[] = [
+  { label: "Chromium", engine: "chromium", slowdown: 1 },
+  { label: "Firefox", engine: "firefox", slowdown: 1 },
+  { label: "WebKit", engine: "webkit", slowdown: 1 },
+  { label: `Chromium, ${SLOWDOWN}× slower`, engine: "chromium", slowdown: SLOWDOWN },
+];
+
+/** What an origin answers for a path. */
+export type Answers = (path: string) => ReturnType<typeof respond>;
+
+/**
+ * What run gives in each column's browser, on the page at ORIGIN's root, every path of ORIGIN
+ * answered by answers and every other request refused, labelled with the column and the browser's
+ * version. run is sent into the page as its text, so it reads nothing from outside its own body but
+ * its argument.
+ */
+export async function inEngines<A, R>(
+  columns: readonly Column[],
+  answers: Answers,
+  run: (arg: A) => Promise<R>,
+  arg: A,
+): Promise<{ readonly label: string; readonly result: R }[]> {
+  const playwright = await import("playwright");
+  const results: { label: string; result: R }[] = [];
+  for (const { label, engine, slowdown } of columns) {
+    const browser = await playwright[engine].launch();
     try {
       const context = await browser.newContext();
       await routeOrigins(context, (origin, path) => {
         if (origin !== ORIGIN) return undefined;
-        const { status, contentType, body } = respond(path);
+        const { status, contentType, body } = answers(path);
         return { status, headers: { "content-type": contentType }, body };
       });
       const tab = await context.newPage();
@@ -461,12 +610,22 @@ async function main(runs: number, kind: Measurable): Promise<void> {
         const session = await context.newCDPSession(tab);
         await session.send("Emulation.setCPUThrottlingRate", { rate: slowdown });
       }
-      results.push(await tab.evaluate(measure, { measured, runs, kind }));
-      columns.push(`${label} ${browser.version()}`);
+      const result = (await tab.evaluate(run as (arg: unknown) => Promise<unknown>, arg)) as R;
+      results.push({ label: `${label} ${browser.version()}`, result });
     } finally {
       await browser.close();
     }
   }
+  return results;
+}
+
+async function main(runs: number, kind: Measurable): Promise<void> {
+  const measured = scenes(kind);
+  const arg = { measured, runs, kind };
+  const node = await measure(arg);
+  const engines = await inEngines(COLUMNS, (path) => respond(path), measure, arg);
+  const columns = [`Node ${process.version}`, ...engines.map(({ label }) => label)];
+  const results = [node, ...engines.map(({ result }) => result)];
   console.log(`${cpus()[0]?.model ?? "an unknown processor"}, the median of ${runs} runs\n`);
   console.log(table(columns, results));
 }

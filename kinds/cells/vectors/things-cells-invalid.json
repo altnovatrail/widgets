@@ -1,0 +1,59 @@
+{
+  "description": "An invalid sheet of things: a letter of two characters, a picture not in the set, an ID not in kebab-case, a thing on a hole and a cell that holds an ID the things lack. The kind names each error and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "holes": ["B2"],
+      "things": {
+        "ab": {
+          "letter": "AB"
+        },
+        "unicorn": {
+          "picture": "unicorn"
+        },
+        "Cat": {
+          "picture": "cat"
+        },
+        "sun": {
+          "picture": "sun"
+        }
+      },
+      "holds": {
+        "A1": "sun",
+        "A2": "moon",
+        "B2": "sun"
+      }
+    },
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/things/ab/letter",
+        "message": "one capital Latin letter, A to Z"
+      },
+      {
+        "path": "/sheet/things/unicorn/picture",
+        "message": "a picture of the set"
+      },
+      {
+        "path": "/sheet/things/Cat",
+        "message": "an ID in kebab-case, at most 12 characters"
+      },
+      {
+        "path": "/sheet/holds/A2",
+        "message": "the ID of a thing of the sheet's things"
+      },
+      {
+        "path": "/sheet/holds/B2",
+        "message": "a thing on a hole"
+      }
+    ]
+  }
+}

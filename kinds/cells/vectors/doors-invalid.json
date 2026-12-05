@@ -1,0 +1,36 @@
+{
+  "description": "Doors the kind refuses: beside walls, between cells apart, beside a hole, and named twice.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "holes": ["B3"],
+      "walls": [["A1", "A2"]],
+      "doors": [["A1", "B1"], ["A1", "A3"], ["A3", "B3"], ["B1", "A1"]]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/doors",
+        "message": "doors beside walls: a sheet of rooms has a wall on every side but a door"
+      },
+      {
+        "path": "/sheet/doors/1",
+        "message": "a door stands between two cells that share a side"
+      },
+      {
+        "path": "/sheet/doors/2",
+        "message": "a door beside a hole: nothing crosses a hole anyway"
+      },
+      {
+        "path": "/sheet/doors/3",
+        "message": "a door named twice"
+      }
+    ]
+  }
+}

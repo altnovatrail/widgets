@@ -1,0 +1,110 @@
+{
+  "description": "The task ordering-juice-queue-second: a juice box at the front, place 0, then Ama, two \"?\" and Max; Pip's box holds the task's options, Ivo, Noa, Ama and Max. Ivo stands just in front of Max: the goal asks who stands second, and the key is Noa, the task's. A tap on Noa meets it, on Ivo not.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 0,
+      "things": {
+        "juice": {
+          "picture": "juice-box"
+        },
+        "ama": {
+          "picture": "girl",
+          "name": "Ama"
+        },
+        "max": {
+          "picture": "boy",
+          "name": "Max"
+        },
+        "ivo": {
+          "picture": "boy",
+          "name": "Ivo"
+        },
+        "noa": {
+          "picture": "girl",
+          "name": "Noa"
+        }
+      },
+      "holds": ["juice", "ama", "?", "?", "max"],
+      "box": ["ivo", "noa", "ama", "max"],
+      "clues": [
+        {
+          "id": "ivo-max",
+          "just-before": ["ivo", "max"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "noa"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "noa"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "ivo"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "ivo"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-noa"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "ama",
+          "lost": [2, 3, 4],
+          "left": [1],
+          "by": ["given"]
+        },
+        {
+          "name": "max",
+          "lost": [1, 2, 3],
+          "left": [4],
+          "by": ["given"]
+        },
+        {
+          "name": "ivo",
+          "lost": [2],
+          "left": [3],
+          "by": ["ivo-max"]
+        },
+        {
+          "name": "noa",
+          "lost": [3],
+          "left": [2],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

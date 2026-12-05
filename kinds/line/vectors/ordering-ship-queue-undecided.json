@@ -1,0 +1,107 @@
+{
+  "description": "The task ordering-ship-queue-undecided: a ship at the front, place 0, three \"?\" and Noa; Pip's box holds the names, Ike, Fay, Dan and Noa, and the task's option \"It cannot be told\", the thing untold of the box. Ike stands behind Fay: the goal asks who is first, and the key is untold, the task's, the two queues of the task's solution, Fay, Ike, Dan and Dan, Fay, Ike, its witness. No tap on a name meets it; a tap on \"It cannot be told\" does, and a tap on it again lets it go.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 0,
+      "things": {
+        "ship": {
+          "picture": "ship"
+        },
+        "noa": {
+          "picture": "girl",
+          "name": "Noa"
+        },
+        "fay": {
+          "picture": "girl",
+          "name": "Fay"
+        },
+        "dan": {
+          "picture": "boy",
+          "name": "Dan"
+        },
+        "ike": {
+          "picture": "boy",
+          "name": "Ike"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["ship", "?", "?", "?", "noa"],
+      "box": ["ike", "fay", "dan", "noa", "untold"],
+      "clues": [
+        {
+          "id": "ike-behind-fay",
+          "before": ["fay", "ike"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "fay"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "fay"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "dan"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "dan"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "untold"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "posts": [],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "rows": [["ship", "fay", "ike", "dan", "noa"], ["ship", "dan", "fay", "ike", "noa"]]
+    }
+  }
+}

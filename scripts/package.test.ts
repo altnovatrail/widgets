@@ -2,6 +2,8 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { untoldKeySchema } from "../cores/constraints.ts";
+import { searchKeySchema } from "../cores/search.ts";
 import {
   check,
   consumerProblems,
@@ -26,7 +28,7 @@ const vectorsOf = (kind: string): string[] =>
 
 describe("the manifest", () => {
   test("package.json gives the entry points of the cores and of every kind, and no dependency", () => {
-    expect(manifestProblems(manifest, ["cards", "cells", "line"])).toEqual([]);
+    expect(manifestProblems(manifest, ["balance", "cards", "cells", "line", "solids"])).toEqual([]);
   });
 
   test("a dependency, CommonJS, a missing, changed or reordered entry point and a stray one are problems", () => {
@@ -46,7 +48,9 @@ describe("the manifest", () => {
   });
 
   test("a kind's folder without its entry points is a problem", () => {
-    expect(manifestProblems(manifest, ["cards", "cells", "dial", "line"])).toEqual([
+    expect(
+      manifestProblems(manifest, ["balance", "cards", "cells", "dial", "line", "solids"]),
+    ).toEqual([
       'exports["./kinds/dial"] is undefined, not {"types":"./lib/kinds/dial/index.d.ts","default":"./lib/kinds/dial/index.js"}',
       'exports["./kinds/dial/dial.schema.json"] is undefined, not "./kinds/dial/dial.schema.json"',
       'exports["./kinds/dial/dial.handles.json"] is undefined, not "./kinds/dial/dial.handles.json"',
@@ -181,6 +185,33 @@ describe("the form of a key", () => {
     }
   });
 
+  test("the part of a thing's option, untold or the fewest moves to the chain, as the kind balance declares it", () => {
+    const schema = tree.json("kinds/balance/balance.schema.json") as { $defs: { key: unknown } };
+    for (const key of [["option-pie"], ["option-nesting-doll"], "untold", 3])
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
+    for (const key of [[], ["pie"], ["option-pie", "option-egg"], ["option-Pie"], -1, "same"]) {
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
+  test("the part of a picture of Pip's box, as the kind solids declares it", () => {
+    const schema = tree.json("kinds/solids/solids.schema.json") as { $defs: { key: unknown } };
+    for (const key of [["box-a"], ["box-front-two"]])
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
+    for (const key of [[], ["a"], ["box-a", "box-b"], ["box-A"], "unreachable", 1]) {
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
+  test("a told answer or untold, as a kind on the core of constraints declares it", () => {
+    const form = { oneOf: [searchKeySchema, { $ref: "#/$defs/part" }, untoldKeySchema] };
+    for (const key of [2, "a1", "untold", "unreachable"])
+      expect(fits(form, key, kindSchema), JSON.stringify(key)).toBe(true);
+    for (const key of ["Untold", "cannot be told", -1, ["a1"]]) {
+      expect(fits(form, key, kindSchema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
   test("a keyword, a type or a reference it cannot read throws", () => {
     expect(() => fits({ multipleOf: 2 }, 4, kindSchema)).toThrow("uses multipleOf");
     expect(() => fits({ type: "set" }, 4, kindSchema)).toThrow('no type "set"');
@@ -199,6 +230,19 @@ describe("the consumer", () => {
   test("the tree's entry points give cards, and prove its key of parts", async () => {
     const two = { ...tree, vectors: () => ["key.json", "riddle.json"] };
     expect(await consumerProblems(["cards"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give balance, and prove its keys of a part and untold", async () => {
+    const two = {
+      ...tree,
+      vectors: () => ["balance-band-drum.json", "balance-gift-or-teddy.json"],
+    };
+    expect(await consumerProblems(["balance"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give solids, and prove its key of a picture's part", async () => {
+    const two = { ...tree, vectors: () => ["views-two-towers-front.json", "solids-cases.json"] };
+    expect(await consumerProblems(["solids"], two)).toEqual([]);
   });
 
   test("an entry point that does not load, a kind without its limits, a schema without $id and a kind with no handle or no vector are problems", async () => {

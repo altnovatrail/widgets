@@ -1,0 +1,52 @@
+{
+  "description": "Options beside the goal strip_end, which tells no option apart off the scene: the kind refuses the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "star": {
+          "picture": "sun"
+        }
+      },
+      "holds": {
+        "A2": "star"
+      }
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "arrows": ["right"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "arrows": ["right"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strip_end",
+        "message": "a goal that tells no option apart: beside options, a goal tells off the scene whether an option leads to it"
+      }
+    ]
+  }
+}

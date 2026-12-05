@@ -1,0 +1,186 @@
+{
+  "description": "Every refusal of the row and of a supposition, on the key's balances with a row of two places and no goal: a thing on place 0 or 3, past the row, or on a place that is no whole number; a thing the scene lacks, or a word; a move whose parameters lack one or hold one more; a supposition on a scene that is no fork. A thing put again on its place leaves the row as it is, and a thing put on a place in place of another takes it.",
+  "scene": {
+    "things": {
+      "drum": {
+        "picture": "drum",
+        "name": "drum"
+      },
+      "teddy-bear": {
+        "picture": "teddy-bear",
+        "name": "teddy bear"
+      },
+      "bell": {
+        "picture": "bell",
+        "name": "bell"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "drum"
+          }
+        ],
+        "right": [
+          {
+            "thing": "teddy-bear"
+          }
+        ],
+        "tilt": "left"
+      },
+      {
+        "left": [
+          {
+            "thing": "bell"
+          }
+        ],
+        "right": [
+          {
+            "thing": "teddy-bear"
+          }
+        ],
+        "tilt": "right"
+      }
+    ],
+    "options": ["drum", "teddy-bear", "bell", "same", "untold"],
+    "words": {
+      "same": "They weigh the same",
+      "untold": "It cannot be told"
+    },
+    "order": {
+      "places": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "order": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "order": {
+            "at": 0,
+            "thing": "drum"
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "order": {
+            "at": 3,
+            "thing": "drum"
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "order": {
+            "at": 1.5,
+            "thing": "drum"
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "order": {
+            "at": 1,
+            "thing": "untold"
+          }
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "order": {
+            "at": 1,
+            "thing": "piano"
+          }
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "order": {
+            "at": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "order": {
+            "at": 1,
+            "thing": "drum",
+            "by": 2
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "thing": "drum"
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "order": {
+            "at": 1,
+            "thing": "drum"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "order": {
+            "1": "drum"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "order": {
+            "at": 1,
+            "thing": "drum"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "order": {
+            "1": "drum"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "order": {
+            "at": 1,
+            "thing": "bell"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "order": {
+            "1": "bell"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

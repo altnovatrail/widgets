@@ -1,6 +1,8 @@
 // The operations and goals of the kind cells. A new operation or goal is a module of its own,
 // listed here, with the next minor version: nothing else of the kind changes for it.
 import { bishop, bishopOn, bishopReach } from "./bishop.js";
+import { choose } from "./choose.js";
+import { thingCount } from "./count.js";
 import { counter, counterIn, counterMissed } from "./counter.js";
 import { cellsApart, cut, cutWays, nodes, parts, sides } from "./cut.js";
 import { area, cellsBeside, perimeter } from "./figure.js";
@@ -12,6 +14,7 @@ import type { Registry } from "./operation.js";
 import { paint } from "./paint.js";
 import { allPainted, cellsPainted } from "./painted.js";
 import { paper } from "./paper.js";
+import { largestPart, partsBeside } from "./part.js";
 import { path, pathClosed, pathCount, pathTo } from "./path.js";
 import {
   polyomino,
@@ -22,13 +25,16 @@ import {
   polyominoShapes,
   polyominoTilings,
 } from "./polyomino.js";
+import { thingAt } from "./position.js";
 import { rectangle, rectangleAreaPerimeter } from "./rectangle.js";
+import { polyominoFill } from "./set.js";
 import { sieve, sieveLeast } from "./sieve.js";
-import { step, stepOn, stepReach } from "./step.js";
+import { step, stepOn, stepReach, stepReachThing } from "./step.js";
+import { strip, stripEnd, stripTo } from "./strip.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "3.4",
+  version: "3.12",
   operations: [
     fold,
     paint,
@@ -42,6 +48,8 @@ export const registry: Registry = {
     cut,
     polyomino,
     rectangle,
+    choose,
+    strip,
   ],
   goals: [
     allPainted,
@@ -52,6 +60,7 @@ export const registry: Registry = {
     quarterTurnSymmetric,
     mirrorSymmetric,
     stepReach,
+    stepReachThing,
     bishopReach,
     paperHoles,
     perimeter,
@@ -66,6 +75,8 @@ export const registry: Registry = {
     pathCount,
     pathClosed,
     parts,
+    largestPart,
+    partsBeside,
     cutWays,
     cellsApart,
     nodes,
@@ -76,5 +87,10 @@ export const registry: Registry = {
     polyominoEmpty,
     polyominoPlacings,
     polyominoShapes,
+    polyominoFill,
+    thingAt,
+    thingCount,
+    stripEnd,
+    stripTo,
   ],
 };

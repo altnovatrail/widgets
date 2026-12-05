@@ -1,0 +1,93 @@
+{
+  "description": "The task ordering-tent-show-third: the tent at the front, place 0, then the pig, the sheep, the rabbit and the hedgehog; the sheep goes home. The goal asks who is third once it has gone, and the key is the hedgehog, the task's. The sheep leaving meets it, the rabbit leaving not.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "things": {
+        "tent": {
+          "picture": "tent"
+        },
+        "pig": {
+          "picture": "pig",
+          "name": "Pig"
+        },
+        "sheep": {
+          "picture": "sheep",
+          "name": "Sheep"
+        },
+        "rabbit": {
+          "picture": "rabbit",
+          "name": "Rabbit"
+        },
+        "hedgehog": {
+          "picture": "hedgehog",
+          "name": "Hedgehog"
+        }
+      },
+      "holds": ["tent", "pig", "sheep", "rabbit", "hedgehog"],
+      "box": ["rabbit", "pig", "hedgehog", "sheep"],
+      "story": [
+        {
+          "leaves": "sheep"
+        }
+      ]
+    },
+    "operations": {
+      "choose": {},
+      "change": {}
+    },
+    "goal": {
+      "order": {
+        "who": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "queue": ["pig", "sheep", "rabbit", "hedgehog"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "leaves": "sheep"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["pig", "rabbit", "hedgehog"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "change": {
+            "leaves": "rabbit"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["pig", "sheep", "hedgehog"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-hedgehog"],
+    "asks": "parts",
+    "witness": {
+      "story": [["tent", "pig", "rabbit", "hedgehog", null]]
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "description": "The task pieces-square-of-nine-pair: a board of 3 by 3 squares and five pieces, A an L of four, B a P of five, C a square of four, D a T of four, E a cross of five, each laid once, turned but never turned over, two at a time. The key is the pieces A and B, the task's key. B as drawn in the top left corner, and A turned a quarter fills the right side and the bottom.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A2", "A3", "B3"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "A2", "B1", "B2", "C1"]
+          },
+          {
+            "id": "c",
+            "cells": ["A1", "A2", "B1", "B2"]
+          },
+          {
+            "id": "d",
+            "cells": ["A1", "A2", "A3", "B2"]
+          },
+          {
+            "id": "e",
+            "cells": ["A2", "B1", "B2", "B3", "C2"]
+          }
+        ],
+        "flip": false,
+        "pieces": 2
+      }
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "B1", "B2", "C1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "B1", "B2", "C1"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "B3", "C2", "C3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "B1", "B2", "C1"], ["A3", "B3", "C2", "C3"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["figure-a", "figure-b"],
+    "asks": "parts",
+    "witness": {
+      "laid": [
+        {
+          "figure": "a",
+          "cells": ["A1", "A2", "A3", "B3"]
+        },
+        {
+          "figure": "b",
+          "cells": ["B1", "B2", "C1", "C2", "C3"]
+        }
+      ]
+    }
+  }
+}

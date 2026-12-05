@@ -141,7 +141,7 @@ export function messages(tab: import("playwright").Page): Promise<Kept[]> {
   return tab.evaluate(() => (globalThis as unknown as Page).host.messages) as Promise<Kept[]>;
 }
 
-/** The widget's frame, where the drawing's own document is read: the iframe in the widget's place, never a neighbour. */
+/** The widget's frame, where the drawing's own document is read: the iframe in the widget's panel, never a neighbour. */
 export async function widgetFrame(
   tab: import("playwright").Page,
 ): Promise<import("playwright").Frame> {
@@ -262,26 +262,29 @@ export function cases(side: "host" | "widget", repository: string = root): Case[
 }
 
 /**
- * A widget case's steps as a host speaks them to a bundle of the protocol version given: an init
- * that names a lower minor version of that major version names the bundle's own. spec writes its
- * cases in one version and keeps them through a minor version that changes no message, while a
- * host speaks to a bundle in the bundle's version and the widget takes that alone; an init of a
- * higher minor version, of another major version or of the draft's is a case's point, and stays
- * as it is written.
+ * A widget case's steps as a host speaks them to a bundle of the protocol version given, as the
+ * protocol has its runner do: the init of a step marked scene that names the bundle's major
+ * version and a minor version no higher than the bundle's names the bundle's own, and every other
+ * step stays as the case writes it, an init of another major version or of the draft's among
+ * them. Undefined where such an init names a later minor version than the bundle's: the case is
+ * then not run, since its messages may be ones the bundle does not know.
  */
-export function spokenIn(steps: readonly Step[], version: string): Step[] {
-  const [major, minor] = version.split(".").map(Number);
-  return steps.map((step) => {
+export function spokenIn(steps: readonly Step[], version: string): Step[] | undefined {
+  const [major, minor] = version.split(".").map(Number) as [number, number];
+  let later = false;
+  const spoken = steps.map((step) => {
     const message = step.message as { method?: unknown; params?: { protocol?: unknown } };
-    const named = message?.method === "init" ? message.params?.protocol : undefined;
+    const named = step.scene === true && message?.method === "init" ? message.params?.protocol : "";
     const [theirMajor, theirMinor] =
       typeof named === "string" && /^\d+\.\d+$/.test(named) ? named.split(".").map(Number) : [];
-    // A higher minor version is a case's own point, as a host of it would send: it stays.
-    if (theirMajor !== major || theirMinor === undefined || theirMinor >= (minor as number)) {
+    if (theirMajor !== major || theirMinor === undefined) return step;
+    if (theirMinor > minor) {
+      later = true;
       return step;
     }
     return { ...step, message: { ...message, params: { ...message.params, protocol: version } } };
   });
+  return later ? undefined : spoken;
 }
 
 /**

@@ -2,17 +2,29 @@
 // domino, a tromino, a tile of four cells. The scene gives the shapes, or a count of cells for every
 // shape of so many, and whether a figure may be turned and turned over; a figure covers whole cells,
 // never a hole or another figure, and lies over a wall and over paint, which it knows nothing of.
-// The state keeps the figures laid, so a goal reads which cells they cover.
+// The state keeps the figures laid, so a goal reads which cells they cover. A task's set of figures,
+// each named by an ID, lays each figure once, and a figure's cells tell which it is.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
+import { idPattern, maxIdLength } from "../line/things.js";
 import type { Goal, Operation, Schema } from "./operation.js";
 import { cellAt, cellName, cellPattern, readCell, type Sheet, type State } from "./sheet.js";
 
 /** A cell of a shape on its own grid: its row and column, counted from 0. */
-type Square = readonly [number, number];
+export type Square = readonly [number, number];
 
 /** The most cells of the shapes a count of cells gives: every shape of so many is listed. */
 export const mostCells = 6;
+
+/** The fewest and the most figures of a task's set; a task draws five, A to E. */
+export const minSet = 2;
+export const maxSet = 10;
+
+/** A figure of a task's set: its ID, and every way it may lie, each at its grid's corner. */
+export interface SetFigure {
+  readonly id: string;
+  readonly forms: readonly (readonly Square[])[];
+}
 
 export interface PolyominoOptions {
   /** How many figures may lie on the sheet at once. */
@@ -21,6 +33,11 @@ export interface PolyominoOptions {
   readonly forms: readonly (readonly Square[])[];
   /** How many places on the sheet off its holes the forms lie on: the first state's moves. */
   readonly fits: number;
+  /**
+   * The figures of a task's set, in the scene's order, each laid once; none where the scene gives
+   * shapes or a count of cells. No two share a form, so a figure's cells tell which it is.
+   */
+  readonly set?: readonly SetFigure[];
 }
 
 /** Every place of the scene's figures, made the first time a state needs them. */
@@ -32,6 +49,8 @@ interface Places {
   readonly placings: readonly (readonly number[])[];
   /** The index of each place among placings, by its cells' indices joined by commas. */
   readonly placed: ReadonlyMap<string, number>;
+  /** The figure of the set each place lays, by its index in the set; none where there is no set. */
+  readonly members?: readonly number[];
 }
 
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -180,10 +199,52 @@ export function placesOf(sheet: Sheet, options: PolyominoOptions): Places {
   let places = placesByOptions.get(options);
   if (places === undefined) {
     const placings = placingsOf(sheet, options.forms);
-    places = { placings, placed: new Map(placings.map((placing, i) => [placing.join(","), i])) };
+    places = {
+      placings,
+      placed: new Map(placings.map((placing, i) => [placing.join(","), i])),
+      ...(options.set === undefined ? {} : { members: membersOf(sheet, options.set, placings) }),
+    };
     placesByOptions.set(options, places);
   }
   return places;
+}
+
+/** The figure of the set each place lays, by its form. */
+function membersOf(
+  sheet: Sheet,
+  set: readonly SetFigure[],
+  placings: readonly (readonly number[])[],
+): number[] {
+  const byForm = new Map<string, number>();
+  set.forEach((figure, member) => {
+    for (const form of figure.forms) byForm.set(formKey(form), member);
+  });
+  return placings.map(
+    (placing) =>
+      byForm.get(
+        formKey(
+          normal(placing.map((cell): Square => [Math.floor(cell / sheet.cols), cell % sheet.cols])),
+        ),
+      ) as number,
+  );
+}
+
+/** The figure of the set a place lays, by its index in the set; undefined where there is no set. */
+const memberAt = (places: Places, placing: number): number | undefined => places.members?.[placing];
+
+/**
+ * The ID of the figure of the set that lies on the cells, by their indices in any order; undefined
+ * where the scene has no set or the cells are no place of a figure.
+ */
+export function setFigureOn(
+  sheet: Sheet,
+  options: PolyominoOptions,
+  cells: readonly number[],
+): string | undefined {
+  const places = placesOf(sheet, options);
+  const placing = places.placed.get([...cells].sort((a, b) => a - b).join(","));
+  const member = placing === undefined ? undefined : memberAt(places, placing);
+  return member === undefined ? undefined : options.set?.[member]?.id;
 }
 
 /** The figures a state has laid, by their places, and the cells they cover. */
@@ -201,7 +262,12 @@ function freeOf(sheet: Sheet, options: PolyominoOptions, laid: Laid): readonly n
   let free = freeByLaid.get(laid);
   if (free === undefined) {
     const found: number[] = [];
-    placesOf(sheet, options).placings.forEach((placing, i) => {
+    const places = placesOf(sheet, options);
+    // A figure of a set lies once: its places go once it is laid.
+    const used = new Set(laid.figures.map((placing) => memberAt(places, placing)));
+    places.placings.forEach((placing, i) => {
+      const member = memberAt(places, i);
+      if (member !== undefined && used.has(member)) return;
       if (placing.every((cell) => !laid.covered.has(cell))) found.push(i);
     });
     free = found;
@@ -241,22 +307,26 @@ export function laidOf(sheet: Sheet, options: PolyominoOptions, state: State): L
 function readLaid(sheet: Sheet, options: PolyominoOptions, value: readonly Json[]): Laid | null {
   if (value.length > options.pieces) return null;
   if (value.length === 0) return { figures: [], covered: new Set() };
-  const { placed } = placesOf(sheet, options);
+  const places = placesOf(sheet, options);
   const figures: number[] = [];
   const covered = new Set<number>();
+  const used = new Set<number>();
   let last = -1;
   for (const figure of value) {
     if (!Array.isArray(figure)) return null;
     const cells = figure.map((name) =>
       typeof name === "string" ? cellAt(sheet, name) : undefined,
     );
-    const placing = placed.get(cells.join(","));
+    const placing = places.placed.get(cells.join(","));
     const first = cells[0];
     if (placing === undefined || first === undefined || first <= last) return null;
     for (const cell of cells as number[]) {
       if (covered.has(cell)) return null;
       covered.add(cell);
     }
+    const member = memberAt(places, placing);
+    if (member !== undefined && used.has(member)) return null;
+    if (member !== undefined) used.add(member);
     figures.push(placing);
     last = first;
   }
@@ -292,22 +362,113 @@ const cellList = (description: string, item: string, least: number): Schema => (
   uniqueItems: true,
 });
 
+const shapeSchema = cellList(
+  "A shape, by the cells it covers on a grid of its own, as A1, A2 and B2 for an L of three cells; where on that grid does not matter. Its cells are joined by their sides.",
+  "A cell of the shape.",
+  2,
+);
+
+/** A shape by its cells' names, or undefined with its errors added. */
+function readShape(item: unknown, here: string, errors: SceneError[]): Square[] | undefined {
+  const names: string[] = [];
+  array(item, here, errors, 2)?.forEach((name, j) => {
+    const read = string(name, pointer(here, j), errors, cellPattern, "a cell's name, as A1");
+    if (read !== undefined && names.includes(read)) {
+      errors.push({ path: pointer(here, j), message: "a cell named twice" });
+    } else if (read !== undefined) names.push(read);
+  });
+  if (names.length < 2 || names.length !== (item as unknown[]).length) return undefined;
+  const squares = names.map(square);
+  if (!joined(squares)) {
+    errors.push({ path: here, message: "cells not joined by their sides into one figure" });
+    return undefined;
+  }
+  return squares;
+}
+
+/**
+ * The figures of a task's set, each its forms as the scene lets it turn and turn over, or undefined
+ * with their errors added: an ID that is none or named twice, a shape that is none, two figures of
+ * one shape.
+ */
+function readSet(
+  value: unknown,
+  at: string,
+  errors: SceneError[],
+  turn: boolean,
+  flip: boolean,
+): SetFigure[] | undefined {
+  const before = errors.length;
+  const set: SetFigure[] = [];
+  // Each form by the figure that lies so: forms of one shape are all its forms, so two figures
+  // that share one are of one shape.
+  const byForm = new Map<string, string>();
+  array(value, at, errors, minSet, maxSet)?.forEach((item, i) => {
+    const here = pointer(at, i);
+    const o = object(item, here, errors, ["id", "cells"]);
+    if (o === undefined) return;
+    const id =
+      typeof o.id === "string" && o.id.search(idPattern) !== -1 && o.id.length <= maxIdLength
+        ? o.id
+        : undefined;
+    if (id === undefined) {
+      errors.push({
+        path: pointer(here, "id"),
+        message: `an ID in kebab-case, at most ${maxIdLength} characters`,
+      });
+    } else if (set.some((figure) => figure.id === id)) {
+      errors.push({ path: pointer(here, "id"), message: "a figure named twice" });
+    }
+    const shape = readShape(o.cells, pointer(here, "cells"), errors);
+    if (shape === undefined || id === undefined) return;
+    const all = forms(shape, turn, flip);
+    const same = byForm.get(formKey(all[0] as Square[]));
+    if (same !== undefined) {
+      errors.push({
+        path: pointer(here, "cells"),
+        message: `the figures ${same} and ${id} are one shape, so a figure laid would not tell which`,
+      });
+      return;
+    }
+    for (const form of all) byForm.set(formKey(form), id);
+    set.push({ id, forms: all });
+  });
+  return errors.length > before ? undefined : set;
+}
+
 export const polyomino: Operation<PolyominoOptions> = {
   name: "polyomino",
   schema: {
     options: {
       description:
-        "Figures of cells joined by their sides laid on the sheet and lifted off it: the shapes given, or every shape of a count of cells, one of them, the count with no turn and no flip. A figure covers whole cells, never a hole or another figure; it lies over a wall and over paint.",
+        "Figures of cells joined by their sides laid on the sheet and lifted off it: the shapes given, every shape of a count of cells, or a task's set of figures, one of them, the count with no turn and no flip. A figure covers whole cells, never a hole or another figure; it lies over a wall and over paint.",
       type: "object",
       properties: {
+        set: {
+          description: `A task's set of figures, ${minSet} to ${maxSet}, each by an ID and laid at most once, so that a goal asks which of them fill the cells: no two of one shape, turned and turned over as the scene allows.`,
+          type: "array",
+          items: {
+            description: 'A figure of the set, its part "figure-<id>".',
+            type: "object",
+            properties: {
+              id: {
+                description: `The figure's ID, kebab-case, at most ${maxIdLength} characters, each once in the set.`,
+                type: "string",
+                pattern: idPattern.source,
+                maxLength: maxIdLength,
+              },
+              cells: shapeSchema,
+            },
+            required: ["id", "cells"],
+            unevaluatedProperties: false,
+          },
+          minItems: minSet,
+          maxItems: maxSet,
+        },
         shapes: {
           description: "The shapes of the figures, a domino or any other.",
           type: "array",
-          items: cellList(
-            "A shape, by the cells it covers on a grid of its own, as A1, A2 and B2 for an L of three cells; where on that grid does not matter. Its cells are joined by their sides.",
-            "A cell of the shape.",
-            2,
-          ),
+          items: shapeSchema,
           minItems: 1,
         },
         cells: {
@@ -318,12 +479,12 @@ export const polyomino: Operation<PolyominoOptions> = {
         },
         turn: {
           description:
-            "Whether a figure of the shapes given may be turned by a quarter, a half or three quarters; true where left out.",
+            "Whether a figure of the shapes or the set given may be turned by a quarter, a half or three quarters; true where left out.",
           type: "boolean",
         },
         flip: {
           description:
-            "Whether a figure of the shapes given may be turned over, its left and right changed; true where left out.",
+            "Whether a figure of the shapes or the set given may be turned over, its left and right changed; true where left out.",
           type: "boolean",
         },
         pieces: {
@@ -334,6 +495,19 @@ export const polyomino: Operation<PolyominoOptions> = {
           maximum: 676,
         },
       },
+      // One of the three ways to give the figures, each named under properties beside required, as
+      // a strict validator asks of a required member.
+      oneOf: [
+        ["shapes", "The shapes given."],
+        ["cells", "Every shape of a count of cells."],
+        ["set", "A task's set of figures."],
+      ].map(
+        ([name, description]): Json => ({
+          description: description as string,
+          properties: { [name as string]: { description: description as string } },
+          required: [name as string],
+        }),
+      ),
       unevaluatedProperties: false,
     },
     move: {
@@ -380,7 +554,7 @@ export const polyomino: Operation<PolyominoOptions> = {
 
   read(value, sheet, path, errors) {
     const before = errors.length;
-    const o = object(value, path, errors, [], ["shapes", "cells", "turn", "flip", "pieces"]);
+    const o = object(value, path, errors, [], ["shapes", "cells", "set", "turn", "flip", "pieces"]);
     if (o === undefined) {
       return undefined;
     }
@@ -388,27 +562,16 @@ export const polyomino: Operation<PolyominoOptions> = {
     if (o.shapes !== undefined) {
       const at = pointer(path, "shapes");
       array(o.shapes, at, errors, 1)?.forEach((item, i) => {
-        const here = pointer(at, i);
-        const names: string[] = [];
-        array(item, here, errors, 2)?.forEach((name, j) => {
-          const read = string(name, pointer(here, j), errors, cellPattern, "a cell's name, as A1");
-          if (read !== undefined && names.includes(read)) {
-            errors.push({ path: pointer(here, j), message: "a cell named twice" });
-          } else if (read !== undefined) names.push(read);
-        });
-        if (names.length < 2 || names.length !== (item as unknown[]).length) return;
-        const squares = names.map(square);
-        if (!joined(squares)) {
-          errors.push({ path: here, message: "cells not joined by their sides into one figure" });
-        } else shapes.push(squares);
+        const squares = readShape(item, pointer(at, i), errors);
+        if (squares !== undefined) shapes.push(squares);
       });
     }
     const cells =
       o.cells === undefined
         ? undefined
         : integer(o.cells, pointer(path, "cells"), errors, 2, mostCells);
-    if ((o.shapes === undefined) === (o.cells === undefined)) {
-      errors.push({ path, message: "the shapes or a count of cells, one of them" });
+    if ([o.shapes, o.cells, o.set].filter((given) => given !== undefined).length !== 1) {
+      errors.push({ path, message: "the shapes, a count of cells or a set, one of them" });
     }
     const flags: Record<"turn" | "flip", boolean> = { turn: true, flip: true };
     for (const flag of ["turn", "flip"] as const) {
@@ -424,13 +587,19 @@ export const polyomino: Operation<PolyominoOptions> = {
     }
     const pieces =
       o.pieces === undefined ? 676 : integer(o.pieces, pointer(path, "pieces"), errors, 1, 676);
+    const set =
+      o.set === undefined
+        ? undefined
+        : readSet(o.set, pointer(path, "set"), errors, flags.turn, flags.flip);
     if (errors.length > before || pieces === undefined) {
       return undefined;
     }
     const all =
-      cells === undefined
-        ? shapes.flatMap((shape) => forms(shape, flags.turn, flags.flip))
-        : everyShape(cells);
+      set !== undefined
+        ? set.flatMap((figure) => figure.forms)
+        : cells === undefined
+          ? shapes.flatMap((shape) => forms(shape, flags.turn, flags.flip))
+          : everyShape(cells);
     // Shapes given may turn into one another, so a form is kept once.
     const once = [...new Map(all.map((form) => [formKey(form), form])).values()];
     const fits = fitsOf(sheet, once);
@@ -438,7 +607,7 @@ export const polyomino: Operation<PolyominoOptions> = {
       errors.push({ path, message: "no figure fits on the sheet off its holes" });
       return undefined;
     }
-    return { pieces, forms: once, fits };
+    return { pieces, forms: once, fits, ...(set === undefined ? {} : { set }) };
   },
 
   start: (): Json => [],
@@ -470,8 +639,13 @@ export const polyomino: Operation<PolyominoOptions> = {
     if (laid === undefined) return refuse("no-figures");
     if (laid.figures.length >= options.pieces) return refuse("all-laid");
     if (cells.some((cell) => sheet.holes.has(cell))) return refuse("hole");
-    const placing = placesOf(sheet, options).placed.get([...cells].sort((a, b) => a - b).join(","));
+    const places = placesOf(sheet, options);
+    const placing = places.placed.get([...cells].sort((a, b) => a - b).join(","));
     if (placing === undefined || new Set(cells).size !== cells.length) return refuse("not-a-shape");
+    const member = memberAt(places, placing);
+    if (member !== undefined && laid.figures.some((f) => memberAt(places, f) === member)) {
+      return refuse("laid");
+    }
     if (cells.some((cell) => laid.covered.has(cell))) return refuse("overlap");
     return {
       ok: true,

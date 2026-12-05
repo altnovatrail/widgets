@@ -1,0 +1,164 @@
+{
+  "description": "The key of the lesson of views, its third step: two rows, the back row 1, 2 and 0 cubes, the front row 3, 0 and 1; a grid of three columns by three squares to paint for the view from the front, room kept for the grid from above, which the fourth step lays; Pip's box holds 1, 2 and 3, 3, 2 and 1, and the two rows from above. Lia walks round to the back: the key is a, 1, 2 and 3, the tower at the back left hidden from the front and from behind alike. The grid from the front painted as Pip sees it, 3, 2 and 1, meets nothing, since the goal asks the view from behind; b, Pip's own picture, is the trap back-not-swapped.",
+  "scene": {
+    "building": {
+      "rows": [[1, 2, 0], [3, 0, 1]]
+    },
+    "views": [
+      {
+        "id": "front",
+        "from": "front",
+        "paint": true
+      }
+    ],
+    "box": [
+      {
+        "id": "a",
+        "shows": [1, 2, 3]
+      },
+      {
+        "id": "b",
+        "shows": [3, 2, 1]
+      },
+      {
+        "id": "c",
+        "top": [[1, 1, 0], [1, 0, 1]]
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "front": "From the front"
+    },
+    "room": ["top"],
+    "goal": {
+      "view": "back"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {
+        "front": []
+      },
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": "view-front-1-1"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1"]
+          },
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-1-2"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "1-2"]
+          },
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-1-3"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "1-2", "1-3"]
+          },
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-2-1"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "1-2", "1-3", "2-1"]
+          },
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-2-2"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "1-2", "1-3", "2-1", "2-2"]
+          },
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paint": "view-front-3-1"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "1-2", "1-3", "2-1", "2-2", "3-1"]
+          },
+          "chosen": null,
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "1-2", "1-3", "2-1", "2-2", "3-1"]
+          },
+          "chosen": "b",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {
+            "front": ["1-1", "1-2", "1-3", "2-1", "2-2", "3-1"]
+          },
+          "chosen": "a",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-a"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["front-3", "back-2", "front-1"],
+      "others": ["back-1"]
+    }
+  }
+}

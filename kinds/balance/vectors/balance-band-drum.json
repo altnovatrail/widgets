@@ -1,0 +1,95 @@
+{
+  "description": "The task balance-band-drum: two balances. Balance 1, a trumpet on the left pan, a guitar on the right, which is lower; balance 2, a drum on the left pan, which is lower, the guitar on the right. The goal asks the heaviest, and the key is the drum's option, the task's Drum, by its solution's steps: the guitar is heavier than the trumpet, the drum than the guitar. A tap on the guitar meets nothing.",
+  "scene": {
+    "things": {
+      "trumpet": {
+        "picture": "trumpet"
+      },
+      "guitar": {
+        "picture": "guitar"
+      },
+      "drum": {
+        "picture": "drum"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "trumpet"
+          }
+        ],
+        "right": [
+          {
+            "thing": "guitar"
+          }
+        ],
+        "tilt": "right"
+      },
+      {
+        "left": [
+          {
+            "thing": "drum"
+          }
+        ],
+        "right": [
+          {
+            "thing": "guitar"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["guitar", "drum", "trumpet", "same", "untold"],
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "guitar"
+        },
+        "state": {
+          "chosen": "guitar"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "drum"
+        },
+        "state": {
+          "chosen": "drum"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-drum"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "guitar",
+          "than": ["trumpet"]
+        },
+        {
+          "balance": 2,
+          "heavier": "drum",
+          "than": ["guitar"]
+        }
+      ]
+    }
+  }
+}

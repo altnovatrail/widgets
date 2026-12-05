@@ -1,0 +1,163 @@
+{
+  "description": "The task patterns-blue-beads-twelve: a string of 12 places, red, blue, blue, green twice and four empty places, the box of the three beads. The key is 6, the blue beads of the string the part continues to its last place, the task's key, read off the scene; the string filled by the part meets the goal, one filled otherwise does not.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "green": {
+          "bead": "green"
+        }
+      },
+      "holds": [
+        "red",
+        "blue",
+        "blue",
+        "green",
+        "red",
+        "blue",
+        "blue",
+        "green",
+        null,
+        null,
+        null,
+        null
+      ],
+      "box": ["red", "blue", "green"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "count": "blue"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 9,
+            "thing": "red"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "9": "red"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 10,
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "9": "red",
+            "10": "blue"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 11,
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "9": "red",
+            "10": "blue",
+            "11": "blue"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 12,
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "9": "red",
+            "10": "blue",
+            "11": "blue",
+            "12": "blue"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 12,
+            "thing": "green"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "9": "red",
+            "10": "blue",
+            "11": "blue",
+            "12": "green"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["red", "blue", "blue", "green"],
+        "copies": [1, 5]
+      },
+      "row": [
+        "red",
+        "blue",
+        "blue",
+        "green",
+        "red",
+        "blue",
+        "blue",
+        "green",
+        "red",
+        "blue",
+        "blue",
+        "green"
+      ]
+    }
+  }
+}

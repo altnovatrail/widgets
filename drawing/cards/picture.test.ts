@@ -18,7 +18,9 @@ import {
   reckon,
   type Shape,
   describe as say,
+  TYPE_CLASSES,
   taskBox,
+  typeSizes,
   VIEW,
   wrap,
 } from "./picture.ts";
@@ -304,7 +306,7 @@ describe("the boxes", () => {
 
 describe("wrapping", () => {
   test("breaks by words within the width the widest characters take", () => {
-    expect(wrap("How many apples are on the tree?", 60, 10)).toEqual([
+    expect(wrap("How many apples are on the tree?", 72, 10)).toEqual([
       "How many",
       "apples are",
       "on the tree?",
@@ -314,7 +316,7 @@ describe("wrapping", () => {
   });
 
   test("breaks a word wider than a line by its characters, never inside one", () => {
-    expect(wrap("ab abcdefghij", 30, 10)).toEqual(["ab", "abcde", "fghij"]);
+    expect(wrap("ab abcdefghij", 36, 10)).toEqual(["ab", "abcde", "fghij"]);
     expect(wrap("abcdefg", 1, 10)).toEqual(["a", "b", "c", "d", "e", "f", "g"]);
     expect(wrap("🍎🍎🍎", 30, 10)).toEqual(["🍎🍎", "🍎"]);
   });
@@ -331,6 +333,44 @@ describe("wrapping", () => {
     expect(advance("—")).toBeLessThan(advance("🍎"));
     expect(reckon("ab")).toBeCloseTo(advance("a") + advance("b"));
     expect(reckon("🍎")).toBe(advance("🍎"));
+  });
+
+  test("lists each letter, digit and mark of a class once, and reckons it at its class", () => {
+    const listed = TYPE_CLASSES.slice(0, -2).flatMap((c) => Array.from(c.characters));
+    expect(new Set(listed).size).toBe(listed.length);
+    const range = (from: string, to: string) =>
+      Array.from({ length: to.charCodeAt(0) - from.charCodeAt(0) + 1 }, (_, i) =>
+        String.fromCharCode(from.charCodeAt(0) + i),
+      );
+    const letters = [
+      ...range("a", "z"),
+      ...range("A", "Z"),
+      ...range("0", "9"),
+      ...range("а", "я"),
+      ...range("А", "Я"),
+      "ё",
+      "Ё",
+      "?",
+    ];
+    expect(listed).toEqual(expect.arrayContaining(letters));
+    for (const c of TYPE_CLASSES) {
+      for (const character of Array.from(c.characters)) {
+        expect(advance(character), `${c.name}: ${character}`).toBe(c.reckoned);
+      }
+    }
+    // Every size a card's lines are laid at, once each.
+    expect(typeSizes()).toEqual([10, 11.5, 12, 15]);
+    // A character no class lists is reckoned wider than every listed one, and one past the basic
+    // plane wider still.
+    const others = TYPE_CLASSES.at(-2)?.reckoned ?? 0;
+    for (const c of TYPE_CLASSES.slice(0, -2)) expect(c.reckoned, c.name).toBeLessThan(others);
+    expect(others).toBeLessThan(TYPE_CLASSES.at(-1)?.reckoned ?? 0);
+    // The last two hold every character no class above lists.
+    expect(advance("€")).toBe(advance("—"));
+    expect(advance("🦊")).toBe(advance("🍎"));
+    expect(Array.from(TYPE_CLASSES.at(-1)?.characters ?? "").every((c) => c.length === 2)).toBe(
+      true,
+    );
   });
 });
 

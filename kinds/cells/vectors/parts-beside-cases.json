@@ -1,0 +1,45 @@
+{
+  "description": "The parts beside a part on a sheet of 3 by 3 only to look at: a hole on C3; walls part A1–A2 as part P, the rest of the top row and B3, the middle B1–B2, and C1–C2. The letter P lies on A1. Part P shares a side with the part of A3 and B3 and with the middle part; C1–C2 meets it at no side, and the hole is no part. The key is 2.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "holes": ["C3"],
+      "walls": [["A2", "A3"], ["A1", "B1"], ["A2", "B2"], ["B2", "B3"], ["B1", "C1"], ["B2", "C2"]],
+      "things": {
+        "p": {
+          "letter": "P"
+        }
+      },
+      "holds": {
+        "A1": "p"
+      }
+    },
+    "operations": {},
+    "goal": {
+      "parts_beside": {
+        "thing": "p"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 2,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "description": "Cards 5, 3, 1 falling by 2, an empty place and a \"?\": the step would put -1 and -3 on them, no card, so the kind refuses the goal.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "c5": {
+          "card": 5
+        },
+        "c3": {
+          "card": 3
+        },
+        "c1": {
+          "card": 1
+        }
+      },
+      "holds": ["c5", "c3", "c1", null, "?"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern",
+        "message": "the step puts no card from 0 to 100 on place 4"
+      }
+    ]
+  }
+}

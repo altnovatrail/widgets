@@ -1,0 +1,42 @@
+{
+  "description": "A goal with no options: refused, since a goal's answer is an option a tap chooses.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "rabbit": {
+        "picture": "rabbit"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "cat"
+          }
+        ],
+        "right": [
+          {
+            "thing": "rabbit"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "",
+        "message": "the member \"options\" is missing: a goal's answer is one"
+      }
+    ]
+  }
+}

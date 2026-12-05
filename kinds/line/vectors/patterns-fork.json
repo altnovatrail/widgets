@@ -1,0 +1,198 @@
+{
+  "description": "The fork of the lesson of patterns, on a necklace: a ring of eight beads read clockwise from the top, red, blue, yellow, yellow, red, blue, yellow and a \"?\", the box of red, blue and yellow. A fill on the ring is a fill on the open line: the \"?\" takes a thing of the box, and a given bead takes none. The fork's three options of the brief are suppositions, each a move that keeps the part supposed and changes nothing else: red, blue, which the drawing breaks at place 3; red, blue, yellow, at place 4; red, blue, yellow, yellow, round to the \"?\" with no break. The same part again leaves the state as it is, a fill keeps the supposition, and a part of no things, of five or of a thing the line lacks is refused.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["red", "blue", "yellow", "yellow", "red", "blue", "yellow", "?"],
+      "box": ["red", "blue", "yellow"]
+    },
+    "operations": {
+      "fill": {},
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {},
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "part": ["red", "blue"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {},
+          "supposed": {
+            "part": ["red", "blue"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "part": ["red", "blue", "yellow", "yellow"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {},
+          "supposed": {
+            "part": ["red", "blue", "yellow", "yellow"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "part": ["red", "blue", "yellow", "yellow"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {},
+          "supposed": {
+            "part": ["red", "blue", "yellow", "yellow"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 8,
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "8": "yellow"
+          },
+          "supposed": {
+            "part": ["red", "blue", "yellow", "yellow"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "part": ["red", "blue", "yellow"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "8": "yellow"
+          },
+          "supposed": {
+            "part": ["red", "blue", "yellow"]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 8,
+            "thing": "red"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "8": "red"
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 8,
+            "thing": "yellow"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "8": "yellow"
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "yellow"
+          }
+        },
+        "refused": "given"
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "part": []
+          }
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "suppose": {
+            "part": ["red", "blue", "yellow", "yellow", "red"]
+          }
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "suppose": ["red", "blue"]
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "suppose": {
+            "part": ["red", "green"]
+          }
+        },
+        "refused": "no-thing"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

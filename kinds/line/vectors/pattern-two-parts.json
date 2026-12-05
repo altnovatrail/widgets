@@ -1,0 +1,38 @@
+{
+  "description": "A row of nine, red, blue, red, three empty places, red, blue, red: red, blue and red, blue, red each repeat whole twice and put different beads on the empty places, so the kind refuses the goal.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        }
+      },
+      "holds": ["red", "blue", "red", null, null, null, "red", "blue", "red"],
+      "box": ["red", "blue"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "row"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern",
+        "message": "one part that repeats, where two fit the row and put different things on a place"
+      }
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "description": "The task positions-slide-left-of-panda: six animals in a row. The goal counts the things on the left of the panda, A4, to the row's end: the zebra, the tiger and the koala, 3, the task's key. A tap on the lion, on the other side of the panda, the task's trap of 2, meets nothing; a tap on the zebra meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 6,
+      "things": {
+        "koala": {
+          "picture": "koala"
+        },
+        "tiger": {
+          "picture": "tiger"
+        },
+        "zebra": {
+          "picture": "zebra"
+        },
+        "panda": {
+          "picture": "panda"
+        },
+        "lion": {
+          "picture": "lion"
+        },
+        "monkey": {
+          "picture": "monkey"
+        }
+      },
+      "holds": {
+        "A1": "koala",
+        "A2": "tiger",
+        "A3": "zebra",
+        "A4": "panda",
+        "A5": "lion",
+        "A6": "monkey"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_count": {
+        "of": "panda",
+        "side": "left"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A5"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "counted": ["A3", "A2", "A1"]
+    }
+  }
+}

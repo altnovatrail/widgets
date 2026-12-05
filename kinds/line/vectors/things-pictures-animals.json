@@ -1,0 +1,117 @@
+{
+  "description": "The drawing's gallery of pictures, the animals. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 23,
+      "first": 1,
+      "things": {
+        "bear": {
+          "picture": "bear"
+        },
+        "camel": {
+          "picture": "camel"
+        },
+        "chick": {
+          "picture": "chick"
+        },
+        "cow": {
+          "picture": "cow"
+        },
+        "crab": {
+          "picture": "crab"
+        },
+        "duck": {
+          "picture": "duck"
+        },
+        "elephant": {
+          "picture": "elephant"
+        },
+        "fox": {
+          "picture": "fox"
+        },
+        "frog": {
+          "picture": "frog"
+        },
+        "giraffe": {
+          "picture": "giraffe"
+        },
+        "goat": {
+          "picture": "goat"
+        },
+        "grasshopper": {
+          "picture": "grasshopper"
+        },
+        "hedgehog": {
+          "picture": "hedgehog"
+        },
+        "kangaroo": {
+          "picture": "kangaroo"
+        },
+        "koala": {
+          "picture": "koala"
+        },
+        "monkey": {
+          "picture": "monkey"
+        },
+        "owl": {
+          "picture": "owl"
+        },
+        "panda": {
+          "picture": "panda"
+        },
+        "pig": {
+          "picture": "pig"
+        },
+        "rabbit": {
+          "picture": "rabbit"
+        },
+        "sheep": {
+          "picture": "sheep"
+        },
+        "tiger": {
+          "picture": "tiger"
+        },
+        "zebra": {
+          "picture": "zebra"
+        }
+      },
+      "holds": [
+        "bear",
+        "camel",
+        "chick",
+        "cow",
+        "crab",
+        "duck",
+        "elephant",
+        "fox",
+        "frog",
+        "giraffe",
+        "goat",
+        "grasshopper",
+        "hedgehog",
+        "kangaroo",
+        "koala",
+        "monkey",
+        "owl",
+        "panda",
+        "pig",
+        "rabbit",
+        "sheep",
+        "tiger",
+        "zebra"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

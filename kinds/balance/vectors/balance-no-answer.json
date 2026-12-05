@@ -1,0 +1,59 @@
+{
+  "description": "The balance of the task balance-band-drum with options that lack the drum, the heaviest: refused, since no tap could choose the answer.",
+  "scene": {
+    "things": {
+      "trumpet": {
+        "picture": "trumpet"
+      },
+      "guitar": {
+        "picture": "guitar"
+      },
+      "drum": {
+        "picture": "drum"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "trumpet"
+          }
+        ],
+        "right": [
+          {
+            "thing": "guitar"
+          }
+        ],
+        "tilt": "right"
+      },
+      {
+        "left": [
+          {
+            "thing": "drum"
+          }
+        ],
+        "right": [
+          {
+            "thing": "guitar"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["guitar", "trumpet", "untold"],
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options",
+        "message": "options that hold the goal's answer"
+      }
+    ]
+  }
+}

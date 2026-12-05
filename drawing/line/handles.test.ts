@@ -1,14 +1,18 @@
 // The handles of line through the shell, in Node with a drawing that lays nothing: the file keeps
 // the schema of handles and leads with the shell's own; a handle plays each operation's moves as
-// the rules do, every scene vector's moves among them; the solver's showings and the count reach
-// the drawing; and on a task's scene in child mode every handle of the class solve is refused.
+// the rules do, every scene vector's moves among them; the solver's showings, the rule's copies
+// and answer, a queue's answer and steps, and the count reach the drawing; and on a task's scene
+// in child mode every handle of the class solve is refused.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import type { Move, Scene } from "../../kinds/line/kind.ts";
 import file from "../../kinds/line/line.handles.json" with { type: "json" };
 import type { State } from "../../kinds/line/line.ts";
+import { maxPart, type PatternOptions } from "../../kinds/line/pattern.ts";
 import { registry } from "../../kinds/line/registry.ts";
+import { changeForms } from "../../kinds/line/story.ts";
+import { maxBox } from "../../kinds/line/things.ts";
 import { Handles } from "../../shell/handles.ts";
 import type {
   Answers,
@@ -30,8 +34,10 @@ import type { Shown } from "../solver.ts";
 import { lineHandles } from "./handles.ts";
 import { layout } from "./layout.ts";
 import { picture, stageParts } from "./picture.ts";
+import type { Copy } from "./rule.ts";
+import { isDrawn, UNDRAWN } from "./sample.ts";
 import * as show from "./show.ts";
-import type { Counting, Showings } from "./showing.ts";
+import type { Counting, Showings, Told } from "./showing.ts";
 import { lineWidget } from "./widget.ts";
 
 type Node = { readonly [keyword: string]: unknown };
@@ -44,6 +50,9 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   view?: View<Scene, State, Move>;
   readonly counted: Counting[] = [];
   readonly solved: { shown: Shown; answers: Answers<State, Move>; version: number }[] = [];
+  readonly copies: (readonly Copy[])[] = [];
+  readonly answered: { goal: PatternOptions; version: number }[] = [];
+  readonly shownTold: { told: Told; version: number }[] = [];
   start(view: View<Scene, State, Move>): void {
     this.view = view;
   }
@@ -70,6 +79,15 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   count(what: Counting): void {
     this.counted.push(what);
   }
+  period(copies: readonly Copy[]): void {
+    this.copies.push(copies);
+  }
+  answer(goal: PatternOptions, version: number): void {
+    this.answered.push({ goal, version });
+  }
+  told(told: Told, version: number): void {
+    this.shownTold.push({ told, version });
+  }
   solver(shown: Shown, answers: Answers<State, Move>, version: number): void {
     this.solved.push({ shown, answers, version });
   }
@@ -87,7 +105,8 @@ async function opened(params: Record<string, unknown>) {
   return { ...widget, stand: () => stand as Stand };
 }
 
-// The handle that plays a move, and its arguments: a jump's way is its argument direction.
+// The handle that plays a move, and its arguments: a jump's way is its argument direction, a
+// choice's thing its argument thing.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const operations = Object.keys(move);
   // A move of no operation, or of two, no handle makes.
@@ -95,14 +114,18 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const operation = operations[0] as string;
   const inner = move[operation] as Json;
   if (operation === "jump") return { name: "jump", args: { direction: inner } };
+  if (operation === "choose") return { name: "choose", args: { thing: inner } };
   return { name: operation, args: inner };
 }
 
 const vectors = vectorsWithStart<Scene, State, Move>(
   new URL("../../kinds/line/vectors/", import.meta.url),
-);
+).filter(({ vector }) => isDrawn(vector));
 const vector = (name: string) =>
   vectors.find((v) => v.name === name)?.vector as Vector<Scene, State, Move>;
+/** The scene of any scene vector, by its file name without `.json`, a vector with no start among them. */
+const sceneOf = (name: string): Json =>
+  read(new URL(`../../kinds/line/vectors/${name}.json`, import.meta.url)).scene as Json;
 
 fileOfHandles("line", file, new Handles(lineWidget(() => new Stand())).list(), lineHandles, show);
 
@@ -111,7 +134,7 @@ describe("the arguments of the handles of line", () => {
     const defs = kindSchema.$defs as { place: { minimum: number; maximum: number } };
     const argument = (handle: string, name: string) =>
       (specs.find((h) => h.name === handle)?.inputSchema.properties as Node | undefined)?.[name];
-    for (const name of ["post", "cut"]) {
+    for (const name of ["post", "cut", "fill"]) {
       expect(argument(name, "at"), name).toMatchObject({
         type: "integer",
         minimum: defs.place.minimum,
@@ -122,6 +145,71 @@ describe("the arguments of the handles of line", () => {
     const ways = JSON.stringify(kindSchema).match(/"enum":(\["forward","back"\])/)?.[1];
     expect(ways).toBeDefined();
     expect(argument("jump", "direction")).toMatchObject({ enum: JSON.parse(ways as string) });
+    // A thing of the box, by the kind's pattern and length of a thing's ID.
+    const id = (kindSchema.$defs as { "thing-id": Node })["thing-id"];
+    for (const name of ["fill", "choose"]) {
+      expect(argument(name, "thing"), name).toMatchObject({
+        type: "string",
+        pattern: id.pattern,
+        maxLength: id.maxLength,
+      });
+    }
+    // A part supposed, as long as the kind's move of a supposition takes, of things by their IDs.
+    const supposed = argument("suppose", "part") as Node;
+    expect(supposed).toMatchObject({ type: "array", minItems: 1, maxItems: maxPart });
+    expect(supposed.items).toMatchObject({ pattern: id.pattern, maxLength: id.maxLength });
+    // A queue supposed, at most the box's names, each once, as the kind's move takes it.
+    const queue = argument("suppose", "queue") as Node;
+    expect(queue).toMatchObject({
+      type: "array",
+      minItems: 1,
+      maxItems: maxBox,
+      uniqueItems: true,
+    });
+    expect(queue.items).toMatchObject({ pattern: id.pattern, maxLength: id.maxLength });
+    // A change names a name by its thing's ID, by each form of a change the kind's story takes.
+    for (const form of changeForms) {
+      expect(argument("change", form), form).toMatchObject({
+        type: "string",
+        pattern: id.pattern,
+        maxLength: id.maxLength,
+      });
+    }
+  });
+
+  test("takes a change as one form of the three", async () => {
+    const widget = await opened({ scene: sceneOf("queue-changes"), mode: "grown_up" });
+    expect(await widget.call("change", { passes: "cy" }, 0)).toMatchObject({ outcome: "done" });
+    const neither: Json = {};
+    const both: Json = { passes: "cy", leaves: "ama" };
+    for (const args of [neither, both]) {
+      expect(await widget.call("change", args, 1), JSON.stringify(args)).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+    }
+    expect(await widget.call("change", { passes: "ama" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "first",
+    });
+  });
+
+  test("takes a supposition as a part or as a queue, one of the two", async () => {
+    const widget = await opened({ scene: sceneOf("ordering-fork"), mode: "grown_up" });
+    expect(await widget.call("suppose", { queue: ["kai", "ema", "jon"] }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    const neither: Json = {};
+    const both: Json = { part: ["ema"], queue: ["kai", "ema", "jon"] };
+    for (const args of [neither, both]) {
+      expect(await widget.call("suppose", args, 1), JSON.stringify(args)).toMatchObject({
+        outcome: "refused",
+      });
+    }
+    expect(await widget.call("suppose", { queue: ["kai", "ema"] }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "no-queue",
+    });
   });
 
   test("has a handle for the moves of every operation of the registry", () => {
@@ -130,7 +218,9 @@ describe("the arguments of the handles of line", () => {
         vector.sequences.flat().map((step) => Object.keys(step.move)[0]),
       ),
     );
-    const operations = registry.operations.map((operation) => operation.name);
+    const operations = registry.operations
+      .map((operation) => operation.name)
+      .filter((name) => !UNDRAWN.includes(name));
     for (const operation of operations) expect(moved, operation).toContain(operation);
     const moveHandles = lineHandles.filter(
       (handle) => handle.class === "solve" && !handle.name.startsWith("show_"),
@@ -154,7 +244,12 @@ describe("the handles of line through the shell", () => {
       post: { at: 2 },
       cut: { at: 2 },
       jump: { direction: "forward" },
+      fill: { at: 2, thing: "red" },
+      choose: { thing: "red" },
+      suppose: { part: ["red"] },
+      change: { passes: "red" },
       show_count: { of: "gaps" },
+      show_step: { n: 1 },
     };
     for (const handle of lineHandles) {
       const answer = await widget.call(handle.name, args[handle.name] ?? {}, 0);
@@ -229,6 +324,135 @@ describe("the handles of line through the shell", () => {
       reason: "bad-arguments",
     });
     expect(widget.stand().solved).toEqual([]);
+  });
+
+  test("outline the copies of a row's part, on a row and round a ring, and refuse a row with none", async () => {
+    const copies = async (name: string) => {
+      const widget = await opened({ scene: sceneOf(name) });
+      const answer = await widget.call("show_period", {}, 0);
+      return { answer, copies: widget.stand().copies };
+    };
+    expect(await copies("patterns-key")).toEqual({
+      answer: expect.objectContaining({ outcome: "done", version: 0 }),
+      copies: [
+        [
+          [1, 3],
+          [4, 6],
+          [7, 9],
+        ],
+      ],
+    });
+    // A copy that would pass the row's end is none: the riddle's eighth place starts a third.
+    expect((await copies("patterns-riddle")).copies).toEqual([
+      [
+        [1, 3],
+        [4, 6],
+      ],
+    ]);
+    // The part is read from place 4, but its copies lie from place 1 round the bracelet.
+    expect((await copies("patterns-bracelet-top-bead")).copies).toEqual([
+      [
+        [1, 3],
+        [4, 6],
+        [7, 9],
+        [10, 12],
+      ],
+    ]);
+    // Cards that grow by a step, and a necklace whose part is shown whole once, repeat no part.
+    for (const name of ["patterns-cards-up-by-two", "patterns-fork"]) {
+      expect(await copies(name), name).toEqual({
+        answer: expect.objectContaining({ outcome: "refused", reason: "no-rule" }),
+        copies: [],
+      });
+    }
+  });
+
+  test("show the answer of a goal of patterns, and refuse it with no goal or another", async () => {
+    const widget = await opened({ scene: sceneOf("patterns-key") });
+    expect(await widget.call("show_answer", {}, 0)).toMatchObject({ outcome: "done", version: 0 });
+    expect(widget.stand().answered).toEqual([
+      { goal: expect.objectContaining({ ask: "thing", at: 9, thing: "blue" }), version: 0 },
+    ]);
+    const refused = async (scene: Json, reason: string) => {
+      const other = await opened({ scene });
+      expect(await other.call("show_answer", {}, 0), reason).toMatchObject({
+        outcome: "refused",
+        reason,
+      });
+      expect(other.stand().answered).toEqual([]);
+    };
+    await refused(sceneOf("patterns-fork"), "no-goal");
+    await refused(sceneOf("gaps-12-d1-1"), "no-rule");
+  });
+
+  test("show a queue's answer: the names the clues decide, the queue a story makes, and two queues that fit", async () => {
+    const answer = async (name: string) => {
+      const widget = await opened({ scene: sceneOf(name) });
+      expect(await widget.call("show_answer", {}, 0), name).toMatchObject({ outcome: "done" });
+      expect(widget.stand().answered, name).toEqual([]);
+      return widget.stand().shownTold.map(({ told, version }) => ({ ...told, version }));
+    };
+    const laid = (...names: [number, string | null][]) =>
+      names.map(([place, name]) => ({ place, name, crossed: false }));
+    expect(await answer("ordering-key")).toEqual([
+      { laid: laid([1, "ben"], [2, "nia"], [3, "rio"]), box: ["ben"], rings: [], version: 0 },
+    ]);
+    // After the story, on every place of the queue.
+    expect(await answer("ordering-riddle")).toEqual([
+      {
+        laid: laid([1, "fox"], [2, "rabbit"], [3, "frog"], [4, "owl"]),
+        box: ["frog"],
+        rings: [],
+        version: 0,
+      },
+    ]);
+    // Two queues answer apart: the first laid, the places where the second differs ringed.
+    expect(await answer("ordering-fork-answer")).toEqual([
+      {
+        laid: laid([1, "ema"], [2, "jon"], [3, "kai"]),
+        box: ["untold"],
+        rings: [1, 2],
+        version: 0,
+      },
+    ]);
+  });
+
+  test("show a step of a queue's derivation, and refuse one past the last, on untold or with no goal", async () => {
+    const widget = await opened({ scene: sceneOf("ordering-key") });
+    expect(await widget.call("show_step", { n: 2 }, 0)).toMatchObject({ outcome: "done" });
+    expect(widget.stand().shownTold).toEqual([
+      {
+        told: {
+          laid: [
+            { place: 1, name: "nia", crossed: true },
+            { place: 3, name: "nia", crossed: true },
+          ],
+          box: ["nia"],
+          rings: [2],
+          step: { n: 2, by: [1, 2] },
+        },
+        version: 0,
+      },
+    ]);
+    const refused = async (scene: Json, n: number, reason: string) => {
+      const other = await opened({ scene });
+      expect(await other.call("show_step", { n }, 0), reason).toMatchObject({
+        outcome: "refused",
+        reason,
+      });
+      expect(other.stand().shownTold).toEqual([]);
+    };
+    await refused(sceneOf("ordering-key"), 5, "no-step");
+    await refused(sceneOf("ordering-fork-answer"), 1, "no-steps");
+    await refused(sceneOf("ordering-riddle"), 1, "no-steps");
+    await refused(sceneOf("patterns-key"), 1, "no-steps");
+    await refused(sceneOf("ordering-fork"), 1, "no-goal");
+    for (const args of [{}, { n: 0 }, { n: 1.5 }] as readonly Json[]) {
+      expect(await widget.call("show_step", args, 0), JSON.stringify(args)).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+    }
   });
 
   test("play and show in a lesson's segment in child mode", async () => {

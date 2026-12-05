@@ -1,0 +1,147 @@
+{
+  "description": "Развилка of the lesson balance, \"Which toy is the heaviest?\": balance 1, a car on the left pan, a tractor on the right, which is lower; balance 2, a helicopter on the left pan, which is lower, the car on the right. A tap on a thing's option supposes it the heaviest and changes nothing else: the car, which both balances break, the tractor and the helicopter, which none breaks. The same goal stands on the scene, so the circle on \"It cannot be told\" is the key, untold by two sets of weights, and the option chosen meets it whatever is supposed; a supposition of a thing the scene lacks, or of a word, is refused.",
+  "scene": {
+    "things": {
+      "car": {
+        "picture": "car",
+        "name": "car"
+      },
+      "tractor": {
+        "picture": "tractor",
+        "name": "tractor"
+      },
+      "helicopter": {
+        "picture": "helicopter",
+        "name": "helicopter"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "car"
+          }
+        ],
+        "right": [
+          {
+            "thing": "tractor"
+          }
+        ],
+        "tilt": "right"
+      },
+      {
+        "left": [
+          {
+            "thing": "helicopter"
+          }
+        ],
+        "right": [
+          {
+            "thing": "car"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["car", "tractor", "helicopter", "same", "untold"],
+    "words": {
+      "same": "They weigh the same",
+      "untold": "It cannot be told"
+    },
+    "suppose": true,
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "thing": "car"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": "car"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "thing": "tractor"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": "tractor"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "thing": "helicopter"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": "helicopter"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold",
+          "supposed": "helicopter"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "suppose": {
+            "thing": "untold"
+          }
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "suppose": {
+            "thing": "plane"
+          }
+        },
+        "refused": "no-thing"
+      }
+    ]
+  ],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "weights": [
+        {
+          "car": 1,
+          "tractor": 3,
+          "helicopter": 2
+        },
+        {
+          "car": 1,
+          "tractor": 2,
+          "helicopter": 3
+        }
+      ]
+    }
+  }
+}

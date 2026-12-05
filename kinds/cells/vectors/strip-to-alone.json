@@ -1,0 +1,92 @@
+{
+  "description": "The goal strip_to with no options: the figure on A1 does right, down, right and lands on the star on B3, so the key is the fewest moves, 3, the arrows done.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "things": {
+        "star": {
+          "picture": "sun"
+        }
+      },
+      "holds": {
+        "B3": "star"
+      }
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "arrows": ["right", "down", "right"]
+      }
+    },
+    "goal": {
+      "strip_to": {
+        "thing": "star"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "strip": {}
+        },
+        {
+          "strip": {}
+        },
+        {
+          "strip": {}
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "strip_at": 3
+      }
+    ]
+  }
+}

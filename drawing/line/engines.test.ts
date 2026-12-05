@@ -39,6 +39,9 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 });
 
 const slow = { timeout: 60_000 };
+// Opens every scene vector that plays, and their number grows with each mode of line: about 40 s
+// in Chromium and 55 s in Firefox on a lightly loaded host, so a minute left no room for a busy one.
+const everyVector = { timeout: 180_000 };
 
 bundleInEngines("line", (on) => {
   let tab: Tab;
@@ -48,22 +51,33 @@ bundleInEngines("line", (on) => {
 
   const { open, parts, stateAt, status, call } = on;
 
-  test("gives every target a finger's size, on every scene vector that plays", slow, async () => {
-    for (const { file, vector } of vectors) {
-      const ready = await open(vector.scene, { seed: vector.seed });
-      expect(ready.result, file).toMatchObject({ kind: "line", version: 0 });
-      const at = await parts();
-      const ops = vector.scene.operations;
-      const tapped = Object.hasOwn(ops, "post") || Object.hasOwn(ops, "cut");
-      for (const [id, box] of at) {
-        const place = /^[0-9]+$/.test(id);
-        if ((place && tapped) || id === "forward" || id === "back") {
-          expect(box.width, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
-          expect(box.height, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
+  test(
+    "gives every target a finger's size, on every scene vector that plays",
+    everyVector,
+    async () => {
+      for (const { file, vector } of vectors) {
+        const ready = await open(vector.scene, { seed: vector.seed });
+        expect(ready.result, file).toMatchObject({ kind: "line", version: 0 });
+        const at = await parts();
+        const ops = vector.scene.operations;
+        const tapped = ["post", "cut", "fill", "change"].some((op) => Object.hasOwn(ops, op));
+        for (const [id, box] of at) {
+          const place = /^[0-9]+$/.test(id);
+          if (
+            /^[0-9]+-[0-9]+$/.test(id) &&
+            (vector.scene.line.holds !== undefined || vector.scene.line.things !== undefined)
+          ) {
+            // The frame of a gap between places is at least 12 px along the line.
+            expect(Math.max(box.width, box.height), `${file}: ${id}`).toBeGreaterThanOrEqual(12);
+          }
+          if ((place && tapped) || id === "forward" || id === "back" || id.startsWith("box-")) {
+            expect(box.width, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
+            expect(box.height, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
+          }
         }
       }
-    }
-  });
+    },
+  );
 
   test(
     "says a refusal in the bar, and how to cut where a stroke misses the line",
@@ -96,6 +110,47 @@ bundleInEngines("line", (on) => {
       expect(await stateAt(2)).toEqual({ posts: [2, 5], cuts: [3], at: 1 });
       await frame.getByRole("button", { name: "Jump forward" }).press("Enter");
       expect(await stateAt(3)).toEqual({ posts: [2, 5], cuts: [3], at: 3 });
+    },
+  );
+
+  test(
+    "fills by touch and keys: a place, then a thing of Pip's box; the box alone says to tap a place first",
+    slow,
+    async () => {
+      await open(named("patterns-key-notebook.json").scene);
+      await click(tab, (await parts()).get("box-blue"));
+      expect(await status()).toBe("Tap a place first, then a thing of Pip's box.");
+      await click(tab, (await parts()).get("9"));
+      expect(await status()).toBe("Place 9: empty. Now tap a thing of Pip's box.");
+      const frame = await widgetFrame(tab);
+      expect(await frame.locator("svg circle.picked").count()).toBe(1);
+      await click(tab, (await parts()).get("box-blue"));
+      expect(await stateAt(1)).toEqual({ posts: [], filled: { "9": "blue" } });
+      expect(await frame.locator("svg circle.picked").count()).toBe(0);
+      // The keys: Up from the box back to the place left, Enter on a place, Down to the box and
+      // Enter on a thing; End goes to the box's last thing.
+      await frame.locator("svg").focus();
+      await tab.keyboard.press("ArrowUp");
+      expect(await status()).toBe("Place 9: blue");
+      await tab.keyboard.press("ArrowRight");
+      expect(await status()).toBe("Place 10: empty");
+      await tab.keyboard.press("Enter");
+      expect(await status()).toBe("Place 10: empty. Now tap a thing of Pip's box.");
+      await tab.keyboard.press("ArrowDown");
+      expect(await status()).toBe("Pip's box: red");
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(2)).toEqual({ posts: [], filled: { "9": "blue", "10": "red" } });
+      await tab.keyboard.press("End");
+      expect(await status()).toBe("Pip's box: yellow");
+      // The shell's undo takes the last fill back.
+      await frame.getByRole("button", { name: "Undo" }).click();
+      expect(await stateAt(3)).toEqual({ posts: [], filled: { "9": "blue" } });
+      // A choice by a tap on the box, where no place is chosen.
+      await open(named("patterns-riddle.json").scene);
+      await click(tab, (await parts()).get("box-yellow"));
+      expect(await stateAt(1)).toEqual({ posts: [], chosen: "yellow" });
+      expect((await parts()).get("box-yellow")).toBeDefined();
+      expect(await (await widgetFrame(tab)).locator("svg circle.chosen").count()).toBe(1);
     },
   );
 
@@ -184,6 +239,116 @@ bundleInEngines("line", (on) => {
     expect(await frame.locator(".solver").isHidden()).toBe(true);
     expect(await svg.locator("circle.mark, text.step, text.count").count()).toBe(0);
   });
+
+  test(
+    "lays a queue: names within their slots, no numbers, the option's words within its cell, a queue tried",
+    slow,
+    async () => {
+      const svg = async () => (await widgetFrame(tab)).locator("svg");
+      // The words a face lays fit their room: a name its slot, the option's words their cell.
+      type Laid = {
+        readonly textContent: string | null;
+        readonly dataset: { readonly room?: string };
+        getBBox(): { readonly width: number };
+      };
+      const widths = async () =>
+        (await svg()).evaluate((stage) =>
+          [...(stage.querySelectorAll("text[data-room]") as unknown as Iterable<Laid>)].map(
+            (t) => ({
+              text: t.textContent,
+              width: t.getBBox().width,
+              room: Number(t.dataset.room),
+            }),
+          ),
+        );
+      await open(named("ordering-key.json").scene);
+      expect(await (await svg()).locator("text.label").count()).toBe(0);
+      expect(await (await svg()).locator("text.thing-name").allTextContents()).toEqual([
+        "Lia",
+        "Nia",
+        "Rio",
+        "Ben",
+      ]);
+      const words = await widths();
+      expect(words.map((w) => w.text)).toContain("It cannot be told");
+      for (const w of words) expect(w.width, w.text ?? "").toBeLessThanOrEqual(w.room + 0.5);
+      // The option chosen by a tap, as the answer of a task that leaves the queue open.
+      await open(named("ordering-youngest-open.json").scene);
+      await click(tab, (await parts()).get("box-untold"));
+      expect(await stateAt(1)).toEqual({ posts: [], chosen: "untold" });
+      expect(await (await svg()).locator("path.chosen").count()).toBe(1);
+      // A queue tried by the handle: its names faded on the "?" and the clue it breaks ringed.
+      await open(named("ordering-fork.json").scene);
+      const queue = { queue: ["kai", "ema", "jon"] };
+      expect(await call("suppose", queue, 0, 1)).toMatchObject({ result: { outcome: "done" } });
+      await stateAt(1);
+      const stage = await svg();
+      expect(await stage.locator("g.thing.tried").count()).toBe(3);
+      expect(await stage.locator("text.thing-name.tried").allTextContents()).toEqual([
+        "Kai",
+        "Ema",
+        "Jon",
+      ]);
+      expect(await stage.locator("circle.break").count()).toBe(2);
+    },
+  );
+
+  test(
+    "changes a queue by touch and keys: a pass, the button of leaving, a joining, a refusal said",
+    slow,
+    async () => {
+      await open(named("queue-changes.json").scene);
+      const frame = await widgetFrame(tab);
+      const leave = frame.locator("button.leave");
+      // The button's row keeps its height while no name is chosen, so the stage does not move.
+      const height = async () => (await frame.locator(".changes").boundingBox())?.height;
+      const before = await height();
+      expect(await leave.isVisible()).toBe(false);
+      await click(tab, (await parts()).get("3"));
+      expect(await status()).toBe(
+        "Cy. Now tap the one just in front to pass, or the button to leave the line.",
+      );
+      expect(await frame.locator("svg circle.picked").count()).toBe(1);
+      await click(tab, (await parts()).get("2"));
+      expect(await stateAt(1)).toEqual({ posts: [], queue: ["ama", "cy", "bo"] });
+      expect(await frame.locator("svg circle.picked").count()).toBe(0);
+      // The first empty place behind the queue, then a name of Pip's box.
+      await click(tab, (await parts()).get("4"));
+      await click(tab, (await parts()).get("box-dee"));
+      expect(await stateAt(2)).toEqual({ posts: [], queue: ["ama", "cy", "bo", "dee"] });
+      // A name chosen shows the button, a part of a finger's size; it makes the name leave.
+      await click(tab, (await parts()).get("1"));
+      await leave.waitFor();
+      expect(await height()).toBe(before);
+      await settled(tab);
+      const button = (await parts()).get("leaves") as Box;
+      expect(button.width).toBeGreaterThanOrEqual(TARGET);
+      expect(button.height).toBeGreaterThanOrEqual(36);
+      expect(await leave.getAttribute("aria-label")).toBe("Ama leaves the line");
+      await click(tab, button);
+      expect(await stateAt(3)).toEqual({ posts: [], queue: ["cy", "bo", "dee"] });
+      expect(await leave.isVisible()).toBe(false);
+      // The first passing what stands before it is made and refused, the bar saying why.
+      await frame.locator("svg").focus();
+      await tab.keyboard.press("Home");
+      await tab.keyboard.press("ArrowRight");
+      await tab.keyboard.press("Enter");
+      await tab.keyboard.press("ArrowLeft");
+      await tab.keyboard.press("Enter");
+      expect(await status()).toBe("The first in the line passes nobody.");
+      // The keys make the button leave too, once Tab reaches it.
+      await tab.keyboard.press("ArrowRight");
+      await tab.keyboard.press("Enter");
+      await leave.press("Enter");
+      expect(await stateAt(4)).toEqual({ posts: [], queue: ["bo", "dee"] });
+      // The button gone, the keys are the stage's again.
+      await tab.keyboard.press("Home");
+      expect(await status()).toBe("Place 0: bus");
+      // Undo takes the last change back.
+      await frame.getByRole("button", { name: "Undo" }).click();
+      expect(await stateAt(5)).toEqual({ posts: [], queue: ["cy", "bo", "dee"] });
+    },
+  );
 
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(named("ring-jump.json").scene);

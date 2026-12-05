@@ -1,0 +1,121 @@
+{
+  "description": "The task ordering-four-heights-tallest: four children in a line, the tallest first, on places 1 to 4, Lou, Kit, Abi and Sol in Pip's box. Lou is shorter than Sol, Abi shorter than Kit, Lou taller than Kit: the goal asks who is first, the tallest, the end of the chain, and the key is Sol, the task's. A tap on Sol meets it.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "lou": {
+          "picture": "boy",
+          "name": "Lou"
+        },
+        "kit": {
+          "picture": "girl",
+          "name": "Kit"
+        },
+        "abi": {
+          "picture": "girl",
+          "name": "Abi"
+        },
+        "sol": {
+          "picture": "boy",
+          "name": "Sol"
+        }
+      },
+      "holds": ["?", "?", "?", "?"],
+      "box": ["lou", "kit", "abi", "sol"],
+      "clues": [
+        {
+          "id": "lou-sol",
+          "before": ["sol", "lou"]
+        },
+        {
+          "id": "abi-kit",
+          "before": ["kit", "abi"]
+        },
+        {
+          "id": "lou-kit",
+          "before": ["lou", "kit"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "lou"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "lou"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "sol"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "sol"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-sol"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "lou",
+          "lost": [1, 4],
+          "left": [2, 3],
+          "by": ["lou-sol", "lou-kit"]
+        },
+        {
+          "name": "kit",
+          "lost": [1, 2, 4],
+          "left": [3],
+          "by": ["abi-kit", "lou-kit"]
+        },
+        {
+          "name": "lou",
+          "lost": [3],
+          "left": [2],
+          "by": ["lou-kit"]
+        },
+        {
+          "name": "abi",
+          "lost": [1, 2, 3],
+          "left": [4],
+          "by": ["abi-kit"]
+        },
+        {
+          "name": "sol",
+          "lost": [2, 3, 4],
+          "left": [1],
+          "by": ["lou-sol"]
+        }
+      ]
+    }
+  }
+}

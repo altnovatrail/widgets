@@ -1,0 +1,86 @@
+{
+  "description": "The task positions-fruit-shelf-left: five pieces of fruit in a row on a shelf, a sheet of one row. The goal asks the thing just left of the pear, A4: the banana, A3, the task's key. A tap on the apple, the task's trap, meets nothing; a tap on the banana meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 5,
+      "things": {
+        "lemon": {
+          "picture": "lemon"
+        },
+        "apple": {
+          "picture": "apple"
+        },
+        "banana": {
+          "picture": "banana"
+        },
+        "pear": {
+          "picture": "pear"
+        },
+        "peach": {
+          "picture": "peach"
+        }
+      },
+      "holds": {
+        "A1": "lemon",
+        "A2": "apple",
+        "A3": "banana",
+        "A4": "pear",
+        "A5": "peach"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "from": "pear",
+        "go": ["left"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-banana"],
+    "asks": "parts",
+    "witness": {
+      "at": "A3",
+      "way": ["A4"]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "description": "A hole of three cells in a line among red tiles, and a set of a domino and an L of three, one at a time: no choice of the set's figures covers the hole, so the goal has no answer and the kind refuses the scene.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "A2": {
+          "color": "red"
+        },
+        "A3": {
+          "color": "red"
+        },
+        "C1": {
+          "color": "red"
+        },
+        "C2": {
+          "color": "red"
+        },
+        "C3": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A2"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "B1", "B2"]
+          }
+        ],
+        "flip": false,
+        "pieces": 1
+      }
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/polyomino_fill",
+        "message": "no choice of the set's figures, each once, covers the cells to fill, so the goal has no answer"
+      }
+    ]
+  }
+}

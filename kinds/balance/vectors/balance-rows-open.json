@@ -1,0 +1,52 @@
+{
+  "description": "One row, a circle + a square = 10, and the \"?\" asks the circle's number: weights that fit the row give the circle 1 and 2 alike, so the rows give it no one number and the scene is refused at the goal.",
+  "scene": {
+    "things": {
+      "circle": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "square": {
+        "shape": "square",
+        "color": "blue"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "circle"
+          },
+          {
+            "thing": "square"
+          }
+        ],
+        "right": [
+          {
+            "number": 10
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "weight": [
+        {
+          "thing": "circle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "things asked that the balances give one number"
+      }
+    ]
+  }
+}

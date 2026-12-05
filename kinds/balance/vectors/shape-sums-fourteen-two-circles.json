@@ -1,0 +1,133 @@
+{
+  "description": "The task shape-sums-fourteen-two-circles: one row, 14 = a green circle + a green circle, a level balance with the weight 14 on its left pan and two circles on its right, and the \"?\" asks the circle's number. The key is 7, the task's: both pans shared by 2, as the solution shares 14 into two equal parts, leave 7 against one circle.",
+  "scene": {
+    "things": {
+      "circle": {
+        "shape": "circle",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "number": 14
+          }
+        ],
+        "right": [
+          {
+            "thing": "circle",
+            "count": 2
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "weight": [
+        {
+          "thing": "circle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "number": 14
+            }
+          ],
+          "right": [
+            {
+              "thing": "circle",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "circle",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "share": 2,
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "number": 7
+                }
+              ],
+              "right": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "circle",
+              "count": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [7],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "share": 2,
+          "balance": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "number": 7
+              }
+            ],
+            "right": [
+              {
+                "thing": "circle",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "circle",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "description": "The task patterns-cards-first-hidden: a \"?\" on the first place, then cards 7, 10, 13, 16, growing by 3. The key is 4, the number a step back from 7, the task's key.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "c7": {
+          "card": 7
+        },
+        "c10": {
+          "card": 10
+        },
+        "c13": {
+          "card": 13
+        },
+        "c16": {
+          "card": 16
+        }
+      },
+      "holds": ["?", "c7", "c10", "c13", "c16"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 3
+      },
+      "row": [4, 7, 10, 13, 16]
+    }
+  }
+}

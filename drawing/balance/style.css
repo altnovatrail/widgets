@@ -1,0 +1,79 @@
+/* The panel of balance: each balance's stand with its number, its beam and pivot, the strings and
+   dishes of its pans, the hairline above the options, the options' pills and words, and the places
+   of the row of the chain with the ">" between them, in the light theme and the dark one, which
+   init and settings choose by data-theme on the root. The things on the pans and in the pills are
+   painted by the line's paints of a thing. No font is fetched: the system's own faces serve. */
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --muted: #5d6862;
+  --hair: #dadfd6;
+  --stand: #7a5a3a;
+  --beam: #5b3a1e;
+  --string: #8a948e;
+  --dish: #c9a46a;
+  --dish-edge: #8a6a3a;
+  --pill: #ffffff;
+  --pill-edge: #c4cbc2;
+  --place: #ffffff;
+  --place-edge: #8a948e;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --muted: #a2ada7;
+  --hair: #2d3531;
+  --stand: #b08a5e;
+  --beam: #e0bf8e;
+  --string: #7d8882;
+  --dish: #9c7a48;
+  --dish-edge: #d9b47a;
+  --pill: #232b27;
+  --pill-edge: #46514b;
+  --place: #232b27;
+  --place-edge: #7d8882;
+  color-scheme: dark;
+}
+.stand,
+.pivot {
+  fill: var(--stand);
+}
+.number {
+  fill: var(--surface);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.beam {
+  fill: var(--beam);
+}
+.string {
+  fill: var(--string);
+}
+.dish {
+  fill: var(--dish);
+  stroke: var(--dish-edge);
+  stroke-width: 1px;
+}
+.hair {
+  fill: var(--hair);
+}
+.pill {
+  fill: var(--pill);
+  stroke: var(--pill-edge);
+  stroke-width: 1px;
+}
+.option-words {
+  fill: var(--ink);
+}
+.place {
+  fill: var(--place);
+  stroke: var(--place-edge);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+.sign {
+  fill: var(--muted);
+}

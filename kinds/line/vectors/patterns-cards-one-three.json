@@ -1,0 +1,43 @@
+{
+  "description": "The task patterns-cards-one-three: number cards 1, 3, 1, 3, 1, 3, 1 and a \"?\", a row only to look at. The key is 3, the number on the card the part puts on the \"?\", the task's key.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "c1": {
+          "card": 1
+        },
+        "c3": {
+          "card": 3
+        }
+      },
+      "holds": ["c1", "c3", "c1", "c3", "c1", "c3", "c1", "?"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["c1", "c3"],
+        "copies": [1, 3, 5]
+      },
+      "row": ["c1", "c3", "c1", "c3", "c1", "c3", "c1", "c3"]
+    }
+  }
+}

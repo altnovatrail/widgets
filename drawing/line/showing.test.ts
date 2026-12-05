@@ -7,21 +7,23 @@ import type { Move, Scene } from "../../kinds/line/kind.ts";
 import type { State } from "../../kinds/line/line.ts";
 import type { Answers, Lesson } from "../../shell/widget.ts";
 import { barLines } from "../solver.ts";
-import { LABEL_OFF, layout, POST } from "./layout.ts";
-import { picture } from "./picture.ts";
+import { gapFrame, LABEL_OFF, layout, loop, POST, roundedBox } from "./layout.ts";
+import { itemId, itemLabel, picture } from "./picture.ts";
 import {
   counts,
   GAP_COUNT,
   lineMarks,
   moveParts,
-  PATH_OFF,
   partClasses,
+  pathOff,
+  ringOf,
+  runsOf,
   stageMarks,
 } from "./showing.ts";
 import { text } from "./text.ts";
 
 const scene = (input: unknown): Scene => {
-  const read = line.read(input);
+  const read = line.read({ operations: {}, ...(input as object) });
   if (!read.ok) throw new Error(JSON.stringify(read.errors));
   return read.scene;
 };
@@ -58,6 +60,95 @@ describe("the parts a move acts on", () => {
     // A state that holds no place of the line marks the button alone.
     expect(moveParts(shown, { move: { jump: "back" }, state: { posts: [] } })).toEqual(["back"]);
     expect(moveParts(shown, { move: { jump: "up" }, state })).toEqual([]);
+  });
+
+  test("are a fill's place and its thing of the box, and a choice's thing", () => {
+    const beads = picture(
+      scene({
+        line: { places: 3, first: 1, things: { red: { bead: "red" } }, box: ["red"] },
+        operations: { fill: {}, choose: {} },
+      }),
+      { posts: [], filled: {}, chosen: null },
+    );
+    const at = { posts: [] };
+    expect(moveParts(beads, { move: { fill: { at: 2, thing: "red" } }, state: at })).toEqual([
+      "2",
+      "box-red",
+    ]);
+    expect(moveParts(beads, { move: { fill: { at: 9, thing: "blue" } }, state: at })).toEqual([]);
+    expect(moveParts(beads, { move: { choose: "red" }, state: at })).toEqual(["box-red"]);
+    expect(moveParts(beads, { move: { choose: "blue" }, state: at })).toEqual([]);
+  });
+
+  test("are a change's places, from the queue laid or from the state the move is played from", () => {
+    // Ama, Bo and Cy behind the bus, place 4 empty, Dee and Eve in Pip's box.
+    const queue = scene({
+      line: {
+        places: 5,
+        things: {
+          bus: { picture: "bus" },
+          ama: { picture: "girl", name: "Ama" },
+          bo: { picture: "boy", name: "Bo" },
+          cy: { picture: "boy", name: "Cy" },
+          dee: { picture: "girl", name: "Dee" },
+        },
+        holds: ["bus", "ama", "bo", "cy", null],
+        box: ["dee"],
+      },
+      operations: { change: {} },
+    });
+    const start = line.start(queue);
+    const laid = picture(queue, start);
+    const queued = (names: readonly string[]): State => ({ ...start, queue: [...names] });
+    const parts = (change: Record<string, string>, from?: State) =>
+      moveParts(laid, { move: { change }, state: start }, from);
+    // A pass: the name's place and the one just in front; a leaving, the name's place.
+    expect(parts({ passes: "cy" })).toEqual(["3", "2"]);
+    expect(parts({ leaves: "bo" })).toEqual(["2"]);
+    // A joining: the first empty place behind the queue and the name's thing of the box.
+    expect(parts({ joins: "dee" })).toEqual(["4", "box-dee"]);
+    // A later move of a path, from the state the one before it leads to: Bo gone, Cy second.
+    const bo = queued(["ama", "cy"]);
+    expect(parts({ leaves: "cy" }, bo)).toEqual(["2"]);
+    expect(parts({ joins: "dee" }, bo)).toEqual(["3", "box-dee"]);
+    // What no change of the queue makes marks nothing: the first passing, a name out of it, a
+    // joining with no room.
+    expect(parts({ passes: "ama" })).toEqual([]);
+    expect(parts({ leaves: "dee" })).toEqual([]);
+    expect(parts({ joins: "dee" }, queued(["ama", "bo", "cy", "dee"]))).toEqual([]);
+    expect(moveParts(shown, { move: { change: { passes: "cy" } }, state })).toEqual([]);
+  });
+
+  test("of a best path's later move are read from the state the move before it leads to", () => {
+    const queue = scene({
+      line: {
+        places: 4,
+        things: {
+          flag: { picture: "flag" },
+          ama: { picture: "girl", name: "Ama" },
+          bo: { picture: "boy", name: "Bo" },
+          cy: { picture: "boy", name: "Cy" },
+        },
+        holds: ["flag", "ama", "bo", "cy"],
+      },
+      operations: { change: {} },
+    });
+    const start = line.start(queue);
+    const passed = { ...start, queue: ["ama", "cy", "bo"] };
+    const tutor = {
+      answers: answers({
+        best: [
+          { move: { change: { passes: "cy" } }, state: passed },
+          { move: { change: { passes: "cy" } }, state: { ...start, queue: ["cy", "ama", "bo"] } },
+        ],
+      }),
+      shows: new Set(["best_path"] as const),
+    };
+    expect(lineMarks(picture(queue, start), undefined, tutor, [], undefined)).toEqual([
+      { id: "3", kind: "path", label: "1" },
+      { id: "2", kind: "path", label: "1 2" },
+      { id: "1", kind: "path", label: "2" },
+    ]);
   });
 });
 
@@ -117,14 +208,15 @@ describe("the marks", () => {
       {
         kind: "path",
         ring: { at: { x: x(5), y: 80 }, r: 11 },
-        label: { at: { x: x(5), y: 80 + PATH_OFF }, text: "1 3" },
+        label: { at: { x: x(5), y: 80 + pathOff(l) }, text: "1 3" },
       },
       { kind: "cursor", ring: { at: { x: x(4), y: 80 }, r: 20 } },
       { kind: "lesson", ring: { at: { x: x(3), y: 80 }, r: 14 } },
       { kind: "highlight", band: `M ${x(3)} 80 L ${x(4)} 80` },
     ]);
     // A path's number lies beyond the place's own.
-    expect(PATH_OFF).toBeGreaterThan(LABEL_OFF);
+    expect(pathOff(l)).toBeGreaterThan(l.numberOff);
+    expect(l.numberOff).toBe(LABEL_OFF);
   });
 
   test("give each kind on a place a ring of its own size, the hint a dot within them all", () => {
@@ -172,6 +264,179 @@ describe("the marks", () => {
     expect(partClasses("back", marks)).toBe("path");
     expect(partClasses("posts", marks)).toBe("marked");
     expect(partClasses("gaps", marks)).toBe("");
+  });
+
+  test("grow their rings round a large thing, on a place and in Pip's box, the keys' cursor there too", () => {
+    expect(ringOf("highlight", 0)).toBe(17);
+    expect(ringOf("cursor", 46)).toBe(20 + 15);
+    expect(ringOf("outcome closer", 22)).toBe(8 + 3);
+    const beads = scene({
+      line: {
+        places: 3,
+        first: 1,
+        things: { red: { bead: "red" }, blue: { bead: "blue" } },
+        holds: ["red", null, "blue"],
+        box: ["red", "blue"],
+      },
+      operations: { fill: {} },
+    });
+    const shownBeads = picture(beads, { posts: [], filled: {} });
+    const laid = layout(beads.line, 640);
+    const cell = laid.box?.cells[1] as { x: number; y: number; width: number; height: number };
+    const rings = stageMarks(shownBeads, laid, [
+      { id: "2", kind: "highlight" },
+      { id: "box-blue", kind: "cursor" },
+      { id: "box-green", kind: "cursor" },
+    ]);
+    expect(rings).toEqual([
+      { kind: "highlight", ring: { at: laid.spots[1]?.at, r: ringOf("highlight", laid.thing) } },
+      {
+        kind: "cursor",
+        ring: {
+          at: { x: cell.x + cell.width / 2, y: cell.y + cell.height / 2 },
+          r: ringOf("cursor", laid.box?.size as number),
+        },
+      },
+    ]);
+    expect(itemId(shownBeads, 4)).toBe("box-blue");
+    expect(itemId(shownBeads, 1)).toBe("2");
+    expect(itemLabel(shownBeads, 4, "ru")).toBe("Коробка Пипа: синяя");
+    expect(itemLabel(shownBeads, 1, "en")).toBe("Place 2: empty");
+  });
+
+  test('frame the option "It cannot be told" round its cell, each kind as far out as its ring', () => {
+    const queue = scene({
+      line: {
+        places: 2,
+        things: { ann: { picture: "girl", name: "Ann" }, untold: { words: "It cannot be told" } },
+        holds: ["?", "ann"],
+        box: ["ann", "untold"],
+      },
+      operations: { choose: {} },
+    });
+    const shown = picture(queue, { posts: [], chosen: null });
+    const l = layout(queue.line, 298);
+    const box = l.box as NonNullable<typeof l.box>;
+    const cell = box.cells[1] as { x: number; y: number; width: number; height: number };
+    const framed = stageMarks(shown, l, [
+      { id: "box-untold", kind: "cursor" },
+      { id: "box-untold", kind: "highlight" },
+    ]);
+    const out = (kind: string) => ringOf(kind, box.size) - box.size / 2 - 4;
+    expect(framed).toEqual(
+      ["cursor", "highlight"].map((kind) => ({
+        kind,
+        frame: roundedBox(
+          {
+            x: cell.x - out(kind),
+            y: cell.y - out(kind),
+            width: cell.width + 2 * out(kind),
+            height: cell.height + 2 * out(kind),
+          },
+          8,
+        ),
+      })),
+    );
+    expect(out("cursor")).not.toBe(out("highlight"));
+  });
+});
+
+describe("a group of places, a gap between places and Pip's box", () => {
+  const beads = scene({
+    line: {
+      places: 12,
+      first: 1,
+      things: { red: { bead: "red" }, blue: { bead: "blue" } },
+      holds: ["red", "red", "blue", "red", "red", "blue", "red", "red", null, null, null, null],
+      box: ["red", "blue"],
+    },
+    operations: { fill: {} },
+  });
+  const shownBeads = picture(beads, { posts: [], filled: {} });
+  const lb = layout(beads.line, 298);
+
+  test("find the runs of neighbouring places, round a ring past its last", () => {
+    expect(runsOf([8, 9, 10, 11, 0, 3], 12, false)).toEqual([[8, 11]]);
+    expect(runsOf([8, 9, 10, 11, 0, 3], 12, true)).toEqual([[8, 0]]);
+    expect(runsOf([2, 1, 5], 8, true)).toEqual([[1, 2]]);
+    expect(runsOf([0, 1, 2, 3], 4, true)).toEqual([[0, 3]]);
+    expect(runsOf([4], 8, false)).toEqual([]);
+  });
+
+  test("leave a line with no things its rings on neighbouring places", () => {
+    const fence = stageMarks(shown, l, [
+      { id: "3", kind: "highlight" },
+      { id: "4", kind: "highlight" },
+    ]);
+    expect(fence.every((mark) => "ring" in mark)).toBe(true);
+    expect(fence).toHaveLength(2);
+  });
+
+  test("outline a run of places once, by its kind, a place alone still ringed", () => {
+    const highlight = ["9", "10", "11", "12"].map((id) => ({ id, kind: "highlight" }));
+    const across = ringOf("highlight", lb.thing);
+    expect(
+      stageMarks(shownBeads, lb, [
+        ...highlight,
+        { id: "1", kind: "highlight" },
+        { id: "9", kind: "lesson" },
+        { id: "10", kind: "lesson" },
+      ]),
+    ).toEqual([
+      { kind: "highlight", outline: loop(lb, 8, 11, across, across, across) },
+      { kind: "highlight", ring: { at: lb.spots[0]?.at, r: across } },
+      { kind: "lesson", outline: expect.stringMatching(/^M /) },
+    ]);
+  });
+
+  test("frame a gap between places, and outline Pip's box", () => {
+    const box = lb.box?.box as { x: number; y: number; width: number; height: number };
+    expect(
+      stageMarks(shownBeads, lb, [
+        { id: "3-4", kind: "highlight" },
+        { id: "box", kind: "highlight" },
+        { id: "12-1", kind: "highlight" },
+      ]),
+    ).toEqual([
+      { kind: "highlight", outline: gapFrame(lb, 2).outline },
+      {
+        kind: "highlight",
+        outline: roundedBox(
+          { x: box.x - 3, y: box.y - 3, width: box.width + 6, height: box.height + 6 },
+          6,
+        ),
+      },
+    ]);
+  });
+
+  test("outline a run round a ring by an arc, the whole ring by two circles", () => {
+    const ring = scene({
+      line: { places: 8, first: 1, closed: true, things: { red: { bead: "red" } } },
+    });
+    const lr = layout(ring.line, 298);
+    const shownRing = picture(ring, { posts: [] });
+    const all = Array.from({ length: 8 }, (_, i) => ({ id: String(i + 1), kind: "highlight" }));
+    const [whole] = stageMarks(shownRing, lr, all);
+    expect(whole).toMatchObject({ outline: expect.stringMatching(/Z M .* Z$/) });
+    const [part] = stageMarks(shownRing, lr, all.slice(6).concat(all.slice(0, 1)));
+    expect(part).toEqual({
+      kind: "highlight",
+      outline: loop(lr, 6, 0, ringOf("highlight", lr.thing), ringOf("highlight", lr.thing), 0),
+    });
+    // A ring with corners turns under a run: its places are ringed one by one.
+    const square = scene({
+      line: {
+        places: 8,
+        first: 1,
+        closed: true,
+        sides: [2, 2, 2, 2],
+        things: { red: { bead: "red" } },
+      },
+    });
+    const ls = layout(square.line, 298);
+    const rings = stageMarks(picture(square, { posts: [] }), ls, all.slice(0, 2));
+    expect(rings.every((mark) => "ring" in mark)).toBe(true);
+    expect(loop(ls, 0, 1, 10, 10, 10)).toBeUndefined();
   });
 });
 

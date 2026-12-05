@@ -1,0 +1,73 @@
+{
+  "description": "The drawing's gallery of pictures, the things of a desk and of a table the balances of the topic balance weigh. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "things": {
+        "alarm-clock": {
+          "picture": "alarm-clock"
+        },
+        "paperclip": {
+          "picture": "paperclip"
+        },
+        "key": {
+          "picture": "key"
+        },
+        "pencil": {
+          "picture": "pencil"
+        },
+        "crayon": {
+          "picture": "crayon"
+        },
+        "ruler": {
+          "picture": "ruler"
+        },
+        "book": {
+          "picture": "book"
+        },
+        "notebook": {
+          "picture": "notebook"
+        },
+        "teapot": {
+          "picture": "teapot"
+        },
+        "cup": {
+          "picture": "cup"
+        },
+        "spoon": {
+          "picture": "spoon"
+        },
+        "basket": {
+          "picture": "basket"
+        }
+      },
+      "holds": [
+        "alarm-clock",
+        "paperclip",
+        "key",
+        "pencil",
+        "crayon",
+        "ruler",
+        "book",
+        "notebook",
+        "teapot",
+        "cup",
+        "spoon",
+        "basket"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

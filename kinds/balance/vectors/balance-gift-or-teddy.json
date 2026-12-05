@@ -1,0 +1,95 @@
+{
+  "description": "The task balance-gift-or-teddy: two balances. Balance 1, a gift on the left pan, two bricks on the right, which is lower; balance 2, a teddy bear on the left pan, which is lower, a brick on the right. The goal asks the heaviest, and the key is untold, the task's It cannot be told: no balance puts the gift beside the teddy bear, and two sets of weights that fit both balances make the gift the heaviest and the teddy bear. A tap on the teddy bear meets nothing, on \"It cannot be told\" the goal.",
+  "scene": {
+    "things": {
+      "gift": {
+        "picture": "gift"
+      },
+      "brick": {
+        "picture": "brick"
+      },
+      "teddy-bear": {
+        "picture": "teddy-bear"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "gift"
+          }
+        ],
+        "right": [
+          {
+            "thing": "brick",
+            "count": 2
+          }
+        ],
+        "tilt": "right"
+      },
+      {
+        "left": [
+          {
+            "thing": "teddy-bear"
+          }
+        ],
+        "right": [
+          {
+            "thing": "brick"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["gift", "brick", "teddy-bear", "untold", "same"],
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "teddy-bear"
+        },
+        "state": {
+          "chosen": "teddy-bear"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "weights": [
+        {
+          "gift": 5,
+          "brick": 3,
+          "teddy-bear": 4
+        },
+        {
+          "gift": 1,
+          "brick": 1,
+          "teddy-bear": 2
+        }
+      ]
+    }
+  }
+}

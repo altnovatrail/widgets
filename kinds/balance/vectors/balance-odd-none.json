@@ -1,0 +1,62 @@
+{
+  "description": "Four balls, one heavier, on two level balances, A against B and C against D: each balance keeps its balls off the heavy one, so no ball is left, and the kind refuses the scene at its balances.",
+  "scene": {
+    "things": {
+      "a": {
+        "bead": "red"
+      },
+      "b": {
+        "bead": "red"
+      },
+      "c": {
+        "bead": "red"
+      },
+      "d": {
+        "bead": "red"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "a"
+          }
+        ],
+        "right": [
+          {
+            "thing": "b"
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "c"
+          }
+        ],
+        "right": [
+          {
+            "thing": "d"
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "options": ["a", "b", "c", "d", "untold"],
+    "goal": {
+      "odd": "heavier"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/balances",
+        "message": "balances that one heavier ball fits"
+      }
+    ]
+  }
+}

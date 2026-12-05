@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.3/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.13/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -47,6 +47,31 @@
             "from",
             "step"
           ],
+          "unevaluatedProperties": false
+        },
+        "fill": {
+          "description": "Put a thing of Pip's box on a place to fill, the \"?\" or an empty place, in place of the one put there before, never \"It cannot be told\"; the line has a box; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "choose": {
+          "description": "Choose a thing of Pip's box by a tap, with no place chosen: the one chosen again lets it go; the line has a box; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "suppose": {
+          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "change": {
+          "description": "Change the queue the line lays — a name leaves, joins at the end from Pip's box, or passes the one just in front —, a queue of names given on places with no \"?\"; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "turn": {
+          "description": "Mark the way a gear of the line turns, in place of the way marked before: clockwise, anticlockwise or still; never the driver whose way the scene gives. The line has gears; no parameters.",
+          "type": "object",
           "unevaluatedProperties": false
         }
       },
@@ -114,6 +139,179 @@
             }
           },
           "unevaluatedProperties": false
+        },
+        "pattern": {
+          "description": "The row follows a rule the things the scene gives show: a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number grows or falls by one step, shown at least twice, or, where \"turns\" is true, two things by turns; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: \"ask\" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; \"ask\" thing, the thing the rule puts on the one \"?\", its part of Pip's box the key; \"ask\" number, the number on the card the rule puts there; \"count\", how many places hold the thing named once the part continues the row; \"places\", how many places a ring holds, where the part continued round it puts the count given of the thing named.",
+          "type": "object",
+          "properties": {
+            "ask": {
+              "description": "What the goal asks of the row: row, the row continued; thing, the thing on its \"?\"; number, the number on the card on its \"?\".",
+              "enum": [
+                "row",
+                "thing",
+                "number"
+              ]
+            },
+            "count": {
+              "description": "The thing whose places the goal counts once the part that repeats continues the row to its last place.",
+              "$ref": "#/$defs/thing-id"
+            },
+            "places": {
+              "description": "One thing by its ID, with how many of it the ring holds, as the statement tells: the key is the ring's count of places, which the kind refuses where the part continued round it puts another count of the thing there.",
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/thing-id"
+              },
+              "additionalProperties": {
+                "description": "How many of the thing the ring holds.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 101
+              },
+              "minProperties": 1,
+              "maxProperties": 1
+            },
+            "turns": {
+              "description": "Whether the statement tells that two things take turns: the part is those two, each given on some place, with no copy needed whole twice; false where left out.",
+              "type": "boolean"
+            }
+          },
+          "oneOf": [
+            {
+              "description": "What the goal asks, by ask.",
+              "properties": {
+                "ask": {
+                  "description": "The goal's ask."
+                }
+              },
+              "required": [
+                "ask"
+              ]
+            },
+            {
+              "description": "What the goal asks, by count.",
+              "properties": {
+                "count": {
+                  "description": "The goal's count."
+                }
+              },
+              "required": [
+                "count"
+              ]
+            },
+            {
+              "description": "What the goal asks, by places.",
+              "properties": {
+                "places": {
+                  "description": "The goal's places."
+                }
+              },
+              "required": [
+                "places"
+              ]
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        "order": {
+          "description": "A question of the queue the line's clues place, its answer read off the scene with no search by the core of constraints: \"who\", the name on a place, its part of Pip's box the key, which the box holds; \"where\", the place of a name, its number the key; \"untold\" where two queues that fit the clues answer apart. Where the line tells a story, it asks of the queue the story makes of the one the clues decide or the scene lays. A state meets it where the queue the learner changed is the story's, where the names put on the \"?\" fit every clue and the answer is told, or, with neither, where the thing of the box chosen is the answer — the name, or for a place a card of its number. The thing untold of the box, \"It cannot be told\", chosen meets an untold answer, which nothing else meets, and never a told one; the box holds it where the answer is untold.",
+          "type": "object",
+          "properties": {
+            "who": {
+              "description": "The place whose name the goal asks: a \"?\" or a name's place, or one the queue holds once its story is played.",
+              "$ref": "#/$defs/place"
+            },
+            "where": {
+              "description": "The name whose place the goal asks, by its thing's ID.",
+              "$ref": "#/$defs/thing-id"
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        },
+        "ends": {
+          "description": "How many places an open row has, where a thing stands on the place counted from its first place and from its last as the statement counts them: the key is the two counts less the one counted twice, read off the scene with no search, and the kind refuses a row of another count of places, or without the thing on that place. A state meets it where the thing of Pip's box chosen is a card of the number.",
+          "type": "object",
+          "properties": {
+            "thing": {
+              "description": "The thing counted from both ends, given on one place of the row.",
+              "$ref": "#/$defs/thing-id"
+            },
+            "from": {
+              "description": "The thing's place counted from the row's first place, then from its last, each counting the thing's own: fifth from the top and second from the bottom, of a tower whose first place is at the bottom, is [2, 5]; three children in front of Efe and two behind is [4, 3].",
+              "type": "array",
+              "prefixItems": [
+                {
+                  "description": "Its place counted from the first place.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 101
+                },
+                {
+                  "description": "Its place counted from the last place.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 101
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "thing",
+            "from"
+          ],
+          "unevaluatedProperties": false
+        },
+        "gears": {
+          "description": "A question of the line's gears, read off the scene with no search: the other gears that turn the same way as the gear on a place, their places the key, or how many they are; or which way the gear on a place turns, its way's part the key, untold where it turns and the driver's way is not told. A state meets it where every gear is marked as it turns.",
+          "type": "object",
+          "properties": {
+            "like": {
+              "description": "The place of a gear that turns: the question asks the other gears that turn the same way.",
+              "$ref": "#/$defs/place"
+            },
+            "count": {
+              "description": "Whether the question asks how many other gears turn like it, a whole number the key, rather than which, their places the key; false where left out.",
+              "type": "boolean"
+            },
+            "way": {
+              "description": "The place of a gear: the question asks which way it turns.",
+              "$ref": "#/$defs/place"
+            }
+          },
+          "oneOf": [
+            {
+              "description": "Which other gears turn like one, or how many.",
+              "properties": {
+                "like": {
+                  "description": "The gear asked."
+                }
+              },
+              "required": [
+                "like"
+              ]
+            },
+            {
+              "description": "Which way a gear turns.",
+              "properties": {
+                "way": {
+                  "description": "The gear asked."
+                }
+              },
+              "required": [
+                "way"
+              ]
+            }
+          ],
+          "dependentRequired": {
+            "count": [
+              "like"
+            ]
+          },
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -125,6 +323,89 @@
     "line",
     "operations"
   ],
+  "allOf": [
+    {
+      "description": "A supposition only where the line gives a thing on a place to hold a part against, a \"?\" for a name of a queue, or gears.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing suppose.",
+            "not": {
+              "properties": {
+                "suppose": {
+                  "description": "suppose left out.",
+                  "not": {}
+                }
+              }
+            }
+          },
+          "line": {
+            "description": "A line that gives no thing and no \"?\" on its places, and has no gears.",
+            "not": {
+              "anyOf": [
+                {
+                  "description": "A line that gives a thing or the \"?\" on a place.",
+                  "properties": {
+                    "holds": {
+                      "description": "Places of which one holds a thing or the \"?\".",
+                      "contains": {
+                        "description": "A thing by its ID, or the \"?\".",
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$|^\\?$"
+                      }
+                    }
+                  },
+                  "required": [
+                    "holds"
+                  ]
+                },
+                {
+                  "description": "A line of gears.",
+                  "properties": {
+                    "gears": {
+                      "description": "Gears given."
+                    }
+                  },
+                  "required": [
+                    "gears"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "line"
+        ]
+      }
+    },
+    {
+      "description": "No goal where the scene allows suppose, whose moves the search lists none of.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing suppose.",
+            "not": {
+              "properties": {
+                "suppose": {
+                  "description": "suppose left out.",
+                  "not": {}
+                }
+              }
+            }
+          },
+          "goal": {
+            "description": "A goal given."
+          }
+        },
+        "required": [
+          "operations",
+          "goal"
+        ]
+      }
+    }
+  ],
   "unevaluatedProperties": false,
   "$defs": {
     "place": {
@@ -134,7 +415,7 @@
       "maximum": 10000
     },
     "counter": {
-      "description": "A counter, a number of a state the widget shows, by its name: posts: The posts on the line. gaps: The gaps between neighbouring posts: on an open line one fewer than the posts, on a ring as many as the posts, a lone post's gap the way round from it back to it; none where there is no post. length: The gaps' lengths together, each its count of places times the spacing: on an open line from the first post to the last, 0 where there are fewer than two posts; on a ring the whole way round where there is a post, 0 where there is none. cuts, where the scene allows cut: The cuts made. pieces, where the scene allows cut: The pieces the cuts leave: on an open line one more than the cuts; on a ring as many as the cuts, and one where there is none. at, where the scene allows jump: The number of the place the jumper stands on. distance, where the scene allows jump: The length from the jumper's start to where it stands, their count of places apart times the spacing; on a ring, the shorter way round.",
+      "description": "A counter, a number of a state the widget shows, by its name: posts: The posts on the line. gaps: The gaps between neighbouring posts: on an open line one fewer than the posts, on a ring as many as the posts, a lone post's gap the way round from it back to it; none where there is no post. length: The gaps' lengths together, each its count of places times the spacing: on an open line from the first post to the last, 0 where there are fewer than two posts; on a ring the whole way round where there is a post, 0 where there is none. cuts, where the scene allows cut: The cuts made. pieces, where the scene allows cut: The pieces the cuts leave: on an open line one more than the cuts; on a ring as many as the cuts, and one where there is none. at, where the scene allows jump: The number of the place the jumper stands on. distance, where the scene allows jump: The length from the jumper's start to where it stands, their count of places apart times the spacing; on a ring, the shorter way round. landed, where the scene allows jump: The places the jumper has landed on, its start included: those a step apart from its start to where it stands. Only a jumper that never jumps back, on an open line, has it. missed, where the scene allows jump: The places of the line the jumper has not landed on, those behind its start included: the line's places but those it has landed on. Only a jumper that never jumps back, on an open line, has it.",
       "enum": [
         "posts",
         "gaps",
@@ -142,11 +423,13 @@
         "cuts",
         "pieces",
         "at",
-        "distance"
+        "distance",
+        "landed",
+        "missed"
       ]
     },
     "line": {
-      "description": "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, and the posts that stand on them at the start.",
+      "description": "Places in a row, numbered from the first number on, each a spacing from the next, open or closed into a ring, the posts that stand on them at the start, and the things they hold, with Pip's box of things to put on them.",
       "type": "object",
       "properties": {
         "places": {
@@ -195,6 +478,201 @@
             "$ref": "#/$defs/place"
           },
           "uniqueItems": true
+        },
+        "things": {
+          "description": "The things the line's places and Pip's box hold, each by an ID of its own, with how it looks; two things alike are one thing for a goal only where they are one ID. The ID \"untold\" is kept for the option \"It cannot be told\", which Pip's box then holds.",
+          "type": "object",
+          "properties": {
+            "untold": {
+              "description": "The option \"It cannot be told\".",
+              "$ref": "#/$defs/untold",
+              "unevaluatedProperties": false
+            }
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/thing-id"
+          },
+          "additionalProperties": {
+            "description": "How the thing looks.",
+            "$ref": "#/$defs/thing",
+            "unevaluatedProperties": false
+          },
+          "minProperties": 1,
+          "maxProperties": 24
+        },
+        "holds": {
+          "description": "What each place holds at the start, in the order of the places, as many items as places: a thing by its ID, \"?\" for the place a task asks about, or null for an empty place. A place with a thing is given; \"?\" and empty places are filled. The places are empty where left out.",
+          "type": "array",
+          "items": {
+            "description": "A thing by its ID, \"?\", or null.",
+            "oneOf": [
+              {
+                "description": "A thing the scene gives on the place, never \"untold\".",
+                "$ref": "#/$defs/thing-id",
+                "not": {
+                  "description": "The option \"It cannot be told\".",
+                  "const": "untold"
+                }
+              },
+              {
+                "description": "The place a task asks about.",
+                "const": "?"
+              },
+              {
+                "description": "An empty place.",
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 101
+        },
+        "box": {
+          "description": "Pip's box: the things a learner may put on a place or choose, by their IDs, in the order the box shows them; each its part \"box-<id>\". It holds \"untold\" where the line's things name it.",
+          "type": "array",
+          "items": {
+            "description": "A thing of the box.",
+            "$ref": "#/$defs/thing-id"
+          },
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true
+        },
+        "room": {
+          "description": "The places an open row keeps room for, at least its own, so that a row that grows from one scene to the next keeps its places where they were; it changes no rule, and a ring has none. The row's own count of places where left out.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 101
+        },
+        "notebook": {
+          "description": "Whether an open row keeps room under its numbers for a notebook's row of letters, so that a row whose next scene gives its things letters keeps Pip's box where it was; a row whose things have letters keeps it anyway. It changes no rule, and a ring has none. False where left out.",
+          "type": "boolean"
+        },
+        "clues": {
+          "description": "The clues of the statement that place the names of a queue, in its order, on an open line: each name given on a place or hidden in Pip's box, as many hidden as the line has \"?\", each standing on a \"?\". A queue no clue fits, or one the core of constraints does not decide within its limit of work, is refused; so are a name on two places and a clue that names no name of the queue.",
+          "type": "array",
+          "items": {
+            "description": "A clue.",
+            "$ref": "#/$defs/clue",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "story": {
+          "description": "The changes of the queue the statement tells, in its order, on an open line, which the goal of a queue plays after the clues: each name given on a place, hidden on a \"?\" or, for one that joins, waiting in Pip's box. A story the queue cannot play — a name that leaves or passes out of the queue, the first that passes, a name that joins in the queue or with no empty place behind it — is refused.",
+          "type": "array",
+          "items": {
+            "description": "A change.",
+            "$ref": "#/$defs/change",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "gears": {
+          "description": "The gears of the line, on an open line: a gear on each place, each touching the next but where the statement leaves a gap, one of them the driver, which turns the others. Gears that touch turn opposite ways, and a gear that nothing turns stands still.",
+          "type": "object",
+          "properties": {
+            "driver": {
+              "description": "The place of the gear that turns.",
+              "$ref": "#/$defs/place"
+            },
+            "way": {
+              "description": "The way the driver turns; not told where left out, as Mo turns gear D.",
+              "type": "string",
+              "enum": [
+                "clockwise",
+                "anticlockwise"
+              ]
+            },
+            "apart": {
+              "description": "The places whose gear does not touch the next one, each once, never the last place: a gear in the row with a gap before it, or standing apart.",
+              "type": "array",
+              "items": {
+                "description": "A place, by its number.",
+                "$ref": "#/$defs/place"
+              },
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true
+            },
+            "looks": {
+              "description": "How each gear looks, one for each of the line's places, from its first place on, as the statement draws them; letters on every gear or on none, each letter once. Where left out, or where a gear has no letter, the widget names the gears by their places' numbers.",
+              "type": "array",
+              "items": {
+                "description": "How a gear looks: its colour, its letter, or both.",
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "description": "The gear's colour.",
+                    "enum": [
+                      "red",
+                      "orange",
+                      "yellow",
+                      "green",
+                      "blue",
+                      "purple",
+                      "pink",
+                      "white"
+                    ]
+                  },
+                  "letter": {
+                    "description": "The letter the statement names the gear by, in the lesson's language, as \"A\": 1 to 2 characters, not only spaces; the widget lays it on the gear's hub.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2,
+                    "pattern": "\\S"
+                  }
+                },
+                "minProperties": 1,
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 101,
+              "anyOf": [
+                {
+                  "description": "A letter on every gear.",
+                  "items": {
+                    "description": "A gear with its letter.",
+                    "properties": {
+                      "color": {
+                        "description": "Its colour."
+                      },
+                      "letter": {
+                        "description": "Its letter."
+                      }
+                    },
+                    "required": [
+                      "letter"
+                    ],
+                    "unevaluatedProperties": false
+                  }
+                },
+                {
+                  "description": "A letter on no gear.",
+                  "items": {
+                    "description": "A gear with no letter.",
+                    "not": {
+                      "description": "One with a letter.",
+                      "properties": {
+                        "letter": {
+                          "description": "Its letter."
+                        }
+                      },
+                      "required": [
+                        "letter"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "driver"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "required": [
@@ -240,6 +718,594 @@
               "sides"
             ]
           }
+        },
+        {
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "A ring.",
+                "const": true
+              },
+              "room": {
+                "description": "Room given."
+              }
+            },
+            "required": [
+              "closed",
+              "room"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "A ring.",
+                "const": true
+              },
+              "notebook": {
+                "description": "A notebook's room given."
+              }
+            },
+            "required": [
+              "closed",
+              "notebook"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "A ring.",
+                "const": true
+              },
+              "clues": {
+                "description": "Clues given."
+              }
+            },
+            "required": [
+              "closed",
+              "clues"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "A ring.",
+                "const": true
+              },
+              "story": {
+                "description": "A story given."
+              }
+            },
+            "required": [
+              "closed",
+              "story"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "A ring.",
+                "const": true
+              },
+              "gears": {
+                "description": "Gears given."
+              }
+            },
+            "required": [
+              "closed",
+              "gears"
+            ]
+          }
+        },
+        {
+          "description": "The option \"It cannot be told\" in Pip's box where the line's things name it.",
+          "not": {
+            "properties": {
+              "things": {
+                "description": "Naming the option.",
+                "not": {
+                  "description": "Naming no option.",
+                  "propertyNames": {
+                    "description": "Another ID.",
+                    "not": {
+                      "const": "untold"
+                    }
+                  }
+                }
+              },
+              "box": {
+                "description": "A box without it.",
+                "not": {
+                  "description": "Holding the option.",
+                  "contains": {
+                    "description": "The option.",
+                    "const": "untold"
+                  }
+                }
+              }
+            },
+            "required": [
+              "things"
+            ]
+          }
+        },
+        {
+          "description": "The option \"It cannot be told\" in Pip's box only where the line's things name it.",
+          "not": {
+            "properties": {
+              "box": {
+                "description": "Holding the option.",
+                "contains": {
+                  "description": "The option.",
+                  "const": "untold"
+                }
+              },
+              "things": {
+                "description": "Things that do not name it.",
+                "propertyNames": {
+                  "description": "Another ID.",
+                  "not": {
+                    "const": "untold"
+                  }
+                }
+              }
+            },
+            "required": [
+              "box"
+            ]
+          }
+        }
+      ]
+    },
+    "thing-id": {
+      "description": "The ID of a thing the line's things name: kebab-case, at most 12 characters, so that a state that names it keeps within the limit of work; its part in Pip's box is \"box-<id>\".",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 12
+    },
+    "untold": {
+      "description": "The option \"It cannot be told\" of Pip's box: its words, in the lesson's language, which the panel draws in its cell, 1 to 32 characters, not only spaces. No place holds it; a tap with no place chosen chooses it, and a goal of a queue whose key is untold is met by it alone.",
+      "type": "object",
+      "properties": {
+        "words": {
+          "description": "The words, as \"It cannot be told\".",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "words"
+      ]
+    },
+    "thing": {
+      "description": "How a thing looks — a bead, a shape, a card with a number or a picture —, and the letter a notebook writes it by, where the lesson gives one.",
+      "properties": {
+        "letter": {
+          "description": "The letter a notebook writes the thing by, in the lesson's language, as \"R\" for a red bead: 1 to 2 characters, not only spaces; the widget lays it under each place of a row that holds the thing. None where left out.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2,
+          "pattern": "\\S"
+        }
+      },
+      "oneOf": [
+        {
+          "description": "A bead of a colour.",
+          "type": "object",
+          "properties": {
+            "bead": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "bead"
+          ]
+        },
+        {
+          "description": "A shape of a colour.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "description": "The shape.",
+              "enum": [
+                "circle",
+                "square",
+                "triangle",
+                "diamond",
+                "star",
+                "moon",
+                "heart"
+              ]
+            },
+            "color": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "shape",
+            "color"
+          ]
+        },
+        {
+          "description": "A card with a number in figures.",
+          "type": "object",
+          "properties": {
+            "card": {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "dots": {
+              "description": "Not in dots; the same where left out.",
+              "const": false
+            }
+          },
+          "required": [
+            "card"
+          ]
+        },
+        {
+          "description": "A card with a number in dots, at most what a child counts at a glance.",
+          "type": "object",
+          "properties": {
+            "card": {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "dots": {
+              "description": "In dots.",
+              "const": true
+            }
+          },
+          "required": [
+            "card",
+            "dots"
+          ]
+        },
+        {
+          "description": "A picture of the set, with a name where it is a child or an animal of a queue.",
+          "type": "object",
+          "properties": {
+            "picture": {
+              "description": "The picture.",
+              "enum": [
+                "balloon",
+                "bell",
+                "bicycle",
+                "boat",
+                "bus",
+                "car",
+                "drum",
+                "flag",
+                "gift",
+                "helicopter",
+                "kite",
+                "robot",
+                "ship",
+                "teddy-bear",
+                "tractor",
+                "trophy",
+                "trumpet",
+                "dress",
+                "t-shirt",
+                "lemon",
+                "pear",
+                "maple-leaf",
+                "rock",
+                "shell",
+                "house",
+                "tent",
+                "juice-box",
+                "girl",
+                "boy",
+                "bear",
+                "camel",
+                "chick",
+                "cow",
+                "crab",
+                "duck",
+                "elephant",
+                "fox",
+                "frog",
+                "giraffe",
+                "goat",
+                "grasshopper",
+                "hedgehog",
+                "kangaroo",
+                "koala",
+                "monkey",
+                "owl",
+                "panda",
+                "pig",
+                "rabbit",
+                "sheep",
+                "tiger",
+                "zebra",
+                "egg",
+                "cake",
+                "pie",
+                "apple",
+                "banana",
+                "peach",
+                "strawberry",
+                "hat",
+                "boot",
+                "scarf",
+                "rocket",
+                "nesting-doll",
+                "guitar",
+                "basketball",
+                "brick",
+                "cat",
+                "mouse",
+                "alarm-clock",
+                "paperclip",
+                "key",
+                "pencil",
+                "crayon",
+                "ruler",
+                "carrot",
+                "pineapple",
+                "teapot",
+                "cup",
+                "spoon",
+                "basket",
+                "melon",
+                "potato",
+                "cucumber",
+                "onion",
+                "book",
+                "notebook"
+              ]
+            },
+            "name": {
+              "description": "The name under the picture, in the module's language, as \"Eva\", not only spaces; none where left out.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "picture"
+          ]
+        }
+      ]
+    },
+    "clue": {
+      "description": "A clue of the statement that places names of the queue, each name a thing with a name given on a place or hidden in Pip's box; the front of the queue is the line's first place.",
+      "oneOf": [
+        {
+          "description": "The name stands on one of the places: Abi is first.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most 24 characters, never given, a name given on its place, or one-each, two names on one place.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 24,
+              "not": {
+                "description": "A word the kind names its own clues by.",
+                "enum": [
+                  "given",
+                  "one-each"
+                ]
+              }
+            },
+            "name": {
+              "description": "The name.",
+              "$ref": "#/$defs/thing-id"
+            },
+            "at": {
+              "description": "The places, by their numbers.",
+              "type": "array",
+              "items": {
+                "description": "A place, by its number.",
+                "$ref": "#/$defs/place"
+              },
+              "minItems": 1,
+              "maxItems": 101,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "at"
+          ]
+        },
+        {
+          "description": "The name stands on none of the places: Kim is not first.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most 24 characters, never given, a name given on its place, or one-each, two names on one place.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 24,
+              "not": {
+                "description": "A word the kind names its own clues by.",
+                "enum": [
+                  "given",
+                  "one-each"
+                ]
+              }
+            },
+            "name": {
+              "description": "The name.",
+              "$ref": "#/$defs/thing-id"
+            },
+            "not": {
+              "description": "The places, by their numbers.",
+              "type": "array",
+              "items": {
+                "description": "A place, by its number.",
+                "$ref": "#/$defs/place"
+              },
+              "minItems": 1,
+              "maxItems": 101,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "not"
+          ]
+        },
+        {
+          "description": "The first name stands nearer the front than the second: Ike stands behind Fay, Zak is older than Ren where the oldest stands first.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most 24 characters, never given, a name given on its place, or one-each, two names on one place.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 24,
+              "not": {
+                "description": "A word the kind names its own clues by.",
+                "enum": [
+                  "given",
+                  "one-each"
+                ]
+              }
+            },
+            "before": {
+              "description": "The two names, the one in front first.",
+              "type": "array",
+              "prefixItems": [
+                {
+                  "description": "The name in front.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                {
+                  "description": "The name behind.",
+                  "$ref": "#/$defs/thing-id"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "id",
+            "before"
+          ]
+        },
+        {
+          "description": "The first name stands on the place just in front of the second: Leo stands just in front of Eva.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most 24 characters, never given, a name given on its place, or one-each, two names on one place.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 24,
+              "not": {
+                "description": "A word the kind names its own clues by.",
+                "enum": [
+                  "given",
+                  "one-each"
+                ]
+              }
+            },
+            "just-before": {
+              "description": "The two names, the one in front first.",
+              "type": "array",
+              "prefixItems": [
+                {
+                  "description": "The name in front.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                {
+                  "description": "The name behind.",
+                  "$ref": "#/$defs/thing-id"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "id",
+            "just-before"
+          ]
+        }
+      ]
+    },
+    "change": {
+      "description": "A change of the queue, by the name it moves: the queue is the names side by side from the line's first place that holds a name or a \"?\", with only empty places behind it.",
+      "oneOf": [
+        {
+          "description": "The name leaves the queue, and those behind it move up a place.",
+          "type": "object",
+          "properties": {
+            "leaves": {
+              "description": "The name.",
+              "$ref": "#/$defs/thing-id"
+            }
+          },
+          "required": [
+            "leaves"
+          ]
+        },
+        {
+          "description": "The name, waiting in Pip's box, joins on the first empty place behind the queue.",
+          "type": "object",
+          "properties": {
+            "joins": {
+              "description": "The name.",
+              "$ref": "#/$defs/thing-id"
+            }
+          },
+          "required": [
+            "joins"
+          ]
+        },
+        {
+          "description": "The name swaps places with the one just in front of it.",
+          "type": "object",
+          "properties": {
+            "passes": {
+              "description": "The name.",
+              "$ref": "#/$defs/thing-id"
+            }
+          },
+          "required": [
+            "passes"
+          ]
         }
       ]
     },
@@ -281,6 +1347,127 @@
             "forward",
             "back"
           ]
+        },
+        "fill": {
+          "description": "Put a thing of the box on a place.",
+          "type": "object",
+          "properties": {
+            "at": {
+              "description": "The place, by its number.",
+              "$ref": "#/$defs/place"
+            },
+            "thing": {
+              "description": "The thing of the box, by its ID.",
+              "$ref": "#/$defs/thing-id"
+            }
+          },
+          "required": [
+            "at",
+            "thing"
+          ],
+          "unevaluatedProperties": false
+        },
+        "choose": {
+          "description": "The thing of the box, by its ID.",
+          "$ref": "#/$defs/thing-id"
+        },
+        "suppose": {
+          "description": "Suppose a part that repeats, the names on the \"?\" of a queue, or the ways of the gears.",
+          "oneOf": [
+            {
+              "description": "A part that repeats, where the line gives things on its places.",
+              "type": "object",
+              "properties": {
+                "part": {
+                  "description": "The part supposed: 1 to 4 things of the line, by their IDs, in the order it repeats from the line's first place.",
+                  "type": "array",
+                  "items": {
+                    "description": "A thing of the part, by its ID.",
+                    "$ref": "#/$defs/thing-id"
+                  },
+                  "minItems": 1,
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "part"
+              ]
+            },
+            {
+              "description": "A queue, where the line's names make one with names hidden on its \"?\".",
+              "type": "object",
+              "properties": {
+                "queue": {
+                  "description": "The names hidden in Pip's box, each once, as many as the line's \"?\", in the order they stand on them, front first.",
+                  "type": "array",
+                  "items": {
+                    "description": "A name hidden in Pip's box, by its thing's ID.",
+                    "$ref": "#/$defs/thing-id"
+                  },
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "queue"
+              ]
+            },
+            {
+              "description": "The ways of the gears, where the line has gears.",
+              "type": "object",
+              "properties": {
+                "ways": {
+                  "description": "A way for each gear, one for each of the line's places, from its first place on: clockwise, anticlockwise or still, the driver's among them.",
+                  "type": "array",
+                  "items": {
+                    "description": "A gear's way.",
+                    "type": "string",
+                    "enum": [
+                      "clockwise",
+                      "anticlockwise",
+                      "still"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 101
+                }
+              },
+              "required": [
+                "ways"
+              ]
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        "change": {
+          "description": "Change the queue.",
+          "$ref": "#/$defs/change",
+          "unevaluatedProperties": false
+        },
+        "turn": {
+          "description": "Mark the way a gear turns.",
+          "type": "object",
+          "properties": {
+            "at": {
+              "description": "The gear's place, by its number.",
+              "$ref": "#/$defs/place"
+            },
+            "way": {
+              "description": "The way it turns.",
+              "type": "string",
+              "enum": [
+                "clockwise",
+                "anticlockwise",
+                "still"
+              ]
+            }
+          },
+          "required": [
+            "at",
+            "way"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -311,6 +1498,132 @@
         "at": {
           "description": "The place the jumper stands on.",
           "$ref": "#/$defs/place"
+        },
+        "filled": {
+          "description": "The things put on places, each by the place's number with the thing's ID, the places in ascending order.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A place's number.",
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "additionalProperties": {
+            "description": "The thing on the place.",
+            "$ref": "#/$defs/thing-id"
+          }
+        },
+        "chosen": {
+          "description": "The thing of the box chosen, or null where none is.",
+          "oneOf": [
+            {
+              "description": "The thing chosen.",
+              "$ref": "#/$defs/thing-id"
+            },
+            {
+              "description": "No thing chosen.",
+              "type": "null"
+            }
+          ]
+        },
+        "supposed": {
+          "description": "The supposition made last, or null where none is.",
+          "oneOf": [
+            {
+              "description": "A part that repeats, supposed.",
+              "type": "object",
+              "properties": {
+                "part": {
+                  "description": "The part, by its things' IDs.",
+                  "type": "array",
+                  "items": {
+                    "description": "A thing of the part, by its ID.",
+                    "$ref": "#/$defs/thing-id"
+                  },
+                  "minItems": 1,
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "part"
+              ]
+            },
+            {
+              "description": "A queue supposed on the \"?\".",
+              "type": "object",
+              "properties": {
+                "queue": {
+                  "description": "The names, front first, by their things' IDs.",
+                  "type": "array",
+                  "items": {
+                    "description": "A name hidden in Pip's box, by its thing's ID.",
+                    "$ref": "#/$defs/thing-id"
+                  },
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "queue"
+              ]
+            },
+            {
+              "description": "The ways of the gears supposed.",
+              "type": "object",
+              "properties": {
+                "ways": {
+                  "description": "A way for each gear, from the line's first place.",
+                  "type": "array",
+                  "items": {
+                    "description": "A gear's way.",
+                    "type": "string",
+                    "enum": [
+                      "clockwise",
+                      "anticlockwise",
+                      "still"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 101
+                }
+              },
+              "required": [
+                "ways"
+              ]
+            },
+            {
+              "description": "No supposition.",
+              "type": "null"
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        "queue": {
+          "description": "The names of the queue now, front first, from the queue's front place on.",
+          "type": "array",
+          "items": {
+            "description": "A name.",
+            "$ref": "#/$defs/thing-id"
+          },
+          "uniqueItems": true
+        },
+        "turns": {
+          "description": "The ways marked on the gears, each by the place's number with its way, the places in ascending order.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A place's number.",
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "additionalProperties": {
+            "description": "The way marked on the gear.",
+            "type": "string",
+            "enum": [
+              "clockwise",
+              "anticlockwise",
+              "still"
+            ]
+          }
         }
       },
       "required": [
@@ -318,17 +1631,63 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: a whole number, whatever the goal asks — the fewest moves, a count, a maximum or a minimum —, or unreachable, where no state meets the goal.",
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of Pip's box; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open.",
       "oneOf": [
         {
-          "description": "What the goal asks, a whole number.",
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
+          "description": "The key of a scene, the form of the kind solver's proof: a whole number, whatever the goal asks — the fewest moves, a count, a maximum or a minimum —, or unreachable, where no state meets the goal.",
+          "oneOf": [
+            {
+              "description": "What the goal asks, a whole number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "description": "No state of the scene's state graph meets the goal.",
+              "const": "unreachable"
+            }
+          ]
         },
         {
-          "description": "No state of the scene's state graph meets the goal.",
-          "const": "unreachable"
+          "description": "The part of Pip's box that holds the thing asked, the one ID of the key.",
+          "type": "array",
+          "items": {
+            "description": "A part of the box, \"box-<id>\".",
+            "type": "string",
+            "pattern": "^box-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        {
+          "description": "The places of the other gears that turn the same way as the one asked, each by its number, its part on the widget; none where none does.",
+          "type": "array",
+          "items": {
+            "description": "A place's part, its number.",
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        {
+          "description": "The part of the way the gear asked turns, the one ID of the key.",
+          "type": "array",
+          "items": {
+            "description": "A way's part, \"way-<way>\".",
+            "type": "string",
+            "enum": [
+              "way-clockwise",
+              "way-anticlockwise",
+              "way-still"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        {
+          "description": "The scene's clues leave the answer open: two of their solutions answer apart.",
+          "const": "untold"
         }
       ]
     }

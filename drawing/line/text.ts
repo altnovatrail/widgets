@@ -1,7 +1,18 @@
 // The drawing's words in the interface language: the parts' labels for a screen reader and the
 // log of calls, the bar's buttons and the jumps', the counters' names, what it says of a move
-// the rules refused, and what it says of the solver where a lesson's step or the tutor asks. A
-// language it lacks falls back to English.
+// the rules refused, what it says of the solver where a lesson's step or the tutor asks, and the
+// names of the things on places. A language it lacks falls back to English.
+
+import {
+  ASKED,
+  type Color,
+  type Held,
+  type Picture,
+  type Shape,
+  type Thing,
+  UNTOLD,
+} from "../../kinds/line/things.js";
+import type { Told } from "./showing.js";
 
 export type Language = "en" | "ru";
 
@@ -19,6 +30,19 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-jump": "The jumper jumps forward or back.",
     "no-back": "The jumper does not jump back here.",
     "off-line": "That jump would land off the line.",
+    given: "The row gives that place its thing.",
+    "not-in-box": "That thing is not in Pip's box.",
+    "no-part": "Suppose a part of one to four things.",
+    "no-thing": "The line has no such thing.",
+    untold: "That answer goes on no place.",
+    "no-queue": "Suppose every hidden name once, one on each question mark.",
+    "not-hidden": "That is no name hidden in Pip's box.",
+    "not-a-change": "A name leaves, joins or passes the one just in front.",
+    "not-in-queue": "That name is not in the line.",
+    first: "The first in the line passes nobody.",
+    "in-queue": "That name is in the line already.",
+    full: "There is no room left at the end of the line.",
+    "not-a-name": "Only a name joins the line.",
   },
   ru: {
     "no-place": "Такого места на линии нет.",
@@ -28,6 +52,19 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-jump": "Прыгают только вперёд или назад.",
     "no-back": "Назад здесь не прыгают.",
     "off-line": "Этот прыжок уведёт с линии.",
+    given: "Вещь на этом месте дана в ряду.",
+    "not-in-box": "Этой вещи нет в коробке Пипа.",
+    "no-part": "Часть-догадка — от одной до четырёх вещей.",
+    "no-thing": "Такой вещи на линии нет.",
+    untold: "Этот ответ не ставят на место.",
+    "no-queue": "Каждое спрятанное имя — один раз, по одному на знак вопроса.",
+    "not-hidden": "Такого спрятанного имени в коробке Пипа нет.",
+    "not-a-change": "Имя уходит, встаёт в конец или обгоняет того, кто прямо перед ним.",
+    "not-in-queue": "Этого имени нет в очереди.",
+    first: "Первый в очереди никого не обгоняет.",
+    "in-queue": "Это имя уже стоит в очереди.",
+    full: "В конце очереди места больше нет.",
+    "not-a-name": "В очередь встаёт только имя.",
   },
 };
 
@@ -40,6 +77,8 @@ const counters: Record<Language, Record<string, string>> = {
     pieces: "Pieces",
     at: "Place",
     distance: "Distance",
+    landed: "Landed on",
+    missed: "Missed",
   },
   ru: {
     posts: "Столбы",
@@ -49,6 +88,8 @@ const counters: Record<Language, Record<string, string>> = {
     pieces: "Куски",
     at: "Место",
     distance: "Расстояние",
+    landed: "Был на местах",
+    missed: "Пропущено",
   },
 };
 
@@ -77,6 +118,10 @@ const words = {
     post: "a post",
     cutAt: "cut",
     start: "the jumper's start",
+    agrees: "the part supposed agrees",
+    breaks: (name: string) => `the part supposed puts here: ${name}`,
+    tried: (name: string) => `the line tried puts here: ${name}`,
+    breaksClue: "the line tried breaks a clue here",
     gap: (a: number, b: number): string =>
       a === b ? `The gap round from ${a} back to it` : `The gap from ${a} to ${b}`,
     jumper: (n: number) => `The jumper, on place ${n}`,
@@ -85,10 +130,24 @@ const words = {
     counted: (n: number) =>
       n === 0 ? "This state is counted." : `Moves left to a state counted: ${n}`,
     noneCounted: "No state counted is left to reach.",
+    readOff: "No move here gives the answer: it is read off the row.",
     best: (n: number) => (n === 0 ? "The best is reached." : `Moves left to the best: ${n}`),
     metShort: "The goal is met, but its best is out of reach now.",
     short: "The goal can still be met, but not at its best.",
     layered: "States by moves from the start",
+    box: "Pip's box",
+    boxThing: (name: string, chosen: boolean) => `Pip's box: ${name}${chosen ? ", chosen" : ""}`,
+    between: (a: number, b: number) => `The gap between places ${a} and ${b}`,
+    picked: (place: string) => `${place}. Now tap a thing of Pip's box.`,
+    pickFirst: "Tap a place first, then a thing of Pip's box.",
+    boxKeys:
+      "The arrows go on past the places to Pip's box. Enter on a place to fill chooses it, and on a thing of the box puts it there.",
+    leave: "Leave the line",
+    leaves: (name: string) => `${name} leaves the line`,
+    nameChosen: (name: string) =>
+      `${name}. Now tap the one just in front to pass, or the button to leave the line.`,
+    changeKeys:
+      "Enter on a name chooses it; Enter then on the one just in front passes it, and the button under the line makes it leave. Enter on the first empty place behind the line, then on a name of Pip's box, makes the name join.",
   },
   ru: {
     undo: "Отменить",
@@ -114,6 +173,10 @@ const words = {
     post: "столб",
     cutAt: "распил",
     start: "старт прыгуна",
+    agrees: "часть-догадка совпадает",
+    breaks: (name: string) => `часть-догадка ставит сюда: ${name}`,
+    tried: (name: string) => `пробная очередь ставит сюда: ${name}`,
+    breaksClue: "пробная очередь здесь нарушает условие",
     gap: (a: number, b: number): string =>
       a === b ? `Промежуток по кругу от ${a} к нему же` : `Промежуток от ${a} до ${b}`,
     jumper: (n: number) => `Прыгун на месте ${n}`,
@@ -122,10 +185,25 @@ const words = {
     counted: (n: number) =>
       n === 0 ? "Это состояние засчитано." : `Осталось ходов до засчитанного: ${n}`,
     noneCounted: "Засчитанного состояния отсюда не достичь.",
+    readOff: "Ход здесь ответа не даст: его читают по ряду.",
     best: (n: number) => (n === 0 ? "Лучшее достигнуто." : `Осталось ходов до лучшего: ${n}`),
     metShort: "Цель выполнена, но лучшего теперь не достичь.",
     short: "Цель ещё выполнима, но не лучшим образом.",
     layered: "Состояния по числу ходов от начала",
+    box: "Коробка Пипа",
+    boxThing: (name: string, chosen: boolean) =>
+      `Коробка Пипа: ${name}${chosen ? ", выбрано" : ""}`,
+    between: (a: number, b: number) => `Промежуток между местами ${a} и ${b}`,
+    picked: (place: string) => `${place}. Теперь нажмите вещь в коробке Пипа.`,
+    pickFirst: "Сначала нажмите место, потом вещь в коробке Пипа.",
+    boxKeys:
+      "Стрелки ведут дальше мест к коробке Пипа. Enter на месте, которое заполняют, выбирает его, а на вещи коробки кладёт её туда.",
+    leave: "Уйти из очереди",
+    leaves: (name: string) => `${name} уходит из очереди`,
+    nameChosen: (name: string) =>
+      `${name}. Теперь нажмите того, кто прямо перед ним, — обгон, или кнопку — уйти из очереди.`,
+    changeKeys:
+      "Enter на имени выбирает его; Enter потом на том, кто прямо перед ним, — обгон, а кнопка под линией — уход. Enter на первом пустом месте за очередью, потом на имени в коробке Пипа — имя встаёт в конец.",
   },
 };
 
@@ -144,4 +222,324 @@ export function refusal(reason: string, lang: Language): string {
 /** A counter's name, the code itself for a counter the words lack. */
 export function counterName(name: string, lang: Language): string {
   return counters[lang][name] ?? name;
+}
+
+// A Russian adjective of colour agrees with its noun: masculine, feminine or neuter, by its index.
+type Gender = 0 | 1 | 2;
+
+const colourWords: Record<Language, Readonly<Record<Color, readonly [string, string, string]>>> = {
+  en: {
+    red: ["red", "red", "red"],
+    orange: ["orange", "orange", "orange"],
+    yellow: ["yellow", "yellow", "yellow"],
+    green: ["green", "green", "green"],
+    blue: ["blue", "blue", "blue"],
+    purple: ["purple", "purple", "purple"],
+    pink: ["pink", "pink", "pink"],
+    white: ["white", "white", "white"],
+  },
+  ru: {
+    red: ["красный", "красная", "красное"],
+    orange: ["оранжевый", "оранжевая", "оранжевое"],
+    yellow: ["жёлтый", "жёлтая", "жёлтое"],
+    green: ["зелёный", "зелёная", "зелёное"],
+    blue: ["синий", "синяя", "синее"],
+    purple: ["фиолетовый", "фиолетовая", "фиолетовое"],
+    pink: ["розовый", "розовая", "розовое"],
+    white: ["белый", "белая", "белое"],
+  },
+};
+
+const shapeWords: Record<Language, Readonly<Record<Shape, readonly [string, Gender]>>> = {
+  en: {
+    circle: ["circle", 0],
+    square: ["square", 0],
+    triangle: ["triangle", 0],
+    diamond: ["diamond", 0],
+    star: ["star", 0],
+    moon: ["moon", 0],
+    heart: ["heart", 0],
+  },
+  ru: {
+    circle: ["круг", 0],
+    square: ["квадрат", 0],
+    triangle: ["треугольник", 0],
+    diamond: ["ромб", 0],
+    star: ["звезда", 1],
+    moon: ["луна", 1],
+    heart: ["сердце", 2],
+  },
+};
+
+const pictureWords: Record<Language, Readonly<Record<Picture, string>>> = {
+  en: {
+    balloon: "balloon",
+    bell: "bell",
+    bicycle: "bicycle",
+    boat: "boat",
+    bus: "bus",
+    car: "car",
+    drum: "drum",
+    flag: "flag",
+    gift: "gift",
+    helicopter: "helicopter",
+    kite: "kite",
+    robot: "robot",
+    ship: "ship",
+    "teddy-bear": "teddy bear",
+    tractor: "tractor",
+    trophy: "trophy",
+    trumpet: "trumpet",
+    dress: "dress",
+    "t-shirt": "T-shirt",
+    lemon: "lemon",
+    pear: "pear",
+    "maple-leaf": "maple leaf",
+    rock: "stone",
+    shell: "shell",
+    house: "house",
+    tent: "tent",
+    "juice-box": "juice box",
+    girl: "girl",
+    boy: "boy",
+    bear: "bear",
+    camel: "camel",
+    chick: "chick",
+    cow: "cow",
+    crab: "crab",
+    duck: "duck",
+    elephant: "elephant",
+    fox: "fox",
+    frog: "frog",
+    giraffe: "giraffe",
+    goat: "goat",
+    grasshopper: "grasshopper",
+    hedgehog: "hedgehog",
+    kangaroo: "kangaroo",
+    koala: "koala",
+    monkey: "monkey",
+    owl: "owl",
+    panda: "panda",
+    pig: "pig",
+    rabbit: "rabbit",
+    sheep: "sheep",
+    tiger: "tiger",
+    zebra: "zebra",
+    egg: "egg",
+    cake: "cake",
+    pie: "pie",
+    apple: "apple",
+    banana: "banana",
+    peach: "peach",
+    strawberry: "strawberry",
+    hat: "hat",
+    boot: "boot",
+    scarf: "scarf",
+    rocket: "rocket",
+    "nesting-doll": "nesting doll",
+    guitar: "guitar",
+    basketball: "basketball",
+    brick: "brick",
+    cat: "cat",
+    mouse: "mouse",
+    "alarm-clock": "alarm clock",
+    paperclip: "paper clip",
+    key: "key",
+    pencil: "pencil",
+    crayon: "crayon",
+    ruler: "ruler",
+    carrot: "carrot",
+    pineapple: "pineapple",
+    teapot: "teapot",
+    cup: "cup",
+    spoon: "spoon",
+    basket: "basket",
+    melon: "melon",
+    potato: "potato",
+    cucumber: "cucumber",
+    onion: "onion",
+    book: "book",
+    notebook: "notebook",
+  },
+  ru: {
+    balloon: "воздушный шарик",
+    bell: "колокольчик",
+    bicycle: "велосипед",
+    boat: "лодка",
+    bus: "автобус",
+    car: "машина",
+    drum: "барабан",
+    flag: "флажок",
+    gift: "подарок",
+    helicopter: "вертолёт",
+    kite: "воздушный змей",
+    robot: "робот",
+    ship: "корабль",
+    "teddy-bear": "плюшевый мишка",
+    tractor: "трактор",
+    trophy: "кубок",
+    trumpet: "труба",
+    dress: "платье",
+    "t-shirt": "футболка",
+    lemon: "лимон",
+    pear: "груша",
+    "maple-leaf": "кленовый лист",
+    rock: "камень",
+    shell: "ракушка",
+    house: "домик",
+    tent: "палатка",
+    "juice-box": "коробка сока",
+    girl: "девочка",
+    boy: "мальчик",
+    bear: "медведь",
+    camel: "верблюд",
+    chick: "цыплёнок",
+    cow: "корова",
+    crab: "краб",
+    duck: "утка",
+    elephant: "слон",
+    fox: "лиса",
+    frog: "лягушка",
+    giraffe: "жираф",
+    goat: "коза",
+    grasshopper: "кузнечик",
+    hedgehog: "ёж",
+    kangaroo: "кенгуру",
+    koala: "коала",
+    monkey: "обезьяна",
+    owl: "сова",
+    panda: "панда",
+    pig: "свинья",
+    rabbit: "кролик",
+    sheep: "овца",
+    tiger: "тигр",
+    zebra: "зебра",
+    egg: "яйцо",
+    cake: "торт",
+    pie: "пирог",
+    apple: "яблоко",
+    banana: "банан",
+    peach: "персик",
+    strawberry: "клубника",
+    hat: "шляпа",
+    boot: "сапог",
+    scarf: "шарф",
+    rocket: "ракета",
+    "nesting-doll": "матрёшка",
+    guitar: "гитара",
+    basketball: "баскетбольный мяч",
+    brick: "кирпич",
+    cat: "кошка",
+    mouse: "мышка",
+    "alarm-clock": "будильник",
+    paperclip: "скрепка",
+    key: "ключ",
+    pencil: "карандаш",
+    crayon: "мелок",
+    ruler: "линейка",
+    carrot: "морковка",
+    pineapple: "ананас",
+    teapot: "чайник",
+    cup: "чашка",
+    spoon: "ложка",
+    basket: "корзинка",
+    melon: "дыня",
+    potato: "картошка",
+    cucumber: "огурец",
+    onion: "луковица",
+    book: "книга",
+    notebook: "тетрадь",
+  },
+};
+
+// The Russian noun for dots after a number: 1 точка, 2–4 точки, 5–20 точек, 21 точка.
+function russianDots(n: number): string {
+  const tens = n % 100;
+  const ones = n % 10;
+  if (tens >= 11 && tens <= 14) return "точек";
+  if (ones === 1) return "точка";
+  if (ones >= 2 && ones <= 4) return "точки";
+  return "точек";
+}
+
+/** What a thing is, in words: a bead by its colour, a shape with its colour, a card, a picture. */
+export function thingName(thing: Thing, lang: Language): string {
+  if ("bead" in thing) return colourWords[lang][thing.bead][1];
+  if ("shape" in thing) {
+    const [noun, gender] = shapeWords[lang][thing.shape];
+    return `${colourWords[lang][thing.color][gender]} ${noun}`;
+  }
+  if ("card" in thing) {
+    const n = thing.card;
+    if (!thing.dots) return String(n);
+    if (lang === "ru") return n === 0 ? "без точек" : `${n} ${russianDots(n)}`;
+    return n === 0 ? "no dots" : `${n} ${n === 1 ? "dot" : "dots"}`;
+  }
+  return thing.name ?? pictureWords[lang][thing.picture];
+}
+
+/**
+ * What a place or a thing of the box holds, in words: a thing by its name — a queue's name as the
+ * scene writes it —, the option "It cannot be told" by its words, the asked "?", or empty.
+ */
+export function heldName(
+  held: Held,
+  things: ReadonlyMap<string, Thing>,
+  lang: Language,
+  untold: string | null = null,
+): string {
+  if (held === null) return lang === "ru" ? "пусто" : "empty";
+  if (held === UNTOLD && untold !== null) return untold;
+  const thing = things.get(held);
+  return thing === undefined ? ASKED : thingName(thing, lang);
+}
+
+/** The words of why a step of a queue's derivation takes places from a name. */
+const reasonWords: Record<
+  Language,
+  {
+    readonly clues: (numbers: readonly number[]) => string;
+    readonly given: string;
+    readonly oneEach: string;
+    readonly step: (n: number, why: string) => string;
+    readonly stuck: (n: number, name: string) => string;
+  }
+> = {
+  en: {
+    clues: (numbers) =>
+      numbers.length === 1
+        ? `clue ${numbers[0]}`
+        : `clues ${numbers.slice(0, -1).join(", ")} and ${numbers.at(-1)}`,
+    given: "the name given on its place",
+    oneEach: "one name to a place",
+    step: (n, why) => `Step ${n}: by ${why}.`,
+    stuck: (n, name) => `Step ${n}: a try, which leaves ${name} no place.`,
+  },
+  ru: {
+    clues: (numbers) =>
+      numbers.length === 1
+        ? `условию ${numbers[0]}`
+        : `условиям ${numbers.slice(0, -1).join(", ")} и ${numbers.at(-1)}`,
+    given: "месту, где имя дано",
+    oneEach: "правилу «на месте одно имя»",
+    step: (n, why) => `Шаг ${n}: по ${why}.`,
+    stuck: (n, name) => `Шаг ${n}: проба — тогда ${name} негде встать.`,
+  },
+};
+
+/**
+ * What the bar says of a step of a queue's derivation: its number and why — the clues by their
+ * places in the statement's order, never their words, the name given, one name to a place —, or of
+ * a try the name it leaves with no place.
+ */
+export function stepLine(step: NonNullable<Told["step"]>, lang: Language): string {
+  const said = reasonWords[lang];
+  if ("stuck" in step) return said.stuck(step.n, step.stuck);
+  const numbers = step.by.filter((reason): reason is number => typeof reason === "number");
+  const why = [
+    ...(numbers.length > 0 ? [said.clues(numbers)] : []),
+    ...(step.by.includes("given") ? [said.given] : []),
+    ...(step.by.includes("one-each") ? [said.oneEach] : []),
+  ];
+  return said.step(step.n, why.join(lang === "ru" ? " и " : " and "));
 }

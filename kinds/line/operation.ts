@@ -12,11 +12,37 @@ import type { Line, State } from "./line.js";
  */
 export type Schema = { readonly [keyword: string]: Json };
 
+/**
+ * The part of a scene's schema that takes its "operations" only where they allow the named one: a
+ * not of the operation left out, since the member named beside required would leave the object
+ * open, where the conventions close every object at its place.
+ */
+export const allows = (name: string): Schema => ({
+  description: `Allowing ${name}.`,
+  not: { properties: { [name]: { description: `${name} left out.`, not: {} } } },
+});
+
 /** A number of a state, a safe integer, by the line and an operation's parameters. */
 export interface Counter<Options = unknown> {
   /** What the number counts, for the schema. */
   readonly description: string;
   value(line: Line, options: Options, state: State): number;
+  /**
+   * Whether the scene has the counter, by its line and the operation's parameters; every scene of
+   * the operation where left out. A goal that names a counter the scene lacks is refused.
+   */
+  has?(line: Line, options: Options): boolean;
+  /** Whether the widget shows it only where the scene's goal names it. */
+  readonly named?: boolean;
+}
+
+/** The counters an operation adds to a scene, by its line and parameters, with their names. */
+export function countersOf<Options>(
+  op: { readonly counters?: Readonly<Record<string, Counter<Options>>> | undefined },
+  line: Line,
+  options: Options,
+): [string, Counter<Options>][] {
+  return Object.entries(op.counters ?? {}).filter(([, c]) => c.has?.(line, options) ?? true);
 }
 
 /** A counter bound to a scene: the number of a state. */
@@ -43,6 +69,16 @@ export interface Operation<Options = unknown> {
   moves(line: Line, options: Options, state: State): readonly Json[];
   /** The counters the operation adds, by their names. */
   readonly counters?: Readonly<Record<string, Counter<Options>>>;
+  /**
+   * Whether a scene with a goal may not allow the operation: it lists no move to the search, so a
+   * state it plays is no node of the scene's graph, and the solver's showings would find none.
+   */
+  readonly goalless?: boolean;
+  /**
+   * What the reading of the operation refuses of the rest of the scene and a schema can say, each a
+   * part of the scene's schema that its root holds under allOf.
+   */
+  readonly scene?: readonly Schema[];
 }
 
 export interface Goal<Options = unknown> {

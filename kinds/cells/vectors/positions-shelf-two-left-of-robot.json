@@ -1,0 +1,90 @@
+{
+  "description": "The task positions-shelf-two-left-of-robot: seven toys on a shelf, a row, and a finger that starts on the robot, A5, with no figure drawn, and goes a strip of two arrows, left, left. It passes the rocket and lands on the trumpet, A3, the task's key; one arrow done, on the rocket, meets nothing.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 7,
+      "things": {
+        "guitar": {
+          "picture": "guitar"
+        },
+        "brick": {
+          "picture": "brick"
+        },
+        "trumpet": {
+          "picture": "trumpet"
+        },
+        "rocket": {
+          "picture": "rocket"
+        },
+        "robot": {
+          "picture": "robot"
+        },
+        "puzzle": {
+          "picture": "puzzle-piece"
+        },
+        "yo-yo": {
+          "picture": "yo-yo"
+        }
+      },
+      "holds": {
+        "A1": "guitar",
+        "A2": "brick",
+        "A3": "trumpet",
+        "A4": "rocket",
+        "A5": "robot",
+        "A6": "puzzle",
+        "A7": "yo-yo"
+      }
+    },
+    "operations": {
+      "strip": {
+        "from": "A5",
+        "arrows": ["left", "left"]
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-trumpet"],
+    "asks": "parts",
+    "witness": {
+      "at": "A3",
+      "way": ["A5", "A4"]
+    }
+  }
+}

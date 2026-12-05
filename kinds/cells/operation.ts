@@ -30,6 +30,12 @@ export interface Operation<Options = unknown> {
     };
   };
   /**
+   * The operations of the kind a scene may not allow beside this one, each by its name with why a
+   * learner could not play both: the kind refuses such a scene at this operation, and its schema
+   * says the same.
+   */
+  readonly apart?: readonly { readonly name: string; readonly why: string }[];
+  /**
    * The parameters, read as schema.options has them, by the sheet the scene has; undefined where
    * they cannot be read, with their errors added, so the parameters themselves are never undefined.
    */
@@ -61,8 +67,8 @@ export interface Goal<Options = unknown> {
   /** The goal's parameters in a scene. */
   readonly schema: Schema;
   /**
-   * The form of its key, where the goal asks measures, a key that is no one number: one more form
-   * of the kind's key beside the search core's.
+   * The form of its key, where the goal asks a key that is no one number — measures, or the part
+   * of a thing —: one more form of the kind's key beside the search core's.
    */
   readonly key?: Schema;
   /**
@@ -87,13 +93,24 @@ export interface Goal<Options = unknown> {
    * whose form key gives.
    */
   asks?(sheet: Sheet, options: Options): Ask<State>;
+  /**
+   * Whether the scene's operations, as read, lead to the goal, told off the scene with no search,
+   * and what shows it: a goal that gives it stands beside a scene's options, each of which the goal
+   * reads with the option's operations, and the one that fits is the key. Only a scene that reads
+   * is asked.
+   */
+  fits?(sheet: Sheet, options: Options): { readonly fits: boolean; readonly witness: Witness };
 }
+
+/** What shows a key read off the scene, in the kind's own form. */
+export type Witness = { readonly [member: string]: Json };
 
 /** The operations and goals of the kind, and the version of its schema they make. */
 export interface Registry {
   /**
    * The version of the kind's schema, "major.minor": a new operation or goal is the next minor
-   * version, and a change of one a scene, a move or a state already uses is the next major one.
+   * version, as is a refusal of operations together that no scene uses, and a change of one a
+   * scene, a move or a state already uses is the next major one.
    */
   readonly version: string;
   /** In the order a state's moves are listed in, and a proof's path with them. */

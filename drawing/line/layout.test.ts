@@ -12,8 +12,10 @@ import {
   crossed,
   fitOf,
   framing,
+  HAIR,
   hopAt,
   hopCurve,
+  LABEL,
   labels,
   layout,
   MARGIN,
@@ -39,6 +41,15 @@ const line = (places: number, more: Partial<Line> = {}): Line => ({
   closed: false,
   sides: null,
   posts: [],
+  things: new Map(),
+  holds: null,
+  box: [],
+  room: places,
+  notebook: false,
+  untold: null,
+  clues: [],
+  story: [],
+  gears: null,
   ...more,
 });
 
@@ -141,6 +152,36 @@ describe("the numbers of places", () => {
     // A ring's last number would stand beside its first, and is left out.
     expect(labels(line(12, { first: 1, closed: true }), 10, 20).at(-1)).toBe(false);
   });
+
+  test("stand clear of the things on places, a ring's thinned where they lie, further in", () => {
+    const plain = layout(line(6), PAGE_WIDTH);
+    expect([plain.thing, plain.numberOff]).toEqual([0, 18]);
+    const beads = layout(line(6, { holds: [null, null, null, null, null, null] }), PAGE_WIDTH);
+    // A row of things in slots of at most 64, its number under the hairline under its things.
+    expect(beads.pitch).toBe(64);
+    expect(beads.thing).toBe(46);
+    expect(beads.under).toBe(23 + HAIR);
+    expect(beads.numberOff).toBe(beads.under + 4 + LABEL / 2);
+    // The number stays within the stage, below the row.
+    const y = beads.spots[0]?.at.y as number;
+    expect(y + beads.numberOff + LABEL / 2).toBeLessThanOrEqual(beads.height);
+    expect(layout(line(6), PAGE_WIDTH).height).toBe(ROW_HEIGHT);
+    // A ring at a phone's width writes its numbers where things push them in, closer together:
+    // never more of them than with no things.
+    const written = (n: number, holds: boolean) =>
+      layout(
+        line(n, {
+          closed: true,
+          ...(holds ? { holds: Array.from({ length: n }, () => null) } : {}),
+        }),
+        PHONE_WIDTH,
+      ).labelled.filter(Boolean).length;
+    const rings = Array.from({ length: 60 }, (_, i) => [
+      written(i + 3, false),
+      written(i + 3, true),
+    ]);
+    expect(rings.every(([plain, held]) => (held as number) <= (plain as number))).toBe(true);
+  });
 });
 
 describe("a place's target", () => {
@@ -156,6 +197,15 @@ describe("a place's target", () => {
     const box = placeBox(upright, 0);
     expect(box.width).toBe(64);
     expect(nearest(upright, { x: box.x + 30, y: box.y + 10 })).toBe(0);
+  });
+
+  test("takes a touch on its number where a thing moves the number out", () => {
+    const beads = layout(line(6, { holds: [null, null, null, null, null, null] }), PAGE_WIDTH);
+    const at = beads.spots[2]?.at as { x: number; y: number };
+    expect(nearest(beads, { x: at.x, y: at.y + beads.numberOff + 2 })).toBe(2);
+    const upright = layout(line(4, { vertical: true, holds: [null, null, null, null] }), 400);
+    const low = upright.spots[0]?.at as { x: number; y: number };
+    expect(nearest(upright, { x: low.x - upright.numberOff - 2, y: low.y })).toBe(0);
   });
 
   test("reaches a finger's size at a phone's width on a row of 14 places, a ring of 34, upright 23", () => {

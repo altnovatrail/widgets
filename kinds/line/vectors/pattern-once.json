@@ -1,0 +1,42 @@
+{
+  "description": "The fork of the lesson of patterns, a necklace of eight read clockwise from the top, red, blue, yellow, yellow, red, blue, yellow and a \"?\", with a goal: its part of four is shown whole once, the second copy holding the \"?\", so the kind refuses the goal — the fork checks the circle the learner draws, never a state.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["red", "blue", "yellow", "yellow", "red", "blue", "yellow", "?"],
+      "box": ["red", "blue", "yellow"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern",
+        "message": "a part of 1 to 4 things shown whole at least twice, or cards whose numbers keep one step, shown at least twice"
+      }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 // What the engines' tests of line share: the scene vectors with a start, a move of the kind made by
 // touch on the parts the widget reports, a scene opened with its motion, and the plays of the
 // vectors, split into shares, as every kind's are in `drawing/play.engines.ts`.
-import { type Box, parts as partsOf, quiet } from "../../template/harness.ts";
+import { type Box, messages, parts as partsOf, quiet } from "../../template/harness.ts";
 import type { Page } from "../../template/host.ts";
 import {
   asGiven,
@@ -16,16 +16,30 @@ import {
   type Tab,
   weightOf,
 } from "../play.engines.ts";
-import { SAMPLE } from "./sample.ts";
+import { isDrawn, SAMPLE } from "./sample.ts";
 
 type Move = Record<string, unknown>;
 export type Vector = Played<
-  { line: { vertical?: boolean; closed?: boolean }; operations: Record<string, unknown> },
+  {
+    line: {
+      vertical?: boolean;
+      closed?: boolean;
+      first?: number;
+      holds?: readonly (string | null)[];
+      things?: Readonly<Record<string, unknown>>;
+    };
+    operations: Record<string, unknown>;
+  },
   Move
 >;
 
-/** The scene vectors of line with a start, which a learner plays, by their files' names. */
-export const vectors = playable<Vector>(new URL("../../kinds/line/vectors/", import.meta.url));
+/**
+ * The scene vectors of line with a start, which a learner plays, by their files' names, but those
+ * the drawing does not draw yet.
+ */
+export const vectors = playable<Vector>(
+  new URL("../../kinds/line/vectors/", import.meta.url),
+).filter(({ vector }) => isDrawn(vector));
 
 /** The scene vector of a file. */
 export const named = namedIn(vectors);
@@ -69,21 +83,100 @@ export async function stroke(
   await page.mouse.up();
 }
 
+/** Whether a place is one to fill on the scene's line: the "?" or empty, by what the scene gives it. */
+function toFill(scene: Vector["scene"], place: number): boolean {
+  const held = scene.line.holds?.[place - (scene.line.first ?? 0)];
+  return held === undefined || held === null || held === "?";
+}
+
 /**
  * A move of the kind as the learner makes it on the widget: a place tapped for a post, or for a cut
  * where the scene has no posts to put, else a stroke across the line there; a jump's button
- * pressed.
+ * pressed; a fill as a place tapped and then the thing in Pip's box; a choice as the thing in the
+ * box tapped. Where the scene plays fills, a tap on a place to fill chooses it, so a post there is
+ * a second tap. A supposition has no gesture — a lesson's fork plays it by its option, the tutor by
+ * its handle —, so it is the handle's call, at the version the widget last reported. A change of a
+ * queue as `change` sets it out.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
-  const at = await partsOf(page);
   const [op] = Object.keys(move) as [string];
   const inner = move[op];
+  if (op === "suppose") return suppose(page, inner);
+  if (op === "change") return change(page, scene, inner as Record<string, string>);
+  const at = await partsOf(page);
   if (op === "jump") return click(page, at.get(inner as string));
-  const place = String((inner as { at: number }).at);
+  if (op === "choose") return click(page, at.get(`box-${inner as string}`));
+  const { at: number, thing } = inner as { at: number; thing?: string };
+  const place = String(number);
+  if (op === "fill") {
+    await click(page, at.get(place));
+    return click(page, at.get(`box-${thing as string}`));
+  }
   if (op === "cut" && Object.hasOwn(scene.operations, "post")) {
     return stroke(page, scene, at.get(place), at);
   }
+  if (Object.hasOwn(scene.operations, "fill") && toFill(scene, number)) {
+    await click(page, at.get(place));
+  }
   return click(page, at.get(place));
+}
+
+/**
+ * A change of a queue by touch, its names' places read off the state the widget last reported, or
+ * off the scene before any: a name passing, a tap on it and then on the place just in front; a name
+ * leaving, a tap on it and then the button of leaving, once the widget reports it; a name joining,
+ * a tap on the first empty place behind the queue and then on the name in Pip's box.
+ */
+async function change(
+  page: Tab,
+  scene: Vector["scene"],
+  inner: Readonly<Record<string, string>>,
+): Promise<void> {
+  const line = scene.line;
+  const holds = line.holds ?? [];
+  const isName = (id: string | null | undefined) =>
+    id !== null && id !== undefined && (line.things?.[id] as { name?: string })?.name !== undefined;
+  const start = holds.findIndex(isName);
+  const front = (line.first ?? 0) + start;
+  const reported = (await messages(page)).filter((m) => m.method === "state").at(-1);
+  const kept = (reported?.params?.state as { queue?: readonly string[] } | undefined)?.queue;
+  const queue = kept ?? (holds.slice(start).filter(isName) as string[]);
+  const placeOf = (name: string) => String(front + queue.indexOf(name));
+  const at = await partsOf(page);
+  if (inner.joins !== undefined) {
+    await click(page, at.get(String(front + queue.length)));
+    return click(page, at.get(`box-${inner.joins}`));
+  }
+  const name = inner.passes ?? inner.leaves;
+  if (name === undefined || !queue.includes(name)) {
+    throw new Error(`no change of a name in the queue to make by touch: ${JSON.stringify(inner)}`);
+  }
+  await click(page, at.get(placeOf(name)));
+  if (inner.passes !== undefined) {
+    return click(page, at.get(String(front + queue.indexOf(name) - 1)));
+  }
+  await page.waitForFunction(() => {
+    const last = (globalThis as unknown as Page).host.messages
+      .filter((m) => m.method === "parts")
+      .at(-1);
+    return (last?.params?.parts as readonly { id: string }[] | undefined)?.some(
+      (p) => p.id === "leaves",
+    );
+  });
+  return click(page, (await partsOf(page)).get("leaves"));
+}
+
+/** The handle of a supposition called at the version the widget last reported, a batch of its own. */
+async function suppose(page: Tab, args: unknown): Promise<void> {
+  const reported = (await messages(page)).filter((m) => m.method === "state").at(-1);
+  const version = (reported?.params?.version as number | undefined) ?? 0;
+  const answer = await page.evaluate(
+    (params) => (globalThis as unknown as Page).host.request("call", params),
+    { handle: "suppose", arguments: args, version, batch: version + 1 },
+  );
+  if ((answer as { result?: { outcome?: string } }).result?.outcome !== "done") {
+    throw new Error(`the supposition was not made: ${JSON.stringify(answer)}`);
+  }
 }
 
 /** Opens a scene with its motion on a page with the clock, paused once the widget is ready. */

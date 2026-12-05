@@ -1,0 +1,35 @@
+{
+  "description": "Tia's tower laid with 5 bricks where the red one is fifth from the top and second from the bottom: the counts tell 6, so the kind refuses the goal, as it does a row whose thing stands elsewhere.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "vertical": true,
+      "things": {
+        "red": {
+          "shape": "square",
+          "color": "red"
+        }
+      },
+      "holds": [null, "red", null, null, null]
+    },
+    "operations": {},
+    "goal": {
+      "ends": {
+        "thing": "red",
+        "from": [2, 5]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/ends",
+        "message": "a row of 6 places, the thing given on its place 2 alone"
+      }
+    ]
+  }
+}

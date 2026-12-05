@@ -1,0 +1,153 @@
+{
+  "description": "The task balance-carrots-rabbit: one level balance, a rabbit and a carrot on the left pan, five carrots on the right. The goal asks how many carrots weigh as much as the rabbit, and the key is 4, the task's: one carrot off each pan leaves the rabbit against four carrots, a level balance that shows the count. Sharing both pans by 2 would leave a part, so the balance would not stay level, and is refused.",
+  "scene": {
+    "things": {
+      "rabbit": {
+        "picture": "rabbit"
+      },
+      "carrot": {
+        "picture": "carrot"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "rabbit"
+          },
+          {
+            "thing": "carrot"
+          }
+        ],
+        "right": [
+          {
+            "thing": "carrot",
+            "count": 5
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "count": "carrot",
+      "as": [
+        {
+          "thing": "rabbit"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "rabbit",
+              "count": 1
+            },
+            {
+              "thing": "carrot",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "carrot",
+              "count": 5
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "rabbit",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "share": 2,
+          "balance": 1
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "off": "carrot",
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "rabbit",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "carrot",
+                  "count": 4
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "rabbit",
+              "count": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [4],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "off": "carrot",
+          "balance": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "rabbit",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "carrot",
+                "count": 4
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "rabbit",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

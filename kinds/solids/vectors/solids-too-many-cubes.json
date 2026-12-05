@@ -1,0 +1,22 @@
+{
+  "description": "A row of towers of 4, 4 and 3 cubes, eleven in all, one past the kind's limit of ten: refused.",
+  "scene": {
+    "building": {
+      "rows": [[4, 4, 3]]
+    },
+    "words": {
+      "arrow": "Front"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/building/rows",
+        "message": "1 to 10 cubes in all"
+      }
+    ]
+  }
+}

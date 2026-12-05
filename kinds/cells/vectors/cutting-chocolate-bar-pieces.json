@@ -1,0 +1,53 @@
+{
+  "description": "The task cutting-chocolate-bar-pieces: a bar of chocolate, 3 by 3, broken along its thick lines: the top row one piece, three pieces of two below it. The goal asks the most parts, 4, the task's key. The thick lines are walls of a sheet only to look at, its one state the key's; paint is refused, the scene allowing no operation.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "walls": [
+        ["A1", "B1"],
+        ["A2", "B2"],
+        ["A3", "B3"],
+        ["B1", "B2"],
+        ["C1", "C2"],
+        ["B2", "B3"],
+        ["C2", "C3"]
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "parts": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paint": {
+            "cell": "A1"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {}
+      }
+    ]
+  }
+}

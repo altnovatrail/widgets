@@ -1,0 +1,49 @@
+{
+  "description": "The first three steps of the key of the lesson of patterns: red, red, blue, red, red, blue, red, red and a \"?\" on places 1 to 9, the box of red, blue and yellow under them, and room kept for 12 places, and room for the notebook's letters under the numbers, so that the row of the fourth step, three places longer and with its letters, lays every place and Pip's box where they were. No operation: the steps are the pen's. The goal asks the thing on the \"?\", the third step's answer: blue, its part of the box the key.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "room": 12,
+      "notebook": true,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["red", "red", "blue", "red", "red", "blue", "red", "red", "?"],
+      "box": ["red", "blue", "yellow"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-blue"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "part": ["red", "red", "blue"],
+        "copies": [1, 4]
+      },
+      "row": ["red", "red", "blue", "red", "red", "blue", "red", "red", "blue"]
+    }
+  }
+}

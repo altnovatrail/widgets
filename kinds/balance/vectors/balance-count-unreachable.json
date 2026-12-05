@@ -1,0 +1,75 @@
+{
+  "description": "Two pineapples against seven strawberries on a level balance, and the goal asks how many strawberries weigh as much as one pineapple: three and a half, no whole count, so no moves reach a balance that shows it and the key is unreachable, the whole state graph its witness.",
+  "scene": {
+    "things": {
+      "pineapple": {
+        "picture": "pineapple"
+      },
+      "strawberry": {
+        "picture": "strawberry"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "pineapple",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "thing": "strawberry",
+            "count": 7
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "count": "strawberry",
+      "as": [
+        {
+          "thing": "pineapple"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "pineapple",
+              "count": 2
+            }
+          ],
+          "right": [
+            {
+              "thing": "strawberry",
+              "count": 7
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "pineapple",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1]
+    },
+    "ends": []
+  }
+}

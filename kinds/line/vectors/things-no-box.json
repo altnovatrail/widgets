@@ -1,0 +1,39 @@
+{
+  "description": "A row of things with no box, whose fill and choice the kind refuses: they take their things from the box.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["red", "?", "red"]
+    },
+    "operations": {
+      "fill": {},
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/fill",
+        "message": "the line's box, whose things the operation takes"
+      },
+      {
+        "path": "/operations/choose",
+        "message": "the line's box, whose things the operation takes"
+      }
+    ]
+  }
+}

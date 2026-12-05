@@ -1,0 +1,92 @@
+{
+  "description": "The task positions-birds-between-owl-hen: seven birds in a row, a sheet of one row. The goal counts the things between the owl, A2, and the hen, A7: the duck, the parrot, the chick and the swan, 4, the task's key. A tap on the owl, counted in the task's trap of 5, meets nothing; a tap on the duck, a bird counted, meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 7,
+      "things": {
+        "penguin": {
+          "picture": "penguin"
+        },
+        "owl": {
+          "picture": "owl"
+        },
+        "duck": {
+          "picture": "duck"
+        },
+        "parrot": {
+          "picture": "parrot"
+        },
+        "chick": {
+          "picture": "chick"
+        },
+        "swan": {
+          "picture": "swan"
+        },
+        "hen": {
+          "picture": "hen"
+        }
+      },
+      "holds": {
+        "A1": "penguin",
+        "A2": "owl",
+        "A3": "duck",
+        "A4": "parrot",
+        "A5": "chick",
+        "A6": "swan",
+        "A7": "hen"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_count": {
+        "between": ["owl", "hen"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "counted": ["A3", "A4", "A5", "A6"]
+    }
+  }
+}

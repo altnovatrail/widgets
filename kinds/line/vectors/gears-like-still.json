@@ -1,0 +1,33 @@
+{
+  "description": "Five gears with a gap after the third: the question which gears turn like the fifth, which nothing turns, is refused.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "gears": {
+        "driver": 1,
+        "way": "clockwise",
+        "apart": [3]
+      }
+    },
+    "operations": {
+      "turn": {}
+    },
+    "goal": {
+      "gears": {
+        "like": 5
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/gears/like",
+        "message": "a gear that turns: nothing turns the gear on this place"
+      }
+    ]
+  }
+}

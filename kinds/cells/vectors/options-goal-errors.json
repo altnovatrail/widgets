@@ -1,0 +1,57 @@
+{
+  "description": "A goal that fails with every option names its error once, and one that fails with one option names it with the option: the thing to land on is no thing of the sheet's, and option b allows no strip.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "star": {
+          "picture": "sun"
+        }
+      },
+      "holds": {
+        "A2": "star"
+      }
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "arrows": ["right"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "paint": {
+            "color": "red"
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "moon"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strip_to/thing",
+        "message": "the ID of a thing of the sheet's things"
+      },
+      {
+        "path": "/goal/strip_to",
+        "message": "with the option b, the scene allows no operation strip, so no figure moves"
+      }
+    ]
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "description": "The task shape-sums-two-squares-of-stars: two rows, a blue star + 4 = 9 and two stars = a green square, and the \"?\" asks what two squares make. 4 off both pans of the first row leaves the star against 5, put in each star's place on the second row, which leaves 10 against the square; the square is then put by 10 in each of its places on the \"?\", which holds 10 + 10 = 20, the key, the task's.",
+  "scene": {
+    "things": {
+      "star": {
+        "shape": "star",
+        "color": "blue"
+      },
+      "square": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "star"
+          },
+          {
+            "number": 4
+          }
+        ],
+        "right": [
+          {
+            "number": 9
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "star",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "thing": "square"
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "weight": [
+        {
+          "thing": "square",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "star",
+              "count": 1
+            },
+            {
+              "number": 4
+            }
+          ],
+          "right": [
+            {
+              "number": 9
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "star",
+              "count": 2
+            }
+          ],
+          "right": [
+            {
+              "thing": "square",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "square",
+          "count": 2
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "off": 4,
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 2
+                }
+              ],
+              "right": [
+                {
+                  "thing": "square",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "square",
+              "count": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "star",
+          "balance": 2,
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                },
+                {
+                  "number": 5
+                }
+              ],
+              "right": [
+                {
+                  "thing": "square",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "square",
+              "count": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "star",
+          "balance": 2,
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "number": 10
+                }
+              ],
+              "right": [
+                {
+                  "thing": "square",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "square",
+              "count": 2
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "square",
+          "balance": "?",
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "number": 10
+                }
+              ],
+              "right": [
+                {
+                  "thing": "square",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "square",
+              "count": 1
+            },
+            {
+              "number": 10
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "square",
+          "balance": "?",
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "number": 10
+                }
+              ],
+              "right": [
+                {
+                  "thing": "square",
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "number": 20
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [20],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "off": 4,
+          "balance": 1
+        },
+        {
+          "swap": "star",
+          "balance": 2,
+          "by": 1
+        },
+        {
+          "swap": "star",
+          "balance": 2,
+          "by": 1
+        },
+        {
+          "swap": "square",
+          "balance": "?",
+          "by": 2
+        },
+        {
+          "swap": "square",
+          "balance": "?",
+          "by": 2
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "star",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "number": 5
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "number": 10
+              }
+            ],
+            "right": [
+              {
+                "thing": "square",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "number": 20
+          }
+        ]
+      }
+    ]
+  }
+}

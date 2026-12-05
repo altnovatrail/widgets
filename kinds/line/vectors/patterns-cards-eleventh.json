@@ -1,0 +1,86 @@
+{
+  "description": "The task patterns-cards-eleventh: cards 1, 2, 3, 4, 1, 2, 3, 4 on places 1 to 8, places 9 and 10 empty and the \"?\" on place 11, a place past the row; the box of the four cards fills them. The key is 3, the task's key; a 4 on the \"?\" meets nothing, a 3 there meets the goal, whatever the empty places hold.",
+  "scene": {
+    "line": {
+      "places": 11,
+      "first": 1,
+      "things": {
+        "c1": {
+          "card": 1
+        },
+        "c2": {
+          "card": 2
+        },
+        "c3": {
+          "card": 3
+        },
+        "c4": {
+          "card": 4
+        }
+      },
+      "holds": ["c1", "c2", "c3", "c4", "c1", "c2", "c3", "c4", null, null, "?"],
+      "box": ["c1", "c2", "c3", "c4"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 11,
+            "thing": "c4"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "11": "c4"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 11,
+            "thing": "c3"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "11": "c3"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["c1", "c2", "c3", "c4"],
+        "copies": [1, 5]
+      },
+      "row": ["c1", "c2", "c3", "c4", "c1", "c2", "c3", "c4", "c1", "c2", "c3"]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "description": "An invalid goal of the parts beside: the letter P lies on two cells, A1 and B2, of two parts, so whose part the goal asks is not told. The kind names the error at the thing and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "walls": [["A1", "A2"], ["A1", "B1"]],
+      "things": {
+        "p": {
+          "letter": "P"
+        }
+      },
+      "holds": {
+        "A1": "p",
+        "B2": "p"
+      }
+    },
+    "operations": {},
+    "goal": {
+      "parts_beside": {
+        "thing": "p"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/parts_beside/thing",
+        "message": "a thing that one cell holds, so that where it lies is told"
+      }
+    ]
+  }
+}

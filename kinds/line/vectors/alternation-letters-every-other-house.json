@@ -1,0 +1,98 @@
+{
+  "description": "The task alternation-letters-every-other-house: 9 houses, Leo from house 1, skipping one house each time to the end. The key is 4, the fewest houses with no letter, the task's key: 2, 4, 6 and 8.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1
+    },
+    "operations": {
+      "jump": {
+        "from": 1,
+        "step": 2
+      }
+    },
+    "goal": {
+      "counters": {
+        "min": "missed"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "at": 1
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 3
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 5
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 7
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 9
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "min",
+    "witness": {
+      "path": [
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "at": 9
+      }
+    ]
+  }
+}

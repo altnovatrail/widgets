@@ -1,0 +1,136 @@
+{
+  "description": "The task positions-map-left-down-down: a map of 4 by 4 squares, each with a thing, and a finger that starts on the tent, B3, and goes a strip of three arrows, left, down, down. It passes the cactus and the tulip and lands on the island, D2, the task's key; two arrows done, on the tulip, meet nothing.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "tree": {
+          "picture": "tree"
+        },
+        "house": {
+          "picture": "house"
+        },
+        "palm-tree": {
+          "picture": "palm-tree"
+        },
+        "castle": {
+          "picture": "castle"
+        },
+        "rock": {
+          "picture": "rock"
+        },
+        "cactus": {
+          "picture": "cactus"
+        },
+        "tent": {
+          "picture": "tent"
+        },
+        "fir-tree": {
+          "picture": "fir-tree"
+        },
+        "mushroom": {
+          "picture": "mushroom"
+        },
+        "tulip": {
+          "picture": "tulip"
+        },
+        "rose": {
+          "picture": "rose"
+        },
+        "mountain": {
+          "picture": "mountain"
+        },
+        "snowman": {
+          "picture": "snowman"
+        },
+        "island": {
+          "picture": "island"
+        },
+        "sunflower": {
+          "picture": "sunflower"
+        },
+        "moon": {
+          "picture": "moon"
+        }
+      },
+      "holds": {
+        "A1": "tree",
+        "A2": "house",
+        "A3": "palm-tree",
+        "A4": "castle",
+        "B1": "rock",
+        "B2": "cactus",
+        "B3": "tent",
+        "B4": "fir-tree",
+        "C1": "mushroom",
+        "C2": "tulip",
+        "C3": "rose",
+        "C4": "mountain",
+        "D1": "snowman",
+        "D2": "island",
+        "D3": "sunflower",
+        "D4": "moon"
+      }
+    },
+    "operations": {
+      "strip": {
+        "from": "B3",
+        "arrows": ["left", "down", "down"]
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-island"],
+    "asks": "parts",
+    "witness": {
+      "at": "D2",
+      "way": ["B3", "B2", "C2"]
+    }
+  }
+}

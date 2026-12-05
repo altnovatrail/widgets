@@ -213,24 +213,53 @@ const GAP = 2;
 /** The room a card leaves beside its lines of words, in CSS px. */
 const MARGIN = 2;
 
-// How wide a character is reckoned, in its type's size: a little more than the widest of its class
-// in the system's faces in the three engines at the weights of a card's lines (measurements 8.1).
-const NARROW = new Set(Array.from("iljtfr.,:;'!|()[]-"));
-const WIDE = new Set(Array.from("mwMW@%&"));
-const CYRILLIC_WIDE = new Set(Array.from("ЖМШЩЫЮФ"));
+/** A class of characters reckoned alike: its name, its characters and its width. */
+export interface TypeClass {
+  readonly name: string;
+  readonly characters: string;
+  /** In the type's size: a little more than the widest of the class in the faces measured. */
+  readonly reckoned: number;
+}
+
+/**
+ * The classes a character is reckoned by, a little wider than the widest of each in the system's
+ * faces at the weights and sizes of a card's lines, in the three engines and on an iPhone, an iPad
+ * and an Android phone (measurements 8.1, 8.2): Apple's own face, the widest, sets most. Each lists
+ * every character it holds, but the last two, which hold every character of no class above, the
+ * basic plane's and those past it, and list a few to measure; any other character is reckoned
+ * wider than every letter. The page that measures a device's faces measures these very characters.
+ */
+export const TYPE_CLASSES: readonly TypeClass[] = [
+  { name: "space", characters: " ", reckoned: 0.34 },
+  { name: "narrow", characters: "iljtfr.,:;'!|()[]-", reckoned: 0.52 },
+  { name: "Latin lower case", characters: "abcdeghknopqsuvxyz", reckoned: 0.68 },
+  { name: "wide Latin", characters: "mwMW@%&", reckoned: 1.07 },
+  {
+    name: "Latin upper case and digits",
+    characters: "ABCDEFGHIJKLNOPQRSTUVXYZ0123456789?",
+    reckoned: 0.82,
+  },
+  { name: "Cyrillic lower case", characters: "абвгдеёжзийклмнопрстуфхцчшщъыьэюя", reckoned: 0.95 },
+  { name: "Cyrillic upper case", characters: "АБВГДЕЁЗИЙКЛНОПРСТУХЦЧЪЬЭЯ", reckoned: 0.86 },
+  { name: "wide Cyrillic", characters: "ЖМШЩЫЮФ", reckoned: 1.1 },
+  { name: "others", characters: "—…«»✓✗", reckoned: 1.12 },
+  { name: "past the basic plane", characters: "🍎🐱🎈🌟", reckoned: 1.5 },
+];
+
+const LISTED = TYPE_CLASSES.length - 2;
+const RECKONED = new Map(
+  TYPE_CLASSES.slice(0, LISTED).flatMap((c) =>
+    Array.from(c.characters, (character) => [character, c.reckoned] as const),
+  ),
+);
 
 /** How wide a character is reckoned, in its type's size. */
 export function advance(character: string): number {
-  if (character === " ") return 0.34;
-  if (NARROW.has(character)) return 0.36;
-  if (WIDE.has(character)) return 0.86;
-  if (/^[a-z]$/.test(character)) return 0.58;
-  if (/^[A-Z0-9?]$/.test(character)) return 0.7;
-  if (CYRILLIC_WIDE.has(character)) return 1;
-  if (/^[а-яё]$/.test(character)) return 0.86;
-  if (/^[А-ЯЁ]$/.test(character)) return 0.82;
+  const listed = RECKONED.get(character);
+  if (listed !== undefined) return listed;
   // A character past the basic plane, as an emoji, is reckoned wider than any letter.
-  return (character.codePointAt(0) ?? 0) > 0xffff ? 1.3 : 1.04;
+  const past = (character.codePointAt(0) ?? 0) > 0xffff;
+  return (TYPE_CLASSES[past ? LISTED + 1 : LISTED] as TypeClass).reckoned;
 }
 
 /** How wide a text is reckoned, in its type's size. */
@@ -320,6 +349,17 @@ const TASK: Readonly<Record<Device, { readonly size: number; readonly pad: numbe
   ipad: { size: 15, pad: 12 },
   phone: { size: 11.5, pad: 6 },
 };
+
+/** Every size of type a card's lines are laid at, a card's ID, its words and a task's text, in CSS px. */
+export function typeSizes(): number[] {
+  const sizes = [
+    ...Object.values(CARD_SIZES).flatMap((d) =>
+      Object.values(d).flatMap((s) => [s.label, s.words]),
+    ),
+    ...Object.values(TASK).map((t) => t.size),
+  ];
+  return [...new Set(sizes)].sort((a, b) => a - b);
+}
 
 /**
  * The box of a card of a task as wide as the panel gives it, a large creature's card at least,

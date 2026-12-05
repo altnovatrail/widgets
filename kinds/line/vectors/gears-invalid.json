@@ -1,0 +1,44 @@
+{
+  "description": "Gears the kind refuses: on a ring, the driver on no place, a driver that stands still, and a gap after the last place.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "closed": true,
+      "gears": {
+        "driver": 5,
+        "way": "still",
+        "apart": [4]
+      }
+    },
+    "operations": {},
+    "goal": {
+      "gears": {
+        "like": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/gears",
+        "message": "gears in a chain on an open line, never a ring"
+      },
+      {
+        "path": "/line/gears/driver",
+        "message": "a whole number from 1 to 4"
+      },
+      {
+        "path": "/line/gears/way",
+        "message": "clockwise or anticlockwise: the way the driver turns"
+      },
+      {
+        "path": "/line/gears/apart/0",
+        "message": "a whole number from 1 to 3"
+      }
+    ]
+  }
+}

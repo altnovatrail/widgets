@@ -1,24 +1,43 @@
 // What the drawing of line shows, worked out from the scene and the state alone: the posts, the
 // gaps between neighbouring posts, the cuts, the jumper with its start, the stretch a goal asks
-// posts on, and the counters with the values a goal asks of them; and the parts the stage lays —
-// each place, each gap and the jumper —, their IDs, labels, looks and boxes. Nothing here names
-// the DOM.
+// posts on, the counters with the values a goal asks of them, what each place holds where the
+// line has things — on a queue that changes, the queue the state keeps —, and the part or the
+// queue supposed with what it gives; and the parts the stage lays — each place, each gap and the
+// jumper —, their IDs, labels, looks and boxes, a line of things its gaps between neighbouring
+// places and Pip's box with each of its things too. Nothing here names the DOM.
 
+import { chosenOf, filledOf, thingAt } from "../../kinds/line/box.js";
+import { queueIn } from "../../kinds/line/change.js";
 import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
 import type { Jumper } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
 import { isPlace, type Line, placesOf, type State } from "../../kinds/line/line.js";
+import { countersOf } from "../../kinds/line/operation.js";
 import { lineCounters } from "../../kinds/line/posts.js";
+import { type Run, rowOf, runOf } from "../../kinds/line/story.js";
+import {
+  type QueueSupposition,
+  queueSupposition,
+  type Supposition,
+  supposedOf,
+  supposedQueueOf,
+  supposition,
+} from "../../kinds/line/suppose.js";
+import type { Held } from "../../kinds/line/things.js";
+import { thingCentre } from "./box.js";
 import {
   type Box,
   boxAround,
+  gapFrame,
+  holdsThings,
   JUMPER,
   type Layout,
   perch,
   placeBox,
+  type Spot,
   stretchPoints,
 } from "./layout.js";
-import { counterName, type Language, text } from "./text.js";
+import { counterName, heldName, type Language, text } from "./text.js";
 
 /** A counter as the widget shows it: its value, and what the goal asks of it. */
 export interface Counted {
@@ -44,6 +63,43 @@ export interface Picture {
   /** The stretch a goal asks a post on every place of. */
   readonly stretch?: Stretch;
   readonly counters: readonly Counted[];
+  /**
+   * What each place holds in the state, the first place's first — a thing by its ID, the asked
+   * "?" or null, empty —; null where the line names neither things nor what its places hold.
+   */
+  readonly held: readonly Held[] | null;
+  /** Whether the scene lets the learner put a thing of the box on a place, and choose one by a tap. */
+  readonly fill: boolean;
+  readonly choose: boolean;
+  /** The things of Pip's box by their IDs, in its order; none where the line has no box. */
+  readonly box: readonly string[];
+  /** The thing of the box chosen, or null. */
+  readonly chosen: string | null;
+  /** The part supposed last, with what it gives along the line, or null where none is. */
+  readonly supposed: (Supposition & { readonly part: readonly string[] }) | null;
+  /** The queue supposed last, its names on the "?" and the first clue it breaks, or null where none is. */
+  readonly tried: QueueSupposition | null;
+  /**
+   * The queue the state keeps where the scene lets the learner change it: its front place, its
+   * names front first, and how many places it may take; null where the scene plays no change.
+   */
+  readonly queue: Queued | null;
+}
+
+/** A queue that changes, as a state keeps it. */
+export interface Queued {
+  readonly front: number;
+  readonly names: readonly string[];
+  readonly room: number;
+}
+
+/**
+ * What each place holds on a queue that changes: before its front what the scene gives, then the
+ * queue's names, and on a place the queue leaves empty the thing a fill put there, if any.
+ */
+function changedRow(line: Line, run: Run, names: readonly string[], state: State): Held[] {
+  const filled = filledOf(line, state);
+  return rowOf(line, run, names).map((held, i) => held ?? filled.get(line.first + i) ?? null);
 }
 
 /** What the widget shows of a state of a scene. */
@@ -73,6 +129,11 @@ export function picture(scene: Scene, state: State): Picture {
   const targets = new Map(asked?.is.map(([, value, name]) => [name, value]));
   const measured = asked?.asks;
 
+  // The operation change reads only a line that lays a queue, so its run is never a reason here.
+  const run = named.has("change") ? (runOf(line) as Run) : undefined;
+  const names = run === undefined ? undefined : queueIn(line, run, state);
+  const part = named.has("suppose") ? supposedOf(line, state) : null;
+  const queue = named.has("suppose") ? supposedQueueOf(line, state) : null;
   const counters: Counted[] = [];
   const add = (name: string, value: number) =>
     counters.push({
@@ -88,8 +149,10 @@ export function picture(scene: Scene, state: State): Picture {
       add(name, counter.value(line, undefined, state));
   }
   for (const { op, options } of scene.operations) {
-    for (const [name, counter] of Object.entries(op.counters ?? {}))
-      add(name, counter.value(line, options, state));
+    for (const [name, counter] of countersOf(op, line, options)) {
+      if (!counter.named || targets.has(name) || measured?.name === name)
+        add(name, counter.value(line, options, state));
+    }
   }
 
   return {
@@ -102,7 +165,48 @@ export function picture(scene: Scene, state: State): Picture {
     gaps,
     ...(stretch === undefined ? {} : { stretch }),
     counters,
+    held:
+      run !== undefined && names !== undefined
+        ? changedRow(line, run, names, state)
+        : holdsThings(line)
+          ? Array.from({ length: line.places }, (_, i) => thingAt(line, state, line.first + i))
+          : null,
+    fill: named.has("fill"),
+    choose: named.has("choose"),
+    box: line.box,
+    chosen: chosenOf(line, state),
+    supposed: part === null ? null : { part, ...supposition(line, part) },
+    tried: queue === null ? null : queueSupposition(line, queue),
+    queue:
+      run === undefined || names === undefined ? null : { front: run.front, names, room: run.room },
   };
+}
+
+/** The part of a thing of Pip's box, by the thing's ID. */
+export const boxPart = (thing: string): string => `box-${thing}`;
+
+/**
+ * Whether the stage keeps room out from a line of things for posts, a cut's stroke and the
+ * jumper: where the scene plays any of them, or has posts.
+ */
+export const raised = (shown: Picture): boolean =>
+  shown.post || shown.cut || shown.jumper !== undefined || shown.line.posts.length > 0;
+
+/** The part of an item of the keys' sequence: a place by its index, or past them a thing of the box. */
+export function itemId(shown: Picture, index: number): string {
+  const places = shown.line.places;
+  return index < places
+    ? String(shown.line.first + index)
+    : boxPart(shown.box[index - places] as string);
+}
+
+/** The label of an item of the keys' sequence, as its part has it. */
+export function itemLabel(shown: Picture, index: number, lang: Language): string {
+  const places = shown.line.places;
+  if (index < places) return placeLabel(shown, shown.line.first + index, lang);
+  const thing = shown.box[index - places] as string;
+  const name = heldName(thing, shown.line.things, lang, shown.line.untold);
+  return text(lang).boxThing(name, shown.chosen === thing);
 }
 
 /** The index of a place among the line's, by its number. */
@@ -119,15 +223,42 @@ export interface StagePart {
 /** The ID of the gap between two posts. */
 export const gapId = (gap: readonly [number, number]): string => `${gap[0]}-${gap[1]}`;
 
-/** A place's label: its number, and what stands on it. */
+/** A place's label: its number, and what stands on it — its thing, the "?" or empty, a post, a cut. */
 export function placeLabel(shown: Picture, place: number, lang: Language): string {
   const said = text(lang);
+  const held = shown.held;
   const what = [
+    ...(held === null
+      ? []
+      : [heldName(held[indexOf(shown.line, place)] ?? null, shown.line.things, lang)]),
     ...(shown.posts.includes(place) ? [said.post] : []),
     ...(shown.cuts.includes(place) ? [said.cutAt] : []),
     ...(shown.jumper?.from === place ? [said.start] : []),
+    ...supposedSaid(shown, place, lang),
   ];
   return what.length === 0 ? said.place(place) : `${said.place(place)}: ${what.join(", ")}`;
+}
+
+/**
+ * What a supposition says of a place: of a queue tried, the name it puts on a "?" and whether the
+ * first clue it breaks names the place; of a part, that it agrees with the place's thing, or, where
+ * it breaks, what it puts there; nothing where it lays nothing.
+ */
+function supposedSaid(shown: Picture, place: number, lang: Language): string[] {
+  const said = text(lang);
+  const tried = shown.tried;
+  if (tried !== null) {
+    const laid = tried.laid.find((on) => on.place === place);
+    return [
+      ...(laid === undefined ? [] : [said.tried(heldName(laid.name, shown.line.things, lang))]),
+      ...(tried.breaks?.places.includes(place) === true ? [said.breaksClue] : []),
+    ];
+  }
+  const supposed = shown.supposed;
+  if (supposed === null) return [];
+  if (supposed.breaks === place)
+    return [said.breaks(heldName(supposed.puts, shown.line.things, lang))];
+  return supposed.laid.some((laid) => laid.place === place) ? [said.agrees] : [];
 }
 
 /** What a place shows, as text: a part changed where it differs. */
@@ -135,11 +266,29 @@ function placeLook(shown: Picture, place: number): string {
   const shows = [
     shown.posts.includes(place) ? "post" : "",
     shown.cuts.includes(place) ? "cut" : "",
+    shown.supposed?.breaks === place || shown.tried?.breaks?.places.includes(place) === true
+      ? "break"
+      : "",
   ];
   return shows.filter((what) => what !== "").join(" ");
 }
 
-/** The parts the stage lays: each place, each gap between posts and the jumper, by their stage boxes. */
+/** The box round two boxes. */
+const union = (a: Box, b: Box): Box =>
+  boxAround(
+    [a, b].flatMap((c) => [
+      { x: c.x, y: c.y },
+      { x: c.x + c.width, y: c.y + c.height },
+    ]),
+    0,
+  );
+
+/**
+ * The parts the stage lays, by their stage boxes: each place; on a line of things each gap between
+ * neighbouring places, round a ring the last's to the first; each gap between posts, one part with a
+ * gap between places of the same ID, its box round both; the jumper; and Pip's box with each of its
+ * things.
+ */
 export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart[] {
   const said = text(lang);
   const line = shown.line;
@@ -149,14 +298,28 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     look: placeLook(shown, spot.number),
     box: placeBox(l, i),
   }));
+  const between = new Map<string, StagePart>();
+  if (shown.held !== null) {
+    const pairs = line.closed ? l.spots.length : l.spots.length - 1;
+    for (let i = 0; i < pairs; i++) {
+      const a = (l.spots[i] as Spot).number;
+      const b = (l.spots[(i + 1) % l.spots.length] as Spot).number;
+      const id = gapId([a, b]);
+      between.set(id, { id, label: said.between(a, b), look: "", box: gapFrame(l, i).box });
+    }
+  }
   for (const gap of shown.gaps) {
-    parts.push({
-      id: gapId(gap),
+    const id = gapId(gap);
+    const box = boxAround(stretchPoints(l, indexOf(line, gap[0]), indexOf(line, gap[1])), 8);
+    const same = between.get(id);
+    between.set(id, {
+      id,
       label: said.gap(gap[0], gap[1]),
       look: "",
-      box: boxAround(stretchPoints(l, indexOf(line, gap[0]), indexOf(line, gap[1])), 8),
+      box: same === undefined ? box : union(same.box, box),
     });
   }
+  parts.push(...between.values());
   if (shown.jumper !== undefined) {
     const at = perch(l, indexOf(line, shown.jumper.at));
     const r = JUMPER.radius + 4;
@@ -167,8 +330,24 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
       box: { x: at.x - r, y: at.y - r, width: 2 * r, height: 2 * r },
     });
   }
+  const laid = l.box;
+  if (laid !== undefined) {
+    parts.push({ id: "box", label: said.box, look: "", box: laid.box });
+    shown.box.forEach((thing, i) => {
+      parts.push({
+        id: boxPart(thing),
+        label: itemLabel(shown, line.places + i, lang),
+        look: shown.chosen === thing ? "chosen" : "",
+        box: laid.cells[i] as Box,
+      });
+    });
+  }
   return parts;
 }
+
+/** Where a thing of Pip's box stands on the stage, by its index in the box. */
+export const boxCentre = (l: Layout, index: number) =>
+  l.box === undefined ? undefined : thingCentre(l.box, index);
 
 /** A counter's label and what it shows: its name, its value, and what the goal asks of it. */
 export function counterText(

@@ -1,0 +1,46 @@
+{
+  "description": "One row, two stars = 7, and the \"?\" asks the star's number: three and a half, no whole number, so no weights fit the row and the scene is refused at the balances.",
+  "scene": {
+    "things": {
+      "star": {
+        "shape": "star",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "star",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 7
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "weight": [
+        {
+          "thing": "star"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/balances",
+        "message": "balances that some weights from 1 to 99 fit"
+      }
+    ]
+  }
+}

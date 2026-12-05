@@ -1,0 +1,58 @@
+{
+  "description": "What the schema allows and the kind refuses of the goals of a side and of a building: a goal of a side whose view names its side, a side of Pip's box with no label and no caption in the words, and a view to look at that is a view asked.",
+  "scene": {
+    "building": {
+      "rows": [[2, 3, 1]]
+    },
+    "views": [
+      {
+        "id": "priya",
+        "from": "front",
+        "shows": [2, 3, 1]
+      },
+      {
+        "id": "q",
+        "from": "front",
+        "ask": true
+      }
+    ],
+    "box": [
+      {
+        "id": "back",
+        "side": "back"
+      },
+      {
+        "id": "front",
+        "side": "front",
+        "label": "front"
+      }
+    ],
+    "words": {
+      "arrow": "Front",
+      "front": "From the front"
+    },
+    "look": "q",
+    "goal": {
+      "side": "priya"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box/0",
+        "message": "a label, or the words' caption \"back\""
+      },
+      {
+        "path": "/look",
+        "message": "a view given from a side, of the building laid"
+      },
+      {
+        "path": "/goal/side",
+        "message": "a view given from a side the scene does not name"
+      }
+    ]
+  }
+}

@@ -122,7 +122,26 @@ body {
   min-height: 36px;
   cursor: pointer;
 }
+/* The place of the words: beside the buttons where 12rem are left of the bar's width, else a row of
+   its own, and as tall as the tallest of the words it keeps room for, laid hidden in the same place
+   of a grid, so that what is said never changes the widget's height. */
+.bar .said {
+  display: grid;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
 .bar .status,
+.bar .room {
+  grid-area: 1 / 1;
+}
+.bar .room {
+  display: grid;
+  visibility: hidden;
+}
+.bar .room p {
+  grid-area: 1 / 1;
+}
+.bar .said p,
 .bar .solver {
   margin: 0;
   font-size: 0.9rem;

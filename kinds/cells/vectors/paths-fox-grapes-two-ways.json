@@ -1,0 +1,214 @@
+{
+  "description": "The task paths-fox-grapes-two-ways: a board of 4 by 4 of rooms, the fox a step on D1, the grapes on A4, sixteen doors and a wall on every other side. Two ways reach the grapes: along the bottom and up through the middle in 10 steps, and right, up, left, up two and right three along the top in 8, the fewest, the task's key. A step through the wall up from D1 is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "doors": [
+        ["D1", "D2"],
+        ["C2", "D2"],
+        ["C1", "C2"],
+        ["B1", "C1"],
+        ["A1", "B1"],
+        ["A1", "A2"],
+        ["A2", "A3"],
+        ["A3", "A4"],
+        ["D2", "D3"],
+        ["D3", "D4"],
+        ["C4", "D4"],
+        ["C3", "C4"],
+        ["B3", "C3"],
+        ["B2", "B3"],
+        ["A2", "B2"],
+        ["B3", "B4"]
+      ],
+      "things": {
+        "grapes": {
+          "picture": "grapes"
+        }
+      },
+      "holds": {
+        "A4": "grapes"
+      }
+    },
+    "operations": {
+      "step": {
+        "cell": "D1"
+      }
+    },
+    "goal": {
+      "step_on": {
+        "cell": "A4"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "D1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "C1"
+          }
+        },
+        "refused": "wall"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A4"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "witness": {
+      "path": [
+        {
+          "step": {
+            "to": "D2"
+          }
+        },
+        {
+          "step": {
+            "to": "C2"
+          }
+        },
+        {
+          "step": {
+            "to": "C1"
+          }
+        },
+        {
+          "step": {
+            "to": "B1"
+          }
+        },
+        {
+          "step": {
+            "to": "A1"
+          }
+        },
+        {
+          "step": {
+            "to": "A2"
+          }
+        },
+        {
+          "step": {
+            "to": "A3"
+          }
+        },
+        {
+          "step": {
+            "to": "A4"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "step_at": "A4"
+      }
+    ]
+  }
+}

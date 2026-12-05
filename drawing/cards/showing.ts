@@ -101,7 +101,7 @@ export function panelMarks(
 export interface AnswerShown {
   /** The cards that meet the goal, by their IDs, as the scene's key gives them. */
   readonly parts: readonly string[];
-  /** Each cell of the table, by its part's ID, and whether its card fits its column's sign. */
+  /** Each cell of the table, by its part's ID, and whether its card meets its column's condition. */
   readonly cells: readonly { readonly id: string; readonly fits: boolean }[];
 }
 

@@ -1,0 +1,80 @@
+{
+  "description": "The task balance-pear-apple: one balance, a pear on the left pan, which is lower, an apple and a banana on the right. The goal asks the heaviest, and the key is the pear's option, the task's Pear. A tap on the banana meets nothing.",
+  "scene": {
+    "things": {
+      "pear": {
+        "picture": "pear"
+      },
+      "apple": {
+        "picture": "apple"
+      },
+      "banana": {
+        "picture": "banana"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "pear"
+          }
+        ],
+        "right": [
+          {
+            "thing": "apple"
+          },
+          {
+            "thing": "banana"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["pear", "apple", "same", "untold", "banana"],
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "banana"
+        },
+        "state": {
+          "chosen": "banana"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "pear"
+        },
+        "state": {
+          "chosen": "pear"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-pear"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "pear",
+          "than": ["apple", "banana"]
+        }
+      ]
+    }
+  }
+}

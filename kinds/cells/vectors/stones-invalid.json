@@ -1,0 +1,58 @@
+{
+  "description": "Stones where nothing stands: a step, a strip and a path that start on the rock, and a goal of a step on it.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "things": {
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "A1": "rock"
+      }
+    },
+    "operations": {
+      "step": {
+        "cell": "A1"
+      },
+      "strip": {
+        "from": "A1",
+        "arrows": ["right"]
+      },
+      "path": {
+        "from": "A1"
+      }
+    },
+    "goal": {
+      "step_on": {
+        "cell": "A1"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/step/cell",
+        "message": "a stone: no piece stands on it"
+      },
+      {
+        "path": "/operations/strip/from",
+        "message": "a cell that is not a stone"
+      },
+      {
+        "path": "/operations/path/from",
+        "message": "a stone: no path starts on it"
+      },
+      {
+        "path": "/goal/step_on/cell",
+        "message": "a stone: no piece stands on it"
+      }
+    ]
+  }
+}

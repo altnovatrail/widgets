@@ -173,6 +173,12 @@ describe("the author's page", () => {
       const widget = await fetch(`http://127.0.0.1:${port}/cells.html`);
       expect(widget.headers.get("content-security-policy")).toContain("default-src 'none'");
       expect((await fetch(`http://127.0.0.1:${port}/other`)).status).toBe(404);
+      // The page that measures a card's characters, under the policy of its own.
+      const type = await fetch(`http://127.0.0.1:${port}/type`);
+      expect(await type.text()).toContain("<title>Card type widths</title>");
+      expect(type.headers.get("content-security-policy")).toMatch(
+        /^default-src 'none'; script-src/,
+      );
       // The misbehaving widgets are the tests', never a person's.
       for (const path of ["/conformance/silent.html", "/rogue/neighbour.html"]) {
         expect((await fetch(`http://127.0.0.1:${port}${path}`)).status).toBe(404);

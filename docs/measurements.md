@@ -458,6 +458,32 @@ As the script prints it — the frames in flight below upright, past upright, at
 - A state of the line carries a few numbers, so its largest graphs within the limit of states take about a sixth of the work, 0.96 to 1.08 million; a long line with many posts given, whose every state lists and keys them, would reach the limit of work first, as a sheet of `cells` does. A unit of work takes 77 to 106 ns on the stand-in over the scenes of half a million and more, as the course's paint of `cells` takes, so a graph within the limit of work of 6 000 000 ends within about 0.64 s there: the values of `cells`' limits keep a graph of the line within the second.
 - The ring costs what the open line does: posts on a ring of eleven places are the open line's graph, and a ring's cuts on eleven places are the open line's on eleven inner places.
 
+### 6.2. Rows filled from Pip's box, at the kind's own limits
+
+**The measurement.** `just graphs 5 line`, `scripts/graphs.ts` with the kind `line`, on 2026-12-05, on the AMD Ryzen AI 9 365 laptop of 6.1 in the devcontainer, with no run of this repository beside it but the host under a load of other work, the load average 10.8 as it started and 12.2 as it ended: the median of five runs in a row of each scene's whole state graph, by the built package, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. The limits are those `kinds/line/index.ts` sets: 5 000 states and work of 10 000 000. The scenes are the course's largest of posts; the largest of each operation within the limit of states, on the open line and on the ring, and of the three together; the rows the lesson of patterns fills from the box — the fourth step of its key and the task of its own stage, six empty places and a box of three, the second again with IDs of things as long as they may be, 12 characters —; past the limit of states, posts on thirteen places, a row of seven places to fill and the three operations on the longest line.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| posts, 11 places — the task `gaps-12-d5-4` | 2,048 | 962,571 | 38.5 | 28.2 | 35.0 | 33.0 | 125.2 |
+| posts, 12 places | 4,096 | 2,136,076 | 68.0 | 40.4 | 74.0 | 66.0 | 198.3 |
+| posts, a ring of 12 places | 4,096 | 2,136,076 | 76.4 | 31.0 | 70.0 | 61.0 | 200.8 |
+| cuts, 14 places | 4,096 | 2,393,100 | 86.9 | 40.2 | 80.0 | 66.0 | 219.3 |
+| cuts, a ring of 12 places | 4,096 | 2,381,836 | 78.2 | 42.6 | 82.0 | 67.0 | 244.5 |
+| a jumper by 1 both ways, 101 places | 101 | 16,950 | 0.6 | 0.4 | 1.0 | 1.0 | 3.0 |
+| a jumper by 1 both ways, a ring of 101 places | 101 | 16,950 | 0.4 | 0.2 | 1.0 | 1.0 | 2.2 |
+| posts, cuts and a jumper, 5 places | 1,280 | 756,740 | 21.7 | 10.8 | 20.0 | 21.0 | 88.7 |
+| posts, cuts and a jumper, a ring of 4 places | 1,024 | 605,184 | 18.8 | 11.6 | 15.0 | 17.0 | 55.1 |
+| fill, 4 places of 12 — the key's notebook | 256 | 281,660 | 12.5 | 7.8 | 7.0 | 9.0 | 33.7 |
+| fill, 6 places of 12 — the lesson's own task | 4,096 | 7,700,754 | 248.5 | 130.5 | 175.0 | 225.0 | 774.5 |
+| fill, 6 places of 12, IDs of 12 characters | 4,096 | 9,573,138 | 204.9 | 140.0 | 186.0 | 214.0 | 813.6 |
+| posts, 13 places | past the limit of states | — | 55.2 | 25.0 | 57.0 | 69.0 | 236.1 |
+| fill, 7 places of 12 | past the limit of states | — | 87.5 | 48.5 | 81.0 | 102.0 | 321.6 |
+| posts, cuts and a jumper, 101 places | past the limit of states | — | 9.8 | 4.7 | 13.0 | 10.0 | 32.7 |
+
+- A row to fill has every way of filling it as a state, so the lesson's own task, 4,096 states, takes 7.7 million of work, past both limits of `cells`, 3 000 and 6 000 000, and 9.6 million where its things' IDs are 12 characters long; it ends in 0.77 and 0.81 s on the stand-in, the slowest graph within the limits. The fourth step of the key, 256 states, takes 0.03 s.
+- A unit of work takes 85 to 101 ns on the stand-in over the scenes of two million and more, so a graph at the limit of work of 10 000 000 would end in about 0.85 to 1.01 s there under this load. The host's load of other work slowed the run: the course's largest scene of posts took 125 ms on the stand-in where 6.1, at a load of 1.7, took 102, a fifth less, so on a quiet machine the limit of work ends in about 0.7 to 0.85 s. The lesson's largest row, its own task with IDs of 12 characters, takes 0.81 s under this load.
+- Twelve free places, posts or cuts, open or a ring, are 4,096 states and about 2.1 to 2.4 million of work, 0.20 to 0.24 s on the stand-in; past the limit of states, a scene stops within 0.32 s.
+
 ## 7. The solver on phones
 
 ### 7.1. Both kinds' graphs on an Android phone and an iPhone
@@ -527,7 +553,28 @@ As the script prints it — the frames in flight below upright, past upright, at
 | others | `—…«»✓✗` | 1.00 | 1.00 | 1.02 |
 
 - Chromium and WebKit find the same faces and widths; Firefox is about 0.02 wider in every class.
-- A device's own faces were not measured: Д29.
+- A device's own faces, at a card's sizes too: measurements 8.2.
+
+### 8.2. The widest characters at a card's sizes, in the engines and on an iPhone, an iPad and an Android phone
+
+**The measurement.** The page that `just type-page` writes, from `TYPE_CLASSES` of `drawing/cards/picture.ts` and the faces of `drawing/cards/style.css`, measures every character of each class at the weights 600 and 700, at 100 px and at each size a card's lines are laid at, 10, 11.5, 12 and 15 px, laid in a span of the document, as a card's lines are, and by `measureText` of a canvas, as the measurement in the engines did, and keeps the widest of each class in its type's size by either at any size; a device opens it from a private page of claude.ai. On 2026-12-05: in the devcontainer, the same page in Playwright's three engines at the versions `package-lock.json` pins; and the author's three devices, as their browsers name themselves — an iPhone on iOS 18.7 in the app of Claude 1.261204.19, its screen 390 × 844 CSS px at 3 px a CSS px; an iPad on iPadOS 27.2.1 in Chrome 158 for iOS, whose agent names the iPhone's AppleWebKit 605.1.15, 820 × 1180 at 2; and an Android 10 phone in Chrome 158, which names no model, 393 × 873 at 2.75. On every device a class's width laid and drawn is within 0.002, and the table gives the wider, with the class's widest character; the iPad gives the iPhone's numbers class by class.
+
+| Class | Container, widest of the three | iPhone and iPad | Android | Reckoned before | Reckoned now |
+|---|---|---|---|---|---|
+| space | 0.321, Firefox | 0.278 | 0.249 | 0.34 | 0.34 |
+| narrow | 0.340 `t`, Firefox | 0.497 `-` | 0.355 `r` | 0.36 | 0.52 |
+| Latin lower case | 0.560 `a`, Firefox | 0.664 `b` | 0.569 `o` | 0.58 | 0.68 |
+| wide Latin | 0.840 `m`, Firefox | 1.048 `%` | 0.898 `@` | 0.86 | 1.07 |
+| Latin upper case and digits | 0.681 `D`, Firefox | 0.798 `O` | 0.712 `H` | 0.70 | 0.82 |
+| Cyrillic lower case | 0.840 `ф`, Firefox | 0.930 `щ` | 0.872 `щ` | 0.86 | 0.95 |
+| Cyrillic upper case | 0.792 `О`, Firefox | 0.836 `Ц` | 0.767 `Ъ` | 0.82 | 0.86 |
+| wide Cyrillic | 0.992 `Ю`, Firefox | 1.077 `Ю` | 1.000 `Щ` | 1.00 | 1.10 |
+| others | 1.043 `✓`, Chromium | 0.967 `…` | 0.830 `✓` | 1.04 | 1.12 |
+| past the basic plane | 1.300 `🍎`, Firefox | 1.478 `🍎` | 1.245 `🍎` | 1.30 | 1.50 |
+
+- At 100 px alone the container gives the widths of the measurement in the engines; at a card's sizes `✓` in Chromium passes the reckoning of 1.04, and `🍎` in Firefox reaches its 1.30.
+- Apple's devices are the widest: eight classes of ten pass the reckoning before, the narrow by 0.14 and wide Latin by 0.19. Their first face named, `system-ui`, is the system's own, so nothing is put in its place, and its letters are wider than the container's and Android's faces; the page keeps only the widest of the sizes, so which size gives it is not measured. The Android phone passes in three classes, by 0.04 at most.
+- Each class is now reckoned a little past the widest of the three engines and the three devices, as before; "others", which reckons every character no class lists, stays wider than every letter.
 
 ## 9. State graphs of the kind `cards`
 
@@ -547,3 +594,95 @@ As the script prints it — the frames in flight below upright, past upright, at
 - The panel has no motion: a tap lays it anew once, so no frame was measured.
 - Firefox and WebKit time by the whole millisecond, so their small graphs read 0 or 1.
 
+## 10. The core of constraints
+
+### 10.1. Every solution, the derivation and the answer, at the core's limit of work
+
+**The measurement.** `just constraints`, `scripts/constraints.ts`, on 2026-12-05, on the AMD Ryzen AI 9 365 laptop of 6.1 in the devcontainer, with no other run of the epic on the machine, the host's load average about 3.7 and the container's 3.1 as the first run began, 1.7 at the end of the second: the median of five runs in a row of each call on each problem — `solve` for every solution, `derive` by steps and `tell`, the answer to the problem's question — in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. Node runs the core's source and each browser the same source bundled into one module. The problems are eight tasks of the course's topics of ordering, who has what and rows and columns, the largest of each kind of clue ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)), each answering as its key does; then larger than any of them: names on places with one clue, squares of 5 × 5 and 6 × 6 with a few numbers given and with one solution, and eight names on seven places, a contradiction the search finds only at the last name. Two runs one after the other: the first with a limit of work of 200,000,000, to time a unit of work; the second with the limit of 15,000,000 that `cores/constraints.ts` sets, below.
+
+The second run, at the core's limit:
+
+| Scene | Call | Ends | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|---|
+| ordering-bus-queue-places | solve | one | 856 | 0.1 | 0.1 | 0.0 | 0.0 | 0.1 |
+| ordering-bus-queue-places | derive | solved | 462 | 0.2 | 0.1 | 0.0 | 0.0 | 1.0 |
+| ordering-bus-queue-places | tell | told | 1,318 | 0.1 | 0.1 | 0.0 | 0.0 | 1.3 |
+| ordering-swing-queue-gus | solve | one | 212 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| ordering-swing-queue-gus | derive | solved | 234 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
+| ordering-swing-queue-gus | tell | told | 446 | 0.1 | 0.0 | 0.0 | 0.0 | 0.9 |
+| ordering-ship-queue-undecided | solve | many | 524 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| ordering-ship-queue-undecided | derive | open | 678 | 0.1 | 0.1 | 0.0 | 0.0 | 0.7 |
+| ordering-ship-queue-undecided | tell | untold | 504 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
+| who-has-what-four-islands-bisi | solve | one | 220 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| who-has-what-four-islands-bisi | derive | solved | 499 | 0.1 | 0.1 | 0.0 | 0.0 | 0.5 |
+| who-has-what-four-islands-bisi | tell | told | 719 | 0.1 | 0.1 | 0.0 | 0.0 | 0.2 |
+| who-has-what-houses-one-to-four | solve | one | 280 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| who-has-what-houses-one-to-four | derive | solved | 255 | 0.1 | 0.0 | 0.0 | 0.0 | 0.1 |
+| who-has-what-houses-one-to-four | tell | told | 535 | 0.1 | 0.0 | 0.0 | 0.0 | 0.1 |
+| rows-and-columns-shapes-four | solve | one | 4,592 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
+| rows-and-columns-shapes-four | derive | solved | 4,121 | 0.4 | 0.3 | 1.0 | 1.0 | 2.4 |
+| rows-and-columns-shapes-four | tell | told | 8,713 | 0.5 | 0.3 | 1.0 | 0.0 | 2.2 |
+| rows-and-columns-pond-four | solve | one | 744 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| rows-and-columns-pond-four | derive | solved | 1,926 | 0.2 | 0.1 | 0.0 | 0.0 | 0.9 |
+| rows-and-columns-pond-four | tell | told | 2,670 | 0.2 | 0.1 | 0.0 | 0.0 | 1.4 |
+| rows-and-columns-frame-five-column | solve | one | 423 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
+| rows-and-columns-frame-five-column | derive | solved | 559 | 0.1 | 0.1 | 0.0 | 0.0 | 0.8 |
+| rows-and-columns-frame-five-column | tell | told | 982 | 0.1 | 0.0 | 0.0 | 0.0 | 0.1 |
+| 6 names on 6 places, one in front of another | solve | many | 26,160 | 0.3 | 0.2 | 0.0 | 0.0 | 1.4 |
+| 6 names on 6 places, one in front of another | derive | open | 15,453 | 0.4 | 0.3 | 0.0 | 0.0 | 1.3 |
+| 6 names on 6 places, one in front of another | tell | untold | 372 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| 8 names on 8 places, one in front of another | solve | many | 2,494,504 | 12.1 | 6.6 | 23.0 | 13.0 | 52.2 |
+| 8 names on 8 places, one in front of another | derive | open | 570,752 | 3.5 | 1.2 | 3.0 | 3.0 | 11.7 |
+| 8 names on 8 places, one in front of another | tell | untold | 780 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a square of 5 × 5, 4 numbers given | solve | many | 719,190 | 1.9 | 1.1 | 3.0 | 2.0 | 9.3 |
+| a square of 5 × 5, 4 numbers given | derive | open | 275,238 | 2.2 | 1.3 | 3.0 | 4.0 | 12.0 |
+| a square of 5 × 5, 4 numbers given | tell | untold | 3,235 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a square of 6 × 6, 5 numbers given | solve | past the limit | 15,000,007 | 29.0 | 17.8 | 50.0 | 41.0 | 110.0 |
+| a square of 6 × 6, 5 numbers given | derive | past the limit | 15,000,009 | 27.7 | 31.3 | 66.0 | 62.0 | 140.0 |
+| a square of 6 × 6, 5 numbers given | tell | untold | 117,741 | 0.2 | 0.3 | 0.0 | 0.0 | 0.7 |
+| a square of 5 × 5, 10 numbers given, one solution | solve | one | 5,220 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a square of 5 × 5, 10 numbers given, one solution | derive | solved | 8,361 | 0.3 | 0.6 | 1.0 | 1.0 | 1.6 |
+| a square of 5 × 5, 10 numbers given, one solution | tell | told | 13,581 | 0.3 | 0.6 | 1.0 | 1.0 | 1.8 |
+| a square of 6 × 6, 14 numbers given, one solution | solve | one | 67,806 | 0.1 | 0.2 | 0.0 | 0.0 | 0.5 |
+| a square of 6 × 6, 14 numbers given, one solution | derive | solved | 34,557 | 1.1 | 1.9 | 2.0 | 2.0 | 5.7 |
+| a square of 6 × 6, 14 numbers given, one solution | tell | told | 102,363 | 1.2 | 2.2 | 2.0 | 3.0 | 5.7 |
+| 8 names on 7 places | solve | none | 863,044 | 1.8 | 3.5 | 4.0 | 4.0 | 9.7 |
+| 8 names on 7 places | derive | contradiction | 95,893 | 0.8 | 1.5 | 2.0 | 1.0 | 4.2 |
+| 8 names on 7 places | tell | none | 958,937 | 2.6 | 5.1 | 7.0 | 6.0 | 14.0 |
+
+The first run, at 200,000,000, gave every other row the same end and work, at times within a few milliseconds of these; the square of 6 × 6 with five numbers given:
+
+| Scene | Call | Ends | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|---|
+| a square of 6 × 6, 5 numbers given | solve | past the limit | 200,000,005 | 271.6 | 362.4 | 664.0 | 410.0 | 1429.4 |
+| a square of 6 × 6, 5 numbers given | derive | open | 37,995,149 | 65.0 | 82.1 | 107.0 | 142.0 | 337.2 |
+| a square of 6 × 6, 5 numbers given | tell | untold | 117,741 | 0.2 | 0.2 | 0.0 | 0.0 | 1.2 |
+
+- The course's tasks take at most 8,713 units of work, the square of four's answer, under 3 ms on the stand-in for a phone: a small part of the limit and of the second a hint has.
+- A unit of work takes 7 to 21 ns on the stand-in over the calls of half a million units and more — a search, a derivation and an answer —, 44 ns over the derivation of the square of 5 × 5, 275,238 units, and at most 56 ns over the calls of 100,000 units and more, the answer of the square of 6 × 6 with one solution; under that it is the call's fixed cost, a fraction of a millisecond. At 56 ns a unit, the limit of 15,000,000 ends within 0.84 s on the stand-in; at the limit itself the search ends in 0.11 s and the derivation in 0.14 s there.
+- Only the square of 6 × 6 with five numbers given passes the limit, searched for every solution or derived by steps, and it stops at the same work in Node and in each engine; its answer, two solutions that differ, takes 117,741 units, since two solutions are found without listing all. A derivation of it to the end took 38 million units and 0.34 s on the stand-in, and every solution of it passes even 200 million.
+- No problem measured asks for propagation: the course's tasks are four names and squares of three and four, and the largest problems a kind would show end within the limit's second.
+- Firefox and WebKit time by the whole millisecond, so their small calls read 0 or 1.
+
+## 11. State graphs of the kind `balance`
+
+### 11.1. Moves on level balances, at the limits of `cells`
+
+**The measurement.** `just graphs 5 balance`, `scripts/graphs.ts` with the kind `balance`, on 2026-12-05, on the AMD Ryzen AI 9 365 laptop of 6.1 in the devcontainer, with no other agent or run on the machine, the load average 3.7 as it began and 4.1 as it ended: the median of five runs in a row of each scene's whole state graph, by the built package, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. The limits are those `kinds/balance/index.ts` sets, the values of `cells`': 3 000 states and work of 6 000 000. The scenes are the course's two largest of moves on level balances; a tap among ten options, the most; swaps through five balances, each a thing alone against two lighter ones; one balance with three things of nine on both pans, taken off one at a time, and beside it a balance of three more, at the limit of states; past it, four things of nine, and swaps through six balances; past the limit of work, six balances of four things of nine with IDs of 12 characters.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| the task `balance-teapot-cups-spoons` | 11 | 3,280 | 1.2 | 0.8 | 2.0 | 1.0 | 4.7 |
+| the task `balance-potato-onions` | 8 | 3,117 | 0.8 | 0.3 | 1.0 | 0.0 | 2.5 |
+| a tap among ten options | 11 | 8,670 | 0.3 | 0.2 | 0.0 | 1.0 | 2.2 |
+| swaps through five balances | 64 | 102,384 | 6.0 | 3.0 | 6.0 | 3.0 | 31.4 |
+| off, three things of nine | 999 | 681,516 | 28.3 | 11.1 | 25.0 | 15.0 | 91.7 |
+| off, three things of nine and one of three | 2,997 | 4,141,944 | 87.0 | 42.1 | 86.0 | 112.0 | 421.3 |
+| off, four things of nine | past the limit of states | — | 60.3 | 25.4 | 71.0 | 56.0 | 291.7 |
+| swaps through six balances | past the limit of states | — | 117.1 | 46.1 | 141.0 | 87.0 | 728.4 |
+| off, six balances of four things of nine, IDs of 12 characters | past the limit of work | — | 98.2 | 33.8 | 77.0 | 49.0 | 375.1 |
+
+- The course's scenes take a few milliseconds even on the stand-in for a phone: its largest, `teapot-cups-spoons`, has 11 states and takes 4.7 ms there.
+- The largest graph within the limits, 2,997 states and 4.1 million of work, takes 0.42 s on the stand-in, about 102 ns a unit of work, so a graph at the limit of work of 6 000 000 ends in about 0.61 s there: the values of `cells`' keep a graph of balances within the second a hint has.
+- Swaps through six balances stop at the limit of states in 0.73 s on the stand-in, the slowest scene: each of their states lists swaps of several things into several balances, so the search lays many states before it stops. A scene past the limit of work stops in 0.38 s.
+- Firefox and WebKit time by the whole millisecond, so their small graphs read 0 to 2.

@@ -64,7 +64,7 @@ describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene
   const phase = () => host.tab.evaluate(() => (globalThis as unknown as Page).host.phase);
 
   test(
-    "sends init at the widget's load and takes ready, the place a skeleton until then",
+    "sends init at the widget's load and takes ready, the panel a skeleton until then",
     slow,
     async () => {
       const ready = await open();
@@ -108,9 +108,9 @@ describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene
   );
 
   // spec's cases of the widget's side refuse another major version and the draft's; another minor
-  // one is the widget's rule as much, and the host fails the place at the refusal.
+  // one is the widget's rule as much, and the host fails the panel at the refusal.
   test(
-    "is refused by a widget of another minor version, which names its own, and fails the place",
+    "is refused by a widget of another minor version, which names its own, and fails the panel",
     slow,
     async () => {
       const [major, minor] = protocolVersion.split(".").map(Number);

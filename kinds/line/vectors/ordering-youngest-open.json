@@ -1,0 +1,92 @@
+{
+  "description": "The task ordering-youngest-open: four children in a line, the oldest first, on places 1 to 4, Mia, Raj, Ben and Ola in Pip's box, and the task's option \"It cannot be told\", the thing untold of the box. Mia is older than Raj, Ben younger than Mia, Ola older than Mia: the goal asks who is last, the youngest, and the key is untold, the task's — no clue compares Raj and Ben —, two queues that answer apart its witness. A tap on Raj meets nothing; a tap on \"It cannot be told\" meets the goal.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "mia": {
+          "picture": "girl",
+          "name": "Mia"
+        },
+        "raj": {
+          "picture": "boy",
+          "name": "Raj"
+        },
+        "ben": {
+          "picture": "boy",
+          "name": "Ben"
+        },
+        "ola": {
+          "picture": "girl",
+          "name": "Ola"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["?", "?", "?", "?"],
+      "box": ["mia", "raj", "ben", "ola", "untold"],
+      "clues": [
+        {
+          "id": "mia-raj",
+          "before": ["mia", "raj"]
+        },
+        {
+          "id": "ben-mia",
+          "before": ["mia", "ben"]
+        },
+        {
+          "id": "ola-mia",
+          "before": ["ola", "mia"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "raj"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "raj"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "untold"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "rows": [["ola", "mia", "raj", "ben"], ["ola", "mia", "ben", "raj"]]
+    }
+  }
+}

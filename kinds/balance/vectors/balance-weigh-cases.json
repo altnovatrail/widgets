@@ -1,0 +1,381 @@
+{
+  "description": "Every refusal of the moves on balances, on a scene with no goal that allows off and swap: three level balances, X and Y against Y and Z, X against Z, Z against nine Ys, and a fourth where X is heavier than Y. A move of no form, a share the scene does not allow, a balance it lacks, the \"?\" where no count is asked, a thing off one pan alone, a thing on neither pan, a swap of a thing on both pans, a swap by its own balance, a swap by a balance where the thing does not lie alone or that tips, and a swap past nine of a thing on a pan are refused. Y off both pans of balance 1 leaves X against Z, X put by Z leaves Z against Z, and Z off both would leave them empty, which is refused. With no goal the scene has nothing to prove.",
+  "scene": {
+    "things": {
+      "x": {
+        "bead": "red"
+      },
+      "y": {
+        "bead": "blue"
+      },
+      "z": {
+        "bead": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "x"
+          },
+          {
+            "thing": "y"
+          }
+        ],
+        "right": [
+          {
+            "thing": "y"
+          },
+          {
+            "thing": "z"
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "x"
+          }
+        ],
+        "right": [
+          {
+            "thing": "z"
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "z"
+          }
+        ],
+        "right": [
+          {
+            "thing": "y",
+            "count": 9
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "x"
+          }
+        ],
+        "right": [
+          {
+            "thing": "y"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "moves": ["swap", "off"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "x",
+              "count": 1
+            },
+            {
+              "thing": "y",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "y",
+              "count": 1
+            },
+            {
+              "thing": "z",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "x",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "z",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "z",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "y",
+              "count": 9
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "x",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "y",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "share": 2,
+          "balance": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "off": "y",
+          "balance": 5
+        },
+        "refused": "no-balance"
+      },
+      {
+        "move": {
+          "swap": "x",
+          "balance": "?",
+          "by": 2
+        },
+        "refused": "no-balance"
+      },
+      {
+        "move": {
+          "off": "z",
+          "balance": 2
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "off": "x",
+          "balance": 3
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "swap": "y",
+          "balance": 1,
+          "by": 3
+        },
+        "refused": "on-both-pans"
+      },
+      {
+        "move": {
+          "swap": "x",
+          "balance": 2,
+          "by": 2
+        },
+        "refused": "same-balance"
+      },
+      {
+        "move": {
+          "swap": "x",
+          "balance": 1,
+          "by": 3
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "swap": "x",
+          "balance": 2,
+          "by": 4
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "swap": "z",
+          "balance": 1,
+          "by": 3
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "off": "y",
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "x",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "z",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "x",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "z",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "z",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "y",
+                  "count": 9
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "x",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "y",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "x",
+          "balance": 1,
+          "by": 2
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "z",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "z",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "x",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "z",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "z",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "y",
+                  "count": 9
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "x",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "y",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "off": "z",
+          "balance": 1
+        },
+        "refused": "empty-pan"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

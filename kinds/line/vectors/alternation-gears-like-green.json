@@ -1,0 +1,129 @@
+{
+  "description": "The task alternation-gears-like-green: five gears in a zigzag chain — yellow, blue, red, green, purple —, the yellow one turning clockwise, and an orange gear standing apart, touching none, laid last after a gap. How many other gears turn the same way as the green one, place 4? The key is 1, the blue one, the task's key.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "gears": {
+        "driver": 1,
+        "way": "clockwise",
+        "apart": [5]
+      }
+    },
+    "operations": {
+      "turn": {}
+    },
+    "goal": {
+      "gears": {
+        "like": 4,
+        "count": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "turns": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": {
+            "at": 2,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 3,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 4,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 5,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise",
+            "5": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 6,
+            "way": "still"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise",
+            "5": "clockwise",
+            "6": "still"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "with": [1, 3, 5],
+      "against": [2, 4],
+      "still": [6]
+    }
+  }
+}

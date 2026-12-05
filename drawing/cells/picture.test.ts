@@ -2,11 +2,23 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
+import { registry } from "../../kinds/cells/registry.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { type Place, paperExtent, picture, placeLook } from "./picture.ts";
 import { written } from "./tableNumbers.ts";
 import { layersText } from "./tablePaper.ts";
-import { language, lineLabel, pieceLabel, placeLabel, refusal, rowLetter, text } from "./text.ts";
+import {
+  language,
+  lineLabel,
+  pieceLabel,
+  placeLabel,
+  refusal,
+  rest,
+  room,
+  rowLetter,
+  tapWords,
+  text,
+} from "./text.ts";
 import { cellsWidget } from "./widget.ts";
 
 function read(input: unknown): Scene {
@@ -299,6 +311,8 @@ describe("the drawing's words", () => {
     expect(refusal("not-given", "en")).toBe("The paper is not folded along that line here.");
     expect(refusal("not-given", "ru")).toBe("По этой линии здесь не сгибают.");
     expect(refusal("no-parity", "en")).toBe("The count of the piece's moves is lost.");
+    expect(refusal("stone", "ru")).toBe("На камень не ступить.");
+    expect(refusal("not-an-option", "en")).toBe("There is no such option.");
     expect(refusal("no-parity", "ru")).toBe("Счёт ходов фигуры потерян.");
     expect(rowLetter(25)).toBe("Z");
     expect(text("en").distance(0)).toBe("The goal is reached.");
@@ -314,13 +328,45 @@ describe("the drawing's words", () => {
       "Вид на столе",
     ]);
   });
+
+  test("say at rest that a sheet with no operation is only to look at, and nothing on another", () => {
+    expect(rest(new Set(), "en")).toBe("This sheet is only to look at: the counting is yours.");
+    expect(rest(new Set(), "ru")).toBe("Этот лист — только чтобы смотреть: считать будешь ты.");
+    expect(rest(new Set(["paint"]), "en")).toBe("");
+  });
+
+  test("keep room for what a tap on the scene may bring, or for the words at rest", () => {
+    expect(room(new Set(), "ru")).toEqual([text("ru").still]);
+    const paint = room(new Set(["paint"]), "en");
+    expect(paint).toContain(text("en").refused);
+    expect(paint).toContain(refusal("overhang", "en"));
+    expect(paint).not.toContain(text("en").cornerHow);
+    // A scene never lays figures beside a rectangle: the kind refuses it.
+    const drawn = room(new Set(["cut", "rectangle"]), "ru");
+    const laid = room(new Set(["polyomino"]), "ru");
+    const said = text("ru");
+    for (const words of [said.cutHow, said.cornerHow, said.cornerShift])
+      expect(drawn).toContain(words);
+    for (const words of [said.layHow, said.layShift]) expect(laid).toContain(words);
+    expect(drawn).toContain(refusal("hole", "ru", "rectangle"));
+  });
+
+  test("say at a tap that plays no move how to go on, or take back a cell's label", () => {
+    const said = text("en");
+    expect(tapWords({ how: true }, "en", true)).toBe(said.cutHow);
+    expect(tapWords({ began: true }, "en", false)).toBe(said.layHow);
+    expect(tapWords({ cornered: true }, "ru", false)).toBe(text("ru").cornerHow);
+    // A figure's next cell keeps the words of its first; a tap after the keys takes the label back.
+    expect(tapWords({}, "en", false)).toBeUndefined();
+    expect(tapWords({}, "en", true)).toBe("");
+  });
 });
 
 describe("the widget of cells", () => {
   test("gives the shell the kind, its schema's version and a camera", () => {
     const drawing = {};
     const widget = cellsWidget(() => drawing as never);
-    expect(widget).toMatchObject({ name: "cells", version: "3.4", camera: true });
+    expect(widget).toMatchObject({ name: "cells", version: registry.version, camera: true });
     expect(widget.rules).toBe(cells);
     expect(widget.drawing({} as never)).toBe(drawing);
   });

@@ -1,0 +1,78 @@
+{
+  "description": "A scene the kind refuses as it reads it: the words of \"They weigh the same\", an option the scene does not lay, none of \"It cannot be told\", which it does; a row of two places for three things where the goal asks the chain of them all; and a supposition beside the goal of the chain.",
+  "scene": {
+    "things": {
+      "drum": {
+        "picture": "drum"
+      },
+      "bell": {
+        "picture": "bell"
+      },
+      "kite": {
+        "picture": "kite"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "drum"
+          }
+        ],
+        "right": [
+          {
+            "thing": "bell"
+          }
+        ],
+        "tilt": "left"
+      },
+      {
+        "left": [
+          {
+            "thing": "bell"
+          }
+        ],
+        "right": [
+          {
+            "thing": "kite"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["drum", "bell", "kite", "untold"],
+    "words": {
+      "same": "They weigh the same"
+    },
+    "order": {
+      "places": 2
+    },
+    "suppose": true,
+    "goal": {
+      "order": "heaviest-first"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/words/same",
+        "message": "words only of an option the scene lays"
+      },
+      {
+        "path": "/words",
+        "message": "the words of the option untold"
+      },
+      {
+        "path": "/order/places",
+        "message": "a place for each thing, the chain of them all"
+      },
+      {
+        "path": "/suppose",
+        "message": "the goal which, by which a thing is supposed the heaviest or the lightest"
+      }
+    ]
+  }
+}

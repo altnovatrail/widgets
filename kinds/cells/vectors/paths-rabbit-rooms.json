@@ -1,0 +1,126 @@
+{
+  "description": "The task paths-rabbit-rooms: a board of 3 by 3 of rooms, the rabbit a step on A1, seven doors and a wall on every other side. From the rabbit the only door is down; the way runs down, down, right and right to the carrot on C3, the task's key, and the apple, the strawberry, the pear and the cherries lie in rooms it never enters. A step through the wall to the apple is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "doors": [
+        ["A1", "B1"],
+        ["B1", "C1"],
+        ["C1", "C2"],
+        ["C2", "C3"],
+        ["A2", "A3"],
+        ["A3", "B3"],
+        ["B2", "B3"]
+      ],
+      "things": {
+        "apple": {
+          "picture": "apple"
+        },
+        "strawberry": {
+          "picture": "strawberry"
+        },
+        "pear": {
+          "picture": "pear"
+        },
+        "cherries": {
+          "picture": "cherries"
+        },
+        "carrot": {
+          "picture": "carrot"
+        }
+      },
+      "holds": {
+        "A2": "apple",
+        "A3": "strawberry",
+        "B2": "pear",
+        "B3": "cherries",
+        "C3": "carrot"
+      }
+    },
+    "operations": {
+      "step": {
+        "cell": "A1"
+      }
+    },
+    "goal": {
+      "step_reach_thing": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "A1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "A2"
+          }
+        },
+        "refused": "wall"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-carrot"],
+    "asks": "parts",
+    "witness": {
+      "at": "C3",
+      "way": ["A1", "B1", "C1", "C2"]
+    }
+  }
+}

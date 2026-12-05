@@ -1,0 +1,93 @@
+{
+  "description": "The task positions-rug-tractor-place: seven toy vehicles in a row, the sailing boat the picture boat. The goal asks the tractor's place counted from the right end: the boat 1 and the tractor 2, the task's key. A tap on the bus, at the left end of the task's trap of 6, meets nothing; a tap on the tractor meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 7,
+      "things": {
+        "bus": {
+          "picture": "bus"
+        },
+        "car": {
+          "picture": "car"
+        },
+        "scooter": {
+          "picture": "scooter"
+        },
+        "bicycle": {
+          "picture": "bicycle"
+        },
+        "lorry": {
+          "picture": "lorry"
+        },
+        "tractor": {
+          "picture": "tractor"
+        },
+        "sailing-boat": {
+          "picture": "boat"
+        }
+      },
+      "holds": {
+        "A1": "bus",
+        "A2": "car",
+        "A3": "scooter",
+        "A4": "bicycle",
+        "A5": "lorry",
+        "A6": "tractor",
+        "A7": "sailing-boat"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_count": {
+        "place": "tractor",
+        "end": "right"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A6"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A6"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "counted": ["A7", "A6"]
+    }
+  }
+}

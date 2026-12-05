@@ -1,0 +1,117 @@
+{
+  "description": "The task alternation-frog-lands-from-one: 12 rocks from 1, the frog on rock 1 hopping over one rock each time. The key is 6, the most rocks it lands on, rock 1 too, the task's key: 1, 3, 5, 7, 9 and 11, and a hop from 11 goes past the end.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1
+    },
+    "operations": {
+      "jump": {
+        "from": 1,
+        "step": 2
+      }
+    },
+    "goal": {
+      "counters": {
+        "max": "landed"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "at": 1
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 3
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 5
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 7
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 9
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 11
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "refused": "off-line"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "at": 11
+      }
+    ]
+  }
+}

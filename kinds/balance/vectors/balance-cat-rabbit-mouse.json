@@ -1,0 +1,95 @@
+{
+  "description": "The task balance-cat-rabbit-mouse: two balances. Balance 1, a cat on the left pan, which is lower, a rabbit on the right; balance 2, the rabbit on the left pan, which is lower, a mouse on the right. The goal asks the lightest, and the key is the mouse's option, the task's Mouse, through the rabbit on both balances. A tap on the rabbit meets nothing.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "rabbit": {
+        "picture": "rabbit"
+      },
+      "mouse": {
+        "picture": "mouse"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "cat"
+          }
+        ],
+        "right": [
+          {
+            "thing": "rabbit"
+          }
+        ],
+        "tilt": "left"
+      },
+      {
+        "left": [
+          {
+            "thing": "rabbit"
+          }
+        ],
+        "right": [
+          {
+            "thing": "mouse"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["cat", "mouse", "rabbit", "same", "untold"],
+    "goal": {
+      "which": "lightest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "rabbit"
+        },
+        "state": {
+          "chosen": "rabbit"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "mouse"
+        },
+        "state": {
+          "chosen": "mouse"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-mouse"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "cat",
+          "than": ["rabbit"]
+        },
+        {
+          "balance": 2,
+          "heavier": "rabbit",
+          "than": ["mouse"]
+        }
+      ]
+    }
+  }
+}

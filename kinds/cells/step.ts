@@ -7,10 +7,11 @@ export const {
   operation: step,
   goal: stepOn,
   reach: stepReach,
+  thing: stepReachThing,
 } = piece({
   name: "step",
   description:
-    "A piece that steps across a side of its cell into the next cell, never into a hole or through a wall.",
+    "A piece that steps across a side of its cell into the next cell, never into a hole or onto a stone or through a wall.",
   refusal(sheet: Sheet, from: number, to: number) {
     if (!sideBySide(sheet, from, to)) {
       return "not-its-move";

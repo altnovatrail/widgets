@@ -1,0 +1,42 @@
+{
+  "description": "A story on a line that lays no queue to change: a thing behind the queue, where a name joining would stand.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "things": {
+        "ann": {
+          "picture": "girl",
+          "name": "Ann"
+        },
+        "bo": {
+          "picture": "boy",
+          "name": "Bo"
+        },
+        "bus": {
+          "picture": "bus"
+        }
+      },
+      "holds": [null, "ann", "?", null, "bus"],
+      "box": ["bo"],
+      "story": [
+        {
+          "leaves": "ann"
+        }
+      ]
+    },
+    "operations": {
+      "change": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/story",
+        "message": "a queue of names and \"?\" side by side from its front, with only empty places behind it"
+      }
+    ]
+  }
+}

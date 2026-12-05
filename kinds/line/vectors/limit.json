@@ -1,8 +1,8 @@
 {
-  "description": "Posts on twelve free places, a post on every one the goal: the 4,096 sets of posts pass the kind's limit of 3,000 states, and the scene does not decide.",
+  "description": "Posts on thirteen free places, a post on every one the goal: the 8,192 sets of posts pass the kind's limit of 5,000 states, and the scene does not decide.",
   "scene": {
     "line": {
-      "places": 12,
+      "places": 13,
       "first": 1
     },
     "operations": {
@@ -24,11 +24,11 @@
       {
         "move": {
           "post": {
-            "at": 12
+            "at": 13
           }
         },
         "state": {
-          "posts": [12]
+          "posts": [13]
         },
         "goal": false
       }

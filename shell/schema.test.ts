@@ -160,6 +160,14 @@ describe("the reader", () => {
     expect(one.errors("https://example.org/s.json", "ab")).toEqual(["maxLength at #"]);
   });
 
+  test("counts the items of an array within its least and its most", () => {
+    const id = "https://example.org/s.json";
+    const s = new Schemas([{ $id: id, type: "array", minItems: 1, maxItems: 2 }]);
+    expect(s.errors(id, [1, 2])).toEqual([]);
+    expect(s.errors(id, [])).toEqual(["minItems at #"]);
+    expect(s.errors(id, [1, 2, 3])).toEqual(["maxItems at #"]);
+  });
+
   test("compares arrays and objects by their members", () => {
     const id = "https://example.org/s.json";
     const s = new Schemas([{ $id: id, type: "array", uniqueItems: true }]);
@@ -170,8 +178,8 @@ describe("the reader", () => {
   });
 
   test("refuses a schema with a keyword it does not read, rather than passing every value", () => {
-    expect(() => new Schemas([{ $id: "https://example.org/s.json", maxItems: 1 }])).toThrow(
-      /no keyword maxItems/,
+    expect(() => new Schemas([{ $id: "https://example.org/s.json", maxProperties: 1 }])).toThrow(
+      /no keyword maxProperties/,
     );
     expect(() => new Schemas([{ $id: "https://example.org/s.json", type: "decimal" }])).toThrow(
       /no type decimal/,

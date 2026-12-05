@@ -1,0 +1,128 @@
+{
+  "description": "The task paths-penguin-open-board: a board of 3 by 3 with nothing in the way, the penguin a step on C1, the fish on A3. Up, up, right, right: 4 steps, the fewest, the task's key; a step on a slant is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "fish": {
+          "picture": "fish"
+        }
+      },
+      "holds": {
+        "A3": "fish"
+      }
+    },
+    "operations": {
+      "step": {
+        "cell": "C1"
+      }
+    },
+    "goal": {
+      "step_on": {
+        "cell": "A3"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "C1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "B2"
+          }
+        },
+        "refused": "not-its-move"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "step": {
+            "to": "B1"
+          }
+        },
+        {
+          "step": {
+            "to": "A1"
+          }
+        },
+        {
+          "step": {
+            "to": "A2"
+          }
+        },
+        {
+          "step": {
+            "to": "A3"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "step_at": "A3"
+      }
+    ]
+  }
+}

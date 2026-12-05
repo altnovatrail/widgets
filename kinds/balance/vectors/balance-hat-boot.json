@@ -1,0 +1,80 @@
+{
+  "description": "The task balance-hat-boot: one level balance, a boot on the left pan, a hat and a scarf on the right. The goal asks the heaviest, and the key is the boot's option, the task's Boot: alone on a level balance against two things, it is heavier than each. A tap on \"They weigh the same\" meets nothing.",
+  "scene": {
+    "things": {
+      "hat": {
+        "picture": "hat"
+      },
+      "scarf": {
+        "picture": "scarf"
+      },
+      "boot": {
+        "picture": "boot"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "boot"
+          }
+        ],
+        "right": [
+          {
+            "thing": "hat"
+          },
+          {
+            "thing": "scarf"
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "options": ["hat", "same", "boot", "scarf", "untold"],
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "same"
+        },
+        "state": {
+          "chosen": "same"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "boot"
+        },
+        "state": {
+          "chosen": "boot"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-boot"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "boot",
+          "than": ["hat", "scarf"]
+        }
+      ]
+    }
+  }
+}

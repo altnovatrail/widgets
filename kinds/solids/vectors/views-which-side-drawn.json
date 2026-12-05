@@ -1,0 +1,91 @@
+{
+  "description": "The task views-which-side-drawn: two rows, the back row 0, 3 and 2 cubes, the front row 1, 0 and 0; Ines's picture, no side named, columns of 1 and 3. Two columns, one for each row, are a side; from the right the front row, 1 high, is on the left and the back row, 3 high, on the right, right. From the left the columns are 3 and 1. The options are sides in words in Pip's box, in the task's order: front, right, left, top, back; each side given its own label here, in place of the scene's words.",
+  "scene": {
+    "building": {
+      "rows": [[0, 3, 2], [1, 0, 0]]
+    },
+    "views": [
+      {
+        "id": "ines",
+        "shows": [1, 3],
+        "label": "Ines's picture"
+      }
+    ],
+    "box": [
+      {
+        "id": "front",
+        "side": "front",
+        "label": "front"
+      },
+      {
+        "id": "right",
+        "side": "right",
+        "label": "right"
+      },
+      {
+        "id": "left",
+        "side": "left",
+        "label": "left"
+      },
+      {
+        "id": "top",
+        "side": "top",
+        "label": "top"
+      },
+      {
+        "id": "back",
+        "side": "back",
+        "label": "back"
+      }
+    ],
+    "words": {
+      "arrow": "Front"
+    },
+    "goal": {
+      "side": "ines"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "left"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "left",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "right"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "right",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-right"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["front-1", "back-2"],
+      "others": ["back-3"]
+    }
+  }
+}

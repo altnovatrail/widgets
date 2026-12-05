@@ -1,0 +1,30 @@
+{
+  "description": "A set of one figure: a set holds two to ten, so the kind refuses the scene.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A2"]
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/polyomino/set",
+        "message": "an array of 2 to 10 items"
+      }
+    ]
+  }
+}

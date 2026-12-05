@@ -1,6 +1,6 @@
 // spec's conformance tests in the engines: the host's side, each case's document opened by the test
 // host in place of a bundle, and the widget's side, each case played on each kind with a drawing,
-// the test host in the host's place. Every case of spec's copy has its test here, by its name.
+// the test host as the host. Every case of spec's copy has its test here, by its name.
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { type Bundle, bundle, kinds } from "../scripts/bundle.ts";
 import { protocolVersion } from "../shell/messages.ts";
@@ -17,13 +17,22 @@ import {
   type TestHost,
   testKind,
 } from "./harness.ts";
-import { firstScene, OUTSIDE, type Page, READY_AT_LEAST, READY_WITHIN } from "./host.ts";
+import { firstScene, OUTSIDE, type Page, READY_AT_LEAST, READY_WITHIN, type Step } from "./host.ts";
 import { INSIDE_TARGET } from "./rogues.ts";
 
 const slow = { timeout: 60_000 };
 
 const hostCases = new Map(cases("host").map((c) => [c.name, c]));
-const widgetCases = cases("widget");
+// A widget case as a host speaks it to a bundle of the shell's version, the one its bundle's file
+// names; one of a later minor version than the bundle's is not run, and is listed as skipped.
+const spoken = cases("widget").map((given) => ({
+  ...given,
+  spoken: spokenIn(given.steps ?? [], protocolVersion),
+}));
+const widgetCases = spoken.filter(
+  (given): given is typeof given & { spoken: Step[] } => given.spoken !== undefined,
+);
+const laterCases = spoken.filter((given) => given.spoken === undefined);
 
 // A host case's test is named by the case's name and title, which this file must cover each of.
 const tested: string[] = [];
@@ -171,8 +180,8 @@ describe.each(plays)("spec's widget cases on $kind in $engine", ({ kind, engine,
   // Each case's musts are held by what any case shows: the answers listed and no other, nothing
   // over another port or the neighbour's, every message by the schemas and versions, after the
   // test, and no failure, of the widget or of what it sent.
-  test.each(widgetCases)("$name: $title", slow, async (given: Case) => {
-    const steps = spokenIn(given.steps ?? [], protocolVersion);
+  test.each(widgetCases)("$name: $title", slow, async (given: Case & { spoken: Step[] }) => {
+    const steps = given.spoken;
     const answers = given.answers ?? [];
     if (steps.some((step) => step.from === "neighbour")) {
       await host.tab.evaluate(() => (globalThis as unknown as Page).host.neighbour());
@@ -200,4 +209,11 @@ describe.each(plays)("spec's widget cases on $kind in $engine", ({ kind, engine,
     expect(neighbourSaw).toEqual([]);
     expect(failure).toBeUndefined();
   });
+
+  if (laterCases.length > 0) {
+    test.skip.each(laterCases)(
+      "$name, of a later minor version than the bundle's: $title",
+      () => {},
+    );
+  }
 });

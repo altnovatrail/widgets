@@ -4,17 +4,18 @@ import { lineKind } from "./kind.js";
 import { registry } from "./registry.js";
 
 /**
- * The most states a scene's whole state graph may hold, at a build and on a device alike: the
- * same as the kind cells', which bounds a hint on a phone; posts on eleven free places, the
- * course's largest scene of posts, take 2,048 states.
+ * The most states a scene's whole state graph may hold, at a build and on a device alike. A row
+ * whose empty places a learner fills from Pip's box has a state for every way of filling them, the
+ * box's things and none on each: six empty places and a box of three, the largest row the lesson of
+ * patterns fills, take 4,096 states. Posts on twelve free places take as many, and thirteen pass.
  */
-export const limit = 3_000;
+export const limit = 5_000;
 
 /**
  * The most work a scene's whole state graph may take, as the search core counts it, at a build and
- * on a device alike: the same as the kind cells'. A state of the line carries a few numbers, so the
- * course's scenes take a small part of it; a change of it proves every scene again.
+ * on a device alike: the lesson's largest row to fill takes most of it, and a graph within it ends
+ * within the second on the stand-in for a phone. A change of it proves every scene again.
  */
-export const workLimit = 6_000_000;
+export const workLimit = 10_000_000;
 
 export const line = lineKind(registry, limit, workLimit);

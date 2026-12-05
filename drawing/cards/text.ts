@@ -38,6 +38,8 @@ interface Phrases {
   /** Leads the count of taps left where a step counts them or asks for the best. */
   readonly left: string;
   readonly unreachable: string;
+  /** Where the answer is read off the cards and no tap chooses it. */
+  readonly readOff: string;
   readonly metShort: string;
   readonly short: string;
   readonly layered: string;
@@ -69,6 +71,7 @@ const words = {
     toAnswer: "Taps left to the answer:",
     left: "Taps left:",
     unreachable: "The answer cannot be chosen from here.",
+    readOff: "No tap here chooses the answer: it is read off the cards.",
     metShort: "The answer is chosen.",
     short: "The answer can still be chosen.",
     layered: "Choices by taps from the start",
@@ -85,6 +88,7 @@ const words = {
     toAnswer: "Касаний до ответа:",
     left: "Осталось касаний:",
     unreachable: "Отсюда ответ не выбрать.",
+    readOff: "Касанием ответ здесь не выбрать: его читают по карточкам.",
     metShort: "Ответ выбран.",
     short: "Ответ ещё можно выбрать.",
     layered: "Выборы по числу касаний от начала",

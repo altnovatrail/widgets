@@ -2,7 +2,9 @@
 // bundle opened in its sandboxed iframe with a scene, a theme, a language, a mode and a width, and
 // what the widget sends shown below it — and screenshots of a kind on its scene vectors:
 //
-//   node scripts/look.ts serve [port] [kind]  the page for a person, at http://localhost:<port>/
+//   node scripts/look.ts serve [port] [kind]  the page for a person, at http://localhost:<port>/,
+//                                             and the page that measures a card's characters at
+//                                             /type
 //   node scripts/look.ts shots <folder> [--phone] [--kind=<kind>] [vector…]
 //                                             screenshots of a kind, cells where none is named,
 //                                             on its scene vectors, the iframe at a phone's width
@@ -43,6 +45,7 @@ import {
   wanted,
 } from "./look-gallery.ts";
 import { FRAME_MS } from "./prototype-difference.ts";
+import { typePage } from "./type-page.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
@@ -271,6 +274,15 @@ export async function serve(port: number, kind = "cells"): Promise<import("node:
   const page = hostPage({ kind, widgets: "", scenes: vectorScenes(kind), form: true });
   const server = createServer((request, response) => {
     const path = new URL(request.url ?? "/", "http://localhost").pathname;
+    // Beside the kind's page, the page that measures a card's characters, under a policy of its
+    // own; the same page a device opens as a file.
+    if (path === "/type") {
+      const { html, policy } = typePage();
+      response
+        .writeHead(200, { "content-type": "text/html", "content-security-policy": policy })
+        .end(html);
+      return;
+    }
     // One origin for a person's browser, which the page's CSP lets its iframe load from: the
     // sandbox without allow-same-origin makes the widget's origin opaque all the same.
     // The page and the kind's bundle alone: the misbehaving widgets are the tests'.

@@ -1,0 +1,62 @@
+{
+  "description": "Every error of the moves and of a goal of a count the kind names at once: a move named twice, a move of no name, a count whose things asked are only the thing counted, and options beside moves.",
+  "scene": {
+    "things": {
+      "x": {
+        "bead": "red"
+      },
+      "y": {
+        "bead": "blue"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "x"
+          }
+        ],
+        "right": [
+          {
+            "thing": "y"
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "options": ["x", "y"],
+    "moves": ["off", "off", "fly"],
+    "goal": {
+      "count": "x",
+      "as": [
+        {
+          "thing": "x",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/moves/1",
+        "message": "a move named twice"
+      },
+      {
+        "path": "/moves/2",
+        "message": "off, swap or share"
+      },
+      {
+        "path": "/goal/as",
+        "message": "a thing other than the thing counted"
+      },
+      {
+        "path": "",
+        "message": "options or moves, not both: a tap or the balances changed"
+      }
+    ]
+  }
+}

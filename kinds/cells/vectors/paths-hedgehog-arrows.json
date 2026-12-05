@@ -1,0 +1,105 @@
+{
+  "description": "The task paths-hedgehog-arrows: a board of 3 by 4 with the letters A to E, the hedgehog on C1 and a strip of four arrows, right, up, right, up. It passes C2, B2, the letter E, and B3, the letter A, and stops on A3, the letter C, the task's key.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "things": {
+        "a": {
+          "letter": "A"
+        },
+        "b": {
+          "letter": "B"
+        },
+        "c": {
+          "letter": "C"
+        },
+        "d": {
+          "letter": "D"
+        },
+        "e": {
+          "letter": "E"
+        }
+      },
+      "holds": {
+        "B3": "a",
+        "A2": "b",
+        "A3": "c",
+        "A4": "d",
+        "B2": "e"
+      }
+    },
+    "operations": {
+      "strip": {
+        "from": "C1",
+        "figure": {
+          "picture": "hedgehog"
+        },
+        "arrows": ["right", "up", "right", "up"]
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-c"],
+    "asks": "parts",
+    "witness": {
+      "at": "A3",
+      "way": ["C1", "C2", "B2", "B3"]
+    }
+  }
+}

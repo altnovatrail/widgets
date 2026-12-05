@@ -1,0 +1,174 @@
+{
+  "description": "The task paths-horse-walls-program: a board of 4 by 4, the horse on D1, the carrot on A4, a rock on C3 and walls between C1 and B1, B2 and B3, A3 and A4. A crosses the wall above C1, C the wall beside the carrot, E steps onto the rock, D stops on B4 under the carrot; B, right three times along the bottom and up three times by the edge, lands on the carrot, the task's key.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "walls": [["C1", "B1"], ["B2", "B3"], ["A3", "A4"]],
+      "things": {
+        "carrot": {
+          "picture": "carrot"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "A4": "carrot",
+        "C3": "rock"
+      }
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "horse"
+            },
+            "arrows": ["up", "up", "up", "right", "right", "right"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "horse"
+            },
+            "arrows": ["right", "right", "right", "up", "up", "up"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "horse"
+            },
+            "arrows": ["right", "up", "up", "up", "right", "right"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "horse"
+            },
+            "arrows": ["right", "right", "right", "up", "up"]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "horse"
+            },
+            "arrows": ["right", "up", "right", "right", "up", "up"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "carrot"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "option": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "option": "b"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "at": "C1",
+          "way": ["D1"],
+          "stops": "wall"
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "at": "A4",
+          "way": ["D1", "D2", "D3", "D4", "C4", "B4"]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "at": "A3",
+          "way": ["D1", "D2", "C2", "B2", "A2"],
+          "stops": "wall"
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "at": "B4",
+          "way": ["D1", "D2", "D3", "D4", "C4"]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "at": "C2",
+          "way": ["D1", "D2"],
+          "stops": "stone"
+        }
+      ]
+    }
+  }
+}

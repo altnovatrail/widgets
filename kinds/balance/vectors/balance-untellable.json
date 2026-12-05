@@ -1,0 +1,43 @@
+{
+  "description": "A level balance, a cat on one pan and a rabbit on the other, and no other: the goal asks the heaviest, and the scene is refused, since the cat and the rabbit always weigh the same, so no step makes one the heaviest and no weights make either.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "rabbit": {
+        "picture": "rabbit"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "cat"
+          }
+        ],
+        "right": [
+          {
+            "thing": "rabbit"
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "options": ["cat", "rabbit", "same", "untold"],
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "balances whose steps tell the heaviest thing, or two sets of weights that answer apart"
+      }
+    ]
+  }
+}

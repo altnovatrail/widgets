@@ -1,0 +1,32 @@
+{
+  "description": "A frog that may jump back too, on 12 rocks from rock 1, asked the most rocks it lands on: where it stands no longer tells the rocks it landed on, so the scene has no such counter and the kind refuses the goal.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1
+    },
+    "operations": {
+      "jump": {
+        "from": 1,
+        "step": 2,
+        "back": true
+      }
+    },
+    "goal": {
+      "counters": {
+        "max": "landed"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/counters/max",
+        "message": "no counter of the scene has this name"
+      }
+    ]
+  }
+}

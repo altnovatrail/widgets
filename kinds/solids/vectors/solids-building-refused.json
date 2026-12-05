@@ -1,0 +1,22 @@
+{
+  "description": "Rows of unlike lengths, 1, 2 and 0 cubes behind 3 and 0: refused, since a floor is rows of as many squares each.",
+  "scene": {
+    "building": {
+      "rows": [[1, 2, 0], [3, 0]]
+    },
+    "words": {
+      "arrow": "Front"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/building/rows",
+        "message": "rows of as many places each"
+      }
+    ]
+  }
+}

@@ -26,7 +26,9 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-cell": "There is no such cell on the sheet.",
     painted: "That cell is painted already.",
     wall: "A wall is in the way.",
-    blocked: "A hole is in the way.",
+    blocked: "A hole or a stone is in the way.",
+    stone: "Nothing steps on a stone.",
+    "not-an-option": "There is no such option.",
     "not-its-move": "The piece does not move there.",
     "no-piece": "The piece is not on the sheet.",
     "no-parity": "The count of the piece's moves is lost.",
@@ -50,6 +52,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-shape": "Those cells make no figure of the shapes here.",
     overlap: "Another figure lies there.",
     "all-laid": "Every figure is on the sheet already.",
+    laid: "That figure is on the sheet already.",
     "not-laid": "No figure lies on that cell.",
     "no-figures": "The figures are not on the sheet.",
     "no-rectangle": "The rectangle is not on the sheet.",
@@ -60,7 +63,9 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-cell": "Такой клетки на листе нет.",
     painted: "Эта клетка уже закрашена.",
     wall: "Мешает стенка.",
-    blocked: "Мешает дырка.",
+    blocked: "Мешает дырка или камень.",
+    stone: "На камень не ступить.",
+    "not-an-option": "Такого варианта нет.",
     "not-its-move": "Фигура так не ходит.",
     "no-piece": "Фигуры нет на листе.",
     "no-parity": "Счёт ходов фигуры потерян.",
@@ -84,6 +89,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-shape": "Из этих клеток не сложить здешнюю фигуру.",
     overlap: "Там уже лежит фигура.",
     "all-laid": "Все фигуры уже на листе.",
+    laid: "Эта фигура уже на листе.",
     "not-laid": "На этой клетке нет фигуры.",
     "no-figures": "Фигур нет на листе.",
     "no-rectangle": "Прямоугольника нет на листе.",
@@ -148,10 +154,12 @@ const words = {
     counted: (n: number) =>
       n === 0 ? "This state is one of those counted." : `Moves to a state counted: ${n}`,
     noneCounted: "No state counted can be reached from here.",
+    readOff: "No move here gives the answer: it is read off the sheet.",
     best: (n: number) => (n === 0 ? "The best is reached." : `Moves to the best: ${n}`),
     metShort: "The goal is met, but its best can no longer be reached.",
     short: "The goal can still be met, but no longer at its best.",
     layered: "States by moves from the start",
+    still: "This sheet is only to look at: the counting is yours.",
   },
   ru: {
     undo: "Отменить",
@@ -212,10 +220,12 @@ const words = {
         ? "Это состояние — одно из тех, что считают."
         : `Ходов до состояния, которое считают: ${n}`,
     noneCounted: "Отсюда не достичь ни одного состояния, которое считают.",
+    readOff: "Ход здесь ответа не даст: его читают по листу.",
     best: (n: number) => (n === 0 ? "Лучшее достигнуто." : `Ходов до лучшего: ${n}`),
     metShort: "Цель достигнута, но лучшего уже не достичь.",
     short: "Цель ещё достижима, но уже не лучшим образом.",
     layered: "Состояния по числу ходов от начала",
+    still: "Этот лист — только чтобы смотреть: считать будешь ты.",
   },
 } as const;
 
@@ -282,6 +292,56 @@ export function lineLabel(vertical: boolean, k: number, lang: Language): string 
  */
 export function refusal(reason: string, lang: Language, operation?: string): string {
   return reasons[lang][`${operation} ${reason}`] ?? reasons[lang][reason] ?? words[lang].refused;
+}
+
+/**
+ * What the bar says while nothing else is said: on a sheet with no operation, that the sheet is
+ * only to look at, so that a tap which does nothing is not taken for a widget that does not work.
+ */
+export function rest(operations: ReadonlySet<string>, lang: Language): string {
+  return operations.size === 0 ? words[lang].still : "";
+}
+
+/** What a tap on a cell that plays no move found: how to go on with what it began. */
+export interface Tapped {
+  /** A cut was meant, but no side named. */
+  readonly how?: boolean;
+  /** A figure's first cell was taken. */
+  readonly began?: boolean;
+  /** A rectangle's first corner was taken. */
+  readonly cornered?: boolean;
+}
+
+/**
+ * What the bar says at a tap on a cell that plays no move: how to go on with what the tap began;
+ * else nothing new where words of the taps stand, as a figure's cells are tapped one by one, but
+ * the words at rest where the keys last said a cell's label, which the bar keeps no room for;
+ * `undefined` leaves the bar as it is.
+ */
+export function tapWords(tapped: Tapped, lang: Language, labelled: boolean): string | undefined {
+  const said = words[lang];
+  if (tapped.how === true) return said.cutHow;
+  if (tapped.began === true) return said.layHow;
+  if (tapped.cornered === true) return said.cornerHow;
+  return labelled ? "" : undefined;
+}
+
+/**
+ * The words the bar keeps room for, said or not: whatever a tap on the scene may bring — how to go
+ * on with an operation drawn by taps, and every refusal —, or on a sheet with no operation the
+ * words at rest. The row of words is as tall as the tallest of them at its width, so no tap lays
+ * the sheet lower under the finger before the next.
+ */
+export function room(operations: ReadonlySet<string>, lang: Language): readonly string[] {
+  const said = words[lang];
+  if (operations.size === 0) return [said.still];
+  return [
+    ...(operations.has("cut") ? [said.cutHow] : []),
+    ...(operations.has("polyomino") ? [said.layHow, said.layShift] : []),
+    ...(operations.has("rectangle") ? [said.cornerHow, said.cornerShift] : []),
+    said.refused,
+    ...Object.values(reasons[lang]),
+  ];
 }
 
 /** A row's letter, counted from 0. */

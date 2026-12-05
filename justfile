@@ -207,6 +207,13 @@ bundle folder="dist": _install
 author port="8040" kind="cells": _install
     node scripts/look.ts serve {{ quote(port) }} {{ quote(kind) }}
 
+# Write the page that measures how wide each class of a card's characters is in a device's own
+# faces, against the width the drawing reckons it at, as docs/measurements.md records it: one file
+# of HTML that loads nothing, for a person to open on a device; just author serves it at /type.
+type-page file: _install
+    node scripts/type-page.ts > {{ quote(file) }}
+    @echo "The page that measures a card's characters: {{ file }}"
+
 # Take screenshots of the drawing of a kind on its scene vectors — as given, and where each first
 # sequence ends — in Chromium, WebKit and Firefox, light and dark, into a folder with its index.md;
 # vectors by name narrow it, --phone among them lays the iframe at a phone's width, 390 CSS px, and
@@ -214,11 +221,20 @@ author port="8040" kind="cells": _install
 look folder *vectors: _install
     node scripts/look.ts shots {{ quote(folder) }} {{ vectors }}
 
-# Measure the time of whole state graphs of a kind, cards, cells or line, in Node and in Chromium,
-# Firefox and WebKit, as docs/measurements.md records it: a few minutes, not part of ci-test. Each scene's
-# graph is built runs times in a row, and the median printed as a row of its table.
+# Measure the time of whole state graphs of a kind, balance, cards, cells or line, in Node and in
+# Chromium, Firefox and WebKit, as docs/measurements.md records it: a few minutes, not part of
+# ci-test. Each scene's graph is built runs times in a row, and the median printed as a row of its
+# table.
 graphs runs="5" kind="cells": build
     node scripts/graphs.ts {{ quote(runs) }} {{ quote(kind) }}
+
+# Measure the time of the core of constraints — every solution, the derivation by steps and the
+# answer to a question — on the course's tasks of clues and on larger problems, in Node and in
+# Chromium, Firefox and WebKit, as docs/measurements.md records it: a few minutes, not part of
+# ci-test. Each call runs runs times in a row within the core's limit of work, or the limit named,
+# and the median is printed as a row of its table.
+constraints runs="5" limit="": _install
+    node scripts/constraints.ts {{ quote(runs) }} {{ quote(limit) }}
 
 # Compare the frames of a fold of the sheet of 4 × 4 with A1 painted, on the table in the dark
 # theme, as the widget's canvas draws them, with the prototype's, pixel by pixel in Chromium, as

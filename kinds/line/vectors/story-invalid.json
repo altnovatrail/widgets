@@ -1,0 +1,64 @@
+{
+  "description": "Stories the kind refuses, with every error it names: a change of no form, one of two, a name that no thing of the queue has — the bus, which has none —, and a name of no thing.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "things": {
+        "bus": {
+          "picture": "bus"
+        },
+        "ann": {
+          "picture": "girl",
+          "name": "Ann"
+        },
+        "bo": {
+          "picture": "boy",
+          "name": "Bo"
+        }
+      },
+      "holds": ["bus", "ann", "bo", null],
+      "story": [
+        {},
+        {
+          "leaves": "ann",
+          "joins": "bo"
+        },
+        {
+          "leaves": "bus"
+        },
+        {
+          "passes": "zed"
+        }
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "order": {
+        "who": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/story/0",
+        "message": "a change of one form: leaves, joins, passes"
+      },
+      {
+        "path": "/line/story/1",
+        "message": "a change of one form: leaves, joins, passes"
+      },
+      {
+        "path": "/line/story/2/leaves",
+        "message": "a name of the queue: a thing with a name, on a place or in Pip's box"
+      },
+      {
+        "path": "/line/story/3/passes",
+        "message": "a name of the queue: a thing with a name, on a place or in Pip's box"
+      }
+    ]
+  }
+}

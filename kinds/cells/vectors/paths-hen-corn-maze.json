@@ -1,0 +1,133 @@
+{
+  "description": "The task paths-hen-corn-maze: a board of 4 by 4 of rooms, the hen a step on A1, fourteen doors and a wall on every other side. The hen's rooms run down the first column, right to C2 and up to the corn on B2, the task's key; the blueberries beside her are behind a wall, the bread, the grapes and the strawberry in rooms she never enters. A step through the wall to the blueberries is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "doors": [
+        ["A1", "B1"],
+        ["B1", "C1"],
+        ["C1", "D1"],
+        ["C1", "C2"],
+        ["B2", "C2"],
+        ["A2", "A3"],
+        ["A3", "A4"],
+        ["A4", "B4"],
+        ["B4", "C4"],
+        ["C4", "D4"],
+        ["D3", "D4"],
+        ["D2", "D3"],
+        ["A3", "B3"],
+        ["B3", "C3"]
+      ],
+      "things": {
+        "blueberries": {
+          "picture": "blueberries"
+        },
+        "corn": {
+          "picture": "corn"
+        },
+        "bread": {
+          "picture": "bread"
+        },
+        "grapes": {
+          "picture": "grapes"
+        },
+        "strawberry": {
+          "picture": "strawberry"
+        }
+      },
+      "holds": {
+        "A2": "blueberries",
+        "B2": "corn",
+        "B3": "bread",
+        "C3": "grapes",
+        "D2": "strawberry"
+      }
+    },
+    "operations": {
+      "step": {
+        "cell": "A1"
+      }
+    },
+    "goal": {
+      "step_reach_thing": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "A1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "A2"
+          }
+        },
+        "refused": "wall"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-corn"],
+    "asks": "parts",
+    "witness": {
+      "at": "B2",
+      "way": ["A1", "B1", "C1", "C2"]
+    }
+  }
+}

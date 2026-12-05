@@ -1,0 +1,125 @@
+{
+  "description": "The task ordering-ages-third-oldest: four children in a line, the oldest first, on places 1 to 4, Ren, Ike, Uma and Zak in Pip's box, the task's options. Zak is older than Ren, Ike younger than Ren, Uma younger than Ike, Zak older than Ike, each a clue that one stands before the other: the goal asks who is third, and the key is Ike, the task's. A tap on Ike meets it, on Ren not.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "ren": {
+          "picture": "boy",
+          "name": "Ren"
+        },
+        "ike": {
+          "picture": "boy",
+          "name": "Ike"
+        },
+        "uma": {
+          "picture": "girl",
+          "name": "Uma"
+        },
+        "zak": {
+          "picture": "boy",
+          "name": "Zak"
+        }
+      },
+      "holds": ["?", "?", "?", "?"],
+      "box": ["ren", "ike", "uma", "zak"],
+      "clues": [
+        {
+          "id": "zak-ren",
+          "before": ["zak", "ren"]
+        },
+        {
+          "id": "ike-ren",
+          "before": ["ren", "ike"]
+        },
+        {
+          "id": "uma-ike",
+          "before": ["ike", "uma"]
+        },
+        {
+          "id": "zak-ike",
+          "before": ["zak", "ike"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ike"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "ike"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "ren"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "ren"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ike"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "ren",
+          "lost": [1, 4],
+          "left": [2, 3],
+          "by": ["zak-ren", "ike-ren"]
+        },
+        {
+          "name": "ike",
+          "lost": [1, 2, 4],
+          "left": [3],
+          "by": ["ike-ren", "uma-ike"]
+        },
+        {
+          "name": "ren",
+          "lost": [3],
+          "left": [2],
+          "by": ["ike-ren"]
+        },
+        {
+          "name": "uma",
+          "lost": [1, 2, 3],
+          "left": [4],
+          "by": ["uma-ike"]
+        },
+        {
+          "name": "zak",
+          "lost": [2, 3, 4],
+          "left": [1],
+          "by": ["zak-ren"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "description": "An invalid goal of a thing: on a row of three cells, a ball, nothing and a kite, the thing just right of the ball is asked, but that cell is empty, so the goal has no answer. The kind names the error at the goal and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "ball": {
+          "picture": "football"
+        },
+        "kite": {
+          "picture": "kite"
+        }
+      },
+      "holds": {
+        "A1": "ball",
+        "A3": "kite"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "from": "ball",
+        "go": ["right"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/thing_at",
+        "message": "A2 holds no thing, so the goal has no answer"
+      }
+    ]
+  }
+}
