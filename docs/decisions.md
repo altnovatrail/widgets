@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R95.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R96.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2070,3 +2070,23 @@
 - `cells`' limits — the brief's own task does not fit them.
 
 — *Consequence:* `kinds/solids/scene.ts`; `kinds/solids/views.ts`; `kinds/solids/kind.ts`; `kinds/solids/schema.ts`; `kinds/solids/index.ts`; `kinds/solids/solids.schema.json`; `kinds/solids/solids.handles.json`; `kinds/solids/kind.test.ts`; `kinds/solids/vectors/*.json`; `kinds/vectors.test.ts`; `shell/shell.test.ts`; `package.json`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `docs/architecture.md`.
+## Words, the row of the chain and a supposition of `balance`
+
+**R95. A scene of options of `balance` may give, beside them, `words`, the words of the options that are no thing in the lesson's language, one for each such option it lays; `order`, the row of the chain, 2 to 3 places, beside any goal of options, filled by the move `order {at, thing}`, a thing of the scene on a place in place of the one there, refused as `no-place` or `no-thing`, the state's `order` what each place holds; and `suppose`, on a scene with the goal `which`, the move `suppose {thing}`, the thing kept under `supposed`, whose breaking balances, each whose step puts another thing over it or under it, the layer gives the panel. The goal `{"order": "heaviest-first"}` needs the row, a place for each thing, and steps that put every thing in one chain; its key is the fewest moves. The row and the supposition are moves the search lays, so the fork is one scene with its goal. The schema is 1.4.**
+
+- **Words and names.** The widget knows no language, so an option's words are the scene's, as `line`'s option "It cannot be told" is, at most 32 characters; a thing's word is the `name` a picture already has. A scene's word for an option it does not lay, or none for one it lays, is refused, so the panel never draws an ID.
+- **The row beside the options.** Ключ is one scene through its four steps, the marks staying, and Сам lays the row too while its answer is a tap: the row is a member beside any goal of options, and only the goal of the chain reads it. A place may hold a thing another place holds, as a child may write it; the goal is met only by the chain.
+- **The goal of the chain.** The chain is the steps' own, the order a solution writes "drum > teddy bear > bell", every thing in it; its key, the fewest moves, has the state step 4 expects as its end, so a module's build proves that state. A row of more places than things, or of fewer under the goal, is refused.
+- **The supposition** reads only the steps the kind gives: a balance whose step puts another thing over the one supposed the heaviest breaks it, and the lightest by the other way, so the panel, a hint and the tutor read one answer.
+
+— *Why:* the brief of the lesson of balance asks each, and the step that expects a state needs a goal the gate can prove. A supposition of `balance` is one thing of at most eight, so its states multiply the graph by nine at most — the lesson's fork has 24 —, and with the supposition a node of the graph the fork keeps its goal: a hint and `show_answer` stand on the scene the child tried each toy on, the last supposition still drawn, and "by the goal" gives the supposition its way, as the brief says. The row's states, three places of three things beside five options, are 384, well within the kind's limit of 3 000.
+
+— *Rejected:*
+- the fork as two scenes, as the queue of `line` is — a member more to say the heaviest or the lightest on a scene with no goal, and the last supposition gone when the child circles; the queue's suppositions, every order of its hidden names, would multiply its graph many times, a balance's do not;
+- the row as a scene of its own for step 4 — the marks of steps 1 to 3 would stand on another scene, and Сам could not lay the row;
+- a thing once on the row, moved from the place it held — a tap that changes two places, which the brief does not ask;
+- words as things of `things`, `{"words": …}`, as `line`'s box keeps "It cannot be told" — balances, the steps and the weights would each have to refuse a thing that weighs nothing, and the options already name the words by their IDs;
+- the goal of the chain met by the option chosen too — the row is what step 4 checks, and the answer of Ключ's step 3 is a mark;
+- the key of the chain as the parts of the places — a key of parts is sorted, and the chain is an order.
+
+— *Consequence:* `kinds/balance/scene.ts`; `kinds/balance/chain.ts`; `kinds/balance/chain.test.ts`; `kinds/balance/kind.ts`; `kinds/balance/kind.test.ts`; `kinds/balance/schema.ts`; `kinds/balance/balance.schema.json`; `kinds/balance/index.ts`; `kinds/balance/vectors/balance-lesson-*.json`; `kinds/balance/vectors/balance-order-*.json`; `kinds/balance/vectors/balance-words-unlaid.json`; `scripts/package.test.ts`; `docs/architecture.md`.

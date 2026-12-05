@@ -3,11 +3,12 @@
 // module format's schemas, so that a validator in Go reads it as one in JavaScript does; a scene
 // that the kind refuses for a reason a schema cannot say — a thing the scene does not name, a thing
 // twice on a pan, a pan's numbers past their sum, balances no weights fit, balls weighed unlike
-// balls, things asked whose number the balances leave open, an answer the options lack — may still
-// match it.
+// balls, things asked whose number the balances leave open, an answer the options lack, a chain the
+// steps leave open, words of an option the scene lacks, places past its things — may still match it.
 import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
-import { idPattern, lookForms, maxIdLength } from "../line/things.js";
+import { searchKeySchema } from "../../cores/search.js";
+import { idPattern, lookForms, maxIdLength, maxWords } from "../line/things.js";
 import {
   balancePictures,
   extremes,
@@ -16,17 +17,20 @@ import {
   maxItems,
   maxNumber,
   maxOptions,
+  maxPlaces,
   maxThings,
+  minPlaces,
   minThings,
   minThingsChosen,
   odds,
+  orders,
   tilts,
   weighings,
   words,
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.3";
+export const version = "1.4";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -34,6 +38,14 @@ export function schemaId(at: string): string {
 }
 
 type Schema = { readonly [keyword: string]: Json };
+
+const wordsOf = (example: string): Schema => ({
+  description: `The words, as "${example}", 1 to ${maxWords} characters, not only spaces.`,
+  type: "string",
+  minLength: 1,
+  maxLength: maxWords,
+  pattern: "\\S",
+});
 
 const option = (description: string): Schema => ({ description, $ref: "#/$defs/option" });
 
@@ -96,7 +108,7 @@ export function balanceSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind balance",
     description:
-      "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, or the moves a learner makes on the balances; and at most one goal: which thing is the heaviest or the lightest, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, or which number some things stand for, where the pans of a scene of moves, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, or the moves a learner makes on the balances; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, or which number some things stand for, where the pans of a scene of moves, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       things: {
@@ -141,15 +153,92 @@ export function balanceSchema(): Schema {
         maxItems: weighings.length,
         uniqueItems: true,
       },
+      words: {
+        description:
+          "The words of the options that are no thing, in the lesson's language, which the panel draws as the option: one for each such option the scene lays, and none for an option it does not.",
+        type: "object",
+        properties: {
+          same: wordsOf("They weigh the same"),
+          untold: wordsOf("It cannot be told"),
+        },
+        minProperties: 1,
+        unevaluatedProperties: false,
+      },
+      order: {
+        description: `The row of the chain under the options, its places counted from 1 with a ">" between, each filled by a tap on a place, then on a thing's option: ${minPlaces} to ${maxPlaces} places, at most one for each thing, and one for each thing where the goal asks the chain.`,
+        type: "object",
+        properties: {
+          places: {
+            description: "How many places the row has.",
+            type: "integer",
+            minimum: minPlaces,
+            maximum: maxPlaces,
+          },
+        },
+        required: ["places"],
+        unevaluatedProperties: false,
+      },
+      suppose: {
+        description:
+          "Whether a tap on a thing's option supposes it the heaviest, or the lightest, by the goal, as a fork plays it, where each balance whose step puts another thing over it, or under it, breaks the supposition. It changes the state alone; false where left out.",
+        type: "boolean",
+      },
       goal: {
         description:
-          "What the balances are asked: which thing is the heaviest or the lightest, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, or which number some things stand for.",
+          "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, or which number some things stand for.",
         $ref: "#/$defs/goal",
         unevaluatedProperties: false,
       },
     },
     required: ["things", "balances"],
+    dependentRequired: { words: ["options"], order: ["options"], suppose: ["options"] },
     allOf: [
+      {
+        description: "A goal of the chain needs the row.",
+        anyOf: [
+          {
+            description: "No goal of the chain.",
+            not: {
+              properties: {
+                goal: {
+                  description: "A goal of the chain.",
+                  $ref: "#/$defs/order-goal",
+                  unevaluatedProperties: false,
+                },
+              },
+              required: ["goal"],
+            },
+          },
+          {
+            description: "The row.",
+            properties: { order: { description: "The row of the chain." } },
+            required: ["order"],
+          },
+        ],
+      },
+      {
+        description: "A supposition needs the goal of the heaviest or the lightest.",
+        anyOf: [
+          {
+            description: "No supposition.",
+            not: {
+              properties: { suppose: { description: "A supposition.", const: true } },
+              required: ["suppose"],
+            },
+          },
+          {
+            description: "The goal of the heaviest or the lightest.",
+            properties: {
+              goal: {
+                description: "The goal.",
+                $ref: "#/$defs/which-goal",
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["goal"],
+          },
+        ],
+      },
       {
         description:
           "Options or moves, not both: a tap chooses the answer, or the learner changes the balances.",
@@ -308,6 +397,15 @@ export function balanceSchema(): Schema {
         },
         required: ["which"],
       },
+      "order-goal": {
+        description:
+          "The row of the chain, each thing of the scene on a place of it in the order the balances' steps and their chains tell, heaviest first. A state meets it where the row holds that chain; the key is the fewest moves to it.",
+        type: "object",
+        properties: {
+          order: { description: "The order asked: heaviest first.", enum: [...orders] },
+        },
+        required: ["order"],
+      },
       "odd-goal": {
         description:
           'Which ball, of like balls each once on a balance and as many on each pan, is the one heavier, or lighter, than the rest, which weigh the same. Its answer is read off the scene with no search, the ball\'s option or "untold" where the balances leave two, and a state meets the goal where that option is chosen.',
@@ -344,9 +442,10 @@ export function balanceSchema(): Schema {
         required: ["weight"],
       },
       goal: {
-        description: "A goal, one of four.",
+        description: "A goal, one of five.",
         oneOf: [
           { description: "The heaviest or the lightest thing.", $ref: "#/$defs/which-goal" },
+          { description: "The chain, heaviest first.", $ref: "#/$defs/order-goal" },
           { description: "The ball apart.", $ref: "#/$defs/odd-goal" },
           { description: "A count.", $ref: "#/$defs/count-goal" },
           { description: "A number.", $ref: "#/$defs/weight-goal" },
@@ -390,6 +489,45 @@ export function balanceSchema(): Schema {
             type: "object",
             properties: { choose: option("The option.") },
             required: ["choose"],
+          },
+          {
+            description:
+              "A thing put on a place of the row of the chain, in place of the one there.",
+            type: "object",
+            properties: {
+              order: {
+                description: "The place and the thing.",
+                type: "object",
+                properties: {
+                  at: {
+                    description: "The place, counted from 1.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxPlaces,
+                  },
+                  thing: { description: "The thing, by its ID.", $ref: "#/$defs/thing-id" },
+                },
+                required: ["at", "thing"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["order"],
+          },
+          {
+            description: "A thing supposed the heaviest, or the lightest, by the goal.",
+            type: "object",
+            properties: {
+              suppose: {
+                description: "The thing.",
+                type: "object",
+                properties: {
+                  thing: { description: "The thing, by its ID.", $ref: "#/$defs/thing-id" },
+                },
+                required: ["thing"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["suppose"],
           },
           {
             description:
@@ -442,12 +580,34 @@ export function balanceSchema(): Schema {
         description: "The option chosen, or the balances as the learner's moves leave them.",
         oneOf: [
           {
-            description: "The option chosen.",
+            description:
+              "The option chosen, and where the scene lays them, the row of the chain and the thing supposed.",
             type: "object",
             properties: {
               chosen: {
                 description: "The option chosen, or null for none.",
                 anyOf: [option("The option."), { description: "None.", type: "null" }],
+              },
+              order: {
+                description:
+                  'What the row holds, by place, "1" first: a thing by its ID; a place left out is empty.',
+                type: "object",
+                propertyNames: {
+                  description: "A place, counted from 1.",
+                  pattern: `^[1-${maxPlaces}]$`,
+                },
+                additionalProperties: {
+                  description: "The thing on the place, by its ID.",
+                  $ref: "#/$defs/thing-id",
+                },
+                maxProperties: maxPlaces,
+              },
+              supposed: {
+                description: "The thing supposed, by its ID, or null for none.",
+                anyOf: [
+                  { description: "The thing.", $ref: "#/$defs/thing-id" },
+                  { description: "None.", type: "null" },
+                ],
               },
             },
             required: ["chosen"],
@@ -481,8 +641,10 @@ export function balanceSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; or unreachable, where no moves reach it.",
+          "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; or unreachable, where no moves reach it.",
         oneOf: [
+          // The search core's whole number, the fewest moves to the chain, and its unreachable.
+          ...(searchKeySchema as { readonly oneOf: readonly Json[] }).oneOf,
           {
             description:
               "How many of the thing counted, or the number, the one measure of the key.",
@@ -495,10 +657,6 @@ export function balanceSchema(): Schema {
             },
             minItems: 1,
             maxItems: 1,
-          },
-          {
-            description: "No state of the scene's state graph meets the goal.",
-            const: "unreachable",
           },
           {
             description: "The part of the thing's option, the one ID of the key.",

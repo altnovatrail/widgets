@@ -1,0 +1,133 @@
+{
+  "description": "Сам of the lesson balance, the task balance-toys-order with the words of its options, the things' names and the row of three places: balance 1, a teddy bear on the left pan, a basketball on the right, which is lower; balance 2, a robot on the left pan, which is lower, two basketballs on the right. The goal asks the heaviest, the robot's option; the row filled is checked by nothing, and a tap on the robot meets the goal whatever the row holds.",
+  "scene": {
+    "things": {
+      "robot": {
+        "picture": "robot",
+        "name": "Robot"
+      },
+      "basketball": {
+        "picture": "basketball",
+        "name": "Basketball"
+      },
+      "teddy-bear": {
+        "picture": "teddy-bear",
+        "name": "Teddy bear"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "teddy-bear"
+          }
+        ],
+        "right": [
+          {
+            "thing": "basketball"
+          }
+        ],
+        "tilt": "right"
+      },
+      {
+        "left": [
+          {
+            "thing": "robot"
+          }
+        ],
+        "right": [
+          {
+            "thing": "basketball",
+            "count": 2
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["robot", "basketball", "teddy-bear", "same", "untold"],
+    "words": {
+      "same": "They weigh the same",
+      "untold": "It cannot be told"
+    },
+    "order": {
+      "places": 3
+    },
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "order": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "order": {
+            "at": 1,
+            "thing": "teddy-bear"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "order": {
+            "1": "teddy-bear"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "order": {
+            "at": 2,
+            "thing": "robot"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "order": {
+            "1": "teddy-bear",
+            "2": "robot"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "robot"
+        },
+        "state": {
+          "chosen": "robot",
+          "order": {
+            "1": "teddy-bear",
+            "2": "robot"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-robot"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "basketball",
+          "than": ["teddy-bear"]
+        },
+        {
+          "balance": 2,
+          "heavier": "robot",
+          "than": ["basketball"]
+        }
+      ]
+    }
+  }
+}

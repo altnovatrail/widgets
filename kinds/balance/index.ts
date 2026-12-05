@@ -5,7 +5,8 @@ import { balanceKind } from "./kind.js";
 /**
  * The most states a scene's whole state graph may hold, at a build and on a device alike: the
  * values of cells', within which a graph ends within a second on the stand-in for a phone
- * (measurements 11.1). A tap among options has eleven states at most; moves on balances have one
+ * (measurements 11.1). A tap among options has eleven states at most, times what the row of the
+ * chain may hold and the thing supposed — 384 on the lesson's row —; moves on balances have one
  * for each way of changing them, and a scene whose graph passes the limit enters no module.
  */
 export const limit = 3_000;

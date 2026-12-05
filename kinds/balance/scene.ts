@@ -5,11 +5,14 @@
 // each a weight of its own, as a row of shapes "= 14" reads; and the goal: which thing is the
 // heaviest or the lightest, which ball of like ones is heavier or lighter than the rest, how many
 // of one thing weigh as much as some things, or which number some things stand for, with numbers
-// beside them, as "a star + 5". The reading never reaches the core of constraints: that some
-// weights fit the balances, and the answer, are the kind's to find.
+// beside them, as "a star + 5", or the row of the chain the balances tell, heaviest first. Beside
+// the options, the words of those that are no thing, in the lesson's language; the row of the
+// chain a tap fills; and whether a tap supposes a thing the heaviest or the lightest, as a fork
+// plays it. The reading never reaches the core of constraints: that some weights fit the balances,
+// and the answer, are the kind's to find.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
-import { idPattern, type Look, maxIdLength, pictures, readLook } from "../line/things.js";
+import { idPattern, type Look, maxIdLength, maxWords, pictures, readLook } from "../line/things.js";
 
 /**
  * The pictures a thing of balance may be: the line's set, and the things the tasks of the topic
@@ -36,6 +39,17 @@ export type Word = (typeof words)[number];
 export const minThings = 1;
 export const minThingsChosen = 2;
 export const maxThings = 8;
+
+/**
+ * The fewest and the most places of the row of the chain: three, as the chains of the topic's tasks
+ * run, the row's room on a phone, 36 CSS px a place with a ">" of 16 between.
+ */
+export const minPlaces = 2;
+export const maxPlaces = 3;
+
+/** The order the row of the chain is asked in. */
+export const orders = ["heaviest-first"] as const;
+export type Order = (typeof orders)[number];
 
 /** The most balances a scene lays. */
 export const maxBalances = 6;
@@ -94,13 +108,15 @@ export interface Balance {
 }
 
 /**
- * What the balances are asked: the heaviest or the lightest thing; the one ball, of like balls, that
- * is heavier or lighter than the rest; how many of one thing, count, weigh as much as the things
+ * What the balances are asked: the heaviest or the lightest thing; the row of the chain, every thing
+ * in it heaviest first; the one ball, of like balls, that is heavier or lighter than the rest; how
+ * many of one thing, count, weigh as much as the things
  * as, on a pan of their own; or which number the things of weight stand for together, with the
  * numbers beside them, as "a star + 5", on a pan of their own.
  */
 export type Goal =
   | { readonly which: Extreme }
+  | { readonly order: Order }
   | { readonly odd: Odd }
   | { readonly count: string; readonly as: readonly Item[] }
   | { readonly weight: readonly Item[]; readonly numbers: readonly number[] };
@@ -125,6 +141,12 @@ export interface Scene {
   /** The moves a learner may make on the balances, in the order of weighings; none with options. */
   readonly moves: readonly Weighing[];
   readonly goal: Goal | null;
+  /** The words of the options that are no thing, in the lesson's language; none where not given. */
+  readonly words: Readonly<Partial<Record<Word, string>>>;
+  /** The places of the row of the chain, counted from 1; 0 where the scene lays no row. */
+  readonly places: number;
+  /** Whether a tap on a thing's option supposes it the heaviest, or the lightest, by the goal. */
+  readonly suppose: boolean;
 }
 
 /** The part of an option on the widget, which a key of the kind names. */
@@ -321,10 +343,111 @@ function readGoal(
     const odd = string(o.odd, "/goal/odd", errors, odds, "heavier or lighter");
     return odd === undefined ? null : { odd: odd as Odd };
   }
+  if (isObject(value) && Object.hasOwn(value, "order")) {
+    const o = object(value, "/goal", errors, ["order"]);
+    if (o === undefined) return null;
+    const order = string(o.order, "/goal/order", errors, orders, "heaviest-first, the order asked");
+    return order === undefined ? null : { order: order as Order };
+  }
   const o = object(value, "/goal", errors, ["which"]);
   if (o === undefined) return null;
   const which = string(o.which, "/goal/which", errors, extremes, "heaviest or lightest");
   return which === undefined ? null : { which: which as Extreme };
+}
+
+/**
+ * The words of the options that are no thing, each of 1 to maxWords characters, not only spaces:
+ * one for each such option the scene lays, and none for an option it does not.
+ */
+function readWords(
+  value: unknown,
+  errors: SceneError[],
+  options: readonly string[],
+): Partial<Record<Word, string>> {
+  const given: Partial<Record<Word, string>> = {};
+  if (value === undefined) return given;
+  const o = object(value, "/words", errors, [], words);
+  if (o === undefined) return given;
+  if (Object.keys(o).length === 0) {
+    errors.push({ path: "/words", message: "the words of an option at least" });
+  }
+  for (const word of words) {
+    const text = o[word];
+    if (text === undefined) {
+      if (options.includes(word)) {
+        errors.push({ path: "/words", message: `the words of the option ${word}` });
+      }
+      continue;
+    }
+    const at = pointer("/words", word);
+    if (typeof text !== "string" || !/\S/.test(text) || [...text].length > maxWords) {
+      errors.push({ path: at, message: `words of 1 to ${maxWords} characters, not only spaces` });
+    } else if (options.includes(word)) {
+      given[word] = text;
+    } else {
+      errors.push({ path: at, message: "words only of an option the scene lays" });
+    }
+  }
+  return given;
+}
+
+/** The places of the row of the chain, {"places": 3}, at most one for each thing; 0 for no row. */
+function readRow(value: unknown, errors: SceneError[], things: number): number {
+  if (value === undefined) return 0;
+  const o = object(value, "/order", errors, ["places"]);
+  if (o === undefined) return 0;
+  const places = integer(o.places, "/order/places", errors, minPlaces, maxPlaces);
+  if (places === undefined) return 0;
+  if (places > things) {
+    errors.push({ path: "/order/places", message: "at most one place for each thing" });
+  }
+  return places;
+}
+
+/**
+ * The members beside the options — their words, the row of the chain and the supposition —, which
+ * need options; the goal of the chain needs the row, a place for each thing, and a supposition the
+ * goal of the heaviest or the lightest, by which a thing is supposed so.
+ */
+function readBeside(
+  o: Readonly<Record<string, unknown>>,
+  errors: SceneError[],
+  options: readonly string[],
+  named: number,
+  goal: Goal | null,
+): Pick<Scene, "words" | "places" | "suppose"> {
+  for (const member of ["words", "order", "suppose"]) {
+    if (o[member] !== undefined && o.options === undefined) {
+      errors.push({
+        path: `/${member}`,
+        message: 'the member "options": it stands beside the options a tap chooses among',
+      });
+    }
+  }
+  const given = readWords(o.words, errors, options);
+  const places = readRow(o.order, errors, named);
+  if (goal !== null && "order" in goal && places === 0 && o.order === undefined) {
+    errors.push({ path: "", message: 'the member "order": the row of the chain the goal asks' });
+  }
+  if (goal !== null && "order" in goal && places > 0 && places < named) {
+    errors.push({
+      path: "/order/places",
+      message: "a place for each thing, the chain of them all",
+    });
+  }
+  if (o.suppose !== undefined && typeof o.suppose !== "boolean") {
+    errors.push({ path: "/suppose", message: "true or false" });
+  }
+  const suppose = o.suppose === true;
+  // A goal given that failed to read has its own error, and may still be a goal which.
+  const which = isObject(o.goal) && Object.hasOwn(o.goal, "which");
+  if (suppose && !which && (goal !== null || o.goal === undefined)) {
+    errors.push({
+      path: "/suppose",
+      message: "the goal which, by which a thing is supposed the heaviest or the lightest",
+    });
+  }
+  return { words: given, places, suppose };
 }
 
 /**
@@ -336,7 +459,13 @@ function readGoal(
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
-  const o = object(input, "", errors, ["things", "balances"], ["options", "moves", "goal"]);
+  const o = object(
+    input,
+    "",
+    errors,
+    ["things", "balances"],
+    ["options", "moves", "goal", "words", "order", "suppose"],
+  );
   if (o === undefined) return { ok: false, errors };
   const things = readThings(o.things, errors);
   const numbers =
@@ -366,6 +495,7 @@ export function readScene(input: unknown): Read<Scene> {
       message: 'the member "moves" is missing: they reach a count or a number',
     });
   }
+  const beside = readBeside(o, errors, options, named, goal);
   if (errors.length > 0) return { ok: false, errors };
-  return { ok: true, scene: { things, balances, options, moves, goal } };
+  return { ok: true, scene: { things, balances, options, moves, goal, ...beside } };
 }

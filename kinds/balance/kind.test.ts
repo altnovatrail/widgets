@@ -686,7 +686,8 @@ describe("the schema", () => {
       [7, 1],
       [-1],
       "same",
-      1,
+      -1,
+      1.5,
     ] as Json[]) {
       expect(keyValid(key), JSON.stringify(key)).toBe(false);
     }

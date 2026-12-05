@@ -185,11 +185,11 @@ describe("the form of a key", () => {
     }
   });
 
-  test("the part of a thing's option or untold, as the kind balance declares it", () => {
+  test("the part of a thing's option, untold or the fewest moves to the chain, as the kind balance declares it", () => {
     const schema = tree.json("kinds/balance/balance.schema.json") as { $defs: { key: unknown } };
-    for (const key of [["option-pie"], ["option-nesting-doll"], "untold"])
+    for (const key of [["option-pie"], ["option-nesting-doll"], "untold", 3])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [[], ["pie"], ["option-pie", "option-egg"], ["option-Pie"], 1, "same"]) {
+    for (const key of [[], ["pie"], ["option-pie", "option-egg"], ["option-Pie"], -1, "same"]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });

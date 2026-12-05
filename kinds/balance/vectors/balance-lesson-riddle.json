@@ -1,0 +1,102 @@
+{
+  "description": "Загадка and Шкатулка of the lesson balance: balance 1, a kite on the left pan, a bus on the right, which is lower; balance 2, the bus on the left pan, a ship on the right, which is lower. The heaviest is the ship, by the chain through the bus, which is on a lower pan too, the guess of one clue only; the options carry the things' names and the words of the two options that are no thing.",
+  "scene": {
+    "things": {
+      "kite": {
+        "picture": "kite",
+        "name": "kite"
+      },
+      "bus": {
+        "picture": "bus",
+        "name": "bus"
+      },
+      "ship": {
+        "picture": "ship",
+        "name": "ship"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "kite"
+          }
+        ],
+        "right": [
+          {
+            "thing": "bus"
+          }
+        ],
+        "tilt": "right"
+      },
+      {
+        "left": [
+          {
+            "thing": "bus"
+          }
+        ],
+        "right": [
+          {
+            "thing": "ship"
+          }
+        ],
+        "tilt": "right"
+      }
+    ],
+    "options": ["kite", "bus", "ship", "same", "untold"],
+    "words": {
+      "same": "They weigh the same",
+      "untold": "It cannot be told"
+    },
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "bus"
+        },
+        "state": {
+          "chosen": "bus"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ship"
+        },
+        "state": {
+          "chosen": "ship"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-ship"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "bus",
+          "than": ["kite"]
+        },
+        {
+          "balance": 2,
+          "heavier": "ship",
+          "than": ["bus"]
+        }
+      ]
+    }
+  }
+}
