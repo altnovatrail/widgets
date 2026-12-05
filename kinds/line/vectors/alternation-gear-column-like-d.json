@@ -1,5 +1,5 @@
 {
-  "description": "The task alternation-gear-column-like-d: four gears A to D in a column, upright, each touching the next, the top gear A turning clockwise; the column's first place is its bottom, so D is place 1 and A place 4. Which gears turn the same way as D? The key is the part of place 3, gear B, the task's key.",
+  "description": "The task alternation-gear-column-like-d: four gears A to D in a column, upright, each touching the next, the top gear A turning clockwise; the column's first place is its bottom, so D is place 1 and A place 4. Which gears turn the same way as D? The key is the part of place 3, gear B, the task's key. Its gears carry the task's colours and letters from the bottom: D green, C blue, B yellow and A red.",
   "scene": {
     "line": {
       "places": 4,
@@ -7,7 +7,25 @@
       "vertical": true,
       "gears": {
         "driver": 4,
-        "way": "clockwise"
+        "way": "clockwise",
+        "looks": [
+          {
+            "color": "green",
+            "letter": "D"
+          },
+          {
+            "color": "blue",
+            "letter": "C"
+          },
+          {
+            "color": "yellow",
+            "letter": "B"
+          },
+          {
+            "color": "red",
+            "letter": "A"
+          }
+        ]
       }
     },
     "operations": {

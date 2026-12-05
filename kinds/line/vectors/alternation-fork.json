@@ -1,0 +1,159 @@
+{
+  "description": "The fork of the lesson of alternation: six gears in a row, gear 1 turning clockwise, gear 4 not touching gear 3. The fork's three options of the brief are suppositions of every gear's way, each a move that keeps the ways supposed and changes nothing else: all clockwise, which breaks the rule at gear 2; every other one to the end, at gear 4, which nothing turns; every other one up to the gap and then still, which keeps it. The same ways again leave the state as it is, a mark keeps the supposition, and ways of five gears, a way of none, a part and a member besides are refused. With no goal, since a supposition is no move the search tries; the circle that answers is the next scene's.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "gears": {
+        "driver": 1,
+        "way": "clockwise",
+        "apart": [3]
+      }
+    },
+    "operations": {
+      "turn": {},
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "turns": {},
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "ways": ["clockwise", "clockwise", "clockwise", "clockwise", "clockwise", "clockwise"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {},
+          "supposed": {
+            "ways": ["clockwise", "clockwise", "clockwise", "clockwise", "clockwise", "clockwise"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "ways": [
+              "clockwise",
+              "anticlockwise",
+              "clockwise",
+              "anticlockwise",
+              "clockwise",
+              "anticlockwise"
+            ]
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {},
+          "supposed": {
+            "ways": [
+              "clockwise",
+              "anticlockwise",
+              "clockwise",
+              "anticlockwise",
+              "clockwise",
+              "anticlockwise"
+            ]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "ways": ["clockwise", "anticlockwise", "clockwise", "still", "still", "still"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {},
+          "supposed": {
+            "ways": ["clockwise", "anticlockwise", "clockwise", "still", "still", "still"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "ways": ["clockwise", "anticlockwise", "clockwise", "still", "still", "still"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {},
+          "supposed": {
+            "ways": ["clockwise", "anticlockwise", "clockwise", "still", "still", "still"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 2,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise"
+          },
+          "supposed": {
+            "ways": ["clockwise", "anticlockwise", "clockwise", "still", "still", "still"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "ways": ["clockwise", "anticlockwise", "clockwise", "still", "still"]
+          }
+        },
+        "refused": "no-ways"
+      },
+      {
+        "move": {
+          "suppose": {
+            "ways": ["clockwise", "anticlockwise", "clockwise", "back", "still", "still"]
+          }
+        },
+        "refused": "no-ways"
+      },
+      {
+        "move": {
+          "suppose": {
+            "part": ["red"]
+          }
+        },
+        "refused": "no-ways"
+      },
+      {
+        "move": {
+          "suppose": {
+            "ways": ["clockwise", "anticlockwise", "clockwise", "still", "still", "still"],
+            "at": 1
+          }
+        },
+        "refused": "no-ways"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

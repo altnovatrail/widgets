@@ -1,5 +1,5 @@
 {
-  "description": "The task alternation-gear-stands-apart: four gears in a row, the first turning clockwise, the last standing apart from the third with a gap. Which way does the last gear turn? The key is the part of the way still, the task's «not at all».",
+  "description": "The task alternation-gear-stands-apart: four gears in a row, the first turning clockwise, the last standing apart from the third with a gap. Which way does the last gear turn? The key is the part of the way still, the task's «not at all». Its gears carry the task's colours and letters: A blue, B orange, C green and D purple.",
   "scene": {
     "line": {
       "places": 4,
@@ -7,7 +7,25 @@
       "gears": {
         "driver": 1,
         "way": "clockwise",
-        "apart": [3]
+        "apart": [3],
+        "looks": [
+          {
+            "color": "blue",
+            "letter": "A"
+          },
+          {
+            "color": "orange",
+            "letter": "B"
+          },
+          {
+            "color": "green",
+            "letter": "C"
+          },
+          {
+            "color": "purple",
+            "letter": "D"
+          }
+        ]
       }
     },
     "operations": {

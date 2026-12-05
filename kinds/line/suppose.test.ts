@@ -89,7 +89,7 @@ describe("a supposition", () => {
       return r.ok ? [] : r.errors;
     };
     const message =
-      'things the line gives on its places, against which a part is supposed, or names hidden on its "?", whose queue is supposed';
+      'things the line gives on its places, against which a part is supposed, names hidden on its "?", whose queue is supposed, or gears, whose ways are supposed';
     expect(errors({ places: 3, things: beads })).toEqual([
       { path: "/operations/suppose", message },
     ]);

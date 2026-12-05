@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R96.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R97.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2090,3 +2090,22 @@
 - the key of the chain as the parts of the places — a key of parts is sorted, and the chain is an order.
 
 — *Consequence:* `kinds/balance/scene.ts`; `kinds/balance/chain.ts`; `kinds/balance/chain.test.ts`; `kinds/balance/kind.ts`; `kinds/balance/kind.test.ts`; `kinds/balance/schema.ts`; `kinds/balance/balance.schema.json`; `kinds/balance/index.ts`; `kinds/balance/vectors/balance-lesson-*.json`; `kinds/balance/vectors/balance-order-*.json`; `kinds/balance/vectors/balance-words-unlaid.json`; `scripts/package.test.ts`; `docs/architecture.md`.
+
+## The looks of gears and a supposition of their ways of `line`
+
+**R96. A line's gears may carry their looks, `looks`, one for each place from the first: a colour of the things' colours, a letter of 1 or 2 characters in the lesson's language, or both, letters on every gear or on none, each once. A fork's guess of the gears' ways is the form `{ways}` of the one move `suppose`, which a line of gears takes before a queue or a part: a way for each gear, the driver's among them, kept under `supposed`, refused as `no-ways`; `kinds/line/ways.ts` holds it against the rule going out from the driver, the nearer gear first and of two as near the lower place, and gives the first gear that breaks it and the way the rule wants there. A driver supposed against its way given, or still where none is, breaks at the driver. The schema is 1.12.**
+- **The looks.** The widget knows no language, so a letter is the scene's; the key still names places, and a task's options map them to its letters. A gear with no letter is named by its number, so letters on some gears only, or one letter twice, would name two gears alike; colours may repeat, as no rule reads them.
+- **The order.** A gear's way is told only by the gears between it and the driver, so the first gear to break is found going out from the driver; of two as near, the lower place, the statement's order. Before the break, every gear agrees, so the rule read from the driver's supposed way is the rule read from each gear's neighbour toward the driver.
+- **The driver.** The supposition is held against the same rule a state of marks meets, the driver among the gears, so a supposition that breaks nowhere is the chain acted out.
+
+— *Why:* spec's brief of the lesson of alternation gives each gear's colour and letter as a member of the line's gears from the scene, for the tasks of its Сам, and asks of `line` the fork's move `suppose {ways}`: a way for each gear from the first place, laid faded, and the first gear, going out from the driver along the chain, whose way breaks the rule rung — its options break at gear 2, at gear 4 and nowhere. The forms of one move decide by the line, as the queue's and the part's do; a line of gears is asked of its gears, so on it the form is the ways, even where it also gives things or clues, and a part or a queue there is refused as `no-ways`. The break is the layer's, as a queue's first clue broken is, so the panel, a hint and the tutor read one answer.
+
+— *Rejected:*
+- the looks as things of the line on its places — a gear is no thing that Pip's box puts or a row's goal reads, and the gears change no rule of things;
+- a letter on some gears only — the widget would name one gear by a letter and its neighbour by a number;
+- the letters drawn by the widget from the place — a letter is of the lesson's language, and the tasks' letters run against the places in a column;
+- the driver's way refused as `given` where it differs from the scene's — a supposition is answered by its ring, and the same rule as a state of marks keeps one reading of the chain;
+- the gears checked forward from the driver and then back — on a driver in the middle a far gear on one side would break before a near one on the other;
+- an operation of its own, `suppose_ways` — a member of the state and a handle more for one act, which the queue and the part share.
+
+— *Consequence:* `kinds/line/gears.ts`; `kinds/line/ways.ts`; `kinds/line/ways.test.ts`; `kinds/line/suppose.ts`; `kinds/line/suppose.test.ts`; `kinds/line/gears.test.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/vectors/alternation-*.json`; `kinds/line/vectors/gears-looks-invalid.json`; `kinds/line/vectors/suppose-no-things.json`; `docs/architecture.md`.

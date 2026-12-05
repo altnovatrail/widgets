@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.11/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.12/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -60,7 +60,7 @@
           "unevaluatedProperties": false
         },
         "suppose": {
-          "description": "Suppose, the move of a fork's option: on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked; no parameters.",
+          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -325,7 +325,7 @@
   ],
   "allOf": [
     {
-      "description": "A supposition only where the line gives a thing on a place to hold a part against, or a \"?\" for a name of a queue.",
+      "description": "A supposition only where the line gives a thing on a place to hold a part against, a \"?\" for a name of a queue, or gears.",
       "not": {
         "properties": {
           "operations": {
@@ -340,20 +340,36 @@
             }
           },
           "line": {
-            "description": "A line that gives no thing and no \"?\" on its places.",
+            "description": "A line that gives no thing and no \"?\" on its places, and has no gears.",
             "not": {
-              "properties": {
-                "holds": {
-                  "description": "Places of which one holds a thing or the \"?\".",
-                  "contains": {
-                    "description": "A thing by its ID, or the \"?\".",
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$|^\\?$"
-                  }
+              "anyOf": [
+                {
+                  "description": "A line that gives a thing or the \"?\" on a place.",
+                  "properties": {
+                    "holds": {
+                      "description": "Places of which one holds a thing or the \"?\".",
+                      "contains": {
+                        "description": "A thing by its ID, or the \"?\".",
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$|^\\?$"
+                      }
+                    }
+                  },
+                  "required": [
+                    "holds"
+                  ]
+                },
+                {
+                  "description": "A line of gears.",
+                  "properties": {
+                    "gears": {
+                      "description": "Gears given."
+                    }
+                  },
+                  "required": [
+                    "gears"
+                  ]
                 }
-              },
-              "required": [
-                "holds"
               ]
             }
           }
@@ -580,6 +596,77 @@
               "minItems": 1,
               "maxItems": 100,
               "uniqueItems": true
+            },
+            "looks": {
+              "description": "How each gear looks, one for each of the line's places, from its first place on, as the statement draws them; letters on every gear or on none, each letter once. Where left out, or where a gear has no letter, the widget names the gears by their places' numbers.",
+              "type": "array",
+              "items": {
+                "description": "How a gear looks: its colour, its letter, or both.",
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "description": "The gear's colour.",
+                    "enum": [
+                      "red",
+                      "orange",
+                      "yellow",
+                      "green",
+                      "blue",
+                      "purple",
+                      "pink",
+                      "white"
+                    ]
+                  },
+                  "letter": {
+                    "description": "The letter the statement names the gear by, in the lesson's language, as \"A\": 1 to 2 characters, not only spaces; the widget lays it on the gear's hub.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2,
+                    "pattern": "\\S"
+                  }
+                },
+                "minProperties": 1,
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 101,
+              "anyOf": [
+                {
+                  "description": "A letter on every gear.",
+                  "items": {
+                    "description": "A gear with its letter.",
+                    "properties": {
+                      "color": {
+                        "description": "Its colour."
+                      },
+                      "letter": {
+                        "description": "Its letter."
+                      }
+                    },
+                    "required": [
+                      "letter"
+                    ],
+                    "unevaluatedProperties": false
+                  }
+                },
+                {
+                  "description": "A letter on no gear.",
+                  "items": {
+                    "description": "A gear with no letter.",
+                    "not": {
+                      "description": "One with a letter.",
+                      "properties": {
+                        "letter": {
+                          "description": "Its letter."
+                        }
+                      },
+                      "required": [
+                        "letter"
+                      ]
+                    }
+                  }
+                }
+              ]
             }
           },
           "required": [
@@ -1250,7 +1337,7 @@
           "$ref": "#/$defs/thing-id"
         },
         "suppose": {
-          "description": "Suppose a part that repeats, or the names on the \"?\" of a queue.",
+          "description": "Suppose a part that repeats, the names on the \"?\" of a queue, or the ways of the gears.",
           "oneOf": [
             {
               "description": "A part that repeats, where the line gives things on its places.",
@@ -1289,6 +1376,30 @@
               },
               "required": [
                 "queue"
+              ]
+            },
+            {
+              "description": "The ways of the gears, where the line has gears.",
+              "type": "object",
+              "properties": {
+                "ways": {
+                  "description": "A way for each gear, one for each of the line's places, from its first place on: clockwise, anticlockwise or still, the driver's among them.",
+                  "type": "array",
+                  "items": {
+                    "description": "A gear's way.",
+                    "type": "string",
+                    "enum": [
+                      "clockwise",
+                      "anticlockwise",
+                      "still"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 101
+                }
+              },
+              "required": [
+                "ways"
               ]
             }
           ],
@@ -1419,6 +1530,30 @@
               },
               "required": [
                 "queue"
+              ]
+            },
+            {
+              "description": "The ways of the gears supposed.",
+              "type": "object",
+              "properties": {
+                "ways": {
+                  "description": "A way for each gear, from the line's first place.",
+                  "type": "array",
+                  "items": {
+                    "description": "A gear's way.",
+                    "type": "string",
+                    "enum": [
+                      "clockwise",
+                      "anticlockwise",
+                      "still"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 101
+                }
+              },
+              "required": [
+                "ways"
               ]
             },
             {

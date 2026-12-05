@@ -1,34 +1,39 @@
 // A supposition, the move of a fork whose options are guesses rather than acts on the scene: one
 // operation, `suppose`, whose form the scene decides — `{part}`, which part a row repeats, on a line
 // that gives things on its places; `{queue}`, which names stand on the "?", on a line whose names
-// make a queue with names hidden. It keeps the supposition under "supposed" and changes nothing
-// else, and the panel lays what it gives: the part along the line from its first place, against
-// each thing the scene gives, up to the first that differs; or the names on the "?" and the first
-// clue they break. A learner makes no supposition by a tap: the lesson's fork plays it by its
-// option, and the tutor by its handle.
+// make a queue with names hidden; `{ways}`, which way each gear turns, on a line of gears. It keeps
+// the supposition under "supposed" and changes nothing else, and the panel lays what it gives: the
+// part along the line from its first place, against each thing the scene gives, up to the first
+// that differs; the names on the "?" and the first clue they break; or each gear's way and the
+// first gear that breaks the rule, which ways.ts finds. A learner makes no supposition by a tap:
+// the lesson's fork plays it by its option, and the tutor by its handle.
 import { isObject } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { givenAt } from "./box.js";
 import { type Clue, namesOf, queueFault } from "./clues.js";
-import type { Line, State } from "./line.js";
+import { ways } from "./gears.js";
+import { type Line, maxPlaces, type State } from "./line.js";
 import { allows, type Operation } from "./operation.js";
 import { maxPart } from "./pattern.js";
 import { noOptions, readNone } from "./posts.js";
 import { ASKED, idPattern, maxBox } from "./things.js";
+import { supposedWaysOf, waysOf } from "./ways.js";
 
 /** The forms of a supposition, each by the member its move and its state name it by. */
-export type Form = "part" | "queue";
+export type Form = "part" | "queue" | "ways";
 
 function refuse(reason: string): Played<State> {
   return { ok: false, reason };
 }
 
 /**
- * The form of a supposition the line takes: a queue where clues place its names, which make one
- * with names hidden on its "?", else a part where it gives a thing on a place; none where it does
- * neither. A row of named pictures with no clues is a row whose part repeats.
+ * The form of a supposition the line takes: the ways where it has gears; a queue where clues place
+ * its names, which make one with names hidden on its "?"; else a part where it gives a thing on a
+ * place; none where it does none of these. A row of named pictures with no clues is a row whose
+ * part repeats.
  */
 export function formOf(line: Line): Form | undefined {
+  if (line.gears !== null) return "ways";
   if (line.clues.length > 0 && queueFault(line) === undefined) return "queue";
   const given = (line.holds ?? []).some((held) => held !== null && held !== ASKED);
   return given ? "part" : undefined;
@@ -52,6 +57,14 @@ const queueSchema = (description: string) => ({
   minItems: 1,
   maxItems: maxBox,
   uniqueItems: true,
+});
+
+const waysSchema = (description: string) => ({
+  description,
+  type: "array",
+  items: { description: "A gear's way.", type: "string", enum: [...ways] },
+  minItems: 1,
+  maxItems: maxPlaces,
 });
 
 const only = (value: unknown, member: Form): value is { readonly [name: string]: unknown } =>
@@ -192,10 +205,11 @@ export const suppose: Operation<Form> = {
   name: "suppose",
   schema: {
     options: noOptions(
-      'Suppose, the move of a fork\'s option: on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked; no parameters.',
+      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked; no parameters.',
     ),
     move: {
-      description: 'Suppose a part that repeats, or the names on the "?" of a queue.',
+      description:
+        'Suppose a part that repeats, the names on the "?" of a queue, or the ways of the gears.',
       oneOf: [
         {
           description: "A part that repeats, where the line gives things on its places.",
@@ -217,6 +231,16 @@ export const suppose: Operation<Form> = {
           },
           required: ["queue"],
         },
+        {
+          description: "The ways of the gears, where the line has gears.",
+          type: "object",
+          properties: {
+            ways: waysSchema(
+              "A way for each gear, one for each of the line's places, from its first place on: clockwise, anticlockwise or still, the driver's among them.",
+            ),
+          },
+          required: ["ways"],
+        },
       ],
       unevaluatedProperties: false,
     },
@@ -237,6 +261,12 @@ export const suppose: Operation<Form> = {
             properties: { queue: queueSchema("The names, front first, by their things' IDs.") },
             required: ["queue"],
           },
+          {
+            description: "The ways of the gears supposed.",
+            type: "object",
+            properties: { ways: waysSchema("A way for each gear, from the line's first place.") },
+            required: ["ways"],
+          },
           { description: "No supposition.", type: "null" },
         ],
         unevaluatedProperties: false,
@@ -251,7 +281,7 @@ export const suppose: Operation<Form> = {
       errors.push({
         path,
         message:
-          'things the line gives on its places, against which a part is supposed, or names hidden on its "?", whose queue is supposed',
+          'things the line gives on its places, against which a part is supposed, names hidden on its "?", whose queue is supposed, or gears, whose ways are supposed',
       });
     }
     return form;
@@ -261,24 +291,34 @@ export const suppose: Operation<Form> = {
   scene: [
     {
       description:
-        'A supposition only where the line gives a thing on a place to hold a part against, or a "?" for a name of a queue.',
+        'A supposition only where the line gives a thing on a place to hold a part against, a "?" for a name of a queue, or gears.',
       not: {
         properties: {
           operations: allows("suppose"),
           line: {
-            description: 'A line that gives no thing and no "?" on its places.',
+            description: 'A line that gives no thing and no "?" on its places, and has no gears.',
             not: {
-              properties: {
-                holds: {
-                  description: 'Places of which one holds a thing or the "?".',
-                  contains: {
-                    description: 'A thing by its ID, or the "?".',
-                    type: "string",
-                    pattern: `${idPattern.source}|^\\?$`,
+              anyOf: [
+                {
+                  description: 'A line that gives a thing or the "?" on a place.',
+                  properties: {
+                    holds: {
+                      description: 'Places of which one holds a thing or the "?".',
+                      contains: {
+                        description: 'A thing by its ID, or the "?".',
+                        type: "string",
+                        pattern: `${idPattern.source}|^\\?$`,
+                      },
+                    },
                   },
+                  required: ["holds"],
                 },
-              },
-              required: ["holds"],
+                {
+                  description: "A line of gears.",
+                  properties: { gears: { description: "Gears given." } },
+                  required: ["gears"],
+                },
+              ],
             },
           },
         },
@@ -288,15 +328,25 @@ export const suppose: Operation<Form> = {
   ],
 
   play(line: Line, form: Form, state: State, move: Json): Played<State> {
-    const read = form === "part" ? partOf(line, move) : queueOf(line, move);
+    const read =
+      form === "part"
+        ? partOf(line, move)
+        : form === "queue"
+          ? queueOf(line, move)
+          : waysOf(line, move);
     if (typeof read === "string") return refuse(read);
-    const before = form === "part" ? supposedOf(line, state) : supposedQueueOf(line, state);
+    const before =
+      form === "part"
+        ? supposedOf(line, state)
+        : form === "queue"
+          ? supposedQueueOf(line, state)
+          : supposedWaysOf(line, state);
     if (before !== null && before.join() === read.join()) return { ok: true, state };
     return { ok: true, state: { ...state, supposed: { [form]: [...read] } } };
   },
 
   // A supposition brings no goal closer and changes no state a goal reads, so the search tries
-  // none: every part of the line's things, or every queue of its names, would multiply a scene's
-  // graph for nothing.
+  // none: every part of the line's things, every queue of its names, or every way of each gear,
+  // would multiply a scene's graph for nothing.
   moves: () => [],
 };

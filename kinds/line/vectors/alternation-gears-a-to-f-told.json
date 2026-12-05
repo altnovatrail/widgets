@@ -1,11 +1,37 @@
 {
-  "description": "The task alternation-gears-a-to-f-told: six gears A to F in a row, each touching the next, Mo turning gear D, place 4, its way not told. Which other gears turn the same way as D? The key is the parts of places 2 and 6, B and F, the task's key, whichever way D turns; the learner marks D either way and the rest by it.",
+  "description": "The task alternation-gears-a-to-f-told: six gears A to F in a row, each touching the next, Mo turning gear D, place 4, its way not told. Which other gears turn the same way as D? The key is the parts of places 2 and 6, B and F, the task's key, whichever way D turns; the learner marks D either way and the rest by it. Its gears carry the task's letters and the colours of its solution's picture: A red, B blue, C green, D yellow, E purple and F orange.",
   "scene": {
     "line": {
       "places": 6,
       "first": 1,
       "gears": {
-        "driver": 4
+        "driver": 4,
+        "looks": [
+          {
+            "color": "red",
+            "letter": "A"
+          },
+          {
+            "color": "blue",
+            "letter": "B"
+          },
+          {
+            "color": "green",
+            "letter": "C"
+          },
+          {
+            "color": "yellow",
+            "letter": "D"
+          },
+          {
+            "color": "purple",
+            "letter": "E"
+          },
+          {
+            "color": "orange",
+            "letter": "F"
+          }
+        ]
       }
     },
     "operations": {

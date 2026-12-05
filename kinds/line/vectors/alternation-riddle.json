@@ -1,0 +1,164 @@
+{
+  "description": "The riddle of the lesson of alternation, and its Шкатулка: seven gears in a row, each touching the next, gear 1 turning clockwise. Which way does gear 7 turn? The key is the part of the way clockwise. The riddle's guess is one mark, on gear 7, which meets no goal; the chain acted out, gear by gear, meets it.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 1,
+      "gears": {
+        "driver": 1,
+        "way": "clockwise"
+      }
+    },
+    "operations": {
+      "turn": {}
+    },
+    "goal": {
+      "gears": {
+        "way": 7
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "turns": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": {
+            "at": 7,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "7": "clockwise"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": {
+            "at": 2,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 3,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 4,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 5,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise",
+            "5": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 6,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise",
+            "5": "clockwise",
+            "6": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 7,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise",
+            "5": "clockwise",
+            "6": "anticlockwise",
+            "7": "clockwise"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["way-clockwise"],
+    "asks": "parts",
+    "witness": {
+      "with": [1, 3, 5, 7],
+      "against": [2, 4, 6],
+      "still": []
+    }
+  }
+}

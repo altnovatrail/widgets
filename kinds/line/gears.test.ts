@@ -86,6 +86,51 @@ describe("the gears of a line", () => {
   });
 });
 
+describe("the looks of the gears", () => {
+  const looksOf = (looks: Json, places = 3) =>
+    read({ line: { places, gears: { driver: 1, looks } }, operations: {} }).line.gears?.looks;
+
+  test("give each gear its colour and its letter, from the line's first place, or none", () => {
+    expect(
+      looksOf([{ color: "blue", letter: "A" }, { color: "orange", letter: "B" }, { letter: "C" }]),
+    ).toEqual([{ color: "blue", letter: "A" }, { color: "orange", letter: "B" }, { letter: "C" }]);
+    expect(looksOf([{ color: "red" }, { color: "red" }, { color: "green" }])).toEqual([
+      { color: "red" },
+      { color: "red" },
+      { color: "green" },
+    ]);
+    expect(read(chain({ like: 3 })).line.gears?.looks).toBeNull();
+  });
+
+  test.each([
+    ["no array", "blue", "", "an array of at least 1 items"],
+    ["no look", [], "", "an array of at least 1 items"],
+    ["a look that is no object", ["blue", { color: "red" }, { color: "red" }], "/0", "an object"],
+    [
+      "a look with a member of no name",
+      [{ color: "red", size: 2 }, { color: "red" }, { color: "red" }],
+      "/0/size",
+      "no member of this name is allowed here",
+    ],
+    [
+      "a letter of spaces",
+      [{ letter: " " }, { letter: "B" }, { letter: "C" }],
+      "/0/letter",
+      "a letter of 1 to 2 characters, not only spaces",
+    ],
+    [
+      "a letter that is no string",
+      [{ letter: 1 }, { letter: "B" }, { letter: "C" }],
+      "/0/letter",
+      "a letter of 1 to 2 characters, not only spaces",
+    ],
+  ])("are refused with %s", (_name, looks, at, message) => {
+    expect(
+      errors({ line: { places: 3, gears: { driver: 1, looks } }, operations: {} }),
+    ).toContainEqual({ path: `/line/gears/looks${at}`, message });
+  });
+});
+
 describe("the marks of the operation turn", () => {
   test("count only a way on a place, never on a driver whose way is given", () => {
     const l = read(chain({ like: 3 })).line;
@@ -243,6 +288,25 @@ describe("the schema of the gears", () => {
     [{ like: 3 }, { apart: [2, 2] }, false, false],
   ])("takes the goal %j of gears %j as the kind reads it", (goal, gears, schema, kind) => {
     const scene = chain(goal as Json, gears as Record<string, Json>);
+    expect(sceneValid(scene)).toBe(schema);
+    expect(line.read(scene).ok).toBe(kind);
+  });
+
+  // The kind refuses what the schema cannot say — a look for each gear, a letter once —, never the
+  // reverse.
+  const lettered = (...letters: string[]) => letters.map((letter) => ({ letter }));
+  test.each([
+    [lettered("A", "B", "C", "D", "E"), true, true],
+    [[{ color: "blue" }, {}, { color: "red" }, { color: "red" }, { color: "red" }], false, false],
+    [[...lettered("A", "B", "C", "D"), { color: "red" }], false, false],
+    [[...lettered("A", "B", "C", "D"), { letter: "EEE" }], false, false],
+    [[...lettered("A", "B", "C", "D"), { color: "teal", letter: "E" }], false, false],
+    [[...lettered("A", "B", "C", "D"), { letter: "E", size: 1 }], false, false],
+    [lettered("A", "B", "C", "D"), true, false],
+    [lettered("A", "B", "C", "D", "A"), true, false],
+    [lettered("A", "B", "C", "D", " A"), true, false],
+  ])("takes the looks %j as the kind reads them", (looks, schema, kind) => {
+    const scene = chain({ like: 3 }, { looks: looks as Json });
     expect(sceneValid(scene)).toBe(schema);
     expect(line.read(scene).ok).toBe(kind);
   });
