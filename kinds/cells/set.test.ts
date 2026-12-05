@@ -43,9 +43,11 @@ const hole = {
 };
 
 describe("the kind", () => {
-  test("has the goal of the figures of a set that fill the cells, at the schema 3.11", () => {
+  test("has the goal of the figures of a set that fill the cells, from the schema 3.11", () => {
     expect(registry.goals).toContain(polyominoFill);
-    expect(registry.version).toBe("3.11");
+    const [major, minor] = registry.version.split(".").map(Number);
+    expect(major).toBe(3);
+    expect(minor).toBeGreaterThanOrEqual(11);
   });
 });
 

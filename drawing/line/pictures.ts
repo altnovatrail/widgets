@@ -1,6 +1,7 @@
 // The set of pictures a thing of line may be — the toys, the garland, the band, the clothes, the
 // fruit, the animals and the children of the rows of the topics of patterns, order and
-// alternation — each flat, the repository's own figures in a square of 100 by 100, painted by the
+// alternation, and the food, clothes, toys, animals and things of a desk that the balances of the
+// topic balance weigh — each flat, the repository's own figures in a square of 100 by 100, painted by the
 // paints of the style: no font, no file and nothing fetched. Nothing here names the DOM.
 
 import type { Picture } from "../../kinds/line/things.js";
@@ -23,6 +24,11 @@ const eyes = (x: number, y: number, apart: number, size = 3): Drawn[] => [
   c("dark", x - apart, y, size),
   c("dark", x + apart, y, size),
 ];
+
+// An upright loop, half circles about a centre line from one height to another, as a subpath:
+// two of them in one path fill the band between them, as a paperclip's wire.
+const loop = (x: number, top: number, bottom: number, radius: number): string =>
+  `M${x - radius} ${top} A${radius} ${radius} 0 0 1 ${x + radius} ${top} L${x + radius} ${bottom} A${radius} ${radius} 0 0 1 ${x - radius} ${bottom} Z`;
 
 // A wheel: a dark tyre and a grey hub.
 const wheel = (x: number, y: number, size: number): Drawn[] => [
@@ -560,5 +566,288 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
     c("grey", 45, 74, 2),
     c("grey", 55, 74, 2),
     ...eyes(50, 42, 9),
+  ],
+  egg: [
+    d("white", "M50 10 Q78 12 78 58 Q78 90 50 90 Q22 90 22 58 Q22 12 50 10 Z"),
+    e("shine", 38, 42, 5, 11),
+  ],
+  cake: [
+    e("grey", 50, 88, 44, 7),
+    r("brown", 16, 50, 68, 36, 4),
+    r("white", 16, 70, 68, 5),
+    d(
+      "pink",
+      "M16 48 L84 48 L84 62 Q78 68 72 62 Q66 68 60 62 Q54 68 48 62 Q42 68 36 62 Q30 68 24 62 Q18 68 16 62 Z",
+    ),
+    r("blue", 47, 28, 6, 20, 1),
+    d("orange", "M50 12 Q57 21 50 28 Q43 21 50 12 Z"),
+  ],
+  pie: [
+    d("grey", "M8 58 L92 58 L82 82 L18 82 Z"),
+    d("tan", "M12 60 Q12 32 50 30 Q88 32 88 60 Z"),
+    r("orange", 8, 56, 84, 7, 3),
+    b("brown", 30, 46, 36, 40, 3),
+    b("brown", 47, 44, 53, 38, 3),
+    b("brown", 64, 46, 70, 40, 3),
+  ],
+  apple: [
+    b("brown", 50, 32, 54, 12, 4),
+    d("green", "M54 18 Q66 6 80 14 Q68 26 54 18 Z"),
+    d(
+      "red",
+      "M50 30 Q36 20 24 30 Q10 44 16 64 Q24 92 42 90 Q46 88 50 86 Q54 88 58 90 Q76 92 84 64 Q90 44 76 30 Q64 20 50 30 Z",
+    ),
+    e("shine", 32, 48, 5, 10),
+  ],
+  banana: [
+    b("brown", 22, 24, 18, 12, 5),
+    d("yellow", "M18 22 Q12 72 62 86 Q80 90 92 80 Q86 74 76 74 Q44 70 30 24 Z"),
+    d("orange", "M24 30 Q30 64 66 78 Q36 70 24 30 Z"),
+    c("brown", 90, 79, 3),
+  ],
+  peach: [
+    d("green", "M50 26 Q40 8 22 12 Q32 30 50 26 Z"),
+    c("orange", 50, 60, 34),
+    d("pink", "M60 28 Q86 36 84 62 Q82 88 56 93 Q74 66 60 28 Z"),
+    d("red", "M50 27 Q40 58 50 93 Q45 58 52 27 Z"),
+    e("shine", 34, 50, 4, 9),
+  ],
+  strawberry: [
+    d(
+      "red",
+      "M50 94 Q18 72 16 44 Q16 26 34 26 Q42 26 50 32 Q58 26 66 26 Q84 26 84 44 Q82 72 50 94 Z",
+    ),
+    d("green", "M28 28 L38 14 L44 22 L50 8 L56 22 L62 14 L72 28 Q50 36 28 28 Z"),
+    c("yellow", 34, 46, 2.5),
+    c("yellow", 50, 46, 2.5),
+    c("yellow", 66, 46, 2.5),
+    c("yellow", 42, 60, 2.5),
+    c("yellow", 58, 60, 2.5),
+    c("yellow", 50, 74, 2.5),
+  ],
+  hat: [
+    e("blue", 50, 72, 44, 10),
+    d("blue", "M26 72 L30 32 Q50 24 70 32 L74 72 Z"),
+    r("red", 28, 56, 44, 9),
+  ],
+  boot: [
+    d("brown", "M30 18 L58 18 L58 60 L82 68 Q92 72 92 88 L26 88 L28 58 Z"),
+    r("tan", 28, 10, 32, 10, 2),
+    r("dark", 24, 86, 70, 8, 3),
+  ],
+  scarf: [
+    o("red", 50, 32, 30, 16),
+    d("red", "M32 44 L48 50 L42 86 L24 82 Z"),
+    d("red", "M52 50 L68 44 L76 82 L58 86 Z"),
+    b("white", 30, 60, 45, 64, 5),
+    b("white", 55, 64, 70, 60, 5),
+    b("red", 28, 84, 26, 94, 2),
+    b("red", 36, 86, 36, 96, 2),
+    b("red", 64, 86, 64, 96, 2),
+    b("red", 72, 84, 74, 94, 2),
+  ],
+  rocket: [
+    d("orange", "M40 80 L50 98 L60 80 Z"),
+    d("red", "M35 58 L20 84 L37 78 Z"),
+    d("red", "M65 58 L80 84 L63 78 Z"),
+    d("white", "M50 4 Q70 24 66 80 L34 80 Q30 24 50 4 Z"),
+    d("red", "M50 4 Q61 13 65 26 L35 26 Q39 13 50 4 Z"),
+    c("grey", 50, 46, 10),
+    c("glass", 50, 46, 7),
+  ],
+  "nesting-doll": [
+    d("red", "M50 8 Q72 8 72 32 Q86 54 80 76 Q74 92 50 92 Q26 92 20 76 Q14 54 28 32 Q28 8 50 8 Z"),
+    c("skin", 50, 30, 14),
+    e("white", 50, 68, 17, 18),
+    c("yellow", 50, 68, 7),
+    c("red", 50, 68, 3),
+    ...eyes(50, 28, 5, 2),
+    c("pink", 41, 34, 2.5),
+    c("pink", 59, 34, 2.5),
+  ],
+  guitar: [
+    b("brown", 50, 12, 50, 50, 7),
+    r("dark", 43, 4, 14, 12, 3),
+    c("orange", 50, 72, 22),
+    c("orange", 50, 46, 15),
+    c("dark", 50, 60, 6),
+    r("brown", 41, 78, 18, 5, 1),
+  ],
+  basketball: [
+    c("orange", 50, 50, 40),
+    b("dark", 10, 50, 90, 50, 2.5),
+    b("dark", 50, 10, 50, 90, 2.5),
+    d("dark", "M22 22 Q36 50 22 78 L20 76 Q33 50 20 24 Z"),
+    d("dark", "M78 22 Q64 50 78 78 L80 76 Q67 50 80 24 Z"),
+  ],
+  brick: [
+    d("orange", "M10 42 L22 30 L94 30 L82 42 Z"),
+    d("brown", "M82 42 L94 30 L94 66 L82 78 Z"),
+    r("red", 10, 42, 72, 36),
+    e("shine", 30, 52, 12, 3),
+  ],
+  cat: [
+    d("grey", "M18 44 L20 10 L44 28 Z"),
+    d("grey", "M82 44 L80 10 L56 28 Z"),
+    d("pink", "M24 34 L25 18 L37 28 Z"),
+    d("pink", "M76 34 L75 18 L63 28 Z"),
+    e("grey", 50, 56, 34, 30),
+    c("green", 37, 50, 5),
+    c("green", 63, 50, 5),
+    e("dark", 37, 50, 1.5, 4),
+    e("dark", 63, 50, 1.5, 4),
+    d("pink", "M45 62 L55 62 L50 68 Z"),
+    b("dark", 30, 66, 8, 62, 1.2),
+    b("dark", 30, 70, 8, 74, 1.2),
+    b("dark", 70, 66, 92, 62, 1.2),
+    b("dark", 70, 70, 92, 74, 1.2),
+  ],
+  mouse: [
+    d("pink", "M18 78 Q4 76 6 60 Q8 48 18 46 L19 50 Q12 52 11 61 Q10 72 20 74 Z"),
+    d("grey", "M16 80 Q16 46 48 44 Q72 44 90 72 Q92 80 84 80 Z"),
+    c("grey", 56, 38, 13),
+    c("pink", 56, 38, 8),
+    c("dark", 72, 58, 3),
+    c("pink", 90, 74, 3),
+    b("dark", 86, 68, 96, 62, 1),
+  ],
+  "alarm-clock": [
+    c("yellow", 24, 22, 11),
+    c("yellow", 76, 22, 11),
+    b("dark", 30, 82, 22, 94, 4),
+    b("dark", 70, 82, 78, 94, 4),
+    c("red", 50, 56, 36),
+    c("white", 50, 56, 27),
+    b("dark", 50, 56, 50, 38, 3),
+    b("dark", 50, 56, 62, 62, 3),
+    c("dark", 50, 56, 3),
+  ],
+  paperclip: [
+    d("grey", `${loop(50, 24, 72, 18)} ${loop(50, 24, 72, 13)}`),
+    d("grey", `${loop(50, 36, 64, 10)} ${loop(50, 36, 64, 5)}`),
+  ],
+  key: [
+    o("yellow", 28, 28, 20, 8),
+    b("yellow", 40, 40, 86, 86, 9),
+    b("yellow", 64, 64, 72, 56, 7),
+    b("yellow", 78, 78, 86, 70, 7),
+  ],
+  pencil: [
+    b("yellow", 72, 28, 34, 66, 16),
+    d("tan", "M39.7 71.7 L28.3 60.3 L19.9 80.1 Z"),
+    d("dark", "M26.8 77.2 L22.8 73.2 L19.9 80.1 Z"),
+    b("grey", 72, 28, 78, 22, 16),
+    b("pink", 78, 22, 86, 14, 16),
+  ],
+  crayon: [
+    d("blue", "M38 38 L44 14 Q50 9 56 14 L62 38 Z"),
+    r("blue", 36, 36, 28, 56, 2),
+    r("dark", 36, 46, 28, 4),
+    r("dark", 36, 80, 28, 4),
+    r("white", 40, 56, 20, 14, 2),
+  ],
+  ruler: [
+    r("yellow", 6, 36, 88, 28, 3),
+    ...[14, 22, 30, 38, 46, 54, 62, 70, 78, 86].map((x, i) =>
+      r("dark", x - 1, 36, 2, i % 2 === 0 ? 13 : 8),
+    ),
+  ],
+  carrot: [
+    d("green", "M42 30 L32 6 L46 22 L50 4 L54 22 L68 6 L58 30 Z"),
+    d("orange", "M34 30 Q50 26 66 30 L52 94 Q50 97 48 94 Z"),
+    b("red", 40, 46, 48, 46, 2),
+    b("red", 52, 60, 58, 60, 2),
+    b("red", 45, 74, 50, 74, 2),
+  ],
+  pineapple: [
+    d("green", "M50 40 L34 10 L46 22 L50 4 L54 22 L66 10 Z"),
+    e("orange", 50, 66, 24, 30),
+    ...[
+      [38, 52],
+      [50, 52],
+      [62, 52],
+      [44, 64],
+      [56, 64],
+      [38, 76],
+      [50, 76],
+      [62, 76],
+      [44, 88],
+      [56, 88],
+    ].map(([x, y]) => c("yellow", x as number, y as number, 3)),
+  ],
+  teapot: [
+    o("blue", 20, 58, 14, 8),
+    d("blue", "M72 58 L90 38 L95 42 L80 72 Z"),
+    r("blue", 34, 78, 28, 8, 2),
+    e("blue", 48, 60, 30, 24),
+    r("white", 22, 57, 52, 6),
+    e("blue", 48, 36, 15, 5),
+    c("blue", 48, 30, 5),
+  ],
+  cup: [
+    e("white", 50, 82, 40, 8),
+    o("red", 76, 54, 13, 6),
+    d("red", "M20 38 L80 38 Q78 78 50 80 Q22 78 20 38 Z"),
+    e("brown", 50, 38, 30, 5),
+  ],
+  spoon: [
+    b("grey", 50, 40, 50, 92, 7),
+    c("grey", 50, 92, 4),
+    e("grey", 50, 26, 16, 22),
+    e("shine", 44, 20, 4, 9),
+  ],
+  basket: [
+    o("brown", 50, 50, 36, 30),
+    d("tan", "M10 50 L90 50 L80 92 L20 92 Z"),
+    r("brown", 8, 46, 84, 8, 3),
+    b("brown", 15, 66, 85, 66, 3),
+    b("brown", 18, 79, 82, 79, 3),
+  ],
+  melon: [
+    b("green", 50, 26, 54, 16, 4),
+    e("yellow", 50, 58, 42, 32),
+    d("orange", "M50 26 Q24 58 50 90 Q30 58 50 26 Z"),
+    d("orange", "M50 26 Q76 58 50 90 Q70 58 50 26 Z"),
+    e("shine", 34, 46, 10, 4),
+  ],
+  potato: [
+    d(
+      "brown",
+      "M14 56 Q12 32 38 30 Q52 24 68 30 Q90 34 88 58 Q86 80 60 80 Q42 84 26 76 Q14 70 14 56 Z",
+    ),
+    c("tan", 34, 46, 2.5),
+    c("tan", 58, 40, 2.5),
+    c("tan", 72, 60, 2.5),
+    c("tan", 44, 66, 2.5),
+  ],
+  cucumber: [
+    r("brown", 88, 47, 8, 6, 2),
+    r("green", 6, 37, 84, 26, 13),
+    e("shine", 44, 44, 26, 3),
+    ...[20, 36, 52, 68].map((x) => c("yellow", x, 54, 1.8)),
+  ],
+  onion: [
+    d("green", "M47 20 L42 4 L50 14 L58 4 L53 20 Z"),
+    b("brown", 44, 88, 41, 96, 1.5),
+    b("brown", 50, 88, 50, 97, 1.5),
+    b("brown", 56, 88, 59, 96, 1.5),
+    d(
+      "tan",
+      "M50 18 Q54 34 70 44 Q88 58 76 78 Q66 90 50 90 Q34 90 24 78 Q12 58 30 44 Q46 34 50 18 Z",
+    ),
+    d("brown", "M50 26 Q32 50 44 88 L46 88 Q36 50 50 26 Z"),
+    d("brown", "M50 26 Q68 50 56 88 L54 88 Q64 50 50 26 Z"),
+  ],
+  book: [
+    r("white", 24, 18, 60, 72, 2),
+    r("blue", 16, 12, 62, 74, 3),
+    r("dark", 16, 12, 8, 74, 2),
+    r("yellow", 34, 26, 34, 12, 2),
+  ],
+  notebook: [
+    r("green", 18, 16, 64, 78, 4),
+    ...[28, 39, 50, 61, 72].map((x) => o("grey", x, 16, 5, 2.5)),
+    r("white", 30, 40, 40, 16, 2),
+    b("grey", 34, 48, 66, 48, 2),
   ],
 };

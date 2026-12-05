@@ -8,9 +8,8 @@
 import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
-import { idPattern, lookForms, maxIdLength, maxWords } from "../line/things.js";
+import { idPattern, lookForms, maxIdLength, maxWords, pictures } from "../line/things.js";
 import {
-  balancePictures,
   extremes,
   maxBalances,
   maxCount,
@@ -338,7 +337,7 @@ export function balanceSchema(): Schema {
       },
       thing: {
         description: "How a thing looks: a bead, a shape, a card with a number or a picture.",
-        oneOf: lookForms(balancePictures),
+        oneOf: lookForms(pictures),
       },
       item: {
         description: "A thing on a pan, so many of it.",

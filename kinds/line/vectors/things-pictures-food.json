@@ -1,0 +1,73 @@
+{
+  "description": "The drawing's gallery of pictures, the food and the vegetables the balances of the topic balance weigh. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "things": {
+        "egg": {
+          "picture": "egg"
+        },
+        "cake": {
+          "picture": "cake"
+        },
+        "pie": {
+          "picture": "pie"
+        },
+        "apple": {
+          "picture": "apple"
+        },
+        "banana": {
+          "picture": "banana"
+        },
+        "peach": {
+          "picture": "peach"
+        },
+        "strawberry": {
+          "picture": "strawberry"
+        },
+        "pineapple": {
+          "picture": "pineapple"
+        },
+        "melon": {
+          "picture": "melon"
+        },
+        "carrot": {
+          "picture": "carrot"
+        },
+        "potato": {
+          "picture": "potato"
+        },
+        "cucumber": {
+          "picture": "cucumber"
+        }
+      },
+      "holds": [
+        "egg",
+        "cake",
+        "pie",
+        "apple",
+        "banana",
+        "peach",
+        "strawberry",
+        "pineapple",
+        "melon",
+        "carrot",
+        "potato",
+        "cucumber"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

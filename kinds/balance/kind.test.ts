@@ -8,7 +8,7 @@ import { pictures } from "../line/things.ts";
 import handles from "./balance.handles.json" with { type: "json" };
 import { balance, limit } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
-import { balancePictures, type Scene as Given, maxOptions, readScene } from "./scene.ts";
+import { type Scene as Given, maxOptions, readScene } from "./scene.ts";
 import { balanceSchema, schemaId, version } from "./schema.ts";
 import { answerOf, extremeOf, problemOf, stepsOf, toldBy } from "./weights.ts";
 
@@ -167,12 +167,26 @@ describe("the scene", () => {
     ]);
   });
 
-  test("draws the line's pictures and the things the topic weighs, each once", () => {
-    expect(balancePictures.slice(0, pictures.length)).toEqual([...pictures]);
-    expect(new Set(balancePictures).size).toBe(balancePictures.length);
+  test("draws the line's pictures, the things the topic weighs among them, and no other", () => {
+    const weighed = [
+      ...["egg", "cake", "pie", "apple", "banana", "peach", "strawberry", "hat", "boot", "scarf"],
+      ...["rocket", "nesting-doll", "guitar", "basketball", "brick", "cat", "mouse"],
+      ...["alarm-clock", "paperclip", "key", "pencil", "crayon", "ruler"],
+      ...["carrot", "pineapple", "teapot", "cup", "spoon", "basket", "melon", "potato"],
+      ...["cucumber", "onion", "book", "notebook"],
+    ];
+    expect(weighed.filter((picture) => !(pictures as readonly string[]).includes(picture))).toEqual(
+      [],
+    );
     expect(
       errorsOf({ things: { a: pic("egg"), b: pic("girl") }, balances: [weigh("a", "b", "level")] }),
     ).toEqual([]);
+    expect(
+      errorsOf({
+        things: { a: pic("comet"), b: pic("girl") },
+        balances: [weigh("a", "b", "level")],
+      }),
+    ).not.toEqual([]);
   });
 });
 

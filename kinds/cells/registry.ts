@@ -34,7 +34,7 @@ import { strip, stripEnd, stripTo } from "./strip.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "3.11",
+  version: "3.12",
   operations: [
     fold,
     paint,

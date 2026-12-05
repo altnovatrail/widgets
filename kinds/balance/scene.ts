@@ -12,21 +12,15 @@
 // and the answer, are the kind's to find.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
-import { idPattern, type Look, maxIdLength, maxWords, pictures, readLook } from "../line/things.js";
-
-/**
- * The pictures a thing of balance may be: the line's set, and the things the tasks of the topic
- * balance weigh — food, clothes, toys, animals and the things of a desk.
- */
-export const balancePictures = [
-  ...pictures,
-  ...["egg", "cake", "pie", "apple", "banana", "peach", "strawberry", "hat", "boot", "scarf"],
-  ...["rocket", "nesting-doll", "guitar", "basketball", "brick", "cat", "mouse"],
-  ...["alarm-clock", "paperclip", "key", "pencil", "crayon", "ruler"],
-  ...["carrot", "pineapple", "teapot", "cup", "spoon", "basket", "melon", "potato"],
-  ...["cucumber", "onion", "book", "notebook"],
-] as const;
-export type BalancePicture = (typeof balancePictures)[number];
+import {
+  idPattern,
+  type Look,
+  maxIdLength,
+  maxWords,
+  type Picture,
+  pictures,
+  readLook,
+} from "../line/things.js";
 
 /** The options that are no thing: "They weigh the same" and "It cannot be told". */
 export const words = ["same", "untold"] as const;
@@ -134,7 +128,7 @@ export const askedNumbersOf = (goal: Goal | null): readonly number[] =>
 
 export interface Scene {
   /** Every thing the scene names, by its ID, in the scene's order. */
-  readonly things: ReadonlyMap<string, Look<BalancePicture>>;
+  readonly things: ReadonlyMap<string, Look<Picture>>;
   readonly balances: readonly Balance[];
   /** The options a tap chooses among, things by their IDs and the words, in the order shown. */
   readonly options: readonly string[];
@@ -152,8 +146,8 @@ export interface Scene {
 /** The part of an option on the widget, which a key of the kind names. */
 export const optionPart = (option: string): string => `option-${option}`;
 
-function readThings(value: unknown, errors: SceneError[]): Map<string, Look<BalancePicture>> {
-  const things = new Map<string, Look<BalancePicture>>();
+function readThings(value: unknown, errors: SceneError[]): Map<string, Look<Picture>> {
+  const things = new Map<string, Look<Picture>>();
   if (!isObject(value)) {
     errors.push({ path: "/things", message: "an object" });
     return things;
@@ -173,7 +167,7 @@ function readThings(value: unknown, errors: SceneError[]): Map<string, Look<Bala
       continue;
     }
     const before = errors.length;
-    const thing = readLook(value[id], at, errors, balancePictures);
+    const thing = readLook(value[id], at, errors, pictures);
     if (thing === undefined && errors.length === before) {
       errors.push({ path: at, message: "a thing: a bead, a shape, a card or a picture" });
     }

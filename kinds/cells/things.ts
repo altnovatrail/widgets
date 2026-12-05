@@ -28,17 +28,14 @@ import type { Direction } from "./path.js";
  * that the two kinds share one set.
  */
 export const morePictures = [
-  ...["apple", "banana", "blueberries", "cherries", "coconut", "grapes", "peach", "pineapple"],
-  ...["strawberry", "watermelon", "biscuit", "bread", "cake", "cheese", "egg", "honey", "milk"],
-  ...["pie", "pizza", "clover", "cloud", "fir-tree", "rainbow", "rose", "snowflake", "sun"],
-  ...["tulip", "basketball", "brick", "football", "guitar", "nesting-doll", "rocket", "yo-yo"],
-  ...["aubergine", "broccoli", "carrot", "corn", "cucumber", "garlic", "mushroom", "onion"],
-  ...["pepper", "potato", "tomato", "cat", "dog", "hen", "horse", "mouse", "dolphin", "fish"],
-  ...["octopus", "penguin", "turtle", "whale", "cap", "gloves", "hat", "scarf", "socks"],
-  ...["lion", "parrot", "snail", "swan", "bucket", "candle", "crown", "cup", "key", "lantern"],
-  ...["spoon", "teapot", "umbrella", "lorry", "scooter", "bee", "ladybird", "sunflower"],
-  ...["cactus", "palm-tree", "puzzle-piece", "tree", "castle", "mountain", "snowman"],
-  ...["island", "moon"],
+  ...["blueberries", "cherries", "coconut", "grapes", "watermelon", "biscuit", "bread"],
+  ...["cheese", "honey", "milk", "pizza", "clover", "cloud", "fir-tree", "rainbow", "rose"],
+  ...["snowflake", "sun", "tulip", "football", "yo-yo", "aubergine", "broccoli", "corn"],
+  ...["garlic", "mushroom", "pepper", "tomato", "dog", "hen", "horse", "dolphin", "fish"],
+  ...["octopus", "penguin", "turtle", "whale", "cap", "gloves", "socks", "lion", "parrot"],
+  ...["snail", "swan", "bucket", "candle", "crown", "lantern", "umbrella", "lorry", "scooter"],
+  ...["bee", "ladybird", "sunflower", "cactus", "palm-tree", "puzzle-piece", "tree", "castle"],
+  ...["mountain", "snowman", "island", "moon"],
 ] as const;
 
 /** The pictures a thing in a cell may be: a line's and those beyond them. */
