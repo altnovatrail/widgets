@@ -7,11 +7,15 @@ import { PAGE_WIDTH } from "../template/host.ts";
 
 type Read<V> = readonly { readonly file: string; readonly vector: V }[];
 
+/**
+ * The tests of a kind's sample, by what a vector of the kind draws and plays, each thing a few
+ * words, as its `things` reads them.
+ */
 export function sampleOfEngines<V extends { readonly start?: unknown }>(
   folder: URL,
   sample: readonly string[],
   playedAt: number,
-  missed: (vectors: Read<V>, sample: readonly string[]) => string[],
+  things: (vector: V) => ReadonlySet<string>,
 ): void {
   const vectors: Read<V> = readdirSync(folder)
     .filter((file) => file.endsWith(".json"))
@@ -20,6 +24,15 @@ export function sampleOfEngines<V extends { readonly start?: unknown }>(
       file,
       vector: JSON.parse(readFileSync(new URL(file, folder), "utf8")) as V,
     }));
+
+  // The things that some vector draws and no vector of the sample given does, in order.
+  const missed = (of: readonly string[]): string[] => {
+    const drawn = new Set(
+      vectors.filter(({ file }) => of.includes(file)).flatMap(({ vector }) => [...things(vector)]),
+    );
+    const all = new Set(vectors.flatMap(({ vector }) => [...things(vector)]));
+    return [...all].filter((thing) => !drawn.has(thing)).sort((a, b) => a.localeCompare(b));
+  };
 
   describe("the sample of the engines", () => {
     test("names vectors the kind takes, each once", () => {
@@ -34,18 +47,12 @@ export function sampleOfEngines<V extends { readonly start?: unknown }>(
     });
 
     test("draws each thing any vector draws", () => {
-      expect(missed(vectors, sample)).toEqual([]);
+      expect(missed(sample)).toEqual([]);
     });
 
     test("holds no vector whose things the others draw", () => {
       for (const file of sample) {
-        expect(
-          missed(
-            vectors,
-            sample.filter((f) => f !== file),
-          ),
-          file,
-        ).not.toEqual([]);
+        expect(missed(sample.filter((f) => f !== file)), file).not.toEqual([]);
       }
     });
   });

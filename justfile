@@ -96,7 +96,7 @@ build: _install
 # checked from that very archive, each kind's bundle, bundle's file and handles,
 # withdrawn-bundles.json, LICENSE and SHA256SUMS, whose sums it prints. The version is v<major>.<minor>.<patch>; previous is the
 # withdrawn-bundles.json of the release before, which the shared release has checked, or "" at the
-# first release: `just release-files v0.2.0 ""` tries a release here.
+# first release: `just release-files v<line>.0 ""`, `<line>` the RELEASE_LINE of the release workflow, tries a release here.
 release-files version previous: build
     node scripts/release.ts {{ quote(version) }} {{ quote(previous) }}
 
@@ -200,8 +200,8 @@ _install:
 bundle folder="dist": _install
     node scripts/bundle.ts {{ quote(folder) }}
 
-# Serve the author's page of a kind, cells or line, on the loopback interface: a host that opens
-# the bundle with a scene vector, a theme, a language, a mode and a width, at
+# Serve the author's page of a kind, cards, cells or line, on the loopback interface: a host that
+# opens the bundle with a scene vector, a theme, a language, a mode and a width, at
 # http://localhost:<port>/, which VS Code forwards from the container. The bundle is built once,
 # when the page starts.
 author port="8040" kind="cells": _install
@@ -214,8 +214,8 @@ author port="8040" kind="cells": _install
 look folder *vectors: _install
     node scripts/look.ts shots {{ quote(folder) }} {{ vectors }}
 
-# Measure the time of whole state graphs of a kind, cells or line, in Node and in Chromium, Firefox
-# and WebKit, as docs/measurements.md records it: a few minutes, not part of ci-test. Each scene's
+# Measure the time of whole state graphs of a kind, cards, cells or line, in Node and in Chromium,
+# Firefox and WebKit, as docs/measurements.md records it: a few minutes, not part of ci-test. Each scene's
 # graph is built runs times in a row, and the median printed as a row of its table.
 graphs runs="5" kind="cells": build
     node scripts/graphs.ts {{ quote(runs) }} {{ quote(kind) }}

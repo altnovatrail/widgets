@@ -23,7 +23,7 @@ describe("the scenes", () => {
   test("are of the kind a command line names, cells where it names none", () => {
     expect(kindNamed(undefined)).toBe("cells");
     expect(kindNamed("line")).toBe("line");
-    expect(() => kindNamed("dice")).toThrow("the kind is one of cells, line: dice");
+    expect(() => kindNamed("dice")).toThrow("the kind is one of cards, cells, line: dice");
   });
 });
 
@@ -67,6 +67,16 @@ describe("the measuring", () => {
     ]);
   });
 
+  test("measures the scenes of cards by the kind cards", graphs, async () => {
+    const timings = await measure({ measured: scenes("cards"), runs: 1, kind: "cards" });
+    expect(timings.map((t) => [t.name, t.states])).toEqual([
+      ["the riddle, one of five or an option", 7],
+      ["the fork, many of six", 64],
+      ["many of eleven", 2048],
+      ["many of twelve", "states"],
+    ]);
+  });
+
   test("throws on a scene that does not decide for another reason than the limit", async () => {
     await expect(
       measure({ measured: [{ name: "none", scene: {} }], runs: 1, kind: "cells" }),
@@ -84,6 +94,7 @@ describe("the page", () => {
       "@altnovatrail/widgets/cores/search": "/lib/cores/search.js",
       "@altnovatrail/widgets/cores/enumerate": "/lib/cores/enumerate.js",
       "@altnovatrail/widgets/cores/random": "/lib/cores/random.js",
+      "@altnovatrail/widgets/kinds/cards": "/lib/kinds/cards/index.js",
       "@altnovatrail/widgets/kinds/cells": "/lib/kinds/cells/index.js",
       "@altnovatrail/widgets/kinds/line": "/lib/kinds/line/index.js",
     });

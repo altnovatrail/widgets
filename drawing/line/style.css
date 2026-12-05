@@ -318,6 +318,7 @@ body {
 :root:not([data-theme]) {
   color-scheme: normal;
 }
+:root:not([data-theme]),
 :root:not([data-theme]) body {
   background: transparent;
 }

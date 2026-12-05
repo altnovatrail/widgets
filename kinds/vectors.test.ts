@@ -1,17 +1,19 @@
 // The scene vectors of every kind, in kinds/<kind>/vectors/: each by the schema of vectors, its
 // scene, moves and states by the kind's own schema, and every state, verdict, refusal and proof by
-// the kind's rules and solver. A kind's folder that this table lacks, or that has no vector, fails.
+// the kind's rules and solver, the proof's key by the form the kind's schema declares under
+// $defs/key. A kind's folder that this table lacks, or that has no vector, fails.
 import { readdirSync, readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import type { Json, Kind } from "../cores/kind.ts";
 import { proofJson, prove } from "../cores/search.ts";
 import { conventions } from "../scripts/schema-conventions.ts";
+import { cards } from "./cards/index.ts";
 import { cells } from "./cells/index.ts";
 import { line } from "./line/index.ts";
 
 // biome-ignore lint/suspicious/noExplicitAny: a table of kinds of every scene, state and move.
-const kinds: Readonly<Record<string, Kind<any, Json, Json>>> = { cells, line };
+const kinds: Readonly<Record<string, Kind<any, Json, Json>>> = { cards, cells, line };
 
 interface Step {
   readonly move: Json;
@@ -70,6 +72,8 @@ describe.each(folders)("the vectors of %s", (name) => {
     $ref: `${kindSchema.$id}#/$defs/state`,
     unevaluatedProperties: false,
   });
+  // The form of a scene's key, which a module's build compares with the proof's as they are.
+  const keyValid = ajv.compile({ $ref: `${kindSchema.$id}#/$defs/key` });
 
   test("are there", () => {
     expect(files.length).toBeGreaterThan(0);
@@ -81,6 +85,9 @@ describe.each(folders)("the vectors of %s", (name) => {
     // The schema's pattern takes up to 20 digits; a u64 stops at 2 ** 64 - 1.
     expect(BigInt(vector.seed)).toBeLessThan(2n ** 64n);
     expect(proofJson(prove(kind, vector.scene, vector.seed))).toEqual(vector.proof);
+    if (typeof vector.proof === "object" && vector.proof !== null && "key" in vector.proof) {
+      expect(keyValid(vector.proof.key), JSON.stringify(keyValid.errors)).toBe(true);
+    }
 
     const read = kind.read(vector.scene);
     if (!read.ok) {

@@ -1,0 +1,7 @@
+# error: required at #/handles/0/inputSchema
+# A handle's arguments are closed by unevaluatedProperties: a call names only what they declare.
+handles:
+  - name: show_part
+    description: "Outline one part of the widget by its ID, without changing the state."
+    inputSchema: {"type": "object", "properties": {"part": {"type": "string"}}}
+    class: show

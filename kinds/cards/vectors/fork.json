@@ -1,0 +1,254 @@
+{
+  "description": "The fork of the lesson on signs: six creatures to circle with the pen; A and B have spots and two eyes, and C, spotted with one eye, is the trap.",
+  "scene": {
+    "signs": [
+      {
+        "id": "colour",
+        "label": "colour",
+        "values": [
+          {
+            "id": "blue",
+            "label": "blue"
+          },
+          {
+            "id": "pink",
+            "label": "pink"
+          },
+          {
+            "id": "yellow",
+            "label": "yellow"
+          },
+          {
+            "id": "purple",
+            "label": "purple"
+          },
+          {
+            "id": "green",
+            "label": "green"
+          },
+          {
+            "id": "orange",
+            "label": "orange"
+          }
+        ]
+      },
+      {
+        "id": "pattern",
+        "label": "pattern",
+        "values": [
+          {
+            "id": "plain",
+            "label": "plain"
+          },
+          {
+            "id": "stripes",
+            "label": "stripes"
+          },
+          {
+            "id": "spots",
+            "label": "spots"
+          }
+        ]
+      },
+      {
+        "id": "eyes",
+        "label": "eyes",
+        "values": [
+          {
+            "id": "1",
+            "label": "one eye"
+          },
+          {
+            "id": "2",
+            "label": "two eyes"
+          },
+          {
+            "id": "3",
+            "label": "three eyes"
+          }
+        ]
+      },
+      {
+        "id": "horns",
+        "label": "horns",
+        "values": [
+          {
+            "id": "no",
+            "label": "no horns"
+          },
+          {
+            "id": "yes",
+            "label": "horns"
+          }
+        ]
+      },
+      {
+        "id": "hat",
+        "label": "hat",
+        "values": [
+          {
+            "id": "no",
+            "label": "no hat"
+          },
+          {
+            "id": "yes",
+            "label": "a hat"
+          }
+        ]
+      },
+      {
+        "id": "legs",
+        "label": "legs",
+        "values": [
+          {
+            "id": "2",
+            "label": "two legs"
+          },
+          {
+            "id": "3",
+            "label": "three legs"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "cards",
+        "cards": [
+          {
+            "id": "A",
+            "signs": {
+              "colour": "orange",
+              "pattern": "spots",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "B",
+            "signs": {
+              "colour": "blue",
+              "pattern": "spots",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "C",
+            "signs": {
+              "colour": "pink",
+              "pattern": "spots",
+              "eyes": "1",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "D",
+            "signs": {
+              "colour": "green",
+              "pattern": "stripes",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "E",
+            "signs": {
+              "colour": "yellow",
+              "pattern": "stripes",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "F",
+            "signs": {
+              "colour": "purple",
+              "pattern": "stripes",
+              "eyes": "3",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "signs": {
+        "all": [
+          {
+            "sign": "pattern",
+            "is": "spots"
+          },
+          {
+            "sign": "eyes",
+            "is": "2"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["A", "B"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "all": [
+          {
+            "sign": "pattern",
+            "is": "spots"
+          },
+          {
+            "sign": "eyes",
+            "is": "2"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "card": "A",
+          "fits": [true, true]
+        },
+        {
+          "card": "B",
+          "fits": [true, true]
+        },
+        {
+          "card": "C",
+          "fits": [true, false]
+        },
+        {
+          "card": "D",
+          "fits": [false, true]
+        },
+        {
+          "card": "E",
+          "fits": [false, true]
+        },
+        {
+          "card": "F",
+          "fits": [false, false]
+        }
+      ]
+    }
+  }
+}

@@ -60,11 +60,28 @@ export function vectorScenes(kind: string, repository: string = root): Scene[] {
 }
 
 /**
- * The scene of a kind's first scene vector with a start, which the scenarios and spec's widget
- * cases open; it throws where the kind has none, rather than open the widget on no scene.
+ * The scene of a kind's first scene vector with a start whose sequences play a move to a state, or
+ * of its first with a start where none does, which the scenarios and spec's widget cases open, so
+ * that a learner's taps there make moves; it throws where the kind has none, rather than open the
+ * widget on no scene.
  */
 export function firstScene(kind: string, repository: string = root): unknown {
-  const first = vectorScenes(kind, repository)[0];
+  const folder = join(repository, "kinds", kind, "vectors");
+  const vectors = readdirSync(folder)
+    .filter((file) => file.endsWith(".json"))
+    .sort()
+    .map(
+      (file) =>
+        JSON.parse(readFileSync(join(folder, file), "utf8")) as {
+          scene: unknown;
+          start?: unknown;
+          sequences?: readonly (readonly { state?: unknown }[])[];
+        },
+    )
+    .filter((vector) => vector.start !== undefined);
+  const moves = (vector: (typeof vectors)[number]) =>
+    (vector.sequences ?? []).some((sequence) => sequence.some((step) => step.state !== undefined));
+  const first = vectors.find(moves) ?? vectors[0];
   if (first === undefined) {
     throw new Error(`the kind ${kind} has no scene vector with a start in kinds/${kind}/vectors/`);
   }

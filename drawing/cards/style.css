@@ -1,0 +1,383 @@
+/* The widget's look: the panel with its hairlines and headings, a card's face, a creature in the
+   colour of its sign with a shade, its pattern, eyes, horns and hat, a card of a task in its frame,
+   the card chosen ringed in blue with its tag, the options as pills, the table of signs, and the
+   marks of a lesson's step, the tutor and the keys, in the light theme and the dark one, which init
+   and settings choose by data-theme on the root. No font is fetched: the system's own faces serve. */
+:root {
+  --stage: #f8f7f1;
+  --card: #f2f2f5;
+  --card-line: #c9ced6;
+  --ink: #1d1d1f;
+  --muted: #5d6862;
+  --creature-blue: #69a9f2;
+  --creature-blue-shade: #4782c8;
+  --creature-pink: #f290b5;
+  --creature-pink-shade: #cc6a8f;
+  --creature-yellow: #f4c95d;
+  --creature-yellow-shade: #cfa136;
+  --creature-purple: #a98cf2;
+  --creature-purple-shade: #8366cc;
+  --creature-green: #6cc47f;
+  --creature-green-shade: #4b9c5e;
+  --creature-orange: #f5a35b;
+  --creature-orange-shade: #cf7e38;
+  --creature-plain: #c3c7cd;
+  --creature-plain-shade: #9a9fa6;
+  --pattern: rgba(0, 0, 0, 0.2);
+  --ground: rgba(0, 0, 0, 0.12);
+  --eye: #ffffff;
+  --eye-line: rgba(0, 0, 0, 0.16);
+  --pupil: #1d1d1f;
+  --horn: #8b6a48;
+  --hat: #2c2c2e;
+  --hat-edge: transparent;
+  --hat-band: #c93a10;
+  --rule: #e5e5ea;
+  --accent: #0071e3;
+  --accent-ink: #0058b8;
+  --accent-tint: #e5f0ff;
+  --on-accent: #ffffff;
+  --learn: #e8f1fd;
+  --pill: #ffffff;
+  --pill-line: #d1d1d6;
+  --sheet: rgba(255, 255, 255, 0.85);
+  --sheet-head: #f5f5f7;
+  --grid: #d3dae5;
+  --sheet-frame: #b8c2d1;
+  --violet: #6844d4;
+  --green: #1d7a52;
+  --amber: #d9881a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --card: #262c29;
+  --card-line: #47504b;
+  --ink: #e7ece9;
+  --muted: #a2ada7;
+  --creature-blue: #5b95d8;
+  --creature-blue-shade: #3d6fab;
+  --creature-pink: #d97aa0;
+  --creature-pink-shade: #ad587a;
+  --creature-yellow: #d9b04c;
+  --creature-yellow-shade: #a9862d;
+  --creature-purple: #9479db;
+  --creature-purple-shade: #6c54ad;
+  --creature-green: #5aab6c;
+  --creature-green-shade: #3d814d;
+  --creature-orange: #d98c4a;
+  --creature-orange-shade: #a8672d;
+  --creature-plain: #8d939a;
+  --creature-plain-shade: #686d73;
+  --pattern: rgba(0, 0, 0, 0.24);
+  --ground: rgba(0, 0, 0, 0.35);
+  --eye: #f4f4f4;
+  --eye-line: rgba(0, 0, 0, 0.3);
+  --pupil: #141414;
+  --horn: #b58d63;
+  --hat: #121413;
+  --hat-edge: rgba(255, 255, 255, 0.45);
+  --hat-band: #e0532d;
+  --rule: #3a423e;
+  --accent: #3d9bff;
+  --accent-ink: #8cc2ff;
+  --accent-tint: #1d3350;
+  --on-accent: #ffffff;
+  --learn: #22303f;
+  --pill: #2c322f;
+  --pill-line: #4a524e;
+  --sheet: #232926;
+  --sheet-head: #2c322f;
+  --grid: #3e4743;
+  --sheet-frame: #56606a;
+  --violet: #a98cff;
+  --green: #3fae7a;
+  --amber: #ffb04a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: dark;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* A creature's colour sets its body and its shade; the legs stand in the shade. */
+.creature.blue {
+  --body: var(--creature-blue);
+  --body-shade: var(--creature-blue-shade);
+}
+.creature.pink {
+  --body: var(--creature-pink);
+  --body-shade: var(--creature-pink-shade);
+}
+.creature.yellow {
+  --body: var(--creature-yellow);
+  --body-shade: var(--creature-yellow-shade);
+}
+.creature.purple {
+  --body: var(--creature-purple);
+  --body-shade: var(--creature-purple-shade);
+}
+.creature.green {
+  --body: var(--creature-green);
+  --body-shade: var(--creature-green-shade);
+}
+.creature.orange {
+  --body: var(--creature-orange);
+  --body-shade: var(--creature-orange-shade);
+}
+.creature.plain {
+  --body: var(--creature-plain);
+  --body-shade: var(--creature-plain-shade);
+}
+.creature .ground {
+  fill: var(--ground);
+}
+.creature .leg,
+.creature .shade {
+  fill: var(--body-shade);
+}
+.creature .body {
+  fill: var(--body);
+}
+.creature .pattern {
+  fill: var(--pattern);
+}
+.creature .eye {
+  fill: var(--eye);
+  stroke: var(--eye-line);
+  stroke-width: 1;
+}
+.creature .pupil {
+  fill: var(--pupil);
+}
+.creature .mouth {
+  fill: none;
+  stroke: var(--pupil);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.creature .horn {
+  fill: var(--horn);
+}
+.creature .hat {
+  fill: var(--hat);
+  stroke: var(--hat-edge);
+  stroke-width: 1;
+}
+.creature .band {
+  fill: var(--hat-band);
+}
+/* A card's face; a card of a task has a frame besides. */
+.card .face {
+  fill: var(--card);
+}
+.card.task .face {
+  stroke: var(--card-line);
+  stroke-width: 1.5;
+}
+.card .id {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.card .words {
+  fill: var(--muted);
+  font-weight: 600;
+}
+.card.task .text {
+  fill: var(--ink);
+  font-weight: 600;
+}
+/* The panel takes its natural height, which it asks the host for; a touch is a tap, never a zoom. */
+* {
+  box-sizing: border-box;
+}
+.cards {
+  display: block;
+}
+.cards svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.rule {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+.heading {
+  fill: var(--muted);
+  font-weight: 700;
+}
+.heading.learn {
+  fill: var(--accent-ink);
+}
+.card.learn .face {
+  fill: var(--learn);
+}
+.card.choosable,
+.option.choosable {
+  cursor: pointer;
+}
+.card .ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.tag .pill {
+  fill: var(--accent);
+}
+.tag .tag {
+  fill: var(--on-accent);
+  font-weight: 700;
+}
+.option .pill {
+  fill: var(--pill);
+  stroke: var(--pill-line);
+  stroke-width: 1;
+}
+.option .option {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.option.chosen .pill {
+  fill: var(--accent-tint);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.option.chosen .option {
+  fill: var(--accent-ink);
+}
+/* The table of signs: its cells empty, for the pen. */
+.table .sheet {
+  fill: var(--sheet);
+}
+.table .head,
+.table .ids {
+  fill: var(--sheet-head);
+}
+.table .grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.table .frame {
+  fill: none;
+  stroke: var(--sheet-frame);
+  stroke-width: 1.5;
+}
+.table .row-id {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.table .column-head {
+  fill: var(--muted);
+  font-weight: 600;
+}
+/* The ticks and crosses of the answer the tutor shows, in the solver's green. */
+.table .tick,
+.table .cross {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The marks round a part, each kind at its own distance: a lesson's part, its next tap, the
+   tutor's highlight, the keys' cursor, and within a card the answer the tutor shows. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--accent);
+  stroke-dasharray: 6 4;
+}
+.mark.cursor {
+  stroke: var(--amber);
+  stroke-width: 3;
+}
+.mark.answer {
+  stroke: var(--green);
+}
+.cards svg:focus-visible {
+  outline: none;
+}
+/* What the panel says to a screen reader alone, and the solver's lines a lesson's step asks. */
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.solver {
+  margin: 0;
+  padding: 0 16px 10px;
+  font-size: 0.9rem;
+  color: var(--violet);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
+}
+/* What the document shows before the first frame is laid: the shapes of a heading and a panel. */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100vh;
+  padding: 10px;
+}
+/* Before init the theme is unknown: the host's page shows through, and the shapes suit either. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+.skeleton .bar-shape {
+  height: 20px;
+  width: 30%;
+  border-radius: 999px;
+  background: var(--skeleton);
+}
+.skeleton .sheet-shape {
+  flex: 1;
+  border-radius: 14px;
+  background: var(--skeleton);
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}

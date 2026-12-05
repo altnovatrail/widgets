@@ -7,7 +7,8 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д29.
+Numbers are not reused: next — Д30.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
+| Д29 | The width of a card's characters in `drawing/cards/picture.ts`, by which a task's text and a card's words wrap, is reckoned from the container's system faces in the three engines (measurements 8.1); an iPad's and a phone's own faces were not measured | T70 | a line wider on a device than reckoned runs past its card's frame | when the author opens `cards` on an iPad and a phone, at the end of E9 or with `canvas`'s host: measure the classes there, as the page of measurements 7.1 did, and raise a class that passes |

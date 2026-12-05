@@ -324,6 +324,36 @@ describe("prove", () => {
       undecided: "no-goal",
     });
   });
+
+  test("gives the parts a kind reads off its scene as the key, whatever states its graph reaches", () => {
+    // The jugs that can hold the goal's amount, by their places: an answer that is no count of moves.
+    const kind: Kind<Scene, State, Move> = {
+      ...jugs(),
+      asks: (scene) => ({
+        key: "parts",
+        parts: scene.capacities.flatMap((c, i) => (c >= (scene.goal ?? 0) ? [`jug${i}`] : [])),
+        witness: { capacities: [...scene.capacities] },
+      }),
+    };
+    const proof = prove(kind, { capacities: [2, 4], goal: 3 }, seed);
+    expect(proofJson(proof)).toEqual({
+      key: ["jug1"],
+      asks: "parts",
+      witness: { capacities: [2, 4] },
+    });
+    expect("graph" in proof && proof.graph.asks).toBe("parts");
+    // The key gives each part once, by UTF-16 code units, whatever order the kind gives them in.
+    const unsorted: Kind<Scene, State, Move> = {
+      ...kind,
+      asks: () => ({ key: "parts", parts: ["jug1", "Jug0", "jug1", "jug0"], witness: {} }),
+    };
+    const sorted = proofJson(prove(unsorted, { capacities: [2, 4], goal: 3 }, seed));
+    expect("key" in sorted && sorted.key).toEqual(["Jug0", "jug0", "jug1"]);
+    expect(proofJson(prove(kind, { capacities: [2, 4] }, seed))).toEqual({ undecided: "no-goal" });
+    expect(proofJson(prove({ ...kind, limit: 2 }, { capacities: [2, 4], goal: 3 }, seed))).toEqual({
+      undecided: "limit",
+    });
+  });
 });
 
 describe("stateGraph", () => {

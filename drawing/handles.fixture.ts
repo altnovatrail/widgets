@@ -114,7 +114,9 @@ export function fileOfHandles(
   kindHandles: readonly HandleSpec[],
   show: { readonly spec: (name: string) => unknown },
 ): void {
-  const handlesSchema = read(new URL("../cores/handles.schema.json", import.meta.url));
+  const handlesSchema = read(
+    new URL("../widget-protocol/schemas/handles.schema.json", import.meta.url),
+  );
   const specs = file.handles as readonly HandleSpec[];
   describe(`the file of handles of ${kind}`, () => {
     test("passes the schema, each name once, each schema of arguments by the conventions", () => {

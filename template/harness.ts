@@ -262,6 +262,29 @@ export function cases(side: "host" | "widget", repository: string = root): Case[
 }
 
 /**
+ * A widget case's steps as a host speaks them to a bundle of the protocol version given: an init
+ * that names a lower minor version of that major version names the bundle's own. spec writes its
+ * cases in one version and keeps them through a minor version that changes no message, while a
+ * host speaks to a bundle in the bundle's version and the widget takes that alone; an init of a
+ * higher minor version, of another major version or of the draft's is a case's point, and stays
+ * as it is written.
+ */
+export function spokenIn(steps: readonly Step[], version: string): Step[] {
+  const [major, minor] = version.split(".").map(Number);
+  return steps.map((step) => {
+    const message = step.message as { method?: unknown; params?: { protocol?: unknown } };
+    const named = message?.method === "init" ? message.params?.protocol : undefined;
+    const [theirMajor, theirMinor] =
+      typeof named === "string" && /^\d+\.\d+$/.test(named) ? named.split(".").map(Number) : [];
+    // A higher minor version is a case's own point, as a host of it would send: it stays.
+    if (theirMajor !== major || theirMinor === undefined || theirMinor >= (minor as number)) {
+      return step;
+    }
+    return { ...step, message: { ...message, params: { ...message.params, protocol: version } } };
+  });
+}
+
+/**
  * The answers among the messages the widget sent, as a case lists them: a result by its outcome,
  * ready where it names none, and an error by its code.
  */

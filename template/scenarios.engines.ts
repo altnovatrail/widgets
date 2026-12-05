@@ -1,0 +1,146 @@
+// What the test host's scenarios of the handles and a lesson share, on each kind of the release
+// with handles of its own: a browser of an engine with the kind's bundle for a block of tests,
+// every opening held to the protocol after each test, and the acts of the platform's host — a
+// widget opened, a reply's calls, a step's view, the mode — with the reads of what it sent. A
+// kind's scenes come from its scene vectors, and the states a scenario holds the widget's to from
+// the kind's rules in Node.
+import { readFileSync } from "node:fs";
+import { afterAll, afterEach, beforeAll, expect } from "vitest";
+import type { At, Json, Kind } from "../cores/kind.ts";
+import { type Bundle, bundle } from "../scripts/bundle.ts";
+import {
+  type Call,
+  conformance,
+  type Engine,
+  launch,
+  messages,
+  played,
+  quiet,
+  reply,
+  type TestHost,
+  widgetFrame,
+} from "./harness.ts";
+import type { Page } from "./host.ts";
+
+export const slow = { timeout: 60_000 };
+
+/** The scene of a kind's scene vector, by the vector's file name without `.json`. */
+export function vectorScene(kind: string, name: string): unknown {
+  return (
+    JSON.parse(
+      readFileSync(new URL(`../kinds/${kind}/vectors/${name}.json`, import.meta.url), "utf8"),
+    ) as { scene: unknown }
+  ).scene;
+}
+
+/** A scene as a kind's rules read it; throws where they refuse it. */
+export function sceneOf<Scene, State extends Json, Move extends Json>(
+  rules: Kind<Scene, State, Move>,
+  given: unknown,
+): Scene {
+  const result = rules.read(given);
+  if (!result.ok) {
+    throw new Error(`no scene: ${JSON.stringify(result.errors)} in ${JSON.stringify(given)}`);
+  }
+  return result.scene;
+}
+
+/** The version and seed a move is played at: the seed `open` gives the widget unless a test names another. */
+export const at = (version: number): At => ({ version, seed: "0" });
+
+/** The states a kind's rules give from the scene's start by the moves in turn, each at its version. */
+export function statesOf<Scene, State extends Json, Move extends Json>(
+  rules: Kind<Scene, State, Move>,
+  scene: Scene,
+  moves: readonly Move[],
+): State[] {
+  let state = rules.start(scene);
+  return moves.map((move, i) => {
+    state = played(rules, scene, state, move, at(i));
+    return state;
+  });
+}
+
+/**
+ * A browser of an engine opened on a kind's bundle through the test host, for the tests of the
+ * block it is called in: launched before them, closed after them, and every message the widget
+ * sent held to the protocol after each. Gives the browser's tab, once it is launched.
+ */
+export function hostOf(
+  kind: string,
+  engine: Engine,
+  built: () => Bundle | Promise<Bundle>,
+): () => import("playwright").Page {
+  let host: TestHost;
+
+  beforeAll(async () => {
+    host = await launch(engine, await built());
+  }, 60_000);
+
+  afterAll(async () => {
+    await host?.browser.close();
+  });
+
+  afterEach(async () => {
+    expect(await conformance(host.tab, kind)).toEqual([]);
+  });
+
+  return () => host.tab;
+}
+
+/**
+ * The acts of the platform's host on a kind's widget in an engine, for the tests of the block it is
+ * called in, on the browser of `hostOf`. The learner undoes by the button of the widget's bar, or
+ * by Ctrl and Z where the kind lays no bar, as a panel of cards.
+ */
+export function scenarios(kind: string, engine: Engine, undoBy: "bar" | "keys" = "bar") {
+  const tab = hostOf(kind, engine, () => bundle(kind));
+
+  const notify = async (method: string, params: Record<string, unknown>) => {
+    await tab().evaluate(
+      ({ method, params }) => (globalThis as unknown as Page).host.notify(method, params),
+      { method, params },
+    );
+    await quiet(tab());
+  };
+
+  return {
+    tab,
+    /** Opens the widget with the scenarios' seed, language, theme and no motion, and waits until it stands. */
+    open: async (params: Record<string, unknown>) => {
+      const answer = await tab().evaluate((p) => (globalThis as unknown as Page).host.open(p), {
+        seed: "0",
+        language: "en",
+        theme: "light",
+        reduced_motion: true,
+        ...params,
+      });
+      await quiet(tab());
+      return answer;
+    },
+    /** Sends a reply's calls as the platform's host does, in order, stopping at the first not done. */
+    reply: (
+      answers: { readonly version: number; readonly batch: number },
+      calls: readonly Call[],
+    ) => reply(tab(), answers, calls),
+    /** The states the widget sent since it was opened. */
+    states: async () => (await messages(tab())).filter((m) => m.method === "state"),
+    /** The learner's undo, by the button of the widget's bar or by Ctrl and Z. */
+    undo: async () => {
+      const frame = await widgetFrame(tab());
+      if (undoBy === "bar") await frame.locator("button.undo").click();
+      // The widget's document listens for the chord wherever its focus is, which a press would
+      // first have to move into the iframe.
+      else {
+        await frame
+          .locator("body")
+          .dispatchEvent("keydown", { key: "z", code: "KeyZ", ctrlKey: true });
+      }
+      await quiet(tab());
+    },
+    /** Lays a step's view of the lesson's segment, as `app` opens a step. */
+    view: (params: { readonly step: number; readonly option?: number }) => notify("view", params),
+    /** Brings the mode, as `app` does when grown-up mode opens or closes. */
+    mode: (mode: "child" | "grown_up") => notify("mode", { mode }),
+  };
+}

@@ -1,9 +1,10 @@
 // The JSON Schema 2020-12 of the kind cells, assembled from the sheet's own parts and the parts of
-// each operation and goal of a registry: its root a scene, and under $defs a move and a state.
-// It follows the conventions of the module format's schemas, so that a validator in Go reads it as
-// one in JavaScript does; a scene, a move or a state that the kind's reading refuses for a reason
-// a schema cannot say — a cell off the sheet, a mark on a hole — may still match it.
+// each operation and goal of a registry: its root a scene, and under $defs a move, a state and the
+// form of a key. It follows the conventions of the module format's schemas, so that a validator in
+// Go reads it as one in JavaScript does; a scene, a move or a state that the kind's reading refuses
+// for a reason a schema cannot say — a cell off the sheet, a mark on a hole — may still match it.
 import type { Json } from "../../cores/kind.js";
+import { searchKeySchema } from "../../cores/search.js";
 import type { Registry, Schema } from "./operation.js";
 import { cellPattern, colors, maxFirst, maxSide } from "./sheet.js";
 import { nodePattern, sidePattern } from "./side.js";
@@ -53,7 +54,7 @@ export function cellsSchema(registry: Registry): Schema {
     $id: schemaId(registry.version),
     title: "A scene of the widget kind cells",
     description:
-      "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
+      "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       sheet: {
@@ -205,6 +206,7 @@ export function cellsSchema(registry: Registry): Schema {
         properties: state,
         required: ["marks"],
       },
+      key: searchKeySchema,
     },
   };
 }

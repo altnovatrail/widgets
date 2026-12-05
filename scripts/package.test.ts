@@ -6,6 +6,7 @@ import {
   check,
   consumerProblems,
   expectedExports,
+  fits,
   type Installed,
   manifestProblems,
   packProblems,
@@ -25,7 +26,7 @@ const vectorsOf = (kind: string): string[] =>
 
 describe("the manifest", () => {
   test("package.json gives the entry points of the cores and of every kind, and no dependency", () => {
-    expect(manifestProblems(manifest, ["cells", "line"])).toEqual([]);
+    expect(manifestProblems(manifest, ["cards", "cells", "line"])).toEqual([]);
   });
 
   test("a dependency, CommonJS, a missing, changed or reordered entry point and a stray one are problems", () => {
@@ -45,7 +46,7 @@ describe("the manifest", () => {
   });
 
   test("a kind's folder without its entry points is a problem", () => {
-    expect(manifestProblems(manifest, ["cells", "dial", "line"])).toEqual([
+    expect(manifestProblems(manifest, ["cards", "cells", "dial", "line"])).toEqual([
       'exports["./kinds/dial"] is undefined, not {"types":"./lib/kinds/dial/index.d.ts","default":"./lib/kinds/dial/index.js"}',
       'exports["./kinds/dial/dial.schema.json"] is undefined, not "./kinds/dial/dial.schema.json"',
       'exports["./kinds/dial/dial.handles.json"] is undefined, not "./kinds/dial/dial.handles.json"',
@@ -130,11 +131,65 @@ const tree: Installed = {
   vectors: vectorsOf,
 };
 
+describe("the form of a key", () => {
+  const kindSchema = {
+    $defs: { part: { description: "A part.", type: "string", pattern: "^[a-z][0-9]+$" } },
+  };
+
+  test("a whole number or unreachable, as a kind on the search core declares it", () => {
+    const form = tree.json("kinds/line/line.schema.json") as { $defs: { key: unknown } };
+    for (const key of [0, 7, "unreachable"])
+      expect(fits(form.$defs.key, key, kindSchema), `${key}`).toBe(true);
+    for (const key of [-1, 1.5, "7", "none", null, [1]]) {
+      expect(fits(form.$defs.key, key, kindSchema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
+  test("sorted IDs of parts, unique, by a reference into the kind's schema", () => {
+    const form = {
+      type: "array",
+      items: { $ref: "#/$defs/part" },
+      minItems: 1,
+      maxItems: 3,
+      uniqueItems: true,
+    };
+    expect(fits(form, ["a1", "b2"], kindSchema)).toBe(true);
+    for (const key of [[], ["a1", "a1"], ["A1"], ["a1", "a2", "a3", "a4"], "a1"]) {
+      expect(fits(form, key, kindSchema), JSON.stringify(key)).toBe(false);
+    }
+    expect(fits({ anyOf: [{ enum: [1, 2] }, { type: "null" }] }, null, kindSchema)).toBe(true);
+    expect(fits({ anyOf: [{ enum: [1, 2] }, { type: "boolean" }] }, 3, kindSchema)).toBe(false);
+    expect(fits({ type: "object" }, {}, kindSchema)).toBe(true);
+    expect(fits({ type: "number", maximum: 2 }, 3, kindSchema)).toBe(false);
+  });
+
+  test("the sorted IDs of the cards that meet the goal, as the kind cards declares it", () => {
+    const schema = tree.json("kinds/cards/cards.schema.json") as { $defs: { key: unknown } };
+    for (const key of [[], ["B"], ["A", "B"], ["th1"]])
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
+    for (const key of [["A", "A"], ["row:A"], "B", 1, "unreachable"]) {
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
+  test("a keyword, a type or a reference it cannot read throws", () => {
+    expect(() => fits({ multipleOf: 2 }, 4, kindSchema)).toThrow("uses multipleOf");
+    expect(() => fits({ type: "set" }, 4, kindSchema)).toThrow('no type "set"');
+    expect(() => fits({ $ref: "#/$defs/none" }, 4, kindSchema)).toThrow("refers to #/$defs/none");
+    expect(() => fits(true, 4, kindSchema)).toThrow("no schema");
+  });
+});
+
 describe("the consumer", () => {
   // Two small vectors: every vector is proved by the vectors' own test, and from the archive.
   test("the tree's entry points give the cores and cells, and prove vectors of cells", async () => {
     const two = { ...tree, vectors: () => ["fold-4x4-a1.json", "hole.json"] };
     expect(await consumerProblems(["cells"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give cards, and prove its key of parts", async () => {
+    const two = { ...tree, vectors: () => ["key.json", "riddle.json"] };
+    expect(await consumerProblems(["cards"], two)).toEqual([]);
   });
 
   test("an entry point that does not load, a kind without its limits, a schema without $id and a kind with no handle or no vector are problems", async () => {
@@ -183,6 +238,26 @@ describe("the consumer", () => {
     expect(await consumerProblems(["cells"], other)).toEqual([
       "@altnovatrail/widgets/kinds/cells/vectors/gone.json cannot be read: not there",
       `cells/vectors/hole.json: the package proves ${JSON.stringify(vector.proof)}`,
+    ]);
+
+    const cellsSchema = tree.json("kinds/cells/cells.schema.json") as Record<string, unknown>;
+    const defs = cellsSchema.$defs as Record<string, unknown>;
+    const formed = (key: unknown): Installed => ({
+      ...tree,
+      json: (entry) =>
+        entry === "kinds/cells/cells.schema.json"
+          ? { ...cellsSchema, $defs: { ...defs, key } }
+          : tree.json(entry),
+      vectors: () => ["hole.json"],
+    });
+    expect(await consumerProblems(["cells"], formed(undefined))).toEqual([
+      "@altnovatrail/widgets/kinds/cells/cells.schema.json declares no key under $defs/key",
+    ]);
+    expect(await consumerProblems(["cells"], formed({ const: "unreachable" }))).toEqual([
+      "cells/vectors/hole.json: the key 5 is not of the form $defs/key declares",
+    ]);
+    expect(await consumerProblems(["cells"], formed({ type: "integer", multipleOf: 2 }))).toEqual([
+      "cells/vectors/hole.json: the key 5 cannot be read against $defs/key: a form of a key uses multipleOf",
     ]);
 
     const unlisted = {

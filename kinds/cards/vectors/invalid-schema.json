@@ -1,0 +1,88 @@
+{
+  "description": "A scene the schema refuses too: a goal of two forms, a column that names no value, and taps that choose from no group of the scene.",
+  "scene": {
+    "signs": [
+      {
+        "id": "colour",
+        "label": "colour",
+        "values": [
+          {
+            "id": "blue",
+            "label": "blue"
+          },
+          {
+            "id": "pink",
+            "label": "pink"
+          },
+          {
+            "id": "yellow",
+            "label": "yellow"
+          },
+          {
+            "id": "purple",
+            "label": "purple"
+          },
+          {
+            "id": "green",
+            "label": "green"
+          },
+          {
+            "id": "orange",
+            "label": "orange"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "cards",
+        "cards": [
+          {
+            "id": "A",
+            "signs": {
+              "colour": "blue"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {
+      "from": ["other"]
+    },
+    "table": {
+      "columns": [
+        {
+          "id": "blue",
+          "label": "blue",
+          "sign": "colour"
+        }
+      ]
+    },
+    "goal": {
+      "signs": {
+        "sign": "colour",
+        "is": "blue"
+      },
+      "like": "cards"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/choose/from/0",
+        "message": "a group of the scene"
+      },
+      {
+        "path": "/table/columns/0",
+        "message": "one of the members \"is\" and \"not\""
+      },
+      {
+        "path": "/goal",
+        "message": "one of the members \"signs\", \"like\" and \"differs\""
+      }
+    ]
+  }
+}

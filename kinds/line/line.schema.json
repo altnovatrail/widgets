@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.2/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.3/line.schema.json",
   "title": "A scene of the widget kind line",
-  "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind.",
+  "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "line": {
@@ -315,6 +315,21 @@
       },
       "required": [
         "posts"
+      ]
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number, whatever the goal asks — the fewest moves, a count, a maximum or a minimum —, or unreachable, where no state meets the goal.",
+      "oneOf": [
+        {
+          "description": "What the goal asks, a whole number.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "description": "No state of the scene's state graph meets the goal.",
+          "const": "unreachable"
+        }
       ]
     }
   }

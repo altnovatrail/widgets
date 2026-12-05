@@ -1,0 +1,261 @@
+// What the panel shows beside the cards, worked out in Node: what a state holds chosen, every part
+// with its label and what it shows, the marks in their order and where each is drawn, the tags of
+// the card chosen and of a card the tutor shows, the answer the tutor shows with the table's ticks
+// and crosses, and the solver's lines a lesson's step asks, in both languages.
+import { readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+import { cards } from "../../kinds/cards/index.ts";
+import type { Move, Scene, State } from "../../kinds/cards/kind.ts";
+import { parts } from "../../kinds/cards/parts.ts";
+import type { Answers, Lesson } from "../../shell/widget.ts";
+import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
+import { layout, ROOM } from "./layout.ts";
+import {
+  answerShown,
+  cellMark,
+  chosenOf,
+  chosenTag,
+  cursorSaid,
+  markBox,
+  panelLines,
+  panelMarks,
+  panelParts,
+  pipTag,
+  pipTagged,
+  tapped,
+} from "./showing.ts";
+import { language, refusal, text } from "./text.ts";
+
+const named = (file: string): Scene => {
+  const vector = JSON.parse(
+    readFileSync(new URL(`../../kinds/cards/vectors/${file}`, import.meta.url), "utf8"),
+  ) as { scene: unknown };
+  const r = cards.read(vector.scene);
+  if (!r.ok) throw new Error(`${file} is no scene`);
+  return r.scene;
+};
+
+const riddle = named("riddle.json");
+const key = named("key.json");
+
+const answers = (more: Partial<Answers<State, Move>>): Answers<State, Move> => ({
+  asks: "parts",
+  distance: 1,
+  nearest: 1,
+  next: [],
+  best: [],
+  layers: [[{ state: { chosen: [] }, distance: 1 }], [{ state: { chosen: ["C"] }, distance: 0 }]],
+  ...more,
+});
+
+describe("what is chosen", () => {
+  test("is what a tap chooses of the state, each once, whatever else a state holds", () => {
+    expect([...chosenOf(riddle, { chosen: ["C", "b1", "C", "nobody"] })]).toEqual(["C"]);
+    expect(chosenOf(riddle, { chosen: "C" } as unknown as State).size).toBe(0);
+  });
+});
+
+describe("the parts", () => {
+  test("are the scene's in its order, each with its label, a card's and an option's chosen", () => {
+    const shown = panelParts(riddle, { chosen: ["C"] }, layout(riddle, PAGE_WIDTH), "en");
+    expect(shown.map((p) => p.id)).toEqual(parts(riddle).map((p) => p.id));
+    const by = new Map(shown.map((p) => [p.id, p]));
+    expect(by.get("bips")).toMatchObject({ label: "Bips", look: "" });
+    expect(by.get("C")).toMatchObject({
+      label: "C: green, stripes, two eyes, no horns, no hat, two legs",
+      look: "chosen",
+    });
+    expect(by.get("A")?.look).toBe("");
+    expect(by.get("unsure")).toMatchObject({ label: "Not sure yet", look: "" });
+  });
+
+  test("name the table's rows, columns and cells, in Russian too", () => {
+    const shown = new Map(
+      panelParts(key, { chosen: [] }, layout(key, PHONE_WIDTH), "ru").map((p) => [p.id, p.label]),
+    );
+    expect(shown.get("row:A")).toBe("Строка A");
+    expect(shown.get("col:no-hat")).toBe("no hat");
+    expect(shown.get("cell:B:horns")).toBe("B, horns");
+    expect(shown.get("cards")).toBe("cards");
+  });
+});
+
+describe("the marks", () => {
+  test("a tap acts on the card or the option it chooses", () => {
+    expect(tapped({ move: { choose: "C" } })).toEqual(["C"]);
+    expect(tapped({ move: {} as Move })).toEqual([]);
+  });
+
+  test("come in order: the lesson's parts, its next tap, the answer, the highlights, the cursor", () => {
+    const lesson = {
+      parts: ["bips"],
+      solver: {
+        ...answers({ best: [{ move: { choose: "C" }, state: { chosen: ["C"] } }] }),
+        shows: ["best_path"],
+      },
+    } as unknown as Lesson<State, Move>;
+    expect(panelMarks(lesson, ["D"], ["A"], "B")).toEqual([
+      { id: "bips", kind: "lesson" },
+      { id: "C", kind: "hint" },
+      { id: "D", kind: "answer" },
+      { id: "A", kind: "highlight" },
+      { id: "B", kind: "cursor" },
+    ]);
+    expect(panelMarks(undefined, [], [], undefined)).toEqual([]);
+  });
+
+  test("lie round their part, each kind at a distance of its own", () => {
+    const box = { x: 100, y: 50, width: 104, height: 116 };
+    const kinds = ["answer", "cursor", "highlight", "lesson", "hint"];
+    const out = kinds.map((kind) => box.x - markBox(box, kind).x);
+    expect(new Set(out).size).toBe(kinds.length);
+    for (const kind of kinds) {
+      const m = markBox(box, kind);
+      expect(m.x + m.width / 2).toBe(box.x + box.width / 2);
+      expect(m.y + m.height / 2).toBe(box.y + box.height / 2);
+    }
+    expect(markBox(box, "another").width).toBe(box.width + 12);
+    // The answer lies within its card, inside the ring of the card chosen, which hugs its face
+    // within every other mark.
+    expect(markBox(box, "answer").width).toBeLessThan(box.width);
+    expect(markBox(box, "ring")).toEqual({ x: 98.5, y: 48.5, width: 107, height: 119, r: 15.5 });
+    expect(markBox(box, "ring").width).toBeLessThan(markBox(box, "cursor").width);
+  });
+
+  test("tell a screen reader the part the keys' cursor reaches, and whether it is chosen", () => {
+    const box = { x: 0, y: 0, width: 10, height: 10 };
+    expect(cursorSaid({ id: "A", label: "A: blue", look: "chosen", box })).toBe("A: blue, chosen");
+    expect(cursorSaid({ id: "A", label: "A: blue", look: "", box })).toBe("A: blue");
+    expect(cursorSaid(undefined)).toBe("");
+  });
+
+  test("the tag of a card is centred on its top edge, smaller on a phone, within the panel", () => {
+    const card = { x: 100, y: 50, width: 104, height: 116 };
+    const ipad = chosenTag(card, "my choice", "ipad", 640);
+    expect(ipad.box.x + ipad.box.width / 2).toBe(152);
+    expect(ipad.box.y + ipad.box.height / 2).toBe(50);
+    expect(ipad.text).toMatchObject({ text: "my choice", x: 152, y: 50, anchor: "middle" });
+    expect(chosenTag(card, "my choice", "phone", 390).box.height).toBeLessThan(ipad.box.height);
+    // A tag wider than its card at an edge of the panel is moved in to stand within it.
+    const edge = { x: 6, y: 50, width: 44, height: 60 };
+    const left = chosenTag(edge, "Пип показывает", "phone", 390);
+    expect(left.box.x).toBe(0);
+    expect(left.text.x).toBeCloseTo(left.box.width / 2);
+    const right = chosenTag({ ...edge, x: 340 }, "Пип показывает", "phone", 390);
+    expect(right.box.x + right.box.width).toBeCloseTo(390);
+  });
+
+  test("«Pip shows» tags each card the tutor highlights, but the one chosen and every other part", () => {
+    const l = layout(riddle, PAGE_WIDTH);
+    // b1 is a small card of the band of examples, which a tag would cover.
+    expect(pipTagged(riddle, l, ["bips", "B", "C", "unsure", "b1"], new Set(["C"]))).toEqual(["B"]);
+    expect(pipTagged(riddle, l, [], new Set())).toEqual([]);
+    expect(pipTagged(key, layout(key, PAGE_WIDTH), ["A", "row:A"], new Set())).toEqual(["A"]);
+  });
+
+  test("«Pip shows» rises above its card no more than the room kept above every line", () => {
+    const card = { x: 100, y: 50, width: 104, height: 116 };
+    for (const [on, panel] of [
+      ["ipad", 640],
+      ["phone", 390],
+    ] as const) {
+      const tag = pipTag(card, "Pip shows", on, panel);
+      expect(card.y - tag.box.y).toBeCloseTo(ROOM[on].line);
+      expect(tag.text.y).toBeCloseTo(tag.box.y + tag.box.height / 2);
+    }
+    // On a panel narrower than the tag, the tag is centred on it.
+    const narrow = chosenTag(card, "Пип показывает", "phone", 60);
+    expect(narrow.box.x + narrow.box.width / 2).toBe(30);
+  });
+});
+
+describe("the answer the tutor shows", () => {
+  test("rings the cards that meet the goal and gives each cell of the table its card's fit", () => {
+    const shown = answerShown(key);
+    expect(shown?.parts).toEqual(["B"]);
+    expect(shown?.cells.map((c) => [c.id, c.fits])).toEqual([
+      ["cell:A:horns", true],
+      ["cell:A:no-hat", false],
+      ["cell:B:horns", true],
+      ["cell:B:no-hat", true],
+      ["cell:C:horns", false],
+      ["cell:C:no-hat", false],
+      ["cell:D:horns", false],
+      ["cell:D:no-hat", true],
+      ["cell:E:horns", true],
+      ["cell:E:no-hat", false],
+    ]);
+    expect(answerShown(riddle)).toEqual({ parts: ["C"], cells: [] });
+    expect(answerShown(named("no-goal.json"))).toBeNull();
+  });
+
+  test("draws a tick or a cross about the middle of its cell, within it", () => {
+    const cell = { x: 10, y: 20, width: 76, height: 28 };
+    const tick = cellMark(cell, true);
+    const cross = cellMark(cell, false);
+    expect(tick.look).toBe("tick");
+    expect(cross.look).toBe("cross");
+    for (const { d } of [tick, cross]) {
+      const numbers = (d.match(/-?[\d.]+/g) ?? []).map(Number);
+      const xs = numbers.filter((_, i) => i % 2 === 0);
+      const ys = numbers.filter((_, i) => i % 2 === 1);
+      expect(Math.min(...xs) + Math.max(...xs)).toBeCloseTo(2 * 48, 0);
+      expect(Math.min(...xs)).toBeGreaterThan(cell.x);
+      expect(Math.max(...xs)).toBeLessThan(cell.x + cell.width);
+      expect(Math.min(...ys)).toBeGreaterThan(cell.y);
+      expect(Math.max(...ys)).toBeLessThan(cell.y + cell.height);
+    }
+  });
+});
+
+describe("the solver's lines", () => {
+  const asked = (shows: string[]) =>
+    ({ parts: [], solver: { ...answers({}), shows } }) as unknown as Lesson<State, Move>;
+
+  test("say the taps left and the choices by taps a lesson's step asks, in both languages", () => {
+    expect(panelLines(riddle, asked(["distance", "graph"]), () => 0, "en")).toEqual([
+      "Taps left to the answer: 1",
+      "Choices by taps from the start: [1] · 1",
+    ]);
+    expect(panelLines(riddle, asked(["distance"]), () => 0, "ru")).toEqual([
+      "Касаний до ответа: 1",
+    ]);
+    expect(panelLines(riddle, undefined, () => 0, "en")).toEqual([]);
+  });
+
+  test("say nothing on a scene only for the pen, which no tap leads to its answer", () => {
+    expect(panelLines(key, asked(["distance", "graph"]), () => 0, "en")).toEqual([]);
+  });
+});
+
+describe("the words", () => {
+  test("come in English and Russian, English for any other language", () => {
+    expect(language("ru-RU")).toBe("ru");
+    expect(language("de")).toBe("en");
+    expect(text("ru").chosenTag).toBe("мой выбор");
+    expect(text("en").chosenTag).toBe("my choice");
+    expect(text("ru").pipShows).toBe("Пип показывает");
+    expect(text("en").pipShows).toBe("Pip shows");
+    expect(Object.keys(text("ru")).sort()).toEqual(Object.keys(text("en")).sort());
+    expect(refusal("not-choosable", "en")).toBe("This card is not one to choose.");
+    expect(refusal("no-part", "ru")).toBe("Такой карточки нет.");
+    expect(refusal("other", "ru")).toBe(text("ru").refused);
+  });
+
+  test("say the solver's other forms of a key, which a scene of cards never asks", () => {
+    for (const lang of ["en", "ru"] as const) {
+      const said = text(lang);
+      for (const words of [
+        said.distance(0),
+        said.unreachable,
+        said.counted(2),
+        said.noneCounted,
+        said.best(2),
+        said.metShort,
+        said.short,
+      ]) {
+        expect(words.length).toBeGreaterThan(0);
+      }
+    }
+  });
+});

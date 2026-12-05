@@ -18,6 +18,7 @@
 | `-workspaces-widgets` — epic E4, at its archive | 2026-12-02T09:50 … 2026-12-03T16:58 | 3 | 519 / 3,722 | 193.1 / 182.9 | 3 | $315.76 | 114.0 |
 | `-workspaces-widgets` — epic E5, at its archive | 2026-12-03T16:58 … 2026-12-04T02:43 | 2 | 300 / 1,879 | 164.2 / 144.4 | 1 | $119.37 | 90.1 |
 | `-workspaces-widgets` — epic E8, at its archive | 2026-12-04T02:43 … 2026-12-04T16:40 | 3 | 332 / 1,784 | 163.7 / 159.9 | 2 | $125.63 | 115.7 |
+| `-workspaces-widgets` — epic E9, at its archive | 2026-12-04T19:00 … 2026-12-05T00:23 | 2 | 214 / 1,376 | 213.1 / 168.2 | 0 | $92.80 | 165.2 |
 
 - The row of epic E1 is its window from its first day, 2026-12-01, to the start of the session that archived it, 2026-12-02T00:44. The epic was seven tasks of documents, with no code. With 342 main calls, at least the 300 a reference needs, it is the repository's reference: a later row is compared with its 132.9 thousand for a main call and its 132.5 among the first 80. No threshold of a new analysis is met.
 - The row of epic E2 starts where E1's ends, 2026-12-02T00:44, not at the start of its first day, which would count E1's last tasks again; so it holds the session that archived E1 and planned E2, and the sessions of its first six tasks, to the start of the session of its last task, which archived it, 2026-12-02T03:06. The epic was the repository's first code. Its 158.4 thousand for a main call are 19% above the reference, 132.9, and its 157.0 among the first 80 are 18% above 132.5: under the threshold's 25%. `docs-budgets.json` raises no budget, and the repository is not a quarter old. No threshold is met, so no analysis is set.
@@ -25,6 +26,7 @@
 - The row of epic E4 starts where E3's ends, 2026-12-02T09:50, and ends at the start of its archive in the same session, 2026-12-03T16:58. It holds three sessions, each leading its tasks in subagents of their own: the end of E3's orchestrator session, which went on past E3's archive to lead the tasks outside an epic between the two epics, its one compaction of the main calls, two more in its subagents; the planning of E4, a short one; and E4's orchestrator session, which led all fourteen tasks, two at a time, merged them into the epic's branch and ran its checks, with no compaction. Both conditions of the threshold are met. The 193.1 thousand for a main call are 45% above the reference, 132.9, over 519 main calls; by the analysis's first step, the 114.0 among a session's first 80 are 14% below 132.5, so the excess is the length of the two orchestrator sessions, not what the sessions read. `docs-budgets.json` has had four raises since the repository's first — the questions' table once, a section of the architecture three times, which the epic's last summary split into three and took back. Its analysis is measurements 1.2.
 - The row of epic E5 starts where E4's ends, 2026-12-03T16:58, and ends at the start of its archive in the same session, 2026-12-04T02:43. It holds two sessions: the planning of E5 and E5's orchestrator session, which led all fourteen tasks in subagents, two at a time, merged them into the epic's branch, ran its checks, closed SonarCloud's and CodeQL's findings on the pull request and archived the epic, with one compaction of its main calls. Its 164.2 thousand for a main call are 24% above the reference, 132.9, over 300 main calls: under the threshold's 25%; the 90.1 among a session's first 80 are 32% below 132.5. The tasks' work is in the subagents' 1,879 calls at 144.4 thousand a call, which the threshold does not count (В18). `docs-budgets.json` has raised no budget since the last analysis: its one change dropped the repository's own limit of `run/QUESTIONS.md` for spec's. No threshold is met, so no analysis is set.
 - The row of epic E8 starts where E5's ends, 2026-12-04T02:43, and ends at the start of its archive in the same session, 2026-12-04T16:40; E6 and E7 are epics for later, with no rows yet. It holds three sessions: the end of E5's closing session, the planning of E8 and E8's orchestrator session, which led all twelve tasks in subagents, two at a time, merged them into the epic's branch, ran its checks, closed SonarCloud's findings on the pull request and archived the epic, with two compactions of its main calls. Its 163.7 thousand for a main call are 23% above the reference, 132.9, over 332 main calls: under the threshold's 25%; the 115.7 among a session's first 80 are 13% below 132.5. The tasks' work is in the subagents' 1,784 calls at 159.9 thousand a call, which the threshold does not count (В18). `docs-budgets.json` has raised no budget since the last analysis. No threshold is met, so no analysis is set.
+- The row of epic E9 starts at the author's start of the epic, 2026-12-04T19:00, after the tasks outside an epic that followed E8, and ends at the start of its archive in the same session, 2026-12-05T00:23. It holds two sessions, the last E9's orchestrator session, which planned the epic with the author, led all seven tasks and one fix of SonarCloud's findings in subagents, one at a time, merged them into the epic's branch, ran its checks and archived the epic, with no compaction. Its 214 main calls are short of the 300 the first condition needs; their 213.1 thousand a call are 60% above the reference, 132.9, as an orchestrator's calls are when its whole epic stays in one context; the 165.2 among a session's first 80 are 25% above 132.5, 24.7% unrounded: under the threshold. The tasks' work is in the subagents' 1,376 calls at 168.2 thousand a call, which the threshold does not count (В18). `docs-budgets.json` has raised no budget since the last analysis. No threshold is met, so no analysis is set.
 
 Last analysis: measurements 1.2, 2026-12-03.
 
@@ -488,3 +490,43 @@ As the script prints it — the frames in flight below upright, past upright, at
 - Over the nine graphs of 40 ms and more on the laptop, the Android phone is 2.2 to 5.2 times slower than the laptop — paint of the task's 4 × 4 2.4 times, paper of 6 × 6 2.6 times, paint of 26 × 26 with a number in every cell 5.2 times —, and the iPhone 1.1 to 2.1 times faster. The stand-in for a phone, the laptop's Chromium slowed six times, is so slower than both on every graph, though by little on the Android phone's slowest ratio: the second it is held to is not twice the margin there, but every graph measured still ends within a third of the second on that phone.
 - On the Android phone a small graph takes far longer than its share: a fold of 4 × 4, 1.2 ms on the laptop, takes 22.0 there. The pause before each run lets the phone's processor slow down, and a hint asked for after a learner's pause starts the same way, so the time is the learner's.
 - Safari times by the whole millisecond, so its graphs of a few milliseconds are rough.
+
+## 8. The type of `cards`
+
+### 8.1. The widest characters of the system's faces in the three engines
+
+**The measurement.** On 2026-12-04, in the devcontainer, each of Playwright's Chromium, WebKit and Firefox at the versions `package-lock.json` pins measured each character of a class by `measureText` of a canvas at 100 px in `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`, the faces of `drawing/cards/style.css`, at the weights 600 and 700 of a card's lines; the widest of each class at either weight is kept, in its type's size.
+
+| Class | Characters | Chromium | WebKit | Firefox |
+|---|---|---|---|---|
+| space | the space | 0.30 | 0.30 | 0.32 |
+| narrow | `iljtfr.,:;'!\|()[]-` | 0.32 | 0.32 | 0.34 |
+| Latin lower case | the others | 0.54 | 0.54 | 0.56 |
+| wide Latin | `mwMW@%&` | 0.82 | 0.82 | 0.84 |
+| Latin upper case and digits | the others and `?` | 0.66 | 0.66 | 0.68 |
+| Cyrillic lower case | `а`–`я`, `ё` | 0.82 | 0.82 | 0.84 |
+| Cyrillic upper case | the others | 0.77 | 0.77 | 0.79 |
+| wide Cyrillic | `ЖМШЩЫЮФ` | 0.97 | 0.97 | 0.99 |
+| others | `—…«»✓✗` | 1.00 | 1.00 | 1.02 |
+
+- Chromium and WebKit find the same faces and widths; Firefox is about 0.02 wider in every class.
+- A device's own faces were not measured: Д29.
+
+## 9. State graphs of the kind `cards`
+
+### 9.1. Taps that choose one or many, up to the limit of states
+
+**The measurement.** `just graphs 5 cards`, `scripts/graphs.ts` with the kind `cards`, on 2026-12-04, on the AMD Ryzen AI 9 365 laptop in the devcontainer, with no other run of the epic on the machine, the load average 3.4 as it began: the median of five runs in a row of each scene's whole state graph, by the built package, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. The limits are those `kinds/cards/index.ts` sets, the values of `cells`': 3 000 states and work of 6 000 000. The scenes are the lesson's riddle, one choice of five creatures or an option; its fork with taps that choose many of six; eleven cards a tap chooses many of, the most within the limit of states; and twelve, past it.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| the riddle, one of five or an option | 7 | 3,372 | 0.3 | 0.2 | 1.0 | 0.0 | 1.3 |
+| the fork, many of six | 64 | 33,798 | 1.3 | 0.7 | 2.0 | 1.0 | 3.5 |
+| many of eleven | 2,048 | 2,207,755 | 52.4 | 30.9 | 35.0 | 28.0 | 98.1 |
+| many of twelve | past the limit of states | — | 42.6 | 24.6 | 47.0 | 26.0 | 93.2 |
+
+- The lesson's scenes take a few milliseconds even on the stand-in for a phone; the largest graph within the limit, eleven cards chosen many at a time, takes 0.10 s there, a tenth of the second a hint has, and twelve stop at the limit as fast.
+- A set of choices costs more work than a state of the line: the graph of eleven takes 2.2 million units, about a third of the limit of work, so the limit of states, not of work, bounds a scene of cards.
+- The panel has no motion: a tap lays it anew once, so no frame was measured.
+- Firefox and WebKit time by the whole millisecond, so their small graphs read 0 or 1.
+

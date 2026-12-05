@@ -1,6 +1,6 @@
-// After just build: the time of whole state graphs of a kind, cells or line, in Node and in the
-// three engines of the browsers, Chromium also with its processor slowed down as a phone's stands
-// in.
+// After just build: the time of whole state graphs of a kind, cards, cells or line, in Node and in
+// the three engines of the browsers, Chromium also with its processor slowed down as a phone's
+// stands in.
 //
 //   node scripts/graphs.ts [runs] [kind]
 //
@@ -73,7 +73,7 @@ function numbered(n: number): unknown {
 }
 
 /** The kinds measured, by the names their entry points export them under. */
-export const kinds = ["cells", "line"] as const;
+export const kinds = ["cards", "cells", "line"] as const;
 export type Measurable = (typeof kinds)[number];
 
 const vectorScene = (file: string, kind: Measurable = "cells"): unknown =>
@@ -82,6 +82,25 @@ const vectorScene = (file: string, kind: Measurable = "cells"): unknown =>
       scene: unknown;
     }
   ).scene;
+
+/**
+ * The scenes of cards measured: the lesson's riddle, one choice of five creatures or an option;
+ * its fork, taps that choose many of six; within the limit of states, eleven cards a tap chooses
+ * many of, every set of them a state; past it, twelve.
+ */
+function cardsScenes(): Measured[] {
+  const twelve = vectorScene("limit.json", "cards") as {
+    groups: { cards: unknown[] }[];
+  };
+  const [group] = twelve.groups;
+  const eleven = { ...twelve, groups: [{ ...group, cards: group?.cards.slice(0, 11) }] };
+  return [
+    { name: "the riddle, one of five or an option", scene: vectorScene("riddle.json", "cards") },
+    { name: "the fork, many of six", scene: vectorScene("fork-taps.json", "cards") },
+    { name: "many of eleven", scene: eleven },
+    { name: "many of twelve", scene: twelve },
+  ];
+}
 
 /**
  * The scenes of the line measured: the course's largest of posts; the largest of each operation
@@ -172,6 +191,9 @@ function lineScenes(): Measured[] {
 export function scenes(kind: Measurable = "cells"): Measured[] {
   if (kind === "line") {
     return lineScenes();
+  }
+  if (kind === "cards") {
+    return cardsScenes();
   }
   return [
     { name: "fold, 4 × 4 — the task `grid-56-d5-2`", scene: vectorScene("fold-4x4-a1.json") },

@@ -1,0 +1,397 @@
+{
+  "description": "The riddle of the lesson on signs: three Bips and two not-Bips teach the rule by example, and a tap chooses one of five creatures or an option; C, green with stripes and two eyes, gives every value the Bips share.",
+  "scene": {
+    "signs": [
+      {
+        "id": "colour",
+        "label": "colour",
+        "values": [
+          {
+            "id": "blue",
+            "label": "blue"
+          },
+          {
+            "id": "pink",
+            "label": "pink"
+          },
+          {
+            "id": "yellow",
+            "label": "yellow"
+          },
+          {
+            "id": "purple",
+            "label": "purple"
+          },
+          {
+            "id": "green",
+            "label": "green"
+          },
+          {
+            "id": "orange",
+            "label": "orange"
+          }
+        ]
+      },
+      {
+        "id": "pattern",
+        "label": "pattern",
+        "values": [
+          {
+            "id": "plain",
+            "label": "plain"
+          },
+          {
+            "id": "stripes",
+            "label": "stripes"
+          },
+          {
+            "id": "spots",
+            "label": "spots"
+          }
+        ]
+      },
+      {
+        "id": "eyes",
+        "label": "eyes",
+        "values": [
+          {
+            "id": "1",
+            "label": "one eye"
+          },
+          {
+            "id": "2",
+            "label": "two eyes"
+          },
+          {
+            "id": "3",
+            "label": "three eyes"
+          }
+        ]
+      },
+      {
+        "id": "horns",
+        "label": "horns",
+        "values": [
+          {
+            "id": "no",
+            "label": "no horns"
+          },
+          {
+            "id": "yes",
+            "label": "horns"
+          }
+        ]
+      },
+      {
+        "id": "hat",
+        "label": "hat",
+        "values": [
+          {
+            "id": "no",
+            "label": "no hat"
+          },
+          {
+            "id": "yes",
+            "label": "a hat"
+          }
+        ]
+      },
+      {
+        "id": "legs",
+        "label": "legs",
+        "values": [
+          {
+            "id": "2",
+            "label": "two legs"
+          },
+          {
+            "id": "3",
+            "label": "three legs"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "bips",
+        "label": "Bips",
+        "cards": [
+          {
+            "id": "b1",
+            "signs": {
+              "colour": "blue",
+              "pattern": "stripes",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "b2",
+            "signs": {
+              "colour": "pink",
+              "pattern": "stripes",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "b3",
+            "signs": {
+              "colour": "yellow",
+              "pattern": "stripes",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          }
+        ]
+      },
+      {
+        "id": "not-bips",
+        "label": "Not Bips",
+        "cards": [
+          {
+            "id": "n1",
+            "signs": {
+              "colour": "purple",
+              "pattern": "stripes",
+              "eyes": "3",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "n2",
+            "signs": {
+              "colour": "green",
+              "pattern": "spots",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          }
+        ]
+      },
+      {
+        "id": "choices",
+        "label": "Which one is a Bip?",
+        "cards": [
+          {
+            "id": "A",
+            "signs": {
+              "colour": "orange",
+              "pattern": "stripes",
+              "eyes": "3",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "B",
+            "signs": {
+              "colour": "blue",
+              "pattern": "spots",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "C",
+            "signs": {
+              "colour": "green",
+              "pattern": "stripes",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "D",
+            "signs": {
+              "colour": "pink",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "E",
+            "signs": {
+              "colour": "yellow",
+              "pattern": "stripes",
+              "eyes": "3",
+              "horns": "no",
+              "hat": "yes",
+              "legs": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "unsure",
+        "label": "Not sure yet"
+      }
+    ],
+    "choose": {
+      "from": ["choices"]
+    },
+    "goal": {
+      "like": "bips",
+      "among": ["choices"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "A"
+        },
+        "state": {
+          "chosen": ["A"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "C"
+        },
+        "state": {
+          "chosen": ["C"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "C"
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "unsure"
+        },
+        "state": {
+          "chosen": ["unsure"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "D"
+        },
+        "state": {
+          "chosen": ["D"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "b1"
+        },
+        "refused": "not-choosable"
+      },
+      {
+        "move": {
+          "choose": "Z"
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "A",
+          "many": true
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": "A",
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["C"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "all": [
+          {
+            "sign": "pattern",
+            "is": "stripes"
+          },
+          {
+            "sign": "eyes",
+            "is": "2"
+          },
+          {
+            "sign": "horns",
+            "is": "no"
+          },
+          {
+            "sign": "hat",
+            "is": "no"
+          },
+          {
+            "sign": "legs",
+            "is": "2"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "card": "A",
+          "fits": [true, false, true, true, true]
+        },
+        {
+          "card": "B",
+          "fits": [false, true, true, true, true]
+        },
+        {
+          "card": "C",
+          "fits": [true, true, true, true, true]
+        },
+        {
+          "card": "D",
+          "fits": [false, true, true, true, true]
+        },
+        {
+          "card": "E",
+          "fits": [true, false, true, false, true]
+        }
+      ]
+    }
+  }
+}

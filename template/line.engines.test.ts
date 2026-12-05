@@ -3,107 +3,45 @@
 // back by one undo; and the steps of a lesson on counting gaps, a fence on the open line and a
 // flowerbed on the ring, laid by view. Every state is held to what the kind's rules give in Node,
 // and every message the widget sends to the protocol.
-import { readFileSync } from "node:fs";
-import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
-import type { At } from "../cores/kind.ts";
+import { describe, expect, test } from "vitest";
 import { line } from "../kinds/line/index.ts";
 import type { Move, Scene } from "../kinds/line/kind.ts";
-import { bundle } from "../scripts/bundle.ts";
+import { type Call, engines, messages, parts, played, quiet, tap, widgetFrame } from "./harness.ts";
 import {
-  type Call,
-  conformance,
-  engines,
-  launch,
-  messages,
-  parts,
-  played,
-  quiet,
-  reply,
-  type TestHost,
-  tap,
-  widgetFrame,
-} from "./harness.ts";
-import type { Page } from "./host.ts";
+  at,
+  scenarios,
+  sceneOf,
+  slow,
+  statesOf as statesFrom,
+  vectorScene,
+} from "./scenarios.engines.ts";
 
-const slow = { timeout: 60_000 };
-
-const vector = (name: string): unknown =>
-  (
-    JSON.parse(
-      readFileSync(new URL(`../kinds/line/vectors/${name}.json`, import.meta.url), "utf8"),
-    ) as { scene: unknown }
-  ).scene;
-
-const read = (given: unknown): Scene => {
-  const result = line.read(given);
-  if (!result.ok) {
-    throw new Error(
-      `no scene of line: ${JSON.stringify(result.errors)} in ${JSON.stringify(given)}`,
-    );
-  }
-  return result.scene;
-};
+const read = (given: unknown): Scene => sceneOf(line, given);
 
 // A fence of eight posts two metres apart, and eight bushes round a flowerbed: the course's tasks
 // of the open row and of the closed line.
-const fence = vector("gaps-12-d2-1");
-const flowerbed = vector("gaps-12-d3-2");
+const fence = vectorScene("line", "gaps-12-d2-1");
+const flowerbed = vectorScene("line", "gaps-12-d3-2");
 // A line that takes each operation's move, with no goal.
 const every = {
   line: { places: 8, first: 1 },
   operations: { post: {}, cut: {}, jump: { from: 1, step: 2 } },
 };
 
-const at = (version: number): At => ({ version, seed: "0" });
 const post = (place: number): Move => ({ post: { at: place } });
 
 /** The states the rules give from a scene's start by the moves in turn, each at its version. */
-function statesOf(scene: Scene, moves: readonly Move[]) {
-  let state = line.start(scene);
-  return moves.map((move, i) => {
-    state = played(line, scene, state, move, at(i));
-    return state;
-  });
-}
+const statesOf = (scene: Scene, moves: readonly Move[]) => statesFrom(line, scene, moves);
 
 describe.each(engines())("the handles and the lesson of line in %s", (engine) => {
-  let host: TestHost;
-
-  beforeAll(async () => {
-    host = await launch(engine, await bundle("line"));
-  }, 60_000);
-
-  afterAll(async () => {
-    await host?.browser.close();
-  });
-
-  afterEach(async () => {
-    expect(await conformance(host.tab, "line")).toEqual([]);
-  });
-
-  const open = async (params: Record<string, unknown>) => {
-    const answer = await host.tab.evaluate((p) => (globalThis as unknown as Page).host.open(p), {
-      seed: "0",
-      language: "en",
-      theme: "light",
-      reduced_motion: true,
-      ...params,
-    });
-    await quiet(host.tab);
-    return answer;
-  };
-  const states = async () => (await messages(host.tab)).filter((m) => m.method === "state");
-  const undo = async () => {
-    await (await widgetFrame(host.tab)).locator("button.undo").click();
-    await quiet(host.tab);
-  };
+  const { tab, open, reply, states, undo, view, mode } = scenarios("line", engine);
 
   test(
     "runs a reply's move of each operation in order, each the tutor's, and takes the batch back by one undo",
     slow,
     async () => {
       await open({ scene: every, mode: "grown_up" });
-      const answers = await reply(host.tab, { version: 0, batch: 1 }, [
+      const answers = await reply({ version: 0, batch: 1 }, [
         { handle: "highlight", arguments: { parts: ["3"] } },
         { handle: "post", arguments: { at: 3 } },
         { handle: "cut", arguments: { at: 4 } },
@@ -120,7 +58,7 @@ describe.each(engines())("the handles and the lesson of line in %s", (engine) =>
       const scene = read(every);
       const moves: Move[] = [post(3), { cut: { at: 4 } }, { jump: "forward" }];
       const laid = statesOf(scene, moves);
-      await quiet(host.tab);
+      await quiet(tab());
       expect((await states()).map((m) => m.params)).toEqual(
         moves.map((move, i) => ({
           version: i + 1,
@@ -144,7 +82,7 @@ describe.each(engines())("the handles and the lesson of line in %s", (engine) =>
     async () => {
       const scene = read(fence);
       await open({ scene: fence, mode: "child" });
-      const shown = await reply(host.tab, { version: 0, batch: 1 }, [
+      const shown = await reply({ version: 0, batch: 1 }, [
         { handle: "highlight", arguments: { parts: ["1"] } },
         { handle: "show_count", arguments: { of: "posts" } },
         { handle: "clear" },
@@ -168,20 +106,18 @@ describe.each(engines())("the handles and the lesson of line in %s", (engine) =>
         { handle: "show_graph" },
       ];
       for (const [i, call] of solving.entries()) {
-        const [answer] = await reply(host.tab, { version: 0, batch: 2 + i }, [call]);
+        const [answer] = await reply({ version: 0, batch: 2 + i }, [call]);
         expect(answer?.result, call.handle).toEqual({
           outcome: "refused",
           version: 0,
           reason: "not-allowed",
         });
       }
-      await quiet(host.tab);
+      await quiet(tab());
       expect(await states()).toEqual([]);
 
-      await host.tab.evaluate(() =>
-        (globalThis as unknown as Page).host.notify("mode", { mode: "grown_up" }),
-      );
-      const solved = await reply(host.tab, { version: 0, batch: 8 }, [
+      await mode("grown_up");
+      const solved = await reply({ version: 0, batch: 8 }, [
         { handle: "post", arguments: { at: 1 } },
         { handle: "show_best_path" },
         { handle: "post", arguments: { at: 8 } },
@@ -191,12 +127,12 @@ describe.each(engines())("the handles and the lesson of line in %s", (engine) =>
         { outcome: "done", version: 1 },
         { outcome: "done", version: 2 },
       ]);
-      await quiet(host.tab);
+      await quiet(tab());
 
       // The learner plants a post by touch: a reply to the version before it is stale at its move.
-      await tap(host.tab, (await parts(host.tab)).get("4"));
-      await quiet(host.tab);
-      const stale = await reply(host.tab, { version: 2, batch: 9 }, [
+      await tap(tab(), (await parts(tab())).get("4"));
+      await quiet(tab());
+      const stale = await reply({ version: 2, batch: 9 }, [
         { handle: "highlight", arguments: { parts: ["4"] } },
         { handle: "post", arguments: { at: 5 } },
         { handle: "post", arguments: { at: 6 } },
@@ -205,7 +141,7 @@ describe.each(engines())("the handles and the lesson of line in %s", (engine) =>
         { outcome: "done", version: 3 },
         { outcome: "stale", version: 3 },
       ]);
-      await quiet(host.tab);
+      await quiet(tab());
       const laid = statesOf(scene, [post(1), post(8), post(4)]);
       expect((await states()).map((m) => m.params)).toEqual([
         { version: 1, state: laid[0], event: { by: "tutor", move: post(1) } },
@@ -240,13 +176,6 @@ describe.each(engines())("the handles and the lesson of line in %s", (engine) =>
         },
       });
       expect(ready.result).toMatchObject({ kind: "line", version: 0 });
-      const view = async (params: Record<string, unknown>) => {
-        await host.tab.evaluate(
-          (p) => (globalThis as unknown as Page).host.notify("view", p),
-          params,
-        );
-        await quiet(host.tab);
-      };
       const row = read(fence);
       const ring = read(flowerbed);
       const [, position] = statesOf(row, [post(1), post(3)]);
@@ -255,8 +184,7 @@ describe.each(engines())("the handles and the lesson of line in %s", (engine) =>
       const [, round] = statesOf(ring, [post(1), post(3)]);
 
       // The parts a step highlights, as the stage marks a gap: a band along it.
-      const bands = async () =>
-        (await widgetFrame(host.tab)).locator("path.mark-band.lesson").count();
+      const bands = async () => (await widgetFrame(tab())).locator("path.mark-band.lesson").count();
       await view({ step: 1 });
       expect(await bands()).toBe(1);
       await view({ step: 1, option: 1 });
@@ -265,16 +193,16 @@ describe.each(engines())("the handles and the lesson of line in %s", (engine) =>
       // The history starts again at the view: the learner's undo reaches no further back.
       await undo();
       // In a lesson's segment the tutor may solve in child mode: its scenes are no task's.
-      const answers = await reply(host.tab, { version: 2, batch: 1 }, [
+      const answers = await reply({ version: 2, batch: 1 }, [
         { handle: "post", arguments: { at: 8 } },
       ]);
       expect(answers.map((a) => a.result)).toEqual([{ outcome: "done", version: 3 }]);
       await view({ step: 2 });
       // On another scene every part has changed at the view, the ring's gap past its last post too.
-      const sent = await parts(host.tab);
+      const sent = await parts(tab());
       expect([...sent.keys()]).toEqual(expect.arrayContaining(["1-3", "3-1"]));
       expect(await bands()).toBe(2);
-      const last = (await messages(host.tab))
+      const last = (await messages(tab()))
         .filter((m) => m.method === "parts" && Array.isArray(m.params?.parts))
         .at(-1);
       expect(last?.params?.version).toBe(4);

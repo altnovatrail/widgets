@@ -6,6 +6,8 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { Json, Kind } from "../cores/kind.ts";
 import { place, placeAt } from "../cores/random.ts";
+import { cards } from "../kinds/cards/index.ts";
+import { version as cardsVersion } from "../kinds/cards/schema.ts";
 import { cells } from "../kinds/cells/index.ts";
 import { registry } from "../kinds/cells/registry.ts";
 import { line } from "../kinds/line/index.ts";
@@ -249,7 +251,7 @@ describe("init", () => {
   });
 
   test("of another version is answered by an error that names the widget's own", async () => {
-    for (const protocol of ["2.0", "1.1", "0.3", "0.0"]) {
+    for (const protocol of ["2.0", "1.0", "1.2", "0.3", "0.0"]) {
       const h = harness(counterKind, counterParts);
       // A host of another version may send what this widget's schema refuses: its version decides.
       expect(await h.send(init({ protocol, seed: "x" } as Partial<InitParams>))).toEqual([
@@ -360,12 +362,12 @@ describe("init", () => {
 
 describe("a protocol version", () => {
   test("is taken where it is the widget's own alone", () => {
-    expect(protocolVersion).toBe("1.0");
-    expect(takes("1.0", "1.0")).toBe(true);
+    expect(protocolVersion).toBe("1.1");
+    expect(takes("1.1", "1.1")).toBe(true);
+    expect(takes("1.1", "1.0")).toBe(false);
     expect(takes("1.0", "1.1")).toBe(false);
-    expect(takes("1.2", "1.0")).toBe(false);
-    expect(takes("1.0", "2.0")).toBe(false);
-    expect(takes("1.0", "0.3")).toBe(false);
+    expect(takes("1.1", "2.1")).toBe(false);
+    expect(takes("1.1", "0.3")).toBe(false);
   });
 });
 
@@ -1125,6 +1127,7 @@ describe("the seed", () => {
 // Every kind of kinds/, as the shell takes it, with the version of its scene schema.
 // biome-ignore lint/suspicious/noExplicitAny: a table of kinds of every scene, state and move.
 const kinds: Readonly<Record<string, { rules: Kind<any, Json, Json>; version: string }>> = {
+  cards: { rules: cards, version: cardsVersion },
   cells: { rules: cells, version: registry.version },
   line: { rules: line, version: lineRegistry.version },
 };

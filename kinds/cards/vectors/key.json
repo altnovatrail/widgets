@@ -1,0 +1,264 @@
+{
+  "description": "The key of the lesson on signs: five creatures and the table of signs, to mark with the pen; only B has horns and no hat.",
+  "scene": {
+    "signs": [
+      {
+        "id": "colour",
+        "label": "colour",
+        "values": [
+          {
+            "id": "blue",
+            "label": "blue"
+          },
+          {
+            "id": "pink",
+            "label": "pink"
+          },
+          {
+            "id": "yellow",
+            "label": "yellow"
+          },
+          {
+            "id": "purple",
+            "label": "purple"
+          },
+          {
+            "id": "green",
+            "label": "green"
+          },
+          {
+            "id": "orange",
+            "label": "orange"
+          }
+        ]
+      },
+      {
+        "id": "pattern",
+        "label": "pattern",
+        "values": [
+          {
+            "id": "plain",
+            "label": "plain"
+          },
+          {
+            "id": "stripes",
+            "label": "stripes"
+          },
+          {
+            "id": "spots",
+            "label": "spots"
+          }
+        ]
+      },
+      {
+        "id": "eyes",
+        "label": "eyes",
+        "values": [
+          {
+            "id": "1",
+            "label": "one eye"
+          },
+          {
+            "id": "2",
+            "label": "two eyes"
+          },
+          {
+            "id": "3",
+            "label": "three eyes"
+          }
+        ]
+      },
+      {
+        "id": "horns",
+        "label": "horns",
+        "values": [
+          {
+            "id": "no",
+            "label": "no horns"
+          },
+          {
+            "id": "yes",
+            "label": "horns"
+          }
+        ]
+      },
+      {
+        "id": "hat",
+        "label": "hat",
+        "values": [
+          {
+            "id": "no",
+            "label": "no hat"
+          },
+          {
+            "id": "yes",
+            "label": "a hat"
+          }
+        ]
+      },
+      {
+        "id": "legs",
+        "label": "legs",
+        "values": [
+          {
+            "id": "2",
+            "label": "two legs"
+          },
+          {
+            "id": "3",
+            "label": "three legs"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "cards",
+        "cards": [
+          {
+            "id": "A",
+            "signs": {
+              "colour": "green",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "yes",
+              "hat": "yes",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "B",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "yes",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "C",
+            "signs": {
+              "colour": "pink",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "yes",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "D",
+            "signs": {
+              "colour": "yellow",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "E",
+            "signs": {
+              "colour": "purple",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "yes",
+              "hat": "yes",
+              "legs": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "table": {
+      "columns": [
+        {
+          "id": "horns",
+          "label": "horns",
+          "sign": "horns",
+          "is": "yes"
+        },
+        {
+          "id": "no-hat",
+          "label": "no hat",
+          "sign": "hat",
+          "is": "no"
+        }
+      ]
+    },
+    "goal": {
+      "signs": {
+        "all": [
+          {
+            "sign": "horns",
+            "is": "yes"
+          },
+          {
+            "sign": "hat",
+            "not": "yes"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "B"
+        },
+        "refused": "not-choosable"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["B"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "all": [
+          {
+            "sign": "horns",
+            "is": "yes"
+          },
+          {
+            "sign": "hat",
+            "not": "yes"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "card": "A",
+          "fits": [true, false]
+        },
+        {
+          "card": "B",
+          "fits": [true, true]
+        },
+        {
+          "card": "C",
+          "fits": [false, false]
+        },
+        {
+          "card": "D",
+          "fits": [false, true]
+        },
+        {
+          "card": "E",
+          "fits": [true, false]
+        }
+      ]
+    }
+  }
+}

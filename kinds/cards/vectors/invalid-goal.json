@@ -1,0 +1,70 @@
+{
+  "description": "A goal the kind refuses: a group whose cards share no value, which teaches no rule.",
+  "scene": {
+    "signs": [
+      {
+        "id": "colour",
+        "label": "colour",
+        "values": [
+          {
+            "id": "blue",
+            "label": "blue"
+          },
+          {
+            "id": "pink",
+            "label": "pink"
+          },
+          {
+            "id": "yellow",
+            "label": "yellow"
+          },
+          {
+            "id": "purple",
+            "label": "purple"
+          },
+          {
+            "id": "green",
+            "label": "green"
+          },
+          {
+            "id": "orange",
+            "label": "orange"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "mixed",
+        "cards": [
+          {
+            "id": "A",
+            "signs": {
+              "colour": "blue"
+            }
+          },
+          {
+            "id": "B",
+            "signs": {
+              "colour": "pink"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "like": "mixed"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/like",
+        "message": "a group whose cards share a value of some sign"
+      }
+    ]
+  }
+}

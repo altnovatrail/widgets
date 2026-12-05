@@ -27,7 +27,7 @@ import { step, stepOn, stepReach } from "./step.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "3.1",
+  version: "3.2",
   operations: [fold, paint, step, knight, bishop, paper, counter, sieve, path, cut, polyomino],
   goals: [
     allPainted,

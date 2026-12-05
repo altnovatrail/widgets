@@ -1,0 +1,237 @@
+// What the panel of cards shows beside the cards themselves, worked out with no DOM: what is
+// chosen, every part with its label and what it shows of the state, the marks on parts — a
+// lesson's, its next tap where the step shows the best path, the answer the tutor shows, the
+// tutor's highlights and the keys' cursor — each round its part at a distance of its own, so that
+// all show at once, the tags of the card chosen and of a card the tutor shows, the ticks and
+// crosses of the answer in the table's cells, and the solver's lines a lesson's step asks.
+import { fits } from "../../kinds/cards/goal.js";
+import type { Move, Scene, State } from "../../kinds/cards/kind.js";
+import { cellId, type Part, parts } from "../../kinds/cards/parts.js";
+import type { Answers, Lesson } from "../../shell/widget.js";
+import type { Box } from "../frame.js";
+import { allMarks, barLines, type Mark } from "../solver.js";
+import { examples, type Layout, partBoxes, ROOM, type Text, tableCards } from "./layout.js";
+import { type Device, describe, reckon } from "./picture.js";
+import { type Language, text } from "./text.js";
+
+/** What a state holds chosen of what a tap chooses, each once. */
+export function chosenOf(scene: Scene, state: State): ReadonlySet<string> {
+  const held = Array.isArray(state.chosen) ? state.chosen : [];
+  return new Set(scene.choosable.filter((id) => held.includes(id)));
+}
+
+/** A part as the panel reports it, in the widget's stage pixels. */
+export interface PanelPart {
+  readonly id: string;
+  readonly label: string;
+  readonly look: string;
+  readonly box: Box;
+}
+
+/** What a screen reader is told of the part the keys' cursor reaches: its label, and its look. */
+export function cursorSaid(part: PanelPart | undefined): string {
+  return part === undefined ? "" : [part.label, part.look].filter((w) => w !== "").join(", ");
+}
+
+/**
+ * Every part of the scene in its order, with its label and its box: a card and an option show
+ * whether it is chosen, every other part nothing of the state.
+ */
+export function panelParts(
+  scene: Scene,
+  state: State,
+  l: Layout,
+  lang: Language,
+): readonly PanelPart[] {
+  const said = text(lang);
+  const boxes = partBoxes(l);
+  const chosen = chosenOf(scene, state);
+  const look = (id: string) => (chosen.has(id) ? said.chosen : "");
+  const cards = new Map(scene.groups.flatMap((g) => g.cards.map((c) => [c.id, c] as const)));
+  const columns = new Map((scene.table?.columns ?? []).map((c) => [c.id, c.label] as const));
+  const label = (part: Part): string => {
+    switch (part.of) {
+      case "group":
+        return scene.groups.find((g) => g.id === part.group)?.label ?? part.id;
+      case "card": {
+        const card = cards.get(part.card);
+        return card === undefined ? part.id : describe(scene, card);
+      }
+      case "option":
+        return scene.options.find((o) => o.id === part.id)?.label ?? part.id;
+      case "row":
+        return said.row(part.card);
+      case "column":
+        return columns.get(part.column) ?? part.column;
+      case "cell":
+        return said.cell(part.card, columns.get(part.column) ?? part.column);
+    }
+  };
+  return parts(scene).flatMap((part) => {
+    const box = boxes.get(part.id);
+    return box === undefined ? [] : [{ id: part.id, label: label(part), look: look(part.id), box }];
+  });
+}
+
+/** The parts a tap acts on: the card or the option it chooses. */
+export function tapped(stage: { readonly move: Move }): readonly string[] {
+  const id: unknown = stage.move?.choose;
+  return typeof id === "string" ? [id] : [];
+}
+
+/**
+ * Every mark on the panel, in the order it lays them: the lesson's parts, its next tap where the
+ * step shows the best path, the cards of the answer the tutor shows, the tutor's highlights and the
+ * keys' cursor.
+ */
+export function panelMarks(
+  lesson: Lesson<State, Move> | undefined,
+  answer: readonly string[],
+  highlights: readonly string[],
+  cursor: string | undefined,
+): readonly Mark[] {
+  return [
+    ...allMarks(tapped, lesson, undefined, [], undefined),
+    ...answer.map((id) => ({ id, kind: "answer" })),
+    ...allMarks(tapped, undefined, undefined, highlights, cursor),
+  ];
+}
+
+/** What the tutor's showing of the answer lays: the cards that meet the goal, each cell's sign. */
+export interface AnswerShown {
+  /** The cards that meet the goal, by their IDs, as the scene's key gives them. */
+  readonly parts: readonly string[];
+  /** Each cell of the table, by its part's ID, and whether its card fits its column's sign. */
+  readonly cells: readonly { readonly id: string; readonly fits: boolean }[];
+}
+
+/** The kind's own showings, which its handles ask the panel for. */
+export interface Showings {
+  /**
+   * Shows the answer read off the scene, as the tutor's showing, never as the state: it stays
+   * until clear, the next reply, or another scene.
+   */
+  answer(shown: AnswerShown): void;
+}
+
+/**
+ * The answer read off the scene, the cards that meet the goal and a tick or a cross for each cell
+ * of the table by its column's sign; none where the scene has no goal.
+ */
+export function answerShown(scene: Scene): AnswerShown | null {
+  if (scene.answer === null) return null;
+  const columns = scene.table?.columns ?? [];
+  const cells = tableCards(scene).flatMap((card) =>
+    columns.map((column) => ({ id: cellId(card.id, column.id), fits: fits(card, column.literal) })),
+  );
+  return { parts: scene.answer.parts, cells };
+}
+
+/** A tick or a cross in a cell, as a path of strokes about the cell's middle. */
+export function cellMark(box: Box, fit: boolean): { readonly look: string; readonly d: string } {
+  const s = Math.min(box.width, box.height) * 0.28;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const p = (dx: number, dy: number) => `${x + dx * s} ${y + dy * s}`;
+  return fit
+    ? { look: "tick", d: `M ${p(-1, 0)} L ${p(-0.3, 0.7)} L ${p(1, -0.7)}` }
+    : {
+        look: "cross",
+        d: `M ${p(-0.7, -0.7)} L ${p(0.7, 0.7)} M ${p(0.7, -0.7)} L ${p(-0.7, 0.7)}`,
+      };
+}
+
+/**
+ * The cards that take the tag «Pip shows»: each the tutor highlights, but one chosen, which keeps
+ * its own tag, and the small cards of a band of examples, which a tag would cover with their
+ * neighbours and their heading. A group, an option and the table's parts take the dashed mark
+ * alone, as the lesson's mockup draws them.
+ */
+export function pipTagged(
+  scene: Scene,
+  l: Layout,
+  highlights: readonly string[],
+  chosen: ReadonlySet<string>,
+): readonly string[] {
+  const band = examples(scene);
+  return l.cards
+    .filter((card) => highlights.includes(card.id) && !chosen.has(card.id) && !band.has(card.group))
+    .map((card) => card.id);
+}
+
+/**
+ * The tag «Pip shows» of a card: the chosen card's, lowered so that it rises above the card no more
+ * than the room every line of cards keeps above it, where a heading may stand.
+ */
+export function pipTag(
+  card: Box,
+  words: string,
+  on: Device,
+  panel: number,
+): { readonly box: Box; readonly text: Text } {
+  return chosenTag(card, words, on, panel, ROOM[on].line);
+}
+
+/**
+ * The tag of a card, chosen or shown: a pill centred on the card's top edge, its words in it, moved
+ * in from an edge of the panel where it would pass it, as a tag wider than a phone's card may, and
+ * centred on a panel narrower than itself; lowered where it would rise above the card more than
+ * the room given.
+ */
+export function chosenTag(
+  card: Box,
+  words: string,
+  on: Device,
+  panel: number,
+  rise = Number.POSITIVE_INFINITY,
+): { readonly box: Box; readonly text: Text } {
+  const size = on === "phone" ? 10 : 11.5;
+  const height = on === "phone" ? 18 : 20;
+  const width = reckon(words) * size + 16;
+  const middle = card.x + card.width / 2;
+  const x = width >= panel ? panel / 2 : Math.min(Math.max(middle, width / 2), panel - width / 2);
+  const y = card.y + Math.max(0, height / 2 - rise);
+  return {
+    box: { x: x - width / 2, y: y - height / 2, width, height },
+    text: { look: "tag", text: words, x, y, size, anchor: "middle" },
+  };
+}
+
+/**
+ * How far out from its part each kind of mark is drawn, so that every one shows at once: the
+ * answer within its card, inside the ring of the card chosen, which hugs the card's face.
+ */
+const OUT: Readonly<Record<string, number>> = {
+  answer: -4,
+  ring: 1.5,
+  cursor: 3,
+  highlight: 6,
+  lesson: 9,
+  hint: 12,
+};
+
+/** The rectangle a mark is drawn on, round its part's box, with its corners' radius. */
+export function markBox(box: Box, kind: string): Box & { readonly r: number } {
+  const out = OUT[kind] ?? 6;
+  return {
+    x: box.x - out,
+    y: box.y - out,
+    width: box.width + 2 * out,
+    height: box.height + 2 * out,
+    r: 14 + out,
+  };
+}
+
+/**
+ * What the panel says of the solver where a lesson's step asks: the taps left to the answer and
+ * the choices by taps. A scene only for the pen says nothing, since no tap leads to its answer.
+ */
+export function panelLines(
+  scene: Scene,
+  lesson: Lesson<State, Move> | undefined,
+  here: (layers: Answers<State, Move>["layers"]) => number,
+  lang: Language,
+): readonly string[] {
+  const solver = scene.choosable.length > 0 ? lesson?.solver : undefined;
+  return barLines(text(lang), solver, undefined, here);
+}

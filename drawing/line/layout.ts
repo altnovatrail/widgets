@@ -4,18 +4,20 @@
 // the path along the line from one place to another; a jumper's hop; and the camera's framing of
 // parts, with its scale between the stage and the screen. Nothing here names the DOM.
 import type { Line } from "../../kinds/line/line.js";
+import type { Box, Point } from "../frame.js";
 
-export interface Point {
-  readonly x: number;
-  readonly y: number;
-}
-
-export interface Box {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-}
+export {
+  type Box,
+  boxAround,
+  type Fit,
+  fitOf,
+  framing,
+  onScreen,
+  onStage,
+  type Point,
+  type View,
+  whole,
+} from "../frame.js";
 
 /** A place where it lies: its number, its point, and the unit vector its post stands out along. */
 export interface Spot {
@@ -381,14 +383,6 @@ export function midway(l: Layout, from: number, to: number): Pick<Spot, "at" | "
   return { at, normal: outward ? across : { x: -across.x, y: -across.y } };
 }
 
-/** The box round points, grown by a pad on each side. */
-export function boxAround(points: readonly Point[], pad: number): Box {
-  const xs = points.map((p) => p.x);
-  const ys = points.map((p) => p.y);
-  const [x, y] = [Math.min(...xs) - pad, Math.min(...ys) - pad];
-  return { x, y, width: Math.max(...xs) + pad - x, height: Math.max(...ys) + pad - y };
-}
-
 /**
  * The target a place takes a touch in: along the line as far as halfway to its neighbours, no
  * farther than the reach, and across it out over its post and in over its number; on a ring a
@@ -464,69 +458,6 @@ export function hopAt(curve: ReturnType<typeof hopCurve>, share: number): Point 
     x: u * u * curve.from.x + 2 * u * t * curve.control.x + t * t * curve.to.x,
     y: u * u * curve.from.y + 2 * u * t * curve.control.y + t * t * curve.to.y,
   };
-}
-
-/** The part of the stage the camera shows, in the stage's pixels. */
-export type View = Box;
-
-/** The whole stage. */
-export function whole(l: Layout): View {
-  return { x: 0, y: 0, width: l.width, height: l.height };
-}
-
-/**
- * The view that frames boxes on the stage: round them with a pad, widened to the stage's
- * proportion, never closer than a third of the stage's width; the whole stage where there are none.
- */
-export function framing(l: Layout, boxes: readonly Box[]): View {
-  if (boxes.length === 0 || l.width <= 0 || l.height <= 0) return whole(l);
-  const around = boxAround(
-    boxes.flatMap((b) => [
-      { x: b.x, y: b.y },
-      { x: b.x + b.width, y: b.y + b.height },
-    ]),
-    16,
-  );
-  const ratio = l.width / l.height;
-  const width = Math.max(around.width, around.height * ratio, l.width / 3);
-  const height = width / ratio;
-  // Boxes as wide as the stage or wider are framed by the whole stage, never by a part of it.
-  if (width >= l.width) return whole(l);
-  const cx = around.x + around.width / 2;
-  const cy = around.y + around.height / 2;
-  return { x: cx - width / 2, y: cy - height / 2, width, height };
-}
-
-/** How the stage's pixels lie on the screen's under a view: screen = stage × scale + offset. */
-export interface Fit {
-  readonly scale: number;
-  readonly x: number;
-  readonly y: number;
-}
-
-/** The fit of a view on a screen's box of a size, the view centred where proportions differ. */
-export function fitOf(view: View, size: { readonly width: number; readonly height: number }): Fit {
-  const scale = Math.min(size.width / view.width, size.height / view.height);
-  return {
-    scale,
-    x: (size.width - view.width * scale) / 2 - view.x * scale,
-    y: (size.height - view.height * scale) / 2 - view.y * scale,
-  };
-}
-
-/** A box of the stage on the screen. */
-export function onScreen(fit: Fit, box: Box): Box {
-  return {
-    x: box.x * fit.scale + fit.x,
-    y: box.y * fit.scale + fit.y,
-    width: box.width * fit.scale,
-    height: box.height * fit.scale,
-  };
-}
-
-/** A point of the screen on the stage. */
-export function onStage(fit: Fit, p: Point): Point {
-  return { x: (p.x - fit.x) / fit.scale, y: (p.y - fit.y) / fit.scale };
 }
 
 /**

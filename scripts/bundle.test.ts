@@ -29,7 +29,7 @@ const cells = async () => {
 
 describe("a kind's bundle", () => {
   test("is built for each folder of drawing/ with its entry", () => {
-    expect(kinds()).toEqual(["cells", "line"]);
+    expect(kinds()).toEqual(["cards", "cells", "line"]);
   });
 
   test("is one document that loads nothing: one script and one look, inline", async () => {
@@ -41,6 +41,23 @@ describe("a kind's bundle", () => {
     expect(html).not.toMatch(/\s(src|href)=|@import|url\(/);
     expect(script).not.toMatch(/\bimport\(|\bfetch\(|XMLHttpRequest|WebSocket|importScripts/);
     expect(html).toContain('class="skeleton"');
+  });
+
+  test("lets the host's page show through, the document and its body, until init gives the theme", () => {
+    for (const kind of kinds()) {
+      const css = readFileSync(new URL(`../drawing/${kind}/style.css`, import.meta.url), "utf8");
+      const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(([, , body]) =>
+        /\bbackground:\s*transparent\s*;/.test(body ?? ""),
+      );
+      const selectors = rules.flatMap(([, selector]) =>
+        (selector ?? "")
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .split(",")
+          .map((one) => one.trim()),
+      );
+      expect(selectors, kind).toContain(":root:not([data-theme])");
+      expect(selectors, kind).toContain(":root:not([data-theme]) body");
+    }
   });
 
   test("of line is one document that loads nothing too, its file naming line's version", async () => {

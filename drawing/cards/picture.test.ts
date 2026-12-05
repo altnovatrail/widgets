@@ -1,0 +1,374 @@
+// What a card of cards shows: a creature drawn from the signs the picture knows, every other
+// value written as words, a card of a task with its text alone, the boxes of both on an iPad and
+// on a phone, and the look's classes and tokens they name, in both themes.
+import { readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+import { cards } from "../../kinds/cards/index.ts";
+import type { Card, Scene } from "../../kinds/cards/scene.ts";
+import {
+  advance,
+  CARD_SIZES,
+  COLOURS,
+  cardBox,
+  creature,
+  device,
+  LEADING,
+  type Look,
+  PHONE_MAX,
+  reckon,
+  type Shape,
+  describe as say,
+  taskBox,
+  VIEW,
+  wrap,
+} from "./picture.ts";
+
+/** A sign of a scene, labelled as its ID, with its values by their IDs and labels, in order. */
+const sign = (id: string, values: readonly (readonly [string, string])[], label = id) => ({
+  id,
+  label,
+  values: values.map(([value, said]) => ({ id: value, label: said })),
+});
+
+const SIGNS = [
+  sign(
+    "colour",
+    COLOURS.map((id) => [id, id]),
+  ),
+  sign("pattern", [
+    ["plain", "plain"],
+    ["stripes", "stripes"],
+    ["spots", "spots"],
+  ]),
+  sign("eyes", [
+    ["1", "one eye"],
+    ["2", "two eyes"],
+    ["3", "three eyes"],
+  ]),
+  sign("horns", [
+    ["no", "no horns"],
+    ["yes", "horns"],
+  ]),
+  sign("hat", [
+    ["no", "no hat"],
+    ["yes", "a hat"],
+  ]),
+  sign("legs", [
+    ["2", "two legs"],
+    ["3", "three legs"],
+  ]),
+];
+
+const read = (input: unknown): Scene => {
+  const result = cards.read(input);
+  if (!result.ok) throw new Error(JSON.stringify(result.errors));
+  return result.scene;
+};
+
+/** A scene of the lesson's signs with one card giving each the values named, the rest the first. */
+const one = (values: Record<string, string>): [Scene, Card] => {
+  const signs = Object.fromEntries(SIGNS.map((s) => [s.id, values[s.id] ?? s.values[0]?.id]));
+  const scene = read({
+    signs: SIGNS,
+    groups: [
+      { id: "g", cards: [{ id: "A", signs }] },
+      { id: "h", cards: [{ id: "B", signs }] },
+    ],
+  });
+  return [scene, scene.groups[0]?.cards[0] as Card];
+};
+
+const looks = (shapes: readonly Shape[]): Look[] => shapes.map((s) => s.look);
+const count = (shapes: readonly Shape[], look: Look) =>
+  looks(shapes).filter((l) => l === look).length;
+
+describe("a creature", () => {
+  test("is its body in its colour with its shade, two legs, two eyes and a mouth at least", () => {
+    const [scene, card] = one({ colour: "green", pattern: "plain", eyes: "2", legs: "2" });
+    const drawn = creature(scene, card);
+    expect(drawn.colour).toBe("green");
+    expect(drawn.words).toEqual([]);
+    expect(looks(drawn.shapes)).toEqual([
+      "ground",
+      "leg",
+      "leg",
+      "shade",
+      "body",
+      "eye",
+      "pupil",
+      "eye",
+      "pupil",
+      "mouth",
+    ]);
+  });
+
+  test("draws each value of the signs it knows", () => {
+    const of = (values: Record<string, string>) => creature(...one(values)).shapes;
+    expect(count(of({ eyes: "1" }), "eye")).toBe(1);
+    expect(count(of({ eyes: "3" }), "eye")).toBe(3);
+    expect(count(of({ legs: "3" }), "leg")).toBe(3);
+    expect(count(of({ pattern: "stripes" }), "pattern")).toBe(3);
+    expect(count(of({ pattern: "spots" }), "pattern")).toBe(5);
+    expect(count(of({ horns: "yes" }), "horn")).toBe(2);
+    expect(count(of({ horns: "no" }), "horn")).toBe(0);
+    expect(count(of({ hat: "yes" }), "band")).toBe(1);
+    expect(count(of({ hat: "no" }), "hat")).toBe(0);
+    for (const colour of COLOURS) expect(creature(...one({ colour })).colour).toBe(colour);
+  });
+
+  test("lays horns behind its body and a hat over it, its pattern on the body under its eyes", () => {
+    const order = looks(creature(...one({ horns: "yes", hat: "yes", pattern: "spots" })).shapes);
+    expect(order.indexOf("horn")).toBeLessThan(order.indexOf("body"));
+    expect(order.indexOf("body")).toBeLessThan(order.indexOf("pattern"));
+    expect(order.lastIndexOf("pattern")).toBeLessThan(order.indexOf("eye"));
+    expect(order.indexOf("hat")).toBeGreaterThan(order.indexOf("mouth"));
+  });
+
+  test("stays within its square, on every value it knows", () => {
+    const all: Record<string, string>[] = [
+      { eyes: "3", legs: "3", horns: "yes", hat: "yes", pattern: "spots" },
+      { eyes: "1", pattern: "stripes" },
+    ];
+    for (const values of all) {
+      for (const s of creature(...one(values)).shapes) {
+        if (s.shape === "ellipse") {
+          expect(s.cx - s.rx).toBeGreaterThanOrEqual(0);
+          expect(s.cx + s.rx).toBeLessThanOrEqual(VIEW);
+          expect(s.cy - s.ry).toBeGreaterThanOrEqual(0);
+          expect(s.cy + s.ry).toBeLessThanOrEqual(VIEW);
+        } else if (s.shape === "rect") {
+          expect(s.x).toBeGreaterThanOrEqual(0);
+          expect(s.x + s.width).toBeLessThanOrEqual(VIEW);
+          expect(s.y).toBeGreaterThanOrEqual(0);
+          expect(s.y + s.height).toBeLessThanOrEqual(VIEW);
+        }
+      }
+    }
+  });
+
+  test("lays every stripe and spot within its body", () => {
+    for (const pattern of ["stripes", "spots"]) {
+      const shapes = creature(...one({ pattern })).shapes;
+      const body = shapes.find((s) => s.look === "body");
+      if (body?.shape !== "ellipse") throw new Error("no body");
+      const inside = (x: number, y: number) =>
+        ((x - body.cx) / body.rx) ** 2 + ((y - body.cy) / body.ry) ** 2 <= 1;
+      for (const s of shapes.filter((t) => t.look === "pattern")) {
+        const points: [number, number][] =
+          s.shape === "rect"
+            ? [
+                [s.x, s.y],
+                [s.x + s.width, s.y],
+                [s.x, s.y + s.height],
+                [s.x + s.width, s.y + s.height],
+              ]
+            : s.shape === "ellipse"
+              ? Array.from({ length: 16 }, (_, i): [number, number] => [
+                  s.cx + s.rx * Math.cos((i * Math.PI) / 8),
+                  s.cy + s.ry * Math.sin((i * Math.PI) / 8),
+                ])
+              : [];
+        for (const [x, y] of points) expect(inside(x, y)).toBe(true);
+      }
+    }
+  });
+
+  test("writes the values of a sign it does not know, and draws nothing of a value it lacks", () => {
+    // A sign named as a key every object inherits is still one it does not know.
+    const scene = read({
+      signs: [
+        sign("colour", [
+          ["red", "red"],
+          ["blue", "blue"],
+        ]),
+        sign("eyes", [
+          ["4", "four eyes"],
+          ["2", "two eyes"],
+        ]),
+        sign(
+          "constructor",
+          [
+            ["yes", "a scarf"],
+            ["no", "no scarf"],
+          ],
+          "scarf",
+        ),
+      ],
+      groups: [
+        {
+          id: "g",
+          cards: [
+            { id: "A", signs: { colour: "red", eyes: "4", constructor: "yes" } },
+            { id: "B", signs: { colour: "blue", eyes: "2", constructor: "no" } },
+          ],
+        },
+      ],
+    });
+    const [a, b] = (scene.groups[0]?.cards ?? []) as Card[];
+    const odd = creature(scene, a as Card);
+    expect(odd.colour).toBe("plain");
+    expect(odd.words).toEqual(["red", "four eyes", "a scarf"]);
+    expect(count(odd.shapes, "eye")).toBe(0);
+    expect(count(odd.shapes, "leg")).toBe(0);
+    const known = creature(scene, b as Card);
+    expect(known.colour).toBe("blue");
+    expect(known.words).toEqual(["no scarf"]);
+    expect(count(known.shapes, "eye")).toBe(2);
+  });
+
+  test("is said with its ID and every value's label, a card of a task by its text", () => {
+    const [scene, card] = one({ colour: "pink", pattern: "spots", eyes: "1", hat: "yes" });
+    expect(say(scene, card)).toBe("A: pink, spots, one eye, no horns, a hat, two legs");
+    const tasks = read({
+      signs: [{ id: "class", label: "class", values: [{ id: "x", label: "Class X" }] }],
+      groups: [{ id: "t", cards: [{ id: "t1", text: "How many apples?", signs: { class: "x" } }] }],
+    });
+    expect(say(tasks, tasks.groups[0]?.cards[0] as Card)).toBe("How many apples?");
+  });
+});
+
+describe("the boxes", () => {
+  test("are a phone's at its width, an iPad's past it", () => {
+    expect(device(390)).toBe("phone");
+    expect(device(PHONE_MAX)).toBe("phone");
+    expect(device(PHONE_MAX + 1)).toBe("ipad");
+    expect(device(640)).toBe("ipad");
+  });
+
+  test("of a creature's card are smaller on a phone, and five of them fit its sheet", () => {
+    for (const size of ["large", "medium", "small"] as const) {
+      const phone = CARD_SIZES.phone[size];
+      const ipad = CARD_SIZES.ipad[size];
+      expect(phone.width).toBeLessThan(ipad.width);
+      expect(phone.picture).toBeLessThan(ipad.picture);
+      expect(phone.picture).toBeLessThanOrEqual(phone.width);
+      expect(phone.width).toBeGreaterThanOrEqual(24);
+    }
+    expect(5 * CARD_SIZES.phone.large.width).toBeLessThan(306);
+    expect(6 * CARD_SIZES.phone.medium.width).toBeLessThan(306);
+  });
+
+  test("lay the picture centred, the ID under it and each word's lines under the ID", () => {
+    const size = CARD_SIZES.ipad.large;
+    const bare = cardBox(size, [], null);
+    expect(bare.picture).toEqual({ x: (size.width - size.picture) / 2, y: 5, side: size.picture });
+    expect(bare.lines).toEqual([]);
+    expect(bare.height).toBe(5 + size.picture + 2 + 7);
+    const named = cardBox(size, ["a scarf"], "A");
+    expect(named.lines.map((l) => [l.look, l.text])).toEqual([
+      ["id", "A"],
+      ["words", "a scarf"],
+    ]);
+    expect(named.lines[0]?.y).toBeCloseTo(5 + size.picture + 2 + (size.label * LEADING) / 2);
+    expect(named.height).toBeCloseTo(bare.height + (size.label + size.words) * LEADING);
+    for (const line of named.lines) expect(line.x).toBe(size.width / 2);
+    const long = cardBox(CARD_SIZES.phone.small, ["a striped scarf"], "creature-01");
+    expect(long.lines.filter((l) => l.look === "words").length).toBeGreaterThan(1);
+    expect(long.lines.filter((l) => l.look === "id").length).toBeGreaterThan(1);
+    expect(
+      long.lines
+        .filter((l) => l.look === "id")
+        .map((l) => l.text)
+        .join(""),
+    ).toBe("creature-01");
+    for (const line of long.lines) {
+      expect(reckon(line.text) * line.size).toBeLessThanOrEqual(CARD_SIZES.phone.small.width - 4);
+    }
+  });
+
+  test("of a task's card hold its text within its frame, at least a large card's size", () => {
+    const text = "Which basket holds three apples and no pears?";
+    const within = (box: ReturnType<typeof taskBox>) => {
+      for (const line of box.lines) {
+        expect(line.look).toBe("text");
+        expect(line.x + reckon(line.text) * line.size).toBeLessThanOrEqual(box.width - line.x);
+        expect(line.y + (line.size * LEADING) / 2).toBeLessThanOrEqual(box.height);
+      }
+    };
+    for (const on of ["ipad", "phone"] as const) {
+      const box = taskBox(text, 96, on);
+      expect(box.width).toBeGreaterThanOrEqual(CARD_SIZES[on].large.width);
+      expect(box.height).toBeGreaterThanOrEqual(cardBox(CARD_SIZES[on].large, [], "A").height);
+      expect(box.lines.map((l) => l.text).join(" ")).toBe(text);
+      within(box);
+      within(taskBox("Шишка жужжит: ЖЖЖЖЖЖЖЖЖЖЖЖ ШИШКА", 104, on));
+      within(taskBox("WWWWWWWWWWWWWWWWW mmmmmmmmmmmm 🍎🍎🍎🍎🍎🍎🍎🍎🍎", 104, on));
+    }
+    expect(taskBox(text, 20, "phone").width).toBe(CARD_SIZES.phone.large.width);
+    expect(taskBox("Short?", 200, "ipad").height).toBe(
+      cardBox(CARD_SIZES.ipad.large, [], "A").height,
+    );
+    expect(taskBox(text.repeat(6), 200, "ipad").height).toBeGreaterThan(200);
+  });
+});
+
+describe("wrapping", () => {
+  test("breaks by words within the width the widest characters take", () => {
+    expect(wrap("How many apples are on the tree?", 60, 10)).toEqual([
+      "How many",
+      "apples are",
+      "on the tree?",
+    ]);
+    expect(wrap("  two   words ", 600, 10)).toEqual(["two words"]);
+    expect(wrap("", 60, 10)).toEqual([]);
+  });
+
+  test("breaks a word wider than a line by its characters, never inside one", () => {
+    expect(wrap("ab abcdefghij", 30, 10)).toEqual(["ab", "abcde", "fghij"]);
+    expect(wrap("abcdefg", 1, 10)).toEqual(["a", "b", "c", "d", "e", "f", "g"]);
+    expect(wrap("🍎🍎🍎", 30, 10)).toEqual(["🍎🍎", "🍎"]);
+  });
+
+  test("reckons each character by its class, wide letters and Cyrillic wider than Latin", () => {
+    expect(advance(" ")).toBeLessThan(advance("i") + 0.01);
+    expect(advance("i")).toBeLessThan(advance("a"));
+    expect(advance("a")).toBeLessThan(advance("A"));
+    expect(advance("A")).toBeLessThan(advance("W"));
+    expect(advance("W")).toBe(advance("m"));
+    expect(advance("Б")).toBeLessThan(advance("ж"));
+    expect(advance("ж")).toBeLessThan(advance("Ж"));
+    expect(advance("Ж")).toBeLessThan(advance("—"));
+    expect(advance("—")).toBeLessThan(advance("🍎"));
+    expect(reckon("ab")).toBeCloseTo(advance("a") + advance("b"));
+    expect(reckon("🍎")).toBe(advance("🍎"));
+  });
+});
+
+describe("the look", () => {
+  const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+  const tokens = (block: string) =>
+    [...block.matchAll(/(--[a-z-]+):/g)].map((m) => m[1] as string).sort();
+  const light = css.slice(css.indexOf(":root {"), css.indexOf(":root[data-theme"));
+  const dark = css.slice(css.indexOf(":root[data-theme"), css.indexOf("html,"));
+
+  test("gives each token in the dark theme too", () => {
+    expect(tokens(light).length).toBeGreaterThan(0);
+    expect(tokens(dark)).toEqual(tokens(light));
+  });
+
+  test("paints every look a shape names, every colour and a card's lines", () => {
+    const named: Look[] = [
+      "ground",
+      "leg",
+      "horn",
+      "shade",
+      "body",
+      "pattern",
+      "eye",
+      "pupil",
+      "mouth",
+      "hat",
+      "band",
+    ];
+    const [scene, card] = one({ eyes: "1", legs: "3", horns: "yes", hat: "yes", pattern: "spots" });
+    for (const look of new Set(looks(creature(scene, card).shapes))) expect(named).toContain(look);
+    for (const look of named) expect(css).toMatch(new RegExp(`\\.creature \\.${look}\\b`));
+    for (const colour of [...COLOURS, "plain"]) {
+      expect(css).toContain(`.creature.${colour} {`);
+      expect(tokens(light)).toContain(`--creature-${colour}`);
+      expect(tokens(light)).toContain(`--creature-${colour}-shade`);
+    }
+    for (const look of ["face", "id", "words", "text"])
+      expect(css).toMatch(new RegExp(`\\.${look} \\{`));
+  });
+});

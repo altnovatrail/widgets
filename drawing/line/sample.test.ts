@@ -4,13 +4,13 @@
 // that grows past what it needs.
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
-import { missed, PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
+import { PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
 
 sampleOfEngines<Sampled>(
   new URL("../../kinds/line/vectors/", import.meta.url),
   SAMPLE,
   PLAYED_AT,
-  missed,
+  things,
 );
 
 describe("what a vector draws", () => {
