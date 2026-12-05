@@ -1,8 +1,10 @@
 // Where Pip's box lies on the stage of line, under the row or the ring, in CSS pixels: a hairline
-// across the stage above it, its caption, and its things in one line of cells split by hairlines,
-// each cell a thing's target. Nothing here names the DOM.
+// across the stage above it, its caption, and its things in lines of cells split by hairlines, each
+// cell a thing's target — the option "It cannot be told" in a cell as wide as its words, and a name
+// under its picture in a taller cell. Nothing here names the DOM.
 import type { Box, Point } from "../frame.js";
 import { BOX_THING } from "./thing.js";
+import { NAME, NAME_AFTER, NAME_GAP, UNTOLD, untoldCell } from "./words.js";
 
 /** A cell of the box, and the least it narrows to before its caption goes above it. */
 export const CELL = 46;
@@ -13,6 +15,10 @@ export const CAPTION = 100;
 export const BOX_ROW = 40;
 export const BOX_GAP = 8;
 export const BOX_BOTTOM = 10;
+/** How far a thing stands below its cell's top where a name is written under it. */
+export const NAMED_TOP = 3;
+/** The height of a line of cells where a thing of the box has a name, written under its picture. */
+export const NAMED_ROW = NAMED_TOP + BOX_THING + NAME_GAP + NAME + NAME_AFTER;
 /** The height of the caption where it stands above the cells. */
 export const CAPTION_ROW = 18;
 /** How far the box keeps from either side of the stage. */
@@ -27,43 +33,81 @@ export interface BoxLaid {
   readonly cells: readonly Box[];
   /** The side a thing of the box is drawn at. */
   readonly size: number;
-  /** The whole line of cells. */
+  /** How far a thing's middle stands above its cell's, to leave room for a name under it. */
+  readonly lift: number;
+  /** The whole box, round its lines of cells. */
   readonly box: Box;
   /** Where the box's room ends, its bottom. */
   readonly bottom: number;
 }
 
+/** A cell of its own width, as the option "It cannot be told" takes: its index in the box and its width. */
+export interface Wide {
+  readonly index: number;
+  readonly width: number;
+}
+
 /**
  * Pip's box of a count of things, laid on a stage of a width from a height down: the cells as wide
- * as they fit up to `CELL`, in one line beside the caption while each cell keeps `LEAST_CELL`;
- * else the caption above them, and the cells in as many lines as keep each `LEAST_CELL` wide where
- * one line would not; the things `BOX_THING` on their side, smaller only in a cell too narrow for it.
+ * as they fit up to `CELL`, in one line beside the caption while each cell keeps `LEAST_CELL`; else
+ * the caption above them, in one line where each still keeps `LEAST_CELL`, or in as many lines as
+ * keep each `LEAST_CELL` wide, a line going on to the next where its next cell would pass the
+ * stage. A cell `wide` keeps its own width, no wider than the stage; a box with names has lines of
+ * `NAMED_ROW`; the things `BOX_THING` on their side, smaller only in a cell too narrow for it.
  */
-export function boxLayout(count: number, width: number, top: number): BoxLaid {
+export function boxLayout(
+  count: number,
+  width: number,
+  top: number,
+  wide?: Wide,
+  named = false,
+): BoxLaid {
   const room = Math.max(0, width - 2 * BOX_EDGE);
-  const beside = (room - CAPTION) / count >= LEAST_CELL;
-  const columns = beside ? count : Math.max(1, Math.min(count, Math.floor(room / LEAST_CELL)));
-  const cell = Math.min(CELL, beside ? (room - CAPTION) / count : room / columns);
-  const lines = Math.ceil(count / columns);
+  const fixed = wide === undefined ? 0 : Math.min(wide.width, room);
+  const plain = count - (wide === undefined ? 0 : 1);
+  // The width of each plain cell where they share a stretch; where there is none, a cell's most.
+  const share = (stretch: number) => (plain === 0 ? CELL : stretch / plain);
+  const beside = room - CAPTION - fixed >= 0 && share(room - CAPTION - fixed) >= LEAST_CELL;
+  const oneLine = share(room - fixed) >= LEAST_CELL;
+  let cell = room / Math.max(1, Math.floor(room / LEAST_CELL));
+  if (beside) cell = share(room - CAPTION - fixed);
+  else if (oneLine) cell = share(room - fixed);
+  cell = Math.min(CELL, cell);
+  const row = named ? NAMED_ROW : BOX_ROW;
+  const widths = Array.from({ length: count }, (_, i) => (i === wide?.index ? fixed : cell));
+  // Each cell's line and its place along it, a line going on where its next cell would pass.
+  const placed: { line: number; along: number }[] = [];
+  let line = 0;
+  let along = 0;
+  for (const w of widths) {
+    if (along > 0 && along + w > room + 1e-9) [line, along] = [line + 1, 0];
+    placed.push({ line, along });
+    along += w;
+  }
+  const lines = count === 0 ? 0 : line + 1;
+  const widest = Math.max(0, ...placed.map((p, i) => p.along + (widths[i] as number)));
   const ruleY = top + BOX_GAP;
   const rowTop = ruleY + BOX_GAP + (beside ? 0 : CAPTION_ROW);
-  const used = columns * cell + (beside ? CAPTION : 0);
-  const left = (width - used) / 2 + (beside ? CAPTION : 0);
-  const cells = Array.from({ length: count }, (_, i) => ({
-    x: left + (i % columns) * cell,
-    y: rowTop + Math.floor(i / columns) * BOX_ROW,
-    width: cell,
-    height: BOX_ROW,
+  const left = (width - widest - (beside ? CAPTION : 0)) / 2 + (beside ? CAPTION : 0);
+  // Each line centred under the widest by its own width.
+  const lineWidth = (n: number) =>
+    Math.max(...placed.flatMap((p, i) => (p.line === n ? [p.along + (widths[i] as number)] : [])));
+  const cells = placed.map((p, i) => ({
+    x: left + (widest - lineWidth(p.line)) / 2 + p.along,
+    y: rowTop + p.line * row,
+    width: widths[i] as number,
+    height: row,
   }));
   return {
     rule: { y: ruleY, from: BOX_EDGE + 7, to: width - BOX_EDGE - 7 },
     caption: beside
-      ? { x: left - 10, y: rowTop + BOX_ROW / 2, anchor: "end" }
+      ? { x: left - 10, y: rowTop + row / 2, anchor: "end" }
       : { x: left, y: ruleY + BOX_GAP + CAPTION_ROW / 2 - 2, anchor: "start" },
     cells,
     size: Math.max(0, Math.min(BOX_THING, Math.floor(cell - 4))),
-    box: { x: left, y: rowTop, width: columns * cell, height: lines * BOX_ROW },
-    bottom: rowTop + lines * BOX_ROW + BOX_BOTTOM,
+    lift: named ? row / 2 - NAMED_TOP - BOX_THING / 2 : 0,
+    box: { x: left, y: rowTop, width: widest, height: lines * row },
+    bottom: rowTop + lines * row + BOX_BOTTOM,
   };
 }
 
@@ -72,6 +116,39 @@ export const cellCentre = (cell: Box): Point => ({
   x: cell.x + cell.width / 2,
   y: cell.y + cell.height / 2,
 });
+
+/** Where a thing of the box stands, by its index: its cell's centre, lifted for a name under it. */
+export function thingCentre(laid: BoxLaid, index: number): Point {
+  const at = cellCentre(laid.cells[index] as Box);
+  return { x: at.x, y: at.y - laid.lift };
+}
+
+/** Where the name under a thing of the box lies, by the thing's index: its words' middle. */
+export function nameCentre(laid: BoxLaid, index: number): Point {
+  const at = thingCentre(laid, index);
+  return { x: at.x, y: at.y + laid.size / 2 + NAME_GAP + NAME / 2 };
+}
+
+/** The width a name under a thing of the box may take, by the thing's index: its cell less 4 px. */
+export const nameRoom = (laid: BoxLaid, index: number): number =>
+  Math.max(0, (laid.cells[index]?.width ?? 0) - 4);
+
+/**
+ * The lines of the option "It cannot be told" in its cell: each line's middle, one under another
+ * round the cell's middle, a pixel apart, and the width it may take, the cell less `pad` each side.
+ */
+export function untoldLines(
+  cell: Box,
+  words: string,
+): readonly { readonly at: Point; readonly text: string; readonly room: number }[] {
+  const { lines } = untoldCell(words);
+  const at = cellCentre(cell);
+  return lines.map((text, k) => ({
+    at: { x: at.x, y: at.y + (k - (lines.length - 1) / 2) * (UNTOLD.size + 1) },
+    text,
+    room: Math.max(0, cell.width - 2 * UNTOLD.pad),
+  }));
+}
 
 /** The thing of the box whose cell holds a point on the stage, by its index; none where none does. */
 export function cellAt(laid: BoxLaid, p: Point): number | undefined {

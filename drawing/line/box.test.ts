@@ -6,10 +6,23 @@ import { describe, expect, test } from "vitest";
 import { line as kind } from "../../kinds/line/index.ts";
 import type { Scene } from "../../kinds/line/kind.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
-import { BOX_EDGE, boxLayout, CELL, cellAt, LEAST_CELL } from "./box.ts";
+import {
+  BOX_EDGE,
+  type BoxLaid,
+  boxLayout,
+  CELL,
+  cellAt,
+  LEAST_CELL,
+  NAMED_ROW,
+  nameCentre,
+  nameRoom,
+  thingCentre,
+  untoldLines,
+} from "./box.ts";
 import { GAP_LEAST, gapFrame, layout, perch, placeBox, RING_THING, TARGET } from "./layout.ts";
 import { picture, raised, stageParts } from "./picture.ts";
 import { BOX_THING } from "./thing.ts";
+import { NAME, NAME_AFTER, NAME_GAP, untoldCell, wordsWidth } from "./words.ts";
 
 /** A phone of 390 CSS px lays its sheet 306 wide beside the tool bar, the widget within it 298. */
 const PHONE_SHEET = 298;
@@ -151,6 +164,90 @@ describe("on a phone's sheet", () => {
         }
       }
     }
+  });
+});
+
+describe("a queue", () => {
+  test("writes each name under its picture and no number, on a phone's sheet as the brief does", () => {
+    const l = layout(named("ordering-key").line, PHONE_SHEET);
+    expect(l.spots.map((s) => s.at.x)).toHaveLength(5);
+    expect(l.pitch).toBeCloseTo(57.6, 9);
+    expect(l.thing).toBe(42);
+    expect(l.labelled).toEqual([false, false, false, false, false]);
+    expect(l.names?.off).toBe(l.thing / 2 + NAME_GAP + NAME / 2);
+    // The hairline under the names, the names under the things.
+    expect(l.under).toBe(l.thing / 2 + NAME_GAP + NAME + NAME_AFTER);
+    expect(wordsWidth("Kangaroo", NAME)).toBeLessThanOrEqual(l.pitch - 2);
+    expect(layout(named("ordering-key").line, PAGE_WIDTH).thing).toBe(46);
+    // A row with no name keeps its numbers.
+    const plain = layout(named("ordering-brick-tower-both-ends").line, PHONE_SHEET);
+    expect(plain.names).toBeUndefined();
+    expect(plain.labelled).toContain(true);
+    l.spots.forEach((_, i) => {
+      const box = placeBox(l, i);
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(TARGET);
+    });
+  });
+
+  test("lays its box of names in cells 52 high, the option as wide as its words, in one line", () => {
+    for (const file of ["ordering-key", "ordering-youngest-open", "ordering-fork"]) {
+      const box = layout(named(file).line, PHONE_SHEET).box as BoxLaid;
+      expect(
+        box.cells.every((c) => c.height === NAMED_ROW),
+        file,
+      ).toBe(true);
+      expect(new Set(box.cells.map((c) => c.y)).size, file).toBe(1);
+      expect(box.caption.anchor, file).toBe("start");
+      const option = box.cells.at(-1) as { width: number };
+      expect(option.width, file).toBe(untoldCell("It cannot be told").width);
+      for (const cell of box.cells.slice(0, -1)) {
+        expect(cell.width, file).toBeGreaterThanOrEqual(LEAST_CELL);
+      }
+      // A thing stands lifted for its name, both within its cell.
+      const cell = box.cells[0] as { y: number; height: number };
+      const thing = thingCentre(box, 0);
+      expect(thing.y - box.size / 2).toBeGreaterThanOrEqual(cell.y);
+      expect(nameCentre(box, 0).y + NAME / 2).toBeLessThanOrEqual(cell.y + cell.height);
+    }
+    expect(layout(named("patterns-riddle").line, PHONE_SHEET).box?.lift).toBe(0);
+  });
+
+  test("gives the option's cell its width and the others the rest, in lines where they pass", () => {
+    const wide = { index: 1, width: 104 };
+    const beside = boxLayout(2, PAGE_WIDTH, 0, wide);
+    expect(beside.caption.anchor).toBe("end");
+    expect(beside.cells.map((c) => c.width)).toEqual([CELL, 104]);
+    const many = boxLayout(10, PHONE_SHEET, 0, { index: 9, width: 112 });
+    expect(many.caption.anchor).toBe("start");
+    expect(new Set(many.cells.map((c) => c.y)).size).toBeGreaterThan(1);
+    for (const c of many.cells) {
+      expect(c.x + c.width).toBeLessThanOrEqual(PHONE_SHEET - BOX_EDGE + 1e-9);
+      expect(c.width).toBeGreaterThanOrEqual(LEAST_CELL);
+    }
+    // The option alone in its box.
+    expect(boxLayout(1, PHONE_SHEET, 0, { index: 0, width: 104 }).cells[0]?.width).toBe(104);
+    // A shorter line centred under the widest.
+    const lines = new Map<number, { from: number; to: number }>();
+    for (const c of many.cells) {
+      const line = lines.get(c.y) ?? { from: c.x, to: c.x + c.width };
+      lines.set(c.y, { from: Math.min(line.from, c.x), to: Math.max(line.to, c.x + c.width) });
+    }
+    const middles = [...lines.values()].map((line) => (line.from + line.to) / 2);
+    for (const middle of middles) expect(middle).toBeCloseTo(middles[0] as number, 9);
+  });
+
+  test("gives a name in the box its cell less 4 px, and the option's lines their cell less 8 px each side", () => {
+    const box = layout(named("ordering-key").line, PHONE_SHEET).box as BoxLaid;
+    expect(nameRoom(box, 0)).toBe((box.cells[0]?.width as number) - 4);
+    expect(nameRoom(box, 99)).toBe(0);
+    const cell = { x: 10, y: 20, width: 112, height: 40 };
+    expect(untoldLines(cell, "It cannot be told")).toEqual([
+      { at: { x: 66, y: 40 }, text: "It cannot be told", room: 96 },
+    ]);
+    const two = untoldLines(cell, "We cannot tell who it is");
+    expect(two.map((line) => line.at.y)).toEqual([33.5, 46.5]);
+    expect(two.every((line) => line.room === 96)).toBe(true);
+    expect(layout(named("ordering-key").line, PHONE_SHEET).names?.room).toBeCloseTo(55.6, 9);
   });
 });
 

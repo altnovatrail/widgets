@@ -11,6 +11,7 @@ import file from "../../kinds/line/line.handles.json" with { type: "json" };
 import type { State } from "../../kinds/line/line.ts";
 import { maxPart, type PatternOptions } from "../../kinds/line/pattern.ts";
 import { registry } from "../../kinds/line/registry.ts";
+import { maxBox } from "../../kinds/line/things.ts";
 import { Handles } from "../../shell/handles.ts";
 import type {
   Answers,
@@ -152,6 +153,33 @@ describe("the arguments of the handles of line", () => {
     const supposed = argument("suppose", "part") as Node;
     expect(supposed).toMatchObject({ type: "array", minItems: 1, maxItems: maxPart });
     expect(supposed.items).toMatchObject({ pattern: id.pattern, maxLength: id.maxLength });
+    // A queue supposed, at most the box's names, each once, as the kind's move takes it.
+    const queue = argument("suppose", "queue") as Node;
+    expect(queue).toMatchObject({
+      type: "array",
+      minItems: 1,
+      maxItems: maxBox,
+      uniqueItems: true,
+    });
+    expect(queue.items).toMatchObject({ pattern: id.pattern, maxLength: id.maxLength });
+  });
+
+  test("takes a supposition as a part or as a queue, one of the two", async () => {
+    const widget = await opened({ scene: sceneOf("ordering-fork"), mode: "grown_up" });
+    expect(await widget.call("suppose", { queue: ["kai", "ema", "jon"] }, 0)).toMatchObject({
+      outcome: "done",
+    });
+    const neither: Json = {};
+    const both: Json = { part: ["ema"], queue: ["kai", "ema", "jon"] };
+    for (const args of [neither, both]) {
+      expect(await widget.call("suppose", args, 1), JSON.stringify(args)).toMatchObject({
+        outcome: "refused",
+      });
+    }
+    expect(await widget.call("suppose", { queue: ["kai", "ema"] }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "no-queue",
+    });
   });
 
   test("has a handle for the moves of every operation of the registry", () => {

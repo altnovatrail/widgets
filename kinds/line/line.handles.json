@@ -179,9 +179,9 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose which part the row repeats, as a fork of a lesson does by its option: the part is laid small at the corner of each thing the line gives, from its first place on, and the first place whose thing differs is ringed; where none does, it goes round to the place to fill, which it leaves empty. It changes nothing else, and the next supposition takes its place. Only where the scene lets a part be supposed; refused on a part of no things or more than four, or a thing the line lacks. The learner can undo it.",
+      "description": "Suppose, as a fork of a lesson does by its option, the form the line takes. On a queue whose clues place names hidden on its \"?\", which names stand there: they are laid faded on the \"?\", and the places of the first clue, in the statement's order, that they break are ringed; refused on a queue that names no hidden name once on each \"?\", or a name the box hides on none. Else which part the row repeats: the part is laid small at the corner of each thing the line gives, from its first place on, and the first place whose thing differs is ringed; where none does, it goes round to the place to fill, which it leaves empty; refused on a part of no things or more than four, or a thing the line lacks. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose. The learner can undo it.",
       "inputSchema": {
-        "description": "The part supposed.",
+        "description": "The part supposed, or the queue.",
         "type": "object",
         "properties": {
           "part": {
@@ -195,9 +195,31 @@
             },
             "minItems": 1,
             "maxItems": 4
+          },
+          "queue": {
+            "description": "The names hidden in Pip's box, each once, as many as the line's \"?\", in the order they stand on the \"?\" from the front, each by its thing's ID.",
+            "type": "array",
+            "items": {
+              "description": "A name hidden in Pip's box, by its thing's ID.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "uniqueItems": true
           }
         },
-        "required": ["part"],
+        "oneOf": [
+          {
+            "properties": { "part": { "description": "A part supposed." } },
+            "required": ["part"]
+          },
+          {
+            "properties": { "queue": { "description": "A queue supposed." } },
+            "required": ["queue"]
+          }
+        ],
         "unevaluatedProperties": false
       },
       "class": "solve"

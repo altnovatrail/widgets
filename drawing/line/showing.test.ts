@@ -232,6 +232,42 @@ describe("the marks", () => {
     expect(itemLabel(shownBeads, 4, "ru")).toBe("Коробка Пипа: синяя");
     expect(itemLabel(shownBeads, 1, "en")).toBe("Place 2: empty");
   });
+
+  test('frame the option "It cannot be told" round its cell, each kind as far out as its ring', () => {
+    const queue = scene({
+      line: {
+        places: 2,
+        things: { ann: { picture: "girl", name: "Ann" }, untold: { words: "It cannot be told" } },
+        holds: ["?", "ann"],
+        box: ["ann", "untold"],
+      },
+      operations: { choose: {} },
+    });
+    const shown = picture(queue, { posts: [], chosen: null });
+    const l = layout(queue.line, 298);
+    const box = l.box as NonNullable<typeof l.box>;
+    const cell = box.cells[1] as { x: number; y: number; width: number; height: number };
+    const framed = stageMarks(shown, l, [
+      { id: "box-untold", kind: "cursor" },
+      { id: "box-untold", kind: "highlight" },
+    ]);
+    const out = (kind: string) => ringOf(kind, box.size) - box.size / 2 - 4;
+    expect(framed).toEqual(
+      ["cursor", "highlight"].map((kind) => ({
+        kind,
+        frame: roundedBox(
+          {
+            x: cell.x - out(kind),
+            y: cell.y - out(kind),
+            width: cell.width + 2 * out(kind),
+            height: cell.height + 2 * out(kind),
+          },
+          8,
+        ),
+      })),
+    );
+    expect(out("cursor")).not.toBe(out("highlight"));
+  });
 });
 
 describe("a group of places, a gap between places and Pip's box", () => {

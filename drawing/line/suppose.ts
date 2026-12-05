@@ -2,10 +2,13 @@
 // against, the part's thing small at the thing's corner — out from the line and forward along it —
 // on a disc of the stage's surface, so the thing given stays whole beside it; and a ring round the
 // first place whose given thing is not the part's. Where every given thing agrees, the part goes
-// round to the place to fill, which it leaves to the learner.
+// round to the place to fill, which it leaves to the learner. A queue tried lays its names faded on
+// the "?", each a whole thing with its name under it, and rings each place of the first clue it
+// breaks.
 import type { Thing } from "../../kinds/line/things.js";
-import type { Layout, Point } from "./layout.js";
+import { type Box, type Layout, nameOf, type Point } from "./layout.js";
 import { indexOf, type Picture } from "./picture.js";
+import { NAME, NAME_GAP } from "./words.js";
 
 /** The side of a supposed thing: a share of the thing on its place, but never under the least. */
 export const SUPPOSED = { share: 0.4, least: 12 } as const;
@@ -52,4 +55,60 @@ export function supposedLaid(shown: Picture, l: Layout): SupposedLaid {
   return spot === undefined
     ? { things }
     : { things, breaks: { at: spot.at, r: l.thing / 2 + BREAK_OUT } };
+}
+
+export interface TriedLaid {
+  /**
+   * Each name tried on a "?": the thing at its place's point and side, its name where it is written
+   * and the width it may take, and the ground of the stage's colour under both, as wide as the slot
+   * less 2 px, so a thing the learner put on the place does not show through.
+   */
+  readonly names: readonly {
+    readonly at: Point;
+    readonly side: number;
+    readonly thing: Thing;
+    readonly name?: { readonly at: Point; readonly text: string; readonly room: number };
+    readonly ground: Box;
+  }[];
+  /** The rings round the places of the first clue the queue breaks, none where it keeps every clue. */
+  readonly rings: readonly { readonly at: Point; readonly r: number }[];
+}
+
+/** Where a queue tried lies on the stage: nothing where none is tried. */
+export function triedLaid(shown: Picture, l: Layout): TriedLaid {
+  const tried = shown.tried;
+  if (tried === null) return { names: [], rings: [] };
+  const line = shown.line;
+  const names = tried.laid.flatMap(({ place, name: id }) => {
+    const spot = l.spots[indexOf(line, place)];
+    const thing = line.things.get(id);
+    if (spot === undefined || thing === undefined) return [];
+    const name = nameOf(thing);
+    const names = l.names;
+    const room = names?.room ?? l.thing;
+    const written =
+      name === undefined || names === undefined
+        ? undefined
+        : { at: { x: spot.at.x, y: spot.at.y + names.off }, text: name, room };
+    const ground = {
+      x: spot.at.x - Math.max(room, l.thing) / 2,
+      y: spot.at.y - l.thing / 2 - 1,
+      width: Math.max(room, l.thing),
+      height: l.thing + 2 + (written === undefined ? 0 : NAME_GAP + NAME),
+    };
+    return [
+      {
+        at: spot.at,
+        side: l.thing,
+        thing,
+        ground,
+        ...(written === undefined ? {} : { name: written }),
+      },
+    ];
+  });
+  const rings = (tried.breaks?.places ?? []).flatMap((place) => {
+    const spot = l.spots[indexOf(line, place)];
+    return spot === undefined ? [] : [{ at: spot.at, r: l.thing / 2 + BREAK_OUT }];
+  });
+  return { names, rings };
 }

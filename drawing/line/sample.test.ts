@@ -104,12 +104,33 @@ describe("what a vector draws", () => {
     expect(isDrawn({ scene: { line: chain, operations: {} } })).toBe(false);
     expect(isDrawn({ scene: { line: chain, operations: { turn: {} } } })).toBe(false);
     expect(things(vector({ line: chain, operations: { turn: {} } })).size).toBe(0);
+    // A queue's option "It cannot be told" and a queue supposed are drawn.
     const untold = { ...queue, things: { ...queue.things, untold: { words: "No" } } };
-    expect(isDrawn({ scene: { line: { ...untold, box: ["untold"] }, operations: {} } })).toBe(
-      false,
-    );
+    expect(isDrawn({ scene: { line: { ...untold, box: ["untold"] }, operations: {} } })).toBe(true);
     const clued = { ...queue, clues: [] };
-    expect(isDrawn({ scene: { line: clued, operations: { choose: {} } } })).toBe(true);
-    expect(isDrawn({ scene: { line: clued, operations: { suppose: {} } } })).toBe(false);
+    expect(isDrawn({ scene: { line: clued, operations: { suppose: {} } } })).toBe(true);
+  });
+
+  test("names a queue's names and its option, and a supposition by its form", () => {
+    const line = {
+      places: 2,
+      things: {
+        ann: { picture: "girl", name: "Ann" },
+        bob: { picture: "boy", name: "Bob" },
+        untold: { words: "It cannot be told" },
+      },
+      holds: ["?", "?"],
+      box: ["ann", "bob", "untold"],
+      clues: [{ id: "ann-first", name: "ann", at: [0] }],
+    };
+    const found = things({
+      scene: { line, operations: { suppose: {} } },
+      start: { state: { posts: [], supposed: null } },
+      sequences: [[{ move: { suppose: { queue: ["bob", "ann"] } }, state: {} }]],
+    });
+    expect(found.has("names under their pictures")).toBe(true);
+    expect(found.has("numbers thinned")).toBe(false);
+    expect(found.has("the option untold")).toBe(true);
+    expect(found.has("move suppose queue")).toBe(true);
   });
 });

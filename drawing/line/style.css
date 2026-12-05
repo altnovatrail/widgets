@@ -370,6 +370,20 @@ body {
   stroke: var(--red);
   stroke-width: 3;
 }
+/* A queue: each name under its picture, in the ink of the stage, the option "It cannot be told" as
+   its words in its cell, and a queue tried laid faded on the "?" over a ground of the stage. */
+.thing-name,
+.untold {
+  fill: var(--ink);
+  pointer-events: none;
+}
+.tried-ground {
+  fill: var(--stage);
+}
+.thing.tried,
+.thing-name.tried {
+  opacity: 0.5;
+}
 .mark.hint {
   fill: var(--amber);
   stroke: none;

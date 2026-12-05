@@ -7,7 +7,8 @@ import type { Scene } from "../../kinds/line/kind.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { layout } from "./layout.ts";
 import { picture, placeLabel, stageParts } from "./picture.ts";
-import { BREAK_OUT, SUPPOSED, supposedLaid, supposedSide } from "./suppose.ts";
+import { BREAK_OUT, SUPPOSED, supposedLaid, supposedSide, triedLaid } from "./suppose.ts";
+import { NAME } from "./words.ts";
 
 const PHONE_SHEET = 298;
 
@@ -78,5 +79,49 @@ describe("a supposition on the stage", () => {
   test("is no supposition where the scene does not play it", () => {
     const row = vector("patterns-riddle");
     expect(picture(row, { posts: [], supposed: { part: ["blue"] } }).supposed).toBeNull();
+  });
+});
+
+describe("a queue tried on the stage", () => {
+  const fork = vector("ordering-fork");
+  const tried = (queue: readonly string[] | null) =>
+    picture(fork, { posts: [], supposed: queue === null ? null : { queue } });
+
+  test('lays each name whole on its "?", its name under it, and rings the clue it breaks', () => {
+    const l = layout(fork.line, PHONE_SHEET);
+    const shown = tried(["kai", "ema", "jon"]);
+    expect(shown.supposed).toBeNull();
+    const laid = triedLaid(shown, l);
+    expect(laid.names.map((n) => n.name?.text)).toEqual(["Kai", "Ema", "Jon"]);
+    laid.names.forEach((n, i) => {
+      const spot = l.spots[i] as { at: { x: number; y: number } };
+      expect(n.at).toEqual(spot.at);
+      expect(n.side).toBe(l.thing);
+      expect(n.name?.at).toEqual({ x: spot.at.x, y: spot.at.y + (l.names?.off as number) });
+      expect(n.name?.room).toBe(l.names?.room);
+      // The ground hides what stands on the place under the thing and its name.
+      expect(n.ground.width).toBe(Math.max(l.names?.room as number, l.thing));
+      expect(n.ground.y).toBeLessThan(spot.at.y - l.thing / 2);
+      expect(n.ground.y + n.ground.height).toBeGreaterThanOrEqual(
+        (n.name?.at.y as number) + NAME / 2,
+      );
+    });
+    // Ema is taller than Kai: the first clue, broken on places 1 and 2.
+    expect(laid.rings).toEqual(
+      [0, 1].map((i) => ({ at: l.spots[i]?.at, r: l.thing / 2 + BREAK_OUT })),
+    );
+    expect(placeLabel(shown, 1, "en")).toBe(
+      "Place 1: ?, the line tried puts here: Kai, the line tried breaks a clue here",
+    );
+    expect(placeLabel(shown, 3, "ru")).toBe("Место 3: ?, пробная очередь ставит сюда: Jon");
+    const looks = stageParts(shown, l, "en").filter((p) => p.look === "break");
+    expect(looks.map((p) => p.id)).toEqual(["1", "2"]);
+  });
+
+  test("rings nothing where the queue keeps every clue, and lays nothing where none is tried", () => {
+    const l = layout(fork.line, PAGE_WIDTH);
+    expect(triedLaid(tried(["ema", "jon", "kai"]), l).rings).toEqual([]);
+    expect(triedLaid(tried(null), l)).toEqual({ names: [], rings: [] });
+    expect(triedLaid(tried(["ema", "jon"]), l)).toEqual({ names: [], rings: [] });
   });
 });

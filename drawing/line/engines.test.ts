@@ -240,6 +240,59 @@ bundleInEngines("line", (on) => {
     expect(await svg.locator("circle.mark, text.step, text.count").count()).toBe(0);
   });
 
+  test(
+    "lays a queue: names within their slots, no numbers, the option's words within its cell, a queue tried",
+    slow,
+    async () => {
+      const svg = async () => (await widgetFrame(tab)).locator("svg");
+      // The words a face lays fit their room: a name its slot, the option's words their cell.
+      type Laid = {
+        readonly textContent: string | null;
+        readonly dataset: { readonly room?: string };
+        getBBox(): { readonly width: number };
+      };
+      const widths = async () =>
+        (await svg()).evaluate((stage) =>
+          [...(stage.querySelectorAll("text[data-room]") as unknown as Iterable<Laid>)].map(
+            (t) => ({
+              text: t.textContent,
+              width: t.getBBox().width,
+              room: Number(t.dataset.room),
+            }),
+          ),
+        );
+      await open(named("ordering-key.json").scene);
+      expect(await (await svg()).locator("text.label").count()).toBe(0);
+      expect(await (await svg()).locator("text.thing-name").allTextContents()).toEqual([
+        "Lia",
+        "Nia",
+        "Rio",
+        "Ben",
+      ]);
+      const words = await widths();
+      expect(words.map((w) => w.text)).toContain("It cannot be told");
+      for (const w of words) expect(w.width, w.text ?? "").toBeLessThanOrEqual(w.room + 0.5);
+      // The option chosen by a tap, as the answer of a task that leaves the queue open.
+      await open(named("ordering-youngest-open.json").scene);
+      await click(tab, (await parts()).get("box-untold"));
+      expect(await stateAt(1)).toEqual({ posts: [], chosen: "untold" });
+      expect(await (await svg()).locator("path.chosen").count()).toBe(1);
+      // A queue tried by the handle: its names faded on the "?" and the clue it breaks ringed.
+      await open(named("ordering-fork.json").scene);
+      const queue = { queue: ["kai", "ema", "jon"] };
+      expect(await call("suppose", queue, 0, 1)).toMatchObject({ result: { outcome: "done" } });
+      await stateAt(1);
+      const stage = await svg();
+      expect(await stage.locator("g.thing.tried").count()).toBe(3);
+      expect(await stage.locator("text.thing-name.tried").allTextContents()).toEqual([
+        "Kai",
+        "Ema",
+        "Jon",
+      ]);
+      expect(await stage.locator("circle.break").count()).toBe(2);
+    },
+  );
+
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(named("ring-jump.json").scene);
     const { light, dark } = await laysSettings(tab, (frame) =>

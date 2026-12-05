@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R89.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R90.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1943,3 +1943,24 @@
 - a goal of the cells of a part named by a thing — no task asks it yet.
 
 — *Consequence:* `kinds/cells/part.ts`; `kinds/cells/part.test.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/options.test.ts`; `kinds/cells/vectors/cutting-*.json`; `kinds/cells/vectors/largest-part-*.json`; `kinds/cells/vectors/parts-beside-*.json`; `drawing/cells/sample.ts`; `drawing/cells/picture.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## The panel of a queue of `line`
+
+**R89. A line one of whose things has a name is a queue for the drawing: on a row of things each name is written under its picture, 12 px, the hairline under the names, and no number of a place is written. A name wider than its slot shrinks to 9 px, then is squeezed into the slot. A box with a name has cells 52 high, the thing 32 and its name under it. The option "It cannot be told" is its words in a cell as wide as them and 8 px each side, at most 112 CSS px, on two lines past that; the other cells share the rest of the stage. A queue tried is laid faded on the "?", its names under it, and the places of the first clue it breaks are ringed red. The widths of words are reckoned from each character's share of an em; the drawing squeezes a text its engine's face lays wider than its room.**
+- **What is a queue.** The kind reads a thing with a name as a name of a queue, so the drawing reads it the same: the riddle's race, with no clue and no "?", is a queue as the key's is, and a row of beads, cards or pictures with no name keeps its numbers.
+- **No numbers.** The brief draws none on a queue, the front's neither: the child counts from the front, as the topic's pictures do, and a number under a place gives away every "in which place?". The place keeps its part and its label with its number, which a screen reader and the lesson read.
+- **Names in the box.** The brief lays the box's things 32 in cells 40 high and says nothing of names there; but the key's Rio and Ben are both a boy's picture, and the child must find Ben in the box by the statement's words, so a name goes under each picture there too. The cells grow to 52 rather than the things shrinking, since the brief asks every cell at least 36 by 40 and the things 32.
+- **Words reckoned.** The layout and its tests have no face, and a slot or a cell must be laid before the words are: shares of an em by the character give "It cannot be told" at 12 px 89 px, the brief's cell of about 104. A face that lays it wider is caught on the stage alone, where the drawing measures the text it laid and sets `textLength` to its room.
+
+— *Why:* spec's brief of the lesson of ordering asks a queue drawn — a name under its picture, no place's number, the front thing on place 0 — and the option as its words in its own cell, and a fork's queue faded on the "?" with the places of the first clue broken ringed; the widget knows its width, not the device, so the slots of a row of things give the brief's sizes on the phone's sheet, five slots of 57 with things of 42, as for the lesson of patterns. A tried queue laid whole, not small at a corner as a part is, since a "?" holds nothing a small thing could stand beside, and the ring of the clue reads against names the child sees.
+
+— *Rejected:*
+- the clues or the story telling the drawing a queue — the riddle's race and a task's line with given names alone would keep numbers that give its answer away;
+- numbers kept, smaller, under a queue — the brief rules them out, and any number answers "in which place?";
+- names only in the labels, the box's pictures alone — two children of one picture are then one to the eye;
+- the box's things smaller under their names in cells 40 high — the brief's things are 32, and a cell may be taller than 40;
+- a name cut with an ellipsis where it is wide — a child reads the name against the statement's words, whole;
+- the words measured in the document before the layout — the layout and its tests would need a face, and every place and cell would wait for one;
+- the queue tried as small things at the "?"'s corner, as a part is — the "?" has no thing to stand beside, and the brief asks the names laid faded on it.
+
+— *Consequence:* `drawing/line/words.ts`; `drawing/line/words.test.ts`; `drawing/line/box.ts`; `drawing/line/box.test.ts`; `drawing/line/layout.ts`; `drawing/line/picture.ts`; `drawing/line/picture.test.ts`; `drawing/line/suppose.ts`; `drawing/line/suppose.test.ts`; `drawing/line/showing.ts`; `drawing/line/showing.test.ts`; `drawing/line/rule.ts`; `drawing/line/text.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/style.css`; `drawing/line/sample.ts`; `drawing/line/sample.test.ts`; `drawing/line/engines.test.ts`; `drawing/line/handles.test.ts`; `kinds/line/line.handles.json`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.

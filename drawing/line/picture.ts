@@ -1,7 +1,8 @@
 // What the drawing of line shows, worked out from the scene and the state alone: the posts, the
 // gaps between neighbouring posts, the cuts, the jumper with its start, the stretch a goal asks
 // posts on, the counters with the values a goal asks of them, what each place holds where the
-// line has things, and the part supposed with what it gives; and the parts the stage lays — each place, each gap and the jumper —, their IDs,
+// line has things, and the part or the queue supposed with what it gives; and the parts the stage
+// lays — each place, each gap and the jumper —, their IDs,
 // labels, looks and boxes, a line of things its gaps between neighbouring places and Pip's box with
 // each of its things too. Nothing here names the DOM.
 
@@ -12,9 +13,16 @@ import type { Scene } from "../../kinds/line/kind.js";
 import { isPlace, type Line, placesOf, type State } from "../../kinds/line/line.js";
 import { countersOf } from "../../kinds/line/operation.js";
 import { lineCounters } from "../../kinds/line/posts.js";
-import { type Supposition, supposedOf, supposition } from "../../kinds/line/suppose.js";
+import {
+  type QueueSupposition,
+  queueSupposition,
+  type Supposition,
+  supposedOf,
+  supposedQueueOf,
+  supposition,
+} from "../../kinds/line/suppose.js";
 import type { Held } from "../../kinds/line/things.js";
-import { cellCentre } from "./box.js";
+import { thingCentre } from "./box.js";
 import {
   type Box,
   boxAround,
@@ -67,6 +75,8 @@ export interface Picture {
   readonly chosen: string | null;
   /** The part supposed last, with what it gives along the line, or null where none is. */
   readonly supposed: (Supposition & { readonly part: readonly string[] }) | null;
+  /** The queue supposed last, its names on the "?" and the first clue it breaks, or null where none is. */
+  readonly tried: QueueSupposition | null;
 }
 
 /** What the widget shows of a state of a scene. */
@@ -97,6 +107,7 @@ export function picture(scene: Scene, state: State): Picture {
   const measured = asked?.asks;
 
   const part = named.has("suppose") ? supposedOf(line, state) : null;
+  const queue = named.has("suppose") ? supposedQueueOf(line, state) : null;
   const counters: Counted[] = [];
   const add = (name: string, value: number) =>
     counters.push({
@@ -136,6 +147,7 @@ export function picture(scene: Scene, state: State): Picture {
     box: line.box,
     chosen: chosenOf(line, state),
     supposed: part === null ? null : { part, ...supposition(line, part) },
+    tried: queue === null ? null : queueSupposition(line, queue),
   };
 }
 
@@ -162,7 +174,8 @@ export function itemLabel(shown: Picture, index: number, lang: Language): string
   const places = shown.line.places;
   if (index < places) return placeLabel(shown, shown.line.first + index, lang);
   const thing = shown.box[index - places] as string;
-  return text(lang).boxThing(heldName(thing, shown.line.things, lang), shown.chosen === thing);
+  const name = heldName(thing, shown.line.things, lang, shown.line.untold);
+  return text(lang).boxThing(name, shown.chosen === thing);
 }
 
 /** The index of a place among the line's, by its number. */
@@ -196,13 +209,22 @@ export function placeLabel(shown: Picture, place: number, lang: Language): strin
 }
 
 /**
- * What a supposition says of a place: that the part agrees with its thing, or, where the part
- * breaks, what it puts there; nothing where it lays nothing.
+ * What a supposition says of a place: of a queue tried, the name it puts on a "?" and whether the
+ * first clue it breaks names the place; of a part, that it agrees with the place's thing, or, where
+ * it breaks, what it puts there; nothing where it lays nothing.
  */
 function supposedSaid(shown: Picture, place: number, lang: Language): string[] {
+  const said = text(lang);
+  const tried = shown.tried;
+  if (tried !== null) {
+    const laid = tried.laid.find((on) => on.place === place);
+    return [
+      ...(laid === undefined ? [] : [said.tried(heldName(laid.name, shown.line.things, lang))]),
+      ...(tried.breaks?.places.includes(place) === true ? [said.breaksClue] : []),
+    ];
+  }
   const supposed = shown.supposed;
   if (supposed === null) return [];
-  const said = text(lang);
   if (supposed.breaks === place)
     return [said.breaks(heldName(supposed.puts, shown.line.things, lang))];
   return supposed.laid.some((laid) => laid.place === place) ? [said.agrees] : [];
@@ -213,7 +235,9 @@ function placeLook(shown: Picture, place: number): string {
   const shows = [
     shown.posts.includes(place) ? "post" : "",
     shown.cuts.includes(place) ? "cut" : "",
-    shown.supposed?.breaks === place ? "break" : "",
+    shown.supposed?.breaks === place || shown.tried?.breaks?.places.includes(place) === true
+      ? "break"
+      : "",
   ];
   return shows.filter((what) => what !== "").join(" ");
 }
@@ -292,7 +316,7 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
 
 /** Where a thing of Pip's box stands on the stage, by its index in the box. */
 export const boxCentre = (l: Layout, index: number) =>
-  l.box === undefined ? undefined : cellCentre(l.box.cells[index] as Box);
+  l.box === undefined ? undefined : thingCentre(l.box, index);
 
 /** A counter's label and what it shows: its name, its value, and what the goal asks of it. */
 export function counterText(

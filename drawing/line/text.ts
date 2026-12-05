@@ -10,6 +10,7 @@ import {
   type Picture,
   type Shape,
   type Thing,
+  UNTOLD,
 } from "../../kinds/line/things.js";
 
 export type Language = "en" | "ru";
@@ -106,6 +107,8 @@ const words = {
     start: "the jumper's start",
     agrees: "the part supposed agrees",
     breaks: (name: string) => `the part supposed puts here: ${name}`,
+    tried: (name: string) => `the line tried puts here: ${name}`,
+    breaksClue: "the line tried breaks a clue here",
     gap: (a: number, b: number): string =>
       a === b ? `The gap round from ${a} back to it` : `The gap from ${a} to ${b}`,
     jumper: (n: number) => `The jumper, on place ${n}`,
@@ -153,6 +156,8 @@ const words = {
     start: "старт прыгуна",
     agrees: "часть-догадка совпадает",
     breaks: (name: string) => `часть-догадка ставит сюда: ${name}`,
+    tried: (name: string) => `пробная очередь ставит сюда: ${name}`,
+    breaksClue: "пробная очередь здесь нарушает условие",
     gap: (a: number, b: number): string =>
       a === b ? `Промежуток по кругу от ${a} к нему же` : `Промежуток от ${a} до ${b}`,
     jumper: (n: number) => `Прыгун на месте ${n}`,
@@ -375,12 +380,21 @@ export function thingName(thing: Thing, lang: Language): string {
     if (lang === "ru") return n === 0 ? "без точек" : `${n} ${russianDots(n)}`;
     return n === 0 ? "no dots" : `${n} ${n === 1 ? "dot" : "dots"}`;
   }
-  return pictureWords[lang][thing.picture];
+  return thing.name ?? pictureWords[lang][thing.picture];
 }
 
-/** What a place holds, in words: a thing by its name, the asked "?", or empty. */
-export function heldName(held: Held, things: ReadonlyMap<string, Thing>, lang: Language): string {
+/**
+ * What a place or a thing of the box holds, in words: a thing by its name — a queue's name as the
+ * scene writes it —, the option "It cannot be told" by its words, the asked "?", or empty.
+ */
+export function heldName(
+  held: Held,
+  things: ReadonlyMap<string, Thing>,
+  lang: Language,
+  untold: string | null = null,
+): string {
   if (held === null) return lang === "ru" ? "пусто" : "empty";
+  if (held === UNTOLD && untold !== null) return untold;
   const thing = things.get(held);
   return thing === undefined ? ASKED : thingName(thing, lang);
 }

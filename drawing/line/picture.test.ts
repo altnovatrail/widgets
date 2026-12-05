@@ -185,6 +185,35 @@ describe("the stage's parts", () => {
     const bare = scene({ line: { places: 3, holds: [null, "?", null] }, operations: {} });
     expect(picture(bare, { posts: [] }).held).toEqual([null, "?", null]);
   });
+
+  test('say a queue\'s names, and the option "It cannot be told" by its words, chosen', () => {
+    const queue = scene({
+      line: {
+        places: 3,
+        things: {
+          bell: { picture: "bell" },
+          nia: { picture: "girl", name: "Nia" },
+          ben: { picture: "boy", name: "Ben" },
+          untold: { words: "It cannot be told" },
+        },
+        holds: ["bell", "?", "nia"],
+        box: ["ben", "untold"],
+      },
+      operations: { fill: {}, choose: {} },
+    });
+    const shown = picture(queue, { posts: [], filled: {}, chosen: "untold" });
+    expect([0, 1, 2].map((n) => placeLabel(shown, n, "en"))).toEqual([
+      "Place 0: bell",
+      "Place 1: ?",
+      "Place 2: Nia",
+    ]);
+    const parts = new Map(stageParts(shown, layout(queue.line, 298), "en").map((p) => [p.id, p]));
+    expect(parts.get("box-ben")?.label).toBe("Pip's box: Ben");
+    expect(parts.get("box-untold")).toMatchObject({
+      label: "Pip's box: It cannot be told, chosen",
+      look: "chosen",
+    });
+  });
 });
 
 describe("the words", () => {

@@ -7,6 +7,7 @@
 import type { Move } from "../../kinds/line/kind.js";
 import { isPlace, type State } from "../../kinds/line/line.js";
 import type { PatternOptions } from "../../kinds/line/pattern.js";
+import { UNTOLD } from "../../kinds/line/things.js";
 import type { Lesson, Stage } from "../../shell/widget.js";
 import type { SolverShowing } from "../handles.js";
 import { allMarks, type Mark, type Tutor } from "../solver.js";
@@ -97,7 +98,8 @@ export type Laid =
       readonly label?: { readonly at: Point; readonly text: string };
     }
   | { readonly kind: string; readonly band: string }
-  | { readonly kind: string; readonly outline: string };
+  | { readonly kind: string; readonly outline: string }
+  | { readonly kind: string; readonly frame: string };
 
 /** The kinds of mark that a group of neighbouring places takes as one outline round them all. */
 const GROUPED: readonly string[] = ["highlight", "lesson"];
@@ -220,6 +222,22 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
       continue;
     }
     const inBox = shown.box.findIndex((thing) => boxPart(thing) === mark.id);
+    const cell = l.box?.cells[inBox];
+    if (shown.box[inBox] === UNTOLD && cell !== undefined) {
+      // The option's words are no thing to ring: its cell is framed, as far out as the kind's ring
+      // stands out from a thing of the box, so the kinds still keep their order.
+      const size = l.box?.size ?? 0;
+      const out = ringOf(mark.kind, size) - size / 2 - 4;
+      const frame = { x: cell.x - out, y: cell.y - out };
+      laid.push({
+        kind: mark.kind,
+        frame: roundedBox(
+          { ...frame, width: cell.width + 2 * out, height: cell.height + 2 * out },
+          8,
+        ),
+      });
+      continue;
+    }
     const at = inBox < 0 ? undefined : boxCentre(l, inBox);
     if (at !== undefined) {
       laid.push({ kind: mark.kind, ring: { at, r: ringOf(mark.kind, l.box?.size ?? 0) } });

@@ -1,7 +1,8 @@
 // The drawing of line as SVG in the widget's document: the bar, the counters, the stage with the
 // line, its places and numbers, the things on them, the posts and the gaps between them, the cuts,
-// the jumper and the stretch a goal asks, a notebook's letters under a row of things, the part
-// supposed and where it breaks, and the jumps' buttons; the learner's taps, strokes and keys as
+// the jumper and the stretch a goal asks, a notebook's letters under a row of things, a queue's
+// names under their pictures and the option "It cannot be told" in Pip's box, the part supposed
+// and where it breaks, the queue tried and the clue it breaks, and the jumps' buttons; the learner's taps, strokes and keys as
 // moves; and the marks of the tutor, a lesson's step and the solver, with the posts or the gaps
 // counted and the copies and the answer of a row's rule. What lies where and what a touch means is
 // worked out in layout.ts, picture.ts, thing.ts, gesture.ts, showing.ts, rule.ts, letters.ts and
@@ -10,6 +11,7 @@
 import type { Move, Scene } from "../../kinds/line/kind.js";
 import type { State } from "../../kinds/line/line.js";
 import type { PatternOptions } from "../../kinds/line/pattern.js";
+import { UNTOLD } from "../../kinds/line/things.js";
 import type { Size } from "../../shell/messages.js";
 import type {
   Answers,
@@ -22,9 +24,10 @@ import type {
 } from "../../shell/widget.js";
 import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
 import { type Bar, bar } from "./bar.js";
-import { cellCentre } from "./box.js";
+import { nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
 import { enterDoes, itemStep, jumpMove, keyTap, landing, release, type Tapped } from "./gesture.js";
 import {
+  type Box,
   band,
   beside,
   between,
@@ -39,11 +42,13 @@ import {
   LABEL,
   type Layout,
   layout,
+  nameOf,
   onScreen,
   onStage,
   POST,
   type Point,
   perch,
+  roundedBox,
   track,
   whole,
 } from "./layout.js";
@@ -71,9 +76,18 @@ import {
   type Showings,
   stageMarks,
 } from "./showing.js";
-import { supposedLaid } from "./suppose.js";
+import { supposedLaid, triedLaid } from "./suppose.js";
 import { type Language, language, refusal, text } from "./text.js";
 import { heldFigures, placed, thingFigures } from "./thing.js";
+import { nameSize } from "./words.js";
+
+/** A box drawn a distance in from each side. */
+const inset = (b: Box, by: number): Box => ({
+  x: b.x + by,
+  y: b.y + by,
+  width: b.width - 2 * by,
+  height: b.height - 2 * by,
+});
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -525,6 +539,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     svg.setAttribute("viewBox", `${framed.x} ${framed.y} ${framed.width} ${framed.height}`);
     svg.dataset.shape = l.shape;
     svg.replaceChildren(...this.#stage(shown, l, marks));
+    this.#squeeze(svg);
     this.#placeJumper();
     if (this.#hop !== undefined) this.#nextFrame();
     else if (this.#owed) {
@@ -577,6 +592,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         const g = this.#el("g", "thing", { transform: placed(spot.at, l.thing) });
         g.append(...heldFigures(held, line.things).map((drawn) => this.#figure(drawn)));
         out.push(g);
+        const name = held === null ? undefined : nameOf(line.things.get(held));
+        if (name !== undefined && l.names !== undefined) {
+          const at = { x: spot.at.x, y: spot.at.y + l.names.off };
+          out.push(this.#name("thing-name", at, name, l.names.room));
+        }
       }
       if (l.labelled[i]) {
         const p = beside(spot, -l.numberOff);
@@ -684,7 +704,39 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       out.push(g);
     }
     if (laid.breaks !== undefined) out.push(this.#circle("break", laid.breaks.at, laid.breaks.r));
+    const tried = triedLaid(shown, l);
+    for (const name of tried.names) {
+      out.push(this.#el("path", "tried-ground", { d: roundedBox(name.ground, 4) }));
+      const g = this.#el("g", "thing tried", { transform: placed(name.at, name.side) });
+      g.append(...thingFigures(name.thing).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+      if (name.name !== undefined) {
+        out.push(this.#name("thing-name tried", name.name.at, name.name.text, name.name.room));
+      }
+    }
+    for (const ring of tried.rings) out.push(this.#circle("break", ring.at, ring.r));
     return out;
+  }
+
+  // A name, at the size its room allows, kept to the room by the drawing where its face runs wider.
+  #name(className: string, at: Point, name: string, room: number): SVGElement {
+    const element = this.#text(className, at, name);
+    element.setAttribute("font-size", String(nameSize(name, room)));
+    element.dataset.room = String(room);
+    return element;
+  }
+
+  // Squeezes each text with a room whose face lays it wider than the room into it: the layout
+  // reckons a text's width with no face, so a wider face would otherwise pass its slot or cell.
+  #squeeze(svg: SVGSVGElement): void {
+    for (const element of svg.querySelectorAll<SVGTextElement>("text[data-room]")) {
+      const room = Number(element.dataset.room);
+      const width = element.getComputedTextLength?.() ?? 0;
+      if (width > room) {
+        element.setAttribute("textLength", String(room));
+        element.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      }
+    }
   }
 
   // Pip's box: the hairline above it, its caption, and its things in their cells, the one chosen
@@ -704,11 +756,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     out.push(caption);
     shown.box.forEach((id, i) => {
       const cell = laid.cells[i];
-      const thing = shown.line.things.get(id);
-      if (cell === undefined || thing === undefined) return;
-      const at = cellCentre(cell);
+      if (cell === undefined) return;
       // A hairline between two cells of one line, none before a line's first.
-      if (cell.x > laid.box.x + 1) {
+      if (laid.cells[i - 1]?.y === cell.y) {
         out.push(
           this.#line(
             "rule",
@@ -717,11 +767,36 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
           ),
         );
       }
+      if (id === UNTOLD) {
+        out.push(...this.#untold(shown, cell));
+        return;
+      }
+      const thing = shown.line.things.get(id);
+      if (thing === undefined) return;
+      const at = thingCentre(laid, i);
       if (shown.chosen === id) out.push(this.#circle("chosen", at, laid.size / 2 + 4));
       const g = this.#el("g", "thing", { transform: placed(at, laid.size) });
       g.append(...thingFigures(thing).map((drawn) => this.#figure(drawn)));
       out.push(g);
+      const name = nameOf(thing);
+      if (name !== undefined)
+        out.push(this.#name("thing-name", nameCentre(laid, i), name, nameRoom(laid, i)));
     });
+    return out;
+  }
+
+  // The option "It cannot be told": its words on one line or two, centred in their cell, on a
+  // rounded ground of the marks' violet where it is chosen.
+  #untold(shown: Picture, cell: Box): SVGElement[] {
+    const out: SVGElement[] = [];
+    if (shown.chosen === UNTOLD) {
+      out.push(this.#el("path", "chosen", { d: roundedBox(inset(cell, 3), 8) }));
+    }
+    for (const line of untoldLines(cell, shown.line.untold ?? "")) {
+      const element = this.#text("untold", line.at, line.text);
+      element.dataset.room = String(line.room);
+      out.push(element);
+    }
     return out;
   }
 
@@ -732,8 +807,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     for (const mark of laid) {
       if ("outline" in mark)
         out.push(this.#el("path", `mark-outline ${mark.kind}`, { d: mark.outline }));
-      if (!("ring" in mark)) continue;
       const kind = mark.kind === "cursor" ? "cursor" : `mark ${mark.kind}`;
+      if ("frame" in mark) out.push(this.#el("path", kind, { d: mark.frame }));
+      if (!("ring" in mark)) continue;
       out.push(this.#circle(kind, mark.ring.at, mark.ring.r));
       if (mark.label !== undefined) out.push(this.#text("step", mark.label.at, mark.label.text));
     }

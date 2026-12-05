@@ -248,4 +248,12 @@ describe("the names of things", () => {
     expect(heldName(null, things, "ru")).toBe("пусто");
     expect(text("en").place(3)).toBe("Place 3");
   });
+
+  test("say a queue's name as the scene writes it, and the option by its words", () => {
+    const things = new Map<string, Thing>([["nia", { picture: "girl", name: "Nia" }]]);
+    expect(heldName("nia", things, "ru")).toBe("Nia");
+    expect(thingName({ picture: "girl" }, "en")).toBe("girl");
+    expect(heldName("untold", things, "en", "It cannot be told")).toBe("It cannot be told");
+    expect(heldName("untold", things, "en")).toBe("?");
+  });
 });

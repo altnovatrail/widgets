@@ -1,15 +1,18 @@
 // Where the line lies on the widget's stage, in CSS pixels: each place's point and the side its
 // post stands out to, by the line's shape — a row, upright, a round ring or a ring with corners —
 // and the stage's width, a row of things in slots kept for its room; the side of a thing on a
-// place; which places carry their number, and how far from it; the target each place takes a touch
+// place; a queue's names under their pictures; which places carry their number, and how far from
+// it, a queue's none; the target each place takes a touch
 // in, and the frame of the gap between two neighbouring places; Pip's box under the line; the path
 // along the line from one place to another, and the outline round a run of places; a jumper's hop;
 // and the camera's framing of parts, with its scale between the stage and the screen. Nothing here
 // names the DOM.
 import type { Line } from "../../kinds/line/line.js";
+import { type Thing, UNTOLD } from "../../kinds/line/things.js";
 import type { Box, Point } from "../frame.js";
 import { type BoxLaid, boxLayout } from "./box.js";
 import { labelOff, thingSize } from "./thing.js";
+import { NAME, NAME_AFTER, NAME_GAP, untoldCell } from "./words.js";
 
 export {
   type Box,
@@ -62,6 +65,12 @@ export interface Layout {
    * state, so that the row and the box stay where they are as places are filled.
    */
   readonly letters?: { readonly off: number; readonly size: number };
+  /**
+   * A queue's names under their pictures, on a row whose things have names: how far under the
+   * places the names' middle lies, and the width a name may take, its slot less 2 px. A queue writes no number of a place: the child counts from the
+   * front, and a number would give away every answer of "in which place?".
+   */
+  readonly names?: { readonly off: number; readonly room: number };
   /** Pip's box under the line, where the line has one. */
   readonly box?: BoxLaid;
 }
@@ -230,6 +239,14 @@ export function labels(line: Line, pitch: number, room: number): boolean[] {
   return Array.from({ length: n }, (_, i) => shown.includes(i));
 }
 
+/** The name a thing carries, a child's or an animal's in a queue; none where it has none. */
+export const nameOf = (thing: Thing | undefined): string | undefined =>
+  thing !== undefined && "picture" in thing ? thing.name : undefined;
+
+/** Whether a line is a queue for the drawing: a thing of it has a name. */
+export const named = (line: Line): boolean =>
+  [...line.things.values()].some((thing) => nameOf(thing) !== undefined);
+
 /** Whether a line's places hold things: it names things, or what its places hold. */
 export const holdsThings = (line: Line): boolean => line.things.size > 0 || line.holds !== null;
 
@@ -251,6 +268,7 @@ export function layout(line: Line, width: number, raised = line.posts.length > 0
   let thing: number | undefined;
   let under = 0;
   let letters: Layout["letters"];
+  let names: Layout["names"];
   if (shape === "row" && holds) {
     // Each place in the middle of a slot, the slots side by side and centred.
     const s = Math.min(SLOT, Math.max(0, width - 2 * SLOT_EDGE) / slots);
@@ -263,6 +281,11 @@ export function layout(line: Line, width: number, raised = line.posts.length > 0
       normal: { x: 0, y: -1 },
     }));
     under = thing / 2 + HAIR;
+    // A queue writes each name under its picture, and its hairline under the names.
+    if (named(line)) {
+      names = { off: thing / 2 + NAME_GAP + NAME / 2, room: s - 2 };
+      under = thing / 2 + NAME_GAP + NAME + NAME_AFTER;
+    }
     // Under the hairline the places' numbers, under them the notebook's letters where a thing has
     // one or the scene keeps room for them, and under those a path's numbers.
     if (line.notebook || lettered(line)) {
@@ -356,7 +379,7 @@ export function layout(line: Line, width: number, raised = line.posts.length > 0
     under > 0 ? under + 4 + LABEL / 2 : holds ? labelOff(side, LABEL_OFF) : LABEL_OFF;
   // The numbers of a ring lie inside it, where the room between them is less.
   const inner = shape === "round" && radius > 0 ? (pitch * (radius - numberOff)) / radius : pitch;
-  const box = line.box.length > 0 ? boxLayout(line.box.length, width, height) : undefined;
+  const box = line.box.length > 0 ? boxOf(line, width, height) : undefined;
   return {
     shape,
     width,
@@ -367,12 +390,28 @@ export function layout(line: Line, width: number, raised = line.posts.length > 0
     pitch,
     thing: side,
     numberOff,
-    labelled: labels(line, inner, labelRoom(line, shape)),
+    labelled:
+      names === undefined
+        ? labels(line, inner, labelRoom(line, shape))
+        : Array.from({ length: n }, () => false),
     out: side / 2,
     under,
     ...(letters === undefined ? {} : { letters }),
+    ...(names === undefined ? {} : { names }),
     ...(box === undefined ? {} : { box }),
   };
+}
+
+/**
+ * Pip's box of a line under a height: the option "It cannot be told" in a cell as wide as its
+ * words, and taller cells where a thing of the box has a name to write under its picture.
+ */
+function boxOf(line: Line, width: number, top: number): BoxLaid {
+  const untold = line.box.indexOf(UNTOLD);
+  const wide =
+    untold < 0 ? undefined : { index: untold, width: untoldCell(line.untold ?? "").width };
+  const names = line.box.some((id) => nameOf(line.things.get(id)) !== undefined);
+  return boxLayout(line.box.length, width, top, wide, names);
 }
 
 /** A point beside a place: out along its post's side, or in, the other way, where negative. */

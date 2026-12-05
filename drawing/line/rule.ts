@@ -15,7 +15,7 @@ import {
   patternOf,
 } from "../../kinds/line/pattern.js";
 import type { Thing } from "../../kinds/line/things.js";
-import { cellCentre } from "./box.js";
+import { thingCentre } from "./box.js";
 import { beside, type Layout, loop, type Point, roundedBox } from "./layout.js";
 import { indexOf, type Picture } from "./picture.js";
 import { pathOff, standsClear } from "./showing.js";
@@ -182,9 +182,12 @@ export function ruleLaid(
     frames.push({ outline, right });
   }
   for (const id of answer?.box ?? []) {
-    const cell = l.box?.cells[shown.box.indexOf(id)];
-    if (cell === undefined || l.box === undefined) continue;
-    frames.push({ outline: square(cellCentre(cell), l.box.size, ANSWER_OUT), right: true });
+    const index = shown.box.indexOf(id);
+    if (l.box?.cells[index] === undefined) continue;
+    frames.push({
+      outline: square(thingCentre(l.box, index), l.box.size, ANSWER_OUT),
+      right: true,
+    });
   }
   const numbers: { at: Point; text: string }[] = [];
   (answer?.counted ?? []).forEach((place, i) => {
