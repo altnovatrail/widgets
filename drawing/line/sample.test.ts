@@ -97,14 +97,13 @@ describe("what a vector draws", () => {
       holds: ["ann", null, null],
     };
     expect(isDrawn({ scene: { line: { places: 3 }, operations: { post: {} } } })).toBe(true);
-    expect(isDrawn({ scene: { line: { ...queue, story: [] }, operations: {} } })).toBe(false);
-    expect(isDrawn({ scene: { line: queue, operations: { change: {} } } })).toBe(false);
-    expect(things(vector({ line: queue, operations: { change: {} } })).size).toBe(0);
     const chain = { places: 3, gears: { driver: 1 } };
     expect(isDrawn({ scene: { line: chain, operations: {} } })).toBe(false);
     expect(isDrawn({ scene: { line: chain, operations: { turn: {} } } })).toBe(false);
     expect(things(vector({ line: chain, operations: { turn: {} } })).size).toBe(0);
-    // A queue's option "It cannot be told" and a queue supposed are drawn.
+    // A queue's option "It cannot be told", a queue supposed, its story and its changes are drawn.
+    expect(isDrawn({ scene: { line: { ...queue, story: [] }, operations: {} } })).toBe(true);
+    expect(isDrawn({ scene: { line: queue, operations: { change: {} } } })).toBe(true);
     const untold = { ...queue, things: { ...queue.things, untold: { words: "No" } } };
     expect(isDrawn({ scene: { line: { ...untold, box: ["untold"] }, operations: {} } })).toBe(true);
     const clued = { ...queue, clues: [] };
@@ -132,5 +131,31 @@ describe("what a vector draws", () => {
     expect(found.has("numbers thinned")).toBe(false);
     expect(found.has("the option untold")).toBe(true);
     expect(found.has("move suppose queue")).toBe(true);
+  });
+
+  test("names a change by its form, and a queue's story", () => {
+    const line = {
+      places: 3,
+      things: { ann: { picture: "girl", name: "Ann" }, bob: { picture: "boy", name: "Bob" } },
+      holds: ["ann", "bob", null],
+      story: [{ passes: "bob" }],
+    };
+    const found = things({
+      scene: { line, operations: { change: {} } },
+      start: { state: { posts: [], queue: ["ann", "bob"] } },
+      sequences: [
+        [
+          { move: { change: { passes: "bob" } }, state: {} },
+          { move: { change: { leaves: "ann" } }, state: {} },
+          { move: { change: { joins: "zed" } } },
+        ],
+      ],
+    });
+    expect([...found].filter((thing) => /story|change/.test(thing))).toEqual([
+      "line story",
+      "operation change",
+      "move change passes",
+      "move change leaves",
+    ]);
   });
 });

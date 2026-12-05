@@ -1,18 +1,20 @@
 // What the drawing of line shows, worked out from the scene and the state alone: the posts, the
 // gaps between neighbouring posts, the cuts, the jumper with its start, the stretch a goal asks
 // posts on, the counters with the values a goal asks of them, what each place holds where the
-// line has things, and the part or the queue supposed with what it gives; and the parts the stage
-// lays — each place, each gap and the jumper —, their IDs,
-// labels, looks and boxes, a line of things its gaps between neighbouring places and Pip's box with
-// each of its things too. Nothing here names the DOM.
+// line has things — on a queue that changes, the queue the state keeps —, and the part or the
+// queue supposed with what it gives; and the parts the stage lays — each place, each gap and the
+// jumper —, their IDs, labels, looks and boxes, a line of things its gaps between neighbouring
+// places and Pip's box with each of its things too. Nothing here names the DOM.
 
-import { chosenOf, thingAt } from "../../kinds/line/box.js";
+import { chosenOf, filledOf, thingAt } from "../../kinds/line/box.js";
+import { queueIn } from "../../kinds/line/change.js";
 import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
 import type { Jumper } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
 import { isPlace, type Line, placesOf, type State } from "../../kinds/line/line.js";
 import { countersOf } from "../../kinds/line/operation.js";
 import { lineCounters } from "../../kinds/line/posts.js";
+import { type Run, rowOf, runOf } from "../../kinds/line/story.js";
 import {
   type QueueSupposition,
   queueSupposition,
@@ -77,6 +79,27 @@ export interface Picture {
   readonly supposed: (Supposition & { readonly part: readonly string[] }) | null;
   /** The queue supposed last, its names on the "?" and the first clue it breaks, or null where none is. */
   readonly tried: QueueSupposition | null;
+  /**
+   * The queue the state keeps where the scene lets the learner change it: its front place, its
+   * names front first, and how many places it may take; null where the scene plays no change.
+   */
+  readonly queue: Queued | null;
+}
+
+/** A queue that changes, as a state keeps it. */
+export interface Queued {
+  readonly front: number;
+  readonly names: readonly string[];
+  readonly room: number;
+}
+
+/**
+ * What each place holds on a queue that changes: before its front what the scene gives, then the
+ * queue's names, and on a place the queue leaves empty the thing a fill put there, if any.
+ */
+function changedRow(line: Line, run: Run, names: readonly string[], state: State): Held[] {
+  const filled = filledOf(line, state);
+  return rowOf(line, run, names).map((held, i) => held ?? filled.get(line.first + i) ?? null);
 }
 
 /** What the widget shows of a state of a scene. */
@@ -106,6 +129,9 @@ export function picture(scene: Scene, state: State): Picture {
   const targets = new Map(asked?.is.map(([, value, name]) => [name, value]));
   const measured = asked?.asks;
 
+  // The operation change reads only a line that lays a queue, so its run is never a reason here.
+  const run = named.has("change") ? (runOf(line) as Run) : undefined;
+  const names = run === undefined ? undefined : queueIn(line, run, state);
   const part = named.has("suppose") ? supposedOf(line, state) : null;
   const queue = named.has("suppose") ? supposedQueueOf(line, state) : null;
   const counters: Counted[] = [];
@@ -139,15 +165,20 @@ export function picture(scene: Scene, state: State): Picture {
     gaps,
     ...(stretch === undefined ? {} : { stretch }),
     counters,
-    held: holdsThings(line)
-      ? Array.from({ length: line.places }, (_, i) => thingAt(line, state, line.first + i))
-      : null,
+    held:
+      run !== undefined && names !== undefined
+        ? changedRow(line, run, names, state)
+        : holdsThings(line)
+          ? Array.from({ length: line.places }, (_, i) => thingAt(line, state, line.first + i))
+          : null,
     fill: named.has("fill"),
     choose: named.has("choose"),
     box: line.box,
     chosen: chosenOf(line, state),
     supposed: part === null ? null : { part, ...supposition(line, part) },
     tried: queue === null ? null : queueSupposition(line, queue),
+    queue:
+      run === undefined || names === undefined ? null : { front: run.front, names, room: run.room },
   };
 }
 

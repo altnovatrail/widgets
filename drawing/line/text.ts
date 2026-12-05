@@ -36,6 +36,12 @@ const reasons: Record<Language, Record<string, string>> = {
     untold: "That answer goes on no place.",
     "no-queue": "Suppose every hidden name once, one on each question mark.",
     "not-hidden": "That is no name hidden in Pip's box.",
+    "not-a-change": "A name leaves, joins or passes the one just in front.",
+    "not-in-queue": "That name is not in the line.",
+    first: "The first in the line passes nobody.",
+    "in-queue": "That name is in the line already.",
+    full: "There is no room left at the end of the line.",
+    "not-a-name": "Only a name joins the line.",
   },
   ru: {
     "no-place": "Такого места на линии нет.",
@@ -52,6 +58,12 @@ const reasons: Record<Language, Record<string, string>> = {
     untold: "Этот ответ не ставят на место.",
     "no-queue": "Каждое спрятанное имя — один раз, по одному на знак вопроса.",
     "not-hidden": "Такого спрятанного имени в коробке Пипа нет.",
+    "not-a-change": "Имя уходит, встаёт в конец или обгоняет того, кто прямо перед ним.",
+    "not-in-queue": "Этого имени нет в очереди.",
+    first: "Первый в очереди никого не обгоняет.",
+    "in-queue": "Это имя уже стоит в очереди.",
+    full: "В конце очереди места больше нет.",
+    "not-a-name": "В очередь встаёт только имя.",
   },
 };
 
@@ -129,6 +141,12 @@ const words = {
     pickFirst: "Tap a place first, then a thing of Pip's box.",
     boxKeys:
       "The arrows go on past the places to Pip's box. Enter on a place to fill chooses it, and on a thing of the box puts it there.",
+    leave: "Leave the line",
+    leaves: (name: string) => `${name} leaves the line`,
+    nameChosen: (name: string) =>
+      `${name}. Now tap the one just in front to pass, or the button to leave the line.`,
+    changeKeys:
+      "Enter on a name chooses it; Enter then on the one just in front passes it, and the button under the line makes it leave. Enter on the first empty place behind the line, then on a name of Pip's box, makes the name join.",
   },
   ru: {
     undo: "Отменить",
@@ -179,6 +197,12 @@ const words = {
     pickFirst: "Сначала нажмите место, потом вещь в коробке Пипа.",
     boxKeys:
       "Стрелки ведут дальше мест к коробке Пипа. Enter на месте, которое заполняют, выбирает его, а на вещи коробки кладёт её туда.",
+    leave: "Уйти из очереди",
+    leaves: (name: string) => `${name} уходит из очереди`,
+    nameChosen: (name: string) =>
+      `${name}. Теперь нажмите того, кто прямо перед ним, — обгон, или кнопку — уйти из очереди.`,
+    changeKeys:
+      "Enter на имени выбирает его; Enter потом на том, кто прямо перед ним, — обгон, а кнопка под линией — уход. Enter на первом пустом месте за очередью, потом на имени в коробке Пипа — имя встаёт в конец.",
   },
 };
 

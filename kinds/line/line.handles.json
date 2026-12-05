@@ -225,6 +225,62 @@
       "class": "solve"
     },
     {
+      "name": "change",
+      "description": "Change the queue on the line as the learner would by taps, a race or a queue for a bell playing its story: a name passes the one just in front of it and the two swap places, as by a tap on the name and then on the one in front; a name leaves and those behind it move up a place, as by the button of leaving; a name waiting in Pip's box joins on the first empty place behind the queue, as by a tap on that place and then on the name. Only where the scene lets the learner change the queue; refused where the name to pass or leave is not in the queue, where the first would pass, and where the name to join is in the queue already, not in the box or no name, or no place is left behind the queue. The learner can undo it.",
+      "inputSchema": {
+        "description": "One change: the name and what it does.",
+        "type": "object",
+        "properties": {
+          "passes": {
+            "description": "The name that passes the one just in front of it, by its thing's ID.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "leaves": {
+            "description": "The name that leaves the queue, by its thing's ID.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "joins": {
+            "description": "The name of Pip's box that joins the queue at its end, by its thing's ID: its part in the box is \"box-<id>\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "passes": {
+                "description": "A pass."
+              }
+            },
+            "required": ["passes"]
+          },
+          {
+            "properties": {
+              "leaves": {
+                "description": "A leaving."
+              }
+            },
+            "required": ["leaves"]
+          },
+          {
+            "properties": {
+              "joins": {
+                "description": "A joining."
+              }
+            },
+            "required": ["joins"]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_best_path",
       "description": "Show on the line the solver's best path from the state now to the goal — on a maximum or a minimum, to its best —: the places each move acts on, numbered in turn, a jump's on the place it lands on, and the jump's button. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {

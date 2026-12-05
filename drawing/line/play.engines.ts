@@ -95,12 +95,14 @@ function toFill(scene: Vector["scene"], place: number): boolean {
  * pressed; a fill as a place tapped and then the thing in Pip's box; a choice as the thing in the
  * box tapped. Where the scene plays fills, a tap on a place to fill chooses it, so a post there is
  * a second tap. A supposition has no gesture — a lesson's fork plays it by its option, the tutor by
- * its handle —, so it is the handle's call, at the version the widget last reported.
+ * its handle —, so it is the handle's call, at the version the widget last reported. A change of a
+ * queue as `change` sets it out.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];
   const inner = move[op];
   if (op === "suppose") return suppose(page, inner);
+  if (op === "change") return change(page, scene, inner as Record<string, string>);
   const at = await partsOf(page);
   if (op === "jump") return click(page, at.get(inner as string));
   if (op === "choose") return click(page, at.get(`box-${inner as string}`));
@@ -117,6 +119,51 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     await click(page, at.get(place));
   }
   return click(page, at.get(place));
+}
+
+/**
+ * A change of a queue by touch, its names' places read off the state the widget last reported, or
+ * off the scene before any: a name passing, a tap on it and then on the place just in front; a name
+ * leaving, a tap on it and then the button of leaving, once the widget reports it; a name joining,
+ * a tap on the first empty place behind the queue and then on the name in Pip's box.
+ */
+async function change(
+  page: Tab,
+  scene: Vector["scene"],
+  inner: Readonly<Record<string, string>>,
+): Promise<void> {
+  const line = scene.line;
+  const holds = line.holds ?? [];
+  const isName = (id: string | null | undefined) =>
+    id !== null && id !== undefined && (line.things?.[id] as { name?: string })?.name !== undefined;
+  const start = holds.findIndex(isName);
+  const front = (line.first ?? 0) + start;
+  const reported = (await messages(page)).filter((m) => m.method === "state").at(-1);
+  const kept = (reported?.params?.state as { queue?: readonly string[] } | undefined)?.queue;
+  const queue = kept ?? (holds.slice(start).filter(isName) as string[]);
+  const placeOf = (name: string) => String(front + queue.indexOf(name));
+  const at = await partsOf(page);
+  if (inner.joins !== undefined) {
+    await click(page, at.get(String(front + queue.length)));
+    return click(page, at.get(`box-${inner.joins}`));
+  }
+  const name = inner.passes ?? inner.leaves;
+  if (name === undefined || !queue.includes(name)) {
+    throw new Error(`no change of a name in the queue to make by touch: ${JSON.stringify(inner)}`);
+  }
+  await click(page, at.get(placeOf(name)));
+  if (inner.passes !== undefined) {
+    return click(page, at.get(String(front + queue.indexOf(name) - 1)));
+  }
+  await page.waitForFunction(() => {
+    const last = (globalThis as unknown as Page).host.messages
+      .filter((m) => m.method === "parts")
+      .at(-1);
+    return (last?.params?.parts as readonly { id: string }[] | undefined)?.some(
+      (p) => p.id === "leaves",
+    );
+  });
+  return click(page, (await partsOf(page)).get("leaves"));
 }
 
 /** The handle of a supposition called at the version the widget last reported, a batch of its own. */

@@ -23,12 +23,14 @@ export const SAMPLE: readonly string[] = [
   "cases.json",
   "gaps-12-d2-1.json",
   "gaps-12-d4-4.json",
+  "ordering-box.json",
   "ordering-brick-tower-both-ends.json",
   "ordering-drum-not-first.json",
   "ordering-fork.json",
   "ordering-swing-queue-gus.json",
   "patterns-fork.json",
   "patterns-key-notebook.json",
+  "queue-changes.json",
   "ring-cut.json",
   "ring-every.json",
   "ring-jump.json",
@@ -46,8 +48,8 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  * author's page still lay such a vector, as a line with none of them. The lists are empty once the
  * drawing draws every operation of the registry and every member of the line.
  */
-export const UNDRAWN: readonly string[] = ["change", "turn"];
-export const UNDRAWN_MEMBERS: readonly string[] = ["story", "gears"];
+export const UNDRAWN: readonly string[] = ["turn"];
+export const UNDRAWN_MEMBERS: readonly string[] = ["gears"];
 
 /** Whether the drawing draws every operation the vector's scene allows and every member of its line. */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
@@ -76,8 +78,8 @@ const drawn = (name: string, value: unknown): boolean =>
  * its size; things on its places, and their letters, by its shape; a queue's names, or else numbers
  * left out where the places lie close; the option "It cannot be told"; each operation; the goal and
  * each of its parameters; and each move the vector plays to a state — a jump by its way, a cut
- * beside posts by a stroke across the line, a supposition by its form. A vector the kind does not take,
- * or with no start, draws nothing.
+ * beside posts by a stroke across the line, a supposition and a change by their forms. A vector the
+ * kind does not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
@@ -105,7 +107,8 @@ export function things(vector: Sampled): ReadonlySet<string> {
     for (const [name, move] of Object.entries(members(step.move))) {
       if (name === "jump") found.add(`move ${name} ${String(move)}`);
       else if (name === "cut" && operations.includes("post")) found.add("move cut by a stroke");
-      else if (name === "suppose") found.add(`move suppose ${Object.keys(members(move)).join()}`);
+      else if (name === "suppose" || name === "change")
+        found.add(`move ${name} ${Object.keys(members(move)).join()}`);
       else found.add(`move ${name}`);
     }
   }

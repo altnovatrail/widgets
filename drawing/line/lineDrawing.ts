@@ -2,11 +2,12 @@
 // line, its places and numbers, the things on them, the posts and the gaps between them, the cuts,
 // the jumper and the stretch a goal asks, a notebook's letters under a row of things, a queue's
 // names under their pictures and the option "It cannot be told" in Pip's box, the part supposed
-// and where it breaks, the queue tried and the clue it breaks, and the jumps' buttons; the learner's taps, strokes and keys as
-// moves; and the marks of the tutor, a lesson's step and the solver, with the posts or the gaps
-// counted and the copies and the answer of a row's rule. What lies where and what a touch means is
-// worked out in layout.ts, picture.ts, thing.ts, gesture.ts, showing.ts, rule.ts, letters.ts and
-// suppose.ts; this module lays it and listens. The only motion is the jumper's hop, frame by frame
+// and where it breaks, the queue tried and the clue it breaks, the jumps' buttons and the button
+// of leaving a queue; the learner's taps, strokes and keys as moves; and the marks of the tutor, a
+// lesson's step and the solver, with the posts or the gaps counted and the copies and the answer
+// of a row's rule. What lies where and what a touch means is worked out in layout.ts, picture.ts,
+// thing.ts, gesture.ts, change.ts, showing.ts, rule.ts, letters.ts and suppose.ts; this module
+// lays it and listens. The only motion is the jumper's hop, frame by frame
 // while it runs.
 import type { Move, Scene } from "../../kinds/line/kind.js";
 import type { State } from "../../kinds/line/line.js";
@@ -25,6 +26,7 @@ import type {
 import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
 import { type Bar, bar } from "./bar.js";
 import { nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
+import { changeMove, chosenName, LEAVES } from "./change.js";
 import { enterDoes, itemStep, jumpMove, keyTap, landing, release, type Tapped } from "./gesture.js";
 import {
   type Box,
@@ -106,6 +108,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #counters?: HTMLElement;
   #svg?: SVGSVGElement;
   #jumps?: HTMLElement;
+  /** The button of leaving a queue that changes, under the jumps' row. */
+  #leave?: HTMLButtonElement;
   #highlights: readonly string[] = [];
   /** What the tutor showed of the solver, at the version it showed it for. */
   #tutor?: Tutor<State, Move> & { readonly version: number; readonly shows: Set<Shown> };
@@ -121,7 +125,10 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #cameraParts: readonly string[] = [];
   /** The keys' item: a place by its index, or past the places a thing of Pip's box. */
   #focus = 0;
-  /** The place chosen for a fill, by its number, until a thing of the box goes on it. */
+  /**
+   * The place chosen for a fill, by its number, until a thing of the box goes on it; on a queue
+   * that changes, the place of the name chosen, or the place a name joins on.
+   */
   #picked?: number;
   /** The place the keys' cursor last stood on, where it goes back to from the box. */
   #back = 0;
@@ -158,13 +165,27 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     stage.append(svg);
     const jumpsRow = doc.createElement("div");
     jumpsRow.className = "jumps";
-    root.append(laid.element, counters, stage, jumpsRow);
+    const changes = doc.createElement("div");
+    changes.className = "changes";
+    const leave = doc.createElement("button");
+    leave.type = "button";
+    leave.addEventListener("click", () => {
+      const shown = this.#shown;
+      const name = shown === undefined ? undefined : chosenName(shown, this.#picked);
+      if (name === undefined) return;
+      // The button hides once the name has left, so the keys go back to the stage.
+      if (doc.activeElement === leave) svg.focus();
+      this.#play(changeMove("leaves", name));
+    });
+    changes.append(leave);
+    root.append(laid.element, counters, stage, jumpsRow, changes);
     doc.body.replaceChildren(root);
     this.#bar = laid;
     this.#root = root;
     this.#counters = counters;
     this.#svg = svg;
     this.#jumps = jumpsRow;
+    this.#leave = leave;
     svg.addEventListener("pointerdown", (event) => this.#down(event));
     svg.addEventListener("pointerup", (event) => this.#up(event));
     svg.addEventListener("pointercancel", () => {
@@ -293,6 +314,15 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         box: element(button),
       });
     }
+    const leaving = chosenName(shown, this.#picked);
+    if (leaving !== undefined && this.#leave !== undefined) {
+      parts.push({
+        id: LEAVES,
+        label: text(this.#lang).leaves(nameOf(shown.line.things.get(leaving)) ?? leaving),
+        look: "",
+        box: element(this.#leave),
+      });
+    }
     return parts;
   }
 
@@ -411,14 +441,20 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     else this.#tapped(meant);
   }
 
-  // Plays what a tap or Enter meant, and lays or says the place it chooses for a fill.
+  // Plays what a tap or Enter meant, and lays or says the place it chooses for a fill or a join,
+  // or the name it chooses to change.
   #tapped(meant: Tapped): void {
     const shown = this.#shown as Picture;
     const said = text(this.#lang);
     if (meant.picked !== undefined) {
       this.#picked = meant.picked ?? undefined;
-      if (meant.picked !== null) {
+      const name = chosenName(shown, this.#picked);
+      if (name !== undefined) {
+        this.#bar?.say(said.nameChosen(nameOf(shown.line.things.get(name)) ?? name));
+      } else if (meant.picked !== null) {
         this.#bar?.say(said.picked(placeLabel(shown, meant.picked, this.#lang)));
+      } else {
+        this.#bar?.say("");
       }
       this.#lay();
     }
@@ -521,6 +557,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       button.className = classes("jump", way);
       button.textContent = said.jump(way === "back", l.shape === "upright");
     }
+    this.#layLeave(shown, classes);
 
     const does = enterDoes(shown);
     svg.setAttribute(
@@ -530,7 +567,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         said.keys,
         ...(does === undefined ? [] : [said.enter(does)]),
         ...(shown.post && shown.cut ? [said.shiftCut] : []),
-        ...(shown.box.length > 0 ? [said.boxKeys] : []),
+        ...(shown.queue !== null ? [said.changeKeys] : shown.box.length > 0 ? [said.boxKeys] : []),
       ].join(" "),
     );
     svg.setAttribute("width", String(l.width));
@@ -546,6 +583,26 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#owed = false;
       this.#surface.settled();
     }
+  }
+
+  // The button of leaving: its row keeps its height on a queue that changes, so the widget does not
+  // grow under the finger when a name is chosen; the button shows, and is a part, only while one is.
+  // Its part's coming and going is word the shell is owed.
+  #layLeave(shown: Picture, classes: (base: string, id: string) => string): void {
+    const button = this.#leave as HTMLButtonElement;
+    const row = button.parentElement as HTMLElement;
+    row.hidden = shown.queue === null;
+    const name = chosenName(shown, this.#picked);
+    const showing = name !== undefined;
+    if (button.classList.contains("shown") !== showing) this.#owed = true;
+    button.className = classes(showing ? "leave shown" : "leave", LEAVES);
+    button.disabled = !showing;
+    const said = text(this.#lang);
+    button.textContent = `↑ ${said.leave}`;
+    button.setAttribute(
+      "aria-label",
+      showing ? said.leaves(nameOf(shown.line.things.get(name)) ?? name) : said.leave,
+    );
   }
 
   // What the stage draws, back to front.

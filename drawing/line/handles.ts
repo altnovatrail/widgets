@@ -50,6 +50,7 @@ export const lineHandles: readonly LineHandle[] = [
   move("fill", (args) => ({ fill: args })),
   move("choose", (args) => ({ choose: args.thing as Json })),
   move("suppose", (args) => ({ suppose: args })),
+  move("change", (args) => ({ change: args })),
   showing("show_best_path", "best_path"),
   showing("show_outcomes", "outcomes"),
   showing("show_distance", "distance"),

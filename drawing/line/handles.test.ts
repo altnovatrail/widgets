@@ -11,6 +11,7 @@ import file from "../../kinds/line/line.handles.json" with { type: "json" };
 import type { State } from "../../kinds/line/line.ts";
 import { maxPart, type PatternOptions } from "../../kinds/line/pattern.ts";
 import { registry } from "../../kinds/line/registry.ts";
+import { changeForms } from "../../kinds/line/story.ts";
 import { maxBox } from "../../kinds/line/things.ts";
 import { Handles } from "../../shell/handles.ts";
 import type {
@@ -162,6 +163,31 @@ describe("the arguments of the handles of line", () => {
       uniqueItems: true,
     });
     expect(queue.items).toMatchObject({ pattern: id.pattern, maxLength: id.maxLength });
+    // A change names a name by its thing's ID, by each form of a change the kind's story takes.
+    for (const form of changeForms) {
+      expect(argument("change", form), form).toMatchObject({
+        type: "string",
+        pattern: id.pattern,
+        maxLength: id.maxLength,
+      });
+    }
+  });
+
+  test("takes a change as one form of the three", async () => {
+    const widget = await opened({ scene: sceneOf("queue-changes"), mode: "grown_up" });
+    expect(await widget.call("change", { passes: "cy" }, 0)).toMatchObject({ outcome: "done" });
+    const neither: Json = {};
+    const both: Json = { passes: "cy", leaves: "ama" };
+    for (const args of [neither, both]) {
+      expect(await widget.call("change", args, 1), JSON.stringify(args)).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+    }
+    expect(await widget.call("change", { passes: "ama" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "first",
+    });
   });
 
   test("takes a supposition as a part or as a queue, one of the two", async () => {
@@ -217,6 +243,7 @@ describe("the handles of line through the shell", () => {
       fill: { at: 2, thing: "red" },
       choose: { thing: "red" },
       suppose: { part: ["red"] },
+      change: { passes: "red" },
       show_count: { of: "gaps" },
     };
     for (const handle of lineHandles) {

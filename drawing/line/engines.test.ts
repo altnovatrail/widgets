@@ -60,7 +60,7 @@ bundleInEngines("line", (on) => {
         expect(ready.result, file).toMatchObject({ kind: "line", version: 0 });
         const at = await parts();
         const ops = vector.scene.operations;
-        const tapped = ["post", "cut", "fill"].some((op) => Object.hasOwn(ops, op));
+        const tapped = ["post", "cut", "fill", "change"].some((op) => Object.hasOwn(ops, op));
         for (const [id, box] of at) {
           const place = /^[0-9]+$/.test(id);
           if (
@@ -290,6 +290,63 @@ bundleInEngines("line", (on) => {
         "Jon",
       ]);
       expect(await stage.locator("circle.break").count()).toBe(2);
+    },
+  );
+
+  test(
+    "changes a queue by touch and keys: a pass, the button of leaving, a joining, a refusal said",
+    slow,
+    async () => {
+      await open(named("queue-changes.json").scene);
+      const frame = await widgetFrame(tab);
+      const leave = frame.locator("button.leave");
+      // The button's row keeps its height while no name is chosen, so the stage does not move.
+      const height = async () => (await frame.locator(".changes").boundingBox())?.height;
+      const before = await height();
+      expect(await leave.isVisible()).toBe(false);
+      await click(tab, (await parts()).get("3"));
+      expect(await status()).toBe(
+        "Cy. Now tap the one just in front to pass, or the button to leave the line.",
+      );
+      expect(await frame.locator("svg circle.picked").count()).toBe(1);
+      await click(tab, (await parts()).get("2"));
+      expect(await stateAt(1)).toEqual({ posts: [], queue: ["ama", "cy", "bo"] });
+      expect(await frame.locator("svg circle.picked").count()).toBe(0);
+      // The first empty place behind the queue, then a name of Pip's box.
+      await click(tab, (await parts()).get("4"));
+      await click(tab, (await parts()).get("box-dee"));
+      expect(await stateAt(2)).toEqual({ posts: [], queue: ["ama", "cy", "bo", "dee"] });
+      // A name chosen shows the button, a part of a finger's size; it makes the name leave.
+      await click(tab, (await parts()).get("1"));
+      await leave.waitFor();
+      expect(await height()).toBe(before);
+      await settled(tab);
+      const button = (await parts()).get("leaves") as Box;
+      expect(button.width).toBeGreaterThanOrEqual(TARGET);
+      expect(button.height).toBeGreaterThanOrEqual(36);
+      expect(await leave.getAttribute("aria-label")).toBe("Ama leaves the line");
+      await click(tab, button);
+      expect(await stateAt(3)).toEqual({ posts: [], queue: ["cy", "bo", "dee"] });
+      expect(await leave.isVisible()).toBe(false);
+      // The first passing what stands before it is made and refused, the bar saying why.
+      await frame.locator("svg").focus();
+      await tab.keyboard.press("Home");
+      await tab.keyboard.press("ArrowRight");
+      await tab.keyboard.press("Enter");
+      await tab.keyboard.press("ArrowLeft");
+      await tab.keyboard.press("Enter");
+      expect(await status()).toBe("The first in the line passes nobody.");
+      // The keys make the button leave too, once Tab reaches it.
+      await tab.keyboard.press("ArrowRight");
+      await tab.keyboard.press("Enter");
+      await leave.press("Enter");
+      expect(await stateAt(4)).toEqual({ posts: [], queue: ["bo", "dee"] });
+      // The button gone, the keys are the stage's again.
+      await tab.keyboard.press("Home");
+      expect(await status()).toBe("Place 0: bus");
+      // Undo takes the last change back.
+      await frame.getByRole("button", { name: "Undo" }).click();
+      expect(await stateAt(5)).toEqual({ posts: [], queue: ["cy", "bo", "dee"] });
     },
   );
 
