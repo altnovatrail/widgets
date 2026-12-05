@@ -92,6 +92,20 @@ describe("the rectangle on the canvas", () => {
     expect(play.up(140)).toEqual({ kind: "cell", index: 0 });
   });
 
+  test("beside cuts, a drag draws it and a tap near a side still cuts", () => {
+    const cut = read({ sheet: { rows: 3, cols: 3 }, operations: { cut: {}, rectangle: {} } });
+    const play = laid(cut, "above");
+    const at = (id: string) => middle(box(play.parts("en", origin), id));
+    play.down(at("B2"), 0);
+    play.move(at("B3"), 10);
+    expect(play.up(20)).toEqual({ kind: "rectangle", from: 4, to: 5 });
+    const shown = picture(cut, cells.start(cut));
+    expect(tap(shown, undefined, 4, undefined, "right")).toEqual({
+      move: { cut: { side: "v2:B" } },
+    });
+    expect(tap(shown, undefined, 4)).toEqual({ corner: 4 });
+  });
+
   test("a tap on each corner draws it, the keys' cursor drawing it on live; a change or Escape lets the corner go", () => {
     expect(cornersByTaps(picture(sheet, cells.start(sheet)))).toBe(true);
     const play = laid(sheet);

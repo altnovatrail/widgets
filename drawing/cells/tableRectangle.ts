@@ -83,9 +83,26 @@ export function layRectangles(lay: Lay, rectangles: readonly TableRectangle[]): 
 export function redraws(answers: Answers<State, Move>, state: State): boolean {
   if (answers.distance !== null || typeof state.rectangle !== "object" || state.rectangle === null)
     return false;
-  const none = canonicalKey({ ...state, rectangle: null });
-  for (const layer of answers.layers)
-    for (const placed of layer)
-      if (canonicalKey(placed.state) === none) return placed.distance !== null;
-  return false;
+  const none = distancesOf(answers.layers).get(canonicalKey({ ...state, rectangle: null }));
+  return none !== undefined && none !== null;
+}
+
+// The distance of each state of a graph by its canonical key, made once for each graph, whose
+// layers every state's answers share: a graph may hold the kind's limit of states, too many to key
+// again at each lay of the bar.
+let kept:
+  | {
+      readonly layers: Answers<State, Move>["layers"];
+      readonly distances: ReadonlyMap<string, number | null>;
+    }
+  | undefined;
+
+function distancesOf(layers: Answers<State, Move>["layers"]): ReadonlyMap<string, number | null> {
+  if (kept?.layers !== layers) {
+    const distances = new Map<string, number | null>();
+    for (const layer of layers)
+      for (const placed of layer) distances.set(canonicalKey(placed.state), placed.distance);
+    kept = { layers, distances };
+  }
+  return kept.distances;
 }

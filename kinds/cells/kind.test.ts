@@ -482,6 +482,28 @@ describe("the schema", () => {
     ]);
   });
 
+  test("takes a key that the forms of two goals of measures both fit", () => {
+    const pair = {
+      description: "Two whole numbers.",
+      type: "array",
+      items: { description: "A number.", type: "integer" },
+      minItems: 2,
+      maxItems: 2,
+    };
+    const goals = [
+      marked,
+      { ...marked, name: "one", key: pair },
+      { ...marked, name: "two", key: pair },
+    ];
+    const schema = cellsSchema({ ...testRegistry, goals });
+    expect(conventions(schema)).toEqual([]);
+    const keyValid = new Ajv2020({ strict: true, strictTypes: false })
+      .addSchema(schema)
+      .compile({ $ref: `${schemaId("1.3")}#/$defs/key` });
+    expect([[3, 6], 4, "unreachable"].map((key) => keyValid(key))).toEqual([true, true, true]);
+    expect([[3], "3 and 6"].map((key) => keyValid(key))).toEqual([false, false]);
+  });
+
   // Strict but for the types: the conventions close an object at its place by
   // unevaluatedProperties beside a $ref, with no type there, as the format's own check of its
   // schemas has it.
