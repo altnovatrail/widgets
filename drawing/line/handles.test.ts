@@ -1,8 +1,8 @@
 // The handles of line through the shell, in Node with a drawing that lays nothing: the file keeps
 // the schema of handles and leads with the shell's own; a handle plays each operation's moves as
 // the rules do, every scene vector's moves among them; the solver's showings, the rule's copies
-// and answer and the count reach the drawing; and on a task's scene in child mode every handle of
-// the class solve is refused.
+// and answer, a queue's answer and steps, and the count reach the drawing; and on a task's scene
+// in child mode every handle of the class solve is refused.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
@@ -37,7 +37,7 @@ import { picture, stageParts } from "./picture.ts";
 import type { Copy } from "./rule.ts";
 import { isDrawn, UNDRAWN } from "./sample.ts";
 import * as show from "./show.ts";
-import type { Counting, Showings } from "./showing.ts";
+import type { Counting, Showings, Told } from "./showing.ts";
 import { lineWidget } from "./widget.ts";
 
 type Node = { readonly [keyword: string]: unknown };
@@ -52,6 +52,7 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   readonly solved: { shown: Shown; answers: Answers<State, Move>; version: number }[] = [];
   readonly copies: (readonly Copy[])[] = [];
   readonly answered: { goal: PatternOptions; version: number }[] = [];
+  readonly shownTold: { told: Told; version: number }[] = [];
   start(view: View<Scene, State, Move>): void {
     this.view = view;
   }
@@ -83,6 +84,9 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   }
   answer(goal: PatternOptions, version: number): void {
     this.answered.push({ goal, version });
+  }
+  told(told: Told, version: number): void {
+    this.shownTold.push({ told, version });
   }
   solver(shown: Shown, answers: Answers<State, Move>, version: number): void {
     this.solved.push({ shown, answers, version });
@@ -245,6 +249,7 @@ describe("the handles of line through the shell", () => {
       suppose: { part: ["red"] },
       change: { passes: "red" },
       show_count: { of: "gaps" },
+      show_step: { n: 1 },
     };
     for (const handle of lineHandles) {
       const answer = await widget.call(handle.name, args[handle.name] ?? {}, 0);
@@ -378,6 +383,76 @@ describe("the handles of line through the shell", () => {
     };
     await refused(sceneOf("patterns-fork"), "no-goal");
     await refused(sceneOf("gaps-12-d1-1"), "no-rule");
+  });
+
+  test("show a queue's answer: the names the clues decide, the queue a story makes, and two queues that fit", async () => {
+    const answer = async (name: string) => {
+      const widget = await opened({ scene: sceneOf(name) });
+      expect(await widget.call("show_answer", {}, 0), name).toMatchObject({ outcome: "done" });
+      expect(widget.stand().answered, name).toEqual([]);
+      return widget.stand().shownTold.map(({ told, version }) => ({ ...told, version }));
+    };
+    const laid = (...names: [number, string | null][]) =>
+      names.map(([place, name]) => ({ place, name, crossed: false }));
+    expect(await answer("ordering-key")).toEqual([
+      { laid: laid([1, "ben"], [2, "nia"], [3, "rio"]), box: ["ben"], rings: [], version: 0 },
+    ]);
+    // After the story, on every place of the queue.
+    expect(await answer("ordering-riddle")).toEqual([
+      {
+        laid: laid([1, "fox"], [2, "rabbit"], [3, "frog"], [4, "owl"]),
+        box: ["frog"],
+        rings: [],
+        version: 0,
+      },
+    ]);
+    // Two queues answer apart: the first laid, the places where the second differs ringed.
+    expect(await answer("ordering-fork-answer")).toEqual([
+      {
+        laid: laid([1, "ema"], [2, "jon"], [3, "kai"]),
+        box: ["untold"],
+        rings: [1, 2],
+        version: 0,
+      },
+    ]);
+  });
+
+  test("show a step of a queue's derivation, and refuse one past the last, on untold or with no goal", async () => {
+    const widget = await opened({ scene: sceneOf("ordering-key") });
+    expect(await widget.call("show_step", { n: 2 }, 0)).toMatchObject({ outcome: "done" });
+    expect(widget.stand().shownTold).toEqual([
+      {
+        told: {
+          laid: [
+            { place: 1, name: "nia", crossed: true },
+            { place: 3, name: "nia", crossed: true },
+          ],
+          box: ["nia"],
+          rings: [2],
+          step: { n: 2, by: [1, 2] },
+        },
+        version: 0,
+      },
+    ]);
+    const refused = async (scene: Json, n: number, reason: string) => {
+      const other = await opened({ scene });
+      expect(await other.call("show_step", { n }, 0), reason).toMatchObject({
+        outcome: "refused",
+        reason,
+      });
+      expect(other.stand().shownTold).toEqual([]);
+    };
+    await refused(sceneOf("ordering-key"), 5, "no-step");
+    await refused(sceneOf("ordering-fork-answer"), 1, "no-steps");
+    await refused(sceneOf("ordering-riddle"), 1, "no-steps");
+    await refused(sceneOf("patterns-key"), 1, "no-steps");
+    await refused(sceneOf("ordering-fork"), 1, "no-goal");
+    for (const args of [{}, { n: 0 }, { n: 1.5 }] as readonly Json[]) {
+      expect(await widget.call("show_step", args, 0), JSON.stringify(args)).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+    }
   });
 
   test("play and show in a lesson's segment in child mode", async () => {

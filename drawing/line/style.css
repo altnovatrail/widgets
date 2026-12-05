@@ -395,8 +395,23 @@ body {
   fill: var(--stage);
 }
 .thing.tried,
-.thing-name.tried {
+.thing-name.tried,
+.thing.told,
+.thing-name.told {
   opacity: 0.5;
+}
+/* A showing of a queue by the solver: a step's places lost each crossed red over the name laid
+   faded there, and the places it leaves, or where a second queue that fits differs, ringed in the
+   solver's green; the answer in Pip's box framed as a row's answer is. */
+.crossed {
+  stroke: var(--red);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.told-ring {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5;
 }
 .mark.hint {
   fill: var(--amber);

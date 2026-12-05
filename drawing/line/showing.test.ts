@@ -79,6 +79,77 @@ describe("the parts a move acts on", () => {
     expect(moveParts(beads, { move: { choose: "red" }, state: at })).toEqual(["box-red"]);
     expect(moveParts(beads, { move: { choose: "blue" }, state: at })).toEqual([]);
   });
+
+  test("are a change's places, from the queue laid or from the state the move is played from", () => {
+    // Ama, Bo and Cy behind the bus, place 4 empty, Dee and Eve in Pip's box.
+    const queue = scene({
+      line: {
+        places: 5,
+        things: {
+          bus: { picture: "bus" },
+          ama: { picture: "girl", name: "Ama" },
+          bo: { picture: "boy", name: "Bo" },
+          cy: { picture: "boy", name: "Cy" },
+          dee: { picture: "girl", name: "Dee" },
+        },
+        holds: ["bus", "ama", "bo", "cy", null],
+        box: ["dee"],
+      },
+      operations: { change: {} },
+    });
+    const start = line.start(queue);
+    const laid = picture(queue, start);
+    const queued = (names: readonly string[]): State => ({ ...start, queue: [...names] });
+    const parts = (change: Record<string, string>, from?: State) =>
+      moveParts(laid, { move: { change }, state: start }, from);
+    // A pass: the name's place and the one just in front; a leaving, the name's place.
+    expect(parts({ passes: "cy" })).toEqual(["3", "2"]);
+    expect(parts({ leaves: "bo" })).toEqual(["2"]);
+    // A joining: the first empty place behind the queue and the name's thing of the box.
+    expect(parts({ joins: "dee" })).toEqual(["4", "box-dee"]);
+    // A later move of a path, from the state the one before it leads to: Bo gone, Cy second.
+    const bo = queued(["ama", "cy"]);
+    expect(parts({ leaves: "cy" }, bo)).toEqual(["2"]);
+    expect(parts({ joins: "dee" }, bo)).toEqual(["3", "box-dee"]);
+    // What no change of the queue makes marks nothing: the first passing, a name out of it, a
+    // joining with no room.
+    expect(parts({ passes: "ama" })).toEqual([]);
+    expect(parts({ leaves: "dee" })).toEqual([]);
+    expect(parts({ joins: "dee" }, queued(["ama", "bo", "cy", "dee"]))).toEqual([]);
+    expect(moveParts(shown, { move: { change: { passes: "cy" } }, state })).toEqual([]);
+  });
+
+  test("of a best path's later move are read from the state the move before it leads to", () => {
+    const queue = scene({
+      line: {
+        places: 4,
+        things: {
+          flag: { picture: "flag" },
+          ama: { picture: "girl", name: "Ama" },
+          bo: { picture: "boy", name: "Bo" },
+          cy: { picture: "boy", name: "Cy" },
+        },
+        holds: ["flag", "ama", "bo", "cy"],
+      },
+      operations: { change: {} },
+    });
+    const start = line.start(queue);
+    const passed = { ...start, queue: ["ama", "cy", "bo"] };
+    const tutor = {
+      answers: answers({
+        best: [
+          { move: { change: { passes: "cy" } }, state: passed },
+          { move: { change: { passes: "cy" } }, state: { ...start, queue: ["cy", "ama", "bo"] } },
+        ],
+      }),
+      shows: new Set(["best_path"] as const),
+    };
+    expect(lineMarks(picture(queue, start), undefined, tutor, [], undefined)).toEqual([
+      { id: "3", kind: "path", label: "1" },
+      { id: "2", kind: "path", label: "1 2" },
+      { id: "1", kind: "path", label: "2" },
+    ]);
+  });
 });
 
 describe("the marks", () => {

@@ -212,11 +212,19 @@
         },
         "oneOf": [
           {
-            "properties": { "part": { "description": "A part supposed." } },
+            "properties": {
+              "part": {
+                "description": "A part supposed."
+              }
+            },
             "required": ["part"]
           },
           {
-            "properties": { "queue": { "description": "A queue supposed." } },
+            "properties": {
+              "queue": {
+                "description": "A queue supposed."
+              }
+            },
             "required": ["queue"]
           }
         ],
@@ -350,10 +358,29 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question of the row's rule: the thing the rule puts on the \"?\" — or on every place to fill, where the question asks the row continued or a count —, framed on its place, and the thing of Pip's box that answers; on a count the things counted numbered in turn. A place that holds the right thing already is framed alone. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, or where its goal asks no rule of a row.",
+      "description": "Show the answer of the scene's question, read off the scene. Of a row's rule: the thing the rule puts on the \"?\" — or on every place to fill, where the question asks the row continued or a count —, framed on its place, and the thing of Pip's box that answers; on a count the things counted numbered in turn; a place that holds the right thing already is framed alone. Of a queue: the queue the clues decide, or the story makes, laid faded on its places, and the answer framed in Pip's box; where the clues cannot tell, the option \"It cannot be told\" framed, one queue that fits laid faded and each place ringed where another that fits differs. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, or where its goal asks neither a row's rule nor a queue.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_step",
+      "description": "Show one step of the derivation of a queue's answer, as a child reasons from the clues, by its number from 1: the name it places framed in Pip's box, the name crossed faded on each place it loses, the places left to it ringed, and the bar saying why — the clue by its number in the statement's order, never its words, or a try that leaves another name no place. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, where its answer has no derivation — a goal that asks no queue, a queue whose answer cannot be told, or a story on a queue the scene gives —, or where the derivation has no step of that number.",
+      "inputSchema": {
+        "description": "The step.",
+        "type": "object",
+        "properties": {
+          "n": {
+            "description": "The step's number in the derivation, from 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": ["n"],
         "unevaluatedProperties": false
       },
       "class": "solve"

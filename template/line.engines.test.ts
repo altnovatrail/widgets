@@ -51,24 +51,10 @@ const expected = '{"posts":[],"filled":{"9":"blue","10":"red","11":"red","12":"b
 const statesOf = (scene: Scene, moves: readonly Move[]) => statesFrom(line, scene, moves);
 
 describe.each(engines())("the handles and the lessons of line in %s", (engine) => {
-  const { tab, open, reply, states, undo, view, mode } = scenarios("line", engine);
-
-  /** How many of the stage's elements a selector matches, once the widget stands. */
-  const drawn = async (selector: string) => {
-    await quiet(tab());
-    return (await widgetFrame(tab())).locator(selector).count();
-  };
-  /** A hint of the lesson's data: one call of highlight, a batch of its own, at the version now. */
-  const hint = async (ids: readonly string[], version: number, batch: number) =>
-    (await reply({ version, batch }, [{ handle: "highlight", arguments: { parts: ids } }]))[0]
-      ?.result;
-  /** The learner's taps on parts, in turn. */
-  const tapOn = async (...ids: readonly string[]) => {
-    for (const id of ids) {
-      await tap(tab(), (await parts(tab())).get(id));
-      await quiet(tab());
-    }
-  };
+  const { tab, open, reply, states, undo, view, mode, hint, drawn, tapOn } = scenarios(
+    "line",
+    engine,
+  );
 
   test(
     "runs a reply's move of each operation in order, each the tutor's, and takes the batch back by one undo",

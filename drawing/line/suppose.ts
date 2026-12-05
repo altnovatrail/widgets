@@ -4,7 +4,7 @@
 // first place whose given thing is not the part's. Where every given thing agrees, the part goes
 // round to the place to fill, which it leaves to the learner. A queue tried lays its names faded on
 // the "?", each a whole thing with its name under it, and rings each place of the first clue it
-// breaks.
+// breaks; the solver's showings of a queue lay names faded the same way.
 import type { Thing } from "../../kinds/line/things.js";
 import { type Box, type Layout, nameOf, type Point } from "./layout.js";
 import { indexOf, type Picture } from "./picture.js";
@@ -57,19 +57,53 @@ export function supposedLaid(shown: Picture, l: Layout): SupposedLaid {
     : { things, breaks: { at: spot.at, r: l.thing / 2 + BREAK_OUT } };
 }
 
+/**
+ * A name laid faded on a place: the thing at its place's point and side, its name where it is
+ * written and the width it may take, and the ground of the stage's colour under both, as wide as
+ * the slot less 2 px, so a thing the learner put on the place does not show through.
+ */
+export interface Faded {
+  readonly at: Point;
+  readonly side: number;
+  readonly thing: Thing;
+  readonly name?: { readonly at: Point; readonly text: string; readonly room: number };
+  readonly ground: Box;
+}
+
+/** The ground of a name laid faded on a place, as high as the thing and, where one is written, its name. */
+export function groundOf(l: Layout, at: Point, named: boolean): Box {
+  const room = l.names?.room ?? l.thing;
+  return {
+    x: at.x - Math.max(room, l.thing) / 2,
+    y: at.y - l.thing / 2 - 1,
+    width: Math.max(room, l.thing),
+    height: l.thing + 2 + (named ? NAME_GAP + NAME : 0),
+  };
+}
+
+/** A thing of the line laid faded on a place, by its ID; undefined off the line or with no such thing. */
+export function faded(shown: Picture, l: Layout, place: number, id: string): Faded | undefined {
+  const spot = l.spots[indexOf(shown.line, place)];
+  const thing = shown.line.things.get(id);
+  if (spot === undefined || thing === undefined) return undefined;
+  const name = nameOf(thing);
+  const names = l.names;
+  const written =
+    name === undefined || names === undefined
+      ? undefined
+      : { at: { x: spot.at.x, y: spot.at.y + names.off }, text: name, room: names.room };
+  return {
+    at: spot.at,
+    side: l.thing,
+    thing,
+    ground: groundOf(l, spot.at, written !== undefined),
+    ...(written === undefined ? {} : { name: written }),
+  };
+}
+
 export interface TriedLaid {
-  /**
-   * Each name tried on a "?": the thing at its place's point and side, its name where it is written
-   * and the width it may take, and the ground of the stage's colour under both, as wide as the slot
-   * less 2 px, so a thing the learner put on the place does not show through.
-   */
-  readonly names: readonly {
-    readonly at: Point;
-    readonly side: number;
-    readonly thing: Thing;
-    readonly name?: { readonly at: Point; readonly text: string; readonly room: number };
-    readonly ground: Box;
-  }[];
+  /** Each name tried on a "?", faded over what the place holds. */
+  readonly names: readonly Faded[];
   /** The rings round the places of the first clue the queue breaks, none where it keeps every clue. */
   readonly rings: readonly { readonly at: Point; readonly r: number }[];
 }
@@ -79,33 +113,7 @@ export function triedLaid(shown: Picture, l: Layout): TriedLaid {
   const tried = shown.tried;
   if (tried === null) return { names: [], rings: [] };
   const line = shown.line;
-  const names = tried.laid.flatMap(({ place, name: id }) => {
-    const spot = l.spots[indexOf(line, place)];
-    const thing = line.things.get(id);
-    if (spot === undefined || thing === undefined) return [];
-    const name = nameOf(thing);
-    const names = l.names;
-    const room = names?.room ?? l.thing;
-    const written =
-      name === undefined || names === undefined
-        ? undefined
-        : { at: { x: spot.at.x, y: spot.at.y + names.off }, text: name, room };
-    const ground = {
-      x: spot.at.x - Math.max(room, l.thing) / 2,
-      y: spot.at.y - l.thing / 2 - 1,
-      width: Math.max(room, l.thing),
-      height: l.thing + 2 + (written === undefined ? 0 : NAME_GAP + NAME),
-    };
-    return [
-      {
-        at: spot.at,
-        side: l.thing,
-        thing,
-        ground,
-        ...(written === undefined ? {} : { name: written }),
-      },
-    ];
-  });
+  const names = tried.laid.flatMap(({ place, name }) => faded(shown, l, place, name) ?? []);
   const rings = (tried.breaks?.places ?? []).flatMap((place) => {
     const spot = l.spots[indexOf(line, place)];
     return spot === undefined ? [] : [{ at: spot.at, r: l.thing / 2 + BREAK_OUT }];

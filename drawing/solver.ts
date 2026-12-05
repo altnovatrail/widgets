@@ -17,9 +17,14 @@ export interface Mark {
   readonly label?: string;
 }
 
-/** The parts a move acts on, given with the state it leads to, by the IDs the drawing gives them. */
+/**
+ * The parts a move acts on, given with the state it leads to, by the IDs the drawing gives them;
+ * and the state it is played from where that is not the state the drawing lays, as a later move of
+ * the best path is played from the state the one before it leads to.
+ */
 export type PartsOf<State extends Json, Move extends Json> = (
   stage: Stage<State, Move>,
+  from?: State,
 ) => readonly string[];
 
 // Best first: a part that several moves act on shows the best of their outcomes.
@@ -48,7 +53,7 @@ export function solverMarks<State extends Json, Move extends Json>(
   if (shows.has("best_path")) {
     const numbers = new Map<string, number[]>();
     answers.best.forEach((stage, i) => {
-      for (const id of partsOf(stage)) {
+      for (const id of partsOf(stage, answers.best[i - 1]?.state)) {
         numbers.set(id, [...(numbers.get(id) ?? []), i + 1]);
       }
     });

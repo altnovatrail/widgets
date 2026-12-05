@@ -1,7 +1,8 @@
 // What the test host's scenarios of the handles and a lesson share, on each kind of the release
 // with handles of its own: a browser of an engine with the kind's bundle for a block of tests,
 // every opening held to the protocol after each test, and the acts of the platform's host — a
-// widget opened, a reply's calls, a step's view, the mode — with the reads of what it sent. A
+// widget opened, a reply's calls, a step's view, the mode, a hint, the learner's taps — with the
+// reads of what it sent and drew. A
 // kind's scenes come from its scene vectors, and the states a scenario holds the widget's to from
 // the kind's rules in Node.
 import { readFileSync } from "node:fs";
@@ -14,10 +15,12 @@ import {
   type Engine,
   launch,
   messages,
+  parts,
   played,
   quiet,
   reply,
   type TestHost,
+  tap,
   widgetFrame,
 } from "./harness.ts";
 import type { Page } from "./host.ts";
@@ -104,6 +107,11 @@ export function scenarios(kind: string, engine: Engine, undoBy: "bar" | "keys" =
     await quiet(tab());
   };
 
+  const sendReply = (
+    answers: { readonly version: number; readonly batch: number },
+    calls: readonly Call[],
+  ) => reply(tab(), answers, calls);
+
   return {
     tab,
     /** Opens the widget with the scenarios' seed, language, theme and no motion, and waits until it stands. */
@@ -119,10 +127,28 @@ export function scenarios(kind: string, engine: Engine, undoBy: "bar" | "keys" =
       return answer;
     },
     /** Sends a reply's calls as the platform's host does, in order, stopping at the first not done. */
-    reply: (
-      answers: { readonly version: number; readonly batch: number },
-      calls: readonly Call[],
-    ) => reply(tab(), answers, calls),
+    reply: sendReply,
+    /** A hint of a lesson's data: one call of highlight, a batch of its own, at a version. */
+    hint: async (ids: readonly string[], version: number, batch: number) =>
+      (await sendReply({ version, batch }, [{ handle: "highlight", arguments: { parts: ids } }]))[0]
+        ?.result,
+    /** How many of the widget's elements a selector matches, once the widget stands. */
+    drawn: async (selector: string) => {
+      await quiet(tab());
+      return (await widgetFrame(tab())).locator(selector).count();
+    },
+    /** The text of the widget's element a selector finds, once the widget stands. */
+    words: async (selector: string) => {
+      await quiet(tab());
+      return (await widgetFrame(tab())).locator(selector).textContent();
+    },
+    /** The learner's taps on parts, by their IDs, in turn, each once the widget stands. */
+    tapOn: async (...ids: readonly string[]) => {
+      for (const id of ids) {
+        await tap(tab(), (await parts(tab())).get(id));
+        await quiet(tab());
+      }
+    },
     /** The states the widget sent since it was opened. */
     states: async () => (await messages(tab())).filter((m) => m.method === "state"),
     /** The learner's undo, by the button of the widget's bar or by Ctrl and Z. */

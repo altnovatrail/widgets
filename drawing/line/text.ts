@@ -12,6 +12,7 @@ import {
   type Thing,
   UNTOLD,
 } from "../../kinds/line/things.js";
+import type { Told } from "./showing.js";
 
 export type Language = "en" | "ru";
 
@@ -421,4 +422,54 @@ export function heldName(
   if (held === UNTOLD && untold !== null) return untold;
   const thing = things.get(held);
   return thing === undefined ? ASKED : thingName(thing, lang);
+}
+
+/** The words of why a step of a queue's derivation takes places from a name. */
+const reasonWords: Record<
+  Language,
+  {
+    readonly clues: (numbers: readonly number[]) => string;
+    readonly given: string;
+    readonly oneEach: string;
+    readonly step: (n: number, why: string) => string;
+    readonly stuck: (n: number, name: string) => string;
+  }
+> = {
+  en: {
+    clues: (numbers) =>
+      numbers.length === 1
+        ? `clue ${numbers[0]}`
+        : `clues ${numbers.slice(0, -1).join(", ")} and ${numbers.at(-1)}`,
+    given: "the name given on its place",
+    oneEach: "one name to a place",
+    step: (n, why) => `Step ${n}: by ${why}.`,
+    stuck: (n, name) => `Step ${n}: a try, which leaves ${name} no place.`,
+  },
+  ru: {
+    clues: (numbers) =>
+      numbers.length === 1
+        ? `условию ${numbers[0]}`
+        : `условиям ${numbers.slice(0, -1).join(", ")} и ${numbers.at(-1)}`,
+    given: "месту, где имя дано",
+    oneEach: "правилу «на месте одно имя»",
+    step: (n, why) => `Шаг ${n}: по ${why}.`,
+    stuck: (n, name) => `Шаг ${n}: проба — тогда ${name} негде встать.`,
+  },
+};
+
+/**
+ * What the bar says of a step of a queue's derivation: its number and why — the clues by their
+ * places in the statement's order, never their words, the name given, one name to a place —, or of
+ * a try the name it leaves with no place.
+ */
+export function stepLine(step: NonNullable<Told["step"]>, lang: Language): string {
+  const said = reasonWords[lang];
+  if ("stuck" in step) return said.stuck(step.n, step.stuck);
+  const numbers = step.by.filter((reason): reason is number => typeof reason === "number");
+  const why = [
+    ...(numbers.length > 0 ? [said.clues(numbers)] : []),
+    ...(step.by.includes("given") ? [said.given] : []),
+    ...(step.by.includes("one-each") ? [said.oneEach] : []),
+  ];
+  return said.step(step.n, why.join(lang === "ru" ? " и " : " and "));
 }

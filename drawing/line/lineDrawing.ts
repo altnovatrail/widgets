@@ -4,11 +4,11 @@
 // names under their pictures and the option "It cannot be told" in Pip's box, the part supposed
 // and where it breaks, the queue tried and the clue it breaks, the jumps' buttons and the button
 // of leaving a queue; the learner's taps, strokes and keys as moves; and the marks of the tutor, a
-// lesson's step and the solver, with the posts or the gaps counted and the copies and the answer
-// of a row's rule. What lies where and what a touch means is worked out in layout.ts, picture.ts,
-// thing.ts, gesture.ts, change.ts, showing.ts, rule.ts, letters.ts and suppose.ts; this module
-// lays it and listens. The only motion is the jumper's hop, frame by frame
-// while it runs.
+// lesson's step and the solver, with the posts or the gaps counted, the copies and the answer
+// of a row's rule, and the answer and a step of a queue. What lies where and what a touch means is
+// worked out in layout.ts, picture.ts, thing.ts, gesture.ts, change.ts, showing.ts, rule.ts,
+// letters.ts, suppose.ts and told.ts; this module lays it and listens. The only motion is the
+// jumper's hop, frame by frame while it runs.
 import type { Move, Scene } from "../../kinds/line/kind.js";
 import type { State } from "../../kinds/line/line.js";
 import type { PatternOptions } from "../../kinds/line/pattern.js";
@@ -77,10 +77,12 @@ import {
   partClasses,
   type Showings,
   stageMarks,
+  type Told,
 } from "./showing.js";
 import { supposedLaid, triedLaid } from "./suppose.js";
-import { type Language, language, refusal, text } from "./text.js";
+import { type Language, language, refusal, stepLine, text } from "./text.js";
 import { heldFigures, placed, thingFigures } from "./thing.js";
+import { toldLaid } from "./told.js";
 import { nameSize } from "./words.js";
 
 /** A box drawn a distance in from each side. */
@@ -119,6 +121,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #copies: readonly Copy[] = [];
   /** The answer of the goal of patterns the tutor showed, at the version it showed it for. */
   #answer?: { readonly goal: PatternOptions; readonly version: number };
+  /** The answer or the step of a queue the tutor showed, at the version it showed it for. */
+  #told?: { readonly told: Told; readonly version: number };
   readonly #layer = layerKeeper<State>();
   #framed?: Framed;
   /** The parts the camera frames, so a new width frames them again on its layout. */
@@ -220,6 +224,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const scene = view.scene !== this.#view?.scene;
     if (this.#tutor?.version !== view.version) this.#tutor = undefined;
     if (this.#answer?.version !== view.version) this.#answer = undefined;
+    if (this.#told?.version !== view.version) this.#told = undefined;
     if (scene) this.#copies = [];
     this.#view = view;
     this.#shown = picture(view.scene, view.state);
@@ -343,6 +348,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#counting.clear();
     this.#copies = [];
     this.#answer = undefined;
+    this.#told = undefined;
     if (this.#framed !== undefined) this.#owed = true;
     this.#framed = undefined;
     this.#cameraParts = [];
@@ -361,6 +367,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
 
   answer(goal: PatternOptions, version: number): void {
     this.#answer = { goal, version };
+    this.#lay();
+  }
+
+  told(told: Told, version: number): void {
+    this.#told = { told, version };
     this.#lay();
   }
 
@@ -501,11 +512,13 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       const more = partClasses(id, marks);
       return more === "" ? base : `${base} ${more}`;
     };
-    this.#bar?.solver(
-      barLines(said, view.lesson?.solver, this.#tutor, (layers) =>
+    const step = this.#told?.told.step;
+    this.#bar?.solver([
+      ...barLines(said, view.lesson?.solver, this.#tutor, (layers) =>
         this.#layer(view, view.state, layers),
       ),
-    );
+      ...(step === undefined ? [] : [stepLine(step, this.#lang)]),
+    ]);
 
     const chips = shown.counters.map((counted) => {
       const words = counterText(counted, this.#lang);
@@ -711,6 +724,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       out.push(this.#el("path", frame.right ? "answer right" : "answer", { d: frame.outline }));
     }
     for (const number of rule.numbers) out.push(this.#text("counted", number.at, number.text));
+    out.push(...this.#toldOn(shown, l));
     out.push(...this.#rings(laid));
     for (const counted of counts(shown, l, this.#counting)) {
       out.push(this.#text(`count ${counted.what}`, counted.at, counted.text));
@@ -772,6 +786,30 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       }
     }
     for (const ring of tried.rings) out.push(this.#circle("break", ring.at, ring.r));
+    return out;
+  }
+
+  // A showing of a queue: its names faded on their places, crossed where a step takes the place,
+  // the places it leaves bare, the frames in Pip's box and the rings round places.
+  #toldOn(shown: Picture, l: Layout): SVGElement[] {
+    if (this.#told === undefined) return [];
+    const laid = toldLaid(shown, l, this.#told.told);
+    const out: SVGElement[] = [];
+    for (const ground of laid.bare) {
+      out.push(this.#el("path", "tried-ground", { d: roundedBox(ground, 4) }));
+    }
+    for (const name of laid.names) {
+      out.push(this.#el("path", "tried-ground", { d: roundedBox(name.ground, 4) }));
+      const g = this.#el("g", "thing told", { transform: placed(name.at, name.side) });
+      g.append(...thingFigures(name.thing).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+      if (name.name !== undefined) {
+        out.push(this.#name("thing-name told", name.name.at, name.name.text, name.name.room));
+      }
+      for (const [from, to] of name.cross) out.push(this.#line("crossed", from, to));
+    }
+    for (const d of laid.frames) out.push(this.#el("path", "answer right", { d }));
+    for (const ring of laid.rings) out.push(this.#circle("told-ring", ring.at, ring.r));
     return out;
   }
 

@@ -4,9 +4,11 @@
 // places, a gap between places or Pip's box; and the posts or the gaps counted one by one along
 // the line. The drawing lays them; the shell decides who may ask.
 
+import { queueIn } from "../../kinds/line/change.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { isPlace, type State } from "../../kinds/line/line.js";
 import type { PatternOptions } from "../../kinds/line/pattern.js";
+import { type Run, runOf } from "../../kinds/line/story.js";
 import { UNTOLD } from "../../kinds/line/things.js";
 import type { Lesson, Stage } from "../../shell/widget.js";
 import type { SolverShowing } from "../handles.js";
@@ -48,15 +50,51 @@ export interface Showings extends SolverShowing<State, Move> {
    * drawing lays another version, and at clear.
    */
   answer(goal: PatternOptions, version: number): void;
+  /**
+   * Lays a showing of a queue's answer or of a step of its derivation at the state of a version:
+   * it goes once the drawing lays another version, and at clear.
+   */
+  told(told: Told, version: number): void;
+}
+
+/** Why a step of a queue's derivation takes places from a name: a clue by its place among the
+ * statement's, from 1, the name given on its place, or one name to a place. */
+export type Reason = number | "given" | "one-each";
+
+/**
+ * What a showing of a queue lays, read off the scene: names faded on places, each crossed where a
+ * step takes the place from it, or nothing on a place where the queue shown leaves it empty; the
+ * things of Pip's box framed; the places ringed; and, of a step, what the bar says of it — its
+ * number and why, or of a try the name it leaves with no place.
+ */
+export interface Told {
+  readonly laid: readonly {
+    readonly place: number;
+    readonly name: string | null;
+    readonly crossed: boolean;
+  }[];
+  readonly box: readonly string[];
+  readonly rings: readonly number[];
+  readonly step?:
+    | { readonly n: number; readonly by: readonly Reason[] }
+    | { readonly n: number; readonly stuck: string };
 }
 
 /**
  * The parts a move acts on: the place a post goes on or a cut is made at; for a jump the place it
  * lands on and the button that makes it; for a fill the place and the thing of the box, and for a
- * choice the thing — so a move's mark goes where a tap or a key plays it.
+ * choice the thing; for a change, from the queue it is played from — the state laid, or the one
+ * given —, the name's place and the place just in front of it for a pass, the name's place for a
+ * leaving, and the first empty place behind the queue and the name's thing of the box for a
+ * joining — so a move's mark goes where a tap or a key plays it.
  */
-export function moveParts(shown: Picture, stage: Stage<State, Move>): readonly string[] {
+export function moveParts(
+  shown: Picture,
+  stage: Stage<State, Move>,
+  from?: State,
+): readonly string[] {
   const { move } = stage;
+  if (Object.hasOwn(move, "change")) return changeParts(shown, move.change, from);
   const jump = move.jump;
   if (jump === "forward" || jump === "back") {
     const lands = stage.state.at;
@@ -72,6 +110,25 @@ export function moveParts(shown: Picture, stage: Stage<State, Move>): readonly s
   return Object.hasOwn(move, "fill") ? [...place, ...inBox(inner?.thing)] : place;
 }
 
+/** The parts of a change of the queue, played from the queue laid or a state given. */
+function changeParts(shown: Picture, change: unknown, from: State | undefined): readonly string[] {
+  const queue = shown.queue;
+  if (queue === null || typeof change !== "object" || change === null) return [];
+  // A queue that changes lays a run, which a state with no queue of its own falls back to.
+  const names =
+    from === undefined ? queue.names : queueIn(shown.line, runOf(shown.line) as Run, from);
+  const { passes, leaves, joins } = change as { [form: string]: unknown };
+  const at = names.indexOf(String(passes ?? leaves));
+  if (typeof passes === "string" && at > 0) {
+    return [String(queue.front + at), String(queue.front + at - 1)];
+  }
+  if (typeof leaves === "string" && at >= 0) return [String(queue.front + at)];
+  if (typeof joins === "string" && names.length < queue.room) {
+    return [String(queue.front + names.length), boxPart(joins)];
+  }
+  return [];
+}
+
 /**
  * Every mark the line shows, in the order it lays them, the last over the others: the lesson's
  * parts, its next move where the step shows the best path, the solver's showings, the tutor's
@@ -84,7 +141,13 @@ export function lineMarks(
   highlights: readonly string[],
   cursor: string | undefined,
 ): readonly Mark[] {
-  return allMarks((stage) => moveParts(shown, stage), lesson, tutor, highlights, cursor);
+  return allMarks(
+    (stage, from) => moveParts(shown, stage, from),
+    lesson,
+    tutor,
+    highlights,
+    cursor,
+  );
 }
 
 /**
