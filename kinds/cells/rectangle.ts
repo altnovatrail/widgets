@@ -253,7 +253,7 @@ const sides = (r: Rectangle): readonly number[] => {
   return rows <= cols ? [rows, cols] : [cols, rows];
 };
 
-/** The pairs of sides, the shorter first, of the rectangles with no hole that meet the goal. */
+/** The pairs of sides, the shorter first, of the rectangles with no hole that meet the goal, by the shorter side, then the longer. */
 function pairsOnSheet(sheet: Sheet, goal: AreaPerimeter, options: RectangleOptions): string[] {
   const pairs = new Set<string>();
   for (let rows = 1; rows <= sheet.rows; rows++) {
@@ -262,7 +262,7 @@ function pairsOnSheet(sheet: Sheet, goal: AreaPerimeter, options: RectangleOptio
       pairs.add(rows <= cols ? `${rows} and ${cols}` : `${cols} and ${rows}`);
     }
   }
-  return [...pairs].sort();
+  return [...pairs];
 }
 
 /** Whether a rectangle of so many rows and columns lies somewhere on the sheet with no hole. */
