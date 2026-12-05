@@ -39,6 +39,9 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 });
 
 const slow = { timeout: 60_000 };
+// Opens every scene vector that plays, and their number grows with each mode of line: about 40 s
+// in Chromium and 55 s in Firefox on a lightly loaded host, so a minute left no room for a busy one.
+const everyVector = { timeout: 180_000 };
 
 bundleInEngines("line", (on) => {
   let tab: Tab;
@@ -48,29 +51,33 @@ bundleInEngines("line", (on) => {
 
   const { open, parts, stateAt, status, call } = on;
 
-  test("gives every target a finger's size, on every scene vector that plays", slow, async () => {
-    for (const { file, vector } of vectors) {
-      const ready = await open(vector.scene, { seed: vector.seed });
-      expect(ready.result, file).toMatchObject({ kind: "line", version: 0 });
-      const at = await parts();
-      const ops = vector.scene.operations;
-      const tapped = ["post", "cut", "fill"].some((op) => Object.hasOwn(ops, op));
-      for (const [id, box] of at) {
-        const place = /^[0-9]+$/.test(id);
-        if (
-          /^[0-9]+-[0-9]+$/.test(id) &&
-          (vector.scene.line.holds !== undefined || vector.scene.line.things !== undefined)
-        ) {
-          // The frame of a gap between places is at least 12 px along the line.
-          expect(Math.max(box.width, box.height), `${file}: ${id}`).toBeGreaterThanOrEqual(12);
-        }
-        if ((place && tapped) || id === "forward" || id === "back" || id.startsWith("box-")) {
-          expect(box.width, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
-          expect(box.height, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
+  test(
+    "gives every target a finger's size, on every scene vector that plays",
+    everyVector,
+    async () => {
+      for (const { file, vector } of vectors) {
+        const ready = await open(vector.scene, { seed: vector.seed });
+        expect(ready.result, file).toMatchObject({ kind: "line", version: 0 });
+        const at = await parts();
+        const ops = vector.scene.operations;
+        const tapped = ["post", "cut", "fill"].some((op) => Object.hasOwn(ops, op));
+        for (const [id, box] of at) {
+          const place = /^[0-9]+$/.test(id);
+          if (
+            /^[0-9]+-[0-9]+$/.test(id) &&
+            (vector.scene.line.holds !== undefined || vector.scene.line.things !== undefined)
+          ) {
+            // The frame of a gap between places is at least 12 px along the line.
+            expect(Math.max(box.width, box.height), `${file}: ${id}`).toBeGreaterThanOrEqual(12);
+          }
+          if ((place && tapped) || id === "forward" || id === "back" || id.startsWith("box-")) {
+            expect(box.width, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
+            expect(box.height, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
+          }
         }
       }
-    }
-  });
+    },
+  );
 
   test(
     "says a refusal in the bar, and how to cut where a stroke misses the line",
