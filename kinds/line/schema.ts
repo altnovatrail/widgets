@@ -8,6 +8,7 @@ import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { cluesSchema } from "./clues.js";
+import { gearsSchema } from "./gears.js";
 import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import type { Registry, Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
@@ -51,6 +52,7 @@ export function lineSchema(registry: Registry): Schema {
   const things = thingsSchema(maxPlaces);
   const clues = cluesSchema(maxPlaces);
   const story = storySchema();
+  const gears = gearsSchema(maxPlaces);
 
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
@@ -147,6 +149,7 @@ export function lineSchema(registry: Registry): Schema {
           ...things.members,
           clues: clues.member,
           story: story.member,
+          gears: gears.member,
         },
         required: ["places"],
         dependentRequired: { sides: ["closed"] },
@@ -196,6 +199,15 @@ export function lineSchema(registry: Registry): Schema {
               required: ["closed", "story"],
             },
           },
+          {
+            not: {
+              properties: {
+                closed: { description: "A ring.", const: true },
+                gears: { description: "Gears given." },
+              },
+              required: ["closed", "gears"],
+            },
+          },
         ],
       },
       ...things.defs,
@@ -218,7 +230,7 @@ export function lineSchema(registry: Registry): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of Pip's box; or untold, where the clues of a queue leave the answer open.",
+          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of Pip's box; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open.",
         oneOf: [
           searchKeySchema,
           {
@@ -232,6 +244,7 @@ export function lineSchema(registry: Registry): Schema {
             minItems: 1,
             maxItems: 1,
           },
+          ...gears.keys,
           untoldKeySchema,
         ],
       },

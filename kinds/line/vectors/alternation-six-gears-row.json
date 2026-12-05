@@ -1,0 +1,128 @@
+{
+  "description": "The task alternation-six-gears-row: six gears in a row, each touching the next, the first turning clockwise. How many other gears turn clockwise too, like the first? The key is 2, the task's key: the third and the fifth. The learner marks each gear's way along the row and meets the goal with the last.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "gears": {
+        "driver": 1,
+        "way": "clockwise"
+      }
+    },
+    "operations": {
+      "turn": {}
+    },
+    "goal": {
+      "gears": {
+        "like": 1,
+        "count": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "turns": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": {
+            "at": 2,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 3,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 4,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 5,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise",
+            "5": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 6,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "anticlockwise",
+            "5": "clockwise",
+            "6": "anticlockwise"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "with": [1, 3, 5],
+      "against": [2, 4, 6],
+      "still": []
+    }
+  }
+}

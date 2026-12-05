@@ -5,11 +5,13 @@
 // task's predicate use the numbers the statement uses; the length between two places is their
 // count of gaps times the spacing, in the statement's own unit — metres, steps, minutes. The things
 // the places hold and Pip's box are the line's too, read by things.ts, and so are the clues that
-// place names on them, read by clues.ts, and the story that changes their queue, read by story.ts.
+// place names on them, read by clues.ts, the story that changes their queue, read by story.ts, and
+// the gears that stand on them, read by gears.ts.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { type Clue, type Frame, readClues } from "./clues.js";
+import { type Gears, readGears } from "./gears.js";
 import { type Change, readStory } from "./story.js";
 import { readThings, type Things } from "./things.js";
 
@@ -45,6 +47,8 @@ export interface Line extends Things {
   readonly clues: readonly Clue[];
   /** The changes of the queue the statement tells, in its order; none where left out. */
   readonly story: readonly Change[];
+  /** The gears on the places, a gear on each, where the line has them; null where left out. */
+  readonly gears: Gears | null;
 }
 
 /** A state of the kind: the posts under "posts", and a member for each operation that keeps one. */
@@ -163,7 +167,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     ["places"],
     [
       ...["first", "spacing", "vertical", "closed", "sides", "posts", "things", "holds", "box"],
-      ...["room", "clues", "story"],
+      ...["room", "clues", "story", "gears"],
     ],
   );
   if (o === undefined) {
@@ -227,13 +231,20 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     posts: [],
     clues: [],
     story: [],
+    gears: null,
     ...things,
   };
   const posts =
     o.posts === undefined ? [] : readPlaces(line, o.posts, pointer(path, "posts"), errors);
-  return posts === undefined || clues === undefined || story === undefined || errors.length > before
+  const gears =
+    o.gears === undefined ? null : readGears(o.gears, line, pointer(path, "gears"), errors);
+  return posts === undefined ||
+    clues === undefined ||
+    story === undefined ||
+    gears === undefined ||
+    errors.length > before
     ? undefined
-    : { ...line, posts, clues, story };
+    : { ...line, posts, clues, story, gears };
 }
 
 /**

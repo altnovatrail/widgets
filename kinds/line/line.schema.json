@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.8/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.9/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -61,6 +61,11 @@
         },
         "change": {
           "description": "Change the queue the line lays — a name leaves, joins at the end from Pip's box, or passes the one just in front —, a queue of names given on places with no \"?\"; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "turn": {
+          "description": "Mark the way a gear of the line turns, in place of the way marked before: clockwise, anticlockwise or still; never the driver whose way the scene gives. The line has gears; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         }
@@ -254,6 +259,54 @@
             "from"
           ],
           "unevaluatedProperties": false
+        },
+        "gears": {
+          "description": "A question of the line's gears, read off the scene with no search: the other gears that turn the same way as the gear on a place, their places the key, or how many they are; or which way the gear on a place turns, its way's part the key, untold where it turns and the driver's way is not told. A state meets it where every gear is marked as it turns.",
+          "type": "object",
+          "properties": {
+            "like": {
+              "description": "The place of a gear that turns: the question asks the other gears that turn the same way.",
+              "$ref": "#/$defs/place"
+            },
+            "count": {
+              "description": "Whether the question asks how many other gears turn like it, a whole number the key, rather than which, their places the key; false where left out.",
+              "type": "boolean"
+            },
+            "way": {
+              "description": "The place of a gear: the question asks which way it turns.",
+              "$ref": "#/$defs/place"
+            }
+          },
+          "oneOf": [
+            {
+              "description": "Which other gears turn like one, or how many.",
+              "properties": {
+                "like": {
+                  "description": "The gear asked."
+                }
+              },
+              "required": [
+                "like"
+              ]
+            },
+            {
+              "description": "Which way a gear turns.",
+              "properties": {
+                "way": {
+                  "description": "The gear asked."
+                }
+              },
+              "required": [
+                "way"
+              ]
+            }
+          ],
+          "dependentRequired": {
+            "count": [
+              "like"
+            ]
+          },
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -413,6 +466,39 @@
           },
           "minItems": 1,
           "maxItems": 12
+        },
+        "gears": {
+          "description": "The gears of the line, on an open line: a gear on each place, each touching the next but where the statement leaves a gap, one of them the driver, which turns the others. Gears that touch turn opposite ways, and a gear that nothing turns stands still.",
+          "type": "object",
+          "properties": {
+            "driver": {
+              "description": "The place of the gear that turns.",
+              "$ref": "#/$defs/place"
+            },
+            "way": {
+              "description": "The way the driver turns; not told where left out, as Mo turns gear D.",
+              "type": "string",
+              "enum": [
+                "clockwise",
+                "anticlockwise"
+              ]
+            },
+            "apart": {
+              "description": "The places whose gear does not touch the next one, each once, never the last place: a gear in the row with a gap before it, or standing apart.",
+              "type": "array",
+              "items": {
+                "description": "A place, by its number.",
+                "$ref": "#/$defs/place"
+              },
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "driver"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "required": [
@@ -507,6 +593,23 @@
             "required": [
               "closed",
               "story"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "A ring.",
+                "const": true
+              },
+              "gears": {
+                "description": "Gears given."
+              }
+            },
+            "required": [
+              "closed",
+              "gears"
             ]
           }
         }
@@ -963,6 +1066,30 @@
           "description": "Change the queue.",
           "$ref": "#/$defs/change",
           "unevaluatedProperties": false
+        },
+        "turn": {
+          "description": "Mark the way a gear turns.",
+          "type": "object",
+          "properties": {
+            "at": {
+              "description": "The gear's place, by its number.",
+              "$ref": "#/$defs/place"
+            },
+            "way": {
+              "description": "The way it turns.",
+              "type": "string",
+              "enum": [
+                "clockwise",
+                "anticlockwise",
+                "still"
+              ]
+            }
+          },
+          "required": [
+            "at",
+            "way"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -1028,6 +1155,24 @@
             "$ref": "#/$defs/thing-id"
           },
           "uniqueItems": true
+        },
+        "turns": {
+          "description": "The ways marked on the gears, each by the place's number with its way, the places in ascending order.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A place's number.",
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "additionalProperties": {
+            "description": "The way marked on the gear.",
+            "type": "string",
+            "enum": [
+              "clockwise",
+              "anticlockwise",
+              "still"
+            ]
+          }
         }
       },
       "required": [
@@ -1035,7 +1180,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of Pip's box; or untold, where the clues of a queue leave the answer open.",
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of Pip's box; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open.",
       "oneOf": [
         {
           "description": "The key of a scene, the form of the kind solver's proof: a whole number, whatever the goal asks — the fewest moves, a count, a maximum or a minimum —, or unreachable, where no state meets the goal.",
@@ -1059,6 +1204,32 @@
             "description": "A part of the box, \"box-<id>\".",
             "type": "string",
             "pattern": "^box-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        {
+          "description": "The places of the other gears that turn the same way as the one asked, each by its number, its part on the widget; none where none does.",
+          "type": "array",
+          "items": {
+            "description": "A place's part, its number.",
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        {
+          "description": "The part of the way the gear asked turns, the one ID of the key.",
+          "type": "array",
+          "items": {
+            "description": "A way's part, \"way-<way>\".",
+            "type": "string",
+            "enum": [
+              "way-clockwise",
+              "way-anticlockwise",
+              "way-still"
+            ]
           },
           "minItems": 1,
           "maxItems": 1

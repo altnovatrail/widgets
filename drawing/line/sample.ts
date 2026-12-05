@@ -44,8 +44,8 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  * author's page still lay such a vector, as a line with none of them. Both lists are empty once
  * the drawing draws every operation of the registry and every member of the line.
  */
-export const UNDRAWN: readonly string[] = ["change"];
-export const UNDRAWN_MEMBERS: readonly string[] = ["story"];
+export const UNDRAWN: readonly string[] = ["change", "turn"];
+export const UNDRAWN_MEMBERS: readonly string[] = ["story", "gears"];
 
 /** Whether the drawing draws every operation the vector's scene allows and every member of its line. */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean => {

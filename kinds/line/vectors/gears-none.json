@@ -1,0 +1,32 @@
+{
+  "description": "A line with no gears whose scene allows turn and asks the goal gears: both are refused.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1
+    },
+    "operations": {
+      "turn": {}
+    },
+    "goal": {
+      "gears": {
+        "way": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/turn",
+        "message": "the line's gears, whose ways the operation marks"
+      },
+      {
+        "path": "/goal/gears",
+        "message": "the line's gears, which the question asks of"
+      }
+    ]
+  }
+}

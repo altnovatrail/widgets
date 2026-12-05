@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R78.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R79.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1700,3 +1700,23 @@
 - places counted from both ends as clues on the core of constraints — the count of places is the question, and the line's places are fixed by the scene; a sum needs no search.
 
 — *Consequence:* `kinds/line/jump.ts`; `kinds/line/operation.ts`; `kinds/line/kind.ts`; `kinds/line/pattern.ts`; `kinds/line/ends.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/kind.test.ts`; `kinds/line/pattern.test.ts`; `kinds/line/ends.test.ts`; `kinds/line/vectors/alternation-*.json`; `kinds/line/vectors/ordering-brick-tower-both-ends.json`; `kinds/line/vectors/ordering-efe-in-front-behind.json`; `kinds/line/vectors/places-other-count.json`; `kinds/line/vectors/turns-one-given.json`; `kinds/line/vectors/ends-other-count.json`; `kinds/line/vectors/landed-back.json`; `drawing/line/picture.ts`; `drawing/line/text.ts`; `drawing/line/rule.ts`; `drawing/line/handles.ts`; `drawing/line/sample.ts`; `template/host.ts`; `docs/architecture.md`.
+
+## Gears in a chain of `line`
+
+**R78. Gears in a chain are `line`'s: a gear on each place, the line's member `gears` naming the driver, its way where the statement tells it, and the places whose gear does not touch the next; the operation `turn` marks a gear's way — clockwise, anticlockwise or still —, its state the marks under `turns`; the goal `gears` asks the other gears that turn like one, their places' parts the key, how many, a whole number, or which way one turns, the part of its way, `untold` where it turns and the driver's way is not told, each read off the scene; a state meets it where every gear is marked as it turns. A big gear with small ones round it stays on the handwriting sheet. The schema is 1.9.**
+- **The chain** turns by turns from the driver both ways up to a gap, past which every gear stands still; a gear apart from the chain is laid after a gap at its end, a column upright.
+- **The keys.** A place's part is its number, so the gears that turn like one are their places' parts; the ways' parts, `way-clockwise`, `way-anticlockwise`, `way-still`, are the panel's, which the drawing lays with the brief of the lesson.
+- **The drawing** of gears, `turn` and its handle waits for the lesson's brief: until then the engines, the sample and the handles' tests leave their vectors out.
+
+— *Why:* the topic `alternation` of `olympiad-tasks-1` has 10 tasks of gears ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)); 9 are a chain — in a row, a column or a zigzag, with a gap or one gear apart —, whose ways alternate along the chain as two things by turns do along a row, and which the line's numbered places lay as they are: the zigzag and the column change no rule, as `vertical` does not. So the lesson `alternation` stands on one kind, and the line's member, operation and goal are small and read off the scene, as the other keys of the topic are. Every task's solution says the ways along the chain, gear by gear, and its techniques are pointing and acting out, so the learner's move is a gear's way, and a lesson's step compares the state of the marks; a mark of still is how "not at all" is said. A driver whose way is not told still answers which gears turn like it, so the way is optional, and the question of another gear's way is then untold, an option the tasks give.
+
+— *Rejected:*
+- the gears as a mode of `dots`, points and segments for gears and their meshing — it would hold the big gear too, but only once `dots` is built, the lesson `alternation` on two kinds, and a graph's drawing for nine tasks that are a row;
+- every task of gears on the handwriting sheet — a chain with a gap is common in the topic, and the line already lays it;
+- the ways as things of Pip's box put on the gears by `fill` — a place holds one thing, so the gear and its way could not both be on it, and three looks of the box would be drawn before the brief;
+- the gears as things of the line, a look of a gear on each place — the questions read only which gears touch, and the look of a gear, its colour, teeth and letter, is the drawing's, which waits for the brief;
+- a goal that asks how many gears turn a way, beside `like` — "how many other gears turn clockwise too" is `like` of the driver, which turns clockwise;
+- a state met where the gear asked alone is marked — a step of a lesson that expects the chain acted out compares one state, and a gear's way is told only by the gears between it and the driver;
+- gears round a ring, and gears not in a chain — no task of grade 1 asks the one, and the big gear's star is one task, not a chain.
+
+— *Consequence:* `kinds/line/gears.ts`; `kinds/line/turn.ts`; `kinds/line/gears.test.ts`; `kinds/line/line.ts`; `kinds/line/schema.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/kind.test.ts`; `kinds/line/pattern.test.ts`; `kinds/line/vectors/alternation-*gear*.json`; `kinds/line/vectors/gears-*.json`; `drawing/line/sample.ts`; `drawing/line/sample.test.ts`; `drawing/line/layout.test.ts`; `docs/architecture.md`.

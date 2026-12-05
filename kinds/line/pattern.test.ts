@@ -474,7 +474,7 @@ describe("the schema of the goal", () => {
     for (const key of [0, 4, "unreachable", ["box-yellow"], ["box-blue-moon"]]) {
       expect(keyValid(key), JSON.stringify(key)).toBe(true);
     }
-    for (const key of [-1, "box-yellow", ["yellow"], ["box-a", "box-b"], [], ["box-Blue"]]) {
+    for (const key of [-1, "box-yellow", ["yellow"], ["box-a", "box-b"], ["box-Blue"]]) {
       expect(keyValid(key), JSON.stringify(key)).toBe(false);
     }
   });

@@ -1,0 +1,110 @@
+{
+  "description": "The task alternation-gears-pair-apart: five gears A to E in a row, A turning clockwise, a gap between C and D, D touching E. How many other gears turn like B? The key is 0, the task's key: nothing turns D, and D cannot turn E.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "gears": {
+        "driver": 1,
+        "way": "clockwise",
+        "apart": [3]
+      }
+    },
+    "operations": {
+      "turn": {}
+    },
+    "goal": {
+      "gears": {
+        "like": 2,
+        "count": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "turns": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": {
+            "at": 2,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 3,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 4,
+            "way": "still"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "still"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 5,
+            "way": "still"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "anticlockwise",
+            "3": "clockwise",
+            "4": "still",
+            "5": "still"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 0,
+    "asks": "value",
+    "witness": {
+      "with": [1, 3],
+      "against": [2],
+      "still": [4, 5]
+    }
+  }
+}

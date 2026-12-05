@@ -100,5 +100,9 @@ describe("what a vector draws", () => {
     expect(isDrawn({ scene: { line: { ...queue, story: [] }, operations: {} } })).toBe(false);
     expect(isDrawn({ scene: { line: queue, operations: { change: {} } } })).toBe(false);
     expect(things(vector({ line: queue, operations: { change: {} } })).size).toBe(0);
+    const chain = { places: 3, gears: { driver: 1 } };
+    expect(isDrawn({ scene: { line: chain, operations: {} } })).toBe(false);
+    expect(isDrawn({ scene: { line: chain, operations: { turn: {} } } })).toBe(false);
+    expect(things(vector({ line: chain, operations: { turn: {} } })).size).toBe(0);
   });
 });

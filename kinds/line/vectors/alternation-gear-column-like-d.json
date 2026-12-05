@@ -1,0 +1,91 @@
+{
+  "description": "The task alternation-gear-column-like-d: four gears A to D in a column, upright, each touching the next, the top gear A turning clockwise; the column's first place is its bottom, so D is place 1 and A place 4. Which gears turn the same way as D? The key is the part of place 3, gear B, the task's key.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "vertical": true,
+      "gears": {
+        "driver": 4,
+        "way": "clockwise"
+      }
+    },
+    "operations": {
+      "turn": {}
+    },
+    "goal": {
+      "gears": {
+        "like": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "turns": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": {
+            "at": 3,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "3": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 2,
+            "way": "clockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "2": "clockwise",
+            "3": "anticlockwise"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "at": 1,
+            "way": "anticlockwise"
+          }
+        },
+        "state": {
+          "posts": [],
+          "turns": {
+            "1": "anticlockwise",
+            "2": "clockwise",
+            "3": "anticlockwise"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["3"],
+    "asks": "parts",
+    "witness": {
+      "with": [2, 4],
+      "against": [1, 3],
+      "still": []
+    }
+  }
+}

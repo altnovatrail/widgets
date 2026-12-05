@@ -10,9 +10,10 @@ import type { Registry } from "./operation.js";
 import { order } from "./order.js";
 import { pattern } from "./pattern.js";
 import { post } from "./posts.js";
+import { gears, turn } from "./turn.js";
 
 export const registry: Registry = {
-  version: "1.8",
-  operations: [post, cut, jump, fill, choose, change],
-  goals: [counters, every, pattern, order, ends],
+  version: "1.9",
+  operations: [post, cut, jump, fill, choose, change, turn],
+  goals: [counters, every, pattern, order, ends, gears],
 };
