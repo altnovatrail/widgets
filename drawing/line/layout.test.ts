@@ -46,6 +46,7 @@ const line = (places: number, more: Partial<Line> = {}): Line => ({
   box: [],
   room: places,
   clues: [],
+  story: [],
   ...more,
 });
 

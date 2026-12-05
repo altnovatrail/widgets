@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R76.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R77.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1660,3 +1660,21 @@
 - a state met by the choice alone, or by the fills alone — a step of a lesson may expect either, and fills on the "?" are the fuller answer.
 
 — *Consequence:* `kinds/line/clues.ts`; `kinds/line/queue.ts`; `kinds/line/order.ts`; `kinds/line/order.test.ts`; `kinds/line/things.ts`; `kinds/line/line.ts`; `kinds/line/schema.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/kind.test.ts`; `kinds/line/vectors/ordering-*.json`; `kinds/line/vectors/order-*.json`; `drawing/line/sample.ts`; `drawing/line/layout.test.ts`; `docs/architecture.md`.
+
+## A queue that changes of `line`
+
+**R76. The changes of a queue — one leaves and those behind move up, one joins on the first empty place behind it, one passes the name just in front — are the line's story, `story`, read off the scene with no search: the goal `order` asks of the queue the story makes of the one the scene lays or the clues decide, its key a name's part of Pip's box or a place's number, its witness the line after each change; the operation `change` plays the same changes on the sheet, its state the queue, front first, under `queue`; a name that joins waits in Pip's box. The schema is 1.7.**
+- **The queue** is the names and "?" side by side from the first place that holds one, only empty places behind them; a story is played as the line is read where it lays every name, and by the goal on the queue the clues decide where "?" hide names, which they must decide whole.
+- **Meeting.** A queue the learner changed is the answer, met where it is the story's; with the queue as laid, the names put on the "?" or the thing chosen, as for names placed by clues.
+
+— *Why:* a task of a queue that changes asks who stands on a place or where a name stands once the changes are made, never how many changes, and the story is the statement's, not the learner's choice: read off the scene, the key is the task's, and the moves only replay it, so a hint and a walkthrough show the line after each change. A step of a lesson that expects the queue compares a state, so the state is the queue, which two orders of moves that make one queue share — the bear leaving before or after the frog passes. Kai, Ash and Rae are not on the picture: the box holds what a learner puts on the line, so a name that joins waits there and is taken to the end, and the drawing needs no place for it beyond the empty ones behind the queue. The clues of a race decide its queue before the pass, so the story is played on the one queue they give, with the derivation before it.
+
+— *Rejected:*
+- the changes as moves of the operation with a goal "the queue after the story", its key the fewest moves found by search — the task's key is a name or a place, not a count of moves, and the story would then be the goal's, which a scene with no goal could not show;
+- the story as a parameter of the goal — a scene with no goal, a step of a lesson, could not show it, as with the clues;
+- a name that joins as a thing of the scene behind the queue — it would stand in the queue already, and a gap before it would have to be read as none;
+- `change` on a queue with "?" — after a change the "?" and the names put on them no longer stand where the scene gave them; a lesson replays the story on a scene of the queue the clues decide;
+- a story over a queue the clues leave open, its answer told where every such queue agrees — no task of the course asks it, and it needs a search over every queue;
+- a state that keeps the changes made rather than the queue — two orders that make one queue would be two states.
+
+— *Consequence:* `kinds/line/story.ts`; `kinds/line/change.ts`; `kinds/line/story.test.ts`; `kinds/line/order.ts`; `kinds/line/clues.ts`; `kinds/line/line.ts`; `kinds/line/schema.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/vectors/ordering-*.json`; `kinds/line/vectors/queue-changes.json`; `kinds/line/vectors/story-*.json`; `drawing/line/sample.ts`; `docs/architecture.md`.

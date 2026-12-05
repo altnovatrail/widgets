@@ -3,7 +3,8 @@
 // graph's layers —; and the showings of the rule of a row read off the scene, the copies of its part
 // and the answer of its goal; all of the class solve. And the count of the posts or the gaps, of the
 // class show, from the module of show handles. A new operation of the registry comes with its
-// handle here and in the file of handles.
+// handle here and in the file of handles, once the drawing plays it: until then it stands in
+// `UNDRAWN` of sample.ts.
 import type { Json } from "../../cores/kind.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { moveHandle, solverHandle } from "../handles.js";

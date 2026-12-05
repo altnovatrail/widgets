@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.6/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.7/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -56,6 +56,11 @@
         },
         "choose": {
           "description": "Choose a thing of Pip's box by a tap, with no place chosen: the one chosen again lets it go; the line has a box; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "change": {
+          "description": "Change the queue the line lays — a name leaves, joins at the end from Pip's box, or passes the one just in front —, a queue of names given on places with no \"?\"; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         }
@@ -147,11 +152,11 @@
           "unevaluatedProperties": false
         },
         "order": {
-          "description": "A question of the queue the line's clues place, its answer read off the scene with no search by the core of constraints: \"who\", the name on a place, its part of Pip's box the key, which the box holds; \"where\", the place of a name, its number the key; \"untold\" where two queues that fit the clues answer apart. A state meets it where the names put on the \"?\" fit every clue and the answer is told, or, with none put there, the thing of the box chosen is the answer — the name, or for a place a card of its number.",
+          "description": "A question of the queue the line's clues place, its answer read off the scene with no search by the core of constraints: \"who\", the name on a place, its part of Pip's box the key, which the box holds; \"where\", the place of a name, its number the key; \"untold\" where two queues that fit the clues answer apart. Where the line tells a story, it asks of the queue the story makes of the one the clues decide or the scene lays. A state meets it where the queue the learner changed is the story's, where the names put on the \"?\" fit every clue and the answer is told, or, with neither, where the thing of the box chosen is the answer — the name, or for a place a card of its number.",
           "type": "object",
           "properties": {
             "who": {
-              "description": "The place whose name the goal asks: a \"?\" or a name's place.",
+              "description": "The place whose name the goal asks: a \"?\" or a name's place, or one the queue holds once its story is played.",
               "$ref": "#/$defs/place"
             },
             "where": {
@@ -308,6 +313,17 @@
           },
           "minItems": 1,
           "maxItems": 12
+        },
+        "story": {
+          "description": "The changes of the queue the statement tells, in its order, on an open line, which the goal of a queue plays after the clues: each name given on a place, hidden on a \"?\" or, for one that joins, waiting in Pip's box. A story the queue cannot play — a name that leaves or passes out of the queue, the first that passes, a name that joins in the queue or with no empty place behind it — is refused.",
+          "type": "array",
+          "items": {
+            "description": "A change.",
+            "$ref": "#/$defs/change",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
         }
       },
       "required": [
@@ -385,6 +401,23 @@
             "required": [
               "closed",
               "clues"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "A ring.",
+                "const": true
+              },
+              "story": {
+                "description": "A story given."
+              }
+            },
+            "required": [
+              "closed",
+              "story"
             ]
           }
         }
@@ -731,6 +764,50 @@
         }
       ]
     },
+    "change": {
+      "description": "A change of the queue, by the name it moves: the queue is the names side by side from the line's first place that holds a name or a \"?\", with only empty places behind it.",
+      "oneOf": [
+        {
+          "description": "The name leaves the queue, and those behind it move up a place.",
+          "type": "object",
+          "properties": {
+            "leaves": {
+              "description": "The name.",
+              "$ref": "#/$defs/thing-id"
+            }
+          },
+          "required": [
+            "leaves"
+          ]
+        },
+        {
+          "description": "The name, waiting in Pip's box, joins on the first empty place behind the queue.",
+          "type": "object",
+          "properties": {
+            "joins": {
+              "description": "The name.",
+              "$ref": "#/$defs/thing-id"
+            }
+          },
+          "required": [
+            "joins"
+          ]
+        },
+        {
+          "description": "The name swaps places with the one just in front of it.",
+          "type": "object",
+          "properties": {
+            "passes": {
+              "description": "The name.",
+              "$ref": "#/$defs/thing-id"
+            }
+          },
+          "required": [
+            "passes"
+          ]
+        }
+      ]
+    },
     "move": {
       "description": "A move: one member, named by the operation it plays, holding what a move of the operation holds.",
       "type": "object",
@@ -792,6 +869,11 @@
         "choose": {
           "description": "The thing of the box, by its ID.",
           "$ref": "#/$defs/thing-id"
+        },
+        "change": {
+          "description": "Change the queue.",
+          "$ref": "#/$defs/change",
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -848,6 +930,15 @@
               "type": "null"
             }
           ]
+        },
+        "queue": {
+          "description": "The names of the queue now, front first, from the queue's front place on.",
+          "type": "array",
+          "items": {
+            "description": "A name.",
+            "$ref": "#/$defs/thing-id"
+          },
+          "uniqueItems": true
         }
       },
       "required": [

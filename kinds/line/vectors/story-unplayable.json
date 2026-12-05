@@ -1,0 +1,42 @@
+{
+  "description": "Stories the queue cannot play, each refused at the first change it cannot make: the first passing, and a name that has left leaving again.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "things": {
+        "bus": {
+          "picture": "bus"
+        },
+        "ann": {
+          "picture": "girl",
+          "name": "Ann"
+        },
+        "bo": {
+          "picture": "boy",
+          "name": "Bo"
+        }
+      },
+      "holds": ["bus", "ann", "bo", null],
+      "story": [
+        {
+          "leaves": "bo"
+        },
+        {
+          "passes": "ann"
+        }
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/story/1/passes",
+        "message": "a name behind the first when it passes: the first passes nobody"
+      }
+    ]
+  }
+}

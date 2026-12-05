@@ -1,0 +1,103 @@
+{
+  "description": "The task ordering-cow-passes-kangaroo: the flag at the front, place 0, then the tiger, the monkey, the kangaroo and the cow; the cow passes the kangaroo. The goal asks the kangaroo's place, and the key is 4, the task's. The cow passing meets it; passing again puts the kangaroo back, which does not.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "things": {
+        "flag": {
+          "picture": "flag"
+        },
+        "tiger": {
+          "picture": "tiger",
+          "name": "Tiger"
+        },
+        "monkey": {
+          "picture": "monkey",
+          "name": "Monkey"
+        },
+        "kangaroo": {
+          "picture": "kangaroo",
+          "name": "Kangaroo"
+        },
+        "cow": {
+          "picture": "cow",
+          "name": "Cow"
+        },
+        "n3": {
+          "card": 3
+        },
+        "n1": {
+          "card": 1
+        },
+        "n2": {
+          "card": 2
+        },
+        "n4": {
+          "card": 4
+        }
+      },
+      "holds": ["flag", "tiger", "monkey", "kangaroo", "cow"],
+      "box": ["n3", "n1", "n2", "n4"],
+      "story": [
+        {
+          "passes": "cow"
+        }
+      ]
+    },
+    "operations": {
+      "choose": {},
+      "change": {}
+    },
+    "goal": {
+      "order": {
+        "where": "kangaroo"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "queue": ["tiger", "monkey", "kangaroo", "cow"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "passes": "cow"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["tiger", "monkey", "cow", "kangaroo"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "change": {
+            "passes": "kangaroo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["tiger", "monkey", "kangaroo", "cow"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "story": [["flag", "tiger", "monkey", "cow", "kangaroo"]]
+    }
+  }
+}

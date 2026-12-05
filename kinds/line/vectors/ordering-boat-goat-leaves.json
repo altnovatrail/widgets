@@ -1,0 +1,102 @@
+{
+  "description": "The task ordering-boat-goat-leaves: the boat at the front, place 0, then the duck, the koala, the panda and the goat; the goat goes off to play. The goal asks who is last, place 3 once the goat has gone, and the key is the panda, the task's. The goat leaving meets it; a tap on the panda meets it, on the goat not.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "things": {
+        "boat": {
+          "picture": "boat"
+        },
+        "duck": {
+          "picture": "duck",
+          "name": "Duck"
+        },
+        "koala": {
+          "picture": "koala",
+          "name": "Koala"
+        },
+        "panda": {
+          "picture": "panda",
+          "name": "Panda"
+        },
+        "goat": {
+          "picture": "goat",
+          "name": "Goat"
+        }
+      },
+      "holds": ["boat", "duck", "koala", "panda", "goat"],
+      "box": ["duck", "koala", "panda", "goat"],
+      "story": [
+        {
+          "leaves": "goat"
+        }
+      ]
+    },
+    "operations": {
+      "choose": {},
+      "change": {}
+    },
+    "goal": {
+      "order": {
+        "who": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "queue": ["duck", "koala", "panda", "goat"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "leaves": "goat"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["duck", "koala", "panda"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "goat"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "goat",
+          "queue": ["duck", "koala", "panda", "goat"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "panda"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "panda",
+          "queue": ["duck", "koala", "panda", "goat"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-panda"],
+    "asks": "parts",
+    "witness": {
+      "story": [["boat", "duck", "koala", "panda", null]]
+    }
+  }
+}

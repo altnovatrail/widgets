@@ -1,0 +1,122 @@
+{
+  "description": "The task ordering-frog-passes-bear-rests: the flag at the front, place 0, then the bear, the owl, the fox and the frog; the frog passes the fox, then the bear leaves the race. The goal asks who is last, place 3 after both, and the key is the fox, the task's, with the line after each change as its witness. The two changes in either order make one queue, one state, and each meets the goal.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "things": {
+        "flag": {
+          "picture": "flag"
+        },
+        "bear": {
+          "picture": "bear",
+          "name": "Bear"
+        },
+        "owl": {
+          "picture": "owl",
+          "name": "Owl"
+        },
+        "fox": {
+          "picture": "fox",
+          "name": "Fox"
+        },
+        "frog": {
+          "picture": "frog",
+          "name": "Frog"
+        }
+      },
+      "holds": ["flag", "bear", "owl", "fox", "frog"],
+      "box": ["frog", "fox", "owl", "bear"],
+      "story": [
+        {
+          "passes": "frog"
+        },
+        {
+          "leaves": "bear"
+        }
+      ]
+    },
+    "operations": {
+      "choose": {},
+      "change": {}
+    },
+    "goal": {
+      "order": {
+        "who": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "queue": ["bear", "owl", "fox", "frog"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "passes": "frog"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["bear", "owl", "frog", "fox"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "leaves": "bear"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["owl", "frog", "fox"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "change": {
+            "leaves": "bear"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["owl", "fox", "frog"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "passes": "frog"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["owl", "frog", "fox"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-fox"],
+    "asks": "parts",
+    "witness": {
+      "story": [["flag", "bear", "owl", "frog", "fox"], ["flag", "owl", "frog", "fox", null]]
+    }
+  }
+}

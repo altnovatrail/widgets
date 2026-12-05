@@ -4,7 +4,7 @@
 // that grows past what it needs.
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
-import { PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
+import { isDrawn, PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
 
 sampleOfEngines<Sampled>(
   new URL("../../kinds/line/vectors/", import.meta.url),
@@ -88,5 +88,17 @@ describe("what a vector draws", () => {
       "operation choose",
       "move choose",
     ]);
+  });
+
+  test("is nothing for a vector of an operation or a member of the line not drawn yet", () => {
+    const queue = {
+      places: 3,
+      things: { ann: { picture: "girl", name: "Ann" } },
+      holds: ["ann", null, null],
+    };
+    expect(isDrawn({ scene: { line: { places: 3 }, operations: { post: {} } } })).toBe(true);
+    expect(isDrawn({ scene: { line: { ...queue, story: [] }, operations: {} } })).toBe(false);
+    expect(isDrawn({ scene: { line: queue, operations: { change: {} } } })).toBe(false);
+    expect(things(vector({ line: queue, operations: { change: {} } })).size).toBe(0);
   });
 });

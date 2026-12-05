@@ -1,0 +1,142 @@
+{
+  "description": "The task ordering-balloon-queue-joins: the balloons at the front, place 0, then Tom, Ana, Eli and Zoe; Tom gets his balloon and goes, then Kai, waiting in Pip's box, joins the end. The goal asks Kai's place, and the key is 4, the task's, read off the scene with the line after each change as its witness. Played on the sheet, Tom leaving and Kai joining meet it; Kai cannot join the full queue before Tom goes; a tap on the card 4 meets it, on 3 not.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "things": {
+        "balloon": {
+          "picture": "balloon"
+        },
+        "tom": {
+          "picture": "boy",
+          "name": "Tom"
+        },
+        "ana": {
+          "picture": "girl",
+          "name": "Ana"
+        },
+        "eli": {
+          "picture": "boy",
+          "name": "Eli"
+        },
+        "zoe": {
+          "picture": "girl",
+          "name": "Zoe"
+        },
+        "kai": {
+          "picture": "boy",
+          "name": "Kai"
+        },
+        "n4": {
+          "card": 4
+        },
+        "n1": {
+          "card": 1
+        },
+        "n3": {
+          "card": 3
+        },
+        "n5": {
+          "card": 5
+        }
+      },
+      "holds": ["balloon", "tom", "ana", "eli", "zoe"],
+      "box": ["n4", "n1", "n3", "n5", "kai"],
+      "story": [
+        {
+          "leaves": "tom"
+        },
+        {
+          "joins": "kai"
+        }
+      ]
+    },
+    "operations": {
+      "choose": {},
+      "change": {}
+    },
+    "goal": {
+      "order": {
+        "where": "kai"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "queue": ["tom", "ana", "eli", "zoe"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "leaves": "tom"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["ana", "eli", "zoe"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "joins": "kai"
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["ana", "eli", "zoe", "kai"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "change": {
+            "joins": "kai"
+          }
+        },
+        "refused": "full"
+      },
+      {
+        "move": {
+          "choose": "n4"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n4",
+          "queue": ["tom", "ana", "eli", "zoe"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "n3"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n3",
+          "queue": ["tom", "ana", "eli", "zoe"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "story": [["balloon", "ana", "eli", "zoe", null], ["balloon", "ana", "eli", "zoe", "kai"]]
+    }
+  }
+}

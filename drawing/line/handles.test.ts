@@ -33,6 +33,7 @@ import { lineHandles } from "./handles.ts";
 import { layout } from "./layout.ts";
 import { picture, stageParts } from "./picture.ts";
 import type { Copy } from "./rule.ts";
+import { isDrawn, UNDRAWN } from "./sample.ts";
 import * as show from "./show.ts";
 import type { Counting, Showings } from "./showing.ts";
 import { lineWidget } from "./widget.ts";
@@ -113,7 +114,7 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
 
 const vectors = vectorsWithStart<Scene, State, Move>(
   new URL("../../kinds/line/vectors/", import.meta.url),
-);
+).filter(({ vector }) => isDrawn(vector));
 const vector = (name: string) =>
   vectors.find((v) => v.name === name)?.vector as Vector<Scene, State, Move>;
 /** The scene of any scene vector, by its file name without `.json`, a vector with no start among them. */
@@ -155,7 +156,9 @@ describe("the arguments of the handles of line", () => {
         vector.sequences.flat().map((step) => Object.keys(step.move)[0]),
       ),
     );
-    const operations = registry.operations.map((operation) => operation.name);
+    const operations = registry.operations
+      .map((operation) => operation.name)
+      .filter((name) => !UNDRAWN.includes(name));
     for (const operation of operations) expect(moved, operation).toContain(operation);
     const moveHandles = lineHandles.filter(
       (handle) => handle.class === "solve" && !handle.name.startsWith("show_"),

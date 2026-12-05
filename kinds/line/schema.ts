@@ -11,6 +11,7 @@ import { cluesSchema } from "./clues.js";
 import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import type { Registry, Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
+import { storySchema } from "./story.js";
 import { idPattern, thingsSchema } from "./things.js";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
@@ -49,6 +50,7 @@ export function lineSchema(registry: Registry): Schema {
   }
   const things = thingsSchema(maxPlaces);
   const clues = cluesSchema(maxPlaces);
+  const story = storySchema();
 
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
@@ -144,6 +146,7 @@ export function lineSchema(registry: Registry): Schema {
           posts: places("The places a post stands on at the scene's start, each once."),
           ...things.members,
           clues: clues.member,
+          story: story.member,
         },
         required: ["places"],
         dependentRequired: { sides: ["closed"] },
@@ -184,10 +187,20 @@ export function lineSchema(registry: Registry): Schema {
               required: ["closed", "clues"],
             },
           },
+          {
+            not: {
+              properties: {
+                closed: { description: "A ring.", const: true },
+                story: { description: "A story given." },
+              },
+              required: ["closed", "story"],
+            },
+          },
         ],
       },
       ...things.defs,
       ...clues.defs,
+      ...story.defs,
       move: {
         description:
           "A move: one member, named by the operation it plays, holding what a move of the operation holds.",

@@ -8,6 +8,7 @@
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import type { Schema } from "./operation.js";
+import type { Change } from "./story.js";
 import { ASKED, type Held, idPattern, type Thing } from "./things.js";
 
 /** The most clues a line gives. */
@@ -54,14 +55,21 @@ export interface Frame {
   readonly things: ReadonlyMap<string, Thing>;
   readonly holds: readonly Held[] | null;
   readonly box: readonly string[];
+  /** The changes of the queue, in the story's order; none where left out. */
+  readonly story?: readonly Change[];
 }
 
-const named = (frame: Frame, id: string | null): boolean => {
+/** Whether a thing of the line, by its ID, is a name: a picture with a name. */
+export const named = (frame: Pick<Frame, "things">, id: string | null): boolean => {
   const thing = id === null ? undefined : frame.things.get(id);
   return thing !== undefined && "name" in thing && thing.name !== undefined;
 };
 
-/** The names given on places, each with its place, in place order, and the names hidden in the box. */
+/**
+ * The names given on places, each with its place, in place order, and the names hidden in the box:
+ * those no place holds and the story does not first name joining the queue's end — such a name
+ * waits in the box; one hidden on a "?" may leave and join again.
+ */
 export function namesOf(frame: Frame): { given: [string, number][]; hidden: string[] } {
   const given: [string, number][] = [];
   (frame.holds ?? []).forEach((held, i) => {
@@ -70,6 +78,11 @@ export function namesOf(frame: Frame): { given: [string, number][]; hidden: stri
     }
   });
   const on = new Set(given.map(([id]) => id));
+  const mentioned = new Set<string>();
+  for (const change of frame.story ?? []) {
+    if (!mentioned.has(change.name) && change.form === "joins") on.add(change.name);
+    mentioned.add(change.name);
+  }
   return { given, hidden: frame.box.filter((id) => named(frame, id) && !on.has(id)) };
 }
 

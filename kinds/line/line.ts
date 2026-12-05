@@ -5,11 +5,12 @@
 // task's predicate use the numbers the statement uses; the length between two places is their
 // count of gaps times the spacing, in the statement's own unit — metres, steps, minutes. The things
 // the places hold and Pip's box are the line's too, read by things.ts, and so are the clues that
-// place names on them, read by clues.ts.
+// place names on them, read by clues.ts, and the story that changes their queue, read by story.ts.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { type Clue, type Frame, readClues } from "./clues.js";
+import { type Change, readStory } from "./story.js";
 import { readThings, type Things } from "./things.js";
 
 /** The most places a line holds: the numbers from 0 to 100 among them. */
@@ -42,6 +43,8 @@ export interface Line extends Things {
   readonly posts: readonly number[];
   /** The clues that place the names of a queue on the line, in the scene's order; none where left out. */
   readonly clues: readonly Clue[];
+  /** The changes of the queue the statement tells, in its order; none where left out. */
+  readonly story: readonly Change[];
 }
 
 /** A state of the kind: the posts under "posts", and a member for each operation that keeps one. */
@@ -160,7 +163,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     ["places"],
     [
       ...["first", "spacing", "vertical", "closed", "sides", "posts", "things", "holds", "box"],
-      ...["room", "clues"],
+      ...["room", "clues", "story"],
     ],
   );
   if (o === undefined) {
@@ -204,9 +207,16 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
   if (things === undefined) {
     return undefined;
   }
-  const frame: Frame = { places, first, closed, ...things };
+  const bare: Frame = { places, first, closed, ...things };
+  const story =
+    o.story === undefined ? [] : readStory(o.story, bare, pointer(path, "story"), errors);
+  const frame: Frame = { ...bare, story: story ?? [] };
+  // A story refused leaves the names that join unknown: the clues, which count the names hidden,
+  // are not read, so that their errors are their own.
   const clues =
-    o.clues === undefined ? [] : readClues(o.clues, frame, pointer(path, "clues"), errors);
+    o.clues === undefined || story === undefined
+      ? []
+      : readClues(o.clues, frame, pointer(path, "clues"), errors);
   const line: Line = {
     places,
     first,
@@ -216,13 +226,14 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     sides,
     posts: [],
     clues: [],
+    story: [],
     ...things,
   };
   const posts =
     o.posts === undefined ? [] : readPlaces(line, o.posts, pointer(path, "posts"), errors);
-  return posts === undefined || clues === undefined || errors.length > before
+  return posts === undefined || clues === undefined || story === undefined || errors.length > before
     ? undefined
-    : { ...line, posts, clues };
+    : { ...line, posts, clues, story };
 }
 
 /**

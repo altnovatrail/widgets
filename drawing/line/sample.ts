@@ -36,6 +36,25 @@ export const PLAYED_AT = 640;
 
 const members = (value: unknown): Record<string, unknown> => (isObject(value) ? value : {});
 
+/**
+ * The operations and the members of the line that the drawing does not draw or play yet: until it
+ * does, the engines, the sample and the handles' tests leave out every vector whose scene allows
+ * such an operation or names such a member, and its moves have no handle; `just look` and the
+ * author's page still lay such a vector, as a line with none of them. Both lists are empty once
+ * the drawing draws every operation of the registry and every member of the line.
+ */
+export const UNDRAWN: readonly string[] = ["change"];
+export const UNDRAWN_MEMBERS: readonly string[] = ["story"];
+
+/** Whether the drawing draws every operation the vector's scene allows and every member of its line. */
+export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
+  const scene = members(vector.scene);
+  return (
+    Object.keys(members(scene.operations)).every((name) => !UNDRAWN.includes(name)) &&
+    Object.keys(members(scene.line)).every((name) => !UNDRAWN_MEMBERS.includes(name))
+  );
+};
+
 // A member of the line that draws something, beside its count of places: a value other than the
 // one it takes where it is left out.
 const drawn = (name: string, value: unknown): boolean =>
@@ -56,7 +75,7 @@ const drawn = (name: string, value: unknown): boolean =>
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined) return found;
+  if (vector.start === undefined || !isDrawn(vector)) return found;
   const read = line.read(vector.scene);
   if (!read.ok) return found;
   const scene = members(vector.scene);
