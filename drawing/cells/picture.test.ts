@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Scene } from "../../kinds/cells/kind.ts";
+import { registry } from "../../kinds/cells/registry.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { type Place, paperExtent, picture, placeLook } from "./picture.ts";
 import { written } from "./tableNumbers.ts";
@@ -365,7 +366,7 @@ describe("the widget of cells", () => {
   test("gives the shell the kind, its schema's version and a camera", () => {
     const drawing = {};
     const widget = cellsWidget(() => drawing as never);
-    expect(widget).toMatchObject({ name: "cells", version: "3.11", camera: true });
+    expect(widget).toMatchObject({ name: "cells", version: registry.version, camera: true });
     expect(widget.rules).toBe(cells);
     expect(widget.drawing({} as never)).toBe(drawing);
   });
