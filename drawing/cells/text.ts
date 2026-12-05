@@ -52,6 +52,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "all-laid": "Every figure is on the sheet already.",
     "not-laid": "No figure lies on that cell.",
     "no-figures": "The figures are not on the sheet.",
+    "no-rectangle": "The rectangle is not on the sheet.",
+    "rectangle hole": "A rectangle cannot go over a hole.",
   },
   ru: {
     hole: "На дырку ничего не ложится.",
@@ -84,6 +86,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "all-laid": "Все фигуры уже на листе.",
     "not-laid": "На этой клетке нет фигуры.",
     "no-figures": "Фигур нет на листе.",
+    "no-rectangle": "Прямоугольника нет на листе.",
+    "rectangle hole": "Прямоугольник не может проходить через дырку.",
   },
 };
 
@@ -131,6 +135,14 @@ const words = {
     figureTurns: "Enter on a figure lifts it, R turns it, F turns it over.",
     layHow:
       "Tap the figure's other cells, or press Enter on them, then once more on one of them to lay it.",
+    framed: "in the rectangle",
+    rectangleKeys:
+      "Enter on a cell, then Enter on the opposite corner, draws a rectangle; Escape lets the first corner go.",
+    rectangleShift:
+      "Shift and Enter on a cell, then Shift and Enter on the opposite corner, draw a rectangle; Escape lets the first corner go.",
+    cornerHow: "Tap the opposite corner, or press Enter on it, to draw the rectangle.",
+    cornerShift: "Press Shift and Enter on the opposite corner to draw the rectangle.",
+    redraw: "This rectangle does not meet the goal: draw it again.",
     distance: (n: number) => (n === 0 ? "The goal is reached." : `Moves to the goal: ${n}`),
     unreachable: "The goal can no longer be reached.",
     counted: (n: number) =>
@@ -184,6 +196,15 @@ const words = {
     figureTurns: "Enter на фигуре снимает её, R поворачивает, F переворачивает.",
     layHow:
       "Коснись остальных клеток фигуры или нажми на них Enter, потом ещё раз на одной из них, чтобы положить её.",
+    framed: "в прямоугольнике",
+    rectangleKeys:
+      "Enter на клетке, потом Enter на противоположном углу рисуют прямоугольник; Escape отпускает первый угол.",
+    rectangleShift:
+      "Shift с Enter на клетке, потом Shift с Enter на противоположном углу рисуют прямоугольник; Escape отпускает первый угол.",
+    cornerHow:
+      "Коснись противоположного угла или нажми на нём Enter, чтобы нарисовать прямоугольник.",
+    cornerShift: "Нажми Shift с Enter на противоположном углу, чтобы нарисовать прямоугольник.",
+    redraw: "Этот прямоугольник не подходит: нарисуй его заново.",
     distance: (n: number) => (n === 0 ? "Цель достигнута." : `Ходов до цели: ${n}`),
     unreachable: "Цели отсюда уже не достичь.",
     counted: (n: number) =>
@@ -222,6 +243,7 @@ export function placeLabel(place: Place, picture: Picture, lang: Language): stri
     parts.push(`${said.cut}: ${place.cut.map((toward) => said.toward[toward]).join(", ")}`);
   }
   if (place.covered) parts.push(said.covered);
+  if (place.framed) parts.push(said.framed);
   if (place.punched) parts.push(said.punched);
   if (place.onPath) parts.push(said.onPath);
   if (place.goal) parts.push(said.aim[picture.aim]);
@@ -254,9 +276,12 @@ export function lineLabel(vertical: boolean, k: number, lang: Language): string 
     : said.horizontal(letters[k - 1] as string, letters[k] as string);
 }
 
-/** What the drawing says of a move the rules refused, by the rules' short code. */
-export function refusal(reason: string, lang: Language): string {
-  return reasons[lang][reason] ?? words[lang].refused;
+/**
+ * What the drawing says of a move the rules refused, by the rules' short code and, where the code
+ * means something of its own for it, the move's operation.
+ */
+export function refusal(reason: string, lang: Language, operation?: string): string {
+  return reasons[lang][`${operation} ${reason}`] ?? reasons[lang][reason] ?? words[lang].refused;
 }
 
 /** A row's letter, counted from 0. */

@@ -241,6 +241,29 @@
       "class": "solve"
     },
     {
+      "name": "rectangle",
+      "description": "Draw a rectangle along the lines of the grid by two cells at its opposite corners, in either order, as the learner would; it takes the place of the rectangle drawn before. Only where the scene allows a rectangle; refused where it would go over a hole. The learner can undo it.",
+      "inputSchema": {
+        "description": "The rectangle's opposite corners.",
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "A cell at one corner, named by its row's letter from the top and its column's number from the left, as \"B3\".",
+            "type": "string",
+            "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6])$"
+          },
+          "to": {
+            "description": "The cell at the opposite corner, named as from is; the same cell, for a rectangle of one cell.",
+            "type": "string",
+            "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6])$"
+          }
+        },
+        "required": ["from", "to"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "polyomino_lay",
       "description": "Lay a figure on the cells it covers, as the learner would: one of the scene's shapes, turned or turned over only as the scene allows, or any shape of the scene's count of cells joined by their sides. Only where the scene allows figures; refused on a hole, over another figure, for cells of no shape the scene gives, or once as many figures lie as the scene has. The learner can undo it.",
       "inputSchema": {

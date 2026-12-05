@@ -1,6 +1,7 @@
 // The sheet on the canvas as it plays, worked out apart from the document: the flap a fold or a drag
 // turns and the paint that comes on, the piece chosen, dragged or going to its cell, the figures
-// laid, carried or being drawn, the path drawn on from its end, what a pointer touches through the
+// laid, carried or being drawn, the path drawn on from its end, the rectangle being drawn from its
+// first corner, what a pointer touches through the
 // inverse ray — a side to cut among them —, and the parts' boxes. The eye and the framing are
 // `tableEye.ts`'s; what an operation lays and plays is its own module's. Time is the caller's, in
 // milliseconds: the canvas's module gives each frame the time it is drawn at and replays the list
@@ -8,7 +9,7 @@
 import type { Move } from "../../kinds/cells/kind.js";
 import type { DrawnPart } from "../../shell/widget.js";
 import { type GridLine, gridLine } from "./geometry.js";
-import { figureTap, type Side, type Toward, tabSide, tap } from "./gesture.js";
+import { cornerTap, figureTap, type Side, type Toward, tabSide, tap } from "./gesture.js";
 import { inked, type Picture, paperExtent, placeLook } from "./picture.js";
 import type { Mark, TurnTo } from "./showing.js";
 import { advance, dragFlap, type Flap, folding, inkProgress, release, SPRING } from "./spring.js";
@@ -44,6 +45,7 @@ import {
 import { aside, COUNTER, type Written, written } from "./tableNumbers.js";
 import { follows, PATH, pathAsked, pathLine } from "./tablePath.js";
 import { pieceSpots, piecesAt, type Slide, slideTime } from "./tablePieces.js";
+import { rectanglesOf, spanned } from "./tableRectangle.js";
 import { nearSide } from "./tableSides.js";
 import { type Language, lineLabel, pieceLabel, placeLabel } from "./text.js";
 
@@ -54,7 +56,9 @@ import { type Language, lineLabel, pieceLabel, placeLabel } from "./text.js";
  * flap, where the scene cuts; a drag across cells, where the scene lays figures; a figure carried
  * from a cell of it to another cell, or off the sheet; the path drawn on by a drag from its end,
  * step by step until the rules refuse one, or its last step, which this drag drew, taken back by
- * the shell's undo; the eye turned by a drag begun off the sheet, which moves every part.
+ * the shell's undo; a rectangle drawn by a drag from a cell to the cell it is let go on, where
+ * the scene draws rectangles and lays no figures; the eye turned by a drag begun off the sheet,
+ * which moves every part.
  */
 export type Touch =
   | { readonly kind: "fold"; readonly line: GridLine; readonly side: Side }
@@ -70,6 +74,7 @@ export type Touch =
   | { readonly kind: "back" }
   | { readonly kind: "lay"; readonly cells: readonly number[] }
   | { readonly kind: "carry"; readonly from: number; readonly to?: number }
+  | { readonly kind: "rectangle"; readonly from: number; readonly to: number }
   | { readonly kind: "turn" };
 
 /** One frame: what the canvas draws, whether the parts move, and whether more frames are wanted. */
@@ -97,7 +102,8 @@ interface Turning {
 // be a drag, where on the table it is now, and the cells it has passed, each once, in order; for a
 // drag from the path's end, how many steps it drew and may take back, each step it asked, by its
 // cells, so that a refusal is said once, and whether it asked a step back not yet taken; for a
-// press on a figure laid, the figure's cells, which a drag carries.
+// press on a figure laid, the figure's cells, which a drag carries; whether it has been over a cell
+// other than its own, without which a drag that draws a rectangle is a tap wavering.
 interface Pressed {
   readonly at: Vec2;
   readonly from: Vec3;
@@ -111,6 +117,7 @@ interface Pressed {
   readonly asked: Set<string>;
   backing: boolean;
   readonly passed: number[];
+  left: boolean;
 }
 
 /** The sheet on the canvas: the state the shell gave, what the canvas shows of it, the eye and the flap. */
@@ -136,6 +143,13 @@ export class TablePlay {
   #dropped?: { readonly name: string; readonly at: Vec3 };
   // The cells of the figure being drawn by taps or keys, in the order they were added.
   #hand: readonly number[] = [];
+  // The rectangle's first corner, taken by a tap or a key, whose opposite corner comes next.
+  #corner?: number;
+  /**
+   * The keyboard's cell while the canvas has the focus: the rectangle being drawn from a first
+   * corner reaches it, so that the arrows draw it on live.
+   */
+  cursor?: number;
   /** Every change is laid at once: the eye jumps, the flap is pressed, the paint is on. */
   reduced = false;
   /** How the light falls on the flap, as the theme's look has it. */
@@ -203,6 +217,7 @@ export class TablePlay {
     this.#slide = undefined;
     this.#dropped = undefined;
     this.#hand = [];
+    this.#corner = undefined;
     this.#eye.restart();
   }
 
@@ -211,10 +226,19 @@ export class TablePlay {
     return this.#hand;
   }
 
-  /** Lets the figure being drawn by taps or keys go: whether there was one. */
+  /** The rectangle's first corner, taken by a tap or a key, if any. */
+  get corner(): number | undefined {
+    return this.#corner;
+  }
+
+  /**
+   * Lets the figure being drawn by taps or keys go, and the rectangle's first corner: whether there
+   * was either.
+   */
   dropHand(): boolean {
-    const had = this.#hand.length > 0;
+    const had = this.#hand.length > 0 || this.#corner !== undefined;
     this.#hand = [];
+    this.#corner = undefined;
     return had;
   }
 
@@ -242,8 +266,10 @@ export class TablePlay {
     this.#dropped = undefined;
     this.#selected = undefined;
     this.#slide = undefined;
-    // A figure being drawn by taps is let go by any change of the state, and by a refusal.
+    // A figure being drawn by taps, or a rectangle's first corner, is let go by any change of the
+    // state, and by a refusal.
     this.#hand = [];
+    this.#corner = undefined;
     this.#picture = picture;
     this.#pressed = undefined;
     if (drawing !== undefined && follows(drawing, before.path?.cells, picture.path?.cells)) {
@@ -384,21 +410,71 @@ export class TablePlay {
    * A tap on a cell, on the piece it touched where it touched one, near the side it names: the move
    * it makes, or none, the piece chosen then kept for the next tap, and the cell added to the figure
    * being drawn by taps; on a scene that cuts, whether the tap named no side, so that the drawing
-   * says how to cut; whether the tap began a figure, so that it says how to lay one.
+   * says how to cut; whether the tap began a figure, so that it says how to lay one; whether it
+   * took the rectangle's first corner, so that it says how to draw one.
    */
   tapCell(
     index: number,
     piece?: string,
     near?: Toward,
-  ): { readonly move?: Move; readonly how?: true; readonly began?: true } {
-    const tapped = tap(this.#picture, this.#selected, index, piece, near, this.#hand);
+  ): {
+    readonly move?: Move;
+    readonly how?: true;
+    readonly began?: true;
+    readonly cornered?: true;
+  } {
+    const tapped = tap(this.#picture, this.#selected, index, piece, near, this.#hand, this.#corner);
     this.#selected = tapped.move === undefined ? tapped.selected : undefined;
     if (tapped.hand !== undefined) this.#hand = tapped.hand;
+    this.#corner = tapped.corner;
     return {
       ...(tapped.move === undefined ? {} : { move: tapped.move }),
       ...(tapped.how === undefined ? {} : { how: tapped.how }),
       ...(tapped.hand?.length === 1 ? { began: true } : {}),
+      ...(tapped.corner === undefined ? {} : { cornered: true }),
     };
+  }
+
+  /**
+   * Shift and Enter on a cell where the scene draws rectangles and lays no figures: the rectangle
+   * from the first corner taken to the cell, or the cell taken as its first corner, and whether it
+   * was; undefined where the scene draws no rectangles. The piece chosen is let go.
+   */
+  rectangleCell(index: number): { readonly move?: Move; readonly cornered?: true } | undefined {
+    const tapped = cornerTap(this.#picture, index, this.#corner);
+    if (tapped === undefined) return undefined;
+    this.#selected = undefined;
+    this.#corner = tapped.corner;
+    return {
+      ...(tapped.move === undefined ? {} : { move: tapped.move }),
+      ...(tapped.corner === undefined ? {} : { cornered: true }),
+    };
+  }
+
+  // Whether a drag from a cell draws a rectangle: on a scene that draws rectangles and lays no
+  // figures, a press on no piece and no figure.
+  #framing(pressed: Pressed): boolean {
+    const { operations } = this.#picture;
+    return (
+      operations.has("rectangle") &&
+      !operations.has("polyomino") &&
+      pressed.piece === undefined &&
+      pressed.carry === undefined
+    );
+  }
+
+  // The rectangle being drawn: by a drag, from the cell it went down on to the cell under the
+  // finger, none while the finger is off the sheet; else from the first corner taken to the
+  // keyboard's cell, or the corner alone.
+  #rectangleHand() {
+    const { rows, cols } = this.#picture;
+    const pressed = this.#pressed;
+    if (pressed?.lifted === true && this.#framing(pressed)) {
+      const to = cellAt(rows, cols, pressed.to);
+      return to === undefined ? undefined : spanned(cols, pressed.index, to);
+    }
+    const corner = this.#corner;
+    return corner === undefined ? undefined : spanned(cols, corner, this.cursor ?? corner);
   }
 
   /**
@@ -575,6 +651,7 @@ export class TablePlay {
       pieces,
       ...(path === undefined ? {} : { path }),
       ...(figures.length === 0 ? {} : { figures }),
+      rectangles: rectanglesOf(this.#picture.rectangle, this.#rectangleHand()),
     };
   }
 
@@ -722,6 +799,7 @@ export class TablePlay {
         asked: new Set(),
         backing: false,
         passed: [index],
+        left: false,
       };
     } else this.#eye.press(point);
     return undefined;
@@ -773,9 +851,15 @@ export class TablePlay {
     pressed.lifted = true;
     passing(shown.rows, shown.cols, pressed.to, to, pressed.passed);
     pressed.to = to;
+    if (cellAt(shown.rows, shown.cols, to) !== pressed.index) pressed.left = true;
     // A piece or a figure follows the finger; where the scene lays figures, a drag draws one, and
-    // lifts no flap: a fold goes by its tab or its key.
-    if (pressed.piece !== undefined || shown.operations.has("polyomino")) return true;
+    // where it draws rectangles, one, and lifts no flap: a fold goes by its tab or its key.
+    if (
+      pressed.piece !== undefined ||
+      shown.operations.has("polyomino") ||
+      shown.operations.has("rectangle")
+    )
+      return true;
     const chosen = chooseLine(shown.rows, shown.cols, shown.lines, pressed.from, to);
     const turning = this.#turning?.flap.turn.phase === "drag" ? this.#turning : undefined;
     const dragged = dragFlap(turning?.flap, chosen, (now - pressed.t) / 1000);
@@ -794,7 +878,9 @@ export class TablePlay {
    * onto another cell goes there; a figure carried is let go on the cell under the finger, or off
    * the sheet; a flap turned past half is the fold along its line, the flap laid
    * on by the spring as the fold is shown; one short of half springs back, or goes at once with
-   * reduced motion; a drag that lifted no flap, where the scene lays figures, is a figure laid on
+   * reduced motion; a drag where the scene draws rectangles and lays no figures is the rectangle
+   * from the cell it went down on to the cell it is let go on, and none let go off the sheet; a drag
+   * that lifted no flap, where the scene lays figures, is a figure laid on
    * the cells it passed, and where it cuts, a cut from the cell it started on to the cell it ends
    * on, or off the sheet. A tap where the scene cuts names the side it went down nearest. A press
    * off the sheet asks nothing: its drag turned the eye as it went, and its tap is none.
@@ -804,7 +890,9 @@ export class TablePlay {
     const pressed = this.#pressed;
     this.#pressed = undefined;
     if (pressed === undefined) return undefined;
-    if (!pressed.lifted) {
+    // A drag that draws a rectangle and never left its cell is a tap: a finger wavering on a cell
+    // takes a corner, and draws no rectangle of one cell over the one drawn.
+    if (!pressed.lifted || (this.#framing(pressed) && !pressed.left)) {
       const { rows, cols, operations } = this.#picture;
       const near = operations.has("cut")
         ? nearSide(rows, cols, pressed.index, pressed.from)
@@ -836,6 +924,13 @@ export class TablePlay {
       return index === undefined
         ? { kind: "carry", from: pressed.index }
         : { kind: "carry", from: pressed.index, to: index };
+    }
+    if (this.#framing(pressed)) {
+      const { rows, cols } = this.#picture;
+      const index = cellAt(rows, cols, pressed.to);
+      return index === undefined
+        ? undefined
+        : { kind: "rectangle", from: pressed.index, to: index };
     }
     const turning = this.#turning;
     if (turning === undefined || turning.flap.turn.phase !== "drag") {

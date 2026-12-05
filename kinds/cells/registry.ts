@@ -3,7 +3,7 @@
 import { bishop, bishopOn, bishopReach } from "./bishop.js";
 import { counter, counterIn, counterMissed } from "./counter.js";
 import { cellsApart, cut, cutWays, nodes, parts, sides } from "./cut.js";
-import { area, perimeter } from "./figure.js";
+import { area, cellsBeside, perimeter } from "./figure.js";
 import { fold } from "./fold.js";
 import { paperHoles } from "./holes.js";
 import { knight, knightOn } from "./knight.js";
@@ -22,13 +22,27 @@ import {
   polyominoShapes,
   polyominoTilings,
 } from "./polyomino.js";
+import { rectangle, rectangleAreaPerimeter } from "./rectangle.js";
 import { sieve, sieveLeast } from "./sieve.js";
 import { step, stepOn, stepReach } from "./step.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "3.2",
-  operations: [fold, paint, step, knight, bishop, paper, counter, sieve, path, cut, polyomino],
+  version: "3.4",
+  operations: [
+    fold,
+    paint,
+    step,
+    knight,
+    bishop,
+    paper,
+    counter,
+    sieve,
+    path,
+    cut,
+    polyomino,
+    rectangle,
+  ],
   goals: [
     allPainted,
     cellsPainted,
@@ -42,6 +56,8 @@ export const registry: Registry = {
     paperHoles,
     perimeter,
     area,
+    cellsBeside,
+    rectangleAreaPerimeter,
     numberAt,
     counterIn,
     counterMissed,

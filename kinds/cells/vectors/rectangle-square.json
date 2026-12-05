@@ -1,0 +1,100 @@
+{
+  "description": "The goal that asks a square: on a sheet of 5 by 5, a rectangle of 4 by 4 has 16 cells inside and 16 sides of cells round its edge, and 3 by 6 does not fit, so the key is 4 and 4. A square of 3 by 3 and a rectangle of 4 by 5 do not meet it.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 5
+    },
+    "operations": {
+      "rectangle": {}
+    },
+    "goal": {
+      "rectangle_area_perimeter": {
+        "square": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "rectangle": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "rectangle": {
+            "from": "B2",
+            "to": "E5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "B2",
+            "to": "E5"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "rectangle": {
+            "from": "A1",
+            "to": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "A1",
+            "to": "C3"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "rectangle": {
+            "from": "A1",
+            "to": "D5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "A1",
+            "to": "D5"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [4, 4],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "rectangle": {
+            "from": "A1",
+            "to": "D4"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "rectangle": {
+          "from": "A1",
+          "to": "D4"
+        }
+      }
+    ]
+  }
+}

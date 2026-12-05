@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.2/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.4/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -266,6 +266,11 @@
               "maximum": 676
             }
           },
+          "unevaluatedProperties": false
+        },
+        "rectangle": {
+          "description": "A rectangle drawn along the lines of the grid, by two cells at its opposite corners, never over a hole; drawn again, it takes the place of the one before.",
+          "type": "object",
           "unevaluatedProperties": false
         }
       },
@@ -543,6 +548,42 @@
           "required": [
             "color"
           ],
+          "unevaluatedProperties": false
+        },
+        "cells_beside": {
+          "description": "One cell at least carries the colour, as many as cells names where it names them; the key is the greatest count of the cells that share a whole side with one of them and do not carry the colour, a wall on the side too, each cell once and a hole never.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour of the cells the others lie beside.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            },
+            "cells": {
+              "description": "How many cells carry the colour; any number where it is left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 676
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "rectangle_area_perimeter": {
+          "description": "A rectangle is drawn with as many cells inside as sides of cells round its edge, a square or not where square says; the key is its sides, the shorter first. The scene allows the operation rectangle, and only rectangles of one pair of sides that meet the goal lie on its sheet with no hole.",
+          "type": "object",
+          "properties": {
+            "square": {
+              "description": "Whether the rectangle is a square, true, or not one, false; either where it is left out.",
+              "type": "boolean"
+            }
+          },
           "unevaluatedProperties": false
         },
         "number_at": {
@@ -1106,6 +1147,25 @@
           "minProperties": 1,
           "maxProperties": 1,
           "unevaluatedProperties": false
+        },
+        "rectangle": {
+          "description": "Draw a rectangle by two cells at its opposite corners, in either order.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "A cell at one corner of the rectangle.",
+              "$ref": "#/$defs/cell"
+            },
+            "to": {
+              "description": "The cell at the opposite corner; the same cell, for a rectangle of one cell.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -1231,6 +1291,34 @@
             "minItems": 1,
             "uniqueItems": true
           }
+        },
+        "rectangle": {
+          "description": "The rectangle drawn, or null before one is.",
+          "oneOf": [
+            {
+              "description": "No rectangle is drawn yet.",
+              "const": null
+            },
+            {
+              "description": "The rectangle drawn, by its top left cell and its bottom right one.",
+              "type": "object",
+              "properties": {
+                "from": {
+                  "description": "The rectangle's top left cell.",
+                  "$ref": "#/$defs/cell"
+                },
+                "to": {
+                  "description": "The rectangle's bottom right cell.",
+                  "$ref": "#/$defs/cell"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ]
+            }
+          ],
+          "unevaluatedProperties": false
         }
       },
       "required": [
@@ -1238,7 +1326,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: a whole number, whatever the goal asks — the fewest moves, a count, a maximum or a minimum —, or unreachable, where no state meets the goal.",
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number — the fewest moves, a count, a maximum or a minimum —, unreachable, where no state meets the goal, or the measures a goal asks of a state that meets it, in the goal's own form.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",
@@ -1249,6 +1337,18 @@
         {
           "description": "No state of the scene's state graph meets the goal.",
           "const": "unreachable"
+        },
+        {
+          "description": "The sides of the rectangle, in cells, the shorter first.",
+          "type": "array",
+          "items": {
+            "description": "A side, in cells.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 26
+          },
+          "minItems": 2,
+          "maxItems": 2
         }
       ]
     }

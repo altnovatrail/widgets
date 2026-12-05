@@ -1,9 +1,9 @@
 // What the canvas draws of the sheet in perspective, worked out apart from the document as a list
 // in the order it is drawn — the sheet's shadow, the names of its rows and columns lying on the
 // table, its cells with what lies on them, its walls, its sides cut, the marks of its nodes and
-// sides, the mirror line or the centre of a turn, the path, the figures, the tabs of its lines,
-// the flap turning over a line, farthest cell first, and the pieces —, and over
-// it the marks and the cells' names, each item with its points already on the canvas and its
+// sides, the mirror line or the centre of a turn, the path, the figures, the rectangle, the tabs of
+// its lines, the flap turning over a line, farthest cell first, and the pieces —, and over it the
+// marks and the cells' names, each item with its points already on the canvas and its
 // colour a token of the look with a shade. The canvas only plays the list through `replay`. A sheet
 // that folds and is painted is the prototype's, in its order, numbers and tones, which the tests
 // hold — but for the flap's light and lines, which the look's tokens set by the theme, so that on a
@@ -11,8 +11,8 @@
 // as the rest of what the prototype lacks does: a hole dark with a whole edge, a goal outlined in
 // its colour over a band of the ink that reads on it.
 // What an operation lays — the numbers, the walls, cuts and marks of sides and nodes, the path, the
-// figures, the pieces, the badges of layers — is its own module's part of the list, laid here in
-// its turn; the items and their replay are `tableItems.ts`'s.
+// figures, the rectangle, the pieces, the badges of layers — is its own module's part of the list,
+// laid here in its turn; the items and their replay are `tableItems.ts`'s.
 import type { GridNode, Side as GridSide } from "../../kinds/cells/side.js";
 import type { Edge, GridLine } from "./geometry.js";
 import { LEAST_TEXT } from "./geometry.js";
@@ -43,6 +43,7 @@ import { DIGIT, layFlapNumber, layNumbers, type Written } from "./tableNumbers.j
 import { badges } from "./tablePaper.js";
 import { layPath, type TablePath } from "./tablePath.js";
 import { glyphOn, layPieces, type TablePiece } from "./tablePieces.js";
+import { layRectangles, type TableRectangle } from "./tableRectangle.js";
 import { laySides } from "./tableSides.js";
 import { rowLetter } from "./text.js";
 
@@ -107,6 +108,8 @@ export interface TableSheet {
   readonly pieces?: readonly TablePiece[];
   readonly path?: TablePath;
   readonly figures?: readonly TableFigure[];
+  /** The rectangle drawn and the one being drawn. */
+  readonly rectangles?: readonly TableRectangle[];
 }
 
 /** The flap turning over a line: its cells and what they carried as the fold began. */
@@ -210,7 +213,7 @@ export function turnSign(
  * The list the canvas draws, in its order: the sheet's shadow, the names of the columns along the
  * near edge and of the rows along the left one, each cell with what lies on it, the paper under
  * the flap shaded, the paper's border, the walls, the cuts' slits, the marks of sides and nodes,
- * the mirror line or the turn's sign, the path, the figures, each line's
+ * the mirror line or the turn's sign, the path, the figures, the rectangle, each line's
  * mark and tab — where tabs would crowd, a line's left out but while it is lit or marked —, the flap,
  * opaque, lit by lighting, and the pieces. dpr is the canvas's pixels to a CSS pixel, which
  * widths, the least size of words and the tabs' radius and gaps go by.
@@ -392,6 +395,7 @@ export function tableList(
   }
   if (sheet.path !== undefined) layPath(lay, sheet.path);
   layFigures(lay, sheet.figures ?? []);
+  layRectangles(lay, sheet.rectangles ?? []);
 
   // A line whose tab crowded tabs leave out shows it while it is lit, marked or folding.
   const kept = new Set([...sheet.on, ...(sheet.marked ?? []), ...(flap ? [flap.line.name] : [])]);

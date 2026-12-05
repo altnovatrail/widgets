@@ -1,0 +1,39 @@
+{
+  "description": "No cell of the colour: a sheet of 2 by 2 only to look at, A1 blue, and a goal that counts the cells beside red ones. No state meets it, so the key is that it cannot be reached, the scene's one state its graph, rather than a count of 0.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "blue"
+        }
+      }
+    },
+    "operations": {},
+    "goal": {
+      "cells_beside": {
+        "color": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "blue"
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1]
+    },
+    "ends": []
+  }
+}

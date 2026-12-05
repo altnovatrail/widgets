@@ -354,6 +354,72 @@ describe("prove", () => {
       undecided: "limit",
     });
   });
+
+  test("gives the measures every state that meets the goal shares as the key, the path to the first", () => {
+    // The amount in the larger jug, which is 4 in every state that meets the goal of 4.
+    const kind: Kind<Scene, State, Move> = {
+      ...jugs(),
+      asks: () => ({ key: "measures", measures: (state) => [state[1] as number, 1] }),
+    };
+    const scene = { capacities: [3, 5], goal: 4 };
+    const proof = prove(kind, scene, seed);
+    const json = proofJson(proof);
+    expect(json).toMatchObject({ key: [4, 1], asks: "measures" });
+    expect("graph" in proof && proof.graph.asks).toBe("measures");
+    const fewest = proofJson(prove(jugs(), scene, seed));
+    expect("witness" in json && json.witness).toEqual("witness" in fewest && fewest.witness);
+    const path = (fewest as unknown as { readonly witness: { readonly path: readonly Move[] } })
+      .witness.path;
+    expect("ends" in json && json.ends).toEqual([replay(kind, scene, path)]);
+    expect(proofJson(prove(kind, { capacities: [3, 5], goal: 6 }, seed))).toMatchObject({
+      key: "unreachable",
+    });
+  });
+
+  test("throws where the states that meet the goal measure apart, or a measure is no whole number", () => {
+    const measuring = (
+      measures: (state: State) => readonly number[],
+    ): Kind<Scene, State, Move> => ({
+      ...jugs(),
+      asks: () => ({ key: "measures", measures }),
+    });
+    const scene = { capacities: [3, 5], goal: 4 };
+    expect(() =>
+      prove(
+        measuring((state) => [...state]),
+        scene,
+        seed,
+      ),
+    ).toThrow(/measure apart: 3, 4 and 0, 4|measure apart: 0, 4 and 3, 4/);
+    expect(() =>
+      prove(
+        measuring((state) => state.slice(0, 1 + ((state[0] as number) % 2))),
+        scene,
+        seed,
+      ),
+    ).toThrow(RangeError);
+    expect(() =>
+      prove(
+        measuring(() => [-1]),
+        scene,
+        seed,
+      ),
+    ).toThrow(/a whole number from 0: -1/);
+    expect(() =>
+      prove(
+        measuring(() => [1.5]),
+        scene,
+        seed,
+      ),
+    ).toThrow(RangeError);
+    expect(() =>
+      prove(
+        measuring(() => []),
+        scene,
+        seed,
+      ),
+    ).toThrow(/a whole number from 0: $/);
+  });
 });
 
 describe("stateGraph", () => {

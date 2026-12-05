@@ -95,3 +95,53 @@ describe("the goals of a figure", () => {
     ]);
   });
 });
+
+describe("the goal of the cells beside", () => {
+  test("is in the registry", () => {
+    expect(registry.goals.map((goal) => goal.name)).toContain("cells_beside");
+  });
+
+  test("meets one cell of the colour at least, in figures apart too, as many as it names", () => {
+    const any = scene({ cells_beside: { color: "blue" } });
+    expect(cells.meets(any, marks())).toBe(false);
+    expect(cells.meets(any, { marks: { A1: { color: "red" } } })).toBe(false);
+    expect(cells.meets(any, marks("A1", "C3"))).toBe(true);
+    const two = scene({ cells_beside: { color: "blue", cells: 2 } });
+    expect(cells.meets(two, marks("A1"))).toBe(false);
+    expect(cells.meets(two, marks("A1", "C3"))).toBe(true);
+  });
+
+  test("counts each cell beside once, across a wall, of another colour, never a hole or the colour", () => {
+    const s = scene(
+      { cells_beside: { color: "blue" } },
+      { rows: 3, cols: 3, holes: ["B1"], walls: [["A1", "A2"]] },
+    );
+    expect(measure(s, marks("A1"))).toBe(1);
+    expect(measure(s, marks("B2"))).toBe(3);
+    expect(measure(s, marks("A1", "A3"))).toBe(2);
+    expect(measure(s, marks("A1", "A2"))).toBe(2);
+    expect(measure(s, { marks: { A1: blue, A2: { color: "red", number: 3 } } })).toBe(1);
+  });
+
+  test("proves the most cells beside those the learner paints", () => {
+    const painted = {
+      sheet: { rows: 3, cols: 3 },
+      operations: { paint: { color: "blue" } },
+      goal: { cells_beside: { color: "blue", cells: 2 } },
+    };
+    // B1 and B3 apart give 5, B2 shared once; B2 and A2 side by side give 5 too; no two give 6.
+    expect(proofJson(prove(cells, painted, "0"))).toMatchObject({ key: 5, asks: "max" });
+  });
+
+  test("names a colour or a count of cells it cannot read, and a member more", () => {
+    const at = (goal: unknown) => errorsOf({ sheet: { rows: 1, cols: 1 }, operations: {}, goal });
+    expect(at({ cells_beside: { color: "pink", cells: 0, side: 2 } })).toEqual([
+      { path: "/goal/cells_beside/side", message: "no member of this name is allowed here" },
+      { path: "/goal/cells_beside/color", message: "one of red, blue, green, yellow" },
+      { path: "/goal/cells_beside/cells", message: "a whole number from 1 to 676" },
+    ]);
+    expect(at({ cells_beside: [] })).toEqual([
+      { path: "/goal/cells_beside", message: "an object" },
+    ]);
+  });
+});

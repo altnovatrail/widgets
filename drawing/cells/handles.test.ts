@@ -135,7 +135,10 @@ describe("the arguments of the handles of cells", () => {
       (handle) => handle.class === "solve" && !handle.name.startsWith("show_"),
     );
     expect(moveHandles.map((handle) => handle.name)).toEqual([
-      ...operations.filter((name) => name !== "paper" && name !== "polyomino"),
+      ...operations.filter(
+        (name) => name !== "paper" && name !== "polyomino" && name !== "rectangle",
+      ),
+      "rectangle",
       "polyomino_lay",
       "polyomino_lift",
       "paper_fold",
@@ -163,6 +166,7 @@ describe("the handles of cells through the shell", () => {
       sieve: { by: 2 },
       path: { to: "A2" },
       cut: { side: "v1:A" },
+      rectangle: { from: "A1", to: "B2" },
       polyomino_lay: { cells: ["A1", "A2"] },
       polyomino_lift: { cell: "A1" },
       paper_fold: { line: "v2", lay: "left" },

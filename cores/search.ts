@@ -85,6 +85,13 @@ export type Proof<State, Move> =
       readonly graph: StateGraph<State, Move>;
     }
   | {
+      readonly key: readonly number[];
+      readonly asks: "measures";
+      readonly path: readonly Move[];
+      readonly ends: readonly State[];
+      readonly graph: StateGraph<State, Move>;
+    }
+  | {
       readonly key: readonly string[];
       readonly asks: "parts";
       readonly witness: { readonly [member: string]: Json };
@@ -350,7 +357,8 @@ function pathTo<State, Move>(graph: StateGraph<State, Move>, end: StateNode<Stat
  * it asks: the fewest moves to the goal, with the path of the first state in the graph's order that
  * meets it; how many states meet it, with a path to each, the first of each class where the scene
  * gives symmetries; how many ways of the fewest moves reach it, with the first; or the greatest or
- * least measure of a state that meets it, with the path to the first state of it; or the parts the
+ * least measure of a state that meets it, with the path to the first state of it; the measures of
+ * the states that meet it, which are the same on each, with the path to the first; or the parts the
  * kind reads off its scene, with its own witness, whatever states the graph reaches. Where no state
  * of the graph meets any other goal, the key is "unreachable", the whole graph its witness. The
  * order of the graph follows the kind's order of moves, so the same scene gives the same proof on
@@ -412,6 +420,14 @@ export function prove<Scene, State extends Json, Move extends Json>(
       const key = ask.measure(end.state);
       return { key, asks: ask.key, path: pathTo(graph, end), ends: [end.state], graph };
     }
+    case "measures":
+      return {
+        key: sameMeasures(graph, ask.measures),
+        asks: "measures",
+        path: pathTo(graph, first),
+        ends: [first.state],
+        graph,
+      };
     default:
       return {
         key: first.layer,
@@ -421,6 +437,36 @@ export function prove<Scene, State extends Json, Move extends Json>(
         graph,
       };
   }
+}
+
+/**
+ * The measures of the states of the graph that meet the goal, which are one list of whole numbers
+ * for them all, so that the key does not hang on the graph's order. Throws a RangeError where a
+ * state gives no measure or one that is no whole number from 0, or where two such states measure
+ * apart: the kind refuses a scene
+ * whose states would, so either is a fault of the kind.
+ */
+function sameMeasures<State, Move>(
+  graph: StateGraph<State, Move>,
+  measures: (state: State) => readonly number[],
+): readonly number[] {
+  let key: readonly number[] | undefined;
+  for (const node of graph.nodes) {
+    if (!node.goal) {
+      continue;
+    }
+    const measured = measures(node.state);
+    if (measured.length === 0 || measured.some((n) => !Number.isSafeInteger(n) || n < 0)) {
+      throw new RangeError(`a measure is a whole number from 0: ${measured.join(", ")}`);
+    }
+    key ??= measured;
+    if (measured.length !== key.length || measured.some((n, i) => n !== key?.[i])) {
+      throw new RangeError(
+        `the states that meet the goal measure apart: ${key.join(", ")} and ${measured.join(", ")}`,
+      );
+    }
+  }
+  return key as readonly number[];
 }
 
 /**
@@ -461,6 +507,9 @@ export function proofJson<State extends Json, Move extends Json>(
   }
   if (proof.asks === "count") {
     return { key: proof.key, asks: "count", witness: { paths: proof.paths }, ends: proof.ends };
+  }
+  if (proof.asks === "measures") {
+    return { key: proof.key, asks: "measures", witness: { path: proof.path }, ends: proof.ends };
   }
   if (proof.asks === "fewest") {
     // A key with no member asks is read as the fewest moves, so vectors written so stand.

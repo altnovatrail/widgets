@@ -2,7 +2,8 @@
 // cells as the goal names where it names a number; the key is the greatest perimeter or area of
 // such a figure, a cell's side as long as the goal gives. A sheet only to look at has one state,
 // so the key is its figure's measure; with paint, the greatest of a figure the learner can paint.
-// A wall is no gap in a figure, and a hole, which never carries a colour, is outside it.
+// A wall is no gap in a figure, and a hole, which never carries a colour, is outside it. Beside
+// them, the count of the cells beside the cells of a colour, in one figure or several, the greatest.
 import { integer, object, pointer } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import { readColor } from "./color.js";
@@ -146,3 +147,79 @@ export const area = figureGoal(
   "area",
   (_sheet, figure, side) => figure.length * side * side,
 );
+
+export interface BesideOptions {
+  readonly color: Color;
+  /** How many cells carry the colour, where the goal names it. */
+  readonly cells?: number;
+}
+
+/** The cells of the colour, by index. */
+function cellsOf(sheet: Sheet, color: Color, state: State): readonly number[] {
+  return [...marksOf(sheet, state)].filter(([, mark]) => mark.color === color).map(([c]) => c);
+}
+
+/**
+ * The cells that share a whole side with a cell of the colour and do not carry it, each once
+ * however many such sides it has: a wall lies on the side and parts nothing, and a hole is no cell.
+ */
+function besideOf(sheet: Sheet, colored: readonly number[]): ReadonlySet<number> {
+  const inside = new Set(colored);
+  const beside = new Set<number>();
+  for (const cell of colored) {
+    for (const across of sides(sheet, cell)) {
+      if (across !== undefined && !inside.has(across) && !sheet.holes.has(across)) {
+        beside.add(across);
+      }
+    }
+  }
+  return beside;
+}
+
+/**
+ * The cells beside those of the colour, one at least and as many as the goal names, which may
+ * make several figures: the key is their greatest count.
+ */
+export const cellsBeside: Goal<BesideOptions> = {
+  name: "cells_beside",
+  schema: {
+    description:
+      "One cell at least carries the colour, as many as cells names where it names them; the key is the greatest count of the cells that share a whole side with one of them and do not carry the colour, a wall on the side too, each cell once and a hole never.",
+    type: "object",
+    properties: {
+      color: { description: "The colour of the cells the others lie beside.", enum: [...colors] },
+      cells: {
+        description: "How many cells carry the colour; any number where it is left out.",
+        type: "integer",
+        minimum: 1,
+        maximum: maxSide * maxSide,
+      },
+    },
+    required: ["color"],
+    unevaluatedProperties: false,
+  },
+  read(value, _sheet, path, errors) {
+    const before = errors.length;
+    const o = object(value, path, errors, ["color"], ["cells"]);
+    if (o === undefined) {
+      return undefined;
+    }
+    const color = readColor({ color: o.color }, path, errors);
+    const cells =
+      o.cells === undefined
+        ? undefined
+        : integer(o.cells, pointer(path, "cells"), errors, 1, maxSide * maxSide);
+    if (errors.length > before || color === undefined) {
+      return undefined;
+    }
+    return cells === undefined ? { color } : { color, cells };
+  },
+  meets(sheet, goal, state) {
+    const count = cellsOf(sheet, goal.color, state).length;
+    return count > 0 && (goal.cells === undefined || count === goal.cells);
+  },
+  asks: (sheet, goal) => ({
+    key: "max",
+    measure: (state: State) => besideOf(sheet, cellsOf(sheet, goal.color, state)).size,
+  }),
+};

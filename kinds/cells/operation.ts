@@ -61,6 +61,11 @@ export interface Goal<Options = unknown> {
   /** The goal's parameters in a scene. */
   readonly schema: Schema;
   /**
+   * The form of its key, where the goal asks measures, a key that is no one number: one more form
+   * of the kind's key beside the search core's.
+   */
+  readonly key?: Schema;
+  /**
    * The parameters, or undefined with their errors added, as an operation's are read, by the sheet
    * and by the operations the scene allows that the kind has, each by its name with its parameters
    * as read: undefined where they do not read, and for every operation the kind has where the
@@ -78,7 +83,8 @@ export interface Goal<Options = unknown> {
   meets(sheet: Sheet, options: Options, state: State): boolean;
   /**
    * What the goal asks of the scene's state graph where it is not the fewest moves: a count of the
-   * states that meet it, or the greatest or least measure of one.
+   * states that meet it, the greatest or least measure of one, or the measures every one shares,
+   * whose form key gives.
    */
   asks?(sheet: Sheet, options: Options): Ask<State>;
 }

@@ -21,6 +21,7 @@ import { type Bar, bar } from "./bar.js";
 import {
   arrow,
   carried,
+  cornersByTaps,
   cutKey,
   cutMove,
   drawsByTaps,
@@ -29,11 +30,12 @@ import {
   foldMove,
   layMove,
   type Placing,
+  rectangleMove,
   relay,
 } from "./gesture.js";
 import { type Place, picture } from "./picture.js";
 import {
-  barLines,
+  cellsBarLines,
   layerKeeper,
   type Showings,
   type Shown,
@@ -265,6 +267,12 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
             ? [said.figureShift]
             : []),
         ...(shown.operations.has("polyomino") ? [said.figureTurns] : []),
+        // Where the scene lays figures, a tap, Shift and Enter and a drag are theirs.
+        ...(cornersByTaps(shown)
+          ? [said.rectangleKeys]
+          : shown.operations.has("rectangle") && !shown.operations.has("polyomino")
+            ? [said.rectangleShift]
+            : []),
       ].join(" "),
     );
     this.#layEye();
@@ -343,8 +351,12 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     const view = this.#view;
     if (view === undefined) return;
     this.#bar?.solver(
-      barLines(text(this.#lang), view.lesson?.solver, this.#tutor, (layers) =>
-        this.#layer(view, view.state, layers),
+      cellsBarLines(
+        text(this.#lang),
+        view.lesson?.solver,
+        this.#tutor,
+        (layers) => this.#layer(view, view.state, layers),
+        view.state,
       ),
     );
   }
@@ -369,7 +381,9 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     if (play === undefined || canvas === undefined) return;
     const view = this.#view as View<Scene, State, Move>;
     const shown = play.picture;
-    const cursor = this.#doc.activeElement === canvas ? shown.places[this.#focus]?.name : undefined;
+    const focused = this.#doc.activeElement === canvas;
+    const cursor = focused ? shown.places[this.#focus]?.name : undefined;
+    play.cursor = focused ? this.#focus : undefined;
     const marks = sheetMarks(shown, view.lesson, this.#tutor, this.#highlights, cursor);
     play.lighting = lightingOf((token) => this.#tone(token));
     const frame = play.draw(performance.now(), marks, this.#names);
@@ -420,7 +434,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#bar?.say("");
     const taken = this.#surface.play(move);
     if (!taken.ok) {
-      this.#bar?.say(refusal(taken.reason, this.#lang));
+      this.#bar?.say(refusal(taken.reason, this.#lang, Object.keys(move)[0]));
       this.#play?.show(this.#play.picture, undefined, false, performance.now());
       this.#draw();
     }
@@ -433,7 +447,9 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     if (touch?.kind === "fold") this.#playMove(foldMove(shown, touch.line, touch.side));
     else if (touch?.kind === "drop") this.#playMove(drop(shown, touch.piece, touch.index));
     else if (touch?.kind === "lay") this.#playMove(layMove(shown, touch.cells));
-    else if (touch?.kind === "cut") {
+    else if (touch?.kind === "rectangle") {
+      this.#playMove(rectangleMove(shown, touch.from, touch.to));
+    } else if (touch?.kind === "cut") {
       const move = cutMove(shown, touch.from, touch.to);
       if (move !== undefined) this.#playMove(move);
       else this.#bar?.say(text(this.#lang).cutHow);
@@ -453,6 +469,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
       if (tapped.move !== undefined) this.#playMove(tapped.move);
       else if (tapped.how === true) this.#bar?.say(text(this.#lang).cutHow);
       else if (tapped.began === true) this.#bar?.say(text(this.#lang).layHow);
+      else if (tapped.cornered === true) this.#bar?.say(text(this.#lang).cornerHow);
     }
   }
 
@@ -550,14 +567,21 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#draw();
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      // Shift alone makes it the tap that only figures take, where the scene lays them; held down,
-      // it would lay the one cell it has just added.
+      // Shift alone makes it the tap that only figures take, where the scene lays them, else the
+      // one only the rectangle takes, where it draws one; held down, it would lay the one cell it
+      // has just added, or draw the rectangle of the corner it has just taken.
+      const said = text(this.#lang);
       const figures = alone && shown.operations.has("polyomino");
+      const framing = alone && !figures && shown.operations.has("rectangle");
       const figure = figures && !event.repeat ? play.figureCell(this.#focus) : undefined;
-      if (!figures) this.#touch({ kind: "cell", index: this.#focus });
+      const corner = framing && !event.repeat ? play.rectangleCell(this.#focus) : undefined;
+      if (!figures && !framing) this.#touch({ kind: "cell", index: this.#focus });
       else if (figure?.move !== undefined) this.#playMove(figure.move);
       else if (figure?.began === true) {
-        this.#bar?.say(drawsByTaps(shown) ? text(this.#lang).layHow : text(this.#lang).layShift);
+        this.#bar?.say(drawsByTaps(shown) ? said.layHow : said.layShift);
+      } else if (corner?.move !== undefined) this.#playMove(corner.move);
+      else if (corner?.cornered === true) {
+        this.#bar?.say(cornersByTaps(shown) ? said.cornerHow : said.cornerShift);
       }
       this.#draw();
     }

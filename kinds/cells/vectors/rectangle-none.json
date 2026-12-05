@@ -1,0 +1,52 @@
+{
+  "description": "No rectangle that is not a square meets the goal on a sheet of 4 by 4: 3 by 6 does not fit, and the square of 4 by 4 is left out. The key is that it cannot be reached, the scene's own state and its 100 rectangles the graph.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "operations": {
+      "rectangle": {}
+    },
+    "goal": {
+      "rectangle_area_perimeter": {
+        "square": false
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "rectangle": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "rectangle": {
+            "from": "A1",
+            "to": "D4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "rectangle": {
+            "from": "A1",
+            "to": "D4"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 100]
+    },
+    "ends": []
+  }
+}

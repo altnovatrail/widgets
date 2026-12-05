@@ -3,15 +3,19 @@
 // kind's drawing marks them. The drawing lays them; the shell decides who may ask.
 import type { Move } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
-import type { Answers, Lesson, Stage } from "../../shell/widget.js";
+import type { Answers, Lesson, Solver, Stage } from "../../shell/widget.js";
 import {
   allMarks,
+  barLines,
   type Mark,
   solverMarks as marksOf,
   type Tutor as Shared,
   type Shown,
+  type SolverWords,
 } from "../solver.js";
 import type { Picture } from "./picture.js";
+
+import { redraws } from "./tableRectangle.js";
 
 export {
   barLines,
@@ -50,7 +54,8 @@ export interface Showings {
 /**
  * The parts a move acts on: the line a fold follows, the cell painted, punched or gone to, the
  * cells a figure is laid on or the cell it is lifted off, the two cells either side of a side cut,
- * the cell whose number a sieve counts out by, which a tap on it plays.
+ * the cell whose number a sieve counts out by, which a tap on it plays, and a rectangle's two
+ * corners.
  */
 export function moveParts(shown: Picture, move: Move): readonly string[] {
   const [name] = Object.keys(move);
@@ -67,6 +72,11 @@ export function moveParts(shown: Picture, move: Move): readonly string[] {
     );
   }
   if (typeof inner.side === "string") return sideParts(shown, inner.side);
+  if (typeof inner.from === "string" && typeof inner.to === "string") {
+    return [...new Set([inner.from, inner.to])].filter((cell) =>
+      shown.places.some((p) => p.name === cell),
+    );
+  }
   const fold = inner.fold as { line?: unknown } | undefined;
   const punch = inner.punch as { cell?: unknown } | undefined;
   const lift = inner.lift as { cell?: unknown } | undefined;
@@ -129,4 +139,26 @@ export function sheetMarks(
   cursor: string | undefined,
 ): readonly Mark[] {
   return allMarks(partsOn(shown), lesson, tutor, highlights, cursor);
+}
+
+/**
+ * What the bar of cells says of the solver, as every kind's bar does, but on a rectangle drawn that
+ * does not meet the goal where the scene's own state reaches it: the solver tries no move from it,
+ * so in place of the goal out of reach, and where the best path or the outcomes are shown, which
+ * have no move to mark, it says to draw the rectangle again.
+ */
+export function cellsBarLines(
+  said: SolverWords & { readonly redraw: string },
+  lesson: Solver<State, Move> | undefined,
+  tutor: Tutor | undefined,
+  here: (layers: Answers<State, Move>["layers"]) => number,
+  state: State,
+): readonly string[] {
+  const lines = barLines(said, lesson, tutor, here);
+  const answers = tutor?.answers ?? lesson;
+  if (answers === undefined || !redraws(answers, state)) return lines;
+  const shows: readonly string[] = [...(tutor?.shows ?? []), ...(lesson?.shows ?? [])];
+  const asked = ["distance", "best_path", "outcomes"].some((shown) => shows.includes(shown));
+  const rest = lines.filter((line) => line !== said.unreachable);
+  return asked ? [said.redraw, ...rest] : rest;
 }

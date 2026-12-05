@@ -145,6 +145,15 @@ describe("the form of a key", () => {
     }
   });
 
+  test("a whole number, unreachable or a rectangle's two sides, as the kind cells declares it", () => {
+    const schema = tree.json("kinds/cells/cells.schema.json") as { $defs: { key: unknown } };
+    for (const key of [0, 8, "unreachable", [3, 6], [4, 4]])
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
+    for (const key of [[3], [0, 6], [3, 6, 1], [3, "6"], [27, 1], "3 and 6", -1]) {
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
   test("sorted IDs of parts, unique, by a reference into the kind's schema", () => {
     const form = {
       type: "array",
