@@ -8,10 +8,11 @@ import type { Move, Scene } from "./kind.ts";
 import type { State } from "./line.ts";
 import { registry } from "./registry.ts";
 import { lineSchema, schemaId } from "./schema.ts";
-import { ASKED, maxIdLength, pictures } from "./things.ts";
+import { ASKED, maxIdLength, maxWords, pictures } from "./things.ts";
 
 const at = { version: 0, seed: "0" };
 const beads = { red: { bead: "red" }, blue: { bead: "blue" }, yellow: { bead: "yellow" } };
+const untold = { words: "It cannot be told" };
 
 const read = (input: unknown): Scene => {
   const r = line.read(input);
@@ -160,6 +161,58 @@ describe("the things of a line", () => {
       { path: "/line/things/c/letter", message: letter },
       { path: "/line/things/d/dots", message: "no member of this name is allowed here" },
       { path: "/line/things/e", message: "a thing: a bead, a shape, a card or a picture" },
+    ]);
+  });
+
+  test('keep the ID untold for the option "It cannot be told", a thing of the box alone', () => {
+    const l = read({
+      line: { places: 2, things: { ...beads, untold }, box: ["red", "untold"] },
+      operations: {},
+    }).line;
+    expect(l.untold).toBe("It cannot be told");
+    expect(l.box).toEqual(["red", "untold"]);
+    expect(l.things.has("untold")).toBe(false);
+    expect(notebook.line.untold).toBeNull();
+    const errors = (lineOf: unknown) => {
+      const r = line.read({ line: lineOf, operations: {} });
+      return r.ok ? [] : r.errors;
+    };
+    const words = `words of 1 to ${maxWords} characters, not only spaces`;
+    expect(
+      errors({
+        places: 2,
+        things: { untold: { words: " " }, red: { words: "Red" } },
+        box: ["untold"],
+      }),
+    ).toEqual([
+      { path: "/line/things/untold/words", message: words },
+      { path: "/line/things/red", message: 'words only of the thing "untold"' },
+    ]);
+    expect(errors({ places: 2, things: { untold: { bead: "red" } }, box: ["untold"] })).toEqual([
+      { path: "/line/things/untold", message: 'the member "words" is missing' },
+      { path: "/line/things/untold/bead", message: "no member of this name is allowed here" },
+    ]);
+    expect(errors({ places: 2, things: { ...beads, untold }, holds: ["untold", null] })).toEqual([
+      {
+        path: "/line/holds/0",
+        message: 'a thing a place holds, never "untold", which stands in Pip\'s box alone',
+      },
+      {
+        path: "/line/box",
+        message: "Pip's box, holding the thing \"untold\" the line's things name",
+      },
+    ]);
+    expect(errors({ places: 2, things: beads, box: ["untold"] })).toEqual([
+      { path: "/line/box/0", message: "the ID of a thing of the line's things" },
+    ]);
+    const alone = { line: { places: 2, things: { untold }, box: ["untold"] } };
+    expect(line.read({ ...alone, operations: { choose: {} } }).ok).toBe(true);
+    const r = line.read({ ...alone, operations: { fill: {} } });
+    expect(r.ok ? [] : r.errors).toEqual([
+      {
+        path: "/operations/fill",
+        message: 'the line\'s box, with a thing a place takes beside "It cannot be told"',
+      },
     ]);
   });
 
@@ -376,6 +429,68 @@ describe("the schema of things", () => {
       true,
     ],
     ["a fill with no box", { line: { places: 3 }, operations: { fill: {} } }, true, false],
+    [
+      'the option "It cannot be told" in the box',
+      row({ things: { ...beads, untold }, box: ["red", "untold"] }),
+      true,
+      true,
+    ],
+    [
+      "the option alone",
+      row({ things: { untold }, box: ["untold"], holds: ["?", null, null] }),
+      true,
+      true,
+    ],
+    [
+      "the option out of the box",
+      row({ things: { ...beads, untold }, box: ["red"] }),
+      false,
+      false,
+    ],
+    ["the option with no box", row({ things: { ...beads, untold } }), false, false],
+    [
+      "the option on a place",
+      row({ things: { ...beads, untold }, box: ["untold"], holds: ["untold", null, null] }),
+      false,
+      false,
+    ],
+    [
+      "the option of a look",
+      row({ things: { untold: { bead: "red" } }, box: ["untold"] }),
+      false,
+      false,
+    ],
+    [
+      "words of another thing",
+      row({ things: { red: { words: "Red" } }, box: ["red"] }),
+      false,
+      false,
+    ],
+    [
+      "the option's words of spaces",
+      row({ things: { untold: { words: "  " } }, box: ["untold"] }),
+      false,
+      false,
+    ],
+    [
+      "the option's words past two lines",
+      row({ things: { untold: { words: "x".repeat(maxWords + 1) } }, box: ["untold"] }),
+      false,
+      false,
+    ],
+    [
+      "the option with a letter",
+      row({ things: { untold: { words: "No", letter: "N" } }, box: ["untold"] }),
+      false,
+      false,
+    ],
+    ["the option in a box of no things", row({ box: ["untold"] }), false, false],
+    [
+      "a fill with the option alone in the box",
+      { line: { places: 3, things: { untold }, box: ["untold"] }, operations: { fill: {} } },
+      true,
+      false,
+    ],
     ["a parameter of fill", { line: { places: 3 }, operations: { fill: { at: 1 } } }, false, false],
   ];
 

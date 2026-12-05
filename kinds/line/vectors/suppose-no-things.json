@@ -26,7 +26,7 @@
     "errors": [
       {
         "path": "/operations/suppose",
-        "message": "things the line gives on its places, against which a part is supposed"
+        "message": "things the line gives on its places, against which a part is supposed, or names hidden on its \"?\", whose queue is supposed"
       }
     ]
   }

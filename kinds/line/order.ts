@@ -6,7 +6,9 @@
 // played on the queue the clues decide, or on the one the scene lays. It is read off the scene with
 // no search, and a state meets the goal where it holds the answer: the queue the learner changed is
 // the story's, the names put on the "?" fit every clue, or, with neither, the thing of the box
-// chosen is it.
+// chosen is it. "It cannot be told" is the option of the box kept for it, chosen: it alone meets an
+// untold answer, since one queue that fits does not show that another fits too, and it meets no
+// told one.
 import {
   constraintsLimit,
   derive,
@@ -24,7 +26,7 @@ import { isPlace, type Line, type State } from "./line.js";
 import type { Goal } from "./operation.js";
 import { type Queue, queueOf } from "./queue.js";
 import { changed, type Run, refusal, rowOf, runOf } from "./story.js";
-import { ASKED } from "./things.js";
+import { ASKED, UNTOLD } from "./things.js";
 
 /** The answer of the clues, read off the scene. */
 export type Answer =
@@ -189,7 +191,7 @@ export const order: Goal<OrderOptions> = {
   name: "order",
   schema: {
     description:
-      'A question of the queue the line\'s clues place, its answer read off the scene with no search by the core of constraints: "who", the name on a place, its part of Pip\'s box the key, which the box holds; "where", the place of a name, its number the key; "untold" where two queues that fit the clues answer apart. Where the line tells a story, it asks of the queue the story makes of the one the clues decide or the scene lays. A state meets it where the queue the learner changed is the story\'s, where the names put on the "?" fit every clue and the answer is told, or, with neither, where the thing of the box chosen is the answer — the name, or for a place a card of its number.',
+      'A question of the queue the line\'s clues place, its answer read off the scene with no search by the core of constraints: "who", the name on a place, its part of Pip\'s box the key, which the box holds; "where", the place of a name, its number the key; "untold" where two queues that fit the clues answer apart. Where the line tells a story, it asks of the queue the story makes of the one the clues decide or the scene lays. A state meets it where the queue the learner changed is the story\'s, where the names put on the "?" fit every clue and the answer is told, or, with neither, where the thing of the box chosen is the answer — the name, or for a place a card of its number. The thing untold of the box, "It cannot be told", chosen meets an untold answer, which nothing else meets, and never a told one; the box holds it where the answer is untold.',
     type: "object",
     properties: {
       who: {
@@ -269,6 +271,13 @@ export const order: Goal<OrderOptions> = {
       return undefined;
     }
     if (told.outcome === "untold") {
+      if (!line.box.includes(UNTOLD)) {
+        errors.push({
+          path,
+          message: `Pip's box, holding "${UNTOLD}", the answer where two queues that fit the clues answer apart`,
+        });
+        return undefined;
+      }
       return { queue, question, answer: { untold: told.solutions } };
     }
     if ("where" in question) {
@@ -284,7 +293,9 @@ export const order: Goal<OrderOptions> = {
 
   meets(line: Line, goal: OrderOptions, state: State): boolean {
     const { queue, answer, story } = goal;
-    if (!("told" in answer)) return false;
+    // "It cannot be told" chosen is the learner's answer, whatever else the state holds.
+    const chosen = chosenOf(line, state);
+    if (chosen === UNTOLD || !("told" in answer)) return chosen === UNTOLD && !("told" in answer);
     // The operation change keeps the queue only where no "?" hides a name.
     if (story !== undefined && queue === undefined && Array.isArray(state.queue)) {
       // The queue the learner changed speaks for itself: it is the story's, or it is wrong.
@@ -304,7 +315,6 @@ export const order: Goal<OrderOptions> = {
       const solved = solve({ domains, constraints: queue.problem.constraints }, constraintsLimit);
       return "outcome" in solved && solved.outcome === "one";
     }
-    const chosen = chosenOf(line, state);
     if (typeof answer.told === "string") return chosen === answer.told;
     const thing = chosen === null ? undefined : line.things.get(chosen);
     return thing !== undefined && "card" in thing && thing.card === answer.told;

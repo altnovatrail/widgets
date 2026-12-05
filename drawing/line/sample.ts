@@ -42,18 +42,31 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  * The operations and the members of the line that the drawing does not draw or play yet: until it
  * does, the engines, the sample and the handles' tests leave out every vector whose scene allows
  * such an operation or names such a member, and its moves have no handle; `just look` and the
- * author's page still lay such a vector, as a line with none of them. Both lists are empty once
- * the drawing draws every operation of the registry and every member of the line.
+ * author's page still lay such a vector, as a line with none of them. The things of the line by
+ * the IDs the kind keeps for them, as "It cannot be told", are left out alike, the author's page
+ * laying the thing's cell empty; and an operation beside a member of the line that gives it a form
+ * the drawing does not draw yet, as `suppose` on a line with clues, whose form is a queue. The lists
+ * are empty once the drawing draws every operation of the registry in every form, every member of
+ * the line and every thing the kind keeps an ID for.
  */
 export const UNDRAWN: readonly string[] = ["change", "turn"];
 export const UNDRAWN_MEMBERS: readonly string[] = ["story", "gears"];
+export const UNDRAWN_THINGS: readonly string[] = ["untold"];
+export const UNDRAWN_BESIDE: readonly (readonly [string, string])[] = [["suppose", "clues"]];
 
-/** Whether the drawing draws every operation the vector's scene allows and every member of its line. */
+/**
+ * Whether the drawing draws every operation the vector's scene allows, in the form its line gives
+ * it, every member of its line and every thing its line names.
+ */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
   const scene = members(vector.scene);
+  const operations = Object.keys(members(scene.operations));
+  const line = members(scene.line);
   return (
-    Object.keys(members(scene.operations)).every((name) => !UNDRAWN.includes(name)) &&
-    Object.keys(members(scene.line)).every((name) => !UNDRAWN_MEMBERS.includes(name))
+    operations.every((name) => !UNDRAWN.includes(name)) &&
+    Object.keys(line).every((name) => !UNDRAWN_MEMBERS.includes(name)) &&
+    Object.keys(members(line.things)).every((id) => !UNDRAWN_THINGS.includes(id)) &&
+    UNDRAWN_BESIDE.every(([op, member]) => !(operations.includes(op) && member in line))
   );
 };
 

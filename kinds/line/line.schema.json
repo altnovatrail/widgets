@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.10/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.11/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -50,7 +50,7 @@
           "unevaluatedProperties": false
         },
         "fill": {
-          "description": "Put a thing of Pip's box on a place to fill, the \"?\" or an empty place, in place of the one put there before; the line has a box; no parameters.",
+          "description": "Put a thing of Pip's box on a place to fill, the \"?\" or an empty place, in place of the one put there before, never \"It cannot be told\"; the line has a box; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -60,7 +60,7 @@
           "unevaluatedProperties": false
         },
         "suppose": {
-          "description": "Suppose which part repeats, the move of a fork's option: the part is laid along the line from its first place against the things the scene gives, and the first that differs is marked; the line gives things on its places; no parameters.",
+          "description": "Suppose, the move of a fork's option: on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -214,7 +214,7 @@
           "unevaluatedProperties": false
         },
         "order": {
-          "description": "A question of the queue the line's clues place, its answer read off the scene with no search by the core of constraints: \"who\", the name on a place, its part of Pip's box the key, which the box holds; \"where\", the place of a name, its number the key; \"untold\" where two queues that fit the clues answer apart. Where the line tells a story, it asks of the queue the story makes of the one the clues decide or the scene lays. A state meets it where the queue the learner changed is the story's, where the names put on the \"?\" fit every clue and the answer is told, or, with neither, where the thing of the box chosen is the answer — the name, or for a place a card of its number.",
+          "description": "A question of the queue the line's clues place, its answer read off the scene with no search by the core of constraints: \"who\", the name on a place, its part of Pip's box the key, which the box holds; \"where\", the place of a name, its number the key; \"untold\" where two queues that fit the clues answer apart. Where the line tells a story, it asks of the queue the story makes of the one the clues decide or the scene lays. A state meets it where the queue the learner changed is the story's, where the names put on the \"?\" fit every clue and the answer is told, or, with neither, where the thing of the box chosen is the answer — the name, or for a place a card of its number. The thing untold of the box, \"It cannot be told\", chosen meets an untold answer, which nothing else meets, and never a told one; the box holds it where the answer is untold.",
           "type": "object",
           "properties": {
             "who": {
@@ -325,7 +325,7 @@
   ],
   "allOf": [
     {
-      "description": "A supposition only where the line gives a thing on a place to hold the part against.",
+      "description": "A supposition only where the line gives a thing on a place to hold a part against, or a \"?\" for a name of a queue.",
       "not": {
         "properties": {
           "operations": {
@@ -340,15 +340,15 @@
             }
           },
           "line": {
-            "description": "A line that gives no thing on its places.",
+            "description": "A line that gives no thing and no \"?\" on its places.",
             "not": {
               "properties": {
                 "holds": {
-                  "description": "Places of which one holds a thing.",
+                  "description": "Places of which one holds a thing or the \"?\".",
                   "contains": {
-                    "description": "A thing by its ID.",
+                    "description": "A thing by its ID, or the \"?\".",
                     "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$|^\\?$"
                   }
                 }
               },
@@ -464,8 +464,15 @@
           "uniqueItems": true
         },
         "things": {
-          "description": "The things the line's places and Pip's box hold, each by an ID of its own, with how it looks; two things alike are one thing for a goal only where they are one ID.",
+          "description": "The things the line's places and Pip's box hold, each by an ID of its own, with how it looks; two things alike are one thing for a goal only where they are one ID. The ID \"untold\" is kept for the option \"It cannot be told\", which Pip's box then holds.",
           "type": "object",
+          "properties": {
+            "untold": {
+              "description": "The option \"It cannot be told\".",
+              "$ref": "#/$defs/untold",
+              "unevaluatedProperties": false
+            }
+          },
           "propertyNames": {
             "$ref": "#/$defs/thing-id"
           },
@@ -484,8 +491,12 @@
             "description": "A thing by its ID, \"?\", or null.",
             "oneOf": [
               {
-                "description": "A thing the scene gives on the place.",
-                "$ref": "#/$defs/thing-id"
+                "description": "A thing the scene gives on the place, never \"untold\".",
+                "$ref": "#/$defs/thing-id",
+                "not": {
+                  "description": "The option \"It cannot be told\".",
+                  "const": "untold"
+                }
               },
               {
                 "description": "The place a task asks about.",
@@ -501,7 +512,7 @@
           "maxItems": 101
         },
         "box": {
-          "description": "Pip's box: the things a learner may put on a place, by their IDs, in the order the box shows them; each its part \"box-<id>\".",
+          "description": "Pip's box: the things a learner may put on a place or choose, by their IDs, in the order the box shows them; each its part \"box-<id>\". It holds \"untold\" where the line's things name it.",
           "type": "array",
           "items": {
             "description": "A thing of the box.",
@@ -705,6 +716,64 @@
               "gears"
             ]
           }
+        },
+        {
+          "description": "The option \"It cannot be told\" in Pip's box where the line's things name it.",
+          "not": {
+            "properties": {
+              "things": {
+                "description": "Naming the option.",
+                "not": {
+                  "description": "Naming no option.",
+                  "propertyNames": {
+                    "description": "Another ID.",
+                    "not": {
+                      "const": "untold"
+                    }
+                  }
+                }
+              },
+              "box": {
+                "description": "A box without it.",
+                "not": {
+                  "description": "Holding the option.",
+                  "contains": {
+                    "description": "The option.",
+                    "const": "untold"
+                  }
+                }
+              }
+            },
+            "required": [
+              "things"
+            ]
+          }
+        },
+        {
+          "description": "The option \"It cannot be told\" in Pip's box only where the line's things name it.",
+          "not": {
+            "properties": {
+              "box": {
+                "description": "Holding the option.",
+                "contains": {
+                  "description": "The option.",
+                  "const": "untold"
+                }
+              },
+              "things": {
+                "description": "Things that do not name it.",
+                "propertyNames": {
+                  "description": "Another ID.",
+                  "not": {
+                    "const": "untold"
+                  }
+                }
+              }
+            },
+            "required": [
+              "box"
+            ]
+          }
         }
       ]
     },
@@ -713,6 +782,22 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
       "maxLength": 12
+    },
+    "untold": {
+      "description": "The option \"It cannot be told\" of Pip's box: its words, in the lesson's language, which the panel draws in its cell, 1 to 32 characters, not only spaces. No place holds it; a tap with no place chosen chooses it, and a goal of a queue whose key is untold is met by it alone.",
+      "type": "object",
+      "properties": {
+        "words": {
+          "description": "The words, as \"It cannot be told\".",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "words"
+      ]
     },
     "thing": {
       "description": "How a thing looks — a bead, a shape, a card with a number or a picture —, and the letter a notebook writes it by, where the lesson gives one.",
@@ -1165,22 +1250,47 @@
           "$ref": "#/$defs/thing-id"
         },
         "suppose": {
-          "description": "Suppose a part that repeats.",
-          "type": "object",
-          "properties": {
-            "part": {
-              "description": "The part supposed: 1 to 4 things of the line, by their IDs, in the order it repeats from the line's first place.",
-              "type": "array",
-              "items": {
-                "description": "A thing of the part, by its ID.",
-                "$ref": "#/$defs/thing-id"
+          "description": "Suppose a part that repeats, or the names on the \"?\" of a queue.",
+          "oneOf": [
+            {
+              "description": "A part that repeats, where the line gives things on its places.",
+              "type": "object",
+              "properties": {
+                "part": {
+                  "description": "The part supposed: 1 to 4 things of the line, by their IDs, in the order it repeats from the line's first place.",
+                  "type": "array",
+                  "items": {
+                    "description": "A thing of the part, by its ID.",
+                    "$ref": "#/$defs/thing-id"
+                  },
+                  "minItems": 1,
+                  "maxItems": 4
+                }
               },
-              "minItems": 1,
-              "maxItems": 4
+              "required": [
+                "part"
+              ]
+            },
+            {
+              "description": "A queue, where the line's names make one with names hidden on its \"?\".",
+              "type": "object",
+              "properties": {
+                "queue": {
+                  "description": "The names hidden in Pip's box, each once, as many as the line's \"?\", in the order they stand on them, front first.",
+                  "type": "array",
+                  "items": {
+                    "description": "A name hidden in Pip's box, by its thing's ID.",
+                    "$ref": "#/$defs/thing-id"
+                  },
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "queue"
+              ]
             }
-          },
-          "required": [
-            "part"
           ],
           "unevaluatedProperties": false
         },
@@ -1289,6 +1399,26 @@
               },
               "required": [
                 "part"
+              ]
+            },
+            {
+              "description": "A queue supposed on the \"?\".",
+              "type": "object",
+              "properties": {
+                "queue": {
+                  "description": "The names, front first, by their things' IDs.",
+                  "type": "array",
+                  "items": {
+                    "description": "A name hidden in Pip's box, by its thing's ID.",
+                    "$ref": "#/$defs/thing-id"
+                  },
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "queue"
               ]
             },
             {

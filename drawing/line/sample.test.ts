@@ -104,5 +104,12 @@ describe("what a vector draws", () => {
     expect(isDrawn({ scene: { line: chain, operations: {} } })).toBe(false);
     expect(isDrawn({ scene: { line: chain, operations: { turn: {} } } })).toBe(false);
     expect(things(vector({ line: chain, operations: { turn: {} } })).size).toBe(0);
+    const untold = { ...queue, things: { ...queue.things, untold: { words: "No" } } };
+    expect(isDrawn({ scene: { line: { ...untold, box: ["untold"] }, operations: {} } })).toBe(
+      false,
+    );
+    const clued = { ...queue, clues: [] };
+    expect(isDrawn({ scene: { line: clued, operations: { choose: {} } } })).toBe(true);
+    expect(isDrawn({ scene: { line: clued, operations: { suppose: {} } } })).toBe(false);
   });
 });

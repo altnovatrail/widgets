@@ -1,0 +1,146 @@
+{
+  "description": "The fork of the lesson of ordering: three \"?\" on places 1 to 3, the tallest first, Pip's box of Ema, Jon and Kai and \"It cannot be told\"; Ema is taller than Kai, Jon is taller than Kai. The fork's three options of the brief are suppositions of the queue on the \"?\", each a move that keeps the names supposed and changes nothing else: Ema, Jon and Kai and Jon, Ema and Kai keep both clues; Kai, Ema and Jon breaks the first, Ema's, on places 1 and 2. The same queue again leaves the state as it is, and a queue of two names, of a name twice or of the option, and a part, are refused. With no goal, since a supposition is no move the search tries; the circle that answers is the next scene's.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "ema": {
+          "picture": "girl",
+          "name": "Ema"
+        },
+        "jon": {
+          "picture": "boy",
+          "name": "Jon"
+        },
+        "kai": {
+          "picture": "boy",
+          "name": "Kai"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["?", "?", "?"],
+      "box": ["ema", "jon", "kai", "untold"],
+      "clues": [
+        {
+          "id": "ema-kai",
+          "before": ["ema", "kai"]
+        },
+        {
+          "id": "jon-kai",
+          "before": ["jon", "kai"]
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "queue": ["ema", "jon", "kai"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "queue": ["ema", "jon", "kai"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "queue": ["jon", "ema", "kai"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "queue": ["jon", "ema", "kai"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "queue": ["kai", "ema", "jon"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "queue": ["kai", "ema", "jon"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "queue": ["kai", "ema", "jon"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "queue": ["kai", "ema", "jon"]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "queue": ["ema", "jon"]
+          }
+        },
+        "refused": "no-queue"
+      },
+      {
+        "move": {
+          "suppose": {
+            "queue": ["ema", "ema", "kai"]
+          }
+        },
+        "refused": "no-queue"
+      },
+      {
+        "move": {
+          "suppose": {
+            "part": ["ema"]
+          }
+        },
+        "refused": "no-queue"
+      },
+      {
+        "move": {
+          "suppose": {
+            "queue": ["ema", "jon", "untold"]
+          }
+        },
+        "refused": "not-hidden"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

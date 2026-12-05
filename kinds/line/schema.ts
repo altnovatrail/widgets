@@ -13,7 +13,7 @@ import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import { allows, type Registry, type Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
 import { storySchema } from "./story.js";
-import { idPattern, thingsSchema } from "./things.js";
+import { idPattern, thingsSchema, UNTOLD } from "./things.js";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(version: string): string {
@@ -230,6 +230,44 @@ export function lineSchema(registry: Registry): Schema {
                 gears: { description: "Gears given." },
               },
               required: ["closed", "gears"],
+            },
+          },
+          {
+            description: `The option "It cannot be told" in Pip's box where the line's things name it.`,
+            not: {
+              properties: {
+                things: {
+                  description: "Naming the option.",
+                  not: {
+                    description: "Naming no option.",
+                    propertyNames: { description: "Another ID.", not: { const: UNTOLD } },
+                  },
+                },
+                box: {
+                  description: "A box without it.",
+                  not: {
+                    description: "Holding the option.",
+                    contains: { description: "The option.", const: UNTOLD },
+                  },
+                },
+              },
+              required: ["things"],
+            },
+          },
+          {
+            description: `The option "It cannot be told" in Pip's box only where the line's things name it.`,
+            not: {
+              properties: {
+                box: {
+                  description: "Holding the option.",
+                  contains: { description: "The option.", const: UNTOLD },
+                },
+                things: {
+                  description: "Things that do not name it.",
+                  propertyNames: { description: "Another ID.", not: { const: UNTOLD } },
+                },
+              },
+              required: ["box"],
             },
           },
         ],

@@ -6,7 +6,7 @@ import type { Move, Scene } from "./kind.ts";
 import type { State } from "./line.ts";
 import { registry } from "./registry.ts";
 import { lineSchema, schemaId } from "./schema.ts";
-import { supposedOf, supposition } from "./suppose.ts";
+import { formOf, queueSupposition, supposedOf, supposedQueueOf, supposition } from "./suppose.ts";
 import { ASKED } from "./things.ts";
 
 const at = { version: 0, seed: "0" };
@@ -88,7 +88,8 @@ describe("a supposition", () => {
       const r = line.read({ line: lineOf, operations: { suppose: {} } });
       return r.ok ? [] : r.errors;
     };
-    const message = "things the line gives on its places, against which a part is supposed";
+    const message =
+      'things the line gives on its places, against which a part is supposed, or names hidden on its "?", whose queue is supposed';
     expect(errors({ places: 3, things: beads })).toEqual([
       { path: "/operations/suppose", message },
     ]);
@@ -217,8 +218,12 @@ describe("the schema of a supposition", () => {
     // What the reading refuses of the rest of the scene, the schema says too.
     expect(sceneValid({ line: { places: 2 }, operations: { suppose: {} } })).toBe(false);
     expect(
-      sceneValid({ line: { ...given, holds: [ASKED, null] }, operations: { suppose: {} } }),
+      sceneValid({ line: { ...given, holds: [null, null] }, operations: { suppose: {} } }),
     ).toBe(false);
+    // A "?" may hide a name of a queue, which the reading alone tells.
+    expect(
+      sceneValid({ line: { ...given, holds: [ASKED, null] }, operations: { suppose: {} } }),
+    ).toBe(true);
     const goal = { pattern: { ask: "thing" } };
     expect(sceneValid({ line: given, operations: { fill: {} }, goal })).toBe(true);
     expect(sceneValid({ line: given, operations: { fill: {}, suppose: {} }, goal })).toBe(false);
@@ -235,5 +240,191 @@ describe("the schema of a supposition", () => {
     }
     expect(stateValid({ posts: [], supposed: { part: ["red"], at: 1 } })).toBe(false);
     expect(stateValid({ posts: [], supposed: "red" })).toBe(false);
+  });
+});
+
+// The fork of the lesson of ordering: three "?" from place 1, the tallest first, two clues.
+const kid = (picture: string, name: string) => ({ picture, name });
+const fork = read({
+  line: {
+    places: 3,
+    first: 1,
+    things: {
+      ema: kid("girl", "Ema"),
+      jon: kid("boy", "Jon"),
+      kai: kid("boy", "Kai"),
+      untold: { words: "It cannot be told" },
+    },
+    holds: [ASKED, ASKED, ASKED],
+    box: ["ema", "jon", "kai", "untold"],
+    clues: [
+      { id: "ema-kai", before: ["ema", "kai"] },
+      { id: "jon-kai", before: ["jon", "kai"] },
+    ],
+  },
+  operations: { choose: {}, suppose: {} },
+});
+
+// The key of the lesson: the bell on place 0, three "?" and Lia on place 4, with clues of each form.
+const keyLine = (clues: readonly Json[]) => ({
+  places: 5,
+  things: {
+    bell: { picture: "bell" },
+    nia: kid("girl", "Nia"),
+    rio: kid("boy", "Rio"),
+    ben: kid("boy", "Ben"),
+    lia: kid("girl", "Lia"),
+  },
+  holds: ["bell", ASKED, ASKED, ASKED, "lia"],
+  box: ["nia", "rio", "ben"],
+  clues,
+});
+const keyOf = (clues: readonly Json[]) =>
+  read({ line: keyLine(clues), operations: { fill: {}, suppose: {} } });
+const key = keyOf([
+  { id: "rio-behind-nia", "just-before": ["nia", "rio"] },
+  { id: "ben-before-nia", "just-before": ["ben", "nia"] },
+]);
+const queue = (...names: string[]): Move => ({ suppose: { queue: names } });
+
+describe("a supposed queue", () => {
+  test("is the form of a line whose names make a queue with names hidden", () => {
+    expect(formOf(fork.line)).toBe("queue");
+    expect(formOf(key.line)).toBe("queue");
+    expect(formOf(necklace.line)).toBe("part");
+    // A row of named pictures with a name off the line and no clues is a row whose part repeats.
+    const row = read({
+      line: {
+        places: 3,
+        things: { ema: kid("girl", "Ema"), jon: kid("boy", "Jon"), kai: kid("boy", "Kai") },
+        holds: ["ema", "jon", ASKED],
+        box: ["ema", "kai"],
+      },
+      operations: { suppose: {} },
+    });
+    expect(formOf(row.line)).toBe("part");
+    expect(play(row, [suppose("ema", "jon")]).supposed).toEqual({ part: ["ema", "jon"] });
+  });
+
+  test('keeps the names supposed on the "?", nothing else changed', () => {
+    expect(line.start(fork)).toEqual({ posts: [], chosen: null, supposed: null });
+    const state = play(fork, [{ choose: "untold" }, queue("kai", "ema", "jon")]);
+    expect(state).toEqual({
+      posts: [],
+      chosen: "untold",
+      supposed: { queue: ["kai", "ema", "jon"] },
+    });
+    expect(line.play(fork, state, queue("kai", "ema", "jon"), at)).toEqual({ ok: true, state });
+    expect(play(fork, [queue("kai", "ema", "jon"), queue("ema", "jon", "kai")]).supposed).toEqual({
+      queue: ["ema", "jon", "kai"],
+    });
+  });
+
+  test("lays the fork's three options: two keep both clues, the third breaks Ema's", () => {
+    const laid = (...names: string[]) => queueSupposition(fork.line, names);
+    expect(laid("ema", "jon", "kai")).toEqual({
+      laid: [
+        { place: 1, name: "ema" },
+        { place: 2, name: "jon" },
+        { place: 3, name: "kai" },
+      ],
+      breaks: null,
+    });
+    expect(laid("jon", "ema", "kai").breaks).toBeNull();
+    expect(laid("kai", "ema", "jon").breaks).toEqual({ clue: "ema-kai", places: [1, 2] });
+  });
+
+  test("holds the names given on their places against the clues, in the statement's order", () => {
+    const breaks = (...names: string[]) => queueSupposition(key.line, names).breaks;
+    expect(breaks("ben", "nia", "rio")).toBeNull();
+    expect(breaks("nia", "ben", "rio")).toEqual({ clue: "rio-behind-nia", places: [1, 3] });
+    expect(breaks("rio", "ben", "nia")).toEqual({ clue: "rio-behind-nia", places: [1, 3] });
+    expect(breaks("ben", "rio", "nia")).toEqual({ clue: "rio-behind-nia", places: [2, 3] });
+    expect(breaks("nia", "rio", "ben")).toEqual({ clue: "ben-before-nia", places: [1, 3] });
+    const first = keyOf([{ id: "nia-first", name: "nia", at: [1] }]);
+    expect(queueSupposition(first.line, ["ben", "nia", "rio"]).breaks).toEqual({
+      clue: "nia-first",
+      places: [2],
+    });
+    expect(queueSupposition(first.line, ["nia", "ben", "rio"]).breaks).toBeNull();
+    const notLast = keyOf([{ id: "lia-not-last", name: "lia", not: [4] }]);
+    expect(queueSupposition(notLast.line, ["ben", "nia", "rio"]).breaks).toEqual({
+      clue: "lia-not-last",
+      places: [4],
+    });
+  });
+
+  test('refuses what names no queue of the names hidden, each once on a "?"', () => {
+    const refused = (scene: Scene, move: Json) => {
+      const played = line.play(scene, line.start(scene), move as Move, at);
+      return played.ok ? "taken" : played.reason;
+    };
+    const moves: readonly Json[] = [
+      queue("ema", "jon"),
+      queue("ema", "jon", "kai", "kai"),
+      queue("ema", "ema", "kai"),
+      { suppose: { queue: "ema" } },
+      { suppose: { queue: ["ema", "jon", 1] } },
+      { suppose: { queue: ["ema", "jon", "kai"], part: ["ema"] } },
+      suppose("ema"),
+    ];
+    for (const move of moves) {
+      expect(refused(fork, move), JSON.stringify(move)).toBe("no-queue");
+    }
+    expect(refused(fork, queue("ema", "jon", "untold"))).toBe("not-hidden");
+    expect(refused(key, queue("ben", "nia", "lia"))).toBe("not-hidden");
+    expect(refused(key, queue("ben", "nia", "bell"))).toBe("not-hidden");
+    expect(refused(necklace, queue("red", "blue"))).toBe("no-part");
+  });
+
+  test("reads a state from outside the kind, counting none of what names no queue", () => {
+    const l = fork.line;
+    const supposed = { queue: ["jon", "ema", "kai"] };
+    expect(supposedQueueOf(l, { posts: [], supposed })).toEqual(["jon", "ema", "kai"]);
+    expect(supposedOf(l, { posts: [], supposed })).toBeNull();
+    expect(supposedOf(l, { posts: [], supposed: { part: ["ema"] } })).toBeNull();
+    const states: readonly Json[] = [
+      null,
+      { queue: ["jon"] },
+      { part: ["jon"] },
+      { queue: ["a", "b", "c"] },
+    ];
+    for (const other of states)
+      expect(supposedQueueOf(l, { posts: [], supposed: other }), JSON.stringify(other)).toBeNull();
+    expect(supposedQueueOf(necklace.line, { posts: [], supposed: { queue: ["red"] } })).toBeNull();
+  });
+
+  test("is in the schema beside a part", () => {
+    const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
+    ajv.addSchema(lineSchema(registry));
+    const id = schemaId(registry.version);
+    const moveValid = ajv.compile({ $ref: `${id}#/$defs/move`, unevaluatedProperties: false });
+    const stateValid = ajv.compile({ $ref: `${id}#/$defs/state`, unevaluatedProperties: false });
+    const sceneValid = ajv.compile({ $ref: id });
+    expect(moveValid(queue("kai", "ema", "jon"))).toBe(true);
+    expect(stateValid(play(fork, [queue("kai", "ema", "jon")]))).toBe(true);
+    for (const move of [
+      queue(),
+      queue("ema", "ema"),
+      { suppose: { queue: ["ema"], part: ["ema"] } },
+      { suppose: { queue: ["ema"], at: 1 } },
+    ]) {
+      expect(moveValid(move), JSON.stringify(move)).toBe(false);
+    }
+    expect(stateValid({ posts: [], supposed: { queue: ["ema"], part: ["ema"] } })).toBe(false);
+    // A line of "?" alone is taken: the reading tells whether names hide on them.
+    const hidden = {
+      places: 2,
+      things: { ema: kid("girl", "Ema"), jon: kid("boy", "Jon") },
+      holds: [ASKED, ASKED],
+      box: ["ema", "jon"],
+      clues: [{ id: "ema-jon", before: ["ema", "jon"] }],
+    };
+    expect(sceneValid({ line: hidden, operations: { suppose: {} } })).toBe(true);
+    expect(line.read({ line: hidden, operations: { suppose: {} } }).ok).toBe(true);
+    // With no clues there is no queue to suppose, and no thing given to hold a part against.
+    const bare = { line: { ...hidden, clues: undefined }, operations: { suppose: {} } };
+    expect(sceneValid(bare)).toBe(true);
+    expect(line.read(bare).ok).toBe(false);
   });
 });

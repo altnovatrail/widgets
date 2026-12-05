@@ -32,6 +32,9 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-in-box": "That thing is not in Pip's box.",
     "no-part": "Suppose a part of one to four things.",
     "no-thing": "The line has no such thing.",
+    untold: "That answer goes on no place.",
+    "no-queue": "Suppose every hidden name once, one on each question mark.",
+    "not-hidden": "That is no name hidden in Pip's box.",
   },
   ru: {
     "no-place": "Такого места на линии нет.",
@@ -45,6 +48,9 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-in-box": "Этой вещи нет в коробке Пипа.",
     "no-part": "Часть-догадка — от одной до четырёх вещей.",
     "no-thing": "Такой вещи на линии нет.",
+    untold: "Этот ответ не ставят на место.",
+    "no-queue": "Каждое спрятанное имя — один раз, по одному на знак вопроса.",
+    "not-hidden": "Такого спрятанного имени в коробке Пипа нет.",
   },
 };
 

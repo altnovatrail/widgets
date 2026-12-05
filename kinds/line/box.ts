@@ -8,7 +8,7 @@ import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { isPlace, type Line, type State } from "./line.js";
 import type { Operation } from "./operation.js";
 import { noOptions, readNone } from "./posts.js";
-import { ASKED, type Held } from "./things.js";
+import { ASKED, type Held, UNTOLD } from "./things.js";
 
 function refuse(reason: string): Played<State> {
   return { ok: false, reason };
@@ -44,6 +44,7 @@ export function filledOf(line: Line, state: State): ReadonlyMap<number, string> 
       isPlace(line, place) &&
       toFill(line, place) &&
       typeof thing === "string" &&
+      thing !== UNTOLD &&
       line.box.includes(thing)
     ) {
       filled.set(place, thing);
@@ -73,21 +74,31 @@ function filledJson(filled: ReadonlyMap<number, string>): Json {
   return json;
 }
 
-/** The operation's parameters, none, where the line has a box; undefined with its error added. */
-function readWithBox(value: unknown, line: Line, path: string, errors: SceneError[]) {
-  const read = readNone(value, path, errors);
-  if (read !== undefined && line.box.length === 0) {
-    errors.push({ path, message: "the line's box, whose things the operation takes" });
-    return undefined;
-  }
-  return read;
-}
+/**
+ * The operation's parameters, none, where the line has a box — for a fill, a thing in it other than
+ * "It cannot be told", which no place takes —; undefined with its error added.
+ */
+const readWithBox =
+  (placed: boolean) => (value: unknown, line: Line, path: string, errors: SceneError[]) => {
+    const read = readNone(value, path, errors);
+    if (read !== undefined && !line.box.some((thing) => !placed || thing !== UNTOLD)) {
+      errors.push({
+        path,
+        message:
+          line.box.length > 0
+            ? 'the line\'s box, with a thing a place takes beside "It cannot be told"'
+            : "the line's box, whose things the operation takes",
+      });
+      return undefined;
+    }
+    return read;
+  };
 
 export const fill: Operation<true> = {
   name: "fill",
   schema: {
     options: noOptions(
-      'Put a thing of Pip\'s box on a place to fill, the "?" or an empty place, in place of the one put there before; the line has a box; no parameters.',
+      'Put a thing of Pip\'s box on a place to fill, the "?" or an empty place, in place of the one put there before, never "It cannot be told"; the line has a box; no parameters.',
     ),
     move: {
       description: "Put a thing of the box on a place.",
@@ -114,7 +125,7 @@ export const fill: Operation<true> = {
       },
     },
   },
-  read: readWithBox,
+  read: readWithBox(true),
   start: () => ({}),
 
   play(line: Line, _options: true, state: State, move: Json): Played<State> {
@@ -133,6 +144,10 @@ export const fill: Operation<true> = {
     if (typeof thing !== "string" || !line.box.includes(thing)) {
       return refuse("not-in-box");
     }
+    // "It cannot be told" is an answer, not a thing: no place holds it.
+    if (thing === UNTOLD) {
+      return refuse("untold");
+    }
     const filled = filledOf(line, state);
     if (filled.get(at) === thing) {
       return { ok: true, state };
@@ -140,14 +155,15 @@ export const fill: Operation<true> = {
     return { ok: true, state: { ...state, filled: filledJson(new Map(filled).set(at, thing)) } };
   },
 
-  // Every place to fill in order, each thing of the box in its order but the one there already.
+  // Every place to fill in order, each thing of the box in its order but the one there already and
+  // "It cannot be told".
   moves(line: Line, _options: true, state: State) {
     const filled = filledOf(line, state);
     const moves: Json[] = [];
     for (let place = line.first; place < line.first + line.places; place++) {
       if (!toFill(line, place)) continue;
       for (const thing of line.box) {
-        if (filled.get(place) !== thing) moves.push({ at: place, thing });
+        if (thing !== UNTOLD && filled.get(place) !== thing) moves.push({ at: place, thing });
       }
     }
     return moves;
@@ -175,7 +191,7 @@ export const choose: Operation<true> = {
       },
     },
   },
-  read: readWithBox,
+  read: readWithBox(false),
   start: () => null,
 
   play(line: Line, _options: true, state: State, move: Json): Played<State> {

@@ -1,0 +1,100 @@
+{
+  "description": "The last stage of the lesson of ordering, Шкатулка: the riddle's race again, the learner playing its two passes by the move change, the state the queue, which the stage's check compares. One pass leaves the rabbit third, the fox, the frog, the rabbit and the owl, which meets nothing; the second makes the story's queue, the fox, the rabbit, the frog and the owl, which meets the goal, the frog third. The fox, first, passes nobody.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "things": {
+        "flag": {
+          "picture": "flag"
+        },
+        "fox": {
+          "picture": "fox",
+          "name": "Fox"
+        },
+        "frog": {
+          "picture": "frog",
+          "name": "Frog"
+        },
+        "owl": {
+          "picture": "owl",
+          "name": "Owl"
+        },
+        "rabbit": {
+          "picture": "rabbit",
+          "name": "Rabbit"
+        }
+      },
+      "holds": ["flag", "fox", "frog", "owl", "rabbit"],
+      "box": ["fox", "frog", "owl", "rabbit"],
+      "story": [
+        {
+          "passes": "rabbit"
+        },
+        {
+          "passes": "rabbit"
+        }
+      ]
+    },
+    "operations": {
+      "change": {}
+    },
+    "goal": {
+      "order": {
+        "who": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "queue": ["fox", "frog", "owl", "rabbit"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "passes": "rabbit"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["fox", "frog", "rabbit", "owl"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "passes": "rabbit"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["fox", "rabbit", "frog", "owl"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "change": {
+            "passes": "fox"
+          }
+        },
+        "refused": "first"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-frog"],
+    "asks": "parts",
+    "witness": {
+      "story": [["flag", "fox", "frog", "rabbit", "owl"], ["flag", "fox", "rabbit", "frog", "owl"]]
+    }
+  }
+}

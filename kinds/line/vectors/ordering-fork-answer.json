@@ -1,0 +1,94 @@
+{
+  "description": "The answer of the fork of the lesson of ordering, once both lines that fit are tried: the fork's line again, with the goal who is first, the tallest, and a tap on the box with no place chosen. Two queues fit the clues and answer apart, so the key is untold, the two queues its witness, and the option \"It cannot be told\", the thing untold of the box, meets it alone: Ema or Jon, each first in a queue that fits, meets nothing.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "ema": {
+          "picture": "girl",
+          "name": "Ema"
+        },
+        "jon": {
+          "picture": "boy",
+          "name": "Jon"
+        },
+        "kai": {
+          "picture": "boy",
+          "name": "Kai"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["?", "?", "?"],
+      "box": ["ema", "jon", "kai", "untold"],
+      "clues": [
+        {
+          "id": "ema-kai",
+          "before": ["ema", "kai"]
+        },
+        {
+          "id": "jon-kai",
+          "before": ["jon", "kai"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ema"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "ema"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "jon"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "jon"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "untold"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "rows": [["ema", "jon", "kai"], ["jon", "ema", "kai"]]
+    }
+  }
+}

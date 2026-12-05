@@ -207,7 +207,10 @@ describe("the words", () => {
   });
 
   test("say each refusal of the kind in both languages, and any other as not allowed", () => {
-    for (const code of ["no-place", "taken", "end", "cut", "not-a-jump", "no-back", "off-line"]) {
+    for (const code of [
+      ...["no-place", "taken", "end", "cut", "not-a-jump", "no-back", "off-line"],
+      ...["given", "not-in-box", "no-part", "no-thing", "untold", "no-queue", "not-hidden"],
+    ]) {
       expect(refusal(code, "en")).not.toBe(text("en").refused);
       expect(refusal(code, "ru")).not.toBe(text("ru").refused);
     }

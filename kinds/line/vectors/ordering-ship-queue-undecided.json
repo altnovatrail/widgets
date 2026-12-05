@@ -1,5 +1,5 @@
 {
-  "description": "The task ordering-ship-queue-undecided: a ship at the front, place 0, three \"?\" and Noa; Pip's box holds the names, Ike, Fay, Dan and Noa. Ike stands behind Fay: the goal asks who is first, and the key is untold, \"It cannot be told\", the task's, the two queues of the task's solution, Fay, Ike, Dan and Dan, Fay, Ike, its witness. No tap on a name meets it.",
+  "description": "The task ordering-ship-queue-undecided: a ship at the front, place 0, three \"?\" and Noa; Pip's box holds the names, Ike, Fay, Dan and Noa, and the task's option \"It cannot be told\", the thing untold of the box. Ike stands behind Fay: the goal asks who is first, and the key is untold, the task's, the two queues of the task's solution, Fay, Ike, Dan and Dan, Fay, Ike, its witness. No tap on a name meets it; a tap on \"It cannot be told\" does, and a tap on it again lets it go.",
   "scene": {
     "line": {
       "places": 5,
@@ -23,10 +23,13 @@
         "ike": {
           "picture": "boy",
           "name": "Ike"
+        },
+        "untold": {
+          "words": "It cannot be told"
         }
       },
       "holds": ["ship", "?", "?", "?", "noa"],
-      "box": ["ike", "fay", "dan", "noa"],
+      "box": ["ike", "fay", "dan", "noa", "untold"],
       "clues": [
         {
           "id": "ike-behind-fay",
@@ -70,6 +73,26 @@
         "state": {
           "posts": [],
           "chosen": "dan"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "untold"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "posts": [],
+          "chosen": null
         },
         "goal": false
       }

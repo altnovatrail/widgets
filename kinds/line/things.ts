@@ -43,6 +43,18 @@ export type Picture = (typeof pictures)[number];
 /** What a place holds that the scene asks about: the "?" of "what goes here?". */
 export const ASKED = "?";
 
+/**
+ * The ID kept for the option "It cannot be told" of Pip's box, a thing of the box alone: no place
+ * holds it, and it is no thing of a part or a name of a queue. Its part is "box-untold".
+ */
+export const UNTOLD = "untold";
+
+/**
+ * The longest words of the option "It cannot be told", in characters: two lines of its cell, which
+ * the panel draws as the words.
+ */
+export const maxWords = 32;
+
 /** The most things a scene names. */
 export const maxThings = 24;
 
@@ -100,8 +112,16 @@ export interface Things {
    * where the line names none, its places then empty.
    */
   readonly holds: readonly Held[] | null;
-  /** The IDs of the things in Pip's box, in the order it shows them; none where it has no box. */
+  /**
+   * The IDs of the things in Pip's box, in the order it shows them; none where it has no box. The
+   * option "It cannot be told" is UNTOLD here, a thing of the box that `things` does not hold.
+   */
   readonly box: readonly string[];
+  /**
+   * The words of the option "It cannot be told", in the lesson's language, where the scene names
+   * the thing UNTOLD, which then stands in the box; null where it does not.
+   */
+  readonly untold: string | null;
   /**
    * The places an open row keeps room for, so that a row that grows from one scene to the next keeps
    * its places where they were: its own count of places where left out. It changes no rule.
@@ -229,10 +249,27 @@ function readId(
   return value;
 }
 
-/** The things a line's scene names, by their IDs, or undefined with their errors added. */
+/** The words of the option "It cannot be told", or undefined with their error added. */
+function readWords(value: unknown, path: string, errors: SceneError[]): string | undefined {
+  const o = object(value, path, errors, ["words"]);
+  if (o === undefined) return undefined;
+  const words = o.words;
+  if (typeof words === "string" && /\S/.test(words) && [...words].length <= maxWords) return words;
+  errors.push({
+    path: pointer(path, "words"),
+    message: `words of 1 to ${maxWords} characters, not only spaces`,
+  });
+  return undefined;
+}
+
+/**
+ * The things a line's scene names, by their IDs, and the words of the option "It cannot be told",
+ * or undefined with their errors added.
+ */
 function readCatalogue(value: unknown, path: string, errors: SceneError[]) {
   const before = errors.length;
   const things = new Map<string, Thing>();
+  let untold: string | null = null;
   if (!isObject(value)) {
     errors.push({ path, message: "an object" });
     return undefined;
@@ -247,15 +284,23 @@ function readCatalogue(value: unknown, path: string, errors: SceneError[]) {
       errors.push({ path: at, message: `an ID in kebab-case, at most ${maxIdLength} characters` });
       continue;
     }
+    if (id === UNTOLD) {
+      untold = readWords(value[id], at, errors) ?? null;
+      continue;
+    }
+    if (isObject(value[id]) && Object.hasOwn(value[id], "words")) {
+      errors.push({ path: at, message: `words only of the thing "${UNTOLD}"` });
+      continue;
+    }
     const thing = readThing(value[id], at, errors);
     if (thing !== undefined) things.set(id, thing);
   }
-  return errors.length > before ? undefined : things;
+  return errors.length > before ? undefined : { things, untold };
 }
 
 /**
- * The things of a line — its members things, holds, box, room and notebook —, or undefined with their errors
- * added: `o` is the line's object, and `line` its count of places, whether it is a ring and the
+ * The things of a line — its members things, holds, box, room and notebook —, or undefined with
+ * their errors added: `o` is the line's object, and `line` its count of places, whether it is a ring and the
  * most places a line has, which a row keeps room for at most.
  */
 export function readThings(
@@ -266,11 +311,12 @@ export function readThings(
 ): Things | undefined {
   const { places, closed, most } = line;
   const before = errors.length;
-  const things =
+  const catalogue =
     o.things === undefined
-      ? new Map<string, Thing>()
+      ? { things: new Map<string, Thing>(), untold: null }
       : readCatalogue(o.things, pointer(path, "things"), errors);
-  if (things === undefined) return undefined;
+  if (catalogue === undefined) return undefined;
+  const { things, untold } = catalogue;
 
   let holds: Held[] | null = null;
   if (o.holds !== undefined) {
@@ -282,7 +328,13 @@ export function readThings(
     holds = [];
     items?.forEach((item, i) => {
       if (item === null || item === ASKED) holds?.push(item);
-      else holds?.push(readId(things, item, pointer(at, i), errors) ?? null);
+      else if (item === UNTOLD) {
+        holds?.push(null);
+        errors.push({
+          path: pointer(at, i),
+          message: `a thing a place holds, never "${UNTOLD}", which stands in Pip's box alone`,
+        });
+      } else holds?.push(readId(things, item, pointer(at, i), errors) ?? null);
     });
   }
 
@@ -290,7 +342,8 @@ export function readThings(
   if (o.box !== undefined) {
     const at = pointer(path, "box");
     array(o.box, at, errors, 1, maxBox)?.forEach((item, i) => {
-      const id = readId(things, item, pointer(at, i), errors);
+      const id =
+        item === UNTOLD && untold !== null ? UNTOLD : readId(things, item, pointer(at, i), errors);
       if (id !== undefined && box.includes(id)) {
         errors.push({ path: pointer(at, i), message: "a thing named twice" });
       } else if (id !== undefined) {
@@ -318,7 +371,13 @@ export function readThings(
     if (typeof o.notebook === "boolean") notebook = o.notebook;
     else errors.push({ path: pointer(path, "notebook"), message: "true or false" });
   }
-  return errors.length > before ? undefined : { things, holds, box, room, notebook };
+  if (untold !== null && !box.includes(UNTOLD)) {
+    errors.push({
+      path: pointer(path, "box"),
+      message: `Pip's box, holding the thing "${UNTOLD}" the line's things name`,
+    });
+  }
+  return errors.length > before ? undefined : { things, holds, box, untold, room, notebook };
 }
 
 const id = (description: string): Schema => ({ description, $ref: "#/$defs/thing-id" });
@@ -391,6 +450,20 @@ export function thingsSchema(maxPlaces: number): {
         pattern: idPattern.source,
         maxLength: maxIdLength,
       },
+      untold: {
+        description: `The option "It cannot be told" of Pip's box: its words, in the lesson's language, which the panel draws in its cell, 1 to ${maxWords} characters, not only spaces. No place holds it; a tap with no place chosen chooses it, and a goal of a queue whose key is untold is met by it alone.`,
+        type: "object",
+        properties: {
+          words: {
+            description: 'The words, as "It cannot be told".',
+            type: "string",
+            minLength: 1,
+            maxLength: maxWords,
+            pattern: "\\S",
+          },
+        },
+        required: ["words"],
+      },
       thing: {
         description:
           "How a thing looks — a bead, a shape, a card with a number or a picture —, and the letter a notebook writes it by, where the lesson gives one.",
@@ -408,9 +481,15 @@ export function thingsSchema(maxPlaces: number): {
     },
     members: {
       things: {
-        description:
-          "The things the line's places and Pip's box hold, each by an ID of its own, with how it looks; two things alike are one thing for a goal only where they are one ID.",
+        description: `The things the line's places and Pip's box hold, each by an ID of its own, with how it looks; two things alike are one thing for a goal only where they are one ID. The ID "${UNTOLD}" is kept for the option "It cannot be told", which Pip's box then holds.`,
         type: "object",
+        properties: {
+          [UNTOLD]: {
+            description: 'The option "It cannot be told".',
+            $ref: "#/$defs/untold",
+            unevaluatedProperties: false,
+          },
+        },
         propertyNames: { $ref: "#/$defs/thing-id" },
         additionalProperties: {
           description: "How the thing looks.",
@@ -427,7 +506,11 @@ export function thingsSchema(maxPlaces: number): {
         items: {
           description: 'A thing by its ID, "?", or null.',
           oneOf: [
-            id("A thing the scene gives on the place."),
+            {
+              description: `A thing the scene gives on the place, never "${UNTOLD}".`,
+              $ref: "#/$defs/thing-id",
+              not: { description: `The option "It cannot be told".`, const: UNTOLD },
+            },
             { description: "The place a task asks about.", const: ASKED },
             { description: "An empty place.", type: "null" },
           ],
@@ -436,8 +519,7 @@ export function thingsSchema(maxPlaces: number): {
         maxItems: maxPlaces,
       },
       box: {
-        description:
-          'Pip\'s box: the things a learner may put on a place, by their IDs, in the order the box shows them; each its part "box-<id>".',
+        description: `Pip's box: the things a learner may put on a place or choose, by their IDs, in the order the box shows them; each its part "box-<id>". It holds "${UNTOLD}" where the line's things name it.`,
         type: "array",
         items: id("A thing of the box."),
         minItems: 1,

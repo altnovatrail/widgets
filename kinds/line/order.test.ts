@@ -247,9 +247,15 @@ describe("the goal of a queue", () => {
     expect(line.meets(where, play(where, [{ choose: "max" }]))).toBe(false);
   });
 
-  test("leaves a queue it cannot tell with no state that meets it", () => {
+  test("is met where a queue it cannot tell has the option chosen, and by nothing else", () => {
+    const untold = { words: "It cannot be told" };
     const open = {
-      line: { ...drumLine, clues: undefined },
+      line: {
+        ...drumLine,
+        things: { ...drumLine.things, untold },
+        box: [...drumLine.box, "untold"],
+        clues: undefined,
+      },
       operations: { fill: {}, choose: {} },
       goal: { order: { who: 1 } },
     };
@@ -265,6 +271,45 @@ describe("the goal of a queue", () => {
     });
     expect(line.meets(scene, play(scene, [fill(1, "max"), fill(2, "ida")]))).toBe(false);
     expect(line.meets(scene, play(scene, [{ choose: "max" }]))).toBe(false);
+    // One queue that fits does not show that another fits too: the option alone answers.
+    expect(line.meets(scene, play(scene, [{ choose: "untold" }]))).toBe(true);
+    const both = play(scene, [fill(1, "max"), fill(2, "ida"), { choose: "untold" }]);
+    expect(line.meets(scene, both)).toBe(true);
+    expect(line.meets(scene, play(scene, [{ choose: "untold" }, { choose: "untold" }]))).toBe(
+      false,
+    );
+    // The option is no thing of a place, and no move the search tries puts it on one.
+    expect(line.play(scene, play(scene, []), fill(1, "untold"), at)).toEqual({
+      ok: false,
+      reason: "untold",
+    });
+    expect(line.moves(scene, play(scene, []))).not.toContainEqual({
+      fill: { at: 1, thing: "untold" },
+    });
+    // Its key needs the option in the box, so that some state meets it.
+    expect(errorsOf({ ...open, line: { ...drumLine, clues: undefined } })).toEqual([
+      {
+        path: "/goal/order",
+        message:
+          'Pip\'s box, holding "untold", the answer where two queues that fit the clues answer apart',
+      },
+    ]);
+  });
+
+  test("is met by no told answer where the option is chosen", () => {
+    const told = {
+      ...drum({ who: 2 }),
+      line: {
+        ...drumLine,
+        things: { ...drumLine.things, untold: { words: "It cannot be told" } },
+        box: [...drumLine.box, "untold"],
+      },
+    };
+    const scene = read(told);
+    const right = [fill(1, "ida"), fill(2, "max")];
+    expect(line.meets(scene, play(scene, right))).toBe(true);
+    expect(line.meets(scene, play(scene, [...right, { choose: "untold" }]))).toBe(false);
+    expect(line.meets(scene, play(scene, [{ choose: "untold" }]))).toBe(false);
   });
 });
 
