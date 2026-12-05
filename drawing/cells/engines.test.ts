@@ -775,9 +775,9 @@ bundleInEngines("cells", (on) => {
         await quiet();
         await click(tab, at.get("F6"));
         expect(await frame.locator(".status").textContent()).toMatch(/^Tap the opposite corner/);
-        // The words wrap onto a line of the bar's own, which lays the sheet lower.
+        // The words lie in the room the bar keeps for them: the opposite corner is where it was.
         await quiet();
-        await click(tab, (await parts()).get("D4"));
+        await click(tab, at.get("D4"));
         expect(await stateAt(2), `${turned}`).toEqual(rectangle("D4", "F6"));
         await quiet();
         // From D4, the cell tapped last: Enter there, the arrows up and left to A1, Enter again.
@@ -797,6 +797,84 @@ bundleInEngines("cells", (on) => {
         );
         expect((await messages()).filter((m) => m.method === "state")).toHaveLength(3);
       }
+    },
+  );
+
+  // Opens a scene in Russian, whose words run longest, in an iframe as wide as given.
+  const openAt = async (scene: unknown, width: number) => {
+    await tab.evaluate(
+      ({ params, width }) => (globalThis as unknown as Page).host.open(params, { width }),
+      {
+        params: {
+          scene,
+          mode: "grown_up",
+          seed: "0",
+          language: "ru",
+          theme: "light",
+          reduced_motion: true,
+        },
+        width,
+      },
+    );
+    await quiet();
+  };
+
+  // The iframe's height and where a cell lies, as the host lays them.
+  const laid = async (cell: string) => ({
+    height: ((await tab.locator("#widget iframe").boundingBox()) as Box).height,
+    cell: (await parts()).get(cell) as Box,
+  });
+
+  test(
+    "keeps room for its longest words at a phone's width, so a figure's taps and a rectangle's corners land where the first tap found them",
+    slow,
+    async () => {
+      for (const [name, first, next, state] of [
+        [
+          "rectangle-grid-56-d5-1.json",
+          "F6",
+          ["D4"],
+          { marks: {}, rectangle: { from: "D4", to: "F6" } },
+        ],
+        [
+          "polyomino-grid-56-d3-4.json",
+          "A1",
+          ["A2", "B1", "B1"],
+          { marks: {}, polyomino: [["A1", "A2", "B1"]] },
+        ],
+      ] as const) {
+        await openAt(named(name).scene, PHONE_WIDTH);
+        const before = await laid(next[0]);
+        const at = await parts();
+        await click(tab, at.get(first));
+        await quiet();
+        const status = await (await widgetFrame(tab)).locator(".status").textContent();
+        expect(status, name).toMatch(/^Коснись/);
+        expect(await laid(next[0]), name).toEqual(before);
+        // The taps after the first go where the first found the sheet.
+        for (const cell of next) await click(tab, at.get(cell));
+        expect(await stateAt(1), name).toEqual(state);
+      }
+    },
+  );
+
+  test(
+    "says on a sheet with no operation that it is only to look at, and says it again at a tap",
+    slow,
+    async () => {
+      await openAt(named("beside-grid-56-d2-3.json").scene, PHONE_WIDTH);
+      const frame = await widgetFrame(tab);
+      const still = "Этот лист — только чтобы смотреть: считать будешь ты.";
+      expect(await frame.locator(".status").textContent()).toBe(still);
+      const before = await laid("B2");
+      await frame.locator("canvas").focus();
+      await tab.keyboard.press("ArrowRight");
+      expect(await frame.locator(".status").textContent()).toMatch(/^A2/);
+      await click(tab, before.cell);
+      await quiet();
+      expect(await frame.locator(".status").textContent()).toBe(still);
+      expect(await laid("B2")).toEqual(before);
+      expect((await messages()).filter((m) => m.method === "state")).toHaveLength(0);
     },
   );
 

@@ -6,7 +6,18 @@ import type { State } from "../../kinds/cells/sheet.ts";
 import { type Place, paperExtent, picture, placeLook } from "./picture.ts";
 import { written } from "./tableNumbers.ts";
 import { layersText } from "./tablePaper.ts";
-import { language, lineLabel, pieceLabel, placeLabel, refusal, rowLetter, text } from "./text.ts";
+import {
+  language,
+  lineLabel,
+  pieceLabel,
+  placeLabel,
+  refusal,
+  rest,
+  room,
+  rowLetter,
+  tapWords,
+  text,
+} from "./text.ts";
 import { cellsWidget } from "./widget.ts";
 
 function read(input: unknown): Scene {
@@ -313,6 +324,35 @@ describe("the drawing's words", () => {
       "Вид сверху",
       "Вид на столе",
     ]);
+  });
+
+  test("say at rest that a sheet with no operation is only to look at, and nothing on another", () => {
+    expect(rest(new Set(), "en")).toBe("This sheet is only to look at: the counting is yours.");
+    expect(rest(new Set(), "ru")).toBe("Этот лист — только чтобы смотреть: считать будешь ты.");
+    expect(rest(new Set(["paint"]), "en")).toBe("");
+  });
+
+  test("keep room for what a tap on the scene may bring, or for the words at rest", () => {
+    expect(room(new Set(), "ru")).toEqual([text("ru").still]);
+    const paint = room(new Set(["paint"]), "en");
+    expect(paint).toContain(text("en").refused);
+    expect(paint).toContain(refusal("overhang", "en"));
+    expect(paint).not.toContain(text("en").cornerHow);
+    const drawn = room(new Set(["cut", "polyomino", "rectangle"]), "ru");
+    const said = text("ru");
+    for (const words of [said.cutHow, said.layHow, said.layShift, said.cornerHow, said.cornerShift])
+      expect(drawn).toContain(words);
+    expect(drawn).toContain(refusal("hole", "ru", "rectangle"));
+  });
+
+  test("say at a tap that plays no move how to go on, or take back a cell's label", () => {
+    const said = text("en");
+    expect(tapWords({ how: true }, "en", true)).toBe(said.cutHow);
+    expect(tapWords({ began: true }, "en", false)).toBe(said.layHow);
+    expect(tapWords({ cornered: true }, "ru", false)).toBe(text("ru").cornerHow);
+    // A figure's next cell keeps the words of its first; a tap after the keys takes the label back.
+    expect(tapWords({}, "en", false)).toBeUndefined();
+    expect(tapWords({}, "en", true)).toBe("");
   });
 });
 

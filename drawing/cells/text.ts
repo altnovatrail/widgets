@@ -152,6 +152,7 @@ const words = {
     metShort: "The goal is met, but its best can no longer be reached.",
     short: "The goal can still be met, but no longer at its best.",
     layered: "States by moves from the start",
+    still: "This sheet is only to look at: the counting is yours.",
   },
   ru: {
     undo: "Отменить",
@@ -216,6 +217,7 @@ const words = {
     metShort: "Цель достигнута, но лучшего уже не достичь.",
     short: "Цель ещё достижима, но уже не лучшим образом.",
     layered: "Состояния по числу ходов от начала",
+    still: "Этот лист — только чтобы смотреть: считать будешь ты.",
   },
 } as const;
 
@@ -282,6 +284,56 @@ export function lineLabel(vertical: boolean, k: number, lang: Language): string 
  */
 export function refusal(reason: string, lang: Language, operation?: string): string {
   return reasons[lang][`${operation} ${reason}`] ?? reasons[lang][reason] ?? words[lang].refused;
+}
+
+/**
+ * What the bar says while nothing else is said: on a sheet with no operation, that the sheet is
+ * only to look at, so that a tap which does nothing is not taken for a widget that does not work.
+ */
+export function rest(operations: ReadonlySet<string>, lang: Language): string {
+  return operations.size === 0 ? words[lang].still : "";
+}
+
+/** What a tap on a cell that plays no move found: how to go on with what it began. */
+export interface Tapped {
+  /** A cut was meant, but no side named. */
+  readonly how?: boolean;
+  /** A figure's first cell was taken. */
+  readonly began?: boolean;
+  /** A rectangle's first corner was taken. */
+  readonly cornered?: boolean;
+}
+
+/**
+ * What the bar says at a tap on a cell that plays no move: how to go on with what the tap began;
+ * else nothing new where words of the taps stand, as a figure's cells are tapped one by one, but
+ * the words at rest where the keys last said a cell's label, which the bar keeps no room for;
+ * `undefined` leaves the bar as it is.
+ */
+export function tapWords(tapped: Tapped, lang: Language, labelled: boolean): string | undefined {
+  const said = words[lang];
+  if (tapped.how === true) return said.cutHow;
+  if (tapped.began === true) return said.layHow;
+  if (tapped.cornered === true) return said.cornerHow;
+  return labelled ? "" : undefined;
+}
+
+/**
+ * The words the bar keeps room for, said or not: whatever a tap on the scene may bring — how to go
+ * on with an operation drawn by taps, and every refusal —, or on a sheet with no operation the
+ * words at rest. The row of words is as tall as the tallest of them at its width, so no tap lays
+ * the sheet lower under the finger before the next.
+ */
+export function room(operations: ReadonlySet<string>, lang: Language): readonly string[] {
+  const said = words[lang];
+  if (operations.size === 0) return [said.still];
+  return [
+    ...(operations.has("cut") ? [said.cutHow] : []),
+    ...(operations.has("polyomino") ? [said.layHow, said.layShift] : []),
+    ...(operations.has("rectangle") ? [said.cornerHow, said.cornerShift] : []),
+    said.refused,
+    ...Object.values(reasons[lang]),
+  ];
 }
 
 /** A row's letter, counted from 0. */
