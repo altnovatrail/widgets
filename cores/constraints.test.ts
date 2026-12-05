@@ -1,11 +1,16 @@
 import { describe, expect, test } from "vitest";
 import {
   type Constraint,
+  type Derived,
+  derive,
   type Problem,
   type Solution,
   type Solved,
+  type Step,
   shared,
   solve,
+  type Told,
+  tell,
 } from "./constraints.ts";
 
 const LIMIT = 1_000_000;
@@ -43,158 +48,161 @@ const square = (size: number, given: readonly (readonly [number, number, number]
   };
 };
 
+// The scenes of the course's tasks, each name a place counted from 1.
+
+// Zak, Ren, Ike and Uma by age, the oldest first.
+const thirdOldest: Problem = {
+  domains: places(4, 4),
+  constraints: [
+    { kind: "distinct", variables: [0, 1, 2, 3] },
+    { kind: "less", a: 0, b: 1 },
+    { kind: "less", a: 1, b: 2 },
+    { kind: "less", a: 2, b: 3 },
+    { kind: "less", a: 0, b: 2 },
+  ],
+};
+
+// Mia, Raj, Ben and Ola by age, the oldest first.
+const youngestOpen: Problem = {
+  domains: places(4, 4),
+  constraints: [
+    { kind: "distinct", variables: [0, 1, 2, 3] },
+    { kind: "less", a: 0, b: 1 },
+    { kind: "less", a: 0, b: 2 },
+    { kind: "less", a: 3, b: 0 },
+  ],
+};
+
+// Four in four houses, Lou the fourth name.
+const houses: Problem = {
+  domains: places(4, 4),
+  constraints: [
+    { kind: "distinct", variables: [0, 1, 2, 3] },
+    { kind: "in", variable: 1, values: [4] },
+    { kind: "adjacent", a: 2, b: 1 },
+    { kind: "apart", a: 0, b: 2 },
+  ],
+};
+
+// The houses with a clue more, that Lou is in the first: no solution.
+const disagree: Problem = {
+  domains: houses.domains,
+  constraints: [...houses.constraints, { kind: "in", variable: 3, values: [1] }],
+};
+
+const [asha, tariq, wren, nils] = [0, 1, 2, 3];
+
+// Asha, Tariq, Wren and Nils in four tents: Wren is at the left end, Asha is not next to Wren,
+// Tariq is not next to Asha.
+const tents: Problem = {
+  domains: places(4, 4),
+  constraints: [
+    { kind: "distinct", variables: [asha, tariq, wren, nils] },
+    { kind: "in", variable: wren, values: [1] },
+    { kind: "apart", a: asha, b: wren },
+    { kind: "apart", a: tariq, b: asha },
+  ],
+};
+
+// Ike, Fay, Dan and Noa queue for the ship, Noa last: Ike stands behind Fay.
+const [ike, fay, dan] = [0, 1, 2];
+const shipQueue: Problem = {
+  domains: places(4, 4),
+  constraints: [
+    { kind: "distinct", variables: [0, 1, 2, 3] },
+    { kind: "in", variable: 3, values: [4] },
+    { kind: "less", a: fay, b: ike },
+  ],
+};
+
+// Jada, Rafe and Cleo; 1 the cupcake, 2 the doughnut, 3 the lollipop.
+const treats: Problem = {
+  domains: places(3, 3),
+  constraints: [
+    { kind: "distinct", variables: [0, 1, 2] },
+    { kind: "out", variable: 1, values: [2] },
+    { kind: "out", variable: 2, values: [2] },
+  ],
+};
+
+const digits = square(4, [
+  [1, 1, 1],
+  [1, 3, 3],
+  [2, 2, 4],
+  [2, 3, 1],
+  [3, 3, 2],
+  [4, 4, 3],
+]);
+
+const unframed = square(4, [
+  [1, 2, 4],
+  [1, 4, 3],
+  [3, 3, 1],
+  [4, 1, 2],
+]);
+const framed: Problem = {
+  domains: unframed.domains,
+  constraints: [...unframed.constraints, { kind: "sum", variables: [5, 6], total: 6 }],
+};
+
 describe("the scenes of the course's tasks", () => {
   test("ordering-ages-third-oldest: Ike is third, the oldest first", () => {
-    const [zak, ren, ike, uma] = [0, 1, 2, 3];
-    const result = found(
-      solve(
-        {
-          domains: places(4, 4),
-          constraints: [
-            { kind: "distinct", variables: [zak, ren, ike, uma] },
-            { kind: "less", a: zak, b: ren },
-            { kind: "less", a: ren, b: ike },
-            { kind: "less", a: ike, b: uma },
-            { kind: "less", a: zak, b: ike },
-          ],
-        },
-        LIMIT,
-        true,
-      ),
-    );
+    const result = found(solve(thirdOldest, LIMIT, true));
     expect(result.outcome).toBe("one");
-    expect(shared(result.solutions, (s) => s.indexOf(3))).toBe(ike);
+    expect(shared(result.solutions, (s) => s.indexOf(3))).toBe(2);
   });
 
   test("ordering-youngest-open: Raj and Ben may each be the youngest", () => {
-    const [mia, raj, ben, ola] = [0, 1, 2, 3];
-    const result = found(
-      solve(
-        {
-          domains: places(4, 4),
-          constraints: [
-            { kind: "distinct", variables: [mia, raj, ben, ola] },
-            { kind: "less", a: mia, b: raj },
-            { kind: "less", a: mia, b: ben },
-            { kind: "less", a: ola, b: mia },
-          ],
-        },
-        LIMIT,
-        true,
-      ),
-    );
+    const result = found(solve(youngestOpen, LIMIT, true));
     expect(result.outcome).toBe("many");
     expect(result.solutions).toEqual([
       [2, 3, 4, 1],
       [2, 4, 3, 1],
     ]);
     expect(shared(result.solutions, (s) => s.indexOf(4))).toBeUndefined();
-    expect(shared(result.solutions, (s) => s[mia] as number)).toBe(2);
+    expect(shared(result.solutions, (s) => s[0] as number)).toBe(2);
   });
 
-  const houses: Constraint[] = [
-    { kind: "distinct", variables: [0, 1, 2, 3] },
-    { kind: "in", variable: 1, values: [4] },
-    { kind: "adjacent", a: 2, b: 1 },
-    { kind: "apart", a: 0, b: 2 },
-  ];
-
   test("who-has-what-four-houses: Lou is in the second house", () => {
-    const lou = 3;
-    const result = found(solve({ domains: places(4, 4), constraints: houses }, LIMIT, true));
+    const result = found(solve(houses, LIMIT, true));
     expect(result.outcome).toBe("one");
     expect(result.solutions).toEqual([[1, 4, 3, 2]]);
-    expect(shared(result.solutions, (s) => s[lou] as number)).toBe(2);
+    expect(shared(result.solutions, (s) => s[3] as number)).toBe(2);
   });
 
   test("a scene whose clues disagree has no solution", () => {
-    const result = found(
-      solve(
-        {
-          domains: places(4, 4),
-          constraints: [...houses, { kind: "in", variable: 3, values: [1] }],
-        },
-        LIMIT,
-      ),
-    );
+    const result = found(solve(disagree, LIMIT));
     expect(result).toMatchObject({ solutions: [], outcome: "none" });
     expect(shared(result.solutions, (s) => s[0] as number)).toBeUndefined();
   });
 
   test("who-has-what-tents-tariq-second: Tariq is second, which only a try finds", () => {
-    const [asha, tariq, wren, nils] = [0, 1, 2, 3];
-    const result = found(
-      solve(
-        {
-          domains: places(4, 4),
-          constraints: [
-            { kind: "distinct", variables: [asha, tariq, wren, nils] },
-            { kind: "in", variable: wren, values: [1] },
-            { kind: "apart", a: asha, b: wren },
-            { kind: "apart", a: tariq, b: asha },
-          ],
-        },
-        LIMIT,
-        true,
-      ),
-    );
+    const result = found(solve(tents, LIMIT, true));
     expect(result.solutions).toEqual([[4, 2, 1, 3]]);
     expect(shared(result.solutions, (s) => s.indexOf(2))).toBe(tariq);
   });
 
   test("who-has-what-treats-undecided: Rafe and Cleo may each have the cupcake", () => {
-    // Jada, Rafe and Cleo; 1 the cupcake, 2 the doughnut, 3 the lollipop.
-    const result = found(
-      solve(
-        {
-          domains: places(3, 3),
-          constraints: [
-            { kind: "distinct", variables: [0, 1, 2] },
-            { kind: "out", variable: 1, values: [2] },
-            { kind: "out", variable: 2, values: [2] },
-          ],
-        },
-        LIMIT,
-        true,
-      ),
-    );
+    const result = found(solve(treats, LIMIT, true));
     expect(result.outcome).toBe("many");
     expect(shared(result.solutions, (s) => s.indexOf(1))).toBeUndefined();
     expect(shared(result.solutions, (s) => s.indexOf(2))).toBe(0);
   });
 
   test("rows-and-columns-digits-four-corner: 2 goes under the question mark", () => {
-    const problem = square(4, [
-      [1, 1, 1],
-      [1, 3, 3],
-      [2, 2, 4],
-      [2, 3, 1],
-      [3, 3, 2],
-      [4, 4, 3],
-    ]);
-    const result = found(solve(problem, LIMIT, true));
+    const result = found(solve(digits, LIMIT, true));
     expect(result.outcome).toBe("one");
     expect(result.solutions).toEqual([[1, 2, 3, 4, 3, 4, 1, 2, 4, 3, 2, 1, 2, 1, 4, 3]]);
     expect(shared(result.solutions, (s) => s[12] as number)).toBe(2);
   });
 
   test("rows-and-columns-frame-of-six-four: 2 is under the question mark", () => {
-    const problem = square(4, [
-      [1, 2, 4],
-      [1, 4, 3],
-      [3, 3, 1],
-      [4, 1, 2],
-    ]);
-    const framed: Problem = {
-      domains: problem.domains,
-      constraints: [...problem.constraints, { kind: "sum", variables: [5, 6], total: 6 }],
-    };
     const result = found(solve(framed, LIMIT, true));
     expect(shared(result.solutions, (s) => s[5] as number)).toBe(2);
     expect(result.solutions).toContainEqual([1, 4, 2, 3, 3, 2, 4, 1, 4, 3, 1, 2, 2, 1, 3, 4]);
     // Without its frame the square leaves the question mark open.
     expect(
-      shared(found(solve(problem, LIMIT, true)).solutions, (s) => s[5] as number),
+      shared(found(solve(unframed, LIMIT, true)).solutions, (s) => s[5] as number),
     ).toBeUndefined();
   });
 
@@ -375,5 +383,255 @@ describe("shared", () => {
       ],
     };
     expect(shared(found(solve(short, LIMIT, true)).solutions, (s) => s.indexOf(3))).toBe(-1);
+  });
+});
+
+// A step in short: the variable, its values left and the constraints that leave them, or the value
+// tried and refused with its own steps.
+const line = (step: Step): string =>
+  "tried" in step
+    ? `${step.variable}:${step.left.join("|")} tried ${step.lost[0]} [${step.tried.map(line).join("; ")}]`
+    : `${step.variable}:${step.left.join("|") || "-"} by ${step.by.join(",")}`;
+
+// The domains the steps leave, each step held to the domains before it: what it loses and leaves
+// is its variable's values, its constraints named in order, and a try's own steps, from the value
+// supposed, end in a variable with no value left.
+const replay = (domains: readonly (readonly number[])[], steps: readonly Step[]): number[][] => {
+  const now = domains.map((domain) => [...domain]);
+  for (const step of steps) {
+    const before = now[step.variable] as number[];
+    expect([...step.lost, ...step.left].sort((x, y) => x - y)).toEqual(before);
+    expect(step.lost.length).toBeGreaterThan(0);
+    if ("tried" in step) {
+      const supposed = now.map((values, at) => (at === step.variable ? [step.lost[0]] : values));
+      expect(replay(supposed, step.tried).some((values) => values.length === 0)).toBe(true);
+      expect(step.tried.at(-1)?.left).toEqual([]);
+    } else {
+      expect(step.by.length).toBeGreaterThan(0);
+      expect([...step.by].sort((x, y) => x - y)).toEqual(step.by);
+    }
+    now[step.variable] = [...step.left];
+  }
+  return now;
+};
+
+const told = (result: Told): Extract<Told, { outcome: string }> => {
+  if ("undecided" in result) throw new Error("the problem passed the limit");
+  return result;
+};
+
+const derived = (result: Derived): Extract<Derived, { end: string }> => {
+  if ("undecided" in result) throw new Error("the problem passed the limit");
+  return result;
+};
+
+describe("derive and tell", () => {
+  test("who-has-what-tents-tariq-second: Wren in 1, Asha in 3 or 4, 3 tried and refused, Tariq in 2", () => {
+    const result = told(tell(tents, { holder: 2 }, LIMIT));
+    expect(result).toMatchObject({ outcome: "told", value: tariq });
+    if (result.outcome !== "told") return;
+    expect(result.steps.map(line)).toEqual([
+      // Wren is at the left end.
+      `${wren}:1 by 1`,
+      // Wren is in tent 1, and Asha is not next to her: Asha is in tent 3 or 4.
+      `${asha}:3|4 by 0,2`,
+      `${tariq}:2|3|4 by 0`,
+      `${nils}:2|3|4 by 0`,
+      // In tent 3, Tariq would have no tent left: neither 3 nor one next to Asha.
+      `${asha}:4 tried 3 [${tariq}:- by 0,3]`,
+      // Tariq is not next to Asha in tent 4: he is in tent 2.
+      `${tariq}:2 by 0,3`,
+      `${nils}:3 by 0`,
+    ]);
+    expect(replay(tents.domains, result.steps)).toEqual([[4], [2], [1], [3]]);
+  });
+
+  test("ordering-ship-queue-undecided: Fay, Ike, Dan and Dan, Fay, Ike both fit", () => {
+    const result = told(tell(shipQueue, { holder: 1 }, LIMIT));
+    expect(result).toMatchObject({ outcome: "untold" });
+    if (result.outcome !== "untold") return;
+    const queue = (solution: Solution): number[] =>
+      [ike, fay, dan].sort((x, y) => (solution[x] as number) - (solution[y] as number));
+    expect(result.solutions.map(queue)).toEqual([
+      [fay, ike, dan],
+      [dan, fay, ike],
+    ]);
+  });
+
+  test("the chains of the course's scenes, each to its key", () => {
+    const chains: readonly [Problem, Parameters<typeof tell>[1], number, readonly string[]][] = [
+      // Ike is third oldest.
+      [
+        thirdOldest,
+        { holder: 3 },
+        2,
+        [
+          "0:1|2|3 by 1",
+          "1:2|3 by 1,2",
+          "0:1|2 by 1",
+          "2:3 by 2,3",
+          "0:1 by 0",
+          "1:2 by 0",
+          "3:4 by 0",
+        ],
+      ],
+      // Lou is in the second house.
+      [
+        houses,
+        { variable: 3 },
+        2,
+        ["1:4 by 1", "0:1|2|3 by 0", "2:3 by 0,2", "0:1 by 0,3", "3:2 by 0"],
+      ],
+      // Mia is second oldest, though who is youngest is left open.
+      [
+        youngestOpen,
+        { variable: 0 },
+        2,
+        ["0:2|3 by 1,3", "1:3|4 by 1", "2:3|4 by 2", "0:2 by 0", "3:1 by 0"],
+      ],
+      // Jada picks the doughnut.
+      [treats, { holder: 2 }, 0, ["1:1|3 by 1", "2:1|3 by 2", "0:2 by 0"]],
+    ];
+    for (const [problem, question, value, chain] of chains) {
+      const result = told(tell(problem, question, LIMIT));
+      expect(result).toMatchObject({ outcome: "told", value });
+      if (result.outcome !== "told") continue;
+      expect(result.steps.map(line)).toEqual(chain);
+      replay(problem.domains, result.steps);
+    }
+  });
+
+  test("a square is derived to its one solution, a frame's sum among its clues", () => {
+    for (const [problem, cell, solution] of [
+      [digits, 12, [1, 2, 3, 4, 3, 4, 1, 2, 4, 3, 2, 1, 2, 1, 4, 3]],
+      [framed, 5, [1, 4, 2, 3, 3, 2, 4, 1, 4, 3, 1, 2, 2, 1, 3, 4]],
+    ] as const) {
+      const result = told(tell(problem, { variable: cell }, LIMIT));
+      expect(result).toMatchObject({ outcome: "told", value: 2 });
+      if (result.outcome !== "told") continue;
+      expect(replay(problem.domains, result.steps)).toEqual(solution.map((value) => [value]));
+      expect(derived(derive(problem, LIMIT))).toMatchObject({ end: "solved", steps: result.steps });
+    }
+  });
+
+  test("a scene whose clues disagree is derived to a variable with no value left", () => {
+    const result = told(tell(disagree, { variable: 3 }, LIMIT));
+    expect(result).toMatchObject({ outcome: "none" });
+    if (result.outcome !== "none") return;
+    expect(result.steps.map(line).at(-1)).toBe("3:- by 0,4");
+    replay(disagree.domains, result.steps);
+    expect(derived(derive(disagree, LIMIT))).toMatchObject({ end: "contradiction" });
+  });
+
+  test("two solutions that differ on the answer, the first of the search first", () => {
+    // The first two solutions differ on the youngest.
+    expect(tell(youngestOpen, { holder: 4 }, LIMIT)).toMatchObject({
+      outcome: "untold",
+      solutions: [
+        [2, 3, 4, 1],
+        [2, 4, 3, 1],
+      ],
+    });
+    // The first two agree, so a search with the first answer kept out finds the other.
+    for (const [problem, question] of [
+      [unframed, { variable: 5 }],
+      [treats, { holder: 1 }],
+    ] as const) {
+      const result = told(tell(problem, question, LIMIT));
+      expect(result.outcome).toBe("untold");
+      if (result.outcome !== "untold") continue;
+      const [first, other] = result.solutions;
+      expect(found(solve(problem, LIMIT)).solutions[0]).toEqual(first);
+      expect(
+        found(solve({ domains: other.map((v) => [v]), constraints: problem.constraints }, LIMIT))
+          .outcome,
+      ).toBe("one");
+    }
+  });
+
+  test("nobody holding a value is an answer, told or not", () => {
+    // Two on three places, neither on the third: nobody is there on every solution.
+    const nobody: Problem = {
+      domains: places(2, 3),
+      constraints: [
+        { kind: "out", variable: 0, values: [3] },
+        { kind: "out", variable: 1, values: [3] },
+      ],
+    };
+    expect(tell(nobody, { holder: 3 }, LIMIT)).toMatchObject({ outcome: "told", value: -1 });
+    // Only the second may be on the third, on a solution after the first two.
+    const second: Problem = {
+      domains: places(2, 3),
+      constraints: [{ kind: "out", variable: 0, values: [3] }],
+    };
+    expect(tell(second, { holder: 3 }, LIMIT)).toMatchObject({
+      outcome: "untold",
+      solutions: [
+        [1, 1],
+        [1, 3],
+      ],
+    });
+  });
+
+  test("a holder is the first variable that holds the value, so one before it answers apart", () => {
+    // The second is always on the third place, and the first is too on the last solution.
+    const both: Problem = {
+      domains: places(2, 3),
+      constraints: [{ kind: "in", variable: 1, values: [3] }],
+    };
+    expect(tell(both, { holder: 3 }, LIMIT)).toMatchObject({
+      outcome: "untold",
+      solutions: [
+        [1, 3],
+        [3, 3],
+      ],
+    });
+    // Where none before it can, the holder kept from the value finds none either: told.
+    const alone: Problem = {
+      domains: both.domains,
+      constraints: [...both.constraints, { kind: "out", variable: 0, values: [3] }],
+    };
+    expect(tell(alone, { holder: 3 }, LIMIT)).toMatchObject({ outcome: "told", value: 1 });
+  });
+
+  test("ends where every value left is some solution's, and where there is nothing to derive", () => {
+    expect(derive(youngestOpen, LIMIT)).toMatchObject({
+      end: "open",
+      domains: [[2], [3, 4], [3, 4], [1]],
+    });
+    expect(derive({ domains: [], constraints: [] }, LIMIT)).toEqual({
+      steps: [],
+      end: "solved",
+      domains: [],
+      work: 0,
+    });
+    expect(derive({ domains: [[1], []], constraints: [] }, LIMIT)).toMatchObject({
+      steps: [],
+      end: "contradiction",
+    });
+  });
+
+  test("counts its work the same on every run, undecided past the limit at any point", () => {
+    const whole = told(tell(tents, { holder: 2 }, LIMIT));
+    expect(told(tell(tents, { holder: 2 }, LIMIT))).toEqual(whole);
+    for (let limit = 0; limit < whole.work; limit += 1) {
+      const passed = tell(tents, { holder: 2 }, limit);
+      expect(passed).toMatchObject({ undecided: "limit" });
+      expect(passed.work).toBeGreaterThan(limit);
+    }
+    expect(tell(tents, { holder: 2 }, whole.work)).toEqual(whole);
+    const all = derived(derive(tents, LIMIT));
+    expect(derive(tents, all.work - 1)).toMatchObject({ undecided: "limit" });
+    expect(derive(tents, all.work)).toEqual(all);
+  });
+
+  test("refuses a question or a limit that is none, and a problem that is no problem", () => {
+    for (const variable of [-1, 4, 1.5]) {
+      expect(() => tell(tents, { variable }, LIMIT)).toThrow(`no question of ${variable}`);
+    }
+    expect(() => tell(tents, { holder: Number.NaN }, LIMIT)).toThrow("no question");
+    expect(() => tell(tents, { holder: 2 }, -1)).toThrow("limit of work");
+    expect(() => derive(tents, Number.NaN)).toThrow("limit of work");
+    expect(() => derive({ domains: [[2, 1]], constraints: [] }, LIMIT)).toThrow(RangeError);
   });
 });

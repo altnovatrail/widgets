@@ -2,8 +2,21 @@
 // the constraints between them — a name's place, a person's thing, a number in a cell —, found by
 // trying the values of each variable in turn, in a fixed order, so that a problem gives the same
 // solutions in the same order at a module's build and on every device. The names, places and
-// things are the kind's: the core sees only the variables' numbers. It counts its work and stops
-// past the limit its caller gives, as the search core does.
+// things are the kind's: the core sees only the variables' numbers. It derives the answer by steps,
+// as a child solves such a task, for a hint and a walkthrough. It counts its work and stops past
+// the limit its caller gives, as the search core does.
+
+import type { Json } from "./kind.js";
+
+/**
+ * The form of the key this core adds, as the scene schema of a kind on it declares it under
+ * $defs/key beside the form of a told answer — a whole number, or a part as `line` and `cards`
+ * declare theirs —: "untold", where two solutions answer apart.
+ */
+export const untoldKeySchema: Json = {
+  description: "The scene's clues leave the answer open: two of their solutions answer apart.",
+  const: "untold",
+};
 
 /**
  * A constraint on the variables, each by its index in the problem's domains:
@@ -234,4 +247,398 @@ function ordered(variables: readonly number[]): number[] {
     throw new RangeError("a constraint names a variable twice");
   }
   return sorted;
+}
+
+/**
+ * A step of a derivation, which a hint and a walkthrough show: the variable and the values it
+ * loses, its values left — one where it got its value, none where the clues disagree — and why:
+ * - `by`, the constraints, by their index in the problem, in its order, each of which refuses a
+ *   value lost, no values left to its other variables meeting it with that one;
+ * - `tried`, the one value lost was supposed, and these steps from it reach a variable with no
+ *   value left: a try, refused.
+ * The words of a step, and which steps a hint or a walkthrough shows, are the kind's: the core
+ * names a constraint by its index alone, which the kind reads as its clue.
+ */
+export type Step =
+  | {
+      readonly variable: number;
+      readonly lost: readonly number[];
+      readonly left: readonly number[];
+      readonly by: readonly number[];
+    }
+  | {
+      readonly variable: number;
+      readonly lost: readonly [number];
+      readonly left: readonly number[];
+      readonly tried: readonly Step[];
+    };
+
+export type Derived =
+  | {
+      readonly steps: readonly Step[];
+      /**
+       * solved, every variable has one value left, the one solution; contradiction, a variable has
+       * none, so there is no solution; open, every value left is some solution's, so there are more.
+       */
+      readonly end: "solved" | "contradiction" | "open";
+      /** Each variable's values left once the steps are taken. */
+      readonly domains: readonly (readonly number[])[];
+      readonly work: number;
+    }
+  | { readonly undecided: "limit"; readonly work: number };
+
+/**
+ * What a task asks of the solutions: a variable's value, as Bisi's island, or the variable that
+ * holds a value, as who is first, -1 where none does.
+ */
+export type Question = { readonly variable: number } | { readonly holder: number };
+
+export type Told =
+  | {
+      /** The one answer every solution gives, and the derivation that reaches it. */
+      readonly outcome: "told";
+      readonly value: number;
+      readonly steps: readonly Step[];
+      readonly work: number;
+    }
+  | {
+      /** Two solutions whose answers differ: "It cannot be told". */
+      readonly outcome: "untold";
+      readonly solutions: readonly [Solution, Solution];
+      readonly work: number;
+    }
+  | {
+      /** No solution, and the derivation that reaches a variable with no value left. */
+      readonly outcome: "none";
+      readonly steps: readonly Step[];
+      readonly work: number;
+    }
+  | { readonly undecided: "limit"; readonly work: number };
+
+// Thrown once the work passes its limit, and caught where the derivation began.
+class Passed extends Error {}
+
+// The work of a derivation, the searches' within it included, against its limit.
+class Budget {
+  work = 0;
+  readonly limit: number;
+
+  constructor(limit: number) {
+    this.limit = limit;
+  }
+
+  count(work = 1): void {
+    this.work += work;
+    if (this.work > this.limit) {
+      throw new Passed("the limit of work");
+    }
+  }
+
+  solve(problem: Problem): Exclude<Solved, { undecided: "limit" }> {
+    const result = solve(problem, this.limit - this.work);
+    this.count(result.work);
+    // The search passes what is left only where the count above throws.
+    return result as Exclude<Solved, { undecided: "limit" }>;
+  }
+}
+
+// Each member of a union without its work.
+type Unworked<T> = T extends unknown ? Omit<T, "work"> : never;
+
+// What a derivation gives, or undecided where its work passed the limit; any other error thrown on.
+function within<T>(
+  budget: Budget,
+  run: () => T,
+): (T & { readonly work: number }) | { readonly undecided: "limit"; readonly work: number } {
+  try {
+    return { ...run(), work: budget.work };
+  } catch (error) {
+    if (error instanceof Passed) {
+      return { undecided: "limit", work: budget.work };
+    }
+    throw error;
+  }
+}
+
+/**
+ * The derivation of a problem by steps, in a fixed order, as a child solves a task of clues: the
+ * first variable, in the problem's order, one of whose values a constraint refuses — no values left
+ * to the constraint's other variables meet it with that one — loses every value its constraints so
+ * refuse, and the steps begin again from the first variable. Where no constraint refuses a value, a
+ * value that no solution holds is tried — of the variable with the fewest values left, the first in
+ * order of those with as many, its values ascending — and its own steps, down to a variable with no
+ * value left, refuse it. The steps end where every variable has one value, where one has none, or
+ * where every value left is some solution's. The work counts each value a constraint's check tries
+ * as one, and the search's work for each try; past workLimit the derivation is undecided. Throws
+ * where the problem is no problem, as solve does.
+ */
+export function derive(problem: Problem, workLimit: number): Derived {
+  const budget = begin(problem, workLimit);
+  const domains = problem.domains.map((domain) => [...domain]);
+  return within<Unworked<Extract<Derived, { end: string }>>>(budget, () => ({
+    ...steady(problem, domains, budget),
+    domains,
+  }));
+}
+
+/**
+ * What the problem's solutions answer to the question: the one answer every solution gives, with
+ * the derivation that reaches it; two solutions whose answers differ, the first in the order of the
+ * search and one that searches with a constraint more find, in a fixed order, never listing every
+ * solution; or no solution, with the derivation that finds
+ * none. The work is the searches' and the derivation's, each counted as solve and derive count it,
+ * and past workLimit the answer is undecided. Throws where the problem or the question is none.
+ */
+export function tell(problem: Problem, question: Question, workLimit: number): Told {
+  const budget = begin(problem, workLimit);
+  const asked = "variable" in question ? question.variable : question.holder;
+  if (
+    "variable" in question
+      ? !Number.isInteger(asked) || asked < 0 || asked >= problem.domains.length
+      : !Number.isSafeInteger(asked)
+  ) {
+    throw new RangeError(`no question of ${asked}`);
+  }
+  const read = (solution: Solution): number =>
+    "variable" in question ? (solution[asked] as number) : solution.indexOf(asked);
+  const fresh = (): number[][] => problem.domains.map((domain) => [...domain]);
+  return within<Unworked<Exclude<Told, { undecided: "limit" }>>>(budget, () => {
+    const { solutions, outcome } = budget.solve(problem);
+    const first = solutions[0];
+    if (first === undefined) {
+      return { outcome: "none", steps: steady(problem, fresh(), budget).steps };
+    }
+    const other =
+      solutions.find((solution) => read(solution) !== read(first)) ??
+      (outcome === "many" ? apart(problem, question, read(first), budget) : undefined);
+    if (other !== undefined) {
+      return { outcome: "untold", solutions: [first, other] };
+    }
+    return { outcome: "told", value: read(first), steps: steady(problem, fresh(), budget).steps };
+  });
+}
+
+// The limit checked and the problem read as the search reads it, which throws on one that is none.
+function begin(problem: Problem, workLimit: number): Budget {
+  if (!(workLimit >= 0)) {
+    throw new RangeError("the limit of work is a number from 0");
+  }
+  watched(problem);
+  return new Budget(workLimit);
+}
+
+// A solution whose answer differs from the first solution's, found by searches each with one
+// constraint more, in a fixed order: for a variable, its value kept out; for a holder, the holder
+// kept from the value, then each variable before it given the value, since the first variable
+// that holds a value answers; for nobody, each variable given the value in turn. The first
+// solution of the first search that finds one; undefined where every solution gives the answer.
+function apart(
+  problem: Problem,
+  question: Question,
+  answer: number,
+  budget: Budget,
+): Solution | undefined {
+  const more = (constraint: Constraint): Solution | undefined =>
+    budget.solve({ domains: problem.domains, constraints: [...problem.constraints, constraint] })
+      .solutions[0];
+  if ("variable" in question) {
+    return more({ kind: "out", variable: question.variable, values: [answer] });
+  }
+  const values = [question.holder];
+  const kept = answer >= 0 ? more({ kind: "out", variable: answer, values }) : undefined;
+  if (kept !== undefined) {
+    return kept;
+  }
+  const before = answer >= 0 ? answer : problem.domains.length;
+  for (let variable = 0; variable < before; variable += 1) {
+    const found = more({ kind: "in", variable, values });
+    if (found !== undefined) {
+      return found;
+    }
+  }
+  return undefined;
+}
+
+// The steps from the domains as they are, which they narrow in place: the constraints' refusals
+// until none refuses a value, then a try, until the derivation ends.
+function steady(
+  problem: Problem,
+  domains: number[][],
+  budget: Budget,
+): { steps: Step[]; end: "solved" | "contradiction" | "open" } {
+  const naming = domains.map((): number[] => []);
+  problem.constraints.forEach((constraint, index) => {
+    for (const variable of members(constraint)) {
+      naming[variable]?.push(index);
+    }
+  });
+  const steps: Step[] = [];
+  for (;;) {
+    if (domains.some((domain) => domain.length === 0)) {
+      return { steps, end: "contradiction" };
+    }
+    const step = refusal(problem, naming, domains, budget) ?? attempt(problem, domains, budget);
+    if (step === undefined) {
+      return { steps, end: domains.every((domain) => domain.length === 1) ? "solved" : "open" };
+    }
+    steps.push(step);
+  }
+}
+
+// The first variable one of whose values a constraint refuses, every value its constraints so
+// refuse taken away.
+function refusal(
+  problem: Problem,
+  naming: readonly (readonly number[])[],
+  domains: number[][],
+  budget: Budget,
+): Step | undefined {
+  for (const [variable, domain] of domains.entries()) {
+    let left = domain;
+    const by: number[] = [];
+    for (const index of naming[variable] as readonly number[]) {
+      const constraint = problem.constraints[index] as Constraint;
+      const kept = left.filter((value) => holds(constraint, variable, value, domains, budget));
+      if (kept.length < left.length) {
+        by.push(index);
+        left = kept;
+      }
+    }
+    if (left.length < domain.length) {
+      const lost = domain.filter((value) => !left.includes(value));
+      domains[variable] = left;
+      return { variable, lost, left: [...left], by };
+    }
+  }
+  return undefined;
+}
+
+// A try that no solution completes, refused by its own steps; undefined where every value left is
+// some solution's.
+function attempt(problem: Problem, domains: number[][], budget: Budget): Step | undefined {
+  const order = domains
+    .map((domain, variable) => ({ variable, size: domain.length }))
+    .filter(({ size }) => size > 1)
+    .sort((x, y) => x.size - y.size || x.variable - y.variable);
+  for (const { variable } of order) {
+    const domain = domains[variable] as number[];
+    for (const value of domain) {
+      const supposed = domains.map((values, at) => (at === variable ? [value] : [...values]));
+      if (
+        budget.solve({ domains: supposed, constraints: problem.constraints }).outcome !== "none"
+      ) {
+        continue;
+      }
+      // With no solution its own steps end in a variable with no value left.
+      const { steps } = steady(problem, supposed, budget);
+      const left = domain.filter((other) => other !== value);
+      domains[variable] = left;
+      return { variable, lost: [value], left: [...left], tried: steps };
+    }
+  }
+  return undefined;
+}
+
+// Whether some values left to the constraint's other variables meet it with the variable at the
+// value; each value tried counts one of the work.
+function holds(
+  constraint: Constraint,
+  variable: number,
+  value: number,
+  domains: readonly (readonly number[])[],
+  budget: Budget,
+): boolean {
+  switch (constraint.kind) {
+    case "in":
+    case "out":
+      budget.count();
+      return constraint.values.includes(value) === (constraint.kind === "in");
+    case "less":
+    case "next":
+    case "adjacent":
+    case "apart": {
+      const pair = pairs[constraint.kind];
+      const first = constraint.a === variable;
+      return (domains[first ? constraint.b : constraint.a] as readonly number[]).some((other) => {
+        budget.count();
+        return first ? pair(value, other) : pair(other, value);
+      });
+    }
+    case "distinct":
+      return distinctFrom(
+        constraint.variables.filter((member) => member !== variable),
+        new Set([value]),
+        domains,
+        budget,
+      );
+    case "sum": {
+      const others = constraint.variables.filter((member) => member !== variable);
+      return reaches(others, constraint.total - value, domains, budget);
+    }
+  }
+}
+
+// Whether the members can take values left to them, no two alike and none of those taken.
+function distinctFrom(
+  members: readonly number[],
+  taken: Set<number>,
+  domains: readonly (readonly number[])[],
+  budget: Budget,
+): boolean {
+  const [member, ...rest] = members;
+  if (member === undefined) {
+    return true;
+  }
+  return (domains[member] as readonly number[]).some((value) => {
+    budget.count();
+    if (taken.has(value)) {
+      return false;
+    }
+    taken.add(value);
+    const filled = distinctFrom(rest, taken, domains, budget);
+    taken.delete(value);
+    return filled;
+  });
+}
+
+// Whether values left to the members add up to the total; a total past what they can add at least
+// or at most is refused before a value is tried.
+function reaches(
+  members: readonly number[],
+  total: number,
+  domains: readonly (readonly number[])[],
+  budget: Budget,
+): boolean {
+  const [member, ...rest] = members;
+  if (member === undefined) {
+    return total === 0;
+  }
+  let low = 0;
+  let high = 0;
+  for (const at of members) {
+    const domain = domains[at] as readonly number[];
+    low += domain[0] ?? 0;
+    high += domain[domain.length - 1] ?? 0;
+  }
+  if (total < low || total > high) {
+    return false;
+  }
+  return (domains[member] as readonly number[]).some((value) => {
+    budget.count();
+    return reaches(rest, total - value, domains, budget);
+  });
+}
+
+// The variables a constraint names.
+function members(constraint: Constraint): readonly number[] {
+  switch (constraint.kind) {
+    case "in":
+    case "out":
+      return [constraint.variable];
+    case "distinct":
+    case "sum":
+      return constraint.variables;
+    default:
+      return [constraint.a, constraint.b];
+  }
 }

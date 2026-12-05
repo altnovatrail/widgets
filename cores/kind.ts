@@ -106,9 +106,12 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
  *   proof's key gives each ID once, sorted by UTF-16 code units, whatever order the kind gives;
  * - value — a whole number from 0 read off the scene with no search, as the number a row's rule
  *   puts at its "?" or how many of a thing the row holds once its rule fills it, and the witness
- *   that shows it, of the kind's own form; its states meet the goal where they hold that answer.
- * Where no state meets the goal, the key is "unreachable", whatever the goal asks but parts and
- * value, whose key is read off the scene whatever states the moves reach.
+ *   that shows it, of the kind's own form; its states meet the goal where they hold that answer;
+ * - untold — the scene's clues leave the answer open, as "It cannot be told": two of their
+ *   solutions answer apart, read off the scene with no search, and the witness that shows it, of
+ *   the kind's own form; its states meet the goal where they hold that answer.
+ * Where no state meets the goal, the key is "unreachable", whatever the goal asks but parts, value
+ * and untold, whose key is read off the scene whatever states the moves reach.
  */
 export type Ask<State> =
   | { readonly key: "fewest" }
@@ -125,7 +128,8 @@ export type Ask<State> =
       readonly key: "value";
       readonly value: number;
       readonly witness: { readonly [member: string]: Json };
-    };
+    }
+  | { readonly key: "untold"; readonly witness: { readonly [member: string]: Json } };
 
 /**
  * Why a scene gives no proof: limit, its state graph passes the kind's limit of states or of
@@ -140,7 +144,8 @@ export type Undecided =
 /**
  * A proof as JSON, as the scene vectors and a module's build take it. The key is a whole number,
  * or "unreachable", whose witness is the whole state graph, given by the count of states in each
- * of its layers. A number with no member asks is the fewest moves to the goal, a path of them its
+ * of its layers, or "untold", where the scene's clues leave the answer open, with the kind's own
+ * witness and no ends. A number with no member asks is the fewest moves to the goal, a path of them its
  * witness; asks names any other key and its witness: count, a path to each state counted — one of
  * each class where the scene gives symmetries — in the graph's order; paths, the first of the
  * ways counted; max or min, the path to the first state of that measure; measures, the path to the
@@ -189,4 +194,5 @@ export type ProofJson =
       readonly witness: { readonly layers: readonly number[] };
       readonly ends: readonly [];
     }
+  | { readonly key: "untold"; readonly witness: { readonly [member: string]: Json } }
   | Undecided;

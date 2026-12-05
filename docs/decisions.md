@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R74.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R75.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1610,3 +1610,26 @@
 - `./cores/constraints` an entry point now — an interface to keep for a consumer that does not exist.
 
 — *Consequence:* `cores/constraints.ts`; `cores/constraints.test.ts`; `scripts/show-imports.ts`; `.claude/rules/layer.md`; `docs/architecture.md`; each kind that finds its answer from clues.
+
+## The derivation and the key of the core of constraints
+
+**R74. The core of constraints derives a problem's answer by steps, `derive`, in a fixed order: the first variable one of whose values a constraint refuses, no values left to its other variables meeting it, loses every value so refused, and the steps begin again; where none refuses, the first value that no solution holds — of the variable with the fewest values left, its values ascending — is tried and refused by its own steps to a variable with no value left. A step is the variable, the values lost and left, and the constraints by their index, or the try with its steps. `tell` answers a question — a variable's value, or the variable that holds a value — told, with the steps; untold, with two solutions that answer apart; or none, with the steps to the contradiction. "It cannot be told" is the key `"untold"`, a new key of `Ask` and `ProofJson`, `{"key": "untold", "witness": {…}}`, with no `asks`, by the schema of vectors in its version 1.5, and `untoldKeySchema` its part of a kind's `$defs/key`; a told answer keeps the key `value` or `parts`.**
+- **The order.** Refusals before tries, the first variable in the kind's order first, so a chain reads as a task's solution does: Wren in tent 1; Asha not next to her, in 3 or 4; Asha in 3 leaves Tariq no tent; Asha in 4, Tariq in 2.
+- **A refusal** holds a value against one constraint at a time, with the values left to its other variables, and names every constraint that refuses one of the values lost, in the problem's order.
+- **A try** is only of a value the search finds no solution for, so it is always refused, its own steps end in a contradiction, and the derivation ends `open` only where every value left is some solution's: where every solution agrees on the answer, it is fixed at the end.
+- **The witness** of `untold` is the first solution of the search and the first solution of the first of searches, each with one constraint more, that finds one: the variable's value kept out; for a holder, the holder kept from the value, then each variable before it given the value, since the first variable that holds it answers; for nobody, each variable given the value in turn.
+- **What the kind keeps.** The words of a step, which steps a hint or a walkthrough shows, and the ID of the clue a constraint stands for: the core names a constraint by its index alone.
+
+— *Why:* the course's tasks of ordering and who has what are solved by a chain of clues, and where a chain stalls by a try — the second tent, Bisi's island —, which their solutions write out step by step; a hint shows the next of them, and a walkthrough all. Fixed rules in a fixed order give one chain on every device and at a build. A refusal against one constraint at a time is what a child reads off one clue; a try that no solution holds keeps a chain from wandering into a branch that does not end, and since every such value is refused, the steps fix every answer the solutions share. The tasks whose answer is the option "It cannot be told" — the ship's queue, the cupcake — have no chain to it: two queues that both fit are what their solutions show, and kept out by a constraint more the second is found without listing every solution, which a big square would pass the limit on. A key that is a string beside the number and the part, as `"unreachable"` is, keeps a task's key one value a module's build compares as it is, and a told answer keeps the form a kind of `value` or `parts` has already declared.
+
+— *Rejected:*
+- a new `asks` carrying a value or the sign "It cannot be told" — a second form of a number and a part beside `value` and `parts`, and a key that names what the goal asks where the answer is that it cannot be told whatever it asks;
+- "It cannot be told" as a part of the kind, the option's ID under `parts` — the core cannot name a kind's part, and a scene with no options would have no key;
+- steps by propagation alone — the second tent and Bisi's island stall without a try;
+- a try of any value, refused or not, nested to any depth — a chain through branches that end in solutions, and work that grows with every branch;
+- a step for each constraint, every variable it narrows — a step that a hint shows names one variable, as a child's step does;
+- a constraint's ID in the core — the core would carry names it never reads, where one clue may stand for several constraints;
+- "It cannot be told" from every solution listed — a square with few givens passes any limit, where two solutions settle it;
+- a key for a scene with no solution — a task's scene never has one, and its kind refuses it as it reads it.
+
+— *Consequence:* `cores/constraints.ts`; `cores/constraints.test.ts`; `cores/kind.ts`; `cores/search.ts`; `cores/search.test.ts`; `cores/enumerate.test.ts`; `cores/vector.schema.json`; `scripts/package.test.ts`; `drawing/solver.ts`; `drawing/cells/showing.test.ts`; `.claude/rules/layer.md`; `docs/architecture.md`; each kind that finds its answer from clues.

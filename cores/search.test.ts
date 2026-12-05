@@ -382,6 +382,26 @@ describe("prove", () => {
     }
   });
 
+  test("gives untold where a kind reads its scene's clues as leaving the answer open", () => {
+    const kind: Kind<Scene, State, Move> = {
+      ...jugs(),
+      asks: (scene) => ({ key: "untold", witness: { solutions: [[...scene.capacities], [4, 2]] } }),
+    };
+    // No state holds 9, yet the key is read off the scene, never unreachable.
+    const proof = prove(kind, { capacities: [2, 4], goal: 9 }, seed);
+    expect(proofJson(proof)).toEqual({
+      key: "untold",
+      witness: {
+        solutions: [
+          [2, 4],
+          [4, 2],
+        ],
+      },
+    });
+    expect("graph" in proof && proof.graph.asks).toBe("untold");
+    expect(proofJson(prove(kind, { capacities: [2, 4] }, seed))).toEqual({ undecided: "no-goal" });
+  });
+
   test("gives the measures every state that meets the goal shares as the key, the path to the first", () => {
     // The amount in the larger jug, which is 4 in every state that meets the goal of 4.
     const kind: Kind<Scene, State, Move> = {

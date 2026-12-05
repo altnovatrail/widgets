@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/cores/1.4/vector.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/cores/1.5/vector.schema.json",
   "title": "A scene vector of a widget kind",
   "description": "A scene of a kind, the seed of the widget, sequences of moves from the scene with the state each move leads to and whether it meets the scene's goal, and the proof the kind's solver gives. Written by hand in kinds/<kind>/vectors/, and passed by the kind's rules and solver on every change.",
   "type": "object",
@@ -246,6 +246,21 @@
             }
           },
           "required": ["key", "asks", "witness"]
+        },
+        {
+          "description": "The scene's clues leave what the goal asks open, as \"It cannot be told\": two of their solutions answer apart, read off the scene with no search, and the witness that shows it, in the kind's own form.",
+          "type": "object",
+          "properties": {
+            "key": { "description": "The clues leave the answer open.", "const": "untold" },
+            "witness": {
+              "description": "What shows the key, in the form the kind gives it.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "A member of the witness, as the kind names it."
+              }
+            }
+          },
+          "required": ["key", "witness"]
         },
         {
           "description": "The goal cannot be met, whatever it asks: the whole state graph, which no state of it meets, given by the count of states in each layer.",

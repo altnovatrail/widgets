@@ -349,6 +349,15 @@ describe("the schema of vectors", () => {
     const read: Json[] = [
       { key: ["b", "c"], asks: "parts", witness: { rule: "c" } },
       { key: 6, asks: "value", witness: { row: [1, 2] } },
+      {
+        key: "untold",
+        witness: {
+          solutions: [
+            [1, 2],
+            [2, 1],
+          ],
+        },
+      },
     ];
     for (const json of read) {
       expect(proof(json), JSON.stringify(proof.errors)).toBe(true);
@@ -366,6 +375,9 @@ describe("the schema of vectors", () => {
       { key: -1, asks: "value", witness: {} },
       { key: ["b"], asks: "value", witness: {} },
       { key: 6, asks: "value" },
+      { key: "untold" },
+      { key: "untold", asks: "value", witness: {} },
+      { key: "untold", witness: {}, ends: [] },
     ];
     for (const json of wrong) {
       expect(proof(json), JSON.stringify(json)).toBe(false);

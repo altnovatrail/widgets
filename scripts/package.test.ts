@@ -2,6 +2,8 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { untoldKeySchema } from "../cores/constraints.ts";
+import { searchKeySchema } from "../cores/search.ts";
 import {
   check,
   consumerProblems,
@@ -178,6 +180,15 @@ describe("the form of a key", () => {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
     for (const key of [["A", "A"], ["row:A"], "B", 1, "unreachable"]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
+  test("a told answer or untold, as a kind on the core of constraints declares it", () => {
+    const form = { oneOf: [searchKeySchema, { $ref: "#/$defs/part" }, untoldKeySchema] };
+    for (const key of [2, "a1", "untold", "unreachable"])
+      expect(fits(form, key, kindSchema), JSON.stringify(key)).toBe(true);
+    for (const key of ["Untold", "cannot be told", -1, ["a1"]]) {
+      expect(fits(form, key, kindSchema), JSON.stringify(key)).toBe(false);
     }
   });
 
