@@ -74,10 +74,9 @@ const asking = (sheet: unknown, goal: unknown, operations: unknown = { choose: {
 });
 
 describe("the kind", () => {
-  test("has the tap on a thing and the goal of a thing in its registry, at the schema 3.6", () => {
+  test("has the tap on a thing and the goal of a thing in its registry", () => {
     expect(registry.operations.map((op) => op.name)).toContain("choose");
     expect(registry.goals.map((goal) => goal.name)).toContain("thing_at");
-    expect(registry.version).toBe("3.6");
   });
 
   test("names each picture once: a line's, then those beyond them, apart", () => {

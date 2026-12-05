@@ -1,0 +1,86 @@
+{
+  "description": "A count on a side of one who faces us: four children in a row, Eva on A2 facing us. The goal counts the things on Eva's right: her right is our left, so the one thing is Ivo, A1, the count 1. A tap on Ada, on our right of Eva, meets nothing; a tap on Ivo meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 4,
+      "things": {
+        "ivo": {
+          "picture": "boy",
+          "name": "Ivo"
+        },
+        "eva": {
+          "picture": "girl",
+          "name": "Eva",
+          "faces": "us"
+        },
+        "ada": {
+          "picture": "girl",
+          "name": "Ada"
+        },
+        "tom": {
+          "picture": "boy",
+          "name": "Tom"
+        }
+      },
+      "holds": {
+        "A1": "ivo",
+        "A2": "eva",
+        "A3": "ada",
+        "A4": "tom"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_count": {
+        "of": "eva",
+        "side": "right"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A1"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "counted": ["A1"]
+    }
+  }
+}

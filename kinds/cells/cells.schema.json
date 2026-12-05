@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.6/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.7/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -819,7 +819,7 @@
                   "$ref": "#/$defs/thing-id"
                 },
                 "go": {
-                  "description": "The steps in order, 1 to 4, each one cell up, left, right or down, as the sheet lies; the way never ends on the thing it starts from.",
+                  "description": "The steps in order, 1 to 4, each one cell up, left, right or down, as the sheet lies, but left and right the thing's own where it faces us; the way never ends on the thing it starts from.",
                   "type": "array",
                   "items": {
                     "description": "A step.",
@@ -881,6 +881,79 @@
               },
               "required": [
                 "nth",
+                "end"
+              ]
+            }
+          ]
+        },
+        "thing_count": {
+          "description": "How many things lie where the statement says, one of three ways: between two things; on a side of a thing; or a thing's place from an end. Empty cells and holes are not counted. The key is the count, read off the scene; a state meets the goal where the cell chosen holds a thing counted.",
+          "type": "object",
+          "unevaluatedProperties": false,
+          "oneOf": [
+            {
+              "description": "The things between two things in one row or one column, the two not counted.",
+              "type": "object",
+              "properties": {
+                "between": {
+                  "description": "The two things, each in one cell of the same row or the same column.",
+                  "type": "array",
+                  "items": {
+                    "description": "A thing at one end.",
+                    "$ref": "#/$defs/thing-id"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "between"
+              ]
+            },
+            {
+              "description": "The things on a side of a thing, in its row or its column to the sheet's edge, as to the left of the panda or above the crown.",
+              "type": "object",
+              "properties": {
+                "of": {
+                  "description": "The thing, which one cell holds; it is not counted.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                "side": {
+                  "description": "The side: up, left, right or down as the sheet lies, but left and right the thing's own where it faces us.",
+                  "enum": [
+                    "up",
+                    "left",
+                    "right",
+                    "down"
+                  ]
+                }
+              },
+              "required": [
+                "of",
+                "side"
+              ]
+            },
+            {
+              "description": "A thing's place counted from an end of its row or its column, the thing counted too.",
+              "type": "object",
+              "properties": {
+                "place": {
+                  "description": "The thing, which one cell holds.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                "end": {
+                  "description": "The end counted from, as we look: left or right along its row, top or bottom along its column.",
+                  "enum": [
+                    "left",
+                    "right",
+                    "top",
+                    "bottom"
+                  ]
+                }
+              },
+              "required": [
+                "place",
                 "end"
               ]
             }
@@ -1043,8 +1116,19 @@
             "$ref": "#/$defs/thing-id"
           },
           "additionalProperties": {
-            "description": "How the thing looks.",
+            "description": "How the thing looks, and whether a picture faces us.",
             "$ref": "#/$defs/thing",
+            "properties": {
+              "faces": {
+                "description": "Faces us, as children on a stage do: a side a goal tells of the thing is its own, so its right is our left; a picture alone faces us; where left out, its sides are ours.",
+                "const": "us"
+              }
+            },
+            "dependentRequired": {
+              "faces": [
+                "picture"
+              ]
+            },
             "unevaluatedProperties": false
           },
           "minProperties": 1,
@@ -1291,7 +1375,22 @@
                 "gloves",
                 "hat",
                 "scarf",
-                "socks"
+                "socks",
+                "lion",
+                "parrot",
+                "snail",
+                "swan",
+                "bucket",
+                "candle",
+                "crown",
+                "cup",
+                "key",
+                "lantern",
+                "spoon",
+                "teapot",
+                "umbrella",
+                "lorry",
+                "scooter"
               ]
             },
             "name": {

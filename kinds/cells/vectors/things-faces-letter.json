@@ -1,0 +1,47 @@
+{
+  "description": "An invalid thing: a letter that faces us, where only a picture faces us, beside a picture whose faces is not us. The kind names each error at its thing and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2,
+      "things": {
+        "a": {
+          "letter": "A",
+          "faces": "us"
+        },
+        "eva": {
+          "picture": "girl",
+          "faces": "away"
+        }
+      },
+      "holds": {
+        "A1": "a",
+        "A2": "eva"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_count": {
+        "of": "eva",
+        "side": "left"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/things/a",
+        "message": "a picture, the one look that faces us"
+      },
+      {
+        "path": "/sheet/things/eva/faces",
+        "message": "\"us\""
+      }
+    ]
+  }
+}

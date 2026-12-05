@@ -2,6 +2,7 @@
 // listed here, with the next minor version: nothing else of the kind changes for it.
 import { bishop, bishopOn, bishopReach } from "./bishop.js";
 import { choose } from "./choose.js";
+import { thingCount } from "./count.js";
 import { counter, counterIn, counterMissed } from "./counter.js";
 import { cellsApart, cut, cutWays, nodes, parts, sides } from "./cut.js";
 import { area, cellsBeside, perimeter } from "./figure.js";
@@ -30,7 +31,7 @@ import { step, stepOn, stepReach } from "./step.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "3.6",
+  version: "3.7",
   operations: [
     fold,
     paint,
@@ -80,5 +81,6 @@ export const registry: Registry = {
     polyominoPlacings,
     polyominoShapes,
     thingAt,
+    thingCount,
   ],
 };

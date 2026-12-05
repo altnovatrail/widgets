@@ -1,0 +1,48 @@
+{
+  "description": "An invalid count: on a sheet of 2 by 2, the things between the cat, A1, and the dog, B2, are asked, but the two lie in no one row and no one column. The kind names the error at the goal and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "things": {
+        "cat": {
+          "picture": "cat"
+        },
+        "hen": {
+          "picture": "hen"
+        },
+        "pig": {
+          "picture": "pig"
+        },
+        "dog": {
+          "picture": "dog"
+        }
+      },
+      "holds": {
+        "A1": "cat",
+        "A2": "hen",
+        "B1": "pig",
+        "B2": "dog"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_count": {
+        "between": ["cat", "dog"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/thing_count/between",
+        "message": "two things in one row or one column, each in a cell of its own"
+      }
+    ]
+  }
+}

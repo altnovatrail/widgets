@@ -1,0 +1,77 @@
+{
+  "description": "A count down a column of five cells: a letter A at the top, an empty cell, a hole, a pear and a letter B. The goal counts the things between A and B: the pear alone, 1, since an empty cell and a hole hold no thing. A tap on A meets nothing; a tap on the pear meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 1,
+      "holes": ["C1"],
+      "things": {
+        "a": {
+          "letter": "A"
+        },
+        "pear": {
+          "picture": "pear"
+        },
+        "b": {
+          "letter": "B"
+        }
+      },
+      "holds": {
+        "A1": "a",
+        "D1": "pear",
+        "E1": "b"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_count": {
+        "between": ["a", "b"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "D1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "D1"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "counted": ["D1"]
+    }
+  }
+}

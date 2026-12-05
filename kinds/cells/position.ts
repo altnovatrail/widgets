@@ -1,15 +1,16 @@
 // The goal of a thing found by where it lies: in a cell named by its row and column; one cell away
-// from a thing, then on from there, as "just above the teddy bear, then just right"; between two
-// things in a row or a column; or the n-th thing from an end of a row or a column. The key is the
-// thing's part, read off the scene with no search, so it stands whether the learner may tap or
-// only look; a state meets the goal where the cell chosen holds that thing.
+// from a thing, then on from there, as "just above the teddy bear, then just right", or "on Lena's
+// right" where Lena faces us, which is our left; between two things in a row or a column; or the
+// n-th thing from an end of a row or a column. The key is the thing's part, read off the scene with
+// no search, so it stands whether the learner may tap or only look; a state meets the goal where
+// the cell chosen holds that thing.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import { chosenOf } from "./choose.js";
 import type { Goal, Schema } from "./operation.js";
 import { type Direction, directions, stepTo } from "./path.js";
 import { cellName, maxSide, readCell, type Sheet } from "./sheet.js";
-import { cellsOf, thingIn, thingPart } from "./things.js";
+import { asSeen, cellsOf, thingIn, thingPart } from "./things.js";
 
 /** The ends a row or a column is counted from. */
 export const ends = ["left", "right", "top", "bottom"] as const;
@@ -33,8 +34,8 @@ export interface ThingAtOptions {
 /** The members of each form of the goal, its first the one that names it. */
 const forms = [["cell"], ["from", "go"], ["between"], ["nth", "end"]] as const;
 
-/** The one cell that holds a thing, or undefined with an error added. */
-function placeOf(sheet: Sheet, value: unknown, path: string, errors: SceneError[]) {
+/** The one cell that holds a thing a goal names, or undefined with an error added. */
+export function placeOf(sheet: Sheet, value: unknown, path: string, errors: SceneError[]) {
   if (typeof value !== "string" || sheet.things?.has(value) !== true) {
     errors.push({ path, message: "the ID of a thing of the sheet's things" });
     return undefined;
@@ -59,7 +60,8 @@ function walk(sheet: Sheet, o: Record<string, unknown>, path: string, errors: Sc
     const stepPath = pointer(goPath, i);
     const direction = string(step, stepPath, errors, directions, `one of ${directions.join(", ")}`);
     if (direction === undefined) return undefined;
-    at = stepTo(sheet, way[way.length - 1] as number, direction as Direction);
+    const seen = asSeen(sheet, o.from as string, direction as Direction);
+    at = stepTo(sheet, way[way.length - 1] as number, seen);
     if (at === undefined || sheet.holes.has(at)) {
       errors.push({ path: stepPath, message: "a step off the sheet or onto a hole" });
       return undefined;
@@ -125,11 +127,11 @@ function counted(sheet: Sheet, o: Record<string, unknown>, path: string, errors:
   return { at: things[nth - 1] as number, way: things.slice(0, nth - 1) };
 }
 
-const id = (description: string): Schema => ({ description, $ref: "#/$defs/thing-id" });
+export const thingId = (description: string): Schema => ({ description, $ref: "#/$defs/thing-id" });
 
 // A form of the goal, closed by unevaluatedProperties beside the oneOf, which sees the members of
 // the one form that matched.
-const form = (description: string, properties: Record<string, Schema>): Schema => ({
+export const goalForm = (description: string, properties: Record<string, Schema>): Schema => ({
   description,
   type: "object",
   properties,
@@ -150,15 +152,15 @@ export const thingAt: Goal<ThingAtOptions> = {
     type: "object",
     unevaluatedProperties: false,
     oneOf: [
-      form("The thing in a cell named by its row and its column.", {
+      goalForm("The thing in a cell named by its row and its column.", {
         cell: { description: "The cell, which holds a thing.", $ref: "#/$defs/cell" },
       }),
-      form(
+      goalForm(
         "The thing a step after another from a thing leads to, as just above, then just right.",
         {
-          from: id("The thing started from, which one cell holds."),
+          from: thingId("The thing started from, which one cell holds."),
           go: {
-            description: `The steps in order, 1 to ${maxSteps}, each one cell up, left, right or down, as the sheet lies; the way never ends on the thing it starts from.`,
+            description: `The steps in order, 1 to ${maxSteps}, each one cell up, left, right or down, as the sheet lies, but left and right the thing's own where it faces us; the way never ends on the thing it starts from.`,
             type: "array",
             items: { description: "A step.", enum: [...directions] },
             minItems: 1,
@@ -166,17 +168,17 @@ export const thingAt: Goal<ThingAtOptions> = {
           },
         },
       ),
-      form("The thing between two things in one row or one column, one cell between them.", {
+      goalForm("The thing between two things in one row or one column, one cell between them.", {
         between: {
           description: "The two things, each in one cell, two things apart.",
           type: "array",
-          items: id("A thing at one end."),
+          items: thingId("A thing at one end."),
           minItems: 2,
           maxItems: 2,
           uniqueItems: true,
         },
       }),
-      form(
+      goalForm(
         "The n-th thing from an end of a sheet of one row or one column, empty cells not counted.",
         {
           nth: {

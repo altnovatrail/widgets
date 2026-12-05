@@ -1,0 +1,89 @@
+{
+  "description": "The task positions-row-hedgehog-from-right: six animals in a row. The goal asks the hedgehog's place counted from the right end: the rabbit 1, the mouse 2, the frog 3, the turtle 4 and the hedgehog 5, the task's key. A tap on the snail, outside the count, meets nothing; a tap on the hedgehog, the last thing counted, meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 6,
+      "things": {
+        "snail": {
+          "picture": "snail"
+        },
+        "hedgehog": {
+          "picture": "hedgehog"
+        },
+        "turtle": {
+          "picture": "turtle"
+        },
+        "frog": {
+          "picture": "frog"
+        },
+        "mouse": {
+          "picture": "mouse"
+        },
+        "rabbit": {
+          "picture": "rabbit"
+        }
+      },
+      "holds": {
+        "A1": "snail",
+        "A2": "hedgehog",
+        "A3": "turtle",
+        "A4": "frog",
+        "A5": "mouse",
+        "A6": "rabbit"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_count": {
+        "place": "hedgehog",
+        "end": "right"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "counted": ["A6", "A5", "A4", "A3", "A2"]
+    }
+  }
+}

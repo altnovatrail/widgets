@@ -17,12 +17,13 @@ import {
   readLook,
 } from "../line/things.js";
 import type { Schema } from "./operation.js";
+import type { Direction } from "./path.js";
 
 /**
  * The pictures beyond a line's that the things in cells of the course's first grade draw: the fruit,
- * the food, the stickers, the toys, the vegetables, the animals and the clothes of the topic of
- * positions. They have no figures yet: the drawing of things in cells draws them, and a line's set
- * then takes them, so that the two kinds share one set.
+ * the food, the stickers, the toys, the vegetables, the animals, the clothes, the things of a
+ * cupboard and the vehicles of the topic of positions. They have no figures yet: the drawing of
+ * things in cells draws them, and a line's set then takes them, so that the two kinds share one set.
  */
 export const morePictures = [
   ...["apple", "banana", "blueberries", "cherries", "coconut", "grapes", "peach", "pineapple"],
@@ -32,6 +33,8 @@ export const morePictures = [
   ...["aubergine", "broccoli", "carrot", "corn", "cucumber", "garlic", "mushroom", "onion"],
   ...["pepper", "potato", "tomato", "cat", "dog", "hen", "horse", "mouse", "dolphin", "fish"],
   ...["octopus", "penguin", "turtle", "whale", "cap", "gloves", "hat", "scarf", "socks"],
+  ...["lion", "parrot", "snail", "swan", "bucket", "candle", "crown", "cup", "key", "lantern"],
+  ...["spoon", "teapot", "umbrella", "lorry", "scooter"],
 ] as const;
 
 /** The pictures a thing in a cell may be: a line's and those beyond them. */
@@ -41,8 +44,13 @@ export type Picture = (typeof pictures)[number];
 /** The letters a cell may show, one capital Latin letter, as the options A to E of a task. */
 export const letterPattern = /^[A-Z]$/;
 
-/** How a thing in a cell looks: a look of a line's things, or a letter. */
-export type CellThing = Look<Picture> | { readonly letter: string };
+/**
+ * How a thing in a cell looks: a look of a line's things, or a letter; a picture may face us, as
+ * children on a stage do, and its own right is then our left.
+ */
+export type CellThing = (Look<Picture> | { readonly letter: string }) & {
+  readonly faces?: "us";
+};
 
 /** The things of a sheet: each by its ID, and the ID each cell that holds one holds. */
 export interface CellThings {
@@ -54,8 +62,24 @@ export interface CellThings {
 /** The part of a thing on the widget, which the key of a goal that asks a thing names. */
 export const thingPart = (id: string): string => `thing-${id}`;
 
-/** A thing in a cell as a scene describes it, or undefined with its errors added. */
+/**
+ * A thing in a cell as a scene describes it, or undefined with its errors added: its look, and
+ * beside a picture whether it faces us.
+ */
 function readCellThing(value: unknown, path: string, errors: SceneError[]): CellThing | undefined {
+  if (isObject(value) && Object.hasOwn(value, "faces")) {
+    const { faces, ...look } = value;
+    const before = errors.length;
+    if (faces !== "us") {
+      errors.push({ path: pointer(path, "faces"), message: '"us"' });
+    }
+    if (!Object.hasOwn(look, "picture")) {
+      errors.push({ path, message: "a picture, the one look that faces us" });
+      return undefined;
+    }
+    const thing = readCellThing(look, path, errors);
+    return thing === undefined || errors.length > before ? undefined : { ...thing, faces: "us" };
+  }
   if (isObject(value) && Object.hasOwn(value, "letter")) {
     const before = errors.length;
     for (const name of Object.keys(value)) {
@@ -140,6 +164,19 @@ export function readCellThings(
   return errors.length > before ? undefined : { things: read, holds: held };
 }
 
+/**
+ * The direction, as the sheet lies, of a side the statement tells of a thing: the same, but left
+ * and right swapped where the thing faces us, whose own right is our left.
+ */
+export function asSeen(
+  sheet: { readonly things?: ReadonlyMap<string, CellThing> },
+  id: string,
+  side: Direction,
+): Direction {
+  if (sheet.things?.get(id)?.faces !== "us") return side;
+  return side === "left" ? "right" : side === "right" ? "left" : side;
+}
+
 /** The ID of the thing a cell holds, or undefined where it holds none. */
 export const thingIn = (sheet: { readonly holds?: ReadonlyMap<number, string> }, cell: number) =>
   sheet.holds?.get(cell);
@@ -196,8 +233,16 @@ export function cellThingsSchema(): {
         type: "object",
         propertyNames: { $ref: "#/$defs/thing-id" },
         additionalProperties: {
-          description: "How the thing looks.",
+          description: "How the thing looks, and whether a picture faces us.",
           $ref: "#/$defs/thing",
+          properties: {
+            faces: {
+              description:
+                "Faces us, as children on a stage do: a side a goal tells of the thing is its own, so its right is our left; a picture alone faces us; where left out, its sides are ours.",
+              const: "us",
+            },
+          },
+          dependentRequired: { faces: ["picture"] },
           unevaluatedProperties: false,
         },
         minProperties: 1,

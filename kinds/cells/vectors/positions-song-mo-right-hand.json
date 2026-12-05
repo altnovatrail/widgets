@@ -1,0 +1,96 @@
+{
+  "description": "The task positions-song-mo-right-hand: five children in a row, each facing us. The goal asks the thing just on Mo's right, A3, the side of the hand he waves: he faces us, so it is our left, and the thing is Lila, A2, the task's key. A tap on Aiyana, on our right of him, the task's trap, meets nothing; a tap on Lila meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 5,
+      "things": {
+        "kenji": {
+          "picture": "boy",
+          "name": "Kenji",
+          "faces": "us"
+        },
+        "lila": {
+          "picture": "girl",
+          "name": "Lila",
+          "faces": "us"
+        },
+        "mo": {
+          "picture": "boy",
+          "name": "Mo",
+          "faces": "us"
+        },
+        "aiyana": {
+          "picture": "girl",
+          "name": "Aiyana",
+          "faces": "us"
+        },
+        "sami": {
+          "picture": "boy",
+          "name": "Sami",
+          "faces": "us"
+        }
+      },
+      "holds": {
+        "A1": "kenji",
+        "A2": "lila",
+        "A3": "mo",
+        "A4": "aiyana",
+        "A5": "sami"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "from": "mo",
+        "go": ["right"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-lila"],
+    "asks": "parts",
+    "witness": {
+      "at": "A2",
+      "way": ["A3"]
+    }
+  }
+}

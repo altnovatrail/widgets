@@ -1,0 +1,108 @@
+{
+  "description": "The task positions-stage-zuri-left: seven children on a stage, each facing us. The goal asks the thing just on Zuri's left, A4: she faces us, so her left is our right, and the thing is Finn, A5, the task's key. A tap on Tomo, on our left of her, the task's trap, meets nothing; a tap on Finn meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 7,
+      "things": {
+        "ravi": {
+          "picture": "boy",
+          "name": "Ravi",
+          "faces": "us"
+        },
+        "kemi": {
+          "picture": "girl",
+          "name": "Kemi",
+          "faces": "us"
+        },
+        "tomo": {
+          "picture": "boy",
+          "name": "Tomo",
+          "faces": "us"
+        },
+        "zuri": {
+          "picture": "girl",
+          "name": "Zuri",
+          "faces": "us"
+        },
+        "finn": {
+          "picture": "boy",
+          "name": "Finn",
+          "faces": "us"
+        },
+        "noor": {
+          "picture": "girl",
+          "name": "Noor",
+          "faces": "us"
+        },
+        "yusuf": {
+          "picture": "boy",
+          "name": "Yusuf",
+          "faces": "us"
+        }
+      },
+      "holds": {
+        "A1": "ravi",
+        "A2": "kemi",
+        "A3": "tomo",
+        "A4": "zuri",
+        "A5": "finn",
+        "A6": "noor",
+        "A7": "yusuf"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "from": "zuri",
+        "go": ["left"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A5"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-finn"],
+    "asks": "parts",
+    "witness": {
+      "at": "A5",
+      "way": ["A4"]
+    }
+  }
+}
