@@ -36,7 +36,10 @@ export const untoldKeySchema: Json = {
  * - `less`, a takes a smaller value than b: older, taller, stands in front;
  * - `next`, b takes a's value and one more: Leo stands just in front of Eva;
  * - `adjacent`, a's and b's values differ by one, `apart`, by anything else: neighbours and not;
- * - `sum`, the variables' values add up to the total: the two squares of a frame.
+ * - `sum`, the variables' values add up to the total: the two squares of a frame;
+ * - `linear`, the values, each times its factor, add up to the total, or with `less` to less
+ *   than it: the things on two pans of a balance, a pan's things times one and the other's times
+ *   minus one, level or tipped.
  */
 export type Constraint =
   | { readonly kind: "in" | "out"; readonly variable: number; readonly values: readonly number[] }
@@ -46,7 +49,19 @@ export type Constraint =
       readonly a: number;
       readonly b: number;
     }
-  | { readonly kind: "sum"; readonly variables: readonly number[]; readonly total: number };
+  | { readonly kind: "sum"; readonly variables: readonly number[]; readonly total: number }
+  | {
+      readonly kind: "linear";
+      readonly terms: readonly Term[];
+      readonly relation: "equal" | "less";
+      readonly total: number;
+    };
+
+/** A variable of a constraint `linear` and its factor, a safe integer other than 0. */
+export interface Term {
+  readonly variable: number;
+  readonly factor: number;
+}
 
 export interface Problem {
   /**
@@ -214,7 +229,11 @@ function watched(problem: Problem): (readonly Check[])[] {
           (sum, at) => sum + Math.max(-(least[at] as number), most[at] as number),
           0,
         );
-        if (!Number.isSafeInteger(constraint.total) || !Number.isSafeInteger(bound)) {
+        // What a check works out, the total less what the members add, stays a safe integer too.
+        if (
+          !Number.isSafeInteger(constraint.total) ||
+          !Number.isSafeInteger(Math.abs(constraint.total) + bound)
+        ) {
           throw new RangeError("a sum and its variables' values are safe integers");
         }
         for (const at of members) {
@@ -230,6 +249,48 @@ function watched(problem: Problem): (readonly Check[])[] {
                 high += member <= at ? (values[member] as number) : (most[member] as number);
               }
               return low <= constraint.total && constraint.total <= high;
+            },
+          });
+        }
+        break;
+      }
+      case "linear": {
+        const { terms, relation, total } = constraint;
+        const members = ordered(terms.map((term) => variable(term.variable)));
+        if (members.length === 0) {
+          throw new RangeError("a linear constraint has variables");
+        }
+        if (!terms.every((term) => Number.isSafeInteger(term.factor) && term.factor !== 0)) {
+          throw new RangeError("a linear constraint's factors are safe integers other than 0");
+        }
+        if (relation !== "equal" && relation !== "less") {
+          throw new RangeError("a linear constraint's relation is equal or less");
+        }
+        const bound = terms.reduce(
+          (sum, { variable: at, factor }) =>
+            sum + Math.abs(factor) * Math.max(-(least[at] as number), most[at] as number),
+          0,
+        );
+        // What a check works out, the total less what the terms add, stays a safe integer too.
+        if (!Number.isSafeInteger(total) || !Number.isSafeInteger(Math.abs(total) + bound)) {
+          throw new RangeError("a linear constraint and its terms' values are safe integers");
+        }
+        for (const at of members) {
+          // The terms after the one given are free within their domains, each times its factor.
+          watch[at]?.push({
+            work: members.length,
+            holds: (values) => {
+              let low = 0;
+              let high = 0;
+              for (const { variable: member, factor } of terms) {
+                const [a, b] =
+                  member <= at
+                    ? [values[member] as number, values[member] as number]
+                    : [least[member] as number, most[member] as number];
+                low += Math.min(factor * a, factor * b);
+                high += Math.max(factor * a, factor * b);
+              }
+              return relation === "equal" ? low <= total && total <= high : low < total;
             },
           });
         }
@@ -585,7 +646,65 @@ function holds(
       const others = constraint.variables.filter((member) => member !== variable);
       return reaches(others, constraint.total - value, domains, budget);
     }
+    case "linear": {
+      const own = constraint.terms.find((term) => term.variable === variable) as Term;
+      const others = constraint.terms.filter((term) => term !== own);
+      const rest = constraint.total - own.factor * value;
+      return constraint.relation === "equal"
+        ? reachesLinear(others, rest, domains, budget)
+        : lowest(others, domains, budget) < rest;
+    }
   }
+}
+
+// The least and the most the terms can add, each times its factor, over the values left to them.
+function span(
+  terms: readonly Term[],
+  domains: readonly (readonly number[])[],
+): { readonly low: number; readonly high: number } {
+  let low = 0;
+  let high = 0;
+  for (const { variable, factor } of terms) {
+    const domain = domains[variable] as readonly number[];
+    const a = factor * (domain[0] ?? 0);
+    const b = factor * (domain[domain.length - 1] ?? 0);
+    low += Math.min(a, b);
+    high += Math.max(a, b);
+  }
+  return { low, high };
+}
+
+// The least the terms can add over the values left to them, each term read one of the work. A
+// derivation asks it only while every variable has a value left.
+function lowest(
+  terms: readonly Term[],
+  domains: readonly (readonly number[])[],
+  budget: Budget,
+): number {
+  budget.count(terms.length);
+  return span(terms, domains).low;
+}
+
+// Whether values left to the terms, each times its factor, add up to the total; a total past what
+// they can add at least or at most is refused before a value is tried.
+function reachesLinear(
+  terms: readonly Term[],
+  total: number,
+  domains: readonly (readonly number[])[],
+  budget: Budget,
+): boolean {
+  const [term, ...rest] = terms;
+  if (term === undefined) {
+    return total === 0;
+  }
+  const { low, high } = span(terms, domains);
+  if (total < low || total > high) {
+    return false;
+  }
+  return (domains[term.variable] as readonly number[]).some((value) => {
+    budget.count();
+    return reachesLinear(rest, total - term.factor * value, domains, budget);
+  });
 }
 
 // Whether the members can take values left to them, no two alike and none of those taken.
@@ -648,6 +767,8 @@ function members(constraint: Constraint): readonly number[] {
     case "distinct":
     case "sum":
       return constraint.variables;
+    case "linear":
+      return constraint.terms.map((term) => term.variable);
     default:
       return [constraint.a, constraint.b];
   }

@@ -1,0 +1,96 @@
+{
+  "description": "The task balance-toys-order: two balances. Balance 1, a teddy bear on the left pan, a basketball on the right, which is lower; balance 2, a robot on the left pan, which is lower, two basketballs on the right. The goal asks the heaviest, and the key is the robot's option, the task's Robot, through the basketball on both balances. A tap on the basketball meets nothing.",
+  "scene": {
+    "things": {
+      "teddy-bear": {
+        "picture": "teddy-bear"
+      },
+      "basketball": {
+        "picture": "basketball"
+      },
+      "robot": {
+        "picture": "robot"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "teddy-bear"
+          }
+        ],
+        "right": [
+          {
+            "thing": "basketball"
+          }
+        ],
+        "tilt": "right"
+      },
+      {
+        "left": [
+          {
+            "thing": "robot"
+          }
+        ],
+        "right": [
+          {
+            "thing": "basketball",
+            "count": 2
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["robot", "basketball", "teddy-bear", "same", "untold"],
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "basketball"
+        },
+        "state": {
+          "chosen": "basketball"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "robot"
+        },
+        "state": {
+          "chosen": "robot"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-robot"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "basketball",
+          "than": ["teddy-bear"]
+        },
+        {
+          "balance": 2,
+          "heavier": "robot",
+          "than": ["basketball"]
+        }
+      ]
+    }
+  }
+}

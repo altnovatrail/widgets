@@ -1,0 +1,416 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.0/balance.schema.json",
+  "title": "A scene of the widget kind balance",
+  "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among; and at most one goal, which thing is the heaviest or the lightest. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "type": "object",
+  "properties": {
+    "things": {
+      "description": "The things the balances weigh, each by an ID of its own, with how it looks; a thing weighs the same wherever it lies.",
+      "type": "object",
+      "propertyNames": {
+        "description": "A thing's ID, never same or untold, the options' words.",
+        "$ref": "#/$defs/thing-id",
+        "not": {
+          "description": "The options' words.",
+          "enum": [
+            "same",
+            "untold"
+          ]
+        }
+      },
+      "additionalProperties": {
+        "description": "How the thing looks.",
+        "$ref": "#/$defs/thing",
+        "unevaluatedProperties": false
+      },
+      "minProperties": 2,
+      "maxProperties": 8
+    },
+    "balances": {
+      "description": "The balances, in the order they are drawn and a task's solution counts them.",
+      "type": "array",
+      "items": {
+        "description": "A balance.",
+        "$ref": "#/$defs/balance",
+        "unevaluatedProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "options": {
+      "description": "The options a tap chooses the answer among, in the order they are shown, each once: a thing by its ID, \"same\" for \"They weigh the same\" and \"untold\" for \"It cannot be told\"; each the part \"option-<id>\".",
+      "type": "array",
+      "items": {
+        "description": "An option.",
+        "$ref": "#/$defs/option"
+      },
+      "minItems": 2,
+      "maxItems": 10,
+      "uniqueItems": true
+    },
+    "goal": {
+      "description": "What the balances are asked: which thing is the heaviest, heavier than every other, or the lightest. Its answer is read off the scene with no search, a thing's option or \"untold\" where two sets of weights that fit every balance answer apart, and a state meets the goal where that option is chosen.",
+      "type": "object",
+      "properties": {
+        "which": {
+          "description": "The heaviest or the lightest.",
+          "enum": [
+            "heaviest",
+            "lightest"
+          ]
+        }
+      },
+      "required": [
+        "which"
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+  "required": [
+    "things",
+    "balances"
+  ],
+  "dependentRequired": {
+    "goal": [
+      "options"
+    ]
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "thing-id": {
+      "description": "The ID of a thing: kebab-case, at most 12 characters.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 12
+    },
+    "thing": {
+      "description": "How a thing looks: a bead, a shape, a card with a number or a picture.",
+      "oneOf": [
+        {
+          "description": "A bead of a colour.",
+          "type": "object",
+          "properties": {
+            "bead": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "bead"
+          ]
+        },
+        {
+          "description": "A shape of a colour.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "description": "The shape.",
+              "enum": [
+                "circle",
+                "square",
+                "triangle",
+                "diamond",
+                "star",
+                "moon",
+                "heart"
+              ]
+            },
+            "color": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "shape",
+            "color"
+          ]
+        },
+        {
+          "description": "A card with a number in figures.",
+          "type": "object",
+          "properties": {
+            "card": {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "dots": {
+              "description": "Not in dots; the same where left out.",
+              "const": false
+            }
+          },
+          "required": [
+            "card"
+          ]
+        },
+        {
+          "description": "A card with a number in dots, at most what a child counts at a glance.",
+          "type": "object",
+          "properties": {
+            "card": {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "dots": {
+              "description": "In dots.",
+              "const": true
+            }
+          },
+          "required": [
+            "card",
+            "dots"
+          ]
+        },
+        {
+          "description": "A picture of the set, with a name where it is a child or an animal of a queue.",
+          "type": "object",
+          "properties": {
+            "picture": {
+              "description": "The picture.",
+              "enum": [
+                "balloon",
+                "bell",
+                "bicycle",
+                "boat",
+                "bus",
+                "car",
+                "drum",
+                "flag",
+                "gift",
+                "helicopter",
+                "kite",
+                "robot",
+                "ship",
+                "teddy-bear",
+                "tractor",
+                "trophy",
+                "trumpet",
+                "dress",
+                "t-shirt",
+                "lemon",
+                "pear",
+                "maple-leaf",
+                "rock",
+                "shell",
+                "house",
+                "tent",
+                "juice-box",
+                "girl",
+                "boy",
+                "bear",
+                "camel",
+                "chick",
+                "cow",
+                "crab",
+                "duck",
+                "elephant",
+                "fox",
+                "frog",
+                "giraffe",
+                "goat",
+                "grasshopper",
+                "hedgehog",
+                "kangaroo",
+                "koala",
+                "monkey",
+                "owl",
+                "panda",
+                "pig",
+                "rabbit",
+                "sheep",
+                "tiger",
+                "zebra",
+                "egg",
+                "cake",
+                "pie",
+                "apple",
+                "banana",
+                "peach",
+                "strawberry",
+                "hat",
+                "boot",
+                "scarf",
+                "rocket",
+                "nesting-doll",
+                "guitar",
+                "basketball",
+                "brick",
+                "cat",
+                "mouse",
+                "alarm-clock",
+                "paperclip",
+                "key",
+                "pencil",
+                "crayon",
+                "ruler"
+              ]
+            },
+            "name": {
+              "description": "The name under the picture, in the module's language, as \"Eva\", not only spaces; none where left out.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "picture"
+          ]
+        }
+      ]
+    },
+    "item": {
+      "description": "A thing on a pan, so many of it.",
+      "type": "object",
+      "properties": {
+        "thing": {
+          "description": "The thing, by its ID.",
+          "$ref": "#/$defs/thing-id"
+        },
+        "count": {
+          "description": "How many of it lie on the pan; one where left out.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9
+        }
+      },
+      "required": [
+        "thing"
+      ]
+    },
+    "balance": {
+      "description": "A balance: the things on each pan, each thing once on a pan, and how it hangs.",
+      "type": "object",
+      "properties": {
+        "left": {
+          "description": "The things on the left pan.",
+          "type": "array",
+          "items": {
+            "description": "A thing on the pan.",
+            "$ref": "#/$defs/item",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "right": {
+          "description": "The things on the right pan.",
+          "type": "array",
+          "items": {
+            "description": "A thing on the pan.",
+            "$ref": "#/$defs/item",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "tilt": {
+          "description": "The pan that is lower, its things heavier together, or level.",
+          "enum": [
+            "left",
+            "right",
+            "level"
+          ]
+        }
+      },
+      "required": [
+        "left",
+        "right",
+        "tilt"
+      ]
+    },
+    "option": {
+      "description": "An option: a thing by its ID, \"same\" or \"untold\".",
+      "anyOf": [
+        {
+          "description": "A thing, by its ID.",
+          "$ref": "#/$defs/thing-id"
+        },
+        {
+          "description": "The options' words.",
+          "enum": [
+            "same",
+            "untold"
+          ]
+        }
+      ]
+    },
+    "move": {
+      "description": "A tap on an option, by its ID: the option chosen tapped again is let go.",
+      "type": "object",
+      "properties": {
+        "choose": {
+          "description": "The option.",
+          "$ref": "#/$defs/option"
+        }
+      },
+      "required": [
+        "choose"
+      ]
+    },
+    "state": {
+      "description": "The option chosen.",
+      "type": "object",
+      "properties": {
+        "chosen": {
+          "description": "The option chosen, or null for none.",
+          "anyOf": [
+            {
+              "description": "The option.",
+              "$ref": "#/$defs/option"
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chosen"
+      ]
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or untold, where two sets of weights that fit every balance answer apart.",
+      "oneOf": [
+        {
+          "description": "The part of the thing's option, the one ID of the key.",
+          "type": "array",
+          "items": {
+            "description": "An option's part, \"option-<id>\".",
+            "type": "string",
+            "pattern": "^option-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        {
+          "description": "The scene's clues leave the answer open: two of their solutions answer apart.",
+          "const": "untold"
+        }
+      ]
+    }
+  }
+}

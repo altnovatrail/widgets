@@ -316,6 +316,53 @@ describe("solve", () => {
     expect(result.work).toBeLessThan(unpruned);
   });
 
+  test("keeps a sum with factors equal to its total or under it, by what the free terms can add", () => {
+    // Two eggs and a cake on the left pan, a pie on the right, which is lower: 2e + c - p < 0.
+    const tipped: Problem = {
+      domains: places(3, 3),
+      constraints: [
+        {
+          kind: "linear",
+          terms: [
+            { variable: 0, factor: 2 },
+            { variable: 1, factor: 1 },
+            { variable: 2, factor: -1 },
+          ],
+          relation: "less",
+          total: 0,
+        },
+      ],
+    };
+    expect(found(solve(tipped, LIMIT, true)).solutions).toEqual([]);
+    const wider = { ...tipped, domains: places(3, 4) };
+    expect(found(solve(wider, LIMIT, true)).solutions).toEqual([[1, 1, 4]]);
+    // A boot as heavy as a hat and a scarf together: b - h - s = 0.
+    const level: Problem = {
+      domains: places(3, 3),
+      constraints: [
+        {
+          kind: "linear",
+          terms: [
+            { variable: 2, factor: -1 },
+            { variable: 0, factor: 1 },
+            { variable: 1, factor: -1 },
+          ],
+          relation: "equal",
+          total: 0,
+        },
+      ],
+    };
+    const result = found(solve(level, LIMIT, true));
+    expect(result.solutions).toEqual([
+      [2, 1, 1],
+      [3, 1, 2],
+      [3, 2, 1],
+    ]);
+    // The first value of the first variable, 1, already leaves the rest at most 1 - 1 - 1 < 0.
+    const unpruned = 3 * (1 + 3) + 9 * (1 + 3) + 27 * (1 + 3);
+    expect(result.work).toBeLessThan(unpruned);
+  });
+
   test("refuses a problem that is no problem, the kind's fault", () => {
     const refused =
       (problem: Problem): (() => Solved) =>
@@ -346,6 +393,48 @@ describe("solve", () => {
     expect(
       refused({ domains: [[1]], constraints: [{ kind: "sum", variables: [], total: 5 }] }),
     ).toThrow("a sum has variables");
+    const linear = (
+      terms: readonly { variable: number; factor: number }[],
+      total = 0,
+      relation: "equal" | "less" = "equal",
+    ): Problem => ({
+      domains: [[1], [1]],
+      constraints: [{ kind: "linear", terms, relation, total }],
+    });
+    expect(refused(linear([]))).toThrow("a linear constraint has variables");
+    expect(refused(linear([{ variable: 0, factor: 0 }]))).toThrow("other than 0");
+    expect(refused(linear([{ variable: 0, factor: 1.5 }]))).toThrow("other than 0");
+    expect(refused(linear([{ variable: 0, factor: 1 }], 0, "more" as unknown as "less"))).toThrow(
+      "relation is equal or less",
+    );
+    expect(
+      refused(
+        linear([
+          { variable: 0, factor: 1 },
+          { variable: 0, factor: -1 },
+        ]),
+      ),
+    ).toThrow("twice");
+    expect(refused(linear([{ variable: 2, factor: 1 }]))).toThrow("no variable 2");
+    expect(refused(linear([{ variable: 0, factor: 1 }], 0.5))).toThrow("safe integers");
+    // Each is safe, and the total less what the term adds would not be.
+    expect(refused(linear([{ variable: 0, factor: 2 ** 52 }], -(huge - 1)))).toThrow(
+      "safe integers",
+    );
+    expect(
+      refused({
+        domains: [[2 ** 52]],
+        constraints: [{ kind: "sum", variables: [0], total: -(huge - 1) }],
+      }),
+    ).toThrow("safe integers");
+    expect(
+      refused(
+        linear([
+          { variable: 0, factor: huge },
+          { variable: 1, factor: huge },
+        ]),
+      ),
+    ).toThrow("safe integers");
     expect(
       refused({ domains: [[1]], constraints: [{ kind: "in", variable: 0, values: [Number.NaN] }] }),
     ).toThrow("safe integers");
@@ -623,6 +712,40 @@ describe("derive and tell", () => {
     const all = derived(derive(tents, LIMIT));
     expect(derive(tents, all.work - 1)).toMatchObject({ undecided: "limit" });
     expect(derive(tents, all.work)).toEqual(all);
+  });
+
+  test("derives by sums with factors, equal or under their total", () => {
+    // The pear is heavier than an apple and a banana together, and the apple as heavy as two
+    // cherries: p - a - b > 0, a - 2c = 0, weights 1 to 4.
+    const pans: Problem = {
+      domains: places(4, 4),
+      constraints: [
+        {
+          kind: "linear",
+          terms: [
+            { variable: 1, factor: 1 },
+            { variable: 2, factor: 1 },
+            { variable: 0, factor: -1 },
+          ],
+          relation: "less",
+          total: 0,
+        },
+        {
+          kind: "linear",
+          terms: [
+            { variable: 1, factor: 1 },
+            { variable: 3, factor: -2 },
+          ],
+          relation: "equal",
+          total: 0,
+        },
+      ],
+    };
+    const { steps, end, domains } = derived(derive(pans, LIMIT));
+    expect(steps[0]).toEqual({ variable: 0, lost: [1, 2], left: [3, 4], by: [0] });
+    expect(steps[1]).toEqual({ variable: 1, lost: [1, 3, 4], left: [2], by: [0, 1] });
+    expect(end).toBe("solved");
+    expect(domains).toEqual([[4], [2], [1], [1]]);
   });
 
   test("refuses a question or a limit that is none, and a problem that is no problem", () => {

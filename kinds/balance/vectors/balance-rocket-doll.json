@@ -1,0 +1,80 @@
+{
+  "description": "The task balance-rocket-doll: one balance, a rocket and a kite on the left pan, a nesting doll on the right, which is lower. The goal asks the heaviest, and the key is the nesting doll's option, the task's Nesting doll. The doll tapped twice is chosen and let go.",
+  "scene": {
+    "things": {
+      "rocket": {
+        "picture": "rocket"
+      },
+      "kite": {
+        "picture": "kite"
+      },
+      "nesting-doll": {
+        "picture": "nesting-doll"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "rocket"
+          },
+          {
+            "thing": "kite"
+          }
+        ],
+        "right": [
+          {
+            "thing": "nesting-doll"
+          }
+        ],
+        "tilt": "right"
+      }
+    ],
+    "options": ["rocket", "same", "untold", "nesting-doll", "kite"],
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "nesting-doll"
+        },
+        "state": {
+          "chosen": "nesting-doll"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "nesting-doll"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-nesting-doll"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "nesting-doll",
+          "than": ["rocket", "kite"]
+        }
+      ]
+    }
+  }
+}
