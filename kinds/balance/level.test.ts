@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { proofJson, prove } from "../../cores/search.ts";
 import { balance } from "./index.ts";
 import type { Scene } from "./kind.ts";
-import { countedOf, isWeighed, startOf, type Weighed, weigh, weighsFrom } from "./level.ts";
+import { isWeighed, measureOf, startOf, type Weighed, weigh, weighsFrom } from "./level.ts";
 import { oddOf } from "./odd.ts";
 
 const pic = (picture: string) => ({ picture });
@@ -94,7 +94,7 @@ describe("the moves on balances", () => {
       right: [one("spoon")],
     });
     expect(
-      countedOf(tipped, {
+      measureOf(tipped, {
         balances: [
           { left: [one("cup")], right: [one("spoon", 3)] },
           startOf(tipped).balances[1] as never,
@@ -114,16 +114,16 @@ describe("the moves on balances", () => {
       balances: [{ left: [one("spoon", 3)], right: [one("cup")] }, start.balances[1]],
       asked,
     };
-    expect(countedOf(scene, right as Weighed)).toBe(3);
+    expect(measureOf(scene, right as Weighed)).toBe(3);
     const left = {
       balances: [{ left: [one("cup")], right: [one("spoon", 3)] }, start.balances[1]],
       asked,
     };
-    expect(countedOf(scene, left as Weighed)).toBe(3);
-    expect(countedOf(scene, { ...start, asked: [one("spoon", 3)] })).toBe(3);
-    expect(countedOf(scene, start)).toBeUndefined();
+    expect(measureOf(scene, left as Weighed)).toBe(3);
+    expect(measureOf(scene, { ...start, asked: [one("spoon", 3)] })).toBe(3);
+    expect(measureOf(scene, start)).toBeUndefined();
     const { goal: _, ...look } = teapot;
-    expect(countedOf(read(look), startOf(read(look)))).toBeUndefined();
+    expect(measureOf(read(look), startOf(read(look)))).toBeUndefined();
   });
 
   test("take no move from a state that is no balances of the scene, and meet no goal there", () => {
@@ -156,7 +156,7 @@ describe("the moves on balances", () => {
         reason: "not-a-state",
       });
       expect(weighsFrom(scene, state)).toEqual([]);
-      expect(countedOf(scene, state)).toBeUndefined();
+      expect(measureOf(scene, state)).toBeUndefined();
       expect(balance.meets(scene, state as Weighed)).toBe(false);
     }
     expect(isWeighed(scene, start)).toBe(true);

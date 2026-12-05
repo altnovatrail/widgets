@@ -3,7 +3,8 @@
 // guitar is heavier than the trumpet" —, which hold whatever the things weigh; "It cannot be told"
 // is two sets of weights from the core of constraints, each fitting every balance, whose heaviest
 // or lightest differ. A scene that neither gives within the core's limit of work is refused, and
-// so are balances that no weights fit.
+// so are balances that no weights fit, and things asked whose number the weights that fit leave
+// open, as one row "circle + square = 10".
 import {
   type Constraint,
   constraintsLimit,
@@ -13,7 +14,7 @@ import {
   type Term,
 } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
-import type { Balance, Extreme, Item, Scene } from "./scene.js";
+import { type Balance, type Extreme, type Item, maxNumber, type Scene } from "./scene.js";
 
 /**
  * The heaviest weight the core gives a thing, the lightest 1: a thing weighs something, and a
@@ -21,6 +22,18 @@ import type { Balance, Extreme, Item, Scene } from "./scene.js";
  * found within the core's limit of work.
  */
 export const maxWeight = 12;
+
+/**
+ * The heaviest weight the core gives a thing of a scene: maxWeight, or where the scene's pans hold
+ * numbers, maxNumber, the most a pan's numbers come to. A shape of a chain of rows may stand for
+ * more than any number of the rows — a triangle of two squares, a square and 3 of 10, is 14 —, and
+ * a bound that the rows cannot reach is what lets a row that leaves a shape open, as a triangle of
+ * a square and 11, be told from one that fixes it.
+ */
+export function topOf(scene: Scene): number {
+  const numbers = scene.balances.some((b) => b.numbers.left.length + b.numbers.right.length > 0);
+  return numbers ? maxNumber : maxWeight;
+}
 
 /**
  * A step a balance tells by itself, once what lies on both pans is taken off both: the thing alone
@@ -111,15 +124,18 @@ export function toldBy(scene: Scene, steps: readonly Step[], which: Extreme): st
 
 /**
  * The balances as a problem of the core: a variable for each thing, in the scene's order, its
- * weight from 1 to maxWeight; each balance the left pan's things, each times its count, less the
- * right pan's — 0 where it is level, above 0 where the left pan is lower, below where the right
- * is. A thing on both pans counts once, by what it adds less what it takes. Undefined where a
- * balance tips with the same things on both pans, which no weights fit.
+ * weight from 1 to the scene's top; each balance the left pan's things, each times its count, less
+ * the right pan's — the right pan's numbers less the left's where it is level, more where the left
+ * pan is lower, less where the right is. A thing on both pans counts once, by what it adds less
+ * what it takes. Undefined where a balance whose things all come off both pans still does not hang
+ * as its numbers do — tips with the same on both pans, or holds unlike numbers level —, which no
+ * weights fit.
  */
 export function problemOf(scene: Scene): Problem | undefined {
   const ids = [...scene.things.keys()];
   const constraints: Constraint[] = [];
-  for (const { left, right, tilt } of scene.balances) {
+  const sum = (numbers: readonly number[]) => numbers.reduce((total, n) => total + n, 0);
+  for (const { left, right, numbers, tilt } of scene.balances) {
     const factors = new Map<number, number>();
     const add = (items: readonly Item[], sign: number) => {
       for (const item of items) {
@@ -133,18 +149,21 @@ export function problemOf(scene: Scene): Problem | undefined {
     const terms: Term[] = [...factors]
       .filter(([, factor]) => factor !== 0)
       .map(([variable, factor]) => ({ variable, factor }));
+    // The numbers on the other side, with the signs the things take.
+    const [l, r] = [sum(numbers.left), sum(numbers.right)];
+    const total = tilt === "left" ? l - r : r - l;
     if (terms.length === 0) {
-      if (tilt === "level") continue;
+      if (tilt === "level" ? total === 0 : total > 0) continue;
       return undefined;
     }
     constraints.push({
       kind: "linear",
       terms,
       relation: tilt === "level" ? "equal" : "less",
-      total: 0,
+      total,
     });
   }
-  const weights = Array.from({ length: maxWeight }, (_, i) => i + 1);
+  const weights = Array.from({ length: topOf(scene) }, (_, i) => i + 1);
   return { domains: ids.map(() => weights), constraints };
 }
 
@@ -162,17 +181,23 @@ export interface Refusal {
 }
 
 /**
- * The answer of a scene's goal, null for a scene with none, or why the scene is refused: at
- * /balances, balances no weights from 1 to maxWeight fit, or that the core does not decide within
- * its limit, with a goal or without; at /goal, a goal whose steps tell nothing and whose weights
- * never answer apart, or whose search passes the core's limit.
+ * The answer of a scene's goal, null for a scene with none or whose answer moves reach, or why the
+ * scene is refused: at /balances, balances no weights from 1 to the scene's top fit, or that the
+ * core does not decide within its limit, with a goal or without; at /goal, a goal whose steps tell
+ * nothing and whose weights never answer apart, things asked whose number the weights that fit
+ * leave open, or a search past the core's limit.
  */
-export function answerOf(scene: Scene, which: Extreme | null): Answer | Refusal | null {
+export function answerOf(
+  scene: Scene,
+  which: Extreme | null,
+  asked?: readonly Item[],
+): Answer | Refusal | null {
   const problem = problemOf(scene);
   if (problem === undefined) {
     return {
       path: "/balances",
-      message: "balances that some weights fit: one tips with the same things on both pans",
+      message:
+        "balances that some weights fit: one tips with the same things on both pans, or is level with them beside unlike numbers",
     };
   }
   let work = 0;
@@ -189,12 +214,30 @@ export function answerOf(scene: Scene, which: Extreme | null): Answer | Refusal 
   const any = first([]);
   if (any === undefined) return { path: "/balances", message: within };
   if (any === null) {
-    return { path: "/balances", message: `balances that some weights from 1 to ${maxWeight} fit` };
+    const top = topOf(scene);
+    return { path: "/balances", message: `balances that some weights from 1 to ${top} fit` };
+  }
+  const ids = [...scene.things.keys()];
+  if (asked !== undefined) {
+    // The things asked weigh one number where no weights that fit weigh them less, nor more.
+    const terms = asked.map((item) => ({ variable: ids.indexOf(item.thing), factor: item.count }));
+    const value = terms.reduce((sum, t) => sum + t.factor * (any[t.variable] as number), 0);
+    const negated = terms.map((t) => ({ variable: t.variable, factor: -t.factor }));
+    for (const [side, total] of [
+      [terms, value],
+      [negated, -value],
+    ] as const) {
+      const other = first([{ kind: "linear", terms: side, relation: "less", total }]);
+      if (other === undefined) return { path: "/goal", message: within };
+      if (other !== null) {
+        return { path: "/goal", message: "things asked that the balances give one number" };
+      }
+    }
+    return null;
   }
   if (which === null) return null;
   const steps = stepsOf(scene);
   const told = toldBy(scene, steps, which);
-  const ids = [...scene.things.keys()];
   if (told !== undefined) {
     // The steps hold whatever the things weigh, so the core's weights cannot answer otherwise.
     if (extremeOf(any, which) !== ids.indexOf(told)) {

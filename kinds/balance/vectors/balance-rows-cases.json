@@ -1,0 +1,369 @@
+{
+  "description": "Every refusal of a number off both pans, and a swap past a pan's numbers: a row a circle + 2 = 9; a row 2 + 5 = 7 of numbers alone, which any weights fit; a row a star = 95; and a row a star + 5 = a circle + 93. A number that is neither pan's numbers whole, 3, is no-thing; the right pan's 9 off both, more than the left pan's 2, not-level; 7 off the row of numbers alone, which empties both pans, empty-pan; the star of the fourth row put by 95, which makes its pan's numbers 100, too-many; a number off with a member more, or the number 0, not-a-move; and 2 off the first row leaves the circle against 7, which meets the goal.",
+  "scene": {
+    "things": {
+      "circle": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "star": {
+        "shape": "star",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "circle"
+          },
+          {
+            "number": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 9
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "number": 2
+          },
+          {
+            "number": 5
+          }
+        ],
+        "right": [
+          {
+            "number": 7
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "star"
+          }
+        ],
+        "right": [
+          {
+            "number": 95
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "star"
+          },
+          {
+            "number": 5
+          }
+        ],
+        "right": [
+          {
+            "thing": "circle"
+          },
+          {
+            "number": 93
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "weight": [
+        {
+          "thing": "circle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "circle",
+              "count": 1
+            },
+            {
+              "number": 2
+            }
+          ],
+          "right": [
+            {
+              "number": 9
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "number": 7
+            }
+          ],
+          "right": [
+            {
+              "number": 7
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "star",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "number": 95
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "star",
+              "count": 1
+            },
+            {
+              "number": 5
+            }
+          ],
+          "right": [
+            {
+              "thing": "circle",
+              "count": 1
+            },
+            {
+              "number": 93
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "circle",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "off": 3,
+          "balance": 1
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "off": 9,
+          "balance": 1
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "off": 7,
+          "balance": 2
+        },
+        "refused": "empty-pan"
+      },
+      {
+        "move": {
+          "swap": "star",
+          "balance": 4,
+          "by": 3
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "off": 2,
+          "balance": 1,
+          "by": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "off": 0,
+          "balance": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "off": 2,
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 7
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "number": 7
+                }
+              ],
+              "right": [
+                {
+                  "number": 7
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 95
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "star",
+                  "count": 1
+                },
+                {
+                  "number": 5
+                }
+              ],
+              "right": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                },
+                {
+                  "number": 93
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "circle",
+              "count": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [7],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "off": 2,
+          "balance": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "circle",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "number": 7
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "number": 7
+              }
+            ],
+            "right": [
+              {
+                "number": 7
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "thing": "star",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "number": 95
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "thing": "star",
+                "count": 1
+              },
+              {
+                "number": 5
+              }
+            ],
+            "right": [
+              {
+                "thing": "circle",
+                "count": 1
+              },
+              {
+                "number": 93
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "circle",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

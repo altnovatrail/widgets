@@ -1,0 +1,249 @@
+{
+  "description": "The task shape-sums-circle-is-square-and-five: two rows, two purple squares = 6 and a yellow circle = a square + 5, and the \"?\" asks the circle's number. The first row shared by 2 gives the square, 3; it is put in the square's place on the second row, which leaves the circle against 3 + 5 = 8, the key, the task's.",
+  "scene": {
+    "things": {
+      "square": {
+        "shape": "square",
+        "color": "purple"
+      },
+      "circle": {
+        "shape": "circle",
+        "color": "yellow"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "square",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 6
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "circle"
+          }
+        ],
+        "right": [
+          {
+            "thing": "square"
+          },
+          {
+            "number": 5
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "weight": [
+        {
+          "thing": "circle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "square",
+              "count": 2
+            }
+          ],
+          "right": [
+            {
+              "number": 6
+            }
+          ]
+        },
+        {
+          "left": [
+            {
+              "thing": "circle",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "square",
+              "count": 1
+            },
+            {
+              "number": 5
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "circle",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "share": 2,
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "square",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 3
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "square",
+                  "count": 1
+                },
+                {
+                  "number": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "circle",
+              "count": 1
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "square",
+          "balance": 2,
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "square",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 3
+                }
+              ]
+            },
+            {
+              "left": [
+                {
+                  "thing": "circle",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 8
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "circle",
+              "count": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [8],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "share": 2,
+          "balance": 1
+        },
+        {
+          "swap": "square",
+          "balance": 2,
+          "by": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "square",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "number": 3
+              }
+            ]
+          },
+          {
+            "left": [
+              {
+                "thing": "circle",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "number": 8
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "circle",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

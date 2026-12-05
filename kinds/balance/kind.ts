@@ -1,15 +1,16 @@
 // The kind balance: balances with things on their pans, and either a tap that chooses the answer
 // among the scene's options — the heaviest or the lightest thing, the ball apart, or "It cannot be
 // told", read off the scene with no search — or moves on the balances, as a task's solution makes
-// them, toward a level balance that tells how many of one thing weigh as much as some things. The
-// state graph of a tap is the option chosen, which the search core still lays and holds within the
-// kind's limits, so that a lesson's walkthrough leads to the answer by a tap; that of the moves is
-// every way the balances can be changed, its fewest moves a hint.
+// them, toward a level balance that tells how many of one thing weigh as much as some things, or
+// which number some shapes stand for, a row of shapes and numbers a level balance. The state graph
+// of a tap is the option chosen, which the search core still lays and holds within the kind's
+// limits, so that a lesson's walkthrough leads to the answer by a tap; that of the moves is every
+// way the balances can be changed, its fewest moves a hint.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
-import { countedOf, startOf, type Weigh, type Weighed, weigh, weighsFrom } from "./level.js";
+import { measureOf, startOf, type Weigh, type Weighed, weigh, weighsFrom } from "./level.js";
 import { oddOf } from "./odd.js";
-import { type Scene as Given, optionPart, readScene } from "./scene.js";
+import { askedOf, type Scene as Given, optionPart, readScene } from "./scene.js";
 import { answerOf, witnessOf } from "./weights.js";
 
 /** The answer of a goal a tap meets: its option, a thing or untold, and the witness that tells it. */
@@ -44,7 +45,11 @@ function answerFor(
 ): Answer | { readonly path: string; readonly message: string } | null {
   const goal = scene.goal;
   // Balances no weights fit are refused with a goal or without, so none is drawn.
-  const weighed = answerOf(scene, goal !== null && "which" in goal ? goal.which : null);
+  const weighed = answerOf(
+    scene,
+    goal !== null && "which" in goal ? goal.which : null,
+    goal !== null && "weight" in goal ? goal.weight : undefined,
+  );
   if (weighed !== null && "path" in weighed) return weighed;
   if (weighed !== null) {
     return {
@@ -112,15 +117,15 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
     hasGoal: (scene: Scene) => scene.goal !== null,
 
     meets(scene: Scene, state: State): boolean {
-      if (weighs(scene)) return countedOf(scene, state) !== undefined;
+      if (weighs(scene)) return measureOf(scene, state) !== undefined;
       return scene.answer !== null && chosenOf(scene, state) === scene.answer.option;
     },
 
     asks(scene: Scene): Ask<State> {
       const { answer, goal } = scene;
-      if (goal !== null && "count" in goal) {
-        // The core measures only a state that meets the goal, which shows the count.
-        return { key: "measures", measures: (state) => [countedOf(scene, state) as number] };
+      if (askedOf(goal) !== undefined) {
+        // The core measures only a state that meets the goal, which shows the count or the number.
+        return { key: "measures", measures: (state) => [measureOf(scene, state) as number] };
       }
       if (answer === null) return { key: "fewest" };
       return answer.option === "untold"

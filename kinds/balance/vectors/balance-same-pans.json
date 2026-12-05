@@ -42,7 +42,7 @@
     "errors": [
       {
         "path": "/balances",
-        "message": "balances that some weights fit: one tips with the same things on both pans"
+        "message": "balances that some weights fit: one tips with the same things on both pans, or is level with them beside unlike numbers"
       }
     ]
   }

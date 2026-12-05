@@ -41,7 +41,7 @@
     "errors": [
       {
         "path": "",
-        "message": "the member \"moves\" is missing: they reach a count"
+        "message": "the member \"moves\" is missing: they reach a count or a number"
       }
     ]
   }

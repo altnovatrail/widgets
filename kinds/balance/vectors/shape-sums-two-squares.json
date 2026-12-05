@@ -1,0 +1,133 @@
+{
+  "description": "The task shape-sums-two-squares: one row, a blue square + a blue square = 10, and the \"?\" asks the square's number. Both pans shared by 2 leave a square against 5, the key, the task's.",
+  "scene": {
+    "things": {
+      "square": {
+        "shape": "square",
+        "color": "blue"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "square",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 10
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap", "share"],
+    "goal": {
+      "weight": [
+        {
+          "thing": "square"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "square",
+              "count": 2
+            }
+          ],
+          "right": [
+            {
+              "number": 10
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "square",
+          "count": 1
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "share": 2,
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "square",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "number": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "square",
+              "count": 1
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [5],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "share": 2,
+          "balance": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "square",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "number": 5
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "square",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

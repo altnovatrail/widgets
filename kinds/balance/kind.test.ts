@@ -61,6 +61,25 @@ const books = {
   moves: ["off", "swap", "share"],
   goal: { count: "notebook", as: [one("book", 2), one("notebook")] },
 };
+// A row of shapes and numbers, star + 8 = 5 + 5 + 5 and two stars + a heart = 20, asked the heart.
+const row = {
+  things: { star: { shape: "star", color: "green" }, heart: { shape: "heart", color: "pink" } },
+  balances: [
+    {
+      left: [one("star"), { number: 8 }],
+      right: [5, 5, 5].map((number) => ({ number })),
+      tilt: "level",
+    },
+    { left: [one("star", 2), one("heart")], right: [{ number: 20 }], tilt: "level" },
+  ],
+  moves: ["off", "swap", "share"],
+  goal: { weight: [one("heart")] },
+};
+// The row with its pans given.
+const rowWith = (left: unknown[], right: unknown[]) => ({
+  ...row,
+  balances: [{ left, right, tilt: "level" }],
+});
 const balls = {
   things: { a: { bead: "red" }, b: { bead: "red" }, c: { bead: "red" }, d: { bead: "red" } },
   balances: [weigh("a", "b", "level"), weigh("c", "d", "right")],
@@ -137,9 +156,15 @@ describe("the scene", () => {
       { path: "/options", message: "an array of 2 to 10 items" },
       { path: "/goal", message: "an object" },
     ]);
-    expect(
-      errorsOf({ things: { pear: pic("pear") }, balances: [weigh("pear", "pear", "level")] }),
-    ).toEqual([{ path: "/things", message: "2 to 8 things" }]);
+    const pear = { things: { pear: pic("pear") }, balances: [weigh("pear", "pear", "level")] };
+    expect(errorsOf(pear)).toEqual([]);
+    expect(errorsOf({ ...pear, options: ["pear", "same"] })).toEqual([
+      { path: "/things", message: "2 things at least, for a tap to choose" },
+    ]);
+    expect(errorsOf({ ...pear, things: {}, balances: [] })).toEqual([
+      { path: "/things", message: "1 to 8 things" },
+      { path: "/balances", message: "an array of 1 to 6 items" },
+    ]);
   });
 
   test("draws the line's pictures and the things the topic weighs, each once", () => {
@@ -527,6 +552,75 @@ describe("the schema", () => {
       true,
       false,
     ],
+    ["a row of shapes and numbers", row, true, true],
+    [
+      "numbers with options",
+      {
+        ...band,
+        balances: [{ ...weigh("drum", "guitar", "left"), right: [one("guitar"), { number: 2 }] }],
+      },
+      false,
+      false,
+    ],
+    [
+      "one thing to choose",
+      {
+        things: { drum: pic("drum") },
+        balances: [weigh("drum", "drum", "level")],
+        options: ["drum", "same"],
+      },
+      false,
+      false,
+    ],
+    [
+      "one thing and moves",
+      {
+        ...rowWith([one("star", 2)], [{ number: 14 }]),
+        things: { star: row.things.star },
+        goal: { weight: [one("star")] },
+      },
+      true,
+      true,
+    ],
+    ["a number of 0", rowWith([one("star"), { number: 0 }], [{ number: 9 }]), false, false],
+    ["a number of 100", rowWith([one("star")], [{ number: 100 }]), false, false],
+    [
+      "a thing and a number in one",
+      rowWith([{ thing: "star", number: 2 }], [{ number: 9 }]),
+      false,
+      false,
+    ],
+    [
+      "numbers past 99 on a pan",
+      rowWith([one("star", 2)], [{ number: 50 }, { number: 50 }]),
+      true,
+      false,
+    ],
+    [
+      "a number among the things asked",
+      { ...row, goal: { weight: [one("heart"), { number: 2 }] } },
+      false,
+      false,
+    ],
+    [
+      "a number asked with options",
+      {
+        ...without(row, "moves"),
+        balances: band.balances,
+        things: band.things,
+        options: ["drum", "guitar"],
+        goal: { weight: [one("drum")] },
+      },
+      false,
+      false,
+    ],
+    [
+      "a number the rows leave open",
+      rowWith([one("star"), one("heart")], [{ number: 10 }]),
+      true,
+      false,
+    ],
+    ["a number past the weights that fit", rowWith([one("star", 2)], [{ number: 7 }]), true, false],
     [
       "balls weighed unlike balls",
       { ...balls, balances: [{ left: [one("a")], right: [one("b"), one("c")], tilt: "left" }] },
@@ -554,6 +648,19 @@ describe("the schema", () => {
       for (const move of balance.moves(weighed, node.state)) expect(moveValid(move)).toBe(true);
     }
     expect(graph.ok && graph.graph.nodes.length).toBeGreaterThan(1);
+    const rows = read(row);
+    const rowGraph = stateGraph(balance, row, "0");
+    for (const node of rowGraph.ok ? rowGraph.graph.nodes : []) {
+      expect(stateValid(node.state), JSON.stringify(node.state)).toBe(true);
+      for (const move of balance.moves(rows, node.state)) expect(moveValid(move)).toBe(true);
+    }
+    expect(rowGraph.ok && rowGraph.graph.nodes.length).toBeGreaterThan(4);
+    expect(moveValid({ off: 14, balance: 1 })).toBe(true);
+    expect(moveValid({ off: 0, balance: 1 })).toBe(false);
+    expect(moveValid({ off: 100, balance: 1 })).toBe(false);
+    expect(stateValid({ balances: [{ left: [{ number: 0 }], right: [{ number: 1 }] }] })).toBe(
+      false,
+    );
     expect(keyValid(["option-drum"])).toBe(true);
     expect(keyValid("untold")).toBe(true);
     expect(keyValid([7])).toBe(true);

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R84.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R85.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -1832,3 +1832,25 @@
 - balances of a count checked without the bound of weights, by elimination over fractions — a second check of the balances beside the one every goal of the kind takes, for chains past twelve of a thing that no task of the topic lays.
 
 — *Consequence:* `kinds/balance/scene.ts`; `kinds/balance/level.ts`; `kinds/balance/odd.ts`; `kinds/balance/kind.ts`; `kinds/balance/schema.ts`; `kinds/balance/index.ts`; `kinds/balance/balance.schema.json`; `kinds/balance/kind.test.ts`; `kinds/balance/level.test.ts`; `kinds/balance/vectors/*.json`; `scripts/graphs.ts`; `scripts/graphs.test.ts`; `justfile`; `docs/architecture.md`; `docs/measurements.md`.
+
+## Rows of shapes and numbers of `balance`
+
+**R84. A row of shapes and numbers of the topic `shape-sums` is a level balance of `balance`: a shape is a thing, and a number on a pan, `{"number": 14}`, a weight of its own, only in a scene of moves, a pan's numbers weighing as their sum, which the state writes as one after the pan's things. The moves are those of level balances: `off` takes a thing, or the whole of one pan's numbers, off both pans; `share` shares the numbers too; `swap` carries the numbers of the pan it puts. The goal `weight`, the things asked on the pan of the "?", is met where a level balance holds them against only a number, or the "?" holds only a number, and its key is that number by the search core's key `measures`, `[7]`, the fewest moves its path. A thing weighs from 1 to `maxWeight`, or to 99, the most a pan's numbers come to, where the scene lays numbers; rows that no whole weights fit, as a shape of three and a half, are refused at `/balances`, and rows that leave the number asked open at `/goal`. A scene names one thing at least, two where a tap chooses. The schema is 1.2.**
+
+- **The numbers** are weights, never things: their weight is known, so a row is a level balance whose pans hold shapes and weights, and the core of constraints reads a balance's numbers as the total of its sum.
+- **The sum.** "3 + 7" and "5 + 5 + 5" weigh as 10 and 15, as the solutions read a side first, so a pan's numbers are one in the state, and two ways to a balance are one state.
+- **A number off both pans** is the whole of one pan's numbers, taken as well from the other's, as a solution takes it — "the heart and 2 make 9", "13 take away 4 is 9": one move for each balance whose pans both hold numbers; a pan left with less is refused as not level, a pan left empty as `empty-pan`.
+- **The path.** The search core's fewest moves follow the solutions on the course's rows: they start at the row with one shape unknown — "Start at the third row" —, and put a shape's number in its place on the next row by a swap, as "Second row: 4 and the star make 13".
+
+— *Why:* one kind serves both topics; the tasks' solutions read the rows "as on a level balance" and go by its moves — share, take away, put in place —, which a hint shows and which the moves of level balances already keep sound whatever the weights; the key is read off a state they reach, as a count's is. A grade-1 shape stands for a whole number, so the core's whole weights decide whether rows fit; a chain of rows multiplies a number — a triangle of two squares, a square and 3 of 10, is 14 —, so the bound is the most a pan's numbers come to, which also keeps a row that leaves a shape open from reading as fixed at the bound. The course's largest chain, three shapes, has the core search about a sixth of its limit of work for all its weights; a longer chain that passes it is refused. Rows that leave the number open are a fault the author must see, so they are refused by name; rows that fix it but that no move reaches stay `unreachable`, as a count does. One shape is a row of its own, so a scene of moves may name one thing.
+
+— *Rejected:*
+- the row as an equation on the core of exact arithmetic, its key read off the scene with no search — no move to show or hint, and a second solver beside the balances;
+- a number as a thing of unknown weight, as a card with a number, or as so many units of one thing — a variable for what is known, and counts up to 9 where a row holds 20;
+- the numbers apart in the state as the scene lays them, with a move that adds them — two states of one balance, a move no balance makes, and an `off` that must name which number;
+- an `off` of any part of a pan's numbers — a state for every amount, where the solutions take a whole number off;
+- the rows' largest number, or `maxWeight`, as the bound — a triangle of two squares, a square and 3 of 10, would be refused, and a triangle of a square and 11 would read as fixed, 12 and 1;
+- an open number proved `unreachable` — a key a module's build compares and fails with no reason;
+- the goal a thing's ID, `{"weight": "circle"}` — a "?" of shapes and numbers needs a pan, as a count's things asked do.
+
+— *Consequence:* `kinds/balance/scene.ts`; `kinds/balance/level.ts`; `kinds/balance/weights.ts`; `kinds/balance/kind.ts`; `kinds/balance/schema.ts`; `kinds/balance/balance.schema.json`; `kinds/balance/kind.test.ts`; `kinds/balance/level.test.ts`; `kinds/balance/rows.test.ts`; `kinds/balance/vectors/*.json`; `docs/architecture.md`.
