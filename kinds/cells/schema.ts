@@ -6,6 +6,7 @@
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import type { Registry, Schema } from "./operation.js";
+import { OPTION, optionsSchema } from "./options.js";
 import { cellPattern, colors, maxFirst, maxSide } from "./sheet.js";
 import { nodePattern, sidePattern } from "./side.js";
 import { cellThingsSchema } from "./things.js";
@@ -30,19 +31,17 @@ const placeMarks = (description: string, def: string): Schema => ({
 });
 
 /**
- * The form of the kind's key: the search core's, and beside it the form of each goal whose key is
- * no one number — measures, or the part of a thing —, as the goal gives it. The goals' forms are one choice of the core's
- * oneOf, under anyOf where there are several: two goals may give one form, or forms that overlap,
- * and oneOf would refuse a key that fits both.
+ * The form of the kind's key: the search core's, and beside it the part of an option, and the form
+ * of each goal whose key is no one number — measures, or the part of a thing —, as the goal gives
+ * it. The kind's forms are one choice of the core's oneOf, under anyOf: two goals may give one
+ * form, or forms that overlap, and oneOf would refuse a key that fits both.
  */
 function keySchema(registry: Registry): Json {
   // Goals that ask the same form share one object of it, listed once.
   const own = [
     ...new Set(registry.goals.flatMap((goal) => (goal.key === undefined ? [] : [goal.key]))),
+    optionsSchema.key,
   ];
-  if (own.length === 0) {
-    return searchKeySchema;
-  }
   const core = searchKeySchema as {
     readonly [keyword: string]: Json;
     readonly oneOf: readonly Json[];
@@ -50,13 +49,8 @@ function keySchema(registry: Registry): Json {
   return {
     ...core,
     description:
-      "The key of a scene, the form of the kind solver's proof: a whole number — the fewest moves, a count, a maximum or a minimum —, unreachable, where no state meets the goal, the measures a goal asks of a state that meets it, or the part of the thing in a cell a goal asks, in the goal's own form.",
-    oneOf: [
-      ...core.oneOf,
-      own.length === 1
-        ? (own[0] as Json)
-        : { description: "A key in a goal's own form.", anyOf: own },
-    ],
+      "The key of a scene, the form of the kind solver's proof: a whole number — the fewest moves, a count, a maximum or a minimum —, unreachable, where no state meets the goal, the measures a goal asks of a state that meets it, the part of the thing in a cell a goal asks, in the goal's own form, or the part of the option that leads to the goal.",
+    oneOf: [...core.oneOf, { description: "A key in the kind's own form.", anyOf: own }],
   };
 }
 
@@ -76,6 +70,9 @@ export function cellsSchema(registry: Registry): Schema {
       state[op.schema.state.beside.member] = op.schema.state.beside.schema;
     }
   }
+  // A tap on an option, after the operations.
+  moves[OPTION] = optionsSchema.move;
+  state[OPTION] = optionsSchema.state;
   // Each pair of operations a scene may not allow together, which the kind refuses too. The pair
   // is named under properties beside required, as a strict validator asks of a required member.
   const apart = registry.operations.flatMap((op) =>
@@ -102,7 +99,7 @@ export function cellsSchema(registry: Registry): Schema {
     $id: schemaId(registry.version),
     title: "A scene of the widget kind cells",
     description:
-      "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       sheet: {
@@ -113,11 +110,10 @@ export function cellsSchema(registry: Registry): Schema {
       operations: {
         description:
           "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
-        type: "object",
-        properties: options,
-        ...(apart.length === 0 ? {} : { allOf: apart }),
+        $ref: "#/$defs/operations",
         unevaluatedProperties: false,
       },
+      options: optionsSchema.member,
       goal: {
         description: "What a state is to meet, one goal by its name with its parameters.",
         type: "object",
@@ -130,6 +126,13 @@ export function cellsSchema(registry: Registry): Schema {
     required: ["sheet", "operations"],
     unevaluatedProperties: false,
     $defs: {
+      operations: {
+        description: "Operations, each by its name with its parameters.",
+        type: "object",
+        properties: options,
+        ...(apart.length === 0 ? {} : { allOf: apart }),
+      },
+      option: optionsSchema.def,
       cell: {
         description:
           "A cell by its name: its row by a letter from the top, A to Z, and its column by a number from the left, 1 to 26.",
@@ -210,6 +213,19 @@ export function cellsSchema(registry: Registry): Schema {
               maxItems: 2,
             },
           },
+          doors: {
+            description:
+              "The sheet as rooms, in place of walls: a wall stands on every side between two cells but a door, as a statement draws each cell a room with gaps in its walls.",
+            type: "array",
+            items: {
+              description: "A door, by the two cells it stands between, which share a side.",
+              type: "array",
+              prefixItems: [cell("A cell on one side."), cell("The cell on the other side.")],
+              minItems: 2,
+              maxItems: 2,
+            },
+            minItems: 1,
+          },
           marks: {
             description: "The marks the cells carry at the scene's start, none on a hole.",
             $ref: "#/$defs/marks",
@@ -240,6 +256,15 @@ export function cellsSchema(registry: Registry): Schema {
           ...things.members,
         },
         required: ["rows", "cols"],
+        not: {
+          description:
+            "Not walls and doors together: a sheet of rooms has a wall on every side but a door.",
+          properties: {
+            walls: { description: "The walls." },
+            doors: { description: "The doors." },
+          },
+          required: ["walls", "doors"],
+        },
       },
       ...things.defs,
       move: {

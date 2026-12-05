@@ -11,7 +11,9 @@
 import { integer, type Members, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import type { Goal, Operation } from "./operation.js";
-import { cellAt, cellName, maxSide, readCell, type Sheet, type State } from "./sheet.js";
+import { thingKey } from "./position.js";
+import { cellAt, cellName, isStone, maxSide, readCell, type Sheet, type State } from "./sheet.js";
+import { thingIn, thingPart } from "./things.js";
 
 export interface Piece {
   /** The operation's name, and the prefix of its members of the state and of its goals. */
@@ -52,6 +54,11 @@ export interface PieceParts {
   readonly goal: Goal<On>;
   /** Its parameters are read into the cells it reaches within the moves they give. */
   readonly reach: Goal<Reach>;
+  /**
+   * Its goal of the one thing it can reach, as a maze's "which toy can the dog get to?": the step's
+   * enters the registry, another piece's with a task that asks it.
+   */
+  readonly thing: Goal<{ readonly reached?: Reached }>;
 }
 
 /** The cells a piece reaches from its start within the moves a goal gives, by their indices. */
@@ -79,18 +86,27 @@ function readPlace(
     errors.push({ path: at, message: "a hole: no piece stands on it" });
     return undefined;
   }
+  if (cell !== undefined && isStone(sheet, cell)) {
+    errors.push({ path: at, message: "a stone: no piece stands on it" });
+    return undefined;
+  }
   return cell;
 }
 
 /**
- * The cell a state puts the piece on, or undefined where its member is no cell of the sheet, or a
- * hole: a state reported from outside the kind may hold one, and then the piece stands nowhere.
+ * The cell a state puts the piece on, or undefined where its member is no cell of the sheet, a
+ * hole or a stone: a state reported from outside the kind may hold one, and then the piece stands
+ * nowhere.
  */
 function where(sheet: Sheet, state: State, member: string): number | undefined {
   const value = state[member];
   const cell = typeof value === "string" ? cellAt(sheet, value) : undefined;
-  return cell === undefined || sheet.holes.has(cell) ? undefined : cell;
+  return cell === undefined || !open(sheet, cell) ? undefined : cell;
 }
+
+/** Whether a piece may stand on a cell of the sheet: neither a hole nor a stone. */
+const open = (sheet: Sheet, cell: number): boolean =>
+  !sheet.holes.has(cell) && !isStone(sheet, cell);
 
 /** The parity a state keeps, or undefined where its member is neither. */
 function parityOf(state: State, member: string): Parity | undefined {
@@ -104,7 +120,8 @@ const cellProperty = (description: string) => ({ description, $ref: "#/$defs/cel
  * The operation and the goal of a kind of piece. A move names the cell the piece goes to, and is
  * refused where that is no cell of the sheet, "no-cell"; where the state puts the piece on none,
  * "no-piece"; where the scene asks for the parity of its moves and the state keeps none,
- * "no-parity"; a hole, "hole"; the piece's own cell, "not-its-move"; or by the piece's own rules.
+ * "no-parity"; a hole, "hole"; a stone, "stone"; the piece's own cell, "not-its-move"; or by the
+ * piece's own rules.
  */
 export function piece(kind: Piece): PieceParts {
   const member = `${kind.name}_at`;
@@ -117,7 +134,9 @@ export function piece(kind: Piece): PieceParts {
         description: kind.description,
         type: "object",
         properties: {
-          cell: cellProperty("The cell the piece stands on at the scene's start, not a hole."),
+          cell: cellProperty(
+            "The cell the piece stands on at the scene's start, neither a hole nor a stone.",
+          ),
           parity: {
             description: `Whether the state keeps, as ${parityMember}, whether the piece has made an even or an odd count of moves; false where left out.`,
             type: "boolean",
@@ -186,6 +205,9 @@ export function piece(kind: Piece): PieceParts {
       if (sheet.holes.has(to)) {
         return refuse("hole");
       }
+      if (isStone(sheet, to)) {
+        return refuse("stone");
+      }
       const reason = to === from ? "not-its-move" : kind.refusal(sheet, from, to);
       if (reason !== undefined) {
         return refuse(reason);
@@ -206,7 +228,7 @@ export function piece(kind: Piece): PieceParts {
         return moves;
       }
       for (let to = 0; to < sheet.rows * sheet.cols; to++) {
-        if (to !== from && !sheet.holes.has(to) && kind.refusal(sheet, from, to) === undefined) {
+        if (to !== from && open(sheet, to) && kind.refusal(sheet, from, to) === undefined) {
           moves.push({ to: cellName(sheet, to) });
         }
       }
@@ -220,7 +242,7 @@ export function piece(kind: Piece): PieceParts {
       description: `The piece ${kind.name} stands on the cell, after a count of moves of the parity given where one is; the scene allows the operation ${kind.name}, which keeps the piece.`,
       type: "object",
       properties: {
-        cell: cellProperty("The cell, not a hole."),
+        cell: cellProperty("The cell, neither a hole nor a stone."),
         after: {
           description: `Whether the piece has made an even or an odd count of moves; the operation ${kind.name} of the scene then keeps their parity.`,
           type: "string",
@@ -266,27 +288,26 @@ export function piece(kind: Piece): PieceParts {
       (on.after === undefined || parityOf(state, parityMember) === on.after),
   };
 
-  // The fewest moves from the start to each cell, by the piece's own rules; -1 where it never goes.
-  const fewest = (sheet: Sheet, start: number): number[] => {
+  // The fewest moves from the start to each cell, by the piece's own rules, -1 where it never goes,
+  // and the cell each was first reached from, layer by layer in reading order.
+  const fewest = (sheet: Sheet, start: number): { moves: number[]; from: number[] } => {
     const moves = new Array<number>(sheet.rows * sheet.cols).fill(-1);
+    const before = new Array<number>(moves.length).fill(-1);
     moves[start] = 0;
     for (let layer = [start], n = 1; layer.length > 0; n++) {
       const next: number[] = [];
       for (const from of layer) {
         for (let to = 0; to < moves.length; to++) {
-          if (
-            moves[to] === -1 &&
-            !sheet.holes.has(to) &&
-            kind.refusal(sheet, from, to) === undefined
-          ) {
+          if (moves[to] === -1 && open(sheet, to) && kind.refusal(sheet, from, to) === undefined) {
             moves[to] = n;
+            before[to] = from;
             next.push(to);
           }
         }
       }
       layer = next;
     }
-    return moves;
+    return { moves, from: before };
   };
 
   const moveCount = (description: string) => ({
@@ -349,7 +370,7 @@ export function piece(kind: Piece): PieceParts {
       if (errors.length > before || least === undefined || most === undefined) {
         return undefined;
       }
-      const moves = start === undefined ? [] : fewest(sheet, start.cell);
+      const moves = start === undefined ? [] : fewest(sheet, start.cell).moves;
       const cells = new Set<number>();
       moves.forEach((n, cell) => {
         if (n >= least && n <= most) cells.add(cell);
@@ -363,5 +384,81 @@ export function piece(kind: Piece): PieceParts {
     asks: () => ({ key: "count" }),
   };
 
-  return { operation, goal, reach };
+  const thing: Goal<{ readonly reached?: Reached }> = {
+    name: `${kind.name}_reach_thing`,
+    schema: {
+      description: `The piece ${kind.name} stands on a cell that holds the one thing it can reach from the cell it starts on, by its own rules; the key is the thing's part, thing-<id>, read off the scene. The scene allows the operation ${kind.name}, and the cells it reaches, but the one it starts on, hold one thing, on one cell or more.`,
+      type: "object",
+      unevaluatedProperties: false,
+    },
+    key: thingKey,
+    read(value, sheet, path, errors, operations) {
+      const before = errors.length;
+      object(value, path, errors, []);
+      if (!operations.has(kind.name)) {
+        errors.push({
+          path,
+          message: `the scene allows no operation ${kind.name}, so no piece reaches any thing`,
+        });
+      }
+      const start = operations.get(kind.name) as Start | undefined;
+      // Where the piece's own parameters do not read, the scene is refused for them alone.
+      if (errors.length > before) return undefined;
+      if (start === undefined) return {};
+      const { moves, from } = fewest(sheet, start.cell);
+      // Each thing reached by the cell of the fewest moves that holds it, the first in reading order.
+      const reached = new Map<string, number>();
+      moves.forEach((n, cell) => {
+        const id = thingIn(sheet, cell);
+        const best = id === undefined ? undefined : reached.get(id);
+        if (n > 0 && id !== undefined && (best === undefined || n < (moves[best] as number))) {
+          reached.set(id, cell);
+        }
+      });
+      const [found, ...more] = reached;
+      if (found === undefined || more.length > 0) {
+        errors.push({
+          path,
+          message:
+            found === undefined
+              ? `the piece ${kind.name} reaches no cell that holds a thing, so the goal has no answer`
+              : `the piece ${kind.name} reaches ${[...reached.keys()].join(", ")}: the answer is one thing`,
+        });
+        return undefined;
+      }
+      const [id, at] = found;
+      const way: number[] = [];
+      for (let cell = from[at] as number; cell !== -1; cell = from[cell] as number)
+        way.unshift(cell);
+      return { reached: { id, at, way } };
+    },
+    meets(sheet: Sheet, { reached }: { readonly reached?: Reached }, state: State) {
+      const cell = where(sheet, state, member);
+      return cell !== undefined && reached !== undefined && thingIn(sheet, cell) === reached.id;
+    },
+    // A scene whose piece fails is refused, so the core never asks it with nothing reached.
+    asks: (sheet: Sheet, { reached }: { readonly reached?: Reached }) =>
+      reached === undefined
+        ? { key: "fewest" }
+        : {
+            key: "parts",
+            parts: [thingPart(reached.id)],
+            witness: {
+              at: cellName(sheet, reached.at),
+              way: reached.way.map((cell) => cellName(sheet, cell)),
+            },
+          },
+  };
+
+  return { operation, goal, reach, thing };
+}
+
+/**
+ * The one thing a piece reaches, by its ID, the cell it first reaches it on and the cells of the
+ * fewest moves on the way there, the start first, by their indices.
+ */
+export interface Reached {
+  readonly id: string;
+  readonly at: number;
+  readonly way: readonly number[];
 }

@@ -93,7 +93,17 @@ export interface Goal<Options = unknown> {
    * whose form key gives.
    */
   asks?(sheet: Sheet, options: Options): Ask<State>;
+  /**
+   * Whether the scene's operations, as read, lead to the goal, told off the scene with no search,
+   * and what shows it: a goal that gives it stands beside a scene's options, each of which the goal
+   * reads with the option's operations, and the one that fits is the key. Only a scene that reads
+   * is asked.
+   */
+  fits?(sheet: Sheet, options: Options): { readonly fits: boolean; readonly witness: Witness };
 }
+
+/** What shows a key read off the scene, in the kind's own form. */
+export type Witness = { readonly [member: string]: Json };
 
 /** The operations and goals of the kind, and the version of its schema they make. */
 export interface Registry {

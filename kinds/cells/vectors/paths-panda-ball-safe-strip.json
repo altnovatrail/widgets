@@ -1,0 +1,175 @@
+{
+  "description": "The task paths-panda-ball-safe-strip: a board of 4 by 4, the panda on A1, the ball on D3 and rocks on B2, C3 and D1. A steps onto the rock in the corner, D1, B onto B2, D onto C3, E stops on D2 beside the ball; C, down, down, right, down, right, lands on the ball, the task's key.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "ball": {
+          "picture": "basketball"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "D3": "ball",
+        "B2": "rock",
+        "C3": "rock",
+        "D1": "rock"
+      }
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "figure": {
+              "picture": "panda"
+            },
+            "arrows": ["down", "down", "down", "right", "right"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "figure": {
+              "picture": "panda"
+            },
+            "arrows": ["right", "down", "down", "down", "right"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "figure": {
+              "picture": "panda"
+            },
+            "arrows": ["down", "down", "right", "down", "right"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "figure": {
+              "picture": "panda"
+            },
+            "arrows": ["down", "down", "right", "right", "down"]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "figure": {
+              "picture": "panda"
+            },
+            "arrows": ["down", "down", "right", "down"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "ball"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {},
+          "option": "d"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "option": "c"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-c"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "at": "C1",
+          "way": ["A1", "B1"],
+          "stops": "stone"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "at": "A2",
+          "way": ["A1"],
+          "stops": "stone"
+        },
+        {
+          "option": "c",
+          "fits": true,
+          "at": "D3",
+          "way": ["A1", "B1", "C1", "C2", "D2"]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "at": "C2",
+          "way": ["A1", "B1", "C1"],
+          "stops": "stone"
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "at": "D2",
+          "way": ["A1", "B1", "C1", "C2"]
+        }
+      ]
+    }
+  }
+}

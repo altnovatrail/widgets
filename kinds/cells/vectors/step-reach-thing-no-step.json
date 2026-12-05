@@ -1,0 +1,38 @@
+{
+  "description": "The goal step_reach_thing on a scene that allows no step, and with a member it does not take.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "star": {
+          "picture": "sun"
+        }
+      },
+      "holds": {
+        "A2": "star"
+      }
+    },
+    "operations": {},
+    "goal": {
+      "step_reach_thing": {
+        "most": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/step_reach_thing/most",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal/step_reach_thing",
+        "message": "the scene allows no operation step, so no piece reaches any thing"
+      }
+    ]
+  }
+}

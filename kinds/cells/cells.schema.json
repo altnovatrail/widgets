@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.8/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.9/cells.schema.json",
   "title": "A scene of the widget kind cells",
-  "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "sheet": {
@@ -12,365 +12,19 @@
     },
     "operations": {
       "description": "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
-      "type": "object",
-      "properties": {
-        "fold": {
-          "description": "Fold the sheet along a line of its grid and open it again: every cell that lands on a cell of the colour takes it too, a hole neither taking it nor passing it on.",
-          "type": "object",
-          "properties": {
-            "color": {
-              "description": "The colour the folds pass on.",
-              "enum": [
-                "red",
-                "blue",
-                "green",
-                "yellow"
-              ]
-            }
-          },
-          "required": [
-            "color"
-          ],
-          "unevaluatedProperties": false
-        },
-        "paint": {
-          "description": "Paint a cell, any but a hole, with the colour.",
-          "type": "object",
-          "properties": {
-            "color": {
-              "description": "The colour the learner paints with.",
-              "enum": [
-                "red",
-                "blue",
-                "green",
-                "yellow"
-              ]
-            }
-          },
-          "required": [
-            "color"
-          ],
-          "unevaluatedProperties": false
-        },
-        "step": {
-          "description": "A piece that steps across a side of its cell into the next cell, never into a hole or through a wall.",
-          "type": "object",
-          "properties": {
-            "cell": {
-              "description": "The cell the piece stands on at the scene's start, not a hole.",
-              "$ref": "#/$defs/cell"
-            },
-            "parity": {
-              "description": "Whether the state keeps, as step_parity, whether the piece has made an even or an odd count of moves; false where left out.",
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "cell"
-          ],
-          "unevaluatedProperties": false
-        },
-        "knight": {
-          "description": "A chess knight: it jumps two cells in a line and one to the side, over walls and holes, never landing on a hole.",
-          "type": "object",
-          "properties": {
-            "cell": {
-              "description": "The cell the piece stands on at the scene's start, not a hole.",
-              "$ref": "#/$defs/cell"
-            },
-            "parity": {
-              "description": "Whether the state keeps, as knight_parity, whether the piece has made an even or an odd count of moves; false where left out.",
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "cell"
-          ],
-          "unevaluatedProperties": false
-        },
-        "bishop": {
-          "description": "A chess bishop: it goes any number of cells along a diagonal, past walls, but never onto or past a hole.",
-          "type": "object",
-          "properties": {
-            "cell": {
-              "description": "The cell the piece stands on at the scene's start, not a hole.",
-              "$ref": "#/$defs/cell"
-            },
-            "parity": {
-              "description": "Whether the state keeps, as bishop_parity, whether the piece has made an even or an odd count of moves; false where left out.",
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "cell"
-          ],
-          "unevaluatedProperties": false
-        },
-        "paper": {
-          "description": "Fold the sheet over in layers along lines of its grid, each fold laying the part on one side over the other, no wider than it; then punch a place through every layer, which opens the sheet.",
-          "type": "object",
-          "properties": {
-            "lines": {
-              "description": "The lines the paper may be folded along, as the statement draws them on the open sheet, each moving with a part laid over; every line of the sheet where the scene gives none. Their order is no order of the folds.",
-              "type": "array",
-              "items": {
-                "description": "A line of the sheet, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
-                "type": "string",
-                "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
-              },
-              "minItems": 1,
-              "uniqueItems": true
-            }
-          },
-          "unevaluatedProperties": false
-        },
-        "counter": {
-          "description": "A counter on a table of numbers, which counts on or back along the numbers by the steps given, past a row's end into the next row; it lands on no hole and counts past one.",
-          "type": "object",
-          "properties": {
-            "cell": {
-              "description": "The cell the counter stands on at the scene's start, not a hole.",
-              "$ref": "#/$defs/cell"
-            },
-            "steps": {
-              "description": "The steps the counter counts by, each a count of numbers, on where it is above 0 and back where it is below; none given twice.",
-              "type": "array",
-              "items": {
-                "description": "A step: a count of numbers, on or back.",
-                "type": "integer",
-                "minimum": -675,
-                "maximum": 675,
-                "not": {
-                  "const": 0
-                }
-              },
-              "minItems": 1,
-              "uniqueItems": true
-            }
-          },
-          "required": [
-            "cell",
-            "steps"
-          ],
-          "unevaluatedProperties": false
-        },
-        "sieve": {
-          "description": "The numbers of a table of numbers counted out by a width, as things are counted out in twos or threes: each number whose remainder by the width is not left is crossed out.",
-          "type": "object",
-          "properties": {
-            "by": {
-              "description": "The widths the numbers may be counted out by, each a number of the table on no hole, which a tap counts out by, none given twice.",
-              "type": "array",
-              "items": {
-                "description": "A width, a count of numbers.",
-                "type": "integer",
-                "minimum": 2,
-                "maximum": 10674
-              },
-              "minItems": 1,
-              "uniqueItems": true
-            },
-            "left": {
-              "description": "The remainder a number keeps, by each width counted out, to be left; 0 by default, and less than every width.",
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 10674
-            }
-          },
-          "required": [
-            "by"
-          ],
-          "unevaluatedProperties": false
-        },
-        "path": {
-          "description": "A path drawn from cell to cell across their sides, from the cell it starts on: never into a hole, through a wall or onto a cell it has visited, but back onto its first cell, which closes it into a route that takes no more steps.",
-          "type": "object",
-          "properties": {
-            "from": {
-              "description": "The cell the path starts on, not a hole.",
-              "$ref": "#/$defs/cell"
-            },
-            "directions": {
-              "description": "The directions a step may go in, as the sheet lies: up, left, right, down; every one where left out.",
-              "type": "array",
-              "items": {
-                "description": "A direction a step may go in.",
-                "enum": [
-                  "up",
-                  "left",
-                  "right",
-                  "down"
-                ]
-              },
-              "minItems": 1,
-              "uniqueItems": true
-            }
-          },
-          "required": [
-            "from"
-          ],
-          "unevaluatedProperties": false
-        },
-        "cut": {
-          "description": "Cuts along the sides between cells, which part the sheet: a part is the cells joined across sides that no cut, no wall and no hole parts.",
-          "type": "object",
-          "properties": {
-            "along": {
-              "description": "How far a cut runs from the side a move names: side, that side alone; part, along its line through the part it lies in, from edge to edge of the part, as a sheet of stamps is torn; line, along its whole line across the sheet. side where left out.",
-              "enum": [
-                "side",
-                "part",
-                "line"
-              ]
-            }
-          },
-          "unevaluatedProperties": false
-        },
-        "polyomino": {
-          "description": "Figures of cells joined by their sides laid on the sheet and lifted off it: the shapes given, or every shape of a count of cells, one of them, the count with no turn and no flip. A figure covers whole cells, never a hole or another figure; it lies over a wall and over paint.",
-          "type": "object",
-          "properties": {
-            "shapes": {
-              "description": "The shapes of the figures, a domino or any other.",
-              "type": "array",
-              "items": {
-                "description": "A shape, by the cells it covers on a grid of its own, as A1, A2 and B2 for an L of three cells; where on that grid does not matter. Its cells are joined by their sides.",
-                "type": "array",
-                "items": {
-                  "description": "A cell of the shape.",
-                  "$ref": "#/$defs/cell"
-                },
-                "minItems": 2,
-                "uniqueItems": true
-              },
-              "minItems": 1
-            },
-            "cells": {
-              "description": "Every shape of so many cells joined by their sides, from 2 to 6, in every way it may lie.",
-              "type": "integer",
-              "minimum": 2,
-              "maximum": 6
-            },
-            "turn": {
-              "description": "Whether a figure of the shapes given may be turned by a quarter, a half or three quarters; true where left out.",
-              "type": "boolean"
-            },
-            "flip": {
-              "description": "Whether a figure of the shapes given may be turned over, its left and right changed; true where left out.",
-              "type": "boolean"
-            },
-            "pieces": {
-              "description": "How many figures may lie on the sheet at once; as many as fit where left out.",
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 676
-            }
-          },
-          "unevaluatedProperties": false
-        },
-        "rectangle": {
-          "description": "A rectangle drawn along the lines of the grid, by two cells at its opposite corners, never over a hole; drawn again, it takes the place of the one before.",
-          "type": "object",
-          "unevaluatedProperties": false
-        },
-        "choose": {
-          "description": "Choose a cell that holds a thing by a tap, the answer to which thing it holds: the cell chosen again lets it go; the sheet holds things; no parameters.",
-          "type": "object",
-          "unevaluatedProperties": false
-        },
-        "strip": {
-          "description": "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow.",
-          "type": "object",
-          "properties": {
-            "from": {
-              "description": "The cell the figure starts on, never a hole.",
-              "$ref": "#/$defs/cell"
-            },
-            "figure": {
-              "description": "How the figure looks, a thing's look that faces no way; where left out, the mark of a finger.",
-              "$ref": "#/$defs/thing",
-              "unevaluatedProperties": false
-            },
-            "arrows": {
-              "description": "The strip in the order it is done, 1 to 12 items, each an arrow or a frame.",
-              "type": "array",
-              "items": {
-                "description": "An arrow, or a frame of arrows.",
-                "oneOf": [
-                  {
-                    "description": "An arrow: one cell that way.",
-                    "enum": [
-                      "up",
-                      "left",
-                      "right",
-                      "down"
-                    ]
-                  },
-                  {
-                    "description": "A frame: its arrows done in order, so many times over.",
-                    "type": "object",
-                    "properties": {
-                      "repeat": {
-                        "description": "How many times the frame's arrows are done.",
-                        "type": "integer",
-                        "minimum": 2,
-                        "maximum": 9
-                      },
-                      "arrows": {
-                        "description": "The frame's arrows, 1 to 6.",
-                        "type": "array",
-                        "items": {
-                          "description": "An arrow: one cell that way.",
-                          "enum": [
-                            "up",
-                            "left",
-                            "right",
-                            "down"
-                          ]
-                        },
-                        "minItems": 1,
-                        "maxItems": 6
-                      }
-                    },
-                    "required": [
-                      "repeat",
-                      "arrows"
-                    ]
-                  }
-                ],
-                "unevaluatedProperties": false
-              },
-              "minItems": 1,
-              "maxItems": 12
-            }
-          },
-          "required": [
-            "from",
-            "arrows"
-          ],
-          "unevaluatedProperties": false
-        }
-      },
-      "allOf": [
-        {
-          "description": "Not rectangle and polyomino together: the drag, the taps and Shift and Enter that would draw a rectangle lay a figure, so a learner could not draw one.",
-          "not": {
-            "properties": {
-              "rectangle": {
-                "description": "The operation rectangle."
-              },
-              "polyomino": {
-                "description": "The operation polyomino."
-              }
-            },
-            "required": [
-              "rectangle",
-              "polyomino"
-            ]
-          }
-        }
-      ],
+      "$ref": "#/$defs/operations",
       "unevaluatedProperties": false
+    },
+    "options": {
+      "description": "A task's options, 2 to 10, each a scene of its own: the scene's operations with the option's in place of those of the same name. The goal, which tells off the scene whether an option leads to it, is read with each option's operations, and the one that leads there is the key; a tap chooses an option, and an option's operations are shown, never played.",
+      "type": "array",
+      "items": {
+        "description": "An option.",
+        "$ref": "#/$defs/option",
+        "unevaluatedProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 10
     },
     "goal": {
       "description": "What a state is to meet, one goal by its name with its parameters.",
@@ -430,7 +84,7 @@
           "type": "object",
           "properties": {
             "cell": {
-              "description": "The cell, not a hole.",
+              "description": "The cell, neither a hole nor a stone.",
               "$ref": "#/$defs/cell"
             },
             "after": {
@@ -452,7 +106,7 @@
           "type": "object",
           "properties": {
             "cell": {
-              "description": "The cell, not a hole.",
+              "description": "The cell, neither a hole nor a stone.",
               "$ref": "#/$defs/cell"
             },
             "after": {
@@ -474,7 +128,7 @@
           "type": "object",
           "properties": {
             "cell": {
-              "description": "The cell, not a hole.",
+              "description": "The cell, neither a hole nor a stone.",
               "$ref": "#/$defs/cell"
             },
             "after": {
@@ -552,6 +206,11 @@
               "maximum": 676
             }
           },
+          "unevaluatedProperties": false
+        },
+        "step_reach_thing": {
+          "description": "The piece step stands on a cell that holds the one thing it can reach from the cell it starts on, by its own rules; the key is the thing's part, thing-<id>, read off the scene. The scene allows the operation step, and the cells it reaches, but the one it starts on, hold one thing, on one cell or more.",
+          "type": "object",
           "unevaluatedProperties": false
         },
         "bishop_reach": {
@@ -1035,6 +694,20 @@
           "description": "The figure has done every arrow of the strip; the key is the part of the thing on the cell it lands on, thing-<id>. The scene allows the operation strip, whose figure can do every arrow and lands on a cell that holds a thing.",
           "type": "object",
           "unevaluatedProperties": false
+        },
+        "strip_to": {
+          "description": "The figure has done every arrow of the strip and landed on a cell that holds the thing; the scene allows the operation strip. A strip that stops short or lands elsewhere never meets it; where the scene gives options, the one whose strip lands there is the key.",
+          "type": "object",
+          "properties": {
+            "thing": {
+              "description": "The thing to land on, by its ID, which a cell of the sheet holds.",
+              "$ref": "#/$defs/thing-id"
+            }
+          },
+          "required": [
+            "thing"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -1048,6 +721,388 @@
   ],
   "unevaluatedProperties": false,
   "$defs": {
+    "operations": {
+      "description": "Operations, each by its name with its parameters.",
+      "type": "object",
+      "properties": {
+        "fold": {
+          "description": "Fold the sheet along a line of its grid and open it again: every cell that lands on a cell of the colour takes it too, a hole neither taking it nor passing it on.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour the folds pass on.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "paint": {
+          "description": "Paint a cell, any but a hole, with the colour.",
+          "type": "object",
+          "properties": {
+            "color": {
+              "description": "The colour the learner paints with.",
+              "enum": [
+                "red",
+                "blue",
+                "green",
+                "yellow"
+              ]
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "unevaluatedProperties": false
+        },
+        "step": {
+          "description": "A piece that steps across a side of its cell into the next cell, never into a hole or onto a stone or through a wall.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the piece stands on at the scene's start, neither a hole nor a stone.",
+              "$ref": "#/$defs/cell"
+            },
+            "parity": {
+              "description": "Whether the state keeps, as step_parity, whether the piece has made an even or an odd count of moves; false where left out.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "knight": {
+          "description": "A chess knight: it jumps two cells in a line and one to the side, over walls, holes and stones, never landing on a hole or a stone.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the piece stands on at the scene's start, neither a hole nor a stone.",
+              "$ref": "#/$defs/cell"
+            },
+            "parity": {
+              "description": "Whether the state keeps, as knight_parity, whether the piece has made an even or an odd count of moves; false where left out.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "bishop": {
+          "description": "A chess bishop: it goes any number of cells along a diagonal, past walls, but never onto or past a hole or a stone.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the piece stands on at the scene's start, neither a hole nor a stone.",
+              "$ref": "#/$defs/cell"
+            },
+            "parity": {
+              "description": "Whether the state keeps, as bishop_parity, whether the piece has made an even or an odd count of moves; false where left out.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "paper": {
+          "description": "Fold the sheet over in layers along lines of its grid, each fold laying the part on one side over the other, no wider than it; then punch a place through every layer, which opens the sheet.",
+          "type": "object",
+          "properties": {
+            "lines": {
+              "description": "The lines the paper may be folded along, as the statement draws them on the open sheet, each moving with a part laid over; every line of the sheet where the scene gives none. Their order is no order of the folds.",
+              "type": "array",
+              "items": {
+                "description": "A line of the sheet, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+                "type": "string",
+                "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "counter": {
+          "description": "A counter on a table of numbers, which counts on or back along the numbers by the steps given, past a row's end into the next row; it lands on no hole and counts past one.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell the counter stands on at the scene's start, not a hole.",
+              "$ref": "#/$defs/cell"
+            },
+            "steps": {
+              "description": "The steps the counter counts by, each a count of numbers, on where it is above 0 and back where it is below; none given twice.",
+              "type": "array",
+              "items": {
+                "description": "A step: a count of numbers, on or back.",
+                "type": "integer",
+                "minimum": -675,
+                "maximum": 675,
+                "not": {
+                  "const": 0
+                }
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "cell",
+            "steps"
+          ],
+          "unevaluatedProperties": false
+        },
+        "sieve": {
+          "description": "The numbers of a table of numbers counted out by a width, as things are counted out in twos or threes: each number whose remainder by the width is not left is crossed out.",
+          "type": "object",
+          "properties": {
+            "by": {
+              "description": "The widths the numbers may be counted out by, each a number of the table on no hole, which a tap counts out by, none given twice.",
+              "type": "array",
+              "items": {
+                "description": "A width, a count of numbers.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 10674
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "left": {
+              "description": "The remainder a number keeps, by each width counted out, to be left; 0 by default, and less than every width.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10674
+            }
+          },
+          "required": [
+            "by"
+          ],
+          "unevaluatedProperties": false
+        },
+        "path": {
+          "description": "A path drawn from cell to cell across their sides, from the cell it starts on: never into a hole, onto a stone, through a wall or onto a cell it has visited, but back onto its first cell, which closes it into a route that takes no more steps.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The cell the path starts on, neither a hole nor a stone.",
+              "$ref": "#/$defs/cell"
+            },
+            "directions": {
+              "description": "The directions a step may go in, as the sheet lies: up, left, right, down; every one where left out.",
+              "type": "array",
+              "items": {
+                "description": "A direction a step may go in.",
+                "enum": [
+                  "up",
+                  "left",
+                  "right",
+                  "down"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "from"
+          ],
+          "unevaluatedProperties": false
+        },
+        "cut": {
+          "description": "Cuts along the sides between cells, which part the sheet: a part is the cells joined across sides that no cut, no wall and no hole parts.",
+          "type": "object",
+          "properties": {
+            "along": {
+              "description": "How far a cut runs from the side a move names: side, that side alone; part, along its line through the part it lies in, from edge to edge of the part, as a sheet of stamps is torn; line, along its whole line across the sheet. side where left out.",
+              "enum": [
+                "side",
+                "part",
+                "line"
+              ]
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "polyomino": {
+          "description": "Figures of cells joined by their sides laid on the sheet and lifted off it: the shapes given, or every shape of a count of cells, one of them, the count with no turn and no flip. A figure covers whole cells, never a hole or another figure; it lies over a wall and over paint.",
+          "type": "object",
+          "properties": {
+            "shapes": {
+              "description": "The shapes of the figures, a domino or any other.",
+              "type": "array",
+              "items": {
+                "description": "A shape, by the cells it covers on a grid of its own, as A1, A2 and B2 for an L of three cells; where on that grid does not matter. Its cells are joined by their sides.",
+                "type": "array",
+                "items": {
+                  "description": "A cell of the shape.",
+                  "$ref": "#/$defs/cell"
+                },
+                "minItems": 2,
+                "uniqueItems": true
+              },
+              "minItems": 1
+            },
+            "cells": {
+              "description": "Every shape of so many cells joined by their sides, from 2 to 6, in every way it may lie.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 6
+            },
+            "turn": {
+              "description": "Whether a figure of the shapes given may be turned by a quarter, a half or three quarters; true where left out.",
+              "type": "boolean"
+            },
+            "flip": {
+              "description": "Whether a figure of the shapes given may be turned over, its left and right changed; true where left out.",
+              "type": "boolean"
+            },
+            "pieces": {
+              "description": "How many figures may lie on the sheet at once; as many as fit where left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 676
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "rectangle": {
+          "description": "A rectangle drawn along the lines of the grid, by two cells at its opposite corners, never over a hole; drawn again, it takes the place of the one before.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "choose": {
+          "description": "Choose a cell that holds a thing by a tap, the answer to which thing it holds: the cell chosen again lets it go; the sheet holds things; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "strip": {
+          "description": "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The cell the figure starts on, neither a hole nor a stone.",
+              "$ref": "#/$defs/cell"
+            },
+            "figure": {
+              "description": "How the figure looks, a thing's look that faces no way; where left out, the mark of a finger.",
+              "$ref": "#/$defs/thing",
+              "unevaluatedProperties": false
+            },
+            "arrows": {
+              "description": "The strip in the order it is done, 1 to 12 items, each an arrow or a frame.",
+              "type": "array",
+              "items": {
+                "description": "An arrow, or a frame of arrows.",
+                "oneOf": [
+                  {
+                    "description": "An arrow: one cell that way.",
+                    "enum": [
+                      "up",
+                      "left",
+                      "right",
+                      "down"
+                    ]
+                  },
+                  {
+                    "description": "A frame: its arrows done in order, so many times over.",
+                    "type": "object",
+                    "properties": {
+                      "repeat": {
+                        "description": "How many times the frame's arrows are done.",
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 9
+                      },
+                      "arrows": {
+                        "description": "The frame's arrows, 1 to 6.",
+                        "type": "array",
+                        "items": {
+                          "description": "An arrow: one cell that way.",
+                          "enum": [
+                            "up",
+                            "left",
+                            "right",
+                            "down"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 6
+                      }
+                    },
+                    "required": [
+                      "repeat",
+                      "arrows"
+                    ]
+                  }
+                ],
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "from",
+            "arrows"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "allOf": [
+        {
+          "description": "Not rectangle and polyomino together: the drag, the taps and Shift and Enter that would draw a rectangle lay a figure, so a learner could not draw one.",
+          "not": {
+            "properties": {
+              "rectangle": {
+                "description": "The operation rectangle."
+              },
+              "polyomino": {
+                "description": "The operation polyomino."
+              }
+            },
+            "required": [
+              "rectangle",
+              "polyomino"
+            ]
+          }
+        }
+      ]
+    },
+    "option": {
+      "description": "An option of the task, its part \"option-<id>\".",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The option's ID, kebab-case, at most 12 characters, each once in the scene.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 12
+        },
+        "operations": {
+          "description": "The operations the option sets, each by its name with its parameters, in place of the scene's of the same name.",
+          "$ref": "#/$defs/operations",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "operations"
+      ]
+    },
     "cell": {
       "description": "A cell by its name: its row by a letter from the top, A to Z, and its column by a number from the left, 1 to 26.",
       "type": "string",
@@ -1142,6 +1197,27 @@
             "maxItems": 2
           }
         },
+        "doors": {
+          "description": "The sheet as rooms, in place of walls: a wall stands on every side between two cells but a door, as a statement draws each cell a room with gaps in its walls.",
+          "type": "array",
+          "items": {
+            "description": "A door, by the two cells it stands between, which share a side.",
+            "type": "array",
+            "prefixItems": [
+              {
+                "description": "A cell on one side.",
+                "$ref": "#/$defs/cell"
+              },
+              {
+                "description": "The cell on the other side.",
+                "$ref": "#/$defs/cell"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1
+        },
         "marks": {
           "description": "The marks the cells carry at the scene's start, none on a hole.",
           "$ref": "#/$defs/marks"
@@ -1193,12 +1269,16 @@
             "$ref": "#/$defs/thing-id"
           },
           "additionalProperties": {
-            "description": "How the thing looks, and whether a picture faces us.",
+            "description": "How the thing looks, whether a picture faces us, and whether it blocks.",
             "$ref": "#/$defs/thing",
             "properties": {
               "faces": {
                 "description": "Faces us, as children on a stage do: a side a goal tells of the thing is its own, so its right is our left; a picture alone faces us; where left out, its sides are ours.",
                 "const": "us"
+              },
+              "blocks": {
+                "description": "A stone, as a rock: no figure steps on it — a piece, the strip and a path stop before it, as at a hole; where left out, the thing stops nothing.",
+                "const": true
               }
             },
             "dependentRequired": {
@@ -1226,7 +1306,22 @@
       "required": [
         "rows",
         "cols"
-      ]
+      ],
+      "not": {
+        "description": "Not walls and doors together: a sheet of rooms has a wall on every side but a door.",
+        "properties": {
+          "walls": {
+            "description": "The walls."
+          },
+          "doors": {
+            "description": "The doors."
+          }
+        },
+        "required": [
+          "walls",
+          "doors"
+        ]
+      }
     },
     "thing-id": {
       "description": "The ID of a thing the sheet's things name: kebab-case, at most 12 characters; its part on the widget is \"thing-<id>\".",
@@ -1768,9 +1863,15 @@
           "unevaluatedProperties": false
         },
         "strip": {
-          "description": "Do the next arrow of the strip: the figure goes one cell its way, never off the sheet, onto a hole or across a wall.",
+          "description": "Do the next arrow of the strip: the figure goes one cell its way, never off the sheet, onto a hole or a stone or across a wall.",
           "type": "object",
           "unevaluatedProperties": false
+        },
+        "option": {
+          "description": "A tap on an option, by its ID: the option chosen tapped again is let go.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 12
         }
       },
       "minProperties": 1,
@@ -1943,6 +2044,21 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 648
+        },
+        "option": {
+          "description": "The option chosen, or null where none is; only where the scene has options.",
+          "oneOf": [
+            {
+              "description": "The option chosen.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            {
+              "description": "No option chosen.",
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -1950,7 +2066,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: a whole number — the fewest moves, a count, a maximum or a minimum —, unreachable, where no state meets the goal, the measures a goal asks of a state that meets it, or the part of the thing in a cell a goal asks, in the goal's own form.",
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number — the fewest moves, a count, a maximum or a minimum —, unreachable, where no state meets the goal, the measures a goal asks of a state that meets it, the part of the thing in a cell a goal asks, in the goal's own form, or the part of the option that leads to the goal.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",
@@ -1963,8 +2079,19 @@
           "const": "unreachable"
         },
         {
-          "description": "A key in a goal's own form.",
+          "description": "A key in the kind's own form.",
           "anyOf": [
+            {
+              "description": "The part of the thing asked, \"thing-<id>\", the one ID of the key.",
+              "type": "array",
+              "items": {
+                "description": "A part of a thing, \"thing-<id>\".",
+                "type": "string",
+                "pattern": "^thing-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            },
             {
               "description": "The sides of the rectangle, in cells, the shorter first.",
               "type": "array",
@@ -1978,12 +2105,12 @@
               "maxItems": 2
             },
             {
-              "description": "The part of the thing asked, \"thing-<id>\", the one ID of the key.",
+              "description": "The part of the option that leads to the goal, \"option-<id>\", the one ID of the key.",
               "type": "array",
               "items": {
-                "description": "A part of a thing, \"thing-<id>\".",
+                "description": "A part of an option, \"option-<id>\".",
                 "type": "string",
-                "pattern": "^thing-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+                "pattern": "^option-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
               },
               "minItems": 1,
               "maxItems": 1

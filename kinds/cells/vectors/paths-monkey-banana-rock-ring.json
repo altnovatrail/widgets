@@ -1,0 +1,187 @@
+{
+  "description": "The task paths-monkey-banana-rock-ring: a board of 5 by 5, the monkey a step on A1, the banana on C3 in a ring of rocks open at its bottom, D3. The monkey goes down the left edge four, right two along the bottom and up two into the ring: 8 steps, the fewest, the task's key. A step onto the rock on B2 is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 5,
+      "things": {
+        "banana": {
+          "picture": "banana"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "C3": "banana",
+        "B2": "rock",
+        "B3": "rock",
+        "B4": "rock",
+        "C2": "rock",
+        "C4": "rock",
+        "D2": "rock",
+        "D4": "rock"
+      }
+    },
+    "operations": {
+      "step": {
+        "cell": "A1"
+      }
+    },
+    "goal": {
+      "step_on": {
+        "cell": "C3"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "A1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B2"
+          }
+        },
+        "refused": "stone"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B1"
+          }
+        },
+        "refused": "not-its-move"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C1"
+          }
+        },
+        "refused": "not-its-move"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D1"
+          }
+        },
+        "refused": "not-its-move"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E1"
+          }
+        },
+        "refused": "not-its-move"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E2"
+          }
+        },
+        "refused": "not-its-move"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E3"
+          }
+        },
+        "refused": "not-its-move"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D3"
+          }
+        },
+        "refused": "not-its-move"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C3"
+          }
+        },
+        "refused": "not-its-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "witness": {
+      "path": [
+        {
+          "step": {
+            "to": "B1"
+          }
+        },
+        {
+          "step": {
+            "to": "C1"
+          }
+        },
+        {
+          "step": {
+            "to": "D1"
+          }
+        },
+        {
+          "step": {
+            "to": "E1"
+          }
+        },
+        {
+          "step": {
+            "to": "E2"
+          }
+        },
+        {
+          "step": {
+            "to": "E3"
+          }
+        },
+        {
+          "step": {
+            "to": "D3"
+          }
+        },
+        {
+          "step": {
+            "to": "C3"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "step_at": "C3"
+      }
+    ]
+  }
+}

@@ -2,8 +2,8 @@
 // named once by an ID of its own with how it looks, and the cells that hold them. The looks are
 // those of a line's things, read by the same code, with the letter of a cell beside them and more
 // pictures: one set of looks, which one drawing draws. Things lie still: no move changes them, and
-// they change no rule of another operation; a goal reads them, and a tap chooses a cell that holds
-// one.
+// they change no rule of another operation but one: a thing that blocks, as a rock, is a stone no
+// figure steps on. A goal reads them, and a tap chooses a cell that holds one.
 import { isObject, map, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import {
@@ -61,6 +61,8 @@ export interface CellThings {
   readonly things: ReadonlyMap<string, CellThing>;
   /** The ID of the thing each cell holds, by the cell's index; a cell with none is left out. */
   readonly holds: ReadonlyMap<number, string>;
+  /** The IDs of the things that block: stones, which no figure steps on. */
+  readonly blocking: ReadonlySet<string>;
 }
 
 /** The part of a thing on the widget, which the key of a goal that asks a thing names. */
@@ -133,6 +135,7 @@ export function readCellThings(
   // The IDs the scene names, those whose look or ID it refuses too, so that a cell that holds one
   // adds no second error to the thing's own.
   const named = new Set<string>();
+  const blocking = new Set<string>();
   const thingsPath = pointer(path, "things");
   const members = things === undefined ? undefined : map(things, thingsPath, errors);
   if (members !== undefined) {
@@ -150,7 +153,16 @@ export function readCellThings(
         });
         continue;
       }
-      const thing = readCellThing(members[id], at, errors);
+      let look = members[id];
+      if (isObject(look) && Object.hasOwn(look, "blocks")) {
+        const { blocks, ...rest } = look;
+        if (blocks !== true) {
+          errors.push({ path: pointer(at, "blocks"), message: "true, or left out" });
+        }
+        blocking.add(id);
+        look = rest;
+      }
+      const thing = readCellThing(look, at, errors);
       if (thing !== undefined) read.set(id, thing);
     }
   }
@@ -169,7 +181,7 @@ export function readCellThings(
       }
     }
   }
-  return errors.length > before ? undefined : { things: read, holds: held };
+  return errors.length > before ? undefined : { things: read, holds: held, blocking };
 }
 
 /**
@@ -241,13 +253,18 @@ export function cellThingsSchema(): {
         type: "object",
         propertyNames: { $ref: "#/$defs/thing-id" },
         additionalProperties: {
-          description: "How the thing looks, and whether a picture faces us.",
+          description: "How the thing looks, whether a picture faces us, and whether it blocks.",
           $ref: "#/$defs/thing",
           properties: {
             faces: {
               description:
                 "Faces us, as children on a stage do: a side a goal tells of the thing is its own, so its right is our left; a picture alone faces us; where left out, its sides are ours.",
               const: "us",
+            },
+            blocks: {
+              description:
+                "A stone, as a rock: no figure steps on it — a piece, the strip and a path stop before it, as at a hole; where left out, the thing stops nothing.",
+              const: true,
             },
           },
           dependentRequired: { faces: ["picture"] },

@@ -50,10 +50,9 @@ const scene = (options: unknown, goal: unknown = { strip_end: {} }, sheet: unkno
 const optionsOf = (s: Scene) => s.operations[0]?.options as StripOptions;
 
 describe("the kind", () => {
-  test("has the strip and the goal of where its figure lands in its registry, at the schema 3.8", () => {
+  test("has the strip and the goal of where its figure lands in its registry", () => {
     expect(registry.operations.map((op) => op.name)).toContain("strip");
     expect(registry.goals.map((goal) => goal.name)).toContain("strip_end");
-    expect(registry.version).toBe("3.8");
   });
 });
 
@@ -330,6 +329,6 @@ describe("the schema of the kind", () => {
   });
 
   test("has the schema's parts of the operation as the operation gives them", () => {
-    expect(schema.properties.operations.properties.strip).toEqual(strip.schema.options);
+    expect(schema.$defs.operations.properties.strip).toEqual(strip.schema.options);
   });
 });

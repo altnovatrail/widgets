@@ -1,12 +1,12 @@
 // A path drawn on the sheet from cell to cell across their sides, as a robot walks a board: from
-// the cell the scene names, in the directions it allows, never into a hole, through a wall or onto
-// a cell it has visited, but back onto its first cell, which closes it into a route. The state
-// keeps the whole path, so a goal reads which cells it passes, and a count of the states that meet
-// a goal is a count of the paths.
+// the cell the scene names, in the directions it allows, never into a hole, onto a stone, through a
+// wall or onto a cell it has visited, but back onto its first cell, which closes it into a route.
+// The state keeps the whole path, so a goal reads which cells it passes, and a count of the states
+// that meet a goal is a count of the paths.
 import { array, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import type { Goal, Operation, Schema } from "./operation.js";
-import { cellAt, cellName, readCell, type Sheet, type State, wallKey } from "./sheet.js";
+import { cellAt, cellName, isStone, readCell, type Sheet, type State, wallKey } from "./sheet.js";
 
 export const directions = ["up", "left", "right", "down"] as const;
 export type Direction = (typeof directions)[number];
@@ -91,6 +91,9 @@ function refusal(
   if (sheet.holes.has(to)) {
     return "hole";
   }
+  if (isStone(sheet, to)) {
+    return "stone";
+  }
   if (sheet.walls.has(wallKey(last, to))) {
     return "wall";
   }
@@ -109,10 +112,13 @@ export const path: Operation<PathOptions> = {
   schema: {
     options: {
       description:
-        "A path drawn from cell to cell across their sides, from the cell it starts on: never into a hole, through a wall or onto a cell it has visited, but back onto its first cell, which closes it into a route that takes no more steps.",
+        "A path drawn from cell to cell across their sides, from the cell it starts on: never into a hole, onto a stone, through a wall or onto a cell it has visited, but back onto its first cell, which closes it into a route that takes no more steps.",
       type: "object",
       properties: {
-        from: { description: "The cell the path starts on, not a hole.", $ref: "#/$defs/cell" },
+        from: {
+          description: "The cell the path starts on, neither a hole nor a stone.",
+          $ref: "#/$defs/cell",
+        },
         directions: {
           description:
             "The directions a step may go in, as the sheet lies: up, left, right, down; every one where left out.",
@@ -154,6 +160,8 @@ export const path: Operation<PathOptions> = {
     const from = readCell(sheet, o.from, at, errors);
     if (from !== undefined && sheet.holes.has(from)) {
       errors.push({ path: at, message: "a hole: no path starts on it" });
+    } else if (from !== undefined && isStone(sheet, from)) {
+      errors.push({ path: at, message: "a stone: no path starts on it" });
     }
     const allowed = new Set<Direction>();
     const listed = pointer(path, "directions");

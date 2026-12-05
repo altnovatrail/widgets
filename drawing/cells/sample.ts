@@ -67,13 +67,19 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  */
 export const UNDRAWN: readonly string[] = ["choose", "strip"];
 export const UNDRAWN_MEMBERS: readonly string[] = ["things", "holds"];
+/** The members of a scene beside its sheet, operations and goal that the drawing does not draw yet. */
+export const UNDRAWN_SCENE: readonly string[] = ["options"];
 
-/** Whether the drawing draws every operation the vector's scene allows and every member of its sheet. */
+/**
+ * Whether the drawing draws every operation the vector's scene allows, every member of its sheet
+ * and every member of the scene.
+ */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
   const scene = members(vector.scene);
   return (
     Object.keys(members(scene.operations)).every((name) => !UNDRAWN.includes(name)) &&
-    Object.keys(members(scene.sheet)).every((name) => !UNDRAWN_MEMBERS.includes(name))
+    Object.keys(members(scene.sheet)).every((name) => !UNDRAWN_MEMBERS.includes(name)) &&
+    Object.keys(scene).every((name) => !UNDRAWN_SCENE.includes(name))
   );
 };
 

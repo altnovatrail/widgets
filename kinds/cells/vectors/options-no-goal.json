@@ -1,0 +1,73 @@
+{
+  "description": "Two options and no goal: a learner taps either, and nothing meets a goal; the scene proves no key.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "star": {
+          "picture": "sun"
+        }
+      },
+      "holds": {
+        "A3": "star"
+      }
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "near",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "arrows": ["right"]
+          }
+        }
+      },
+      {
+        "id": "far",
+        "operations": {
+          "strip": {
+            "from": "A1",
+            "arrows": ["right", "right"]
+          }
+        }
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "far"
+        },
+        "state": {
+          "marks": {},
+          "option": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "near"
+        },
+        "state": {
+          "marks": {},
+          "option": "near"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

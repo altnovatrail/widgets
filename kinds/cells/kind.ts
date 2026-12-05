@@ -1,7 +1,8 @@
 // The kind cells, assembled from a registry of operations and goals: a scene is a sheet, the
-// operations it allows with their parameters, and at most one goal. A move names one operation,
-// which plays it by its own rules; the kind only reads the sheet and dispatches.
-import { map, object, pointer } from "../../cores/json.js";
+// operations it allows with their parameters, at most one goal, and a task's options, each the
+// scene with operations of its own. A move names one operation, which plays it by its own rules,
+// or taps an option; the kind only reads the sheet and the options and dispatches.
+import { array, isObject, map, object, pointer } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import {
   checkRegistry,
@@ -11,29 +12,63 @@ import {
   readPart,
   takeName,
 } from "../../cores/registry.js";
+import { maxIdLength } from "../line/things.js";
 import type { Goal, Operation, Registry } from "./operation.js";
+import {
+  chosenOption,
+  isOptionId,
+  maxOptions,
+  minOptions,
+  OPTION,
+  type Options,
+  optionMoves,
+  optionPart,
+  playOption,
+} from "./options.js";
 import { marksJson, readSheet, type Sheet, type State } from "./sheet.js";
 
 export interface Scene {
   readonly sheet: Sheet;
   /** The operations the scene allows, with their parameters, in the registry's order. */
   readonly operations: readonly { readonly op: Operation; readonly options: unknown }[];
+  /** The goal, read with the operations of the option that leads to it where the scene has options. */
   readonly goal: { readonly goal: Goal; readonly options: unknown } | null;
+  /** The task's options, where the scene has them. */
+  readonly options?: Options;
+}
+
+/** The operations a map of a scene names, read: see readOperations. */
+interface ReadOps {
+  readonly chosen: ReadonlyMap<string, unknown>;
+  readonly allows: ReadonlyMap<string, unknown>;
+  /** The operations of the kind the map names. */
+  readonly named: ReadonlySet<string>;
+}
+
+/** An option as read: its ID, the operations its scene allows, and whether it read with no error. */
+interface ReadOption {
+  readonly id: string;
+  readonly allows: ReadonlyMap<string, unknown>;
+  readonly ok: boolean;
 }
 
 /** A move: one member, named by its operation, holding what the operation's move holds. */
 export type Move = { readonly [operation: string]: Json };
 
 /**
- * Throws where the registry could not make a kind: a name given twice, a state member shared, or
- * an operation apart from itself or from one the registry lacks, with no why, or a pair named apart
- * twice, from either side.
+ * Throws where the registry could not make a kind: a name given twice, a state member shared, an
+ * operation named as the tap on an option, or an operation apart from itself or from one the
+ * registry lacks, with no why, or a pair named apart twice, from either side.
  */
 function check(registry: Registry): void {
   checkRegistry("cells", registry.version, [...registry.operations, ...registry.goals]);
-  const members = new Set(["marks"]);
+  // A tap on an option is a move and a member of the state of the kind's own.
+  const members = new Set(["marks", OPTION]);
   const pairs = new Set<string>();
   for (const op of registry.operations) {
+    if (op.name === OPTION) {
+      throw new Error(`an operation's name is not ${OPTION}: the tap on an option has it`);
+    }
     const state = op.schema.state;
     if ((state === undefined) !== (op.start === undefined)) {
       throw new Error(
@@ -88,59 +123,213 @@ export function cellsKind(
   const operations = new Map(registry.operations.map((op) => [op.name, op]));
   const goals = new Map(registry.goals.map((goal) => [goal.name, goal]));
 
+  /**
+   * The operations a map names, with their parameters read where they read: `chosen`, those that
+   * read; `allows`, every one the kind has, those whose parameters fail too, so that a goal which
+   * needs one of them adds no second error to the operation's own. Where the operations are no map,
+   * which ones the scene meant is unknown: the goal reads them as all the kind's, and the map's own
+   * error stands alone. `besides` names the operations an option's stand beside, which a pair
+   * apart reads too.
+   */
+  const readOperations = (
+    value: unknown,
+    path: string,
+    sheet: Sheet | undefined,
+    errors: SceneError[],
+    besides: ReadonlySet<string> = new Set(),
+  ): ReadOps => {
+    const chosen = new Map<string, unknown>();
+    const allowed = map(value, path, errors);
+    const allows = new Map<string, unknown>(
+      allowed === undefined ? [...operations.keys()].map((named) => [named, undefined]) : [],
+    );
+    // The operations an option stands beside, but those it sets in their place.
+    const outer = [...besides].filter((name) => !Object.hasOwn(allowed ?? {}, name));
+    const names = new Set([...outer, ...Object.keys(allowed ?? {})]);
+    for (const [named, item] of Object.entries(allowed ?? {})) {
+      const at = pointer(path, named);
+      const op = operations.get(named);
+      if (op === undefined) {
+        errors.push({ path: at, message: "no operation of the kind has this name" });
+        continue;
+      }
+      allows.set(named, undefined);
+      const apart = [
+        ...(op.apart ?? []).filter((other) => names.has(other.name)),
+        ...outer.flatMap((name) =>
+          (operations.get(name)?.apart ?? [])
+            .filter((other) => other.name === named)
+            .map((other) => ({ name, why: other.why })),
+        ),
+      ];
+      for (const other of apart) {
+        errors.push({
+          path: at,
+          message: `the scene allows ${other.name} beside ${named}: ${other.why}`,
+        });
+      }
+      if (sheet !== undefined) {
+        const read = readPart((v, p, e) => op.read(v, sheet, p, e), item, at, errors);
+        if (read !== undefined) {
+          chosen.set(named, read.options);
+          allows.set(named, read.options);
+        }
+      }
+    }
+    return {
+      chosen,
+      allows,
+      named: new Set(Object.keys(allowed ?? {}).filter((n) => operations.has(n))),
+    };
+  };
+
+  /**
+   * The scene's options, each by its ID with the operations its scene allows — the scene's, the
+   * option's in place of those of the same name —, or undefined where they are no list.
+   */
+  const readOptions = (
+    value: unknown,
+    sheet: Sheet | undefined,
+    own: ReadOps,
+    errors: SceneError[],
+  ): ReadOption[] | undefined => {
+    const list = array(value, "/options", errors, minOptions, maxOptions);
+    if (list === undefined) return undefined;
+    const besides = own.named;
+    const read: ReadOption[] = [];
+    list.forEach((item, i) => {
+      const at = pointer("/options", i);
+      const before = errors.length;
+      const o = object(item, at, errors, ["id", "operations"]);
+      if (o === undefined) {
+        read.push({ id: "", allows: own.allows, ok: false });
+        return;
+      }
+      const id = typeof o.id === "string" && isOptionId(o.id) ? o.id : undefined;
+      if (id === undefined) {
+        errors.push({
+          path: pointer(at, "id"),
+          message: `an ID in kebab-case, at most ${maxIdLength} characters`,
+        });
+      } else if (read.some((option) => option.id === id)) {
+        errors.push({ path: pointer(at, "id"), message: "an option named twice" });
+      }
+      const ops = readOperations(o.operations, pointer(at, "operations"), sheet, errors, besides);
+      const allows = new Map([...own.allows, ...ops.allows]);
+      read.push({ id: id ?? "", allows, ok: errors.length === before });
+    });
+    return read;
+  };
+
+  /**
+   * The goal and the option that leads to it: the goal read with each option's operations, an
+   * error every option shares named once and another named with its option, and exactly one
+   * option that fits the goal, told off the scene.
+   */
+  const answer = (
+    goalValue: unknown,
+    read: readonly ReadOption[],
+    readWith: (allows: ReadonlyMap<string, unknown>, errors: SceneError[]) => Scene["goal"],
+    sheet: Sheet | undefined,
+    errors: SceneError[],
+  ): { goal: Scene["goal"]; options?: Options } => {
+    const ids = read.map((option) => option.id);
+    if (goalValue === undefined) return { goal: null, options: { ids } };
+    const named = isObject(goalValue) ? Object.keys(goalValue) : [];
+    const found = named.length === 1 ? goals.get(named[0] as string) : undefined;
+    if (found !== undefined && found.fits === undefined) {
+      errors.push({
+        path: pointer("/goal", found.name),
+        message:
+          "a goal that tells no option apart: beside options, a goal tells off the scene whether an option leads to it",
+      });
+      return { goal: null };
+    }
+    // An option that does not read has its own errors alone, as an operation does.
+    const each = read
+      .filter((option) => option.ok)
+      .map((option) => {
+        const errs: SceneError[] = [];
+        return { id: option.id, goal: readWith(option.allows, errs), errs };
+      });
+    const text = (e: SceneError) => `${e.path} ${e.message}`;
+    // An error is every option's only where every option reads and gives it.
+    const everyOne = each.length === read.length;
+    const shared = new Set(
+      (each[0]?.errs ?? [])
+        .map(text)
+        .filter((t) => everyOne && each.every((option) => option.errs.some((e) => text(e) === t))),
+    );
+    for (const e of each[0]?.errs ?? []) if (shared.has(text(e))) errors.push(e);
+    for (const option of each) {
+      for (const e of option.errs) {
+        if (!shared.has(text(e))) {
+          errors.push({ path: e.path, message: `with the option ${option.id}, ${e.message}` });
+        }
+      }
+    }
+    const told = each.flatMap(({ id, goal }) => {
+      const fits = sheet === undefined ? undefined : goal?.goal.fits?.(sheet, goal.options);
+      return goal === null || fits === undefined ? [] : [{ id, goal, ...fits }];
+    });
+    if (told.length < read.length) return { goal: null };
+    const fitting = told.filter((option) => option.fits);
+    const [first] = fitting;
+    if (first === undefined || fitting.length > 1) {
+      errors.push({
+        path: "/options",
+        message:
+          first === undefined
+            ? "no option leads to the goal, so the key would be none"
+            : `the options ${fitting.map((option) => option.id).join(", ")} lead to the goal: the key is one option`,
+      });
+      return { goal: null };
+    }
+    return {
+      goal: first.goal,
+      options: {
+        ids,
+        answer: {
+          id: first.id,
+          witness: {
+            options: told.map(({ id, fits, witness }) => ({ option: id, fits, ...witness })),
+          },
+        },
+      },
+    };
+  };
+
   return {
     limit,
     workLimit,
     read(input: unknown): Read<Scene> {
       const errors: SceneError[] = [];
-      const o = object(input, "", errors, ["sheet", "operations"], ["goal"]);
+      const o = object(input, "", errors, ["sheet", "operations"], ["goal", "options"]);
       if (o === undefined) {
         return { ok: false, errors };
       }
       const sheet = readSheet(o.sheet, "/sheet", errors);
+      const own = readOperations(o.operations, "/operations", sheet, errors);
+      const readGoalWith = (allows: ReadonlyMap<string, unknown>, errs: SceneError[]) =>
+        readGoal(
+          o.goal,
+          goals,
+          errs,
+          sheet === undefined
+            ? undefined
+            : (found: Goal, v, p, e) => found.read(v, sheet, p, e, allows),
+        );
 
-      const chosen = new Map<string, unknown>();
-      // The scene's operations the kind has, those whose parameters fail too, so that a goal which
-      // needs one of them adds no second error to the operation's own. Where the operations are no
-      // map, which ones the scene meant is unknown: the goal reads them as all the kind's, and the
-      // map's own error stands alone.
-      const allowed = map(o.operations, "/operations", errors);
-      const allows = new Map<string, unknown>(
-        allowed === undefined ? [...operations.keys()].map((named) => [named, undefined]) : [],
-      );
-      for (const [named, value] of Object.entries(allowed ?? {})) {
-        const at = pointer("/operations", named);
-        const op = operations.get(named);
-        if (op === undefined) {
-          errors.push({ path: at, message: "no operation of the kind has this name" });
-          continue;
-        }
-        allows.set(named, undefined);
-        for (const other of op.apart ?? []) {
-          if (Object.hasOwn(allowed ?? {}, other.name)) {
-            errors.push({
-              path: at,
-              message: `the scene allows ${other.name} beside ${named}: ${other.why}`,
-            });
-          }
-        }
-        if (sheet !== undefined) {
-          const read = readPart((v, p, e) => op.read(v, sheet, p, e), value, at, errors);
-          if (read !== undefined) {
-            chosen.set(named, read.options);
-            allows.set(named, read.options);
-          }
+      let goal: Scene["goal"] = null;
+      let options: Options | undefined;
+      if (o.options === undefined) {
+        goal = readGoalWith(own.allows, errors);
+      } else {
+        const read = readOptions(o.options, sheet, own, errors);
+        if (read !== undefined) {
+          ({ goal, options } = answer(o.goal, read, readGoalWith, sheet, errors));
         }
       }
-
-      const goal: Scene["goal"] = readGoal(
-        o.goal,
-        goals,
-        errors,
-        sheet === undefined
-          ? undefined
-          : (found: Goal, v, p, e) => found.read(v, sheet, p, e, allows),
-      );
 
       if (errors.length > 0 || sheet === undefined) {
         return { ok: false, errors };
@@ -149,8 +338,9 @@ export function cellsKind(
         ok: true,
         scene: {
           sheet,
-          operations: inRegistryOrder(registry.operations, chosen),
+          operations: inRegistryOrder(registry.operations, own.chosen),
           goal,
+          ...(options === undefined ? {} : { options }),
         },
       };
     },
@@ -169,20 +359,31 @@ export function cellsKind(
           state[beside.member] = second;
         }
       }
+      if (scene.options !== undefined) state[OPTION] = null;
       return state;
     },
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play(scene: Scene, state: State, move: Move): Played<State> {
+      if (isObject(move) && Object.keys(move).length === 1 && Object.hasOwn(move, OPTION)) {
+        return scene.options === undefined
+          ? { ok: false, reason: "op-not-in-scene" }
+          : playOption(scene.options, state, move[OPTION] as Json);
+      }
       return dispatch(scene.operations, operations, move, (op, options, held) =>
         op.play(scene.sheet, options, state, held),
       );
     },
 
     moves(scene: Scene, state: State): readonly Move[] {
-      return scene.operations.flatMap(({ op, options }) =>
-        op.moves(scene.sheet, options, state).map((move): Move => ({ [op.name]: move })),
-      );
+      return [
+        ...scene.operations.flatMap(({ op, options }) =>
+          op.moves(scene.sheet, options, state).map((move): Move => ({ [op.name]: move })),
+        ),
+        ...(scene.options === undefined ? [] : optionMoves(scene.options)).map(
+          (id): Move => ({ [OPTION]: id }),
+        ),
+      ];
     },
 
     leastMoves: (scene: Scene, state: State) =>
@@ -199,10 +400,19 @@ export function cellsKind(
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 
+    // Beside options, a state meets the goal where the option that leads to it is chosen.
     meets: (scene: Scene, state: State) =>
-      scene.goal?.goal.meets(scene.sheet, scene.goal.options, state) ?? false,
+      scene.options === undefined
+        ? (scene.goal?.goal.meets(scene.sheet, scene.goal.options, state) ?? false)
+        : scene.options.answer !== undefined &&
+          chosenOption(scene.options, state) === scene.options.answer.id,
 
-    asks: (scene: Scene): Ask<State> =>
-      scene.goal?.goal.asks?.(scene.sheet, scene.goal.options) ?? { key: "fewest" },
+    asks(scene: Scene): Ask<State> {
+      const answered = scene.options?.answer;
+      if (answered !== undefined) {
+        return { key: "parts", parts: [optionPart(answered.id)], witness: answered.witness };
+      }
+      return scene.goal?.goal.asks?.(scene.sheet, scene.goal.options) ?? { key: "fewest" };
+    },
   };
 }

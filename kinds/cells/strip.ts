@@ -2,17 +2,18 @@
 // cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows so many
 // times. The strip is read once into the arrows in the order they are done, so a state is one place
 // on the strip — how many arrows are done — and the figure's cell follows from it. A move does the
-// next arrow; one that leads off the sheet, onto a hole or across a wall is refused, and the figure
-// stays. It reads the sheet's holes and walls alone and knows nothing of the scene's other
-// operations, as a piece does: a cut the learner makes, paint or a figure laid stops no arrow. The
-// goal asks the thing on the cell where the figure lands after the last arrow.
+// next arrow; one that leads off the sheet, onto a hole or a stone or across a wall is refused, and
+// the figure stays. It reads the sheet's holes, stones and walls alone and knows nothing of the
+// scene's other operations, as a piece does: a cut the learner makes, paint or a figure laid stops
+// no arrow. One goal asks the thing on the cell where the figure lands after the last arrow; the
+// other asks that it land on a thing the scene names, which tells a task's options apart.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import type { Goal, Operation, Schema } from "./operation.js";
 import { type Direction, directions, stepTo } from "./path.js";
 import { thingKey } from "./position.js";
-import { cellName, readCell, type Sheet, type State, wallKey } from "./sheet.js";
-import { type CellThing, readCellThing, thingIn, thingPart } from "./things.js";
+import { cellName, isStone, readCell, type Sheet, type State, wallKey } from "./sheet.js";
+import { type CellThing, cellsOf, readCellThing, thingIn, thingPart } from "./things.js";
 
 /** The most items of a strip, each an arrow or a frame, as a statement draws them in one row. */
 export const maxItems = 12;
@@ -33,11 +34,11 @@ export interface Frame {
   readonly arrows: readonly Direction[];
 }
 
-/** Why the figure cannot do an arrow: off the sheet, onto a hole, or across a wall. */
-export type Blocked = "off-sheet" | "hole" | "wall";
+/** Why the figure cannot do an arrow: off the sheet, onto a hole or a stone, or across a wall. */
+export type Blocked = "off-sheet" | "hole" | "stone" | "wall";
 
 export interface StripOptions {
-  /** The cell the figure starts on, by its index, never a hole. */
+  /** The cell the figure starts on, by its index, neither a hole nor a stone. */
   readonly from: number;
   /** How the figure looks, where the scene draws one; else the mark of a finger. */
   readonly figure?: CellThing;
@@ -63,6 +64,7 @@ function arrowTo(sheet: Sheet, from: number, arrow: Direction): number | Blocked
   const to = stepTo(sheet, from, arrow);
   if (to === undefined) return "off-sheet";
   if (sheet.holes.has(to)) return "hole";
+  if (isStone(sheet, to)) return "stone";
   if (sheet.walls.has(wallKey(from, to))) return "wall";
   return to;
 }
@@ -121,7 +123,10 @@ export const strip: Operation<StripOptions> = {
         "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow.",
       type: "object",
       properties: {
-        from: { description: "The cell the figure starts on, never a hole.", $ref: "#/$defs/cell" },
+        from: {
+          description: "The cell the figure starts on, neither a hole nor a stone.",
+          $ref: "#/$defs/cell",
+        },
         figure: {
           description:
             "How the figure looks, a thing's look that faces no way; where left out, the mark of a finger.",
@@ -168,7 +173,7 @@ export const strip: Operation<StripOptions> = {
     },
     move: {
       description:
-        "Do the next arrow of the strip: the figure goes one cell its way, never off the sheet, onto a hole or across a wall.",
+        "Do the next arrow of the strip: the figure goes one cell its way, never off the sheet, onto a hole or a stone or across a wall.",
       type: "object",
       unevaluatedProperties: false,
     },
@@ -191,6 +196,8 @@ export const strip: Operation<StripOptions> = {
     const from = readCell(sheet, o.from, pointer(path, "from"), errors);
     if (from !== undefined && sheet.holes.has(from)) {
       errors.push({ path: pointer(path, "from"), message: "a cell that is not a hole" });
+    } else if (from !== undefined && isStone(sheet, from)) {
+      errors.push({ path: pointer(path, "from"), message: "a cell that is not a stone" });
     }
     let figure: CellThing | undefined;
     if (Object.hasOwn(o, "figure")) {
@@ -303,6 +310,7 @@ export const stripEnd: Goal<StripEndOptions> = {
       const blocked = {
         "off-sheet": "off the sheet",
         hole: "onto a hole",
+        stone: "onto a stone",
         wall: "across a wall",
       }[options.blocked];
       errors.push({
@@ -335,6 +343,78 @@ export const stripEnd: Goal<StripEndOptions> = {
       witness: {
         at: cellName(sheet, way[way.length - 1] as number),
         way: way.slice(0, -1).map((cell) => cellName(sheet, cell)),
+      },
+    };
+  },
+};
+
+/**
+ * The strip and the ID of the thing it is to land on; no strip where the strip's own parameters
+ * fail, which refuses the scene with their errors alone.
+ */
+export interface StripToOptions {
+  readonly strip?: StripOptions;
+  readonly id: string;
+}
+
+/**
+ * The figure does every arrow and lands on a cell that holds the thing the goal names: "which strip
+ * takes the duck to the bread?". A strip that stops short — off the sheet, onto a hole or a stone,
+ * across a wall — or lands elsewhere never meets it, and no scene is refused for it, since a task's
+ * options are such strips beside the one that leads there. It tells off the scene whether the strip
+ * leads there, so it stands beside a scene's options.
+ */
+export const stripTo: Goal<StripToOptions> = {
+  name: "strip_to",
+  schema: {
+    description:
+      "The figure has done every arrow of the strip and landed on a cell that holds the thing; the scene allows the operation strip. A strip that stops short or lands elsewhere never meets it; where the scene gives options, the one whose strip lands there is the key.",
+    type: "object",
+    properties: {
+      thing: {
+        description: "The thing to land on, by its ID, which a cell of the sheet holds.",
+        $ref: "#/$defs/thing-id",
+      },
+    },
+    required: ["thing"],
+    unevaluatedProperties: false,
+  },
+
+  read(value, sheet, path, errors, operations) {
+    const before = errors.length;
+    const o = object(value, path, errors, ["thing"]);
+    const at = pointer(path, "thing");
+    const id = typeof o?.thing === "string" ? o.thing : undefined;
+    if (o !== undefined && (id === undefined || !sheet.things?.has(id))) {
+      errors.push({ path: at, message: "the ID of a thing of the sheet's things" });
+    } else if (id !== undefined && cellsOf(sheet, id).length === 0) {
+      errors.push({ path: at, message: "a thing no cell holds, so no figure lands on it" });
+    }
+    if (!operations.has("strip")) {
+      errors.push({ path, message: "the scene allows no operation strip, so no figure moves" });
+    }
+    if (errors.length > before || id === undefined) return undefined;
+    const strip = operations.get("strip") as StripOptions | undefined;
+    return strip === undefined ? { id } : { strip, id };
+  },
+
+  meets: (sheet, goal, state) =>
+    goal.strip !== undefined &&
+    placeOn(goal.strip, state) === goal.strip.arrows.length &&
+    thingIn(sheet, goal.strip.way[goal.strip.way.length - 1] as number) === goal.id,
+
+  // The cell the figure lands or stops on, the cells it leaves on the way, and why it stops short.
+  fits(sheet, goal) {
+    // A scene whose strip fails is refused, so the kind never asks it.
+    if (goal.strip === undefined) return { fits: false, witness: {} };
+    const { way, blocked } = goal.strip;
+    const end = way[way.length - 1] as number;
+    return {
+      fits: blocked === undefined && thingIn(sheet, end) === goal.id,
+      witness: {
+        at: cellName(sheet, end),
+        way: way.slice(0, -1).map((cell) => cellName(sheet, cell)),
+        ...(blocked === undefined ? {} : { stops: blocked }),
       },
     };
   },

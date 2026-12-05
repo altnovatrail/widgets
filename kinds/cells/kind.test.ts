@@ -221,6 +221,13 @@ describe("a registry", () => {
     expect(() => cellsKind({ ...testRegistry, operations: [twice] }, 1)).toThrow(/marked/);
     const camel = { ...idle, name: "doNothing" };
     expect(() => cellsKind({ ...testRegistry, operations: [camel] }, 1)).toThrow(/doNothing/);
+    const option = { ...idle, name: "option" };
+    expect(() => cellsKind({ ...testRegistry, operations: [option] }, 1)).toThrow(/an option/);
+    const member = {
+      ...tally,
+      schema: { ...tally.schema, state: { member: "option", schema: {} } },
+    };
+    expect(() => cellsKind({ ...testRegistry, operations: [member] }, 1)).toThrow(/option/);
   });
 
   test("refuses a member of the state that the marks or another operation have", () => {
@@ -476,6 +483,51 @@ describe("operations apart", () => {
     expect(one.ok).toBe(true);
   });
 
+  test("refuse an option's operation beside the scene's, from either side, at the option's", () => {
+    const withOption = (own: object, option: object) =>
+      cellsKind(registryApart, 10).read({
+        sheet: { rows: 1, cols: 1 },
+        operations: own,
+        options: [
+          { id: "a", operations: option },
+          { id: "b", operations: {} },
+        ],
+      });
+    const why = "both count the cells";
+    expect(withOption({ mark: { color: "red" } }, { tally: { most: 1 } })).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: "/options/0/operations/tally",
+          message: `the scene allows mark beside tally: ${why}`,
+        },
+      ],
+    });
+    expect(withOption({ tally: { most: 1 } }, { mark: { color: "red" } })).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: "/options/0/operations/mark",
+          message: `the scene allows tally beside mark: ${why}`,
+        },
+      ],
+    });
+    // The option's mark takes the place of the scene's, and the pair is named once.
+    expect(
+      withOption({ mark: { color: "red" } }, { mark: { color: "red" }, tally: { most: 1 } }),
+    ).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: "/options/0/operations/tally",
+          message: `the scene allows mark beside tally: ${why}`,
+        },
+      ],
+    });
+    // An option's tally takes the place of the scene's: no pair is apart.
+    expect(withOption({ tally: { most: 1 } }, { tally: { most: 2 } }).ok).toBe(true);
+  });
+
   test("are said by the schema too", () => {
     const schema = cellsSchema(registryApart);
     expect(conventions(schema)).toEqual([]);
@@ -486,7 +538,7 @@ describe("operations apart", () => {
       false,
     );
     expect(valid({ ...both, operations: { tally: { most: 1 } } })).toBe(true);
-    expect(cellsSchema(testRegistry).properties).not.toHaveProperty("operations.allOf");
+    expect(cellsSchema(testRegistry).$defs).not.toHaveProperty("operations.allOf");
   });
 
   test("name another operation of the registry, with why, each pair once", () => {
@@ -532,8 +584,8 @@ describe("the schema", () => {
   test("names a part that breaks the conventions", () => {
     const open = { ...idle, schema: { options: { type: "object" }, move: { nullable: true } } };
     expect(conventions(cellsSchema({ ...testRegistry, operations: [open] }))).toEqual([
-      "/properties/operations/properties/idle: no description",
-      "/properties/operations/properties/idle: an object not closed at its place",
+      "/$defs/operations/properties/idle: no description",
+      "/$defs/operations/properties/idle: an object not closed at its place",
       "/$defs/move/properties/idle: the keyword nullable",
       "/$defs/move/properties/idle: no description",
     ]);

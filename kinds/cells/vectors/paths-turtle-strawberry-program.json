@@ -1,0 +1,173 @@
+{
+  "description": "The task paths-turtle-strawberry-program: a board of 4 by 4, the turtle on D1, the strawberry on B4 and rocks on C2 and B3. A steps onto the rock on B3, B onto the rock on C2, C stops on C4 under the strawberry, E goes too far up and ends on A4; D, right three times and up twice, lands on the strawberry, the task's key.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "strawberry": {
+          "picture": "strawberry"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "B4": "strawberry",
+        "C2": "rock",
+        "B3": "rock"
+      }
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "turtle"
+            },
+            "arrows": ["up", "up", "right", "right", "right"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "turtle"
+            },
+            "arrows": ["right", "up", "up", "right", "right"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "turtle"
+            },
+            "arrows": ["right", "right", "right", "up"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "turtle"
+            },
+            "arrows": ["right", "right", "right", "up", "up"]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "turtle"
+            },
+            "arrows": ["up", "up", "up", "right", "right", "right"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "strawberry"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {},
+          "option": "d"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-d"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "at": "B2",
+          "way": ["D1", "C1", "B1"],
+          "stops": "stone"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "at": "D2",
+          "way": ["D1"],
+          "stops": "stone"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "at": "C4",
+          "way": ["D1", "D2", "D3", "D4"]
+        },
+        {
+          "option": "d",
+          "fits": true,
+          "at": "B4",
+          "way": ["D1", "D2", "D3", "D4", "C4"]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "at": "A4",
+          "way": ["D1", "C1", "B1", "A1", "A2", "A3"]
+        }
+      ]
+    }
+  }
+}

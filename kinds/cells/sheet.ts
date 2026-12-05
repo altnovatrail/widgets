@@ -4,7 +4,9 @@
 // so "B3" is the third cell of the second row. Inside, a cell is its index in reading order. A sheet
 // may be a table of numbers: its cells numbered in reading order from a first number, so that a row
 // of the table is a row of the sheet and the table's width the sheet's columns. Its cells may hold
-// things, each by its ID, which no move changes.
+// things, each by its ID, which no move changes; a thing that blocks makes its cell a stone. A sheet
+// of rooms gives its doors in place of its walls: a wall stands on every side between two cells but
+// a door.
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { isSheetNode, isSheetSide, nodeAt, nodePattern, sideAt, sidePattern } from "./side.js";
@@ -56,7 +58,15 @@ export interface Sheet {
   readonly things?: ReadonlyMap<string, CellThing>;
   /** The ID of the thing each cell holds, by the cell's index; none where no cell holds one. */
   readonly holds?: ReadonlyMap<number, string>;
+  /**
+   * The cells that hold a thing that blocks, by index: no figure steps on a stone — a piece, the
+   * strip and a path stop before it, as at a hole; none where no thing blocks.
+   */
+  readonly stones?: ReadonlySet<number>;
 }
+
+/** Whether a cell is a stone: it holds a thing that blocks. */
+export const isStone = (sheet: Sheet, cell: number): boolean => sheet.stones?.has(cell) === true;
 
 /** A state of the kind: the cells' marks under "marks", and a member for each operation that keeps one. */
 export type State = { readonly [member: string]: Json };
@@ -198,7 +208,7 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     path,
     errors,
     ["rows", "cols"],
-    ["holes", "walls", "marks", "node_marks", "side_marks", "numbers", "things", "holds"],
+    ["holes", "walls", "doors", "marks", "node_marks", "side_marks", "numbers", "things", "holds"],
   );
   if (o === undefined) {
     return undefined;
@@ -226,29 +236,24 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     errors.push({ path: holesPath, message: "every cell a hole: the sheet would have none" });
   }
 
-  const walls = new Set<string>();
-  const wallsPath = pointer(path, "walls");
-  const wallList = o.walls === undefined ? [] : array(o.walls, wallsPath, errors);
-  wallList?.forEach((item, i) => {
-    const at = pointer(wallsPath, i);
-    const pair = array(item, at, errors, 2, 2);
-    if (pair === undefined) {
-      return;
+  const walls = readWalls(bare, holes, o.walls, pointer(path, "walls"), errors, "wall");
+  if (o.doors !== undefined) {
+    const doorsPath = pointer(path, "doors");
+    if (o.walls !== undefined) {
+      errors.push({
+        path: doorsPath,
+        message: "doors beside walls: a sheet of rooms has a wall on every side but a door",
+      });
     }
-    const a = readCell(bare, pair[0], pointer(at, 0), errors);
-    const b = readCell(bare, pair[1], pointer(at, 1), errors);
-    if (a === undefined || b === undefined) {
-      return;
+    const doors = readWalls(bare, holes, o.doors, doorsPath, errors, "door");
+    walls.clear();
+    for (let a = 0; a < rows * cols; a++) {
+      for (const b of [a + 1, a + cols]) {
+        const room = !holes.has(a) && !holes.has(b) && sideBySide(bare, a, b);
+        if (b < rows * cols && room && !doors.has(wallKey(a, b))) walls.add(wallKey(a, b));
+      }
     }
-    if (!sideBySide(bare, a, b)) {
-      errors.push({ path: at, message: "a wall stands between two cells that share a side" });
-    } else if (holes.has(a) || holes.has(b)) {
-      errors.push({ path: at, message: "a wall beside a hole: nothing crosses a hole anyway" });
-    } else if (walls.has(wallKey(a, b))) {
-      errors.push({ path: at, message: "a wall named twice" });
-    }
-    walls.add(wallKey(a, b));
-  });
+  }
 
   const marks = new Map<number, Mark>();
   const marksPath = pointer(path, "marks");
@@ -304,6 +309,9 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
   if (errors.length > before || things === undefined) {
     return undefined;
   }
+  const stones = new Set(
+    [...things.holds].filter(([, id]) => things.blocking.has(id)).map(([cell]) => cell),
+  );
   return {
     rows,
     cols,
@@ -315,7 +323,45 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     ...(first === undefined ? {} : { first }),
     ...(things.things.size > 0 ? { things: things.things } : {}),
     ...(things.holds.size > 0 ? { holds: things.holds } : {}),
+    ...(stones.size > 0 ? { stones } : {}),
   };
+}
+
+/**
+ * The walls, or the doors of a sheet of rooms, by their keys: each between two cells side by side,
+ * neither a hole, none named twice; doors are at least one.
+ */
+function readWalls(
+  bare: Sheet,
+  holes: ReadonlySet<number>,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  what: "wall" | "door",
+): Set<string> {
+  const walls = new Set<string>();
+  const list = value === undefined ? [] : array(value, path, errors, what === "door" ? 1 : 0);
+  list?.forEach((item, i) => {
+    const at = pointer(path, i);
+    const pair = array(item, at, errors, 2, 2);
+    if (pair === undefined) {
+      return;
+    }
+    const a = readCell(bare, pair[0], pointer(at, 0), errors);
+    const b = readCell(bare, pair[1], pointer(at, 1), errors);
+    if (a === undefined || b === undefined) {
+      return;
+    }
+    if (!sideBySide(bare, a, b)) {
+      errors.push({ path: at, message: `a ${what} stands between two cells that share a side` });
+    } else if (holes.has(a) || holes.has(b)) {
+      errors.push({ path: at, message: `a ${what} beside a hole: nothing crosses a hole anyway` });
+    } else if (walls.has(wallKey(a, b))) {
+      errors.push({ path: at, message: `a ${what} named twice` });
+    }
+    walls.add(wallKey(a, b));
+  });
+  return walls;
 }
 
 /**

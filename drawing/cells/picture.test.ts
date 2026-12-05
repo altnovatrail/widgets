@@ -310,6 +310,8 @@ describe("the drawing's words", () => {
     expect(refusal("not-given", "en")).toBe("The paper is not folded along that line here.");
     expect(refusal("not-given", "ru")).toBe("По этой линии здесь не сгибают.");
     expect(refusal("no-parity", "en")).toBe("The count of the piece's moves is lost.");
+    expect(refusal("stone", "ru")).toBe("На камень не ступить.");
+    expect(refusal("not-an-option", "en")).toBe("There is no such option.");
     expect(refusal("no-parity", "ru")).toBe("Счёт ходов фигуры потерян.");
     expect(rowLetter(25)).toBe("Z");
     expect(text("en").distance(0)).toBe("The goal is reached.");
@@ -363,7 +365,7 @@ describe("the widget of cells", () => {
   test("gives the shell the kind, its schema's version and a camera", () => {
     const drawing = {};
     const widget = cellsWidget(() => drawing as never);
-    expect(widget).toMatchObject({ name: "cells", version: "3.8", camera: true });
+    expect(widget).toMatchObject({ name: "cells", version: "3.9", camera: true });
     expect(widget.rules).toBe(cells);
     expect(widget.drawing({} as never)).toBe(drawing);
   });

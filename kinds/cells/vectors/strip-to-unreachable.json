@@ -1,0 +1,58 @@
+{
+  "description": "The goal strip_to with no options, on a strip that steps onto a rock: the figure never lands on the star, so the goal cannot be reached, the scene's two places its witness.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "star": {
+          "picture": "sun"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "A3": "star",
+        "A2": "rock"
+      }
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "arrows": ["right", "right"]
+      }
+    },
+    "goal": {
+      "strip_to": {
+        "thing": "star"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "stone"
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1]
+    },
+    "ends": []
+  }
+}

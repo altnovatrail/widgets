@@ -1,0 +1,41 @@
+{
+  "description": "The step on A1 behind a rock on A2 reaches no cell that holds a thing: the goal has no answer.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "star": {
+          "picture": "sun"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "A3": "star",
+        "A2": "rock"
+      }
+    },
+    "operations": {
+      "step": {
+        "cell": "A1"
+      }
+    },
+    "goal": {
+      "step_reach_thing": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/step_reach_thing",
+        "message": "the piece step reaches no cell that holds a thing, so the goal has no answer"
+      }
+    ]
+  }
+}
