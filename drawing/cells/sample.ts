@@ -58,6 +58,25 @@ export const PLAYED_AT = 640;
 
 const members = (value: unknown): Record<string, unknown> => (isObject(value) ? value : {});
 
+/**
+ * The operations and the members of the sheet that the drawing does not draw or play yet: until it
+ * does, the engines, the sample and the handles' tests leave out every vector whose scene allows
+ * such an operation or names such a member, and its moves have no handle; `just look` and the
+ * author's page still lay such a vector, as a sheet with none of them. Both lists are empty once
+ * the drawing draws every operation of the registry and every member of the sheet.
+ */
+export const UNDRAWN: readonly string[] = ["choose"];
+export const UNDRAWN_MEMBERS: readonly string[] = ["things", "holds"];
+
+/** Whether the drawing draws every operation the vector's scene allows and every member of its sheet. */
+export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
+  const scene = members(vector.scene);
+  return (
+    Object.keys(members(scene.operations)).every((name) => !UNDRAWN.includes(name)) &&
+    Object.keys(members(scene.sheet)).every((name) => !UNDRAWN_MEMBERS.includes(name))
+  );
+};
+
 const empty = (value: unknown): boolean =>
   value === undefined ||
   value === null ||
@@ -82,11 +101,11 @@ function moveThings(name: string, move: unknown, found: Set<string>): void {
  * holes, walls, marks — and what a mark of a cell, a node or a side carries; the place the eye first stands in; each
  * operation, and a piece chosen by a tap before its move, where the scene has more than one piece
  * or a piece beside paint, the path's end a piece; the goal; and the things of each move the vector plays to a state. A
- * vector the kind does not take, with no start, draws nothing.
+ * vector the kind does not take, with no start, or that the drawing does not draw yet, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined) return found;
+  if (vector.start === undefined || !isDrawn(vector)) return found;
   const scene = members(vector.scene);
   const sheet = members(scene.sheet);
   for (const [name, value] of Object.entries(sheet))

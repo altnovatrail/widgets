@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.5/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.6/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -270,6 +270,11 @@
         },
         "rectangle": {
           "description": "A rectangle drawn along the lines of the grid, by two cells at its opposite corners, never over a hole; drawn again, it takes the place of the one before.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "choose": {
+          "description": "Choose a cell that holds a thing by a tap, the answer to which thing it holds: the cell chosen again lets it go; the sheet holds things; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         }
@@ -786,6 +791,100 @@
           "description": "One figure lies on the sheet; the key counts its shapes, two figures one shape where one moved, turned or turned over lies on the other. The scene allows the operation polyomino alone with pieces 1, so that its states are the one figure's places.",
           "type": "object",
           "unevaluatedProperties": false
+        },
+        "thing_at": {
+          "description": "The thing that lies where the statement says, one of four ways: in a cell; one step after another from a thing; between two things; or the n-th thing from an end. The key is the thing's part, thing-<id>; a state meets the goal where the cell chosen holds the thing.",
+          "type": "object",
+          "unevaluatedProperties": false,
+          "oneOf": [
+            {
+              "description": "The thing in a cell named by its row and its column.",
+              "type": "object",
+              "properties": {
+                "cell": {
+                  "description": "The cell, which holds a thing.",
+                  "$ref": "#/$defs/cell"
+                }
+              },
+              "required": [
+                "cell"
+              ]
+            },
+            {
+              "description": "The thing a step after another from a thing leads to, as just above, then just right.",
+              "type": "object",
+              "properties": {
+                "from": {
+                  "description": "The thing started from, which one cell holds.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                "go": {
+                  "description": "The steps in order, 1 to 4, each one cell up, left, right or down, as the sheet lies; the way never ends on the thing it starts from.",
+                  "type": "array",
+                  "items": {
+                    "description": "A step.",
+                    "enum": [
+                      "up",
+                      "left",
+                      "right",
+                      "down"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "from",
+                "go"
+              ]
+            },
+            {
+              "description": "The thing between two things in one row or one column, one cell between them.",
+              "type": "object",
+              "properties": {
+                "between": {
+                  "description": "The two things, each in one cell, two things apart.",
+                  "type": "array",
+                  "items": {
+                    "description": "A thing at one end.",
+                    "$ref": "#/$defs/thing-id"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "between"
+              ]
+            },
+            {
+              "description": "The n-th thing from an end of a sheet of one row or one column, empty cells not counted.",
+              "type": "object",
+              "properties": {
+                "nth": {
+                  "description": "Which thing, counted from 1 at the end.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 26
+                },
+                "end": {
+                  "description": "The end counted from: left or right on a sheet of one row, top or bottom on one of one column.",
+                  "enum": [
+                    "left",
+                    "right",
+                    "top",
+                    "bottom"
+                  ]
+                }
+              },
+              "required": [
+                "nth",
+                "end"
+              ]
+            }
+          ]
         }
       },
       "minProperties": 1,
@@ -849,7 +948,7 @@
       }
     },
     "sheet": {
-      "description": "Rows and columns of cells, the cells cut out, the walls between cells, and the marks the cells, the nodes of the grid and the sides of cells carry.",
+      "description": "Rows and columns of cells, the cells cut out, the walls between cells, the marks the cells, the nodes of the grid and the sides of cells carry, and the things the cells hold.",
       "type": "object",
       "properties": {
         "rows": {
@@ -936,11 +1035,291 @@
             "first"
           ],
           "unevaluatedProperties": false
+        },
+        "things": {
+          "description": "The things the sheet's cells hold, each by an ID of its own, with how it looks; two things alike are one thing for a goal only where they are one ID.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/thing-id"
+          },
+          "additionalProperties": {
+            "description": "How the thing looks.",
+            "$ref": "#/$defs/thing",
+            "unevaluatedProperties": false
+          },
+          "minProperties": 1,
+          "maxProperties": 24
+        },
+        "holds": {
+          "description": "The thing each cell holds, by the cell's name, a thing of the sheet's things by its ID, never on a hole; a cell with none is left out. No move changes them.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/cell"
+          },
+          "additionalProperties": {
+            "description": "The thing the cell holds, by its ID.",
+            "$ref": "#/$defs/thing-id"
+          }
         }
       },
       "required": [
         "rows",
         "cols"
+      ]
+    },
+    "thing-id": {
+      "description": "The ID of a thing the sheet's things name: kebab-case, at most 12 characters; its part on the widget is \"thing-<id>\".",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 12
+    },
+    "thing": {
+      "description": "How a thing in a cell looks: a bead, a shape, a card with a number, a picture or a letter.",
+      "oneOf": [
+        {
+          "description": "A bead of a colour.",
+          "type": "object",
+          "properties": {
+            "bead": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "bead"
+          ]
+        },
+        {
+          "description": "A shape of a colour.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "description": "The shape.",
+              "enum": [
+                "circle",
+                "square",
+                "triangle",
+                "diamond",
+                "star",
+                "moon",
+                "heart"
+              ]
+            },
+            "color": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "shape",
+            "color"
+          ]
+        },
+        {
+          "description": "A card with a number in figures.",
+          "type": "object",
+          "properties": {
+            "card": {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "dots": {
+              "description": "Not in dots; the same where left out.",
+              "const": false
+            }
+          },
+          "required": [
+            "card"
+          ]
+        },
+        {
+          "description": "A card with a number in dots, at most what a child counts at a glance.",
+          "type": "object",
+          "properties": {
+            "card": {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "dots": {
+              "description": "In dots.",
+              "const": true
+            }
+          },
+          "required": [
+            "card",
+            "dots"
+          ]
+        },
+        {
+          "description": "A picture of the set, with a name where it is a child or an animal of a queue.",
+          "type": "object",
+          "properties": {
+            "picture": {
+              "description": "The picture.",
+              "enum": [
+                "balloon",
+                "bell",
+                "bicycle",
+                "boat",
+                "bus",
+                "car",
+                "drum",
+                "flag",
+                "gift",
+                "helicopter",
+                "kite",
+                "robot",
+                "ship",
+                "teddy-bear",
+                "tractor",
+                "trophy",
+                "trumpet",
+                "dress",
+                "t-shirt",
+                "lemon",
+                "pear",
+                "maple-leaf",
+                "rock",
+                "shell",
+                "house",
+                "tent",
+                "juice-box",
+                "girl",
+                "boy",
+                "bear",
+                "camel",
+                "chick",
+                "cow",
+                "crab",
+                "duck",
+                "elephant",
+                "fox",
+                "frog",
+                "giraffe",
+                "goat",
+                "grasshopper",
+                "hedgehog",
+                "kangaroo",
+                "koala",
+                "monkey",
+                "owl",
+                "panda",
+                "pig",
+                "rabbit",
+                "sheep",
+                "tiger",
+                "zebra",
+                "apple",
+                "banana",
+                "blueberries",
+                "cherries",
+                "coconut",
+                "grapes",
+                "peach",
+                "pineapple",
+                "strawberry",
+                "watermelon",
+                "biscuit",
+                "bread",
+                "cake",
+                "cheese",
+                "egg",
+                "honey",
+                "milk",
+                "pie",
+                "pizza",
+                "clover",
+                "cloud",
+                "fir-tree",
+                "rainbow",
+                "rose",
+                "snowflake",
+                "sun",
+                "tulip",
+                "basketball",
+                "brick",
+                "football",
+                "guitar",
+                "nesting-doll",
+                "rocket",
+                "yo-yo",
+                "aubergine",
+                "broccoli",
+                "carrot",
+                "corn",
+                "cucumber",
+                "garlic",
+                "mushroom",
+                "onion",
+                "pepper",
+                "potato",
+                "tomato",
+                "cat",
+                "dog",
+                "hen",
+                "horse",
+                "mouse",
+                "dolphin",
+                "fish",
+                "octopus",
+                "penguin",
+                "turtle",
+                "whale",
+                "cap",
+                "gloves",
+                "hat",
+                "scarf",
+                "socks"
+              ]
+            },
+            "name": {
+              "description": "The name under the picture, in the module's language, as \"Eva\", not only spaces; none where left out.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "picture"
+          ]
+        },
+        {
+          "description": "A letter, one capital Latin letter, as the options of a task name cells.",
+          "type": "object",
+          "properties": {
+            "letter": {
+              "description": "The letter.",
+              "type": "string",
+              "pattern": "^[A-Z]$"
+            }
+          },
+          "required": [
+            "letter"
+          ]
+        }
       ]
     },
     "move": {
@@ -1185,6 +1564,20 @@
             "to"
           ],
           "unevaluatedProperties": false
+        },
+        "choose": {
+          "description": "Choose the cell, or let it go where it is the one chosen.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "A cell that holds a thing.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -1338,6 +1731,19 @@
             }
           ],
           "unevaluatedProperties": false
+        },
+        "chosen": {
+          "description": "The cell chosen, or null where none is.",
+          "oneOf": [
+            {
+              "description": "The cell chosen.",
+              "$ref": "#/$defs/cell"
+            },
+            {
+              "description": "No cell chosen.",
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -1345,7 +1751,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: a whole number — the fewest moves, a count, a maximum or a minimum —, unreachable, where no state meets the goal, or the measures a goal asks of a state that meets it, in the goal's own form.",
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number — the fewest moves, a count, a maximum or a minimum —, unreachable, where no state meets the goal, the measures a goal asks of a state that meets it, or the part of the thing in a cell a goal asks, in the goal's own form.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",
@@ -1358,16 +1764,32 @@
           "const": "unreachable"
         },
         {
-          "description": "The sides of the rectangle, in cells, the shorter first.",
-          "type": "array",
-          "items": {
-            "description": "A side, in cells.",
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 26
-          },
-          "minItems": 2,
-          "maxItems": 2
+          "description": "A key in a goal's own form.",
+          "anyOf": [
+            {
+              "description": "The sides of the rectangle, in cells, the shorter first.",
+              "type": "array",
+              "items": {
+                "description": "A side, in cells.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 26
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "description": "The part of the thing asked, \"thing-<id>\", the one ID of the key.",
+              "type": "array",
+              "items": {
+                "description": "A part of a thing, \"thing-<id>\".",
+                "type": "string",
+                "pattern": "^thing-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            }
+          ]
         }
       ]
     }

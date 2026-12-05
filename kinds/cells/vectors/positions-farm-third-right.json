@@ -1,0 +1,94 @@
+{
+  "description": "The task positions-farm-third-right: seven farm animals in a row, a sheet of one row. The goal asks the third thing from the right: the rabbit 1, the hen 2, the pig 3, A5, the task's key. A tap on the cow, third from the left, the task's trap, meets nothing; a tap on the pig meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 7,
+      "things": {
+        "goat": {
+          "picture": "goat"
+        },
+        "sheep": {
+          "picture": "sheep"
+        },
+        "cow": {
+          "picture": "cow"
+        },
+        "horse": {
+          "picture": "horse"
+        },
+        "pig": {
+          "picture": "pig"
+        },
+        "hen": {
+          "picture": "hen"
+        },
+        "rabbit": {
+          "picture": "rabbit"
+        }
+      },
+      "holds": {
+        "A1": "goat",
+        "A2": "sheep",
+        "A3": "cow",
+        "A4": "horse",
+        "A5": "pig",
+        "A6": "hen",
+        "A7": "rabbit"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "nth": 3,
+        "end": "right"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A5"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-pig"],
+    "asks": "parts",
+    "witness": {
+      "at": "A5",
+      "way": ["A7", "A6"]
+    }
+  }
+}

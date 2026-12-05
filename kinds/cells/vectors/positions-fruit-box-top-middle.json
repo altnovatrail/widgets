@@ -1,0 +1,113 @@
+{
+  "description": "The task positions-fruit-box-top-middle: fruit in the nine squares of a market stall, 3 by 3. The goal asks the thing in the top row's middle square, A2, by its row and column: the strawberry, the task's key. A tap on the pineapple in the middle of the sheet, the task's trap, meets nothing; a tap on the strawberry meets the goal, and a tap on it again lets it go.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "watermelon": {
+          "picture": "watermelon"
+        },
+        "strawberry": {
+          "picture": "strawberry"
+        },
+        "coconut": {
+          "picture": "coconut"
+        },
+        "grapes": {
+          "picture": "grapes"
+        },
+        "pineapple": {
+          "picture": "pineapple"
+        },
+        "cherries": {
+          "picture": "cherries"
+        },
+        "blueberries": {
+          "picture": "blueberries"
+        },
+        "banana": {
+          "picture": "banana"
+        },
+        "apple": {
+          "picture": "apple"
+        }
+      },
+      "holds": {
+        "A1": "watermelon",
+        "A2": "strawberry",
+        "A3": "coconut",
+        "B1": "grapes",
+        "B2": "pineapple",
+        "B3": "cherries",
+        "C1": "blueberries",
+        "C2": "banana",
+        "C3": "apple"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "cell": "A2"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "B2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A2"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-strawberry"],
+    "asks": "parts",
+    "witness": {
+      "at": "A2",
+      "way": []
+    }
+  }
+}

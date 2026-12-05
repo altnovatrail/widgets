@@ -1,0 +1,94 @@
+{
+  "description": "The task positions-sea-sixth-right: seven sea animals in a row, a sheet of one row. The goal asks the sixth thing from the right: the dolphin, A2, the task's key, the five before it counted from the penguin. A tap on the turtle, the task's trap, meets nothing; a tap on the dolphin meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 7,
+      "things": {
+        "whale": {
+          "picture": "whale"
+        },
+        "dolphin": {
+          "picture": "dolphin"
+        },
+        "octopus": {
+          "picture": "octopus"
+        },
+        "crab": {
+          "picture": "crab"
+        },
+        "fish": {
+          "picture": "fish"
+        },
+        "turtle": {
+          "picture": "turtle"
+        },
+        "penguin": {
+          "picture": "penguin"
+        }
+      },
+      "holds": {
+        "A1": "whale",
+        "A2": "dolphin",
+        "A3": "octopus",
+        "A4": "crab",
+        "A5": "fish",
+        "A6": "turtle",
+        "A7": "penguin"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "nth": 6,
+        "end": "right"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A6"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-dolphin"],
+    "asks": "parts",
+    "witness": {
+      "at": "A2",
+      "way": ["A7", "A6", "A5", "A4", "A3"]
+    }
+  }
+}

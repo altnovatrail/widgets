@@ -67,8 +67,8 @@ export interface Goal<Options = unknown> {
   /** The goal's parameters in a scene. */
   readonly schema: Schema;
   /**
-   * The form of its key, where the goal asks measures, a key that is no one number: one more form
-   * of the kind's key beside the search core's.
+   * The form of its key, where the goal asks a key that is no one number — measures, or the part
+   * of a thing —: one more form of the kind's key beside the search core's.
    */
   readonly key?: Schema;
   /**

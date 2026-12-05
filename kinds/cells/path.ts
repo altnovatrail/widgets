@@ -25,7 +25,7 @@ export interface PathOptions {
 const shortest = 3;
 
 /** The cell a step in the direction leads to, or undefined off the sheet. */
-function stepTo(sheet: Sheet, from: number, direction: Direction): number | undefined {
+export function stepTo(sheet: Sheet, from: number, direction: Direction): number | undefined {
   const [row, col] = [Math.floor(from / sheet.cols), from % sheet.cols];
   switch (direction) {
     case "up":

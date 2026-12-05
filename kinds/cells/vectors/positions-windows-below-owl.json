@@ -1,0 +1,102 @@
+{
+  "description": "The task positions-windows-below-owl: animals in windows, 3 by 3. The goal asks the thing just below the owl, B2: the pig, C2, the task's key. A tap on the bear above the owl, the task's trap, meets nothing; a tap on the pig meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "cat": {
+          "picture": "cat"
+        },
+        "bear": {
+          "picture": "bear"
+        },
+        "mouse": {
+          "picture": "mouse"
+        },
+        "dog": {
+          "picture": "dog"
+        },
+        "owl": {
+          "picture": "owl"
+        },
+        "frog": {
+          "picture": "frog"
+        },
+        "hen": {
+          "picture": "hen"
+        },
+        "pig": {
+          "picture": "pig"
+        },
+        "duck": {
+          "picture": "duck"
+        }
+      },
+      "holds": {
+        "A1": "cat",
+        "A2": "bear",
+        "A3": "mouse",
+        "B1": "dog",
+        "B2": "owl",
+        "B3": "frog",
+        "C1": "hen",
+        "C2": "pig",
+        "C3": "duck"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "from": "owl",
+        "go": ["down"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "C2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-pig"],
+    "asks": "parts",
+    "witness": {
+      "at": "C2",
+      "way": ["B2"]
+    }
+  }
+}

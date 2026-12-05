@@ -1,0 +1,116 @@
+{
+  "description": "Things in the cells of a sheet of one column, 5 by 1: a letter on A1, B1 empty, C1 a hole, a girl named Lena on D1 and a red bead on E1. The goal asks the second thing from the bottom, empty cells and holes not counted: the bead, then Lena, the key. A tap on the empty cell and on the hole is refused, as neither holds a thing, and a cell off the sheet is no cell; a tap on the letter meets nothing, one on Lena meets the goal, and the same tap again lets her go.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 1,
+      "holes": ["C1"],
+      "things": {
+        "a": {
+          "letter": "A"
+        },
+        "lena": {
+          "picture": "girl",
+          "name": "Lena"
+        },
+        "red": {
+          "bead": "red"
+        }
+      },
+      "holds": {
+        "A1": "a",
+        "D1": "lena",
+        "E1": "red"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "nth": 2,
+        "end": "bottom"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "B1"
+          }
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "C1"
+          }
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A2"
+          }
+        },
+        "refused": "no-cell"
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "D1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "D1"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "D1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-lena"],
+    "asks": "parts",
+    "witness": {
+      "at": "D1",
+      "way": ["E1"]
+    }
+  }
+}

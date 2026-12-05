@@ -8,6 +8,7 @@ import { searchKeySchema } from "../../cores/search.js";
 import type { Registry, Schema } from "./operation.js";
 import { cellPattern, colors, maxFirst, maxSide } from "./sheet.js";
 import { nodePattern, sidePattern } from "./side.js";
+import { cellThingsSchema } from "./things.js";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(version: string): string {
@@ -30,7 +31,7 @@ const placeMarks = (description: string, def: string): Schema => ({
 
 /**
  * The form of the kind's key: the search core's, and beside it the form of each goal whose key is
- * measures, no one number, as the goal gives it. The goals' forms are one choice of the core's
+ * no one number — measures, or the part of a thing —, as the goal gives it. The goals' forms are one choice of the core's
  * oneOf, under anyOf where there are several: two goals may give one form, or forms that overlap,
  * and oneOf would refuse a key that fits both.
  */
@@ -46,12 +47,12 @@ function keySchema(registry: Registry): Json {
   return {
     ...core,
     description:
-      "The key of a scene, the form of the kind solver's proof: a whole number — the fewest moves, a count, a maximum or a minimum —, unreachable, where no state meets the goal, or the measures a goal asks of a state that meets it, in the goal's own form.",
+      "The key of a scene, the form of the kind solver's proof: a whole number — the fewest moves, a count, a maximum or a minimum —, unreachable, where no state meets the goal, the measures a goal asks of a state that meets it, or the part of the thing in a cell a goal asks, in the goal's own form.",
     oneOf: [
       ...core.oneOf,
       own.length === 1
         ? (own[0] as Json)
-        : { description: "The measures a goal asks.", anyOf: own },
+        : { description: "A key in a goal's own form.", anyOf: own },
     ],
   };
 }
@@ -91,6 +92,7 @@ export function cellsSchema(registry: Registry): Schema {
   for (const goal of registry.goals) {
     goals[goal.name] = goal.schema;
   }
+  const things = cellThingsSchema();
 
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
@@ -171,7 +173,7 @@ export function cellsSchema(registry: Registry): Schema {
       },
       sheet: {
         description:
-          "Rows and columns of cells, the cells cut out, the walls between cells, and the marks the cells, the nodes of the grid and the sides of cells carry.",
+          "Rows and columns of cells, the cells cut out, the walls between cells, the marks the cells, the nodes of the grid and the sides of cells carry, and the things the cells hold.",
         type: "object",
         properties: {
           rows: {
@@ -232,9 +234,11 @@ export function cellsSchema(registry: Registry): Schema {
             required: ["first"],
             unevaluatedProperties: false,
           },
+          ...things.members,
         },
         required: ["rows", "cols"],
       },
+      ...things.defs,
       move: {
         description:
           "A move: one member, named by the operation it plays, holding what a move of the operation holds.",

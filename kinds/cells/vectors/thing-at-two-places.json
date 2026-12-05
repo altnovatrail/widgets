@@ -1,0 +1,41 @@
+{
+  "description": "An invalid goal of a thing: on a sheet of 2 by 2 two cells hold one hen, A1 and B2, and the goal asks the thing between the hen and a duck, but where the hen lies is not told. The kind names the error at the thing and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "things": {
+        "hen": {
+          "picture": "hen"
+        },
+        "duck": {
+          "picture": "duck"
+        }
+      },
+      "holds": {
+        "A1": "hen",
+        "A2": "duck",
+        "B2": "hen"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "between": ["hen", "duck"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/thing_at/between/0",
+        "message": "a thing that one cell holds, so that where it lies is told"
+      }
+    ]
+  }
+}

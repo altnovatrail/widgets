@@ -69,14 +69,18 @@ export const maxIdLength = 12;
 export const idPattern = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 /**
- * How a thing looks: a bead of a colour, a shape of a colour, a card of a number, a picture, which
- * may carry a name — a child or an animal in a queue, "a girl (Eva)" —, in the module's language.
+ * How a thing looks: a bead of a colour, a shape of a colour, a card of a number, a picture of a
+ * set, which may carry a name — a child or an animal in a queue, "a girl (Eva)" —, in the module's
+ * language. Another kind that reads the same looks names its own set of pictures.
  */
-export type Thing =
+export type Look<P extends string> =
   | { readonly bead: Color }
   | { readonly shape: Shape; readonly color: Color }
   | { readonly card: number; readonly dots: boolean }
-  | { readonly picture: Picture; readonly name?: string };
+  | { readonly picture: P; readonly name?: string };
+
+/** How a thing of a line looks: a look whose picture is of the line's set. */
+export type Thing = Look<Picture>;
 
 /** What a place holds as the scene gives it: a thing by its ID, the asked "?", or null, empty. */
 export type Held = string | null;
@@ -102,8 +106,16 @@ export interface Things {
 const colorOf = (value: unknown, path: string, errors: SceneError[]) =>
   string(value, path, errors, colors, `one of ${colors.join(", ")}`) as Color | undefined;
 
-/** A thing as a scene describes it, or undefined with its errors added. */
-function readThing(value: unknown, path: string, errors: SceneError[]): Thing | undefined {
+/**
+ * A thing as a scene describes it, its picture of the set given, or undefined with its errors added;
+ * a value of none of the forms adds no error, so that a kind with a form more reads it first.
+ */
+export function readLook<P extends string>(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  set: readonly P[],
+): Look<P> | undefined {
   const before = errors.length;
   const has = (name: string) => isObject(value) && Object.hasOwn(value, name);
   if (has("bead")) {
@@ -143,7 +155,7 @@ function readThing(value: unknown, path: string, errors: SceneError[]): Thing | 
       o?.picture,
       pointer(path, "picture"),
       errors,
-      pictures,
+      set,
       "a picture of the set",
     );
     // A name's length is in characters, as the schema's maxLength counts them.
@@ -158,12 +170,19 @@ function readThing(value: unknown, path: string, errors: SceneError[]): Thing | 
       });
     }
     if (picture === undefined || errors.length > before) return undefined;
-    return typeof name === "string"
-      ? { picture: picture as Picture, name }
-      : { picture: picture as Picture };
+    return typeof name === "string" ? { picture: picture as P, name } : { picture: picture as P };
   }
-  errors.push({ path, message: "a thing: a bead, a shape, a card or a picture" });
   return undefined;
+}
+
+/** A thing of a line as a scene describes it, or undefined with its errors added. */
+function readThing(value: unknown, path: string, errors: SceneError[]): Thing | undefined {
+  const before = errors.length;
+  const thing = readLook(value, path, errors, pictures);
+  if (thing === undefined && errors.length === before) {
+    errors.push({ path, message: "a thing: a bead, a shape, a card or a picture" });
+  }
+  return thing;
 }
 
 /** The ID of a thing the scene names, or undefined with its error added. */
@@ -264,20 +283,66 @@ export function readThings(
 
 const id = (description: string): Schema => ({ description, $ref: "#/$defs/thing-id" });
 
+/**
+ * A form of a look in a kind's schema, an object of the members given. Each form is closed where a
+ * thing stands, by unevaluatedProperties beside its $ref there, which sees the members of the one
+ * form that matched.
+ */
+export const lookForm = (
+  description: string,
+  properties: Record<string, Schema>,
+  required: string[],
+): Schema => ({ description, type: "object", properties, required });
+
+/** The forms of a look in a kind's schema, its pictures of the set given, for a oneOf. */
+export function lookForms(set: readonly string[]): Schema[] {
+  const color = { description: "The colour.", enum: [...colors] };
+  return [
+    lookForm("A bead of a colour.", { bead: color }, ["bead"]),
+    lookForm(
+      "A shape of a colour.",
+      { shape: { description: "The shape.", enum: [...shapes] }, color },
+      ["shape", "color"],
+    ),
+    lookForm(
+      "A card with a number in figures.",
+      {
+        card: { description: "The number.", type: "integer", minimum: 0, maximum: maxCard },
+        dots: { description: "Not in dots; the same where left out.", const: false },
+      },
+      ["card"],
+    ),
+    lookForm(
+      "A card with a number in dots, at most what a child counts at a glance.",
+      {
+        card: { description: "The number.", type: "integer", minimum: 0, maximum: maxDots },
+        dots: { description: "In dots.", const: true },
+      },
+      ["card", "dots"],
+    ),
+    lookForm(
+      "A picture of the set, with a name where it is a child or an animal of a queue.",
+      {
+        picture: { description: "The picture.", enum: [...set] },
+        name: {
+          description:
+            'The name under the picture, in the module\'s language, as "Eva", not only spaces; none where left out.',
+          type: "string",
+          minLength: 1,
+          maxLength: maxName,
+          pattern: "\\S",
+        },
+      },
+      ["picture"],
+    ),
+  ];
+}
+
 /** The parts of the kind's schema that things make: under $defs, and the line's members. */
 export function thingsSchema(maxPlaces: number): {
   readonly defs: Readonly<Record<string, Schema>>;
   readonly members: Readonly<Record<string, Schema>>;
 } {
-  const color = { description: "The colour.", enum: [...colors] };
-  // Each form is closed where a thing stands, by unevaluatedProperties beside its $ref there, which
-  // sees the members of the one form that matched.
-  const form = (description: string, properties: Record<string, Schema>, required: string[]) => ({
-    description,
-    type: "object",
-    properties,
-    required,
-  });
   return {
     defs: {
       "thing-id": {
@@ -288,45 +353,7 @@ export function thingsSchema(maxPlaces: number): {
       },
       thing: {
         description: "How a thing looks: a bead, a shape, a card with a number or a picture.",
-        oneOf: [
-          form("A bead of a colour.", { bead: color }, ["bead"]),
-          form(
-            "A shape of a colour.",
-            { shape: { description: "The shape.", enum: [...shapes] }, color },
-            ["shape", "color"],
-          ),
-          form(
-            "A card with a number in figures.",
-            {
-              card: { description: "The number.", type: "integer", minimum: 0, maximum: maxCard },
-              dots: { description: "Not in dots; the same where left out.", const: false },
-            },
-            ["card"],
-          ),
-          form(
-            "A card with a number in dots, at most what a child counts at a glance.",
-            {
-              card: { description: "The number.", type: "integer", minimum: 0, maximum: maxDots },
-              dots: { description: "In dots.", const: true },
-            },
-            ["card", "dots"],
-          ),
-          form(
-            "A picture of the set, with a name where it is a child or an animal of a queue.",
-            {
-              picture: { description: "The picture.", enum: [...pictures] },
-              name: {
-                description:
-                  'The name under the picture, in the module\'s language, as "Eva", not only spaces; none where left out.',
-                type: "string",
-                minLength: 1,
-                maxLength: maxName,
-                pattern: "\\S",
-              },
-            },
-            ["picture"],
-          ),
-        ],
+        oneOf: lookForms(pictures),
       },
     },
     members: {

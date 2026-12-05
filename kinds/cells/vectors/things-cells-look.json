@@ -1,0 +1,59 @@
+{
+  "description": "Things in cells only to look at: a sheet of 2 by 2 whose cells hold a cat, a dog, a cat again and a number card, the scene allowing no operation. The goal asks the thing in B2, the card, its key read off the scene with no tap at all; no state meets it, since none chooses a cell, and a tap is refused, as the scene does not allow it. The two cats are one thing, one ID on two cells.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "things": {
+        "cat": {
+          "picture": "cat"
+        },
+        "dog": {
+          "picture": "dog"
+        },
+        "seven": {
+          "card": 7
+        }
+      },
+      "holds": {
+        "A1": "cat",
+        "A2": "dog",
+        "B1": "cat",
+        "B2": "seven"
+      }
+    },
+    "operations": {},
+    "goal": {
+      "thing_at": {
+        "cell": "B2"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "B2"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-seven"],
+    "asks": "parts",
+    "witness": {
+      "at": "B2",
+      "way": []
+    }
+  }
+}

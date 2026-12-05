@@ -1,0 +1,115 @@
+{
+  "description": "The task positions-stickers-between-column: stickers in the squares of a page, 4 by 3, the moon and the star yellow shapes, the leaf a maple leaf. The goal asks the thing between the moon, A2, and the leaf, C2, in one column: the rainbow, B2, the task's key. A tap on the cloud beside it, the task's trap, meets nothing; a tap on the rainbow meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 3,
+      "things": {
+        "sun": {
+          "picture": "sun"
+        },
+        "moon": {
+          "shape": "moon",
+          "color": "yellow"
+        },
+        "star": {
+          "shape": "star",
+          "color": "yellow"
+        },
+        "cloud": {
+          "picture": "cloud"
+        },
+        "rainbow": {
+          "picture": "rainbow"
+        },
+        "snowflake": {
+          "picture": "snowflake"
+        },
+        "tulip": {
+          "picture": "tulip"
+        },
+        "leaf": {
+          "picture": "maple-leaf"
+        },
+        "rose": {
+          "picture": "rose"
+        },
+        "clover": {
+          "picture": "clover"
+        },
+        "fir-tree": {
+          "picture": "fir-tree"
+        },
+        "shell": {
+          "picture": "shell"
+        }
+      },
+      "holds": {
+        "A1": "sun",
+        "A2": "moon",
+        "A3": "star",
+        "B1": "cloud",
+        "B2": "rainbow",
+        "B3": "snowflake",
+        "C1": "tulip",
+        "C2": "leaf",
+        "C3": "rose",
+        "D1": "clover",
+        "D2": "fir-tree",
+        "D3": "shell"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "between": ["moon", "leaf"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "B1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "B2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-rainbow"],
+    "asks": "parts",
+    "witness": {
+      "at": "B2",
+      "way": ["A2", "C2"]
+    }
+  }
+}

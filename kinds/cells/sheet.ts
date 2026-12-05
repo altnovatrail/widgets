@@ -3,10 +3,12 @@
 // the tasks of the course name it: its row by a letter from the top, A to Z, and its column by a number from the left, 1 to 26,
 // so "B3" is the third cell of the second row. Inside, a cell is its index in reading order. A sheet
 // may be a table of numbers: its cells numbered in reading order from a first number, so that a row
-// of the table is a row of the sheet and the table's width the sheet's columns.
+// of the table is a row of the sheet and the table's width the sheet's columns. Its cells may hold
+// things, each by its ID, which no move changes.
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { isSheetNode, isSheetSide, nodeAt, nodePattern, sideAt, sidePattern } from "./side.js";
+import { type CellThing, readCellThings } from "./things.js";
 
 /** The colours a cell may carry, by name: the drawing gives each its tone. */
 export const colors = ["red", "blue", "green", "yellow"] as const;
@@ -50,6 +52,10 @@ export interface Sheet {
    * number after the one before it in reading order, a hole too, though nothing lies on it.
    */
   readonly first?: number;
+  /** The things the scene names, by their IDs; none where it names none. */
+  readonly things?: ReadonlyMap<string, CellThing>;
+  /** The ID of the thing each cell holds, by the cell's index; none where no cell holds one. */
+  readonly holds?: ReadonlyMap<number, string>;
 }
 
 /** A state of the kind: the cells' marks under "marks", and a member for each operation that keeps one. */
@@ -192,7 +198,7 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     path,
     errors,
     ["rows", "cols"],
-    ["holes", "walls", "marks", "node_marks", "side_marks", "numbers"],
+    ["holes", "walls", "marks", "node_marks", "side_marks", "numbers", "things", "holds"],
   );
   if (o === undefined) {
     return undefined;
@@ -286,7 +292,16 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
         : integer(numbers.first, pointer(numbersPath, "first"), errors, 0, maxFirst);
   }
 
-  if (errors.length > before) {
+  const things = readCellThings(
+    o.things,
+    o.holds,
+    path,
+    errors,
+    (cell, at) => readCell(bare, cell, at, errors),
+    holes,
+  );
+
+  if (errors.length > before || things === undefined) {
     return undefined;
   }
   return {
@@ -298,6 +313,8 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     ...(nodeMarks.size > 0 ? { nodeMarks } : {}),
     ...(sideMarks.size > 0 ? { sideMarks } : {}),
     ...(first === undefined ? {} : { first }),
+    ...(things.things.size > 0 ? { things: things.things } : {}),
+    ...(things.holds.size > 0 ? { holds: things.holds } : {}),
   };
 }
 

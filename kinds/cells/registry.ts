@@ -1,6 +1,7 @@
 // The operations and goals of the kind cells. A new operation or goal is a module of its own,
 // listed here, with the next minor version: nothing else of the kind changes for it.
 import { bishop, bishopOn, bishopReach } from "./bishop.js";
+import { choose } from "./choose.js";
 import { counter, counterIn, counterMissed } from "./counter.js";
 import { cellsApart, cut, cutWays, nodes, parts, sides } from "./cut.js";
 import { area, cellsBeside, perimeter } from "./figure.js";
@@ -22,13 +23,14 @@ import {
   polyominoShapes,
   polyominoTilings,
 } from "./polyomino.js";
+import { thingAt } from "./position.js";
 import { rectangle, rectangleAreaPerimeter } from "./rectangle.js";
 import { sieve, sieveLeast } from "./sieve.js";
 import { step, stepOn, stepReach } from "./step.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 
 export const registry: Registry = {
-  version: "3.5",
+  version: "3.6",
   operations: [
     fold,
     paint,
@@ -42,6 +44,7 @@ export const registry: Registry = {
     cut,
     polyomino,
     rectangle,
+    choose,
   ],
   goals: [
     allPainted,
@@ -76,5 +79,6 @@ export const registry: Registry = {
     polyominoEmpty,
     polyominoPlacings,
     polyominoShapes,
+    thingAt,
   ],
 };
