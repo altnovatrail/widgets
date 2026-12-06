@@ -76,11 +76,6 @@ export function shownParts(
   return panelParts(scene, l, lang).map((p) => ({ ...p, look: looks.get(p.id) ?? "" }));
 }
 
-/** What a screen reader is told of the part the keys' cursor reaches: its label, and its look. */
-export function cursorSaid(part: ShownPart | undefined): string {
-  return part === undefined ? "" : [part.label, part.look].filter((w) => w !== "").join(", ");
-}
-
 /**
  * What a showing of the solver writes on a place to fill: a card, and whether it is the run's, the
  * turned machine's or the answer's.

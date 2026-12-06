@@ -5,16 +5,13 @@
 
 import { parts as partsOf } from "../../template/harness.ts";
 import {
-  asGiven,
   byHandle,
   click,
   namedIn,
   type Played,
   playable,
-  playShare as playShareOf,
-  sharesBeside,
+  stillPlays,
   type Tab,
-  weightOf,
 } from "../play.engines.ts";
 import { SAMPLE } from "./sample.ts";
 
@@ -54,28 +51,14 @@ export async function touch(page: Tab, _vector: Vector, move: Move): Promise<voi
 }
 
 /**
- * How long a vector's plays take, as a count: its moves, each waited on, an opening for each
- * sequence, and the first opening, which lays the scene as given.
+ * The plays of a panel with no motion: how long a vector's plays take, as a count; the files of
+ * the shares, `vectors-<n>.engines.test.ts` beside this module, in order; and the plays of a share
+ * of the scene vectors, in Chromium every vector the panel plays, in WebKit and Firefox the sample
+ * `SAMPLE`.
  */
-export const weight = (vector: Pick<Vector, "sequences">): number => weightOf(vector, 1, true);
-
-/** The files of the shares, `vectors-<n>.engines.test.ts` beside this module, in order. */
-export const shares = (): string[] => sharesBeside(import.meta.url);
-
-/**
- * The plays of a share of the scene vectors, the share of the file at `url`: each vector's scene
- * opened as given, then its taps played by touch and each state held to the vector's, in Chromium
- * every vector the panel plays, in WebKit and Firefox the sample `SAMPLE`. Gives how many vectors
- * the share plays in Chromium, which its file holds above none.
- */
-export function playShare(url: string): number {
-  return playShareOf(url, {
-    kind: "solids",
-    vectors,
-    sample: SAMPLE,
-    touch: (page, vector, move) => touch(page, vector, move),
-    openings: () => [asGiven],
-    first: true,
-    named: (file) => `plays ${file}'s taps by touch and reports its states`,
-  });
-}
+export const { weight, shares, playShare } = stillPlays(import.meta.url, {
+  kind: "solids",
+  vectors,
+  sample: SAMPLE,
+  touch,
+});

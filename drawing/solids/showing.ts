@@ -317,8 +317,3 @@ export function panelMarks(
     ...allMarks(tapped, lesson, undefined, highlights, cursor),
   ];
 }
-
-/** What a screen reader is told of the part the keys' cursor reaches: its label, and its look. */
-export function cursorSaid(part: ShownPart | undefined): string {
-  return part === undefined ? "" : [part.label, part.look].filter((w) => w !== "").join(", ");
-}

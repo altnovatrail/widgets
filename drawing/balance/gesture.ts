@@ -12,9 +12,6 @@ import type { Box, Point } from "../frame.js";
 import type { Layout } from "./layout.js";
 import { type RowTarget, rowTapOn, rowTargets } from "./rowGesture.js";
 
-// The cursor moves along the targets as it does along the cards of cards.
-export { cursorStep } from "../cards/gesture.js";
-
 /**
  * What a tap lands on: an option, a thing's ID or a word, or a place of the row, from 1; on rows,
  * a copy of a shape or a number of the box.

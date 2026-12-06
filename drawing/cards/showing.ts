@@ -141,11 +141,6 @@ export interface PanelPart {
   readonly box: Box;
 }
 
-/** What a screen reader is told of the part the keys' cursor reaches: its label, and its look. */
-export function cursorSaid(part: PanelPart | undefined): string {
-  return part === undefined ? "" : [part.label, part.look].filter((w) => w !== "").join(", ");
-}
-
 /**
  * Every part of the scene in its order, with its label and its box: a card and an option show
  * whether it is chosen, numbered or faded, the gap chosen for a tile as chosen and a gap a tile is

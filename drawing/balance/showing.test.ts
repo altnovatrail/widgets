@@ -3,9 +3,9 @@
 import { describe, expect, test } from "vitest";
 import { balance } from "../../kinds/balance/index.ts";
 import type { Scene, State } from "../../kinds/balance/kind.ts";
+import { cursorSaid } from "../panel.ts";
 import { layout } from "./layout.ts";
 import {
-  cursorSaid,
   heldOf,
   markBox,
   panelMarks,

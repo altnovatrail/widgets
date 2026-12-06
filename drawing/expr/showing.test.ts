@@ -10,9 +10,9 @@ import fork from "../../kinds/expr/vectors/expr-lesson-fork.json" with { type: "
 import key from "../../kinds/expr/vectors/expr-lesson-key.json" with { type: "json" };
 import turned from "../../kinds/expr/vectors/expr-lesson-key-turned.json" with { type: "json" };
 import lost from "../../kinds/expr/vectors/rules-machine-lost-sticker.json" with { type: "json" };
+import { cursorSaid } from "../panel.ts";
 import { layout } from "./layout.ts";
 import {
-  cursorSaid,
   heldOf,
   inPanel,
   markBox,

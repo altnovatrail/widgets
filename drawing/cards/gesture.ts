@@ -70,16 +70,6 @@ export function tapOn(l: Layout, from: Point, to: Point): string | undefined {
   return id !== undefined && hit(l, from) === id ? id : undefined;
 }
 
-/** Where a key moves the cursor among a count of targets, none for a key that does not move it. */
-export function cursorStep(count: number, focus: number, key: string): number | undefined {
-  if (count === 0) return undefined;
-  if (key === "ArrowRight" || key === "ArrowDown") return Math.min(count - 1, focus + 1);
-  if (key === "ArrowLeft" || key === "ArrowUp") return Math.max(0, focus - 1);
-  if (key === "Home") return 0;
-  if (key === "End") return count - 1;
-  return undefined;
-}
-
 /** What Enter or Space at the cursor does: the tap on what it stands on. */
 export function keyAct(
   scene: Scene,

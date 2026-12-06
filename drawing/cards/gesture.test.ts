@@ -7,7 +7,7 @@ import { cards } from "../../kinds/cards/index.ts";
 import type { Scene, State } from "../../kinds/cards/kind.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
-import { act, cursorStep, keyAct, tapOn, targets } from "./gesture.ts";
+import { act, keyAct, tapOn, targets } from "./gesture.ts";
 import { layout, partBoxes } from "./layout.ts";
 
 const scene = (file: string): Scene => {
@@ -72,18 +72,6 @@ describe("a tap", () => {
 });
 
 describe("the keys", () => {
-  test("move the cursor along what a tap acts on, stopping at its ends", () => {
-    expect(cursorStep(6, 0, "ArrowRight")).toBe(1);
-    expect(cursorStep(6, 0, "ArrowDown")).toBe(1);
-    expect(cursorStep(6, 5, "ArrowRight")).toBe(5);
-    expect(cursorStep(6, 3, "ArrowLeft")).toBe(2);
-    expect(cursorStep(6, 0, "ArrowUp")).toBe(0);
-    expect(cursorStep(6, 3, "Home")).toBe(0);
-    expect(cursorStep(6, 3, "End")).toBe(5);
-    expect(cursorStep(6, 3, "a")).toBeUndefined();
-    expect(cursorStep(0, 0, "ArrowRight")).toBeUndefined();
-  });
-
   test("tap at the cursor with Enter or Space, in the scene's order of what a tap acts on", () => {
     expect(targets(riddle)).toEqual(["A", "B", "C", "D", "E", "unsure"]);
     expect(keyMove(riddle, 2)).toEqual({ choose: "C" });

@@ -10,7 +10,7 @@ import fork from "../../kinds/expr/vectors/expr-lesson-fork.json" with { type: "
 import key from "../../kinds/expr/vectors/expr-lesson-key.json" with { type: "json" };
 import turned from "../../kinds/expr/vectors/expr-lesson-key-turned.json" with { type: "json" };
 import type { Box } from "../frame.ts";
-import { cursorStep, hit, type Target, tap, tapOn, targets } from "./gesture.ts";
+import { hit, type Target, tap, tapOn, targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { tapSaid } from "./text.ts";
 
@@ -98,13 +98,6 @@ describe("a tap", () => {
     const given = l.tiles[2]?.box as Box;
     expect(hit(k, l, centre(given))).toBeUndefined();
     expect(tap(k, l, centre(given), centre(given), null)).toBeUndefined();
-  });
-
-  test("moves the cursor along the targets by the arrows, Home and End", () => {
-    expect(cursorStep(7, 0, "ArrowRight")).toBe(1);
-    expect(cursorStep(7, 0, "ArrowLeft")).toBe(0);
-    expect(cursorStep(7, 2, "End")).toBe(6);
-    expect(cursorStep(0, 0, "End")).toBeUndefined();
   });
 });
 

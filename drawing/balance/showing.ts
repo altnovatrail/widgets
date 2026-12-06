@@ -84,11 +84,6 @@ export function shownParts(
   return panelParts(scene, l, lang).map((p) => ({ ...p, look: looks.get(p.id) ?? "" }));
 }
 
-/** What a screen reader is told of the part the keys' cursor reaches: its label, and its look. */
-export function cursorSaid(part: ShownPart | undefined): string {
-  return part === undefined ? "" : [part.label, part.look].filter((w) => w !== "").join(", ");
-}
-
 /**
  * The parts a move acts on, as a tap makes it: the option it chooses or supposes, or the place it
  * fills; on rows, the number of the box chosen, or the first copy of a shape and the number written

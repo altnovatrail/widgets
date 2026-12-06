@@ -43,6 +43,7 @@ export default defineConfig({
         "scripts/look.ts",
         "scripts/compare-prototype.ts",
         "scripts/frame-time.ts",
+        "drawing/*Drawing.ts",
         "drawing/*/*Drawing.ts",
         "drawing/*/bar.ts",
         "drawing/*/main.ts",

@@ -11,16 +11,15 @@ import type { Move, Scene, State } from "../../kinds/balance/kind.ts";
 import { maxBalances, maxNumber, maxPlaces } from "../../kinds/balance/scene.ts";
 import { idPattern, maxIdLength } from "../../kinds/line/things.ts";
 import { Handles } from "../../shell/handles.ts";
-import type {
-  Drawing,
-  DrawnPart,
-  HandleSpec,
-  Settings,
-  Surface,
-  View,
-} from "../../shell/widget.ts";
-import { fileOfHandles, openShell, playEveryVector, vectorsWithStart } from "../handles.fixture.ts";
-import type { Showing, Showings } from "./answer.ts";
+import type { HandleSpec } from "../../shell/widget.ts";
+import {
+  fileOfHandles,
+  openStand,
+  playEveryVector,
+  Stand,
+  vectorsWithStart,
+} from "../handles.fixture.ts";
+import type { Showing } from "./answer.ts";
 import { balanceHandles, spec } from "./handles.ts";
 import { layout, panelParts } from "./layout.ts";
 import { isDrawn } from "./sample.ts";
@@ -30,52 +29,13 @@ type Node = { readonly [keyword: string]: unknown };
 const specs = file.handles as readonly unknown[] as readonly HandleSpec[];
 const folder = new URL("../../kinds/balance/vectors/", import.meta.url);
 
-// A panel that lays nothing: its parts are the layout's at the test host's width, and it records
-// the highlights and the showings laid, each with its version.
-class Stand implements Drawing<Scene, State, Move>, Showings {
-  view?: View<Scene, State, Move>;
-  readonly highlighted: (readonly string[])[] = [];
-  readonly shown: { readonly showing: Showing; readonly version: number }[] = [];
-  start(view: View<Scene, State, Move>): void {
-    this.view = view;
-  }
-  show(view: View<Scene, State, Move>): void {
-    this.view = view;
-  }
-  settings(_settings: Settings): void {}
-  parts(): readonly DrawnPart[] {
-    const view = this.view as View<Scene, State, Move>;
-    return panelParts(view.scene, layout(view.scene, 640, "en"), "en").map((part) => ({
-      id: part.id,
-      label: part.label,
-      box: part.box,
-      look: "",
-    }));
-  }
-  size() {
-    return { ratio: 2 };
-  }
-  highlight(parts: readonly string[]): void {
-    this.highlighted.push(parts);
-  }
-  clear(): void {}
-  camera(): void {}
-  shows(showing: Showing, version: number): void {
-    this.shown.push({ showing, version });
-  }
-}
-
-async function opened(params: Record<string, unknown>) {
-  let stand: Stand | undefined;
-  const widget = await openShell(
-    balanceWidget((_surface: Surface<Move>) => {
-      stand = new Stand();
-      return stand;
-    }),
-    params,
+// A panel that lays nothing: its parts are the layout's at the test host's width.
+const stand = () =>
+  new Stand<Scene, State, Move, Showing>((view) =>
+    panelParts(view.scene, layout(view.scene, 640, "en"), "en"),
   );
-  return { ...widget, stand: () => stand as Stand };
-}
+
+const opened = (params: Record<string, unknown>) => openStand(balanceWidget, stand, params);
 
 // The handle that plays a tap or a move of the box: choose, order, swap, take or suppose, its
 // arguments the move's. A move on the balances or the rows no handle makes.
@@ -93,13 +53,7 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
 const scene = (name: string): Json =>
   (JSON.parse(readFileSync(new URL(`${name}.json`, folder), "utf8")) as { scene: Json }).scene;
 
-fileOfHandles(
-  "balance",
-  file,
-  new Handles(balanceWidget(() => new Stand())).list(),
-  balanceHandles,
-  { spec },
-);
+fileOfHandles("balance", file, new Handles(balanceWidget(stand)).list(), balanceHandles, { spec });
 
 describe("the arguments of the handles of balance", () => {
   const props = (name: string) =>
@@ -146,7 +100,7 @@ describe("the handles of balance through the shell", () => {
     const vectors = vectorsWithStart<Scene, State, Move>(folder).filter(({ vector }) =>
       isDrawn(vector),
     );
-    const played = await playEveryVector(vectors, () => balanceWidget(() => new Stand()), handleOf);
+    const played = await playEveryVector(vectors, () => balanceWidget(stand), handleOf);
     expect(played).toBeGreaterThan(60);
   });
 

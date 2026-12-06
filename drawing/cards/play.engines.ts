@@ -8,17 +8,7 @@ import { canonicalKey } from "../../cores/key.ts";
 import { cards } from "../../kinds/cards/index.ts";
 import type { Move } from "../../kinds/cards/kind.ts";
 import { parts as partsOf, widgetFrame } from "../../template/harness.ts";
-import {
-  asGiven,
-  click,
-  namedIn,
-  type Played,
-  playable,
-  playShare as playShareOf,
-  sharesBeside,
-  type Tab,
-  weightOf,
-} from "../play.engines.ts";
+import { click, namedIn, type Played, playable, stillPlays, type Tab } from "../play.engines.ts";
 import { isDrawn, SAMPLE } from "./sample.ts";
 
 export type Vector = Played<unknown, Move>;
@@ -78,28 +68,14 @@ export async function touch(page: Tab, scene: unknown, move: Move): Promise<void
 }
 
 /**
- * How long a vector's plays take, as a count: its moves, each waited on, an opening for each
- * sequence, and the first opening, which lays the scene as given.
+ * The plays of a panel with no motion: how long a vector's plays take, as a count; the files of
+ * the shares, `vectors-<n>.engines.test.ts` beside this module, in order; and the plays of a share
+ * of the scene vectors, in Chromium every vector the panel draws, in WebKit and Firefox the sample
+ * `SAMPLE`.
  */
-export const weight = (vector: Pick<Vector, "sequences">): number => weightOf(vector, 1, true);
-
-/** The files of the shares,`vectors-<n>.engines.test.ts` beside this module, in order. */
-export const shares = (): string[] => sharesBeside(import.meta.url);
-
-/**
- * The plays of a share of the scene vectors, the share of the file at `url`: each vector's scene
- * opened as given, then its taps played by touch and each state held to the vector's, in Chromium
- * every vector, in WebKit and Firefox the sample `SAMPLE`. Gives how many vectors the share plays
- * in Chromium, which its file holds above none.
- */
-export function playShare(url: string): number {
-  return playShareOf(url, {
-    kind: "cards",
-    vectors,
-    sample: SAMPLE,
-    touch: (page, vector, move) => touch(page, vector.scene, move),
-    openings: () => [asGiven],
-    first: true,
-    named: (file) => `plays ${file}'s taps by touch and reports its states`,
-  });
-}
+export const { weight, shares, playShare } = stillPlays(import.meta.url, {
+  kind: "cards",
+  vectors,
+  sample: SAMPLE,
+  touch: (page, vector, move) => touch(page, vector.scene, move),
+});

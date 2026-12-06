@@ -11,9 +11,15 @@ import file from "../../kinds/expr/expr.handles.json" with { type: "json" };
 import schema from "../../kinds/expr/expr.schema.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/expr/kind.ts";
 import { Handles } from "../../shell/handles.ts";
-import type { Drawing, DrawnPart, HandleSpec, View } from "../../shell/widget.ts";
-import { fileOfHandles, openShell, playEveryVector, vectorsWithStart } from "../handles.fixture.ts";
-import type { Showing, Showings } from "./answer.ts";
+import type { HandleSpec } from "../../shell/widget.ts";
+import {
+  fileOfHandles,
+  openStand,
+  playEveryVector,
+  Stand,
+  vectorsWithStart,
+} from "../handles.fixture.ts";
+import type { Showing } from "./answer.ts";
 import { exprHandles, spec } from "./handles.ts";
 import { layout, panelParts } from "./layout.ts";
 import { isDrawn } from "./sample.ts";
@@ -22,45 +28,15 @@ import { exprWidget } from "./widget.ts";
 type Node = { readonly [keyword: string]: unknown };
 const folder = new URL("../../kinds/expr/vectors/", import.meta.url);
 
-/** What the tutor's calls laid on a panel that draws nothing. */
-interface Record {
-  highlighted: readonly string[];
-  readonly shown: { readonly showing: Showing; readonly version: number }[];
-}
+// A panel that lays nothing: its parts are the layout's at the test host's width.
+const stand = () =>
+  new Stand<Scene, State, Move, Showing>((view) =>
+    panelParts(view.scene, layout(view.scene, 640), "en"),
+  );
 
-// A panel that lays nothing: its parts are the layout's at the test host's width, and it records
-// the highlight and the showings laid, each with its version.
-function stand(record: Record): Drawing<Scene, State, Move> & Showings {
-  let view: View<Scene, State, Move> | undefined;
-  const keep = (next: View<Scene, State, Move>) => {
-    view = next;
-  };
-  return {
-    start: keep,
-    show: keep,
-    settings() {},
-    parts(): readonly DrawnPart[] {
-      const scene = (view as View<Scene, State, Move>).scene;
-      return panelParts(scene, layout(scene, 640), "en").map((part) => ({ ...part, look: "" }));
-    },
-    size: () => ({ ratio: 2 }),
-    highlight(parts) {
-      record.highlighted = parts;
-    },
-    clear() {},
-    camera() {},
-    shows(showing, version) {
-      record.shown.push({ showing, version });
-    },
-  };
-}
+const widget = () => exprWidget(stand);
 
-const widget = (record: Record = { highlighted: [], shown: [] }) => exprWidget(() => stand(record));
-
-async function opened(params: { readonly [name: string]: unknown }) {
-  const record: Record = { highlighted: [], shown: [] };
-  return { ...(await openShell(widget(record), params)), record };
-}
+const opened = (params: Record<string, unknown>) => openStand(exprWidget, stand, params);
 
 const scene = (name: string): Json =>
   (JSON.parse(readFileSync(new URL(`${name}.json`, folder), "utf8")) as { scene: Json }).scene;
@@ -135,7 +111,8 @@ describe("the handles of expr through the shell", () => {
       outcome: "done",
       version: 0,
     });
-    expect(task.record).toEqual({ highlighted: ["tile-2", "op-1"], shown: [] });
+    expect(task.stand().highlighted.at(-1)).toEqual(["tile-2", "op-1"]);
+    expect(task.stand().shown).toEqual([]);
   });
 
   test("show the run, the machine turned round and the answer, each at the version it is made at", async () => {
@@ -148,7 +125,7 @@ describe("the handles of expr through the shell", () => {
     for (const handle of ["show_run", "show_turned", "show_answer"]) {
       expect(await key.call(handle, {}, 1), handle).toMatchObject({ outcome: "done", version: 1 });
     }
-    expect(key.record.shown).toEqual([
+    expect(key.stand().shown).toEqual([
       { showing: { run: new Map([["tile-2", 15]]), turned: null, answer: null }, version: 1 },
       { showing: { run: new Map(), turned: [-5, 3], answer: null }, version: 1 },
       {
@@ -165,7 +142,7 @@ describe("the handles of expr through the shell", () => {
         outcome: "refused",
         reason,
       });
-      expect(w.record.shown).toEqual([]);
+      expect(w.stand().shown).toEqual([]);
     };
     await refused("rules-machine-what-went-in-take-four", "show_run", "no-run");
     await refused("rules-machine-lost-sticker", "show_turned", "no-turned");
@@ -188,7 +165,7 @@ describe("the handles of expr through the shell", () => {
   test("lay a hint as a highlight of a part the step lays, and refuse one it does not lay", async () => {
     const key = await opened({ scene: scene("expr-lesson-key") });
     expect(await key.call("highlight", { parts: ["op-2"] }, 0)).toMatchObject({ outcome: "done" });
-    expect(key.record.highlighted).toEqual(["op-2"]);
+    expect(key.stand().highlighted.at(-1)).toEqual(["op-2"]);
     // The turned row is laid from the key's fourth step on.
     expect(await key.call("highlight", { parts: ["turn-op-2"] }, 0)).toMatchObject({
       outcome: "refused",
@@ -214,7 +191,7 @@ describe("the handles of expr through the shell", () => {
       state: { filled: {}, chosen: null, supposed: 15 },
     });
     expect(await lesson.call("show_answer", {}, 1)).toMatchObject({ outcome: "done", version: 1 });
-    expect(lesson.record.shown.at(-1)).toMatchObject({
+    expect(lesson.stand().shown.at(-1)).toMatchObject({
       showing: { answer: { part: "tile-1", card: 11 } },
       version: 1,
     });

@@ -358,6 +358,32 @@ export interface Plays<Scene, Move> {
 }
 
 /**
+ * The plays of a kind whose panel has no motion, for the module of its plays at `beside`: how
+ * long a vector's plays take, as a count — its moves, each waited on, an opening for each sequence,
+ * and the first opening, which lays the scene as given —; the files of the shares,
+ * `vectors-<n>.engines.test.ts` beside the module, in order; and the plays of the share of the file
+ * at a URL — each vector's scene opened as given, then its moves played by touch, at once, and each
+ * state held to the vector's, in Chromium every vector, in WebKit and Firefox the sample —, which
+ * give how many vectors the share plays in Chromium.
+ */
+export function stillPlays<Scene, Move>(
+  beside: string,
+  plays: Pick<Plays<Scene, Move>, "kind" | "vectors" | "sample" | "touch">,
+) {
+  return {
+    weight: (vector: Pick<Played<Scene, Move>, "sequences">): number => weightOf(vector, 1, true),
+    shares: (): string[] => sharesBeside(beside),
+    playShare: (url: string): number =>
+      playShare(url, {
+        ...plays,
+        openings: () => [asGiven],
+        first: true,
+        named: (file) => `plays ${file}'s taps by touch and reports its states`,
+      }),
+  };
+}
+
+/**
  * The plays of a share of a kind's scene vectors, the share of the file at `url` among the files
  * of the shares, as `deal` gives them out by `weightOf`, so a new vector goes to a share with no
  * change here, and shares take near equal time.

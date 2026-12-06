@@ -10,16 +10,15 @@ import type { Move, Scene, State } from "../../kinds/solids/kind.ts";
 import file from "../../kinds/solids/solids.handles.json" with { type: "json" };
 import schema from "../../kinds/solids/solids.schema.json" with { type: "json" };
 import { Handles } from "../../shell/handles.ts";
-import type {
-  Drawing,
-  DrawnPart,
-  HandleSpec,
-  Settings,
-  Surface,
-  View,
-} from "../../shell/widget.ts";
-import { fileOfHandles, openShell, playEveryVector, vectorsWithStart } from "../handles.fixture.ts";
-import { none, type Showing, type Showings } from "./answer.ts";
+import type { HandleSpec } from "../../shell/widget.ts";
+import {
+  fileOfHandles,
+  openStand,
+  playEveryVector,
+  Stand,
+  vectorsWithStart,
+} from "../handles.fixture.ts";
+import { none, type Showing } from "./answer.ts";
 import { hiddenShown } from "./counting.ts";
 import { solidsHandles, spec } from "./handles.ts";
 import { layout } from "./layout.ts";
@@ -31,53 +30,13 @@ type Node = { readonly [keyword: string]: unknown };
 const specs = file.handles as readonly unknown[] as readonly HandleSpec[];
 const folder = new URL("../../kinds/solids/vectors/", import.meta.url);
 
-// A panel that lays nothing: its parts are the panel's at the test host's width, and it records
-// the highlights and the showings laid, each with its version.
-class Stand implements Drawing<Scene, State, Move>, Showings {
-  view?: View<Scene, State, Move>;
-  readonly highlighted: (readonly string[])[] = [];
-  readonly shown: { readonly showing: Showing; readonly version: number }[] = [];
-  start(view: View<Scene, State, Move>): void {
-    this.view = view;
-  }
-  show(view: View<Scene, State, Move>): void {
-    this.view = view;
-  }
-  settings(_settings: Settings): void {}
-  parts(): readonly DrawnPart[] {
-    const view = this.view as View<Scene, State, Move>;
-    const l = layout(view.scene, 640, "en");
-    return shown(view.scene, view.state, l, "en", null).parts.map((part) => ({
-      id: part.id,
-      label: part.label,
-      box: part.box,
-      look: "",
-    }));
-  }
-  size() {
-    return { ratio: 2 };
-  }
-  highlight(parts: readonly string[]): void {
-    this.highlighted.push(parts);
-  }
-  clear(): void {}
-  camera(): void {}
-  shows(showing: Showing, version: number): void {
-    this.shown.push({ showing, version });
-  }
-}
-
-async function opened(params: Record<string, unknown>) {
-  let stand: Stand | undefined;
-  const widget = await openShell(
-    solidsWidget((_surface: Surface<Move>) => {
-      stand = new Stand();
-      return stand;
-    }),
-    params,
+// A panel that lays nothing: its parts are the panel's at the test host's width.
+const stand = () =>
+  new Stand<Scene, State, Move, Showing>(
+    (view) => shown(view.scene, view.state, layout(view.scene, 640, "en"), "en", null).parts,
   );
-  return { ...widget, stand: () => stand as Stand };
-}
+
+const opened = (params: Record<string, unknown>) => openStand(solidsWidget, stand, params);
 
 // The handle that plays a move: its name the move's, its arguments the move's value under the
 // handle's name for it, or the value's own members.
@@ -96,7 +55,7 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
 const scene = (name: string): Json =>
   (JSON.parse(readFileSync(new URL(`${name}.json`, folder), "utf8")) as { scene: Json }).scene;
 
-fileOfHandles("solids", file, new Handles(solidsWidget(() => new Stand())).list(), solidsHandles, {
+fileOfHandles("solids", file, new Handles(solidsWidget(stand)).list(), solidsHandles, {
   spec,
 });
 
@@ -165,7 +124,7 @@ describe("the arguments of the handles of solids", () => {
 describe("the handles of solids through the shell", () => {
   test("play every scene vector's moves as the rules do, in grown-up mode", async () => {
     const vectors = vectorsWithStart<Scene, State, Move>(folder);
-    const played = await playEveryVector(vectors, () => solidsWidget(() => new Stand()), handleOf);
+    const played = await playEveryVector(vectors, () => solidsWidget(stand), handleOf);
     expect(played).toBeGreaterThan(150);
     // Over 150 moves through the shell: seconds under coverage on a loaded host.
   }, 60_000);

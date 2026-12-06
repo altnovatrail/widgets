@@ -16,7 +16,6 @@ import {
   cellMark,
   chosenOf,
   chosenTag,
-  cursorSaid,
   markBox,
   panelLines,
   panelMarks,
@@ -150,13 +149,6 @@ describe("the marks", () => {
       r: 2.5,
     });
     expect(markBox(tile, "highlight", 5, true)).toEqual(markBox(tile, "highlight", 5));
-  });
-
-  test("tell a screen reader the part the keys' cursor reaches, and whether it is chosen", () => {
-    const box = { x: 0, y: 0, width: 10, height: 10 };
-    expect(cursorSaid({ id: "A", label: "A: blue", look: "chosen", box })).toBe("A: blue, chosen");
-    expect(cursorSaid({ id: "A", label: "A: blue", look: "", box })).toBe("A: blue");
-    expect(cursorSaid(undefined)).toBe("");
   });
 
   test("the tag of a card is centred on its top edge, smaller on a phone, within the panel", () => {

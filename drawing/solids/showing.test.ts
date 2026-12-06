@@ -8,7 +8,7 @@ import { solids } from "../../kinds/solids/index.ts";
 import type { State } from "../../kinds/solids/kind.ts";
 import type { Lesson } from "../../shell/widget.ts";
 import { layout } from "./layout.ts";
-import { cursorSaid, panelMarks, type ShownPart, shown, tapped } from "./showing.ts";
+import { panelMarks, type ShownPart, shown, tapped } from "./showing.ts";
 import type { Language } from "./text.ts";
 import { named } from "./vectors.fixture.ts";
 
@@ -117,17 +117,5 @@ describe("the marks", () => {
       { id: "box-b", kind: "cursor" },
     ]);
     expect(panelMarks({ ...state, chosen: null }, undefined, [], undefined)).toEqual([]);
-  });
-
-  test("tell a screen reader the part the cursor reaches, with its look", () => {
-    expect(cursorSaid(undefined)).toBe("");
-    expect(
-      cursorSaid({
-        id: "box-a",
-        label: "Columns 1, 1 and 3",
-        look: "chosen",
-        box: { x: 0, y: 0, width: 1, height: 1 },
-      }),
-    ).toBe("Columns 1, 1 and 3, chosen");
   });
 });

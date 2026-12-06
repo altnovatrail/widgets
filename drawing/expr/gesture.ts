@@ -13,9 +13,6 @@ import type { Place, Scene } from "../../kinds/expr/scene.js";
 import type { Box, Point } from "../frame.js";
 import type { Layout } from "./layout.js";
 
-// The cursor moves along the targets as it does along the cards of cards.
-export { cursorStep } from "../cards/gesture.js";
-
 /** What a tap lands on: a place to fill, by its part, or a card of Pip's box. */
 export type Target = { readonly id: string; readonly box: Box } & (
   | { readonly place: Place }

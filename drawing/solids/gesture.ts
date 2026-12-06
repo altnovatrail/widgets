@@ -13,9 +13,6 @@ import { maxTower, type Scene } from "../../kinds/solids/scene.js";
 import type { Box, Point } from "../frame.js";
 import type { Layout } from "./layout.js";
 
-// The cursor moves along the targets as it does along the cards of cards.
-export { cursorStep } from "../cards/gesture.js";
-
 /** What a tap lands on, by its part. */
 export type Target = { readonly id: string; readonly box: Box } & (
   | { readonly paint: true }

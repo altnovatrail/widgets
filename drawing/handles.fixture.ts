@@ -1,6 +1,7 @@
 // What every kind's test of its handles does alike: open the shell on the widget in Node and call
 // a handle as the tutor does, hold the file of handles to the schema of handles and to what the
-// widget runs, read the scene vectors, and play every vector's moves through the handles.
+// widget runs, read the scene vectors, play every vector's moves through the handles, and stand
+// in for a panel whose handles lay showings read off the scene.
 import { readdirSync, readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
@@ -12,7 +13,8 @@ import { Handles } from "../shell/handles.ts";
 import type { ToHost } from "../shell/messages.ts";
 import { protocolVersion } from "../shell/protocol.ts";
 import { Shell } from "../shell/shell.ts";
-import type { Drawing, HandleSpec, WidgetKind } from "../shell/widget.ts";
+import type { Drawing, DrawnPart, HandleSpec, View, WidgetKind } from "../shell/widget.ts";
+import type { SceneShowings } from "./handles.ts";
 
 type Node = { readonly [keyword: string]: unknown };
 const read = (url: URL): Node => JSON.parse(readFileSync(url, "utf8")) as Node;
@@ -76,6 +78,73 @@ export async function openShell<
       return { ...last.result, state: states.at(-1) };
     },
   };
+}
+
+/**
+ * A panel that lays nothing, for a kind whose handles lay showings read off its scene: its parts
+ * are those the kind's test gives for a view, none showing anything of the state, and it records
+ * the highlights and the showings laid, each with its version.
+ */
+export class Stand<Scene, State extends Json, Move extends Json, Showing>
+  implements Drawing<Scene, State, Move>, SceneShowings<Showing>
+{
+  view?: View<Scene, State, Move>;
+  readonly highlighted: (readonly string[])[] = [];
+  readonly shown: { readonly showing: Showing; readonly version: number }[] = [];
+  readonly #parts: (
+    view: View<Scene, State, Move>,
+  ) => readonly Pick<DrawnPart, "id" | "label" | "box">[];
+
+  constructor(
+    parts: (view: View<Scene, State, Move>) => readonly Pick<DrawnPart, "id" | "label" | "box">[],
+  ) {
+    this.#parts = parts;
+  }
+  start(view: View<Scene, State, Move>): void {
+    this.view = view;
+  }
+  show(view: View<Scene, State, Move>): void {
+    this.view = view;
+  }
+  settings(): void {}
+  parts(): readonly DrawnPart[] {
+    return this.#parts(this.view as View<Scene, State, Move>).map(({ id, label, box }) => ({
+      id,
+      label,
+      box,
+      look: "",
+    }));
+  }
+  size() {
+    return { ratio: 2 };
+  }
+  highlight(parts: readonly string[]): void {
+    this.highlighted.push(parts);
+  }
+  clear(): void {}
+  camera(): void {}
+  shows(showing: Showing, version: number): void {
+    this.shown.push({ showing, version });
+  }
+}
+
+/** The shell opened on a kind's widget whose drawing is a stand, with the stand the widget made. */
+export async function openStand<Scene, State extends Json, Move extends Json, Showing>(
+  widget: (
+    drawing: () => Stand<Scene, State, Move, Showing>,
+  ) => WidgetKind<Scene, State, Move, Stand<Scene, State, Move, Showing>>,
+  stand: () => Stand<Scene, State, Move, Showing>,
+  params: Record<string, unknown>,
+) {
+  let made: Stand<Scene, State, Move, Showing> | undefined;
+  const shell = await openShell(
+    widget(() => {
+      made = stand();
+      return made;
+    }),
+    params,
+  );
+  return { ...shell, stand: () => made as Stand<Scene, State, Move, Showing> };
 }
 
 /** A step of a scene vector's sequence, as the handles' tests read it. */
