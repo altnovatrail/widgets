@@ -181,14 +181,22 @@ describe("the size of a thing", () => {
 });
 
 describe("the look", () => {
-  const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+  // The paints of a thing are the shared look of a thing, which the line's own look imports.
+  const css = readFileSync(new URL("../things.css", import.meta.url), "utf8");
+  const own = readFileSync(new URL("./style.css", import.meta.url), "utf8");
   const tokens = (block: string) =>
     [...block.matchAll(/(--[a-z-]+):/g)].map((m) => m[1] as string).sort();
-  const light = css.slice(css.indexOf(":root {"), css.indexOf(":root[data-theme"));
-  const dark = css.slice(css.indexOf(":root[data-theme"), css.indexOf("* {"));
+  const themes = (look: string, end: string) => ({
+    light: look.slice(look.indexOf(":root {"), look.indexOf(":root[data-theme")),
+    dark: look.slice(look.indexOf(":root[data-theme"), look.indexOf(end)),
+  });
+  const { light, dark } = themes(css, ".thing {");
 
-  test("gives each token in the dark theme too", () => {
+  test("gives each token in the dark theme too, the shared look's and the line's own", () => {
     expect(tokens(dark)).toEqual(tokens(light));
+    const line = themes(own, "* {");
+    expect(tokens(line.dark)).toEqual(tokens(line.light));
+    expect(own).toMatch(/^@import "\.\.\/things\.css";$/m);
   });
 
   test("paints every paint and every colour's mark by a token", () => {

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R101.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R102.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2193,3 +2193,26 @@
 - a holder as any name — a holder the panel cannot draw would pass silently.
 
 — *Consequence:* `kinds/cards/scene.ts`; `kinds/cards/counts.ts`; `kinds/cards/counts.test.ts`; `kinds/cards/goal.ts`; `kinds/cards/kind.ts`; `kinds/cards/kind.test.ts`; `kinds/cards/schema.ts`; `kinds/cards/cards.schema.json`; `kinds/cards/vectors/count-*.json`; `drawing/cards/sample.ts`; `drawing/cards/play.engines.ts`; `drawing/cards/handles.test.ts`; `scripts/package.test.ts`; `docs/architecture.md`.
+
+## The panel of `balance`
+
+**R101. The panel of `balance` is played in the widget's document by `drawing/balance/balanceDrawing.ts`, which lays what `drawing/balance/layout.ts` works out and listens: a tap that starts and ends on an option or a place of the row is its move — on a place it chooses the place, on the place chosen lets it go; on a thing's option, with a place chosen, puts the thing there, `order`, with none supposes it on a fork, `suppose`, and chooses it elsewhere, `choose`; on a word's option chooses it, but with a place chosen puts nothing and says that a place takes a thing. A thing on a pan, a pan and a balance take no tap. Every new state lets the place chosen go. What the state shows lies over the panel as marks: the option chosen, the thing supposed, each balance that breaks the supposition and the place chosen; the row's places hold their things' pictures. The panel has a camera, framed by `drawing/frame.ts`, and its bundle; the things are painted by a look shared with `line`, `drawing/things.css`, which a kind's look imports and the bundle lays in its place. A scene of moves on the balances is drawn for the pen and played by no tap, so the engines leave it out until a handle plays its moves.**
+
+- **A thing on a pan takes no tap.** The brief marks a pan's things with the pen — circled on step 1, joined on step 2 — and the panel takes no pointer of the pen; a finger resting on the sheet beside a mark would choose a toy the child never meant. The options are where a tap answers.
+- **A fork's answer.** On a fork a thing's option supposes, as the brief asks; its words' options are still chosen by a tap, so "It cannot be told" is a tap where a lesson asks it. A thing as the answer of a fork is the pen's circle, as the brief's fork asks it, never a tap: a lesson's next tap marks no option for such a choice, and the engines refuse a vector that would play one by touch.
+- **The keys.** The arrows move a cursor along the options and then the places, Enter or Space taps there, Escape lets the place chosen go, Ctrl or Cmd with Z undoes.
+- **The test host's first scene** is the kind's vector of cases, `cases.json`: one balance, so a tap on the first parts the widget reports reaches its options, which the host's check of versions taps.
+
+— *Why:* the brief's moves are a tap on an option, a place then a thing, and a fork's tap that supposes; a place left chosen across a new state would put the next thing where the child no longer looks, as `line`'s box lets its place go. A mark over the panel keeps every part where the pen's marks lie, as the layout reads no state. The paints of a thing are the line's set's, which `line` already holds in its look: one file both bundles take keeps one set of tokens, where a copy would drift and repeat a hundred lines. The moves on level balances are made in a lesson by handles that come with the rows of shapes and numbers, and a vector whose moves no tap makes cannot be played by touch.
+
+— *Rejected:*
+- a tap on a thing on a pan as a tap on its option — a hand on the sheet would choose, and the pan's things are the pen's;
+- a second tap on the thing supposed as its choice — the fork tries each toy again and again, and a tap that chose would put a choice in the state the child never saw coming;
+- a word's option tapped with a place chosen played as `choose` — the child who meant the place would see a choice they did not make;
+- the place chosen kept after it is filled, or moved to the next empty one — the brief fills the row by a place, then a thing, each time, and a place chosen by the panel would hide which the child chose;
+- the option chosen drawn as a pill of its own colour by the layout — the layout reads no state, and a mark lies over it the same way in each engine;
+- the things' paints copied into the look of `balance` — two sets of tokens of one set of pictures;
+- a bundle that keeps two `<style>` elements, the shared look and the kind's — the CSP names one look by its digest, and the protocol's file of a bundle one style;
+- the test host's first scene left to the order of the files, `balance-band-drum.json` — its first eight parts are its balances' and take no tap, so the check of versions would find no move.
+
+— *Consequence:* `drawing/balance/balanceDrawing.ts`; `drawing/balance/gesture.ts`; `drawing/balance/gesture.test.ts`; `drawing/balance/showing.ts`; `drawing/balance/showing.test.ts`; `drawing/balance/text.ts`; `drawing/balance/style.css`; `drawing/balance/picture.test.ts`; `drawing/balance/main.ts`; `drawing/balance/widget.ts`; `drawing/balance/widget.test.ts`; `drawing/balance/sample.ts`; `drawing/balance/sample.test.ts`; `drawing/balance/play.engines.ts`; `drawing/balance/engines.test.ts`; `drawing/balance/vectors-*.engines.test.ts`; `drawing/things.css`; `drawing/line/style.css`; `drawing/line/thing.test.ts`; `kinds/balance/vectors/cases.json`; `scripts/bundle.ts`; `scripts/bundle.test.ts`; `scripts/release.test.ts`; `docs/architecture.md`; `.claude/rules/drawing.md`; `run/DEBT.md`.

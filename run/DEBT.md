@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д44.
+Numbers are not reused: next — Д45.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -17,3 +17,4 @@ Numbers are not reused: next — Д44.
 | Д40 | The kind `line` reads a scene that allows `fill` beside `change` (`kinds/line/box.ts`, `kinds/line/change.ts`): a fill takes only the empty places behind the queue, where a name joins, its member `filled` beside `queue`, which alone the goal reads; the drawing gives every tap there to the changes, so the fill is its handle's alone | T145 | a module's scene with both offers the learner a fill no tap makes and no goal reads | the next major version of the schema of `line`: the pair refused, by the kind's reading and a `not` of the schema, with its case in a vector of refusals |
 | Д42 | The handle `suppose` of `line` (`kinds/line/line.handles.json`, `drawing/line/handles.ts`) takes a part or a queue, not the ways of gears: its input schema has no branch `ways`, so a tutor cannot play `suppose {ways}` on a line of gears, which the kind reads and plays | T147 | a lesson of gears whose fork the tutor would play refuses the call | with the handles of gears, T150 |
 | Д43 | The balls of a scene of `odd` of `balance` are drawn alike on the pans and in the options (`drawing/balance/layout.ts`): a thing of `balance` carries no letter, as a thing of `line` may, so ball A and ball D are the same red bead | T162 | a module that shows the ball apart on the panel lays balls no child can tell apart; no lesson of grade 1 lays one | when a lesson or the tutor shows the ball apart: a letter of a thing of `balance` by the schema's next minor version, written on the ball |
+| Д44 | The scenes of moves on the balances of `balance` — the level balances and the rows of shapes and numbers — are drawn for the pen and played by no tap, so the engines leave them out (`UNDRAWN_SCENE` of `drawing/balance/sample.ts`) | T163 | a fault of the panel on such a scene in an engine shows in no test but the layout's in Node | when handles or taps play their moves: the rows by T166 and T167, the level balances by the task that gives their moves a handle |

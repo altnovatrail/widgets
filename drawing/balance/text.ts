@@ -1,7 +1,9 @@
 // The panel's words in the interface language: the parts' labels for a screen reader and the log
 // of calls — a balance by its number, a pan by its side and whether it is lower, higher or level, a
-// thing by its word, a place of the row and the gap between two —, and the words of the options
-// that are no thing where the scene gives none. A language it lacks falls back to English.
+// thing by its word, a place of the row and the gap between two —, the words of the options that
+// are no thing where the scene gives none, what a part shows of the state, and what the panel says
+// to a screen reader of its keys, of a place chosen and of a tap the rules refused. A language it
+// lacks falls back to English.
 
 import type { Tilt, Word } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
@@ -24,6 +26,16 @@ const words = {
     between: "Between places",
     and: "and",
     option: { same: "They weigh the same", untold: "It cannot be told" },
+    panel: "Balances.",
+    keys: "Arrows move among the options and the places; Enter or Space taps there, Escape lets a place go.",
+    chosen: "chosen",
+    supposed: "supposed",
+    breaks: "breaks the supposition",
+    holds: "holds",
+    empty: "empty",
+    picked: "tap a thing's option to put it there.",
+    word: "A place takes a thing: tap a thing's option.",
+    refused: "That tap is not allowed.",
   },
   ru: {
     balance: "Весы",
@@ -33,6 +45,16 @@ const words = {
     between: "Между местами",
     and: "и",
     option: { same: "Они весят одинаково", untold: "Сказать нельзя" },
+    panel: "Весы.",
+    keys: "Стрелки ведут по вариантам и местам; Enter или пробел касается там, Escape снимает выбор места.",
+    chosen: "выбрано",
+    supposed: "предположено",
+    breaks: "опровергает предположение",
+    holds: "стоит",
+    empty: "пусто",
+    picked: "коснитесь варианта-вещи, чтобы поставить её сюда.",
+    word: "На место ставят вещь: коснитесь варианта-вещи.",
+    refused: "Так коснуться нельзя.",
   },
 } as const;
 
@@ -63,3 +85,22 @@ export const thingWord = (look: Look<Picture>, lang: Language): string => thingN
 
 /** The words of an option that is no thing, where the scene gives none, in the interface language. */
 export const optionWords = (word: Word, lang: Language): string => words[lang].option[word];
+
+/**
+ * What the panel says after a tap: the place it chose and that a thing's option tapped goes there,
+ * that a word goes on no place, that the rules refused its move, or nothing.
+ */
+export function tapSaid(
+  tap: { readonly place: number | null; readonly said?: "picked" | "word" },
+  taken: boolean,
+  lang: Language,
+): string {
+  const w = words[lang];
+  if (!taken) return w.refused;
+  if (tap.said === "picked" && tap.place !== null)
+    return `${placeLabel(tap.place, lang)}: ${w.picked}`;
+  return tap.said === "word" ? w.word : "";
+}
+
+/** The panel's words that are no part's label, in a language. */
+export const said = (lang: Language) => words[lang];

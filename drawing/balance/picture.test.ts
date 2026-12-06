@@ -1,8 +1,11 @@
 // How a thing of balance is drawn: as the line draws its looks, a number on a pan as a card of its
 // figures; and its words in English and Russian.
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { balance } from "../../kinds/balance/index.ts";
 import { PICTURES } from "../line/pictures.ts";
 import { thingFigures } from "../line/thing.ts";
+import { layout } from "./layout.ts";
 import { shownFigures } from "./picture.ts";
 import { hangOf, language, optionWords, thingWord } from "./text.ts";
 
@@ -40,5 +43,49 @@ describe("the panel's words", () => {
     expect(language("de")).toBe("en");
     expect(optionWords("untold", "ru")).toBe("Сказать нельзя");
     expect(optionWords("same", "en")).toBe("They weigh the same");
+  });
+});
+
+describe("the look", () => {
+  const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+  const tokens = (block: string) =>
+    [...block.matchAll(/(--[a-z-]+):/g)].map((m) => m[1] as string).sort();
+  const light = css.slice(css.indexOf(":root {"), css.indexOf(":root[data-theme"));
+  const dark = css.slice(css.indexOf(":root[data-theme"), css.indexOf("* {"));
+
+  test("gives each token in the dark theme too, those the shared look of a thing reads among them", () => {
+    expect(tokens(dark)).toEqual(tokens(light));
+    for (const token of ["--surface", "--ink", "--track", "--violet"]) {
+      expect(tokens(light)).toContain(token);
+    }
+    expect(css).toMatch(/^@import "\.\.\/things\.css";$/m);
+  });
+
+  test("paints every figure the panel lays and every mark", () => {
+    const read = balance.read({
+      things: { a: { picture: "drum", name: "drum" }, b: { bead: "red" } },
+      balances: [{ left: [{ thing: "a" }], right: [{ thing: "b" }], tilt: "left" }],
+      options: ["a", "b", "untold"],
+      order: { places: 2 },
+      goal: { which: "heaviest" },
+    });
+    if (!read.ok) throw new Error("no scene");
+    const l = layout(read.scene, 640, "en");
+    const looks = new Set([
+      ...l.figures.map((f) => f.look),
+      ...l.options.flatMap((o) => o.lines.map((f) => f.look)),
+    ]);
+    for (const look of looks) expect(css, look).toMatch(new RegExp(`\\.${look}[\\s,{]`));
+    const marks = [
+      "chosen",
+      "supposed",
+      "break",
+      "picked",
+      "lesson",
+      "hint",
+      "highlight",
+      "cursor",
+    ];
+    for (const mark of marks) expect(css).toContain(`.mark.${mark} {`);
   });
 });

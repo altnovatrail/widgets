@@ -150,6 +150,9 @@ describe("the release's files", () => {
       const files = await releaseFiles("v0.3.1", previous, out);
       expect(files).toEqual([
         "altnovatrail-widgets-0.3.1.tgz",
+        "balance.html",
+        "balance.bundle.json",
+        "balance.handles.json",
         "cards.html",
         "cards.bundle.json",
         "cards.handles.json",

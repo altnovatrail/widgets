@@ -1,0 +1,187 @@
+// What the panel of balance shows of the state beside the balances themselves, worked out with no
+// DOM: what is chosen, the row the places hold, the thing supposed and the balances that break the
+// supposition, every part with its label and what it shows of the state, and the marks on parts —
+// the option chosen, the thing supposed, a breaking balance, the place chosen, a lesson's parts and
+// its next tap, the tutor's highlights and the keys' cursor —, each round its part at a distance
+// of its own, so that all show at once. The layout reads no state, so a mark lies over the panel
+// and no part moves.
+import { breaksOf, rowOf, supposedOf } from "../../kinds/balance/chain.js";
+import type { Move, Scene, State } from "../../kinds/balance/kind.js";
+import { optionPart } from "../../kinds/balance/scene.js";
+import type { Look, Picture } from "../../kinds/line/things.js";
+import type { Lesson } from "../../shell/widget.js";
+import type { Box } from "../frame.js";
+import { allMarks, type Mark } from "../solver.js";
+import { type Layout, type PanelPart, panelParts } from "./layout.js";
+import type { Shown } from "./picture.js";
+import { type Language, said, thingWord } from "./text.js";
+
+/** What a state shows on the panel: the option chosen, the row, the thing supposed and its breaks. */
+export interface Held {
+  readonly chosen: string | null;
+  /** Each place of the row, from 1, and the thing it holds. */
+  readonly row: ReadonlyMap<number, string>;
+  readonly supposed: string | null;
+  /** The balances that break the supposition, counted from 1. */
+  readonly breaks: readonly number[];
+}
+
+/** What a state of a scene of options holds; nothing for a scene of moves. */
+export function heldOf(scene: Scene, state: State): Held {
+  const given = "chosen" in state ? state.chosen : null;
+  const chosen = given !== null && scene.options.includes(given) ? given : null;
+  const row = new Map(
+    Object.entries(rowOf(scene, state)).map(([at, thing]) => [Number(at), thing]),
+  );
+  const supposed = supposedOf(scene, state);
+  return {
+    chosen,
+    row,
+    supposed,
+    breaks: supposed === null ? [] : breaksOf(scene, supposed),
+  };
+}
+
+/** A part as the panel reports it: its layout's, with what it shows of the state. */
+export interface ShownPart extends PanelPart {
+  readonly look: string;
+}
+
+/**
+ * Every part in its layout's order, with its label and what it shows of the state: an option that
+ * it is chosen or supposed, a place the thing it holds, a balance that it breaks the supposition;
+ * every other part nothing.
+ */
+export function shownParts(
+  scene: Scene,
+  state: State,
+  l: Layout,
+  lang: Language,
+): readonly ShownPart[] {
+  const held = heldOf(scene, state);
+  const w = said(lang);
+  const looks = new Map<string, string>();
+  if (held.chosen !== null) looks.set(optionPart(held.chosen), w.chosen);
+  if (held.supposed !== null) {
+    const id = optionPart(held.supposed);
+    looks.set(id, [looks.get(id), w.supposed].filter((x) => x !== undefined).join(", "));
+  }
+  for (const n of held.breaks) looks.set(`b${n}`, w.breaks);
+  for (const place of l.row?.places ?? []) looks.set(place.id, w.empty);
+  for (const [at, thing] of held.row) {
+    looks.set(
+      `order-${at}`,
+      `${w.holds} ${thingWord(scene.things.get(thing) as Look<Picture>, lang)}`,
+    );
+  }
+  return panelParts(scene, l, lang).map((p) => ({ ...p, look: looks.get(p.id) ?? "" }));
+}
+
+/** What a screen reader is told of the part the keys' cursor reaches: its label, and its look. */
+export function cursorSaid(part: ShownPart | undefined): string {
+  return part === undefined ? "" : [part.label, part.look].filter((w) => w !== "").join(", ");
+}
+
+/**
+ * The parts a move acts on, as a tap makes it: the option it chooses or supposes, or the place it
+ * fills. On a fork a tap on a thing's option supposes it, so a choice of a thing there is the pen's
+ * circle, no tap's, and marks no part.
+ */
+export const tapped =
+  (scene: Scene) =>
+  (stage: { readonly move: Move }): readonly string[] => {
+    const move = stage.move as Readonly<Record<string, unknown>>;
+    if (typeof move.choose === "string") {
+      return scene.suppose && scene.things.has(move.choose) ? [] : [optionPart(move.choose)];
+    }
+    const order = move.order as { readonly at?: unknown } | undefined;
+    if (typeof order?.at === "number") return [`order-${order.at}`];
+    const suppose = move.suppose as { readonly thing?: unknown } | undefined;
+    if (typeof suppose?.thing === "string") return [optionPart(suppose.thing)];
+    return [];
+  };
+
+/**
+ * Every mark on the panel, in the order it lays them, the last over the others: the balances that
+ * break the supposition, the option chosen, the thing supposed, the place chosen; a lesson's parts,
+ * its next tap where the step shows the best path, the tutor's highlights and the keys' cursor.
+ */
+export function panelMarks(
+  scene: Scene,
+  held: Held,
+  place: number | null,
+  lesson: Lesson<State, Move> | undefined,
+  highlights: readonly string[],
+  cursor: string | undefined,
+): readonly Mark[] {
+  return [
+    ...held.breaks.map((n) => ({ id: `b${n}`, kind: "break" })),
+    ...(held.chosen === null ? [] : [{ id: optionPart(held.chosen), kind: "chosen" }]),
+    ...(held.supposed === null ? [] : [{ id: optionPart(held.supposed), kind: "supposed" }]),
+    ...(place === null ? [] : [{ id: `order-${place}`, kind: "picked" }]),
+    ...allMarks(tapped(scene), lesson, undefined, highlights, cursor),
+  ];
+}
+
+/**
+ * How far out from its part each kind of mark is drawn, each past the stroke of the one inside it,
+ * so that every one shows at once: the option chosen and the place chosen hug their part, the keys'
+ * cursor and the supposition outside them, the tutor's and the lesson's farther out.
+ */
+const OUT: Readonly<Record<string, number>> = {
+  chosen: 2,
+  picked: 2,
+  break: 4,
+  cursor: 5,
+  supposed: 8,
+  highlight: 11,
+  lesson: 14,
+  hint: 17,
+};
+
+/**
+ * The rectangle a mark is drawn on, round its part's box, with its corners' radius: an option's a
+ * pill's, round at its ends, every other part's a rounded box.
+ */
+export function markBox(id: string, box: Box, kind: string): Box & { readonly r: number } {
+  const out = OUT[kind] ?? 6;
+  const r = (id.startsWith("option-") ? box.height / 2 : 6) + out;
+  return {
+    x: box.x - out,
+    y: box.y - out,
+    width: box.width + 2 * out,
+    height: box.height + 2 * out,
+    r,
+  };
+}
+
+/** The boxes of every part, by its ID, for the marks and the camera. */
+export function partBoxes(scene: Scene, l: Layout, lang: Language): ReadonlyMap<string, Box> {
+  return new Map(panelParts(scene, l, lang).map((p) => [p.id, p.box]));
+}
+
+/** The thing each place of the row holds, with the box it is drawn in, inset within its place. */
+export function rowThings(
+  scene: Scene,
+  held: Held,
+  l: Layout,
+): readonly { readonly id: string; readonly shown: Shown; readonly box: Box }[] {
+  return (l.row?.places ?? []).flatMap((p, i) => {
+    const thing = held.row.get(i + 1);
+    const shown = thing === undefined ? undefined : scene.things.get(thing);
+    if (shown === undefined) return [];
+    const inset = p.box.width / 8;
+    return [
+      {
+        id: p.id,
+        shown,
+        box: {
+          x: p.box.x + inset,
+          y: p.box.y + inset,
+          width: p.box.width - 2 * inset,
+          height: p.box.height - 2 * inset,
+        },
+      },
+    ];
+  });
+}

@@ -1,0 +1,79 @@
+// What the learner's touch and keys mean on the panel of balance: a tap that starts and ends on the
+// same option or place of the row is a tap there, and what it plays depends on the place chosen. A
+// tap on a place chooses it, and on the place chosen lets it go; a tap on a thing's option, with a
+// place chosen, puts the thing there, the move order; with none, it supposes the thing on a fork,
+// the move suppose, and chooses it elsewhere, the move choose; a tap on a word's option chooses it,
+// but with a place chosen it puts nothing and says that a place takes a thing. A thing on a pan,
+// a pan and a balance take no tap: they are the pen's to mark. The arrows move a cursor along the
+// options and the places, in that order, and Enter or Space taps there. Nothing here names the DOM.
+import type { Move, Scene } from "../../kinds/balance/kind.js";
+import type { Box, Point } from "../frame.js";
+import type { Layout } from "./layout.js";
+
+// The cursor moves along the targets as it does along the cards of cards.
+export { cursorStep } from "../cards/gesture.js";
+
+/** What a tap lands on: an option, a thing's ID or a word, or a place of the row, from 1. */
+export type Target = { readonly id: string; readonly box: Box } & (
+  | { readonly option: string }
+  | { readonly place: number }
+);
+
+/**
+ * What a tap may land on, in the keys' order: the options, then the places of the row. A scene of
+ * moves on the balances has none, its moves being no tap.
+ */
+export function targets(scene: Scene, l: Layout): readonly Target[] {
+  if (scene.moves.length > 0) return [];
+  return [
+    ...l.options.map((o) => ({ id: o.id, box: o.box, option: o.option })),
+    ...(l.row?.places ?? []).map((p, i) => ({ id: p.id, box: p.box, place: i + 1 })),
+  ];
+}
+
+const inside = (p: Point, b: Box): boolean =>
+  p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
+
+/** The target under a point of the stage, if any. */
+export function hit(scene: Scene, l: Layout, p: Point): Target | undefined {
+  return targets(scene, l).find((t) => inside(p, t.box));
+}
+
+/**
+ * What a tap does: the move it plays, if any, the place left chosen after it, and, where the tap
+ * plays nothing, what the panel says — that a place is chosen, or that a word goes on no place.
+ */
+export interface Tap {
+  readonly move?: Move;
+  readonly place: number | null;
+  readonly said?: "picked" | "word";
+}
+
+/** What a tap on a target does, with a place of the row chosen or none. */
+export function tapOn(scene: Scene, target: Target, place: number | null): Tap {
+  if ("place" in target) {
+    return target.place === place ? { place: null } : { place: target.place, said: "picked" };
+  }
+  const thing = scene.things.has(target.option);
+  if (place !== null) {
+    return thing
+      ? { move: { order: { at: place, thing: target.option } }, place: null }
+      : { place, said: "word" };
+  }
+  if (thing && scene.suppose) return { move: { suppose: { thing: target.option } }, place: null };
+  return { move: { choose: target.option }, place: null };
+}
+
+/** The tap of a touch pressed at one point of the stage and lifted at another; none off a target. */
+export function tap(
+  scene: Scene,
+  l: Layout,
+  from: Point,
+  to: Point,
+  place: number | null,
+): Tap | undefined {
+  const target = hit(scene, l, to);
+  return target !== undefined && hit(scene, l, from)?.id === target.id
+    ? tapOn(scene, target, place)
+    : undefined;
+}

@@ -1,9 +1,10 @@
 /* The widget's look: the line on its stage, its posts and the rails of the gaps between them, the
    cuts, the jumper, the stretch a goal asks in the marks' violet, the counters above, the things on
-   places — each paint of a bead, a shape or a picture and each colour's mark —, a notebook's
+   places, painted by the shared look of a thing of `drawing/things.css`, a notebook's
    letters and a supposition, and the marks of the tutor, a lesson's step and the solver — each
    move's outcome in green, amber, red or grey —, in the light theme and the dark one, which init and
    settings choose by data-theme on the root. No font is fetched: the system's own faces serve. */
+@import "../things.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -26,31 +27,6 @@
   /* The skeleton's shapes, shown before the theme is known, suit either. */
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
-  /* The things' paints, and each colour's mark in a paint that stands out on it. */
-  --thing-red: #e0453c;
-  --thing-red-mark: #ffffff;
-  --thing-orange: #f28c28;
-  --thing-orange-mark: #3d2200;
-  --thing-yellow: #f5c935;
-  --thing-yellow-mark: #3d2c00;
-  --thing-green: #2e9a52;
-  --thing-green-mark: #ffffff;
-  --thing-blue: #2f6fdc;
-  --thing-blue-mark: #ffffff;
-  --thing-purple: #8a4fd0;
-  --thing-purple-mark: #ffffff;
-  --thing-pink: #f29bc0;
-  --thing-pink-mark: #5a1235;
-  --thing-white: #fbfbf8;
-  --thing-white-edge: #9aa39d;
-  --thing-brown: #8b5a2b;
-  --thing-tan: #d9a066;
-  --thing-grey: #9aa3a8;
-  --thing-dark: #2a2f2c;
-  --thing-dark-edge: #2a2f2c;
-  --thing-skin: #f6cfa8;
-  --thing-glass: #a9d8f2;
-  --thing-shine: rgba(255, 255, 255, 0.55);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -74,30 +50,6 @@
   --letter: #a9b6ff;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
-  --thing-red: #e8584d;
-  --thing-red-mark: #ffffff;
-  --thing-orange: #f0973c;
-  --thing-orange-mark: #3d2200;
-  --thing-yellow: #e9c142;
-  --thing-yellow-mark: #3d2c00;
-  --thing-green: #3fae66;
-  --thing-green-mark: #ffffff;
-  --thing-blue: #4f86e8;
-  --thing-blue-mark: #ffffff;
-  --thing-purple: #9a6ae0;
-  --thing-purple-mark: #ffffff;
-  --thing-pink: #e895bb;
-  --thing-pink-mark: #5a1235;
-  --thing-white: #ecece6;
-  --thing-white-edge: #ecece6;
-  --thing-brown: #a06a38;
-  --thing-tan: #caa070;
-  --thing-grey: #8e979c;
-  --thing-dark: #262a28;
-  --thing-dark-edge: #8a948e;
-  --thing-skin: #e6c19c;
-  --thing-glass: #8fc3e0;
-  --thing-shine: rgba(255, 255, 255, 0.4);
   color-scheme: dark;
 }
 * {
@@ -475,119 +427,6 @@ body {
   fill: var(--goal-band);
   stroke: var(--violet);
   stroke-width: 2;
-}
-/* A thing on a place, drawn in a square of 100 scaled to its size: its strokes keep 1 CSS px at any
-   size, and a touch passes through it to the stage. A ring is a path of two circles, so the paths
-   fill by the even-odd rule. */
-.thing {
-  pointer-events: none;
-}
-.thing path {
-  fill-rule: evenodd;
-}
-.thing .p-red {
-  fill: var(--thing-red);
-}
-.thing .p-orange {
-  fill: var(--thing-orange);
-}
-.thing .p-yellow {
-  fill: var(--thing-yellow);
-}
-.thing .p-green {
-  fill: var(--thing-green);
-}
-.thing .p-blue {
-  fill: var(--thing-blue);
-}
-.thing .p-purple {
-  fill: var(--thing-purple);
-}
-.thing .p-pink {
-  fill: var(--thing-pink);
-}
-.thing .p-white {
-  fill: var(--thing-white);
-  stroke: var(--thing-white-edge);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-}
-.thing .p-brown {
-  fill: var(--thing-brown);
-}
-.thing .p-tan {
-  fill: var(--thing-tan);
-}
-.thing .p-grey {
-  fill: var(--thing-grey);
-}
-.thing .p-dark {
-  fill: var(--thing-dark);
-  stroke: var(--thing-dark-edge);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-}
-.thing .p-skin {
-  fill: var(--thing-skin);
-}
-.thing .p-glass {
-  fill: var(--thing-glass);
-}
-.thing .p-shine {
-  fill: var(--thing-shine);
-}
-.thing .m-red {
-  fill: var(--thing-red-mark);
-}
-.thing .m-orange {
-  fill: var(--thing-orange-mark);
-}
-.thing .m-yellow {
-  fill: var(--thing-yellow-mark);
-}
-.thing .m-green {
-  fill: var(--thing-green-mark);
-}
-.thing .m-blue {
-  fill: var(--thing-blue-mark);
-}
-.thing .m-purple {
-  fill: var(--thing-purple-mark);
-}
-.thing .m-pink {
-  fill: var(--thing-pink-mark);
-}
-.thing .card {
-  fill: var(--surface);
-  stroke: var(--track);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-}
-.thing .figure {
-  fill: var(--ink);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.thing .pip {
-  fill: var(--ink);
-}
-.thing .asked {
-  fill: var(--surface);
-  stroke: var(--violet);
-  stroke-width: 1.5px;
-  stroke-dasharray: 3 2;
-  vector-effect: non-scaling-stroke;
-}
-.thing .asked-sign {
-  fill: var(--violet);
-  font-weight: 700;
-}
-.thing .empty {
-  fill: none;
-  stroke: var(--track);
-  stroke-width: 1px;
-  stroke-dasharray: 3 2;
-  vector-effect: non-scaling-stroke;
 }
 :focus-visible {
   outline: 3px solid var(--violet);
