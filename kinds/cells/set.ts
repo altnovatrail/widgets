@@ -97,7 +97,9 @@ function covers<Form>(
 }
 
 const ids = (set: readonly { readonly id: string }[], placed: readonly Placed[]): string[] =>
-  placed.map((p) => (set[p.member] as { readonly id: string }).id).sort();
+  placed
+    .map((p) => (set[p.member] as { readonly id: string }).id)
+    .sort((a, b) => Number(a > b) - Number(a < b));
 
 /** The form of the key of a goal of a set's figures that fill: the parts of the figures. */
 const figureKey: Schema = {

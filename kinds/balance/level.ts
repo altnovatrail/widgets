@@ -263,7 +263,9 @@ const isCount = (n: unknown): n is number => typeof n === "number" && Number.isI
  */
 export function weigh(scene: Scene, state: unknown, move: unknown): Done {
   if (!isObject(move)) return { ok: false, reason: "not-a-move" };
-  const names = Object.keys(move).sort().join(",");
+  const names = Object.keys(move)
+    .sort((a, b) => Number(a > b) - Number(a < b))
+    .join(",");
   const taken = move.off;
   const name: Weighing | undefined =
     names === "balance,off" &&
