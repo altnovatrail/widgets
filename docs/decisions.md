@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R107.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R108.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2323,3 +2323,25 @@
 - a column's Down to the panel — Up and Down go along a column, and its first gear is lowest.
 
 — *Consequence:* `drawing/line/turn.ts`; `drawing/line/turn.test.ts`; `drawing/line/gesture.ts`; `drawing/line/box.ts`; `drawing/line/gears.ts`; `drawing/line/picture.ts`; `drawing/line/suppose.ts`; `drawing/line/showing.ts`; `drawing/line/text.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/style.css`; `drawing/line/handles.ts`; `drawing/line/handles.test.ts`; `drawing/line/sample.ts`; `drawing/line/sample.test.ts`; `drawing/line/play.engines.ts`; `drawing/line/engines.test.ts`; `kinds/line/line.handles.json`; `docs/architecture.md`.
+
+## The dice of `solids`
+
+**R107. A scene of `solids` may lay, in place of a building and its views, 1 or 2 dice, `dice`, each in view by the dots of its top, front and right, `{"id": "die", "top": 6, "front": 4, "right": 2}`, or seen from above alone by its top, `{"id": "a", "face": 5}`, with a `label` where a task names it; flat faces beside them, `faces`, each a face out of sight of a die in view, `{"id": "bottom", "of": "die", "face": "bottom", "label": "bottom"}`, "?" or its dots where `"dots": true`; and `"suppose": true`. Three goals of dice, read off the faces in sight with no search, faces across adding up to 7: `{"opposite": "bottom"}`, the dots on the flat face it names; `{"seen": true}`, the dots of every face in sight; and `{"hidden": true}`, of every face out of sight, each die in view; each key the number, met where its card is chosen, 20 at most, its witness the faces it adds up, by their parts. `{"suppose": {"face": "bottom", "dots": 3}}` keeps the dots under the state's `supposed`, the same again leaving it and any other move clearing it, and `supposition` gives the panel the faces in sight that break it. The hand of a die is not read. The schema is 1.3.**
+
+- **A scene of dice** lays no building, `beside`, `ground`, `plan`, `views`, `look` or `room`, and asks a goal of dice alone, as the lesson's fork and each task of a die lay a die and nothing of a building.
+- **A die** in view shows no two faces alike and no two that make 7; its ID begins with no `face` or `box` and ends in no face's name, so that its faces, `<id>-top`, are no flat face's part, `face-<id>`, no thing's and no other die's, as `a-top` beside `a` would be.
+- **A flat face** names the face out of sight it stands for and the die in view it is of, each once, and needs its caption, since the widget knows no language and a face beside a die has no side of the building to borrow one from. The goal of the dots across names a flat face of "?", which is where the answer will be laid.
+- **The supposition** lays dots 1 to 6 on a flat face of "?"; the faces that break it are the face across where the two do not make 7 and a face in sight of the same dots.
+
+— *Why:* spec's brief of the lesson of cubes and dice asks the dice, their flat faces, the goals of the dots across, in sight and out of sight, and the fork's supposition cleared by the next move, and leaves their forms to the kind. A goal of the dots across that names a flat face names the die and the face at once and is the face the answer and the fork's dots are laid on; with two dice, a side alone would not say which. A die seen from above alone is the task of two dice on top, which shows one face; its other faces stand on no number, so the goal of the faces out of sight needs every die in view. The keys are the tasks' own numbers, with no options, so a scene lays the key and the task's trap values as cards, as the count does, and a card's number is 20 at most. The brief asks a die whose 1, 2 and 3 turn round their corner as the module's dice do, but the topic's ten dice in view are five of each hand, the brief's fork of one of them; no goal reads the hand, so a check of it would only refuse half the topic's tasks.
+
+— *Rejected:*
+- `{"opposite": "bottom"}` as the side of the scene's one die — two dice, as a task lays, would leave it open, and no flat face would carry the answer;
+- the dots across as a goal of the fork, its box 2, 3 and 5 — the fork's question is the bottom, 1, which no card shows, and the circle after it is a mark, as the fork of views is;
+- a check of the hand of a die — five of the topic's ten dice in view would be refused, the fork's among them, for a fact no goal reads;
+- a flat face's caption from the scene's words — the words name the sides a building is seen from, and a die's bottom is none of them;
+- a supposition kept until another, as on `balance` — the brief clears it with the next move;
+- dice beside a building — no task or step lays both, and the panel's sizes are the brief's for one or the other;
+- the net of a cube and a die rolled on a path — the topic leaves them to others, and no task of grade 1 asks them.
+
+— *Consequence:* `kinds/solids/dice.ts`; `kinds/solids/count.ts`; `kinds/solids/scene.ts`; `kinds/solids/kind.ts`; `kinds/solids/schema.ts`; `kinds/solids/solids.schema.json`; `kinds/solids/kind.test.ts`; `kinds/solids/vectors/*.json`; `docs/architecture.md`.

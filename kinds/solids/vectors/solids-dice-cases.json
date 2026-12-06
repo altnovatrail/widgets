@@ -1,0 +1,163 @@
+{
+  "description": "Every supposition and its refusals on a scene of dice with no goal: a die in view, 1 dot on top, 2 on the front and 3 on the right, its bottom flat with \"?\" and its back flat with its dots laid. A supposition on the bottom replaces the one before; one on the back, whose dots are laid, is refused not-asked; on no flat face, no-face; of 7 dots or none, not-dots; with a member more, or dots that are no number, not-a-move.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      }
+    ],
+    "faces": [
+      {
+        "id": "bottom",
+        "of": "die",
+        "face": "bottom",
+        "label": "bottom"
+      },
+      {
+        "id": "back",
+        "of": "die",
+        "face": "back",
+        "label": "back",
+        "dots": true
+      }
+    ],
+    "box": [
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      }
+    ],
+    "suppose": true
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "face": "bottom",
+            "dots": 5
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "face": "bottom",
+            "dots": 5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "face": "bottom",
+            "dots": 6
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "face": "bottom",
+            "dots": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "face": "back",
+            "dots": 5
+          }
+        },
+        "refused": "not-asked"
+      },
+      {
+        "move": {
+          "suppose": {
+            "face": "left",
+            "dots": 5
+          }
+        },
+        "refused": "no-face"
+      },
+      {
+        "move": {
+          "suppose": {
+            "face": "bottom",
+            "dots": 7
+          }
+        },
+        "refused": "not-dots"
+      },
+      {
+        "move": {
+          "suppose": {
+            "face": "bottom",
+            "dots": 0
+          }
+        },
+        "refused": "not-dots"
+      },
+      {
+        "move": {
+          "suppose": {
+            "face": "bottom",
+            "dots": 2,
+            "more": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "face": "bottom",
+            "dots": "2"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": "bottom"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "6",
+          "eye": null,
+          "supposed": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

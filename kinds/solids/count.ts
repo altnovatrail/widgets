@@ -78,7 +78,7 @@ interface Beside {
 }
 
 /** A card of Pip's box, by its ID, and its number. */
-interface Card {
+export interface Card {
   readonly id: string;
   readonly number: number;
 }
@@ -127,7 +127,7 @@ export function groundErrors(
 }
 
 /** The card of a number, or the error that names what the box lacks. */
-function cardOf(cards: readonly Card[], value: number, what: string): Card | SceneError {
+export function cardOf(cards: readonly Card[], value: number, what: string): Card | SceneError {
   return (
     cards.find((card) => card.number === value) ?? {
       path: "/box",

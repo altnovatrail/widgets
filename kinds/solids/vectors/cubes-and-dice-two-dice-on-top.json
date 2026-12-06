@@ -1,0 +1,80 @@
+{
+  "description": "The task cubes-and-dice-two-dice-on-top: two dice seen from above alone, 5 dots and 6: 11 dots on top. 2, the dice, the trap counted-items-not-values, meets nothing; 11 meets the goal.",
+  "scene": {
+    "dice": [
+      {
+        "id": "a",
+        "face": 5
+      },
+      {
+        "id": "b",
+        "face": 6
+      }
+    ],
+    "box": [
+      {
+        "number": 2
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 10
+      },
+      {
+        "number": 11
+      }
+    ],
+    "goal": {
+      "seen": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "2",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "11"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "11",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "faces": {
+        "a-top": 5,
+        "b-top": 6
+      }
+    }
+  }
+}

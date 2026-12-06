@@ -5,8 +5,9 @@ import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
 import { addsOf, floorOf, hiddenOf, towersOf } from "./count.ts";
+import { breaksOf, dotsOf, isDie, outOfSight, seenOf, unseenOf } from "./dice.ts";
 import { limit, solids } from "./index.ts";
-import { eyeView, type Move, type Scene, type State } from "./kind.ts";
+import { eyeView, type Move, type Scene, type State, supposition } from "./kind.ts";
 import { schemaId, solidsSchema, version } from "./schema.ts";
 import handles from "./solids.handles.json" with { type: "json" };
 import { gridOf, makersOf, ringOf, sideView, squaresOf, topView, towerPart } from "./views.ts";
@@ -362,10 +363,16 @@ describe("the goal of a side", () => {
 
   test("refuses a goal of no member, of two, and of a building that is not true", () => {
     expect(errorsOf({ ...hana, goal: {} })).toEqual([
-      { path: "/goal", message: "one member: view, side, building, count, plan, complete" },
+      {
+        path: "/goal",
+        message: "one member: view, side, building, count, plan, complete, opposite, seen, hidden",
+      },
     ]);
     expect(errorsOf({ ...hana, goal: { side: "hana", view: "left" } })).toEqual([
-      { path: "/goal", message: "one member: view, side, building, count, plan, complete" },
+      {
+        path: "/goal",
+        message: "one member: view, side, building, count, plan, complete, opposite, seen, hidden",
+      },
     ]);
     expect(errorsOf({ ...without(hana, "building"), goal: { building: 1 } })).toContainEqual({
       path: "/goal/building",
@@ -737,6 +744,154 @@ describe("the wall", () => {
   });
 });
 
+// The fork of the lesson of cubes and dice: a die with 6 on top, 4 in front and 2 on the right, its
+// bottom flat with "?", and Pip's box of 2, 3 and 5 for the circle after it.
+const dieFork = {
+  dice: [{ id: "die", top: 6, front: 4, right: 2 }],
+  faces: [{ id: "bottom", of: "die", face: "bottom", label: "bottom" }],
+  box: [{ number: 2 }, { number: 3 }, { number: 5 }],
+  suppose: true,
+};
+
+// The task cubes-and-dice-die-bottom: the bottom across from a top of 4.
+const dieBottom = {
+  dice: [{ id: "die", top: 4, front: 1, right: 2 }],
+  faces: [{ id: "bottom", of: "die", face: "bottom", label: "bottom" }],
+  box: [{ number: 3 }, { number: 4 }],
+  goal: { opposite: "bottom" },
+};
+
+describe("the dice", () => {
+  const die = { id: "die", label: null, shows: { top: 6, front: 4, right: 2 } };
+
+  test("read a face out of sight off the one across, and a die's faces by no two alike or across", () => {
+    expect(outOfSight.map((face) => dotsOf(die, face))).toEqual([1, 3, 5]);
+    expect(dotsOf(die, "front")).toBe(4);
+    expect(isDie(6, 4, 2)).toBe(true);
+    expect(isDie(6, 1, 2)).toBe(false);
+    expect(isDie(3, 3, 2)).toBe(false);
+    expect(seenOf([die, { id: "b", label: null, shows: { top: 5 } }])).toEqual({
+      "die-top": 6,
+      "die-front": 4,
+      "die-right": 2,
+      "b-top": 5,
+    });
+    expect(unseenOf([die])).toEqual({ "die-bottom": 1, "die-back": 3, "die-left": 5 });
+  });
+
+  test("ring the face across that makes no 7 with the dots supposed, and a face of the same dots", () => {
+    expect(breaksOf(die, "bottom", 3)).toEqual(["die-top"]);
+    expect(breaksOf(die, "bottom", 6)).toEqual(["die-top"]);
+    expect(breaksOf(die, "bottom", 4)).toEqual(["die-top", "die-front"]);
+    expect(breaksOf(die, "bottom", 1)).toEqual([]);
+    expect(breaksOf(die, "left", 5)).toEqual([]);
+  });
+
+  test("lay each option of the fork on the bottom, the next move clearing it", () => {
+    const scene = read(dieFork);
+    const start = solids.start(scene);
+    expect(start).toEqual({ painted: {}, chosen: null, eye: null, supposed: null });
+    expect(supposition(scene, start)).toBeNull();
+    const laid = (dots: number) => {
+      const played = solids.play(scene, start, { suppose: { face: "bottom", dots } }, at);
+      return played.ok ? supposition(scene, played.state) : undefined;
+    };
+    expect(laid(3)).toEqual({ face: "face-bottom", dots: 3, breaks: ["die-top"] });
+    expect(laid(6)).toEqual({ face: "face-bottom", dots: 6, breaks: ["die-top"] });
+    expect(laid(1)).toEqual({ face: "face-bottom", dots: 1, breaks: [] });
+    const supposed = { ...start, supposed: { face: "bottom", dots: 3 } };
+    expect(solids.play(scene, supposed, { choose: "3" }, at)).toEqual({
+      ok: true,
+      state: { ...start, chosen: "3" },
+    });
+    expect(solids.moves(scene, start)).toEqual([
+      { choose: "2" },
+      { choose: "3" },
+      { choose: "5" },
+      ...[1, 2, 3, 4, 5, 6].map((dots) => ({ suppose: { face: "bottom", dots } })),
+    ]);
+    const graph = stateGraph(solids, dieFork, "0");
+    expect(graph.ok && graph.graph.nodes.length).toBe(7 * 4);
+  });
+
+  test("refuse a state whose supposition is none the scene may lay", () => {
+    const scene = read(dieFork);
+    const start = solids.start(scene);
+    for (const supposed of [
+      { face: "top", dots: 3 },
+      { face: "bottom", dots: 7 },
+      { dots: 3, face: "bottom" },
+      { face: "bottom", dots: 3, more: 1 },
+      "bottom",
+    ]) {
+      expect(
+        solids.play(scene, { ...start, supposed } as unknown as State, { choose: "2" }, at),
+      ).toEqual({ ok: false, reason: "not-a-state" });
+    }
+    const plain = read(dieBottom);
+    expect(
+      solids.play(plain, { ...solids.start(plain), supposed: null }, { choose: "3" }, at),
+    ).toEqual({ ok: false, reason: "not-a-state" });
+    expect(supposition(plain, solids.start(plain))).toBeNull();
+  });
+
+  test("ask the dots across, in sight or out of it, as a card's number", () => {
+    const scene = read(dieBottom);
+    expect(solids.asks?.(scene)).toEqual({
+      key: "value",
+      value: 3,
+      witness: { faces: { "die-top": 4 } },
+    });
+    expect(solids.meets(scene, { ...solids.start(scene), chosen: "3" })).toBe(true);
+    expect(errorsOf({ ...dieBottom, box: [{ number: 4 }] })).toEqual([
+      { path: "/box", message: "a card of the dots, 3" },
+    ]);
+    expect(errorsOf({ ...dieBottom, goal: { opposite: "top" } })).toEqual([
+      { path: "/goal/opposite", message: "a flat face of the scene" },
+    ]);
+  });
+
+  test("refuse dice beside a building, and a goal, a flat face or a supposition without what it needs", () => {
+    expect(errorsOf({ ...riddle, goal: { seen: true } })).toEqual([
+      { path: "", message: 'the member "dice" is missing: the goal reads their faces' },
+    ]);
+    expect(errorsOf({ ...riddle, goal: undefined, faces: dieBottom.faces })).toEqual([
+      { path: "", message: 'the member "dice" is missing: a flat face is a die\'s' },
+    ]);
+    expect(errorsOf({ ...without(dieFork, "faces") })).toEqual([
+      { path: "", message: 'the member "faces" is missing: a supposition lays dots on one' },
+    ]);
+    expect(errorsOf({ ...dieBottom, room: ["plan"], look: "q", goal: { building: true } })).toEqual(
+      [
+        { path: "/look", message: "no building, views or room: the scene lays dice" },
+        { path: "/room", message: "no building, views or room: the scene lays dice" },
+        { path: "/goal", message: "a goal of dice: opposite, seen, hidden" },
+      ],
+    );
+    expect(
+      errorsOf({
+        ...dieBottom,
+        dice: [
+          { id: "die", top: 4, front: 1, right: 2 },
+          { id: "c", face: 1 },
+        ],
+        faces: [{ ...dieBottom.faces[0], of: "c" }],
+      }),
+    ).toEqual([{ path: "/faces/0/of", message: "a die in view, its three faces in sight" }]);
+    expect(errorsOf({ ...dieBottom, plan: 1, goal: { side: "x" } })).toEqual([
+      { path: "/plan", message: "no building, views or room: the scene lays dice" },
+      { path: "/goal", message: "a goal of dice: opposite, seen, hidden" },
+    ]);
+    expect(errorsOf({ ...dieBottom, dice: [{ id: "box", face: 1 }], faces: undefined })).toEqual([
+      {
+        path: "/dice/0/id",
+        message: "an ID that begins with no face or box and ends in no face's name",
+      },
+      { path: "/goal/opposite", message: "a flat face of the scene" },
+    ]);
+  });
+});
+
 describe("the limits", () => {
   test("hold a task's grid of nine squares beside five pictures, and refuse a second grid", () => {
     const task = {
@@ -1080,6 +1235,92 @@ describe("the schema", () => {
       true,
       false,
     ],
+    ["the fork of dice", dieFork, true, true],
+    ["the dots across", dieBottom, true, true],
+    [
+      "dice seen from above alone, the dots in sight",
+      {
+        dice: [
+          { id: "a", face: 5 },
+          { id: "b", face: 6, label: "B" },
+        ],
+        box: [{ number: 11 }],
+        goal: { seen: true },
+      },
+      true,
+      true,
+    ],
+    ["a die alone", { dice: [{ id: "die", top: 1, front: 2, right: 3 }] }, true, true],
+    ["dice and a building", { ...dieBottom, building: { rows: [[1]] } }, false, false],
+    [
+      "dice and a view",
+      { ...dieBottom, views: [{ id: "q", from: "front", ask: true }] },
+      false,
+      false,
+    ],
+    ["dice and room", { ...dieBottom, room: ["plan"] }, false, false],
+    ["dice and the goal of a building", { ...dieBottom, goal: { building: true } }, false, false],
+    ["dice and the count", { ...dieBottom, goal: { count: true } }, false, false],
+    ["a goal of dice with no dice", { ...riddle, goal: { hidden: true } }, false, false],
+    [
+      "a flat face with no dice",
+      { ...riddle, goal: undefined, faces: dieBottom.faces },
+      false,
+      false,
+    ],
+    ["a supposition with no flat face", without(dieFork, "faces"), false, false],
+    ["a supposition that is not", { ...dieFork, suppose: false }, false, false],
+    ["three dice", { dice: [1, 2, 3].map((face) => ({ id: `d${face}`, face })) }, false, false],
+    ["a die of a face and a front", { dice: [{ id: "a", face: 1, front: 2 }] }, false, false],
+    ["a die of two faces", { dice: [{ id: "a", top: 1, front: 2 }] }, false, false],
+    ["a die whose ID begins as a face's", { dice: [{ id: "face-a", face: 1 }] }, false, false],
+    [
+      "a die whose ID is another's face",
+      {
+        dice: [
+          { id: "a", top: 1, front: 2, right: 3 },
+          { id: "a-top", face: 5 },
+        ],
+      },
+      false,
+      false,
+    ],
+    [
+      "the dots out of sight of a die seen from above alone",
+      { dice: [{ id: "a", face: 5 }], box: [{ number: 16 }], goal: { hidden: true } },
+      false,
+      false,
+    ],
+    [
+      "a flat face in sight",
+      { ...dieBottom, faces: [{ ...dieBottom.faces[0], face: "top" }] },
+      false,
+      false,
+    ],
+    [
+      "a flat face of no caption",
+      { ...dieBottom, faces: [without(dieBottom.faces[0] as object, "label")] },
+      false,
+      false,
+    ],
+    [
+      "a die of two faces across",
+      { ...dieBottom, dice: [{ id: "die", top: 4, front: 3, right: 2 }] },
+      true,
+      false,
+    ],
+    [
+      "a flat face given twice",
+      { ...dieBottom, faces: [dieBottom.faces[0], { ...dieBottom.faces[0], id: "b" }] },
+      true,
+      false,
+    ],
+    [
+      "the dots of a face laid asked",
+      { ...dieBottom, faces: [{ ...dieBottom.faces[0], dots: true }] },
+      true,
+      false,
+    ],
   ];
 
   test.each(samples)("takes %s as the kind reads it", (_name, scene, schema, kind) => {
@@ -1094,7 +1335,7 @@ describe("the schema", () => {
       expect(stateValid(node.state), JSON.stringify(node.state)).toBe(true);
     }
     expect(graph.ok && graph.graph.nodes.length).toBe(2 ** 9 * 4);
-    for (const input of [plan, wall, riddle]) {
+    for (const input of [plan, wall, riddle, dieFork, dieBottom]) {
       const counted = stateGraph(solids, input, "0");
       for (const node of counted.ok ? counted.graph.nodes : []) {
         expect(stateValid(node.state), JSON.stringify(node.state)).toBe(true);
@@ -1121,6 +1362,10 @@ describe("the schema", () => {
       { choose: "a", paint: "view-front-1-1" },
       { choose: "a", more: 1 },
       { paint: `view-${"a".repeat(13)}-1-1` },
+      { suppose: { face: "bottom", dots: 0 } },
+      { suppose: { face: "bottom", dots: 1, more: 1 } },
+      { suppose: { dots: 1 } },
+      { suppose: "bottom" },
     ] as Move[]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
     }
@@ -1133,6 +1378,9 @@ describe("the schema", () => {
       { painted: {}, chosen: null, eye: null, filled: { "back-9": 1 } },
       { painted: {}, chosen: null, eye: null, added: { "front-1": 0 } },
       { painted: {}, chosen: null, eye: null, added: { "back-1": 1 } },
+      { painted: {}, chosen: null, eye: null, supposed: { face: "bottom", dots: 7 } },
+      { painted: {}, chosen: null, eye: null, supposed: { face: "bottom" } },
+      { painted: {}, chosen: null, eye: null, supposed: { face: "bottom", dots: 1, more: 1 } },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }

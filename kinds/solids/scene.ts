@@ -6,14 +6,17 @@
 // pictures of the building, sides, other buildings and number cards; the scene's words for the
 // arrow and the captions, since the widget knows no language; the views and the plan the panel
 // keeps room for; the view the eye's view is laid beside where the scene lets the building be
-// looked at from a side; and at most one goal: which picture shows the building from a side or
-// from above, which side a view is seen from, which building gives every view the scene lays — a
-// scene of that goal lays no building, its views standing for it —, how many cubes there are, the
-// plan filled, or how many cubes make the row a wall. The reading refuses what the schema cannot
-// say — rows of unlike lengths, more cubes than the kind's limit, an ID given twice, two things
-// alike, a view given from a side that is not the building's from it, a floor the statement's
-// ground does not tell, a wall the row cannot become, a goal no thing of the box answers, or two
-// do — and never takes what the schema refuses.
+// looked at from a side; or, in place of a building, dice standing still with flat faces beside
+// them, "?" or their dots, and the supposition of dots on a flat face; and at most one goal: which
+// picture shows the building from a side or from above, which side a view is seen from, which
+// building gives every view the scene lays — a scene of that goal lays no building, its views
+// standing for it —, how many cubes there are, the plan filled, how many cubes make the row a
+// wall, or the dots across from a face, in sight or out of it. The reading refuses what the schema
+// cannot say — rows of unlike lengths, more cubes than the kind's limit, an ID given twice, two
+// things alike, a view given from a side that is not the building's from it, a floor the
+// statement's ground does not tell, a wall the row cannot become, a die that shows two faces alike
+// or across, a goal no thing of the box answers, or two do — and never takes what the schema
+// refuses.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength, maxWords } from "../line/things.js";
@@ -26,6 +29,18 @@ import {
   type Wall,
   wallOf,
 } from "./count.js";
+import {
+  type DiceGoal,
+  type Die,
+  type Dotted,
+  dottedOf,
+  type Face,
+  inView,
+  isDie,
+  maxDots,
+  type OutOfSight,
+  outOfSight,
+} from "./dice.js";
 import { type From, froms, makersOf, type Rows, sideView, topView } from "./views.js";
 
 /** The most rows of a building, from the back, and the most places in a row. */
@@ -54,6 +69,17 @@ export type RoomName = (typeof roomNames)[number];
  * tower of it, "<id>-front-1", is the part of a view, a thing of the box or a square of the plan.
  */
 export const besideIdStart = /^(view|box|plan)(-|$)/;
+
+/** The most dice a scene lays, and the most flat faces beside them: each face of each out of sight. */
+export const maxDice = 2;
+export const maxFaces = maxDice * outOfSight.length;
+
+/**
+ * What a die's ID may not be: one that begins as the other parts of its panel, so that no face of
+ * it, "<id>-top", is the part of a flat face or of a thing of the box; or one that ends in a face's
+ * name, so that no die is a face of another, "a-top" beside "a".
+ */
+export const dieIdRefused = /^(face|box)(-|$)|-(top|front|right|bottom|back|left)$/;
 
 /** A square of a building's floor, by its tower's part, as the statement names the ground. */
 export const squarePattern = new RegExp(`^(back|front)-[1-${maxPlaces}]$`);
@@ -96,7 +122,8 @@ export type Thing =
 
 /**
  * Which picture shows a side; which side a view given is seen from; which building it is; how many
- * cubes there are; the plan filled; how many cubes make the row a wall, given or a building beside.
+ * cubes there are; the plan filled; how many cubes make the row a wall, given or a building beside;
+ * the dots across from a face in sight, on the faces in sight, or on those out of sight.
  */
 export type Goal =
   | { readonly view: From }
@@ -104,16 +131,22 @@ export type Goal =
   | { readonly building: true }
   | { readonly count: true }
   | { readonly plan: true }
-  | { readonly complete: Wall | { readonly to: string } };
+  | { readonly complete: Wall | { readonly to: string } }
+  | DiceGoal;
+
+/** The goals of dice, which a scene of dice alone asks. */
+const diceGoals = ["opposite", "seen", "hidden"] as const;
 
 /**
  * What makes the answer's view, or each view of the answer's building, by the view's ID; or what
- * shows a number: each tower's cubes and the cubes hidden, or what each tower of a wall needs.
+ * shows a number: each tower's cubes and the cubes hidden, what each tower of a wall needs, or the
+ * dots of each face the number adds up.
  */
 export type Witness =
   | ReturnType<typeof makersOf>
   | { readonly views: Readonly<Record<string, ReturnType<typeof makersOf>>> }
-  | Counted["witness"];
+  | Counted["witness"]
+  | Dotted["witness"];
 
 /** A building beside the building, by an ID of its own, with its caption. */
 export interface Building {
@@ -123,8 +156,13 @@ export interface Building {
 }
 
 export interface Scene {
-  /** The building's towers; null where the goal asks which building it is. */
+  /** The building's towers; null where the goal asks which building it is, or the scene lays dice. */
   readonly rows: Rows | null;
+  /** The dice the scene lays in place of a building, and the flat faces beside them. */
+  readonly dice: readonly Die[];
+  readonly faces: readonly Face[];
+  /** Whether a supposition lays dots on a flat face, as a fork's options play it. */
+  readonly suppose: boolean;
   /** The building's caption, where the scene gives one. */
   readonly label: string | null;
   readonly beside: readonly Building[];
@@ -262,6 +300,95 @@ function readGround(value: unknown, errors: SceneError[]): "row" | string[] | un
     } else squares.push(square);
   });
   return errors.length > before ? undefined : squares;
+}
+
+const dots = (value: unknown, path: string, errors: SceneError[]) =>
+  integer(value, path, errors, 1, maxDots);
+
+/**
+ * A die, in view by the dots of its top, front and right, or seen from above alone by its face's,
+ * with its caption; three faces in sight alike or across are no die's.
+ */
+function readDie(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  taken: Set<string>,
+): Die | undefined {
+  const above = isObject(value) && Object.hasOwn(value, "face");
+  const o = object(value, path, errors, above ? ["id", "face"] : ["id", "top", "front", "right"], [
+    "label",
+  ]);
+  if (o === undefined) return undefined;
+  const before = errors.length;
+  const id = readId(o.id, pointer(path, "id"), errors, taken);
+  if (id !== undefined && dieIdRefused.test(id)) {
+    errors.push({
+      path: pointer(path, "id"),
+      message: "an ID that begins with no face or box and ends in no face's name",
+    });
+  }
+  const label =
+    o.label === undefined ? null : (readWords(o.label, pointer(path, "label"), errors) ?? null);
+  if (above) {
+    const top = dots(o.face, pointer(path, "face"), errors);
+    return errors.length > before || id === undefined || top === undefined
+      ? undefined
+      : { id, label, shows: { top } };
+  }
+  const [top, front, right] = (["top", "front", "right"] as const).map((face) =>
+    dots(o[face], pointer(path, face), errors),
+  );
+  if (errors.length > before || id === undefined) return undefined;
+  if (!isDie(top as number, front as number, right as number)) {
+    errors.push({ path, message: "three faces of a die: no two alike, and no two that make 7" });
+    return undefined;
+  }
+  return { id, label, shows: { top, front, right } as Die["shows"] };
+}
+
+function readDice(value: unknown, errors: SceneError[], taken: Set<string>): Die[] {
+  return (array(value, "/dice", errors, 1, maxDice) ?? []).flatMap(
+    (item, i) => readDie(item, pointer("/dice", i), errors, taken) ?? [],
+  );
+}
+
+/**
+ * The flat faces beside the dice: each a face out of sight of a die in view, once. A face of a die
+ * the scene lays but the reading refused has that die's error alone.
+ */
+function readFaces(
+  value: unknown,
+  errors: SceneError[],
+  taken: Set<string>,
+  dice: readonly Die[],
+  refused: (id: string) => boolean,
+): Face[] {
+  const faces: Face[] = [];
+  (array(value, "/faces", errors, 1, maxFaces) ?? []).forEach((item, i) => {
+    const at = pointer("/faces", i);
+    const o = object(item, at, errors, ["id", "of", "face", "label"], ["dots"]);
+    if (o === undefined) return;
+    const before = errors.length;
+    const id = readId(o.id, pointer(at, "id"), errors, taken);
+    const of = string(o.of, pointer(at, "of"), errors, idPattern, idWhat);
+    const face = string(o.face, pointer(at, "face"), errors, outOfSight, "bottom, back or left");
+    const label = readWords(o.label, pointer(at, "label"), errors);
+    if (o.dots !== undefined && o.dots !== true) {
+      errors.push({ path: pointer(at, "dots"), message: "true" });
+    }
+    if (errors.length > before || id === undefined || label === undefined) return;
+    if (refused(of as string)) return;
+    const die = dice.find((d) => d.id === of);
+    if (die === undefined || !inView(die)) {
+      errors.push({ path: pointer(at, "of"), message: "a die in view, its three faces in sight" });
+    } else if (faces.some((f) => f.of === of && f.face === face)) {
+      errors.push({ path: at, message: "this face of the die is given twice" });
+    } else {
+      faces.push({ id, of: of as string, face: face as OutOfSight, label, dots: o.dots === true });
+    }
+  });
+  return faces;
 }
 
 /** A picture's columns from a side, or its rows of squares from above, as the schema bounds them. */
@@ -474,7 +601,7 @@ function readName(value: unknown, path: string, errors: SceneError[]): string | 
 }
 
 function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
-  const names = ["view", "side", "building", "count", "plan", "complete"] as const;
+  const names = ["view", "side", "building", "count", "plan", "complete", ...diceGoals] as const;
   const g = object(value, "/goal", errors, [], names);
   if (g === undefined) return undefined;
   const [name] = Object.keys(g);
@@ -486,16 +613,17 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
     const from = string(g.view, "/goal/view", errors, froms, "a side or above");
     return from === undefined ? undefined : { view: from as From };
   }
-  if (g.side !== undefined) {
-    const id = readName(g.side, "/goal/side", errors);
-    return id === undefined ? undefined : { side: id };
+  for (const named of ["side", "opposite"] as const) {
+    if (g[named] === undefined) continue;
+    const id = readName(g[named], pointer("/goal", named), errors);
+    return id === undefined ? undefined : ({ [named]: id } as Goal);
   }
   if (g.complete !== undefined) return readComplete(g.complete, errors);
   if (g[name as string] !== true) {
     errors.push({ path: pointer("/goal", name as string), message: "true" });
     return undefined;
   }
-  return { [name as "building" | "count" | "plan"]: true } as Goal;
+  return { [name as "building" | "count" | "plan" | "seen" | "hidden"]: true } as Goal;
 }
 
 /** A wall the goal asks, of a length and a height, or a building beside's by its ID. */
@@ -591,6 +719,60 @@ function countedOf(
   return "path" in made ? made : { answer: made.counted, wall: made.wall };
 }
 
+/** The members of a building and its views, which a scene of dice lays none of. */
+const buildingMembers = ["building", "beside", "ground", "plan", "views", "look", "room"] as const;
+
+/**
+ * The dice, their flat faces and the supposition a scene of dice lays, or none on a scene of a
+ * building, where the dice, a goal of dice, a flat face or a supposition is missing what it needs.
+ */
+function readDiceMembers(
+  o: Readonly<Record<string, unknown>>,
+  goal: Goal | null,
+  errors: SceneError[],
+): Pick<Scene, "dice" | "faces" | "suppose"> {
+  const missing = (member: string, why: string) =>
+    errors.push({ path: "", message: `the member "${member}" is missing: ${why}` });
+  const ofDice = o.dice !== undefined;
+  if (ofDice) {
+    for (const member of buildingMembers.filter((m) => m in o)) {
+      errors.push({
+        path: `/${member}`,
+        message: "no building, views or room: the scene lays dice",
+      });
+    }
+    if (goal !== null && !diceGoals.some((name) => name in goal)) {
+      errors.push({ path: "/goal", message: `a goal of dice: ${diceGoals.join(", ")}` });
+    }
+  } else if (goal !== null && diceGoals.some((name) => name in goal)) {
+    missing("dice", "the goal reads their faces");
+  }
+  if (!ofDice && o.faces !== undefined) missing("dice", "a flat face is a die's");
+  if (o.suppose !== undefined && o.suppose !== true) {
+    errors.push({ path: "/suppose", message: "true" });
+  }
+  if (o.suppose === true && o.faces === undefined)
+    missing("faces", "a supposition lays dots on one");
+  if (!ofDice) return { dice: [], faces: [], suppose: false };
+  const taken = new Set<string>();
+  const dice = readDice(o.dice, errors, taken);
+  const laid = (Array.isArray(o.dice) ? o.dice : []).map((d) => (isObject(d) ? d.id : undefined));
+  const refused = (id: string) => laid.includes(id) && !dice.some((d) => d.id === id);
+  const faces = o.faces === undefined ? [] : readFaces(o.faces, errors, taken, dice, refused);
+  if (goal !== null && "opposite" in goal) {
+    const face = faces.find((f) => f.id === goal.opposite);
+    const named = (Array.isArray(o.faces) ? o.faces : []).some(
+      (f) => isObject(f) && f.id === goal.opposite,
+    );
+    if (face === undefined && !named) {
+      errors.push({ path: "/goal/opposite", message: "a flat face of the scene" });
+    } else if (face?.dots === true) {
+      errors.push({ path: "/goal/opposite", message: 'a flat face with "?": its dots are asked' });
+    }
+  }
+  return { dice, faces, suppose: o.suppose === true };
+}
+
 /**
  * A scene of the kind, or every error it names. A view or a side of the box with no label of its
  * own takes its caption from the scene's words, which must give it; a goal needs Pip's box, and
@@ -598,14 +780,17 @@ function countedOf(
  * each given from a side named or from above, stand for it. The view the eye's view is laid beside
  * is a view given from a side of the building the scene lays. The count and the plan rest on the
  * ground the statement names, the plan on a scene that lays it, and every number a goal asks on a
- * card of the box.
+ * card of the box. A scene of dice lays no building and asks a goal of dice alone.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
   const members = ["building", "beside", "ground", "plan", "views", "box", "words", "room"];
-  const o = object(input, "", errors, [], [...members, "look", "goal"]);
+  const more = ["dice", "faces", "suppose", "look", "goal"];
+  const o = object(input, "", errors, [], [...members, ...more]);
   if (o === undefined) return { ok: false, errors };
-  const ofBuilding = isObject(o.goal) && o.goal.building === true;
+  const ofDice = o.dice !== undefined;
+  const ofBuilding = !ofDice && isObject(o.goal) && o.goal.building === true;
+  const noBuilding = ofDice || ofBuilding;
   let rows: Rows | null | undefined = null;
   let label: string | null = null;
   if (ofBuilding) {
@@ -615,7 +800,7 @@ export function readScene(input: unknown): Read<Scene> {
         message: "no building: the goal asks which building it is",
       });
     }
-  } else {
+  } else if (!ofDice) {
     const building =
       o.building === undefined ? undefined : readBuilding(o.building, "/building", errors, null);
     rows = building?.rows;
@@ -624,14 +809,15 @@ export function readScene(input: unknown): Read<Scene> {
       errors.push({ path: "", message: 'the member "building" is missing' });
     }
   }
-  const beside = o.beside === undefined || ofBuilding ? [] : readBeside(o.beside, errors);
+  const beside = o.beside === undefined || noBuilding ? [] : readBeside(o.beside, errors);
   const ground =
-    o.ground === undefined || ofBuilding ? null : (readGround(o.ground, errors) ?? null);
-  if (o.plan !== undefined && o.plan !== true) errors.push({ path: "/plan", message: "true" });
-  const plan = o.plan === true && !ofBuilding;
+    o.ground === undefined || noBuilding ? null : (readGround(o.ground, errors) ?? null);
+  if (o.plan !== undefined && o.plan !== true && !ofDice)
+    errors.push({ path: "/plan", message: "true" });
+  const plan = o.plan === true && !noBuilding;
   const views: View[] = [];
   const captions: [View, string][] = [];
-  if (o.views !== undefined) {
+  if (o.views !== undefined && !ofDice) {
     const taken = new Set<string>();
     (array(o.views, "/views", errors, 1, maxViews) ?? []).forEach((item, i) => {
       const view = readView(item, pointer("/views", i), errors, taken, rows ?? undefined);
@@ -642,7 +828,7 @@ export function readScene(input: unknown): Read<Scene> {
   }
   const words = o.words === undefined ? {} : readAllWords(o.words, errors);
   const box = o.box === undefined ? [] : readBox(o.box, errors, words);
-  const room = o.room === undefined ? [] : readRoom(o.room, errors);
+  const room = o.room === undefined || ofDice ? [] : readRoom(o.room, errors);
   for (const [view, path] of captions) {
     const from = fromOf(view);
     if (view.label === null && from !== null && words[from] === undefined) {
@@ -659,7 +845,7 @@ export function readScene(input: unknown): Read<Scene> {
   const laid = (Array.isArray(o.views) ? o.views : []).map((v) => (isObject(v) ? v.id : undefined));
   const refused = (id: string) => laid.includes(id) && !views.some((v) => v.id === id);
   let look: string | null = null;
-  if (o.look !== undefined) {
+  if (o.look !== undefined && !ofDice) {
     const id = readName(o.look, "/look", errors);
     const view = views.find((v) => v.id === id);
     if (id !== undefined && !refused(id)) {
@@ -669,7 +855,8 @@ export function readScene(input: unknown): Read<Scene> {
     }
   }
   const goal = o.goal === undefined ? null : (readGoal(o.goal, errors) ?? null);
-  if (goal !== null && "side" in goal && !refused(goal.side)) {
+  const { dice, faces, suppose } = readDiceMembers(o, goal, errors);
+  if (goal !== null && "side" in goal && !refused(goal.side) && !ofDice) {
     const view = views.find((v) => v.id === goal.side);
     if (view === undefined || !("shows" in view) || view.from !== null) {
       errors.push({
@@ -687,17 +874,26 @@ export function readScene(input: unknown): Read<Scene> {
   const missing = (member: string, why: string) =>
     errors.push({ path: "", message: `the member "${member}" is missing: ${why}` });
   if (plan && o.ground === undefined) missing("ground", "the plan frames it");
-  if (goal !== null && "count" in goal && o.ground === undefined) {
+  if (goal !== null && "count" in goal && o.ground === undefined && !ofDice) {
     missing("ground", "the count rests on it");
   }
-  if (goal !== null && "plan" in goal && !plan) missing("plan", "the goal asks it filled");
+  if (goal !== null && "plan" in goal && !plan && !ofDice)
+    missing("plan", "the goal asks it filled");
   if (rows !== null && rows !== undefined && ground !== null) {
     errors.push(...groundErrors(ground, rows, beside));
   }
   if (errors.length > 0 || rows === undefined) return { ok: false, errors };
   let answer: Scene["answer"] = null;
   let wall: Wall | null = null;
-  if (goal !== null && rows !== null && ("count" in goal || "plan" in goal || "complete" in goal)) {
+  if (goal !== null && ofDice) {
+    const found = dottedOf(goal as DiceGoal, dice, faces, cardsOf(box), maxCard);
+    if ("path" in found) return { ok: false, errors: [found] };
+    answer = found;
+  } else if (
+    goal !== null &&
+    rows !== null &&
+    ("count" in goal || "plan" in goal || "complete" in goal)
+  ) {
     const found = countedOf(goal, rows, beside, box);
     if ("path" in found) return { ok: false, errors: [found] };
     ({ answer, wall } = found);
@@ -707,5 +903,5 @@ export function readScene(input: unknown): Read<Scene> {
     answer = found;
   }
   const scene = { rows, label, beside, ground, plan, views, box, words, room, look, goal, wall };
-  return { ok: true, scene: { ...scene, answer } };
+  return { ok: true, scene: { ...scene, dice, faces, suppose, answer } };
 }

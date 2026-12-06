@@ -1,0 +1,79 @@
+{
+  "description": "The task cubes-and-dice-omar-sees-dots: a die in view, 6 dots on top, 4 on the front and 5 on the right: 15 dots in sight. 3, the faces, the trap counted-items-not-values, meets nothing; 15 meets the goal.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 6,
+        "front": 4,
+        "right": 5
+      }
+    ],
+    "box": [
+      {
+        "number": 3
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 10
+      },
+      {
+        "number": 11
+      },
+      {
+        "number": 15
+      }
+    ],
+    "goal": {
+      "seen": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "15"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "15",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "faces": {
+        "die-top": 6,
+        "die-front": 4,
+        "die-right": 5
+      }
+    }
+  }
+}
