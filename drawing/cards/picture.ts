@@ -1,6 +1,6 @@
 // What a card of cards shows, worked out from the scene alone: a creature drawn from the signs it
-// knows — its body in its colour with a shade, a pattern, its eyes, horns, a hat, its legs — as
-// shapes in a square of 100 by 100, the values of every other sign written under it as words; a
+// knows — its body in its colour with a shade, a pattern, its eyes, horns, a hat, its legs, a tail —
+// as shapes in a square of 100 by 100, the values of every other sign written under it as words; a
 // card of a task, its statement's text alone in a frame; and the boxes of both at an iPad's width
 // and a phone's. Nothing here names the DOM: the shapes and the lines are laid by the drawing.
 
@@ -17,7 +17,7 @@ export function device(width: number): Device {
 }
 
 /** The colours a creature's body takes, each a token of the look in either theme. */
-export const COLOURS = ["blue", "pink", "yellow", "purple", "green", "orange"] as const;
+export const COLOURS = ["blue", "pink", "yellow", "purple", "green", "orange", "red"] as const;
 
 /** A body's colour; plain where the card gives no colour the picture knows. */
 export type Colour = (typeof COLOURS)[number] | "plain";
@@ -26,6 +26,7 @@ export type Colour = (typeof COLOURS)[number] | "plain";
 export type Look =
   | "ground"
   | "leg"
+  | "tail"
   | "horn"
   | "shade"
   | "body"
@@ -70,7 +71,8 @@ const KNOWN: ReadonlyMap<string, readonly string[]> = new Map<string, readonly s
   ["eyes", ["1", "2", "3"]],
   ["horns", ["no", "yes"]],
   ["hat", ["no", "yes"]],
-  ["legs", ["2", "3"]],
+  ["legs", ["2", "3", "4"]],
+  ["tail", ["no", "yes"]],
 ]);
 
 /** A creature: its colour, its shapes back to front, and the words of what they do not show. */
@@ -103,7 +105,21 @@ const rect = (look: Look, x: number, y: number, width: number, height: number, r
 // The body's ellipse and its shade's, a little larger and lower, so the shade shows as a crescent
 // under it; every stripe and spot lies within the body at its height.
 const BODY = { cx: 50, cy: 57, rx: 30, ry: 25.5 } as const;
-const LEGS: Readonly<Record<string, readonly number[]>> = { "2": [34, 56], "3": [28.5, 45, 61.5] };
+// The legs by their left sides: four are narrower and start higher under the body, so that the
+// outer two join it where it curves up and a gap still shows between two at a phone's size.
+const LEGS: Readonly<
+  Record<string, { readonly at: readonly number[]; readonly width: number; readonly top: number }>
+> = {
+  "2": { at: [34, 56], width: 10, top: 78 },
+  "3": { at: [28.5, 45, 61.5], width: 10, top: 78 },
+  "4": { at: [25, 39, 53, 67], width: 8, top: 74 },
+};
+// A tail from behind the body out to its side and up, its end past the body at every size.
+const TAIL: Shape = {
+  shape: "path",
+  look: "tail",
+  d: "M68 75Q99 77 96 46Q95 35 88 37Q84 39 86 46Q89 64 68 62Z",
+};
 const EYES: Readonly<Record<string, readonly number[]>> = {
   "1": [50],
   "2": [41, 59],
@@ -150,8 +166,13 @@ export function creature(scene: Scene, card: Card): Creature {
   const colour = (known(card, "colour") ?? "plain") as Colour;
   const pattern = known(card, "pattern");
   const shapes: Shape[] = [ellipse("ground", 50, 94, 26, 3.5)];
-  for (const x of LEGS[known(card, "legs") ?? ""] ?? [])
-    shapes.push(rect("leg", x, 78, 10, 16, 4.5));
+  const legs = LEGS[known(card, "legs") ?? ""];
+  if (legs !== undefined) {
+    const round = Math.min(4.5, legs.width / 2);
+    for (const x of legs.at)
+      shapes.push(rect("leg", x, legs.top, legs.width, 94 - legs.top, round));
+  }
+  if (known(card, "tail") === "yes") shapes.push(TAIL);
   if (known(card, "horns") === "yes") shapes.push(...HORNS);
   shapes.push(ellipse("shade", BODY.cx, BODY.cy + 3, BODY.rx + 1, BODY.ry + 1.5));
   shapes.push(ellipse("body", BODY.cx, BODY.cy, BODY.rx, BODY.ry));

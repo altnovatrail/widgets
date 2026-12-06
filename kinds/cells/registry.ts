@@ -44,7 +44,7 @@ import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 import { tangram, tangramFill } from "./tangram.js";
 
 export const registry: Registry = {
-  version: "3.18",
+  version: "3.19",
   operations: [
     fold,
     paint,

@@ -22,20 +22,19 @@ import type { Direction } from "./path.js";
 /**
  * The pictures beyond a line's that the things in cells of the course's first grade draw: the fruit,
  * the food, the stickers, the toys, the vegetables, the animals, the clothes, the things of a
- * cupboard and the vehicles of the topic of positions, the insects, the plants and the places of a
- * map that the strips of arrows of the topics of paths and positions pass, and the clothes, the
- * small things and the aeroplane of the topic of rows and columns. They have no
- * figures yet: the drawing of things in cells draws them, and a line's set then takes them, so
- * that the two kinds share one set.
+ * cupboard and the vehicles of the topic of positions, the ladybird, the snail, the plants and the
+ * landmarks of a map — a tree, a snowman, the moon — that the strips of arrows of the topics of
+ * paths and positions pass, and the clothes, the small things and the aeroplane of the topic of rows
+ * and columns. They have no figures yet: the drawing of things in cells draws them, and a line's set
+ * then takes them, so that the two kinds share one set.
  */
 export const morePictures = [
   ...["blueberries", "cherries", "coconut", "grapes", "biscuit", "bread", "cheese", "honey"],
-  ...["milk", "pizza", "clover", "cloud", "fir-tree", "rainbow", "snowflake", "sun", "tulip"],
-  ...["yo-yo", "aubergine", "broccoli", "corn", "garlic", "mushroom", "pepper", "dog"],
-  ...["dolphin", "octopus", "penguin", "turtle", "whale", "cap", "gloves", "socks", "lion"],
-  ...["snail", "bucket", "candle", "crown", "lantern", "umbrella", "lorry", "ladybird"],
-  ...["sunflower", "cactus", "palm-tree", "puzzle-piece", "tree", "castle", "mountain"],
-  ...["snowman", "island", "moon", "glasses", "shoe", "backpack", "ring", "button", "aeroplane"],
+  ...["milk", "pizza", "clover", "cloud", "fir-tree", "rainbow", "snowflake", "sun"],
+  ...["aubergine", "broccoli", "corn", "garlic", "mushroom", "pepper", "dog", "dolphin"],
+  ...["octopus", "penguin", "whale", "gloves", "socks", "lion", "snail", "bucket", "candle"],
+  ...["crown", "lantern", "lorry", "ladybird", "cactus", "palm-tree", "puzzle-piece", "tree"],
+  ...["snowman", "moon", "glasses", "shoe", "backpack", "ring", "button", "aeroplane"],
 ] as const;
 
 /** The pictures a thing in a cell may be: a line's and those beyond them. */

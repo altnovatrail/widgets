@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.14/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.15/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1107,7 +1107,18 @@
                 "hen",
                 "horse",
                 "parrot",
-                "swan"
+                "swan",
+                "cupcake",
+                "lollipop",
+                "umbrella",
+                "cap",
+                "yo-yo",
+                "turtle",
+                "tulip",
+                "sunflower",
+                "castle",
+                "island",
+                "mountain"
               ]
             },
             "name": {

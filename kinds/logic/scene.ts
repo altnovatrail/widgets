@@ -25,11 +25,10 @@ import {
 } from "../line/things.js";
 
 /**
- * The pictures a thing may be: the set of cells, which holds line's, and the treats of the topic
- * who has what that neither draws, a cupcake and a lollipop, until the drawing of things adds
- * them to line's set.
+ * The pictures a thing may be: the set of cells, which holds line's, the treats of the topic who
+ * has what among them.
  */
-export const pictures = [...cellsPictures, "cupcake", "lollipop"] as const;
+export const pictures = cellsPictures;
 export type Picture = (typeof pictures)[number];
 
 /** The ID kept for the option "Nobody" or "Nothing" of Pip's box, which is never an answer. */

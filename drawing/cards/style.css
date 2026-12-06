@@ -1,7 +1,7 @@
 /* The widget's look: the panel with its hairlines and headings, a card's face, a creature in the
-   colour of its sign with a shade, its pattern, eyes, horns and hat, a card of a task in its frame,
-   the card chosen ringed in blue with its tag, a thing painted by the shared look of a thing of
-   `drawing/things.css` on its holder's light backdrop, with its number or faded, the options as
+   colour of its sign with a shade, its pattern, eyes, horns, hat and tail, a card of a task in its
+   frame, the card chosen ringed in blue with its tag, a thing painted by the shared look of a thing
+   of `drawing/things.css` on its holder's light backdrop, with its number or faded, the options as
    pills, the table of signs, and the marks of a lesson's step, the tutor and the keys, in the light
    theme and the dark one, which init and settings choose by data-theme on the root. No font is
    fetched: the system's own faces serve. */
@@ -24,6 +24,8 @@
   --creature-green-shade: #4b9c5e;
   --creature-orange: #f5a35b;
   --creature-orange-shade: #cf7e38;
+  --creature-red: #ec5f57;
+  --creature-red-shade: #c2403b;
   --creature-plain: #c3c7cd;
   --creature-plain-shade: #9a9fa6;
   --pattern: rgba(0, 0, 0, 0.2);
@@ -95,6 +97,8 @@
   --creature-green-shade: #3d814d;
   --creature-orange: #d98c4a;
   --creature-orange-shade: #a8672d;
+  --creature-red: #d2534b;
+  --creature-red-shade: #a13832;
   --creature-plain: #8d939a;
   --creature-plain-shade: #686d73;
   --pattern: rgba(0, 0, 0, 0.24);
@@ -155,7 +159,7 @@ body {
   color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
-/* A creature's colour sets its body and its shade; the legs stand in the shade. */
+/* A creature's colour sets its body and its shade; the legs and the tail stand in the shade. */
 .creature.blue {
   --body: var(--creature-blue);
   --body-shade: var(--creature-blue-shade);
@@ -180,6 +184,10 @@ body {
   --body: var(--creature-orange);
   --body-shade: var(--creature-orange-shade);
 }
+.creature.red {
+  --body: var(--creature-red);
+  --body-shade: var(--creature-red-shade);
+}
 .creature.plain {
   --body: var(--creature-plain);
   --body-shade: var(--creature-plain-shade);
@@ -188,6 +196,7 @@ body {
   fill: var(--ground);
 }
 .creature .leg,
+.creature .tail,
 .creature .shade {
   fill: var(--body-shade);
 }

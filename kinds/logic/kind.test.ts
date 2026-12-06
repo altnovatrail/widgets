@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import type { Json, SceneError } from "../../cores/kind.ts";
@@ -6,6 +7,7 @@ import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
 import { clueHeld } from "../line/clues.ts";
 import { clueConstraint } from "../line/queue.ts";
+import { pictures as linePictures } from "../line/things.ts";
 import { limit, logic } from "./index.ts";
 import { chosenOf, type Move, pairsIn, type Scene, type State } from "./kind.ts";
 import handles from "./logic.handles.json" with { type: "json" };
@@ -113,7 +115,7 @@ describe("the reading", () => {
     expect(scene.question).toEqual({ whose: "cupcake" });
   });
 
-  test("takes a name with a picture and a thing of any look, and the two treats beyond the set of cells", () => {
+  test("takes a name with a picture and a thing of any look, the topic's treats among its pictures", () => {
     const scene = read({
       ...key,
       who: [
@@ -132,6 +134,24 @@ describe("the reading", () => {
     expect(pictures).toContain("cupcake");
     expect(pictures).toContain("lollipop");
     expect(pictures).toContain("yo-yo");
+  });
+
+  test("names in its vectors only pictures of line's set, which one drawing draws", () => {
+    // The kind takes the set of cells, whose pictures beyond line's have no figures yet: the
+    // topic's tasks and the lesson's scenes are held to the pictures that are drawn here.
+    const folder = new URL("./vectors/", import.meta.url);
+    const named = new Set(
+      readdirSync(folder).flatMap((file) =>
+        Array.from(
+          readFileSync(new URL(file, folder), "utf8").matchAll(/"picture": "([^"]*)"/g),
+          (found) => found[1] as string,
+        ),
+      ),
+    );
+    expect(named.size).toBeGreaterThan(25);
+    expect(
+      [...named].filter((name) => !(linePictures as readonly string[]).includes(name)),
+    ).toEqual([]);
   });
 
   test("refuses each member at its place, and reads the rest", () => {

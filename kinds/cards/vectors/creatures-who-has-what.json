@@ -1,0 +1,348 @@
+{
+  "description": "The drawing's gallery of creatures, those of the five tasks of creatures of the topic who has what, a group for each task: a hat and stripes, red and blue on two legs and on four, one eye and horns, spots and a tail, and three eyes, stripes and a tail. Cards only to look at, with no tap and no goal.",
+  "scene": {
+    "signs": [
+      {
+        "id": "colour",
+        "label": "colour",
+        "values": [
+          {
+            "id": "orange",
+            "label": "orange"
+          },
+          {
+            "id": "red",
+            "label": "red"
+          },
+          {
+            "id": "blue",
+            "label": "blue"
+          },
+          {
+            "id": "green",
+            "label": "green"
+          },
+          {
+            "id": "purple",
+            "label": "purple"
+          }
+        ]
+      },
+      {
+        "id": "pattern",
+        "label": "pattern",
+        "values": [
+          {
+            "id": "plain",
+            "label": "plain"
+          },
+          {
+            "id": "stripes",
+            "label": "stripes"
+          },
+          {
+            "id": "spots",
+            "label": "spots"
+          }
+        ]
+      },
+      {
+        "id": "eyes",
+        "label": "eyes",
+        "values": [
+          {
+            "id": "1",
+            "label": "one eye"
+          },
+          {
+            "id": "2",
+            "label": "two eyes"
+          },
+          {
+            "id": "3",
+            "label": "three eyes"
+          }
+        ]
+      },
+      {
+        "id": "horns",
+        "label": "horns",
+        "values": [
+          {
+            "id": "no",
+            "label": "no horns"
+          },
+          {
+            "id": "yes",
+            "label": "horns"
+          }
+        ]
+      },
+      {
+        "id": "hat",
+        "label": "hat",
+        "values": [
+          {
+            "id": "no",
+            "label": "no hat"
+          },
+          {
+            "id": "yes",
+            "label": "a hat"
+          }
+        ]
+      },
+      {
+        "id": "legs",
+        "label": "legs",
+        "values": [
+          {
+            "id": "2",
+            "label": "two legs"
+          },
+          {
+            "id": "4",
+            "label": "four legs"
+          }
+        ]
+      },
+      {
+        "id": "tail",
+        "label": "tail",
+        "values": [
+          {
+            "id": "no",
+            "label": "no tail"
+          },
+          {
+            "id": "yes",
+            "label": "a tail"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "hat-stripes",
+        "label": "A hat, stripes",
+        "cards": [
+          {
+            "id": "A1",
+            "signs": {
+              "colour": "orange",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "yes",
+              "legs": "2",
+              "tail": "no"
+            }
+          },
+          {
+            "id": "B1",
+            "signs": {
+              "colour": "orange",
+              "pattern": "stripes",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2",
+              "tail": "no"
+            }
+          },
+          {
+            "id": "C1",
+            "signs": {
+              "colour": "orange",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2",
+              "tail": "no"
+            }
+          }
+        ]
+      },
+      {
+        "id": "legs-colour",
+        "label": "Legs, colour",
+        "cards": [
+          {
+            "id": "A2",
+            "signs": {
+              "colour": "red",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2",
+              "tail": "no"
+            }
+          },
+          {
+            "id": "B2",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "4",
+              "tail": "no"
+            }
+          },
+          {
+            "id": "C2",
+            "signs": {
+              "colour": "red",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "4",
+              "tail": "no"
+            }
+          }
+        ]
+      },
+      {
+        "id": "names",
+        "label": "Eyes, horns",
+        "cards": [
+          {
+            "id": "Zog",
+            "signs": {
+              "colour": "green",
+              "pattern": "plain",
+              "eyes": "1",
+              "horns": "yes",
+              "hat": "no",
+              "legs": "2",
+              "tail": "no"
+            }
+          },
+          {
+            "id": "Pim",
+            "signs": {
+              "colour": "green",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2",
+              "tail": "no"
+            }
+          },
+          {
+            "id": "Tup",
+            "signs": {
+              "colour": "green",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "yes",
+              "hat": "no",
+              "legs": "2",
+              "tail": "no"
+            }
+          }
+        ]
+      },
+      {
+        "id": "no-tail",
+        "label": "Spots, a tail",
+        "cards": [
+          {
+            "id": "A3",
+            "signs": {
+              "colour": "green",
+              "pattern": "spots",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2",
+              "tail": "no"
+            }
+          },
+          {
+            "id": "B3",
+            "signs": {
+              "colour": "green",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2",
+              "tail": "yes"
+            }
+          },
+          {
+            "id": "C3",
+            "signs": {
+              "colour": "green",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2",
+              "tail": "no"
+            }
+          }
+        ]
+      },
+      {
+        "id": "sela",
+        "label": "Mip, Rok and Fen",
+        "cards": [
+          {
+            "id": "Mip",
+            "signs": {
+              "colour": "purple",
+              "pattern": "stripes",
+              "eyes": "3",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2",
+              "tail": "yes"
+            }
+          },
+          {
+            "id": "Rok",
+            "signs": {
+              "colour": "purple",
+              "pattern": "stripes",
+              "eyes": "1",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2",
+              "tail": "no"
+            }
+          },
+          {
+            "id": "Fen",
+            "signs": {
+              "colour": "purple",
+              "pattern": "spots",
+              "eyes": "1",
+              "horns": "no",
+              "hat": "no",
+              "legs": "2",
+              "tail": "yes"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

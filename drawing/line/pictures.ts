@@ -1,9 +1,10 @@
 // The set of pictures a thing of line may be — the toys, the garland, the band, the clothes, the
 // fruit, the animals and the children of the rows of the topics of patterns, order and
 // alternation, the food, clothes, toys, animals and things of a desk that the balances of the topic
-// balance weigh, and the fruit, flowers, balls, birds and animals the cards of the topic of counting
-// are — each flat, the repository's own figures in a square of 100 by 100, painted by the paints of
-// the style: no font, no file and nothing fetched. Nothing here names the DOM.
+// balance weigh, the fruit, flowers, balls, birds and animals the cards of the topic of counting
+// are, and the treats, clothes, toys, flowers and places of a row the tables of the topic who has
+// what match — each flat, the repository's own figures in a square of 100 by 100, painted by the
+// paints of the style: no font, no file and nothing fetched. Nothing here names the DOM.
 
 import type { Picture } from "../../kinds/line/things.js";
 import { bar as band, circle, type Drawn, ellipse, path, rect, ring } from "./shapes.js";
@@ -60,6 +61,22 @@ const football = (): Drawn[] => {
 const wheel = (x: number, y: number, size: number): Drawn[] => [
   c("dark", x, y, size),
   c("grey", x, y, size * 0.42),
+];
+
+// A lollipop's swirl: four curved wedges from the middle of the sweet to its rim.
+const swirl = (cx: number, cy: number, radius: number): Drawn[] =>
+  [0, 90, 180, 270].map((a) =>
+    d(
+      "white",
+      `M${cx} ${cy} Q${at(cx, cy, radius * 0.6, a - 30).join(" ")} ${at(cx, cy, radius, a).join(" ")} A${radius} ${radius} 0 0 1 ${at(cx, cy, radius, a + 40).join(" ")} Q${at(cx, cy, radius * 0.6, a + 15).join(" ")} ${cx} ${cy} Z`,
+    ),
+  );
+
+// A castle's tower from its left side and its top to the ground: a wall 28 wide under three
+// merlons with a narrow gap between two.
+const tower = (x: number, top: number): Drawn[] => [
+  r("grey", x, top + 8, 28, 84 - top),
+  ...[0, 10, 20].map((dx) => r("grey", x + dx, top, 8, 9)),
 ];
 
 /** Each picture of the set, its figures back to front. */
@@ -1056,5 +1073,104 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
     d("orange", "M24 19 L10 26 L25 27 Z"),
     c("dark", 31, 20, 2),
     d("grey", "M50 60 Q70 54 84 50 Q78 68 58 72 Z"),
+  ],
+  // A small cake in a pleated paper case, told from the cake by its case and its cherry.
+  cupcake: [
+    d("tan", "M22 56 L78 56 L70 92 L30 92 Z"),
+    b("brown", 35, 58, 38, 90, 3),
+    b("brown", 50, 58, 50, 90, 3),
+    b("brown", 65, 58, 62, 90, 3),
+    d(
+      "pink",
+      "M16 60 Q10 46 26 42 Q24 26 42 26 Q50 16 58 26 Q76 26 74 42 Q90 46 84 60 Q76 66 68 60 Q59 66 50 60 Q41 66 32 60 Q24 66 16 60 Z",
+    ),
+    c("red", 50, 17, 9),
+    e("shine", 36, 40, 7, 3),
+  ],
+  lollipop: [b("tan", 50, 60, 50, 96, 5), c("red", 50, 36, 31), ...swirl(50, 36, 31)],
+  umbrella: [
+    b("dark", 50, 6, 50, 16, 3),
+    b("brown", 50, 40, 50, 84, 4),
+    d("brown", "M48 82 L52 82 L52 86 Q52 96 42 96 Q33 96 33 87 L37 87 Q37 92 42 92 Q48 92 48 86 Z"),
+    d(
+      "purple",
+      "M6 52 Q8 14 50 14 Q92 14 94 52 Q86 42 79 52 Q72 42 64.5 52 Q57 42 50 52 Q43 42 35.5 52 Q28 42 21 52 Q14 42 6 52 Z",
+    ),
+    d("yellow", "M35.5 52 Q36 26 50 14 Q64 26 64.5 52 Q57 42 50 52 Q43 42 35.5 52 Z"),
+  ],
+  // A cap with a peak on one side, as the hat has a brim all round.
+  cap: [
+    d("yellow", "M62 56 Q88 56 96 70 Q96 76 88 75 L58 70 Z"),
+    d("green", "M8 70 Q8 26 42 26 Q74 26 76 70 Z"),
+    b("dark", 8, 69, 76, 69, 4),
+    c("yellow", 42, 25, 5),
+  ],
+  // A yo-yo hangs by its string from a loop for a finger.
+  "yo-yo": [
+    b("grey", 50, 12, 50, 40, 2.5),
+    o("grey", 50, 9, 7, 4),
+    c("blue", 50, 64, 30),
+    o("yellow", 50, 64, 21, 15),
+    c("yellow", 50, 64, 6),
+    e("shine", 36, 46, 7, 4),
+  ],
+  turtle: [
+    r("green", 26, 68, 13, 22, 6),
+    r("green", 62, 68, 13, 22, 6),
+    d("green", "M84 66 L97 74 L84 78 Z"),
+    b("green", 20, 58, 34, 68, 11),
+    e("green", 15, 55, 12, 10),
+    d("brown", "M22 76 Q22 32 55 30 Q88 32 90 76 Z"),
+    e("tan", 40, 60, 8, 7),
+    e("tan", 56, 44, 8, 7),
+    e("tan", 72, 60, 8, 7),
+    c("dark", 11, 52, 2.5),
+  ],
+  // A cup of three points on a stem with two long leaves, as the rose is a round head.
+  tulip: [
+    b("green", 50, 48, 50, 96, 5),
+    d("green", "M50 94 Q24 86 20 54 Q42 66 50 86 Z"),
+    d("green", "M50 94 Q76 86 80 54 Q58 66 50 86 Z"),
+    d("purple", "M26 12 L40 28 L50 8 L60 28 L74 12 Q80 54 50 54 Q20 54 26 12 Z"),
+    d("pink", "M50 8 L60 28 Q62 46 50 54 Q38 46 40 28 Z"),
+  ],
+  sunflower: [
+    b("green", 50, 56, 50, 96, 5),
+    d("green", "M50 86 Q30 70 18 80 Q32 96 50 90 Z"),
+    ...[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) =>
+      c("yellow", ...at(50, 34, 22, a), 8),
+    ),
+    c("brown", 50, 34, 17),
+    ...[0, 72, 144, 216, 288].map((a) => c("tan", ...at(50, 34, 8, a), 2.2)),
+  ],
+  castle: [
+    b("dark", 50, 4, 50, 16, 2.5),
+    d("red", "M51 4 L68 9 L51 14 Z"),
+    ...tower(6, 34),
+    ...tower(66, 34),
+    ...tower(36, 16),
+    r("grey", 30, 56, 40, 36),
+    d("brown", "M41 92 L41 74 Q50 60 59 74 L59 92 Z"),
+    r("dark", 17, 52, 6, 12, 3),
+    r("dark", 77, 52, 6, 12, 3),
+    r("dark", 47, 34, 6, 12, 3),
+  ],
+  // An island: a hill of sand in the sea with one palm.
+  island: [
+    b("brown", 56, 64, 48, 30, 6),
+    d("green", "M48 30 Q30 12 10 24 Q30 24 44 38 Z"),
+    d("green", "M48 30 Q68 10 90 22 Q70 22 54 38 Z"),
+    d("green", "M48 32 Q26 34 18 52 Q34 40 50 40 Z"),
+    d("green", "M50 32 Q72 34 82 50 Q66 40 48 40 Z"),
+    d("green", "M44 32 Q40 12 52 4 Q54 18 54 34 Z"),
+    d("yellow", "M10 84 Q50 40 90 84 Z"),
+    d("blue", "M4 82 Q16 76 28 82 Q40 88 52 82 Q64 76 76 82 Q88 88 96 82 L96 94 L4 94 Z"),
+  ],
+  // A mountain: a peak of rock under snow before a lower one, as the tent is a plain triangle.
+  mountain: [
+    d("brown", "M44 90 L72 40 L98 90 Z"),
+    d("grey", "M2 90 L42 12 L82 90 Z"),
+    d("white", "M42 12 L56 39 L49 35 L42 44 L35 35 L28 39 Z"),
+    r("green", 2, 86, 96, 8, 4),
   ],
 };
