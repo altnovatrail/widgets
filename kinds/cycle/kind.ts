@@ -2,11 +2,13 @@
 // hops a clock that turns by whole hours, its short hand a number for each hour, past 12 to 1 and
 // back past 1 to 12; and taps a clock of those the scene names, choose, the guess of a riddle or
 // the answer of a task: another tap moves the choice, and a tap on the clock chosen lets it go. A
-// goal asks a time — the one a clock shows, the one some hours on from it or back, or the one the
-// scene names — and its answer is read off the scene, whatever a move reaches: the time itself, its
-// hour and its minutes, or, on a scene with clocks to choose, the one of them that shows it. A
-// state meets the goal where the goal's clock stands turned by the hours it counts, or, that clock
-// at its start, where the clock chosen shows the time; a wrong clock chosen meets none.
+// goal asks a time — the one a clock shows, the one some hours on from it or back, the one the
+// scene names, or the one on the "?" that closes a row of clocks — and its answer is read off the
+// scene, whatever a move reaches: the time itself, its hour and its minutes, or, on a scene with
+// clocks to choose, the one of them that shows it. Or it asks how long, the whole hours on from a
+// clock's time to another's, a number. A state meets the goal where the goal's clock stands turned
+// by the hours it counts, or, that clock at its start, where the clock chosen shows the time; a
+// wrong clock chosen meets none.
 //
 // A scene that gives the member wheel is of the kind's other mode, the seven days of the week with
 // a peg that hops round them: kinds/cycle/wheelScene.ts reads it, kinds/cycle/wheelPlay.ts has its
@@ -18,11 +20,13 @@ import {
   clockOf,
   clockPart,
   hands,
+  hoursOn,
   landings,
   maxTurn,
   sameTime,
   shown,
   type Time,
+  timeShown,
   turned,
 } from "./dial.js";
 import { type Goal, readScene, type Scene as SceneRead } from "./scene.js";
@@ -38,10 +42,11 @@ import {
 import { readWheelScene, type WheelScene } from "./wheelScene.js";
 
 /**
- * A dial's scene as the kind reads it, with the time its goal asks; the whole hours a goal of
- * later or earlier counts from its clock, on above 0 and back below; and, where a tap chooses, the
- * clock that shows the time. Each is null with no goal, the hours with a goal that counts none,
- * and the clock with no choice.
+ * A dial's scene as the kind reads it, with the time its goal asks; the whole hours a goal counts
+ * from its clock, on above 0 and back below — those of later or earlier, those how-long asks, the
+ * step of a row —; and, where a tap chooses, the clock that shows the time. Each is null with no
+ * goal, the time with the goal how-long, which asks the hours, the hours with a goal that counts
+ * none, and the clock with no choice.
  */
 export type DialScene = SceneRead & {
   readonly time: Time | null;
@@ -156,22 +161,22 @@ const shows = (clock: Clock, time: Time): boolean => {
   return its !== null && sameTime(its, time);
 };
 
-/** The time the clock a goal names shows: the reading holds that it shows one. */
-const timeOf = (scene: SceneRead, clock: string): Time =>
-  shown(clockOf(scene.dial, clock) as Clock) as Time;
-
-/** The clock a goal reads or counts its hours from; null for a goal that names a time. */
+/**
+ * The clock a goal reads or counts its hours from, whose hops meet the goal or hold a choice to
+ * the clock's start; null for a goal that names a time and for one that closes a row, whose
+ * clocks do not turn.
+ */
 function goalClock(goal: Goal | null): string | null {
-  if (goal === null || goal.asks === "which") return null;
+  if (goal === null || goal.asks === "which" || goal.asks === "next") return null;
   return goal.asks === "read" ? goal.clock : goal.from;
 }
 
 /**
  * Whether a state meets the goal. A wrong clock chosen meets none. Else the goal's clock, where it
- * turns, stands turned by the very hours the goal counts — on for later, back for earlier, never
- * the other way round to the same picture —, or that clock stands at its start and the clock
- * chosen shows the time: a clock a goal reads, turned away from the time it was read at, is met
- * by no choice.
+ * turns, stands turned by the very hours the goal counts — on for later and for how-long, back for
+ * earlier, never the other way round to the same picture —, or that clock stands at its start and
+ * the clock chosen shows the time: a clock a goal reads, turned away from the time it was read at,
+ * is met by no choice. The goal how-long has no clock to choose, so only its hops meet it.
  */
 function meets(scene: DialScene, state: State): boolean {
   const { goal, by, answer } = scene;
@@ -183,24 +188,28 @@ function meets(scene: DialScene, state: State): boolean {
   return hops === 0 ? chosen !== null : hops === by;
 }
 
-/** What a goal that counts hours counted: its clock, that clock's time, the hours, each landing. */
+/**
+ * What a goal that counts hours counted: its clock — for a row, the last that shows a time —, that
+ * clock's time, the hours, each landing.
+ */
 function countedOf(scene: DialScene): { readonly [member: string]: Json } {
-  const from = goalClock(scene.goal);
-  if (from === null || scene.by === null) return {};
-  const start = timeOf(scene, from);
-  return { from, start, by: scene.by, lands: landings(start, scene.by) };
+  const { goal, by, dial } = scene;
+  if (goal === null || by === null || goal.asks === "read" || goal.asks === "which") return {};
+  const start = timeShown(dial, goal.from);
+  return { from: goal.from, start, by, lands: landings(start, by) };
 }
 
 /**
  * The witness of a time asked: the time, where its hands point, the clock a goal read it off or
  * counted its hours from — with that clock's time, the hours, on above 0 and back below, and the
- * hour each hop lands on —, and each clock to choose with the time it shows, null for a "?" and
- * for hands swapped.
+ * hour each hop lands on —, the clock with a "?" where the goal closes a row, and each clock to
+ * choose with the time it shows, null for a "?" and for hands swapped.
  */
 function witnessOf(scene: DialScene, time: Time): { readonly [member: string]: Json } {
   const { dial, among, goal } = scene;
   return {
     ...(goal?.asks === "read" ? { clock: goal.clock } : {}),
+    ...(goal?.asks === "next" ? { asked: goal.asked } : {}),
     ...countedOf(scene),
     time,
     ...hands(time),
@@ -215,8 +224,17 @@ function witnessOf(scene: DialScene, time: Time): { readonly [member: string]: J
   };
 }
 
+/**
+ * What the scene's goal asks: a time, its key the time or the clock to choose that shows it; or
+ * how long, its key the hours, a number, its witness the two clocks with their times, the hours
+ * and the hour each hop lands on.
+ */
 function asks(scene: DialScene): Ask<State> {
-  const { time, answer } = scene;
+  const { dial, goal, time, by, answer } = scene;
+  if (goal?.asks === "how-long" && by !== null) {
+    const witness = { ...countedOf(scene), to: goal.to, end: timeShown(dial, goal.to) };
+    return { key: "value", value: by, witness };
+  }
   if (time === null) return { key: "fewest" };
   const witness = witnessOf(scene, time);
   return answer === null
@@ -224,15 +242,23 @@ function asks(scene: DialScene): Ask<State> {
     : { key: "parts", parts: [clockPart(answer)], witness };
 }
 
-/** The time a goal asks and the hours it counts to it, on above 0 and back below, or null. */
-function askedOf(scene: SceneRead): { readonly time: Time; readonly by: number | null } | null {
-  const { goal } = scene;
+/**
+ * The time a goal asks, null where it asks how long, and the hours it counts, on above 0 and back
+ * below, null where it counts none; null with no goal.
+ */
+function askedOf(
+  scene: SceneRead,
+): { readonly time: Time | null; readonly by: number | null } | null {
+  const { dial, goal } = scene;
   if (goal === null) return null;
   if (goal.asks === "which") return { time: goal.time, by: null };
-  if (goal.asks === "read") return { time: timeOf(scene, goal.clock), by: null };
+  if (goal.asks === "read") return { time: timeShown(dial, goal.clock), by: null };
+  const start = timeShown(dial, goal.from);
+  if (goal.asks === "how-long") return { time: null, by: hoursOn(start, timeShown(dial, goal.to)) };
+  if (goal.asks === "next") return { time: turned(start, goal.step), by: goal.step };
   const hours = goal.hours.reduce((sum, step) => sum + step, 0);
   const by = goal.asks === "later" ? hours : -hours;
-  return { time: turned(timeOf(scene, goal.from), by), by };
+  return { time: turned(start, by), by };
 }
 
 /**
@@ -255,12 +281,13 @@ export function cycleKind(limit: number, workLimit: number): Kind<Scene, State, 
       const read = readScene(input);
       if (!read.ok) return read;
       const { dial, among } = read.scene;
-      const goal = askedOf(read.scene);
-      if (goal === null) {
-        return { ok: true, scene: { ...read.scene, time: null, by: null, answer: null } };
+      const goal = askedOf(read.scene) ?? { time: null, by: null };
+      const { time } = goal;
+      // With no time asked, or no clock to choose, no clock is the answer.
+      if (among === null || time === null) {
+        return { ok: true, scene: { ...read.scene, ...goal, answer: null } };
       }
-      if (among === null) return { ok: true, scene: { ...read.scene, ...goal, answer: null } };
-      const showing = among.filter((id) => shows(clockOf(dial, id) as Clock, goal.time));
+      const showing = among.filter((id) => shows(clockOf(dial, id) as Clock, time));
       if (showing.length !== 1) {
         return {
           ok: false,

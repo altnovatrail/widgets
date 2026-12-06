@@ -18,7 +18,7 @@
       { "path": "/operations/hop/week", "message": "no member of this name is allowed here" },
       { "path": "/operations/choose", "message": "the member \"among\" is missing" },
       { "path": "/goal/after", "message": "no member of this name is allowed here" },
-      { "path": "/goal", "message": "one goal, of read, later, earlier, which" }
+      { "path": "/goal", "message": "one goal, of read, later, earlier, which, how-long, next" }
     ]
   }
 }

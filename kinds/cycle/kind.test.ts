@@ -316,7 +316,7 @@ describe("the reading", () => {
     ]);
     expect(errorsOf({ ...open, goal: "read" })).toEqual([{ path: "/goal", message: "an object" }]);
     expect(errorsOf({ ...open, goal: {} })).toEqual([
-      { path: "/goal", message: "one goal, of read, later, earlier, which" },
+      { path: "/goal", message: "one goal, of read, later, earlier, which, how-long, next" },
     ]);
     expect(errorsOf({ ...open, goal: { read: {} } })).toEqual([
       { path: "/goal/read", message: 'the member "clock" is missing' },
@@ -330,9 +330,9 @@ describe("the reading", () => {
     expect(errorsOf({ ...open, goal: { which: { time: "6:22" } } })).toEqual([
       { path: "/goal/which/time", message: 'a time on the hour or at half past, as "6:30"' },
     ]);
-    expect(errorsOf({ ...open, goal: { next: { row: 0 } } })).toEqual([
-      { path: "/goal/next", message: "no member of this name is allowed here" },
-      { path: "/goal", message: "one goal, of read, later, earlier, which" },
+    expect(errorsOf({ ...open, goal: { skip: { row: 0 } } })).toEqual([
+      { path: "/goal/skip", message: "no member of this name is allowed here" },
+      { path: "/goal", message: "one goal, of read, later, earlier, which, how-long, next" },
     ]);
     expect(errorsOf({ ...dough, goal: { later: { from: "A" } } })).toEqual([
       { path: "/goal/later", message: 'the member "hours" is missing' },
@@ -894,6 +894,13 @@ describe("the tasks of the topic", () => {
     "clocks-painting-began": "E",
     "clocks-bean-soak-earlier": "3:30",
     "clocks-train-set-off-ticks": "C",
+    "clocks-band-plays-how-long": "4",
+    "clocks-play-park-open": "5",
+    "clocks-ship-at-sea-ticks": "7",
+    "clocks-washing-dry-how-long": "4",
+    "clocks-lamb-feeds-row": "10:30",
+    "clocks-quarters-row-five-on": "6:00",
+    "clocks-row-three-hours-on": "2:00",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -901,9 +908,12 @@ describe("the tasks of the topic", () => {
     const vector = JSON.parse(readFileSync(file, "utf8")) as { scene: unknown; proof: Json };
     const proof = proofJson(prove(cycle, vector.scene, "0"));
     expect(proof).toEqual(vector.proof);
-    const proved = (proof as { readonly key?: unknown }).key as readonly (number | string)[];
-    // A time is written as the task's option writes it; a clock is the option's letter.
-    const [first, second] = proved;
+    const proved = (proof as { readonly key?: unknown }).key as
+      | number
+      | readonly (number | string)[];
+    // Hours are the number the task's check holds; a time is written as the task's option writes
+    // it; a clock is the option's letter.
+    const [first, second] = typeof proved === "number" ? [String(proved)] : proved;
     const written = typeof first === "number" ? timeText([first, second as number]) : first;
     expect(written).toBe(key);
   });
@@ -1149,7 +1159,7 @@ describe("the schema", () => {
       false,
       false,
     ],
-    ["a goal of another name", { ...open, goal: { next: { row: 0 } } }, false, false],
+    ["a goal of another name", { ...open, goal: { skip: { row: 0 } } }, false, false],
     ["a goal of a time at 6:22", { ...five, goal: { which: { time: "6:22" } } }, false, false],
     ["the goal which with no choice", without(five, "operations"), false, false],
     ["the goal which with no operation", { ...five, operations: {} }, false, false],
@@ -1252,7 +1262,7 @@ describe("the schema", () => {
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
-    for (const k of [[8, 0], [12, 30], [1, 30], ["D"], ["y"]] as Json[]) {
+    for (const k of [[8, 0], [12, 30], [1, 30], ["D"], ["y"], 1, 4, 11] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(true);
     }
     for (const k of [
@@ -1265,7 +1275,9 @@ describe("the schema", () => {
       ["A", "B"],
       ["A-9"],
       [],
-      8,
+      0,
+      12,
+      1.5,
       "8:00",
       "unreachable",
     ] as Json[]) {

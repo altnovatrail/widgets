@@ -1,7 +1,9 @@
 // The dial of the kind cycle: clocks in rows, each a round face of twelve hours with a short hour
 // hand and a long minute hand. A clock shows a time, a "?" in place of its hands, or its hands
 // swapped, a wrong option of a task, which shows no time. A clock that turns hops whole hours round
-// the face, past 12 to 1. The reading finds no answer: what a goal asks is the kind's.
+// the face, past 12 to 1; the hours from a clock to another are counted on the same way, and a row
+// of clocks that a "?" closes moves on by one step of them. The reading finds no answer: what a
+// goal asks is the kind's.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
@@ -21,6 +23,9 @@ export const maxLabel = 24;
 
 /** The most whole hours a clock stands turned from its start, either way: a whole turn. */
 export const maxTurn = 12;
+
+/** The fewest clocks of a row that show a time before its "?": its step is shown twice. */
+export const minShown = 3;
 
 /**
  * A clock's ID: letters and digits alone, so that the parts of its hours, gaps and hands, each the
@@ -133,6 +138,13 @@ export function turned([hour, minutes]: Time, by: number): Time {
   return [divideWithRemainder(hour - 1 + by, 12).remainder + 1, minutes];
 }
 
+/**
+ * The whole hours on from a time to another round the face, 0 to 11: the hops of the short hand
+ * from the one hour to the other, past 12 to 1. The minutes are not counted.
+ */
+export const hoursOn = (from: Time, to: Time): number =>
+  divideWithRemainder(to[0] - from[0], 12).remainder;
+
 /** The hour of the time a clock lands on at each hop of a turn of whole hours, in turn. */
 export function landings(time: Time, by: number): number[] {
   const step = by < 0 ? -1 : 1;
@@ -154,6 +166,49 @@ export function showsHalf(clock: Clock | undefined): boolean {
 
 export const clockOf = (dial: Dial, id: string): Clock | undefined =>
   dial.clocks.find((clock) => clock.id === id);
+
+/** The time a clock of the dial shows, where the reading holds that it shows one. */
+export const timeShown = (dial: Dial, id: string): Time =>
+  shown(clockOf(dial, id) as Clock) as Time;
+
+/** How a row of clocks moves on, as the goal of its next time reads it. */
+export interface RowStep {
+  /** The last clock of the row that shows a time. */
+  readonly from: string;
+  /** The clock with a "?" that closes the row. */
+  readonly asked: string;
+  /** The whole hours on from each clock to the next, 1 to 11. */
+  readonly step: number;
+}
+
+/**
+ * How a row of the dial moves on, or, in words, what such a row is where this one is none: its
+ * last clock, and that one alone, has a "?"; the clocks before it, so many that their step is
+ * shown twice, each show a time on the hour or at half past, all with the same minutes; and the
+ * whole hours on from each to the next are one count, never none. A step is counted on: a row
+ * that reads as going back by 3 hours goes on by 9, and comes to the same time.
+ */
+export function rowStep(dial: Dial, row: readonly string[]): RowStep | string {
+  const clocks = row.map((id) => clockOf(dial, id) as Clock);
+  const before = clocks.slice(0, -1);
+  const last = clocks.at(-1);
+  if (last === undefined || last.time !== null || before.some((clock) => clock.time === null)) {
+    return `a row that its one clock with a "${asked}" closes`;
+  }
+  if (before.length < minShown || !before.every(showsHalf)) {
+    return `a row of ${minShown} clocks or more before its "${asked}", each with a time on the hour or at half past`;
+  }
+  const times = before.map((clock) => shown(clock) as Time);
+  const [first, second] = times as [Time, Time, ...Time[]];
+  const step = hoursOn(first, second);
+  const kept = times.every(
+    (time, i) => time[1] === first[1] && (i === 0 || hoursOn(times[i - 1] as Time, time) === step),
+  );
+  if (step === 0 || !kept) {
+    return "a row whose clocks move on by one step of whole hours, 1 to 11";
+  }
+  return { from: (before.at(-1) as Clock).id, asked: last.id, step };
+}
 
 /** A clock's ID read at its place: undefined, with its error, where it is none. */
 export function readId(value: unknown, path: string, errors: SceneError[]): string | undefined {

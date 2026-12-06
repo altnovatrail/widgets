@@ -1,0 +1,43 @@
+{
+  "description": "A row with no \"?\": every clock shows a time, and the goal has none to ask. Refused at the goal's row.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "a",
+          "time": "1:00"
+        },
+        {
+          "id": "b",
+          "time": "2:00"
+        },
+        {
+          "id": "c",
+          "time": "3:00"
+        },
+        {
+          "id": "d",
+          "time": "4:00"
+        }
+      ],
+      "rows": [["a", "b", "c", "d"]]
+    },
+    "goal": {
+      "next": {
+        "row": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/next/row",
+        "message": "a row that its one clock with a \"?\" closes"
+      }
+    ]
+  }
+}

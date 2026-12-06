@@ -1,0 +1,36 @@
+{
+  "description": "The goal how-long between clocks that are not whole hours apart, 10 o'clock and half past 2: refused at the clock counted to.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "10:00"
+        },
+        {
+          "id": "B",
+          "time": "2:30"
+        }
+      ],
+      "rows": [["A", "B"]]
+    },
+    "goal": {
+      "how-long": {
+        "from": "A",
+        "to": "B"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/how-long/to",
+        "message": "a clock whole hours from the one the hours are counted from: both on the hour or both at half past"
+      }
+    ]
+  }
+}

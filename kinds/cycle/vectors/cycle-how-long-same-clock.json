@@ -1,0 +1,36 @@
+{
+  "description": "The goal how-long from a clock to itself: it shows one time, and the scene is refused as two clocks of one time are.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "4:00"
+        },
+        {
+          "id": "B",
+          "time": "6:00"
+        }
+      ],
+      "rows": [["A", "B"]]
+    },
+    "goal": {
+      "how-long": {
+        "from": "A",
+        "to": "A"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/how-long/to",
+        "message": "a clock that shows another time than the one the hours are counted from"
+      }
+    ]
+  }
+}

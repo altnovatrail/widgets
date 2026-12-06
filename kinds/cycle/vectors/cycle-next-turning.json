@@ -1,0 +1,48 @@
+{
+  "description": "The goal next on a row with a clock that turns: what it shows changes with its hops, so the row keeps no step. Refused at the goal's row.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "a",
+          "time": "1:00"
+        },
+        {
+          "id": "b",
+          "time": "2:00"
+        },
+        {
+          "id": "c",
+          "time": "3:00"
+        },
+        {
+          "id": "d",
+          "time": "?"
+        }
+      ],
+      "rows": [["a", "b", "c", "d"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["c"]
+      }
+    },
+    "goal": {
+      "next": {
+        "row": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/next/row",
+        "message": "a row none of whose clocks turns"
+      }
+    ]
+  }
+}

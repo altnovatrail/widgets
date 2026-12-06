@@ -1,0 +1,120 @@
+{
+  "description": "The goal how-long beside a second clock that turns, C, which is neither of the goal's two, and with the clock counted to standing before the clock counted from: 3 hours from half past 6, on B, to half past 9, on A. The hops of C change nothing of the goal; B turned three hours on meets it wherever C stands.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "9:30"
+        },
+        {
+          "id": "B",
+          "time": "6:30"
+        },
+        {
+          "id": "C",
+          "time": "1:00"
+        }
+      ],
+      "rows": [["A", "B", "C"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["B", "C"]
+      }
+    },
+    "goal": {
+      "how-long": {
+        "from": "B",
+        "to": "A"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "B": 0,
+        "C": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "C",
+            "by": 3
+          }
+        },
+        "state": {
+          "hops": {
+            "B": 0,
+            "C": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "B",
+            "by": 3
+          }
+        },
+        "state": {
+          "hops": {
+            "B": 3,
+            "C": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "C",
+            "by": -4
+          }
+        },
+        "state": {
+          "hops": {
+            "B": 3,
+            "C": -1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "B",
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": {
+            "B": 2,
+            "C": -1
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "from": "B",
+      "start": [6, 30],
+      "by": 3,
+      "lands": [7, 8, 9],
+      "to": "A",
+      "end": [9, 30]
+    }
+  }
+}

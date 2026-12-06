@@ -1,0 +1,43 @@
+{
+  "description": "The goal next with a row that is no place of a row, 0: rows are counted from 1. Refused by the schema too.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "a",
+          "time": "1:00"
+        },
+        {
+          "id": "b",
+          "time": "2:00"
+        },
+        {
+          "id": "c",
+          "time": "3:00"
+        },
+        {
+          "id": "d",
+          "time": "?"
+        }
+      ],
+      "rows": [["a", "b", "c", "d"]]
+    },
+    "goal": {
+      "next": {
+        "row": 0
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/next/row",
+        "message": "a whole number from 1 to 4"
+      }
+    ]
+  }
+}

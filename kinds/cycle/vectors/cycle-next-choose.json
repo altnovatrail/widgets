@@ -1,0 +1,115 @@
+{
+  "description": "The goal next on a scene with clocks to choose: a row of half past 9, half past 11, half past 1 and a \"?\", and under it three clocks, x, y and z, at half past 2, half past 3 and 3 o'clock. The step is 2, round past 12, the time on the \"?\" half past 3, and the key the clock that shows it, y. A wrong clock chosen meets nothing; y chosen meets the goal, and let go meets nothing.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "a",
+          "time": "9:30"
+        },
+        {
+          "id": "b",
+          "time": "11:30"
+        },
+        {
+          "id": "c",
+          "time": "1:30"
+        },
+        {
+          "id": "d",
+          "time": "?"
+        },
+        {
+          "id": "x",
+          "time": "2:30"
+        },
+        {
+          "id": "y",
+          "time": "3:30"
+        },
+        {
+          "id": "z",
+          "time": "3:00"
+        }
+      ],
+      "rows": [["a", "b", "c", "d"], ["x", "y", "z"]]
+    },
+    "operations": {
+      "choose": {
+        "among": ["x", "y", "z"]
+      }
+    },
+    "goal": {
+      "next": {
+        "row": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "x"
+        },
+        "state": {
+          "chosen": "x"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "y"
+        },
+        "state": {
+          "chosen": "y"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "y"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["y"],
+    "asks": "parts",
+    "witness": {
+      "asked": "d",
+      "from": "c",
+      "start": [1, 30],
+      "by": 2,
+      "lands": [2, 3],
+      "time": [3, 30],
+      "long": 6,
+      "short": [3, 4],
+      "clocks": [
+        {
+          "id": "x",
+          "shows": [2, 30]
+        },
+        {
+          "id": "y",
+          "shows": [3, 30]
+        },
+        {
+          "id": "z",
+          "shows": [3, 0]
+        }
+      ]
+    }
+  }
+}

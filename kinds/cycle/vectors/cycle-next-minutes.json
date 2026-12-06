@@ -1,0 +1,43 @@
+{
+  "description": "A row whose clocks are not whole hours apart — 1 o'clock, half past 2, 4 o'clock and a \"?\": refused, the step is whole hours.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "a",
+          "time": "1:00"
+        },
+        {
+          "id": "b",
+          "time": "2:30"
+        },
+        {
+          "id": "c",
+          "time": "4:00"
+        },
+        {
+          "id": "d",
+          "time": "?"
+        }
+      ],
+      "rows": [["a", "b", "c", "d"]]
+    },
+    "goal": {
+      "next": {
+        "row": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/next/row",
+        "message": "a row whose clocks move on by one step of whole hours, 1 to 11"
+      }
+    ]
+  }
+}

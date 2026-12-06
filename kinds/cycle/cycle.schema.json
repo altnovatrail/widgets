@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cycle/1.2/cycle.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cycle/1.3/cycle.schema.json",
   "title": "A scene of the widget kind cycle",
-  "description": "A scene of one of two modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, a clock chosen by a tap — and at most one goal: the time a clock shows, the time some hours later or earlier than a clock's, or the clock to choose that shows a time. A clock is the part of its ID, \"A\"; an hour of it \"A-9\"; the gap from an hour to the next \"A-9-10\", round past 12 \"A-12-1\"; its hands \"A-short\" and \"A-long\". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. A day is the part of its ID, \"sat\"; the gap from a day to the next \"sat-sun\"; the sheet beside a day \"sheet-sat\" and the sheet asked \"sheet-asked\"; the peg \"peg\"; the buttons \"back\", \"on\" and \"week\"; a cell of the strip of the days counted \"count-1\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A scene of one of two modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, a clock chosen by a tap — and at most one goal: the time a clock shows, the time some hours later or earlier than a clock's, the clock to choose that shows a time, the whole hours from a clock's time to another's, or the time on the \"?\" that closes a row of clocks. A clock is the part of its ID, \"A\"; an hour of it \"A-9\"; the gap from an hour to the next \"A-9-10\", round past 12 \"A-12-1\"; its hands \"A-short\" and \"A-long\". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. A day is the part of its ID, \"sat\"; the gap from a day to the next \"sat-sun\"; the sheet beside a day \"sheet-sat\" and the sheet asked \"sheet-asked\"; the peg \"peg\"; the buttons \"back\", \"on\" and \"week\"; a cell of the strip of the days counted \"count-1\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "dial": {
@@ -401,7 +401,7 @@
       "unevaluatedProperties": false
     },
     "goal": {
-      "description": "The goal, one. On a dial, a time asked: its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock a goal counts its hours from stands turned by those hours, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none. On a wheel, a day asked: its key is the day; a state meets it where the peg stands hopped from its start by the very days the goal counts, those to today and the goal's own, or, the peg at its start, where the day chosen is the day asked; a wrong day chosen meets none.",
+      "description": "The goal, one. On a dial, a time asked: its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock a goal counts its hours from stands turned by those hours, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none. Or, on a dial, how long: its key is the hours, a number, and a state meets it where the clock they are counted from stands turned on by them. On a wheel, a day asked: its key is the day; a state meets it where the peg stands hopped from its start by the very days the goal counts, those to today and the goal's own, or, the peg at its start, where the day chosen is the day asked; a wrong day chosen meets none.",
       "type": "object",
       "properties": {
         "read": {
@@ -484,6 +484,41 @@
           },
           "required": [
             "time"
+          ],
+          "unevaluatedProperties": false
+        },
+        "how-long": {
+          "description": "How long: the whole hours on from the time a clock shows to the time another shows, round past 12, 1 to 11. The two are whole hours apart, both on the hour or both at half past, and show two times: clocks that show one time are no hours apart and a whole turn apart alike. The scene plays no choose.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The clock the hours are counted from: one with a time on the hour or at half past, its hands not swapped.",
+              "$ref": "#/$defs/clock"
+            },
+            "to": {
+              "description": "The clock the hours are counted to: one with such a time too, which does not turn.",
+              "$ref": "#/$defs/clock"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "unevaluatedProperties": false
+        },
+        "next": {
+          "description": "The time on the \"?\" that closes a row of clocks: the row's last clock, and that one alone, has a \"?\"; the 3 clocks or more before it each show a time on the hour or at half past and move on by one step, the same whole hours from each to the next, 1 to 11; none of them turns.",
+          "type": "object",
+          "properties": {
+            "row": {
+              "description": "The row, by its place among the rows from the top, counted from 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "row"
           ],
           "unevaluatedProperties": false
         },
@@ -604,6 +639,12 @@
               },
               "which": {
                 "description": "The goal which."
+              },
+              "how-long": {
+                "description": "The goal how-long."
+              },
+              "next": {
+                "description": "The goal next."
               }
             },
             "unevaluatedProperties": false
@@ -713,6 +754,12 @@
               "which": {
                 "description": "The goal which."
               },
+              "how-long": {
+                "description": "The goal how-long."
+              },
+              "next": {
+                "description": "The goal next."
+              },
               "after": {
                 "description": "The goal after.",
                 "maxProperties": 0
@@ -743,6 +790,12 @@
               },
               "which": {
                 "description": "The goal which."
+              },
+              "how-long": {
+                "description": "The goal how-long."
+              },
+              "next": {
+                "description": "The goal next."
               },
               "after": {
                 "description": "The goal after.",
@@ -793,6 +846,12 @@
               },
               "which": {
                 "description": "The goal which."
+              },
+              "how-long": {
+                "description": "The goal how-long."
+              },
+              "next": {
+                "description": "The goal next."
               }
             },
             "required": [
@@ -827,6 +886,60 @@
             "operations"
           ]
         }
+      }
+    },
+    {
+      "description": "The goal how-long stands beside no operation choose: its answer is a number, which no clock shows.",
+      "not": {
+        "description": "The goal how-long beside the operation choose.",
+        "properties": {
+          "goal": {
+            "description": "The goal, how-long.",
+            "properties": {
+              "read": {
+                "description": "The goal read."
+              },
+              "later": {
+                "description": "The goal later."
+              },
+              "earlier": {
+                "description": "The goal earlier."
+              },
+              "which": {
+                "description": "The goal which."
+              },
+              "how-long": {
+                "description": "The goal how-long."
+              },
+              "next": {
+                "description": "The goal next."
+              }
+            },
+            "required": [
+              "how-long"
+            ],
+            "unevaluatedProperties": false
+          },
+          "operations": {
+            "description": "The operations, choose among them.",
+            "properties": {
+              "hop": {
+                "description": "The operation hop."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "choose"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal",
+          "operations"
+        ]
       }
     }
   ],
@@ -992,8 +1105,14 @@
       }
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: on a dial the time the goal asks, or, on a scene that plays choose, the clock that shows it; on a wheel the day the goal asks.",
+      "description": "The key of a scene, the form of the kind solver's proof: on a dial the time the goal asks, or, on a scene that plays choose, the clock that shows it, or the hours a goal of how long asks; on a wheel the day the goal asks.",
       "oneOf": [
+        {
+          "description": "How long: the whole hours from a clock's time to another's.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 11
+        },
         {
           "description": "A time: its hour, then its minutes.",
           "type": "array",

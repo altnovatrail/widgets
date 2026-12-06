@@ -1,0 +1,47 @@
+{
+  "description": "A row with two clocks with a \"?\", one of them the last: refused, the row has one time to ask.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "a",
+          "time": "1:00"
+        },
+        {
+          "id": "b",
+          "time": "?"
+        },
+        {
+          "id": "c",
+          "time": "3:00"
+        },
+        {
+          "id": "d",
+          "time": "4:00"
+        },
+        {
+          "id": "e",
+          "time": "?"
+        }
+      ],
+      "rows": [["a", "b", "c", "d", "e"]]
+    },
+    "goal": {
+      "next": {
+        "row": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/next/row",
+        "message": "a row that its one clock with a \"?\" closes"
+      }
+    ]
+  }
+}

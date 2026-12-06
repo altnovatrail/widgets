@@ -1,0 +1,49 @@
+{
+  "description": "The goal how-long on a scene that plays choose: its answer is a number, which no clock to choose shows. Refused at the goal, by the schema too.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "10:00"
+        },
+        {
+          "id": "B",
+          "time": "3:00"
+        },
+        {
+          "id": "x",
+          "time": "5:00"
+        },
+        {
+          "id": "y",
+          "time": "7:00"
+        }
+      ],
+      "rows": [["A", "B"], ["x", "y"]]
+    },
+    "operations": {
+      "choose": {
+        "among": ["x", "y"]
+      }
+    },
+    "goal": {
+      "how-long": {
+        "from": "A",
+        "to": "B"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/how-long",
+        "message": "a scene with no operation choose: the hours are a number, which no clock shows"
+      }
+    ]
+  }
+}

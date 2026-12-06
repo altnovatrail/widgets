@@ -1,0 +1,159 @@
+{
+  "description": "The task clocks-band-plays-how-long: clock A, at half past 10, shows when the band starts to play, and clock B, at half past 2, when it stops. The key is 4, the hours hopped round past 12: 11, 12, 1, 2. Clock A turned four hours on meets the goal; a hop more, the trap off-by-one that counts the start number, meets nothing, and nor does the clock turned eight hours back, the same picture reached by taking away, the trap past-twelve.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "10:30",
+          "label": "A"
+        },
+        {
+          "id": "B",
+          "time": "2:30",
+          "label": "B"
+        }
+      ],
+      "rows": [["A", "B"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"]
+      }
+    },
+    "goal": {
+      "how-long": {
+        "from": "A",
+        "to": "B"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 4
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 5
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -8
+          }
+        },
+        "state": {
+          "hops": {
+            "A": -8
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 4
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 4
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "from": "A",
+      "start": [10, 30],
+      "by": 4,
+      "lands": [11, 12, 1, 2],
+      "to": "B",
+      "end": [2, 30]
+    }
+  }
+}

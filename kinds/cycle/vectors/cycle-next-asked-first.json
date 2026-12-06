@@ -1,0 +1,43 @@
+{
+  "description": "A row whose \"?\" is not its last clock: the goal asks the time that closes a row. Refused at the goal's row.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "a",
+          "time": "?"
+        },
+        {
+          "id": "b",
+          "time": "1:00"
+        },
+        {
+          "id": "c",
+          "time": "2:00"
+        },
+        {
+          "id": "d",
+          "time": "3:00"
+        }
+      ],
+      "rows": [["a", "b", "c", "d"]]
+    },
+    "goal": {
+      "next": {
+        "row": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/next/row",
+        "message": "a row that its one clock with a \"?\" closes"
+      }
+    ]
+  }
+}

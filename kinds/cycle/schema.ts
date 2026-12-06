@@ -6,10 +6,13 @@
 // clock in two rows or in none, a clock that turns or that a goal reads with no time to read or
 // with minutes that are neither 00 nor 30, a clock both to turn and to choose, hours of a goal
 // that pass a whole turn together, clocks to choose of which none or more than one shows the time
-// a goal asks — may still match it; and so may a wheel refused for an ID or a name two days share,
-// a today, a start or a sheet's day that is no day of the wheel, a start or a sheet further from
-// today than a day, a date asked that is today's, past the peg's reach of it or the other way from
-// it than the goal counts, or a goal whose day the peg that hops starts on or cannot reach.
+// a goal asks, hours asked between clocks that are not whole hours apart or that show one time, or
+// to a clock that turns, a row asked that the dial lacks, that moves on by no one step or that
+// holds a clock that turns — may still match it; and so may a wheel refused for an ID or a name
+// two days share, a today, a start or a sheet's day that is no day of the wheel, a start or a
+// sheet further from today than a day, a date asked that is today's, past the peg's reach of it or
+// the other way from it than the goal counts, or a goal whose day the peg that hops starts on or
+// cannot reach.
 import type { Json } from "../../cores/kind.js";
 import {
   asked,
@@ -22,6 +25,7 @@ import {
   maxRows,
   maxTurn,
   minClocks,
+  minShown,
   timePattern,
 } from "./dial.js";
 import { goalNames, maxSteps, maxTurning, minAmong, operationNames } from "./scene.js";
@@ -40,7 +44,7 @@ import {
 import { wheelGoalNames } from "./wheelScene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.2";
+export const version = "1.3";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -77,6 +81,26 @@ const counted = (description: string, steps: number): Schema => ({
   },
   required: ["from", "hours"],
   unevaluatedProperties: false,
+});
+
+/** A scene with the goal and the operation named, each among its own names, as a `not` holds it. */
+const beside = (description: string, goal: string, operation: string): Schema => ({
+  description,
+  properties: {
+    goal: {
+      description: `The goal, ${goal}.`,
+      properties: named(goalNames, "The goal"),
+      required: [goal],
+      unevaluatedProperties: false,
+    },
+    operations: {
+      description: `The operations, ${operation} among them.`,
+      properties: named(operationNames, "The operation"),
+      required: [operation],
+      unevaluatedProperties: false,
+    },
+  },
+  required: ["goal", "operations"],
 });
 
 /** A text of the scene, in the lesson's language, of so many characters at most. */
@@ -295,7 +319,7 @@ export function cycleSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind cycle",
     description:
-      'A scene of one of two modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, a clock chosen by a tap — and at most one goal: the time a clock shows, the time some hours later or earlier than a clock\'s, or the clock to choose that shows a time. A clock is the part of its ID, "A"; an hour of it "A-9"; the gap from an hour to the next "A-9-10", round past 12 "A-12-1"; its hands "A-short" and "A-long". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. A day is the part of its ID, "sat"; the gap from a day to the next "sat-sun"; the sheet beside a day "sheet-sat" and the sheet asked "sheet-asked"; the peg "peg"; the buttons "back", "on" and "week"; a cell of the strip of the days counted "count-1". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'A scene of one of two modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, a clock chosen by a tap — and at most one goal: the time a clock shows, the time some hours later or earlier than a clock\'s, the clock to choose that shows a time, the whole hours from a clock\'s time to another\'s, or the time on the "?" that closes a row of clocks. A clock is the part of its ID, "A"; an hour of it "A-9"; the gap from an hour to the next "A-9-10", round past 12 "A-12-1"; its hands "A-short" and "A-long". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. A day is the part of its ID, "sat"; the gap from a day to the next "sat-sun"; the sheet beside a day "sheet-sat" and the sheet asked "sheet-asked"; the peg "peg"; the buttons "back", "on" and "week"; a cell of the strip of the days counted "count-1". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       dial: {
@@ -419,7 +443,7 @@ export function cycleSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, one. On a dial, a time asked: its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock a goal counts its hours from stands turned by those hours, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none. On a wheel, a day asked: its key is the day; a state meets it where the peg stands hopped from its start by the very days the goal counts, those to today and the goal's own, or, the peg at its start, where the day chosen is the day asked; a wrong day chosen meets none.",
+          "The goal, one. On a dial, a time asked: its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock a goal counts its hours from stands turned by those hours, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none. Or, on a dial, how long: its key is the hours, a number, and a state meets it where the clock they are counted from stands turned on by them. On a wheel, a day asked: its key is the day; a state meets it where the peg stands hopped from its start by the very days the goal counts, those to today and the goal's own, or, the peg at its start, where the day chosen is the day asked; a wrong day chosen meets none.",
         type: "object",
         properties: {
           read: {
@@ -453,6 +477,36 @@ export function cycleSchema(): Schema {
               },
             },
             required: ["time"],
+            unevaluatedProperties: false,
+          },
+          "how-long": {
+            description: `How long: the whole hours on from the time a clock shows to the time another shows, round past 12, 1 to ${maxTurn - 1}. The two are whole hours apart, both on the hour or both at half past, and show two times: clocks that show one time are no hours apart and a whole turn apart alike. The scene plays no choose.`,
+            type: "object",
+            properties: {
+              from: ref(
+                "The clock the hours are counted from: one with a time on the hour or at half past, its hands not swapped.",
+                "clock",
+              ),
+              to: ref(
+                "The clock the hours are counted to: one with such a time too, which does not turn.",
+                "clock",
+              ),
+            },
+            required: ["from", "to"],
+            unevaluatedProperties: false,
+          },
+          next: {
+            description: `The time on the "${asked}" that closes a row of clocks: the row's last clock, and that one alone, has a "${asked}"; the ${minShown} clocks or more before it each show a time on the hour or at half past and move on by one step, the same whole hours from each to the next, 1 to ${maxTurn - 1}; none of them turns.`,
+            type: "object",
+            properties: {
+              row: {
+                description: "The row, by its place among the rows from the top, counted from 1.",
+                type: "integer",
+                minimum: 1,
+                maximum: maxRows,
+              },
+            },
+            required: ["row"],
             unevaluatedProperties: false,
           },
           after: days(
@@ -564,6 +618,11 @@ export function cycleSchema(): Schema {
             required: ["operations"],
           },
         },
+      },
+      {
+        description:
+          "The goal how-long stands beside no operation choose: its answer is a number, which no clock shows.",
+        not: beside("The goal how-long beside the operation choose.", "how-long", "choose"),
       },
     ],
     unevaluatedProperties: false,
@@ -692,8 +751,14 @@ export function cycleSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: on a dial the time the goal asks, or, on a scene that plays choose, the clock that shows it; on a wheel the day the goal asks.",
+          "The key of a scene, the form of the kind solver's proof: on a dial the time the goal asks, or, on a scene that plays choose, the clock that shows it, or the hours a goal of how long asks; on a wheel the day the goal asks.",
         oneOf: [
+          {
+            description: "How long: the whole hours from a clock's time to another's.",
+            type: "integer",
+            minimum: 1,
+            maximum: maxTurn - 1,
+          },
           {
             description: "A time: its hour, then its minutes.",
             type: "array",

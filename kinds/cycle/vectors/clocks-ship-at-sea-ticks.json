@@ -1,0 +1,85 @@
+{
+  "description": "The task clocks-ship-at-sea-ticks, on faces with marks and no numbers: the first clock, at 8 o'clock, shows when a ship sails, and the second, at 3 o'clock, when it comes back. The key is 7: 9, 10, 11, 12, 1, 2, 3. The clock turned five hours back shows 3 o'clock too, the trap past-twelve that takes 3 from 8, and meets nothing.",
+  "scene": {
+    "dial": {
+      "face": "ticks",
+      "clocks": [
+        {
+          "id": "first",
+          "time": "8:00"
+        },
+        {
+          "id": "second",
+          "time": "3:00"
+        }
+      ],
+      "rows": [["first", "second"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["first"]
+      }
+    },
+    "goal": {
+      "how-long": {
+        "from": "first",
+        "to": "second"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "first": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "first",
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": {
+            "first": 7
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "first",
+            "by": -5
+          }
+        },
+        "state": {
+          "hops": {
+            "first": -5
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "from": "first",
+      "start": [8, 0],
+      "by": 7,
+      "lands": [9, 10, 11, 12, 1, 2, 3],
+      "to": "second",
+      "end": [3, 0]
+    }
+  }
+}
