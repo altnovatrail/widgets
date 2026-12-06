@@ -478,6 +478,21 @@ body {
 .turn-supposed-head {
   opacity: 0.5;
 }
+/* The way the solver's answer lays on a gear's hub, faded in the solver's green, as the answer's
+   thing on a row is. */
+.turn-answer {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.turn-answer-head {
+  fill: var(--green);
+}
+.turn-answer,
+.turn-answer-head {
+  opacity: 0.7;
+}
 /* A gear's colour is a thing's paint; a white gear keeps the ink edge every gear has. */
 .gear .p-red {
   fill: var(--thing-red);

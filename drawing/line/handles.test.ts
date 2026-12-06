@@ -14,6 +14,7 @@ import { maxPart, type PatternOptions } from "../../kinds/line/pattern.ts";
 import { registry } from "../../kinds/line/registry.ts";
 import { changeForms } from "../../kinds/line/story.ts";
 import { maxBox } from "../../kinds/line/things.ts";
+import type { GearsOptions } from "../../kinds/line/turn.ts";
 import { Handles } from "../../shell/handles.ts";
 import type {
   Answers,
@@ -54,6 +55,7 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   readonly copies: (readonly Copy[])[] = [];
   readonly answered: { goal: PatternOptions; version: number }[] = [];
   readonly shownTold: { told: Told; version: number }[] = [];
+  readonly chained: { goal: GearsOptions; version: number }[] = [];
   start(view: View<Scene, State, Move>): void {
     this.view = view;
   }
@@ -88,6 +90,9 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   }
   told(told: Told, version: number): void {
     this.shownTold.push({ told, version });
+  }
+  chain(goal: GearsOptions, version: number): void {
+    this.chained.push({ goal, version });
   }
   solver(shown: Shown, answers: Answers<State, Move>, version: number): void {
     this.solved.push({ shown, answers, version });
@@ -420,6 +425,29 @@ describe("the handles of line through the shell", () => {
     };
     await refused(sceneOf("patterns-fork"), "no-goal");
     await refused(sceneOf("gaps-12-d1-1"), "no-rule");
+  });
+
+  test("show the answer of a goal of gears, and refuse it on the fork's gears with no goal", async () => {
+    for (const [name, goal] of [
+      ["alternation-key", { like: 1, count: false }],
+      ["alternation-riddle", { way: 7 }],
+      ["alternation-gears-like-green", { like: 4, count: true }],
+    ] as const) {
+      const widget = await opened({ scene: sceneOf(name) });
+      expect(await widget.call("show_answer", {}, 0), name).toMatchObject({
+        outcome: "done",
+        version: 0,
+      });
+      expect(widget.stand().chained, name).toEqual([{ goal, version: 0 }]);
+      expect(widget.stand().answered, name).toEqual([]);
+      expect(widget.stand().shownTold, name).toEqual([]);
+    }
+    const fork = await opened({ scene: sceneOf("alternation-fork") });
+    expect(await fork.call("show_answer", {}, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "no-goal",
+    });
+    expect(fork.stand().chained).toEqual([]);
   });
 
   test("show a queue's answer: the names the clues decide, the queue a story makes, and two queues that fit", async () => {

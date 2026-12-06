@@ -5,10 +5,10 @@
 // and where it breaks, the queue tried and the clue it breaks, a line of gears with its panel of
 // ways and the ways supposed, the jumps' buttons and the button of leaving a queue; the learner's
 // taps, strokes and keys as moves; and the marks of the tutor, a lesson's step and the solver, with
-// the posts or the gaps counted, the copies and the answer of a row's rule, and the answer and a
-// step of a queue. What lies where and what a touch means is worked out in layout.ts, picture.ts,
-// thing.ts, gesture.ts, change.ts, turn.ts, gears.ts, showing.ts, rule.ts, letters.ts, suppose.ts
-// and told.ts; this module lays it and listens. The only motion is the
+// the posts or the gaps counted, the copies and the answer of a row's rule, the answer and a step
+// of a queue, and the answer of gears. What lies where and what a touch means is worked out in
+// layout.ts, picture.ts, thing.ts, gesture.ts, change.ts, turn.ts, gears.ts, showing.ts, rule.ts,
+// letters.ts, suppose.ts, told.ts and chain.ts; this module lays it and listens. The only motion is the
 // jumper's hop, frame by frame while it runs.
 
 import type { Way } from "../../kinds/line/gears.js";
@@ -16,6 +16,7 @@ import type { Move, Scene } from "../../kinds/line/kind.js";
 import type { State } from "../../kinds/line/line.js";
 import type { PatternOptions } from "../../kinds/line/pattern.js";
 import { UNTOLD } from "../../kinds/line/things.js";
+import type { GearsOptions } from "../../kinds/line/turn.js";
 import type { Size } from "../../shell/messages.js";
 import type {
   Answers,
@@ -29,6 +30,7 @@ import type {
 import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
 import { type Bar, bar } from "./bar.js";
 import { cellCentre, nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
+import { chainAnswer, chainLaid } from "./chain.js";
 import { changeMove, chosenName, LEAVES } from "./change.js";
 import { gearFigures, PANEL, panelSign, shownGears } from "./gears.js";
 import { enterDoes, itemStep, jumpMove, keyTap, landing, release, type Tapped } from "./gesture.js";
@@ -129,6 +131,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #answer?: { readonly goal: PatternOptions; readonly version: number };
   /** The answer or the step of a queue the tutor showed, at the version it showed it for. */
   #told?: { readonly told: Told; readonly version: number };
+  /** The answer of the goal of gears the tutor showed, at the version it showed it for. */
+  #chain?: { readonly goal: GearsOptions; readonly version: number };
   readonly #layer = layerKeeper<State>();
   #framed?: Framed;
   /** The parts the camera frames, so a new width frames them again on its layout. */
@@ -231,6 +235,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     if (this.#tutor?.version !== view.version) this.#tutor = undefined;
     if (this.#answer?.version !== view.version) this.#answer = undefined;
     if (this.#told?.version !== view.version) this.#told = undefined;
+    if (this.#chain?.version !== view.version) this.#chain = undefined;
     if (scene) this.#copies = [];
     this.#view = view;
     this.#shown = picture(view.scene, view.state);
@@ -355,6 +360,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#copies = [];
     this.#answer = undefined;
     this.#told = undefined;
+    this.#chain = undefined;
     if (this.#framed !== undefined) this.#owed = true;
     this.#framed = undefined;
     this.#cameraParts = [];
@@ -378,6 +384,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
 
   told(told: Told, version: number): void {
     this.#told = { told, version };
+    this.#lay();
+  }
+
+  chain(goal: GearsOptions, version: number): void {
+    this.#chain = { goal, version };
     this.#lay();
   }
 
@@ -642,9 +653,27 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     if (shown.gears !== null && l.gear !== undefined) {
       const picked = l.spots.find((spot) => spot.number === this.#picked);
       if (picked !== undefined) out.push(this.#circle("picked", picked.at, l.thing / 2 + 4));
-      out.push(...this.#gears(shown, l));
+      const state = (this.#view as View<Scene, State, Move>).state;
+      const answer =
+        this.#chain === undefined ? undefined : chainAnswer(line, this.#chain.goal, state);
+      out.push(...this.#gears(shown, l, answer?.ways));
       const breaks = waysBreak(shown, l);
       if (breaks !== undefined) out.push(this.#circle("break", breaks.at, breaks.r));
+      if (answer !== undefined) {
+        const kept = laid.flatMap((mark) =>
+          "label" in mark && mark.label !== undefined ? [mark.label] : [],
+        );
+        const chain = chainLaid(line, l, answer, kept);
+        for (const frame of chain.frames) {
+          out.push(this.#circle(frame.right ? "answer right" : "answer", frame.at, frame.r));
+        }
+        if (chain.panel !== undefined) {
+          out.push(this.#el("path", "answer right", { d: chain.panel }));
+        }
+        for (const number of chain.numbers) {
+          out.push(this.#text("counted", number.at, number.text));
+        }
+      }
       out.push(...this.#rings(laid));
       this.#jumper = undefined;
       return out;
@@ -770,9 +799,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
 
   // A line of gears: each gear with what it shows, its number where the gears have no letters, and
   // the panel of ways under them, a hairline above it and between its cells.
-  #gears(shown: Picture, l: Layout): SVGElement[] {
+  #gears(shown: Picture, l: Layout, answered?: ReadonlyMap<number, Way>): SVGElement[] {
     const out: SVGElement[] = [];
-    const laid = shownGears(shown.gears, l);
+    const laid = shownGears(shown.gears, l, answered);
     for (const gear of laid) {
       const g = this.#el("g", "gear", {});
       g.append(...gearFigures(gear).map((drawn) => this.#figure(drawn)));

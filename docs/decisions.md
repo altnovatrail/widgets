@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R108.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R109.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2345,3 +2345,23 @@
 - the net of a cube and a die rolled on a path — the topic leaves them to others, and no task of grade 1 asks them.
 
 — *Consequence:* `kinds/solids/dice.ts`; `kinds/solids/count.ts`; `kinds/solids/scene.ts`; `kinds/solids/kind.ts`; `kinds/solids/schema.ts`; `kinds/solids/solids.schema.json`; `kinds/solids/kind.test.ts`; `kinds/solids/vectors/*.json`; `docs/architecture.md`.
+
+## The answer of gears of `line`
+
+**R108. On a line of gears `show_answer`, of the class `solve`, reads the goal of gears off the scene with no search and lays on every gear's hub the way it turns, going out from the driver, in the solver's green at 0.7 opacity, over a mark or a way supposed, but where the gear is marked with that very way; on `like` it rings each gear that turns like the one named 3 CSS px past its teeth, whole where marked right and dashed elsewhere, numbered on a count where a path's numbers lie; on `way` it frames the answering way's sign in its cell. Where the scene does not tell the driver's way, the way the learner marked on the driver stands for it on the hubs, and the panel frames no way of a turning gear. It goes with the version it was shown at. The lesson of alternation is played on the test host in a file of its own, `template/line-alternation.engines.test.ts`.**
+- **Every gear's way.** The brief asks the way of every gear faded in the solver's green from the goal's witness, which holds every gear with the driver, against it or still; it is the walk along the chain the lesson teaches, so the answer lays it whole, the driver's too, and frames what the goal asks on top.
+- **One sign to a hub.** The hub holds one sign at a phone's pitch, so the answer's way takes the hub as the row's answer takes a place; a gear the learner marked right keeps the learner's own violet, its ring whole, as a place that holds its thing is framed whole.
+- **Clear of the teeth.** The ring lies 3 px past the tips, where a supposition's ring lies, which a scene with a goal never lays: at 1 px, as the row's frame round a thing, the dashes sit on the teeth's edge and vanish on a light gear in the dark theme.
+- **The driver's way not told.** The key of the gears like it holds, but their ways do not; the learner's mark on the driver is a way either of which acts the chain out, so the ways on the hubs follow it, and with none only the gears nothing turns take a way; the panel never frames a turning gear's way then, since the key is `untold`.
+
+— *Why:* spec's brief of the lesson of alternation asks `show_answer` of the class `solve`, which lays every gear's way faded in the solver's green from the witness and frames what the goal asks — the gears like the one named, or the panel's way. Read off the scene, as the key is, it needs no graph, as the row's and the queue's answers need none. A file of its own for the lesson keeps the file of the line's scenarios short and lets Vitest's workers play it beside them, as the lesson of ordering's does.
+
+— *Rejected:*
+- the ways of the gears asked alone — the answer would hide the walk along the chain the brief's way of every gear shows;
+- the answer's way beside the learner's mark on one hub — two signs in a hub 23 px across at a phone's pitch, as with a way supposed;
+- a ring 1 px past the teeth, as the row's frame — it sits on the tips' edge and does not read on a light gear;
+- a way chosen for an untold driver, clockwise — it would state as the answer what the statement leaves open;
+- refusing the answer where the driver's way is not told — the gears like it are still the key, and the tutor may show them;
+- the lesson in `template/line.engines.test.ts` — one file played by one worker, twice as long.
+
+— *Consequence:* `drawing/line/chain.ts`; `drawing/line/chain.test.ts`; `drawing/line/gears.ts`; `drawing/line/handles.ts`; `drawing/line/handles.test.ts`; `drawing/line/showing.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/style.css`; `kinds/line/line.handles.json`; `template/line-alternation.engines.test.ts`; `docs/architecture.md`.

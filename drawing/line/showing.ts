@@ -11,6 +11,7 @@ import { isPlace, type State } from "../../kinds/line/line.js";
 import type { PatternOptions } from "../../kinds/line/pattern.js";
 import { type Run, runOf } from "../../kinds/line/story.js";
 import { UNTOLD } from "../../kinds/line/things.js";
+import type { GearsOptions } from "../../kinds/line/turn.js";
 import type { Lesson, Stage } from "../../shell/widget.js";
 import type { SolverShowing } from "../handles.js";
 import { allMarks, type Mark, type Tutor } from "../solver.js";
@@ -59,6 +60,11 @@ export interface Showings extends SolverShowing<State, Move> {
    * it goes once the drawing lays another version, and at clear.
    */
   told(told: Told, version: number): void;
+  /**
+   * Lays the answer of the scene's goal of gears at the state of a version: it goes once the
+   * drawing lays another version, and at clear.
+   */
+  chain(goal: GearsOptions, version: number): void;
 }
 
 /** Why a step of a queue's derivation takes places from a name: a clue by its place among the

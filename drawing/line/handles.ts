@@ -1,8 +1,8 @@
 // The handles of line beside the shell's: a move of each operation, as the learner or a lesson's
 // fork makes it; the solver's showings at the state now — the best path, each move's outcome, the
 // distance and the graph's layers —; the showings of the rule of a row read off the scene, the
-// copies of its part and the answer of its goal; and those of a queue, its answer and a step of its
-// derivation; all of the class solve. And the count of the posts
+// copies of its part and the answer of its goal; those of a queue, its answer and a step of its
+// derivation; and the answer of gears; all of the class solve. And the count of the posts
 // or the gaps, of the class show, from the module of show handles. A new operation of the registry
 // comes with its handle here and in the file of handles, once the drawing plays it: until then it
 // stands in `UNDRAWN` of sample.ts.
@@ -10,6 +10,7 @@ import type { Json } from "../../cores/kind.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { moveHandle, solverHandle } from "../handles.js";
 import type { Shown } from "../solver.js";
+import { gearsGoal } from "./chain.js";
 import { copiesOf, ruleGoal } from "./rule.js";
 import { type LineHandle, showCount, spec } from "./show.js";
 import { orderGoal, queueAnswer, queueStep } from "./told.js";
@@ -31,9 +32,9 @@ const showPeriod: LineHandle = {
 };
 
 /**
- * Lays the answer of the scene's goal of patterns, or of a queue's, read off the scene with no
- * search of moves: so it shows on a row only to look at, which no move can fill, and past the
- * kind's limit.
+ * Lays the answer of the scene's goal of patterns, of a queue's or of gears', read off the scene
+ * with no search of moves: so it shows on a row only to look at, which no move can fill, and past
+ * the kind's limit.
  */
 const showAnswer: LineHandle = {
   ...spec("show_answer"),
@@ -41,6 +42,11 @@ const showAnswer: LineHandle = {
     const rule = ruleGoal(hand.scene);
     if (typeof rule !== "string") {
       hand.drawing.answer(rule, hand.version);
+      return { ok: true };
+    }
+    const gears = gearsGoal(hand.scene);
+    if (typeof gears !== "string") {
+      hand.drawing.chain(gears, hand.version);
       return { ok: true };
     }
     const order = orderGoal(hand.scene);

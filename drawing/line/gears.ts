@@ -280,6 +280,8 @@ export interface GearShown {
   readonly mark?: Way;
   /** The way a supposition gives it, faded on its hub where no way is marked. */
   readonly supposed?: Way;
+  /** The way the solver's answer lays on its hub, faded in the solver's green, over either. */
+  readonly answer?: Way;
   /** Where it is the driver: its way, or null where the scene does not tell it. */
   readonly driver?: Driven | null;
 }
@@ -301,8 +303,9 @@ export function glyphSize(glyph: string, hub: number, marked: Way | undefined): 
  * A gear's figures, back to front: its toothed body in its colour, or the gears' own paint; its hub;
  * the driver's knob on the hub's edge, where its way is not told; the way marked, round the hub's
  * middle in the marks' violet, or still as a pause's bars — or, where none is marked, the way
- * supposed there, faded; its letter or "?" in the hub's middle; and the driver's arrow round its
- * rim on its free side, in the ink, the way it turns.
+ * supposed there, faded; the solver's answer in place of either, faded in its green; its letter or
+ * "?" in the hub's middle; and the driver's arrow round its rim on its free side, in the ink, the
+ * way it turns.
  */
 export function gearFigures(gear: GearShown): Drawn[] {
   const { at: c, size } = gear;
@@ -318,12 +321,16 @@ export function gearFigures(gear: GearShown): Drawn[] {
       circle("gear-knob", round(knob.x), round(knob.y), round(Math.max(3.5, size.pitch * 0.1))),
     );
   }
-  const shows = gear.mark ?? gear.supposed;
+  const shows = gear.answer ?? gear.mark ?? gear.supposed;
   if (shows !== undefined) {
     const flank = gear.glyph === undefined ? undefined : size.hub * 0.7;
     out.push(
       ...waySign(
-        gear.mark === undefined ? "turn-supposed" : "turn-mark",
+        gear.answer !== undefined
+          ? "turn-answer"
+          : gear.mark === undefined
+            ? "turn-supposed"
+            : "turn-mark",
         shows,
         c,
         2 * size.hub * (shows === "still" ? 1 : 1.06),
@@ -354,10 +361,14 @@ export function gearFigures(gear: GearShown): Drawn[] {
 /**
  * What each gear of a line shows at a state, by the layout: its place, colour and letter, the "?"
  * in place of the letter on the gear a goal asks the way of — the statement names that gear by it —,
- * the way marked and the way supposed, and the driver's way or its knob. None on a line with no
- * gears.
+ * the way marked and the way supposed, the way the solver's answer lays, and the driver's way or
+ * its knob. None on a line with no gears.
  */
-export function shownGears(shown: GearsShown | null, l: Layout): GearShown[] {
+export function shownGears(
+  shown: GearsShown | null,
+  l: Layout,
+  answered: ReadonlyMap<number, Way> = new Map(),
+): GearShown[] {
   const size = l.gear;
   if (shown === null || size === undefined) return [];
   const { gears, marks, asked } = shown;
@@ -366,6 +377,7 @@ export function shownGears(shown: GearsShown | null, l: Layout): GearShown[] {
     const glyph = asked === spot.number ? "?" : look?.letter;
     const mark = marks.get(spot.number);
     const supposed = shown.supposed?.laid[index]?.way;
+    const answer = answered.get(spot.number);
     return {
       at: spot.at,
       size,
@@ -375,6 +387,7 @@ export function shownGears(shown: GearsShown | null, l: Layout): GearShown[] {
       ...(glyph === undefined ? {} : { glyph }),
       ...(mark === undefined ? {} : { mark }),
       ...(supposed === undefined ? {} : { supposed }),
+      ...(answer === undefined ? {} : { answer }),
       ...(gears.driver === spot.number ? { driver: gears.way } : {}),
     };
   });
