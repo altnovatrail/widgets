@@ -1,0 +1,64 @@
+{
+  "description": "A scene against the schema: the houses of the lesson's fork with a supposition beside the goal, refused, since a supposition is no move the search lists and the goal's answer stands on a scene of its own.",
+  "scene": {
+    "who": [
+      {
+        "id": "lio",
+        "name": "Lio"
+      },
+      {
+        "id": "mae",
+        "name": "Mae"
+      },
+      {
+        "id": "teo",
+        "name": "Teo"
+      },
+      {
+        "id": "una",
+        "name": "Una"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "house",
+        "count": 4
+      }
+    },
+    "given": {
+      "una": "4"
+    },
+    "clues": [
+      {
+        "id": "mae-not-next-una",
+        "who": "mae",
+        "not-next-to": "una"
+      },
+      {
+        "id": "teo-not-next-mae",
+        "who": "teo",
+        "not-next-to": "mae"
+      }
+    ],
+    "box": ["lio", "mae", "teo"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "match": {
+        "at": "3"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/suppose",
+        "message": "an operation the search lists no move of, which a scene with a goal may not allow"
+      }
+    ]
+  }
+}

@@ -332,7 +332,8 @@ describe("the moves", () => {
       [null, "not-a-move"],
       [{ fill: 1 }, "not-a-move"],
       [{ fill: { at: "rafe", thing: "cupcake", more: 1 } }, "not-a-move"],
-      [{ suppose: {} }, "not-a-move"],
+      [{ swap: {} }, "not-a-move"],
+      [{ suppose: { pairs: { rafe: "cupcake" } } }, "op-not-in-scene"],
       [{ fill: { at: "cupcake", thing: "cupcake" } }, "no-slot"],
       [{ fill: { at: "jada", thing: "cupcake" } }, "given"],
       [{ fill: { at: "rafe", thing: "doughnut" } }, "given"],
@@ -794,6 +795,34 @@ describe("the schema", () => {
     ["the houses of the fork, filled", houses, true, true],
     ["the castles, a place's number", castles, true, true],
     [
+      "the fork, suppose with no goal",
+      { ...without(houses, "goal"), operations: { fill: { into: "what" }, suppose: {} } },
+      true,
+      true,
+    ],
+    [
+      "suppose beside a goal",
+      { ...houses, operations: { fill: { into: "what" }, suppose: {} } },
+      false,
+      false,
+    ],
+    [
+      "a fork whose clues no match fits",
+      {
+        ...without(houses, "goal"),
+        clues: [{ id: "una-not-right", who: "una", "not-at": ["4"] }],
+        operations: { suppose: {} },
+      },
+      true,
+      false,
+    ],
+    [
+      "suppose with a parameter",
+      { ...without(houses, "goal"), operations: { suppose: { pairs: {} } } },
+      false,
+      false,
+    ],
+    [
       "a row of no picture",
       { ...houses, what: { row: { picture: "dragon", count: 4 } } },
       false,
@@ -850,6 +879,8 @@ describe("the schema", () => {
       { choose: "untold" },
       { fill: { at: "3", thing: "teo" } },
       { choose: "3" },
+      { suppose: { pairs: { mae: "2" } } },
+      { suppose: { pairs: { kit: "drum", zuri: "kite" } } },
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
@@ -861,6 +892,10 @@ describe("the schema", () => {
       { choose: "10" },
       { fill: { at: "5", thing: "teo" } },
       {},
+      { suppose: { pairs: {} } },
+      { suppose: { pairs: { mae: 2 } } },
+      { suppose: { pairs: { mae: "2" }, more: 1 } },
+      { suppose: {} },
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
     }
@@ -869,6 +904,8 @@ describe("the schema", () => {
       { pairs: {}, chosen: "none" },
       { pairs: { kit: "drum", remy: "robot", zuri: "kite" }, chosen: null },
       { pairs: { lio: "2", mae: "1" }, chosen: "3" },
+      { pairs: {}, chosen: null, supposed: null },
+      { pairs: {}, chosen: null, supposed: { pairs: { mae: "1" } } },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
@@ -876,6 +913,8 @@ describe("the schema", () => {
       { pairs: {} },
       { pairs: { kit: 3 }, chosen: null },
       { chosen: null, more: 1 },
+      { chosen: null, supposed: { pairs: {} } },
+      { chosen: null, supposed: { pairs: { mae: "1" }, more: 1 } },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }

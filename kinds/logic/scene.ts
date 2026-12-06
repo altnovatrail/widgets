@@ -1,10 +1,11 @@
 // The scene of the kind logic: two groups of the same size matched one to one — children and the
 // things they have, or the places of a row they live on —, the pairs the scene gives, the clues of
 // the statement, the table the panel draws, Pip's box with the words of its options "It cannot be
-// told" and "Nobody" or "Nothing", the line of pairs a learner fills and the goal. It is read here
-// with no registry and no solver, so that a module of show handles, which reads the scene, reaches
-// no core of constraints: the answer of the goal is the kind's, by match.ts. The clues are read
-// into line's clues of names on places, so that one code makes them constraints and holds them.
+// told" and "Nobody" or "Nothing", the line of pairs a learner fills, a fork's suppositions and the
+// goal. It is read here with no registry and no solver, so that a module of show handles, which
+// reads the scene, reaches no core of constraints: the answer of the goal is the kind's, by
+// match.ts, and what a supposition gives, by suppose.ts. The clues are read into line's clues of
+// names on places, so that one code makes them constraints and holds them.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import { pictures as cellsPictures } from "../cells/things.js";
@@ -107,6 +108,8 @@ export interface Scene {
   readonly words: ReadonlyMap<WordId, string>;
   /** The group whose members have a slot that fill puts a member of the box in; none where null. */
   readonly fill: Group | null;
+  /** Whether the scene plays suppose, the move of a fork's option, which no scene with a goal plays. */
+  readonly suppose: boolean;
   readonly question: Question | null;
 }
 
@@ -426,6 +429,14 @@ function readBox(
   return errors.length > before ? undefined : { box, group };
 }
 
+/** Whether the operations allow suppose, its parameters none, or false with their errors added. */
+function readSuppose(value: unknown, path: string, errors: SceneError[]): boolean {
+  if (!isObject(value) || value.suppose === undefined) return false;
+  const before = errors.length;
+  object(value.suppose, pointer(path, "suppose"), errors, []);
+  return errors.length === before;
+}
+
 function readFill(
   value: unknown,
   boxGroup: Group | "card" | undefined,
@@ -433,7 +444,7 @@ function readFill(
   errors: SceneError[],
 ): Group | null {
   if (value === undefined) return null;
-  const o = object(value, path, errors, [], ["fill"]);
+  const o = object(value, path, errors, [], ["fill", "suppose"]);
   if (o?.fill === undefined) return null;
   const at = pointer(path, "fill");
   const fill = object(o.fill, at, errors, ["into"]);
@@ -562,7 +573,16 @@ export function readScene(
     : [];
   const box = readBox(o.box, groups, words, named, "/box", errors);
   const fill = readFill(o.operations, box?.group, "/operations", errors);
+  const suppose = readSuppose(o.operations, "/operations", errors);
   const question = readQuestion(o.goal, groups, "/goal", errors);
+  // A supposition is no move the search lists, so a scene that plays it has no goal: the answer a
+  // fork leads to stands on a scene of its own.
+  if (suppose && question !== null) {
+    errors.push({
+      path: "/operations/suppose",
+      message: "an operation the search lists no move of, which a scene with a goal may not allow",
+    });
+  }
   if (errors.length > 0 || box === undefined) return { ok: false, errors };
   return {
     ok: true,
@@ -577,6 +597,7 @@ export function readScene(
       boxGroup: box.group,
       words,
       fill,
+      suppose,
       question,
     },
   };

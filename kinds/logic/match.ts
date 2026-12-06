@@ -10,6 +10,7 @@ import {
   type Problem,
   type Solution,
   type Step,
+  solve,
   tell,
 } from "../../cores/constraints.js";
 import type { Json, SceneError } from "../../cores/kind.js";
@@ -103,6 +104,23 @@ export function answerOf(scene: Scene, errors: SceneError[]): Answer | undefined
     return undefined;
   }
   return { told: member, steps: told.steps };
+}
+
+/**
+ * Whether some match fits the clues of a scene with no goal that plays suppose, or false with its
+ * error added: a fork whose clues no match fits, or that the core does not decide within its
+ * limit, would break a clue whatever its options suppose.
+ */
+export function fits(scene: Groups, errors: SceneError[]): boolean {
+  const solved = solve(matchOf(scene).problem, constraintsLimit);
+  if ("undecided" in solved || solved.outcome === "none") {
+    errors.push({
+      path: "/clues",
+      message: "clues that some match fits, within the core of constraints' limit of work",
+    });
+    return false;
+  }
+  return true;
 }
 
 /** A step of the derivation as the witness writes it: names, things, places and clues by their IDs. */

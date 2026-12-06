@@ -24,7 +24,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.1";
+export const version = "1.2";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -164,6 +164,31 @@ const rowOrTable: Schema = {
   ],
 };
 
+// A supposition is no move the search lists, so a scene that plays it has no goal.
+const noGoalBesideSuppose: Schema = {
+  description: "No goal where the scene plays suppose, whose moves the search lists none of.",
+  not: {
+    description: "Suppose beside a goal.",
+    properties: {
+      operations: {
+        description: "Allowing suppose.",
+        not: { properties: { suppose: { description: "suppose left out.", not: {} } } },
+      },
+      goal: { description: "A goal given." },
+    },
+    required: ["operations", "goal"],
+  },
+};
+
+const pairs = (description: string): Schema => ({
+  description,
+  type: "object",
+  propertyNames: ref("A name.", "member-id"),
+  additionalProperties: ref("Its thing or place.", "member"),
+  minProperties: 1,
+  maxProperties: maxMembers,
+});
+
 /** The kind's scene schema. */
 export function logicSchema(): Schema {
   return {
@@ -171,7 +196,7 @@ export function logicSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind logic",
     description:
-      'Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; Pip\'s box, with the words of its options "It cannot be told" and "Nobody" or "Nothing"; whether a learner fills the line of pairs; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name\'s place, its answer the core of constraints\'. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; Pip\'s box, with the words of its options "It cannot be told" and "Nobody" or "Nothing"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name\'s place, its answer the core of constraints\'. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       who: {
@@ -321,6 +346,12 @@ export function logicSchema(): Schema {
             required: ["into"],
             unevaluatedProperties: false,
           },
+          suppose: {
+            description:
+              "The move of a fork's option, which supposes pairs and changes nothing else: the panel lays them faded with the pairs the core of constraints derives from them, and rings the places or cells of the first clue, in the statement's order, that the supposition breaks or that leaves a name with no thing or place. No parameters, and no goal beside it.",
+            type: "object",
+            unevaluatedProperties: false,
+          },
         },
         unevaluatedProperties: false,
       },
@@ -348,7 +379,7 @@ export function logicSchema(): Schema {
       },
     },
     required: ["who", "what", "clues", "box"],
-    allOf: [...wordIds.flatMap(wordInBox), rowOrTable],
+    allOf: [...wordIds.flatMap(wordInBox), rowOrTable, noGoalBesideSuppose],
     unevaluatedProperties: false,
     $defs: {
       "member-id": {
@@ -407,7 +438,7 @@ export function logicSchema(): Schema {
       },
       move: {
         description:
-          "A member of Pip's box put in a slot, a tap on the slot and then on the member; or a tap on an item of the box with no slot chosen.",
+          "A member of Pip's box put in a slot, a tap on the slot and then on the member; a tap on an item of the box with no slot chosen; or pairs supposed, the move of a fork's option.",
         oneOf: [
           {
             description:
@@ -434,11 +465,30 @@ export function logicSchema(): Schema {
             properties: { choose: ref("The item.", "item") },
             required: ["choose"],
           },
+          {
+            description:
+              "Pairs supposed, the move of a fork's option, in place of those supposed before; it changes nothing else.",
+            type: "object",
+            properties: {
+              suppose: {
+                description: "The pairs.",
+                type: "object",
+                properties: {
+                  pairs: pairs(
+                    "One or more pairs, each by the name's ID with the thing's or the place's, no member of a pair the scene gives and no thing or place twice.",
+                  ),
+                },
+                required: ["pairs"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["suppose"],
+          },
         ],
       },
       state: {
         description:
-          "The pairs fill made, where the scene plays fill, and the item of the box chosen.",
+          "The pairs fill made, where the scene plays fill, the item of the box chosen, and the pairs supposed, where the scene plays suppose.",
         type: "object",
         properties: {
           pairs: {
@@ -452,6 +502,20 @@ export function logicSchema(): Schema {
           chosen: {
             description: "The item chosen, or null where none is.",
             anyOf: [ref("The item.", "item"), { description: "None.", type: "null" }],
+          },
+          supposed: {
+            description:
+              "Where the scene plays suppose, the pairs supposed last, or null where none are.",
+            oneOf: [
+              {
+                description: "The pairs supposed.",
+                type: "object",
+                properties: { pairs: pairs("The pairs, the names sorted.") },
+                required: ["pairs"],
+              },
+              { description: "None.", type: "null" },
+            ],
+            unevaluatedProperties: false,
           },
         },
         required: ["chosen"],
