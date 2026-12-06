@@ -1,8 +1,9 @@
 // The set of pictures a thing of line may be — the toys, the garland, the band, the clothes, the
 // fruit, the animals and the children of the rows of the topics of patterns, order and
-// alternation, and the food, clothes, toys, animals and things of a desk that the balances of the
-// topic balance weigh — each flat, the repository's own figures in a square of 100 by 100, painted by the
-// paints of the style: no font, no file and nothing fetched. Nothing here names the DOM.
+// alternation, the food, clothes, toys, animals and things of a desk that the balances of the topic
+// balance weigh, and the fruit, flowers, balls, birds and animals the cards of the topic of counting
+// are — each flat, the repository's own figures in a square of 100 by 100, painted by the paints of
+// the style: no font, no file and nothing fetched. Nothing here names the DOM.
 
 import type { Picture } from "../../kinds/line/things.js";
 import { bar as band, circle, type Drawn, ellipse, path, rect, ring } from "./shapes.js";
@@ -29,6 +30,31 @@ const eyes = (x: number, y: number, apart: number, size = 3): Drawn[] => [
 // two of them in one path fill the band between them, as a paperclip's wire.
 const loop = (x: number, top: number, bottom: number, radius: number): string =>
   `M${x - radius} ${top} A${radius} ${radius} 0 0 1 ${x + radius} ${top} L${x + radius} ${bottom} A${radius} ${radius} 0 0 1 ${x - radius} ${bottom} Z`;
+
+// A point at a distance and an angle in degrees from a centre, clockwise from the top, to a tenth.
+const at = (cx: number, cy: number, radius: number, degrees: number): [number, number] => {
+  const a = (degrees * Math.PI) / 180;
+  const tenth = (n: number) => Math.round(n * 10) / 10;
+  return [tenth(cx + radius * Math.sin(a)), tenth(cy - radius * Math.cos(a))];
+};
+
+// A pentagon round a centre, its first corner at the angle given: a football's patch.
+const pentagon = (cx: number, cy: number, radius: number, turn: number): string =>
+  `${[0, 72, 144, 216, 288]
+    .map((step, i) => `${i === 0 ? "M" : "L"}${at(cx, cy, radius, turn + step).join(" ")}`)
+    .join(" ")} Z`;
+
+// A football: a white ball, a dark patch in its middle and five round its edge, a seam from each
+// corner of the middle one to the patch beyond it.
+const football = (): Drawn[] => {
+  const corners = [0, 72, 144, 216, 288];
+  return [
+    c("white", 50, 50, 40),
+    ...corners.map((a) => b("dark", ...at(50, 50, 15, a), ...at(50, 50, 24, a), 2.5)),
+    d("dark", pentagon(50, 50, 15, 0)),
+    ...corners.map((a) => d("dark", pentagon(...at(50, 50, 31, a), 9, a))),
+  ];
+};
 
 // A wheel: a dark tyre and a grey hub.
 const wheel = (x: number, y: number, size: number): Drawn[] => [
@@ -849,5 +875,186 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
     ...[28, 39, 50, 61, 72].map((x) => o("grey", x, 16, 5, 2.5)),
     r("white", 30, 40, 40, 16, 2),
     b("grey", 34, 48, 66, 48, 2),
+  ],
+  // An apple of the other colour, told from the red one by its outline too, as a child who does not
+  // tell red from green sees it: round, with a leaf on each side of an upright stem.
+  "green-apple": [
+    d("green", "M48 22 Q34 6 18 12 Q30 28 48 22 Z"),
+    d("green", "M52 22 Q66 6 82 12 Q70 28 52 22 Z"),
+    b("brown", 50, 34, 50, 10, 4),
+    c("green", 50, 61, 33),
+    e("shine", 36, 56, 5, 10),
+  ],
+  kiwi: [
+    c("brown", 50, 50, 40),
+    c("green", 50, 50, 33),
+    c("white", 50, 50, 11),
+    ...[0, 45, 90, 135, 180, 225, 270, 315].map((a) => c("dark", ...at(50, 50, 19, a), 2.2)),
+  ],
+  mango: [
+    b("brown", 54, 22, 58, 10, 3),
+    d("green", "M58 14 Q72 4 86 12 Q72 22 58 14 Z"),
+    d("yellow", "M50 20 Q82 16 86 50 Q88 86 52 92 Q20 94 16 66 Q14 44 30 34 Q40 26 50 20 Z"),
+    d("red", "M58 22 Q80 24 84 48 Q70 36 58 22 Z"),
+    d("orange", "M86 54 Q84 86 52 92 Q76 80 86 54 Z"),
+    e("shine", 34, 60, 5, 10),
+  ],
+  watermelon: [
+    d("green", "M6 40 L94 40 A44 44 0 0 1 6 40 Z"),
+    d("white", "M11 40 L89 40 A39 39 0 0 1 11 40 Z"),
+    d("red", "M15 40 L85 40 A35 35 0 0 1 15 40 Z"),
+    ...[
+      [32, 50],
+      [50, 56],
+      [68, 50],
+      [40, 64],
+      [60, 64],
+    ].map(([x, y]) => e("dark", x as number, y as number, 2, 3)),
+  ],
+  tomato: [
+    e("red", 50, 58, 40, 32),
+    d(
+      "green",
+      "M50 28 L42 20 L44 30 L30 28 L42 36 L36 44 L50 38 L64 44 L58 36 L70 28 L56 30 L58 20 Z",
+    ),
+    b("green", 50, 30, 52, 16, 3),
+    e("shine", 28, 52, 5, 9),
+  ],
+  croissant: [
+    d("orange", "M6 74 Q18 20 50 20 Q82 20 94 74 Q76 52 50 54 Q24 52 6 74 Z"),
+    d("tan", "M6 74 Q10 50 24 36 L26 56 Q14 60 6 74 Z"),
+    d("tan", "M94 74 Q90 50 76 36 L74 56 Q86 60 94 74 Z"),
+    b("brown", 25, 36, 26, 56, 3),
+    b("brown", 75, 36, 74, 56, 3),
+    b("brown", 40, 25, 40, 53, 3),
+    b("brown", 60, 25, 60, 53, 3),
+    e("shine", 50, 30, 7, 3),
+  ],
+  doughnut: [
+    o("tan", 50, 52, 40, 12),
+    o("pink", 50, 52, 33, 15),
+    b("yellow", 30, 40, 36, 36, 3),
+    b("blue", 62, 32, 68, 36, 3),
+    b("white", 70, 56, 74, 62, 3),
+    b("green", 34, 64, 40, 68, 3),
+    b("red", 52, 74, 58, 72, 3),
+    b("purple", 46, 28, 52, 29, 3),
+  ],
+  rose: [
+    b("green", 50, 50, 50, 96, 5),
+    d("green", "M50 76 Q30 62 20 72 Q34 86 50 80 Z"),
+    d("green", "M50 66 Q70 52 80 62 Q66 76 50 70 Z"),
+    c("red", 50, 32, 24),
+    d("pink", "M30 26 Q32 48 50 54 Q36 46 30 26 Z"),
+    d("pink", "M70 26 Q68 48 50 54 Q64 46 70 26 Z"),
+    o("pink", 50, 30, 12, 8),
+    c("red", 50, 30, 5),
+  ],
+  football: football(),
+  volleyball: [
+    c("white", 50, 50, 40),
+    d("blue", "M14 34 Q50 34 70 84 L62 88 Q46 44 12 42 Z"),
+    d("yellow", "M86 34 Q50 40 38 88 L31 84 Q44 32 82 28 Z"),
+    d("blue", "M42 11 Q58 30 56 50 L50 50 Q50 30 35 13 Z"),
+    e("shine", 34, 26, 8, 4),
+  ],
+  "tennis-ball": [
+    c("yellow", 50, 50, 40),
+    d("white", "M18 26 Q42 50 18 74 L22 78 Q48 50 22 22 Z"),
+    d("white", "M82 26 Q58 50 82 74 L78 78 Q52 50 78 22 Z"),
+    e("shine", 40, 28, 7, 4),
+  ],
+  scooter: [
+    b("red", 76, 74, 66, 16, 6),
+    b("dark", 56, 16, 78, 16, 5),
+    r("red", 18, 68, 58, 8, 3),
+    b("red", 76, 74, 80, 82, 5),
+    ...wheel(22, 82, 9),
+    ...wheel(80, 82, 9),
+  ],
+  bee: [
+    e("white", 40, 28, 12, 16),
+    e("white", 60, 26, 12, 16),
+    e("yellow", 50, 58, 30, 20),
+    b("dark", 44, 41, 44, 75, 6),
+    b("dark", 58, 41, 58, 75, 6),
+    d("dark", "M79 58 L92 53 L92 63 Z"),
+    b("dark", 16, 46, 10, 32, 2),
+    c("dark", 20, 56, 11),
+    c("white", 16, 53, 3),
+  ],
+  bird: [
+    d("blue", "M70 58 L94 46 L92 66 Z"),
+    b("orange", 50, 78, 48, 92, 2.5),
+    b("orange", 58, 78, 60, 92, 2.5),
+    e("blue", 54, 60, 26, 20),
+    e("yellow", 46, 68, 16, 10),
+    d("dark", "M48 54 Q64 46 78 56 Q64 66 48 60 Z"),
+    c("blue", 30, 40, 14),
+    d("orange", "M18 38 L6 42 L18 46 Z"),
+    c("dark", 27, 36, 2.5),
+  ],
+  butterfly: [
+    d("purple", "M48 46 Q30 8 10 18 Q2 40 46 52 Z"),
+    d("purple", "M52 46 Q70 8 90 18 Q98 40 54 52 Z"),
+    d("pink", "M48 54 Q20 60 22 80 Q34 92 48 62 Z"),
+    d("pink", "M52 54 Q80 60 78 80 Q66 92 52 62 Z"),
+    c("yellow", 26, 28, 5),
+    c("yellow", 74, 28, 5),
+    b("dark", 48, 34, 40, 16, 2),
+    b("dark", 52, 34, 60, 16, 2),
+    c("dark", 40, 16, 3),
+    c("dark", 60, 16, 3),
+    e("dark", 50, 54, 4, 22),
+  ],
+  fish: [
+    d("yellow", "M30 32 Q46 16 62 32 Z"),
+    d("orange", "M70 50 L94 30 L88 50 L94 70 Z"),
+    e("orange", 44, 50, 32, 22),
+    b("white", 38, 32, 38, 68, 5),
+    b("white", 56, 33, 56, 67, 5),
+    c("white", 22, 44, 5),
+    c("dark", 21, 44, 2.5),
+  ],
+  hen: [
+    d("white", "M64 52 L88 24 L90 60 Z"),
+    b("orange", 46, 76, 44, 92, 3),
+    b("orange", 60, 76, 62, 92, 3),
+    e("white", 54, 58, 28, 22),
+    d("grey", "M48 56 Q64 48 74 60 Q62 72 48 62 Z"),
+    c("white", 30, 34, 13),
+    d("red", "M22 24 Q22 14 28 18 Q30 10 36 16 Q42 14 40 24 Z"),
+    e("red", 22, 46, 3, 5),
+    d("orange", "M18 32 L8 36 L18 40 Z"),
+    c("dark", 28, 32, 2.5),
+  ],
+  horse: [
+    d("brown", "M46 40 L76 30 L80 92 L44 92 Z"),
+    d("brown", "M54 22 L58 4 L66 20 Z"),
+    d("brown", "M60 16 Q68 30 58 44 L34 62 Q28 68 18 66 Q8 62 12 52 L36 26 Q48 14 60 16 Z"),
+    d("dark", "M62 12 Q84 22 86 50 L86 90 L80 90 L78 50 Q74 30 62 22 Z"),
+    e("tan", 18, 60, 8, 6),
+    c("dark", 14, 58, 1.8),
+    c("dark", 44, 32, 3),
+  ],
+  parrot: [
+    d("blue", "M46 66 L42 96 L58 96 L56 66 Z"),
+    e("green", 52, 56, 18, 24),
+    d("yellow", "M56 44 Q72 54 64 76 Q56 64 56 44 Z"),
+    b("grey", 46, 78, 46, 86, 3),
+    b("grey", 56, 78, 56, 86, 3),
+    c("red", 50, 28, 16),
+    d("yellow", "M36 22 Q24 24 28 40 Q32 33 40 33 Z"),
+    c("white", 54, 24, 5),
+    c("dark", 54, 24, 2.5),
+  ],
+  swan: [
+    d("blue", "M4 86 Q16 80 28 86 Q40 92 52 86 Q64 80 76 86 Q88 92 96 86 L96 92 L4 92 Z"),
+    d("white", "M30 72 Q30 56 50 54 Q74 52 92 40 Q90 72 70 82 L40 82 Q30 80 30 72 Z"),
+    d("white", "M36 64 Q22 44 28 28 L36 28 Q32 44 44 62 Z"),
+    c("white", 30, 22, 8),
+    d("orange", "M24 19 L10 26 L25 27 Z"),
+    c("dark", 31, 20, 2),
+    d("grey", "M50 60 Q70 54 84 50 Q78 68 58 72 Z"),
   ],
 };

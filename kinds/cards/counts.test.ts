@@ -1,7 +1,9 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
+import { pictures } from "../line/things.ts";
 import { countJson, lay, tally } from "./counts.ts";
 import { cards } from "./index.ts";
 import { laid, type Move, type Scene, type State } from "./kind.ts";
@@ -400,6 +402,27 @@ describe("things and counts", () => {
     const goal = scene.goal;
     if (goal === null || !("counts" in goal)) throw new Error("a goal of counts");
     expect(tally(scene, goal.counts, [])).toMatchObject({ value: 0, witness: { cards: [] } });
+  });
+
+  test("names in its vectors only pictures of the set the kinds share, which one drawing draws", () => {
+    // The kind holds no picture to the set, so a name the set lacks would draw nothing: the topic's
+    // tasks and the lesson's scenes are held to it here instead.
+    const folder = new URL("./vectors/", import.meta.url);
+    const named = new Set<string>();
+    const walk = (value: unknown): void => {
+      if (Array.isArray(value)) value.forEach(walk);
+      else if (typeof value === "object" && value !== null) {
+        const picture = (value as { picture?: unknown }).picture;
+        if (typeof picture === "string") named.add(picture);
+        Object.values(value).forEach(walk);
+      }
+    };
+    for (const file of readdirSync(folder).filter((name) => name.endsWith(".json")))
+      walk(JSON.parse(readFileSync(new URL(file, folder), "utf8")));
+    expect(named.size).toBeGreaterThan(40);
+    expect([...named].filter((name) => !(pictures as readonly string[]).includes(name))).toEqual(
+      [],
+    );
   });
 });
 

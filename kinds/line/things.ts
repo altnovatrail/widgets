@@ -28,8 +28,10 @@ export type Shape = (typeof shapes)[number];
 /**
  * The pictures a thing may be: the toys, the garland, the band, the clothes, the fruit, the animals,
  * the children and the things at the front of a queue that the rows of the topics of patterns,
- * order and alternation draw; and the food, clothes, toys, animals and things of a desk that the
- * balances of the topic balance weigh, one set for both kinds, as one drawing draws it.
+ * order and alternation draw; the food, clothes, toys, animals and things of a desk that the
+ * balances of the topic balance weigh; and the fruit, the food, the flowers, the balls, the birds
+ * and the animals of a pond and a farm that the cards of the topic of counting are: one set for
+ * every kind that draws a picture, as one drawing draws it.
  */
 export const pictures = [
   ...["balloon", "bell", "bicycle", "boat", "bus", "car", "drum", "flag", "gift"],
@@ -43,6 +45,9 @@ export const pictures = [
   ...["alarm-clock", "paperclip", "key", "pencil", "crayon", "ruler"],
   ...["carrot", "pineapple", "teapot", "cup", "spoon", "basket", "melon", "potato"],
   ...["cucumber", "onion", "book", "notebook"],
+  ...["green-apple", "kiwi", "mango", "watermelon", "tomato", "croissant", "doughnut", "rose"],
+  ...["football", "volleyball", "tennis-ball", "scooter", "bee", "bird", "butterfly", "fish"],
+  ...["hen", "horse", "parrot", "swan"],
 ] as const;
 export type Picture = (typeof pictures)[number];
 

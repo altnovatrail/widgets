@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R113.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R114.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2451,3 +2451,21 @@
 - quarter holes read by every operation — no task of quarters steps, folds or cuts, and each operation would ask anew what a half-cut cell is.
 
 — *Consequence:* `kinds/cells/quarter.ts`; `kinds/cells/sheet.ts`; `kinds/cells/tangram.ts`; `kinds/cells/tangram.test.ts`; `kinds/cells/share.ts`; `kinds/cells/share.test.ts`; `kinds/cells/set.ts`; `kinds/cells/set.test.ts`; `kinds/cells/schema.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/vectors/pieces-bird-head.json`, `-boat-bow.json`, `-rabbit-ear.json`, `-rocket-nose.json`; `kinds/cells/vectors/cutting-card-green-or-yellow.json`, `-flag-yellow-blue.json`; `kinds/cells/vectors/tangram-*.json`; `kinds/cells/vectors/quarters-invalid.json`; `kinds/cells/vectors/color-more-*.json`; `drawing/cells/sample.ts`; `drawing/cells/picture.test.ts`; `scripts/graphs.ts`; `docs/architecture.md`; `docs/measurements.md`; `run/DEBT.md`.
+
+## The pictures of `cards` in the line's set
+
+**R113. The 20 pictures the cards of the topic `count-objects` are and the line's set lacked — the green apple, the kiwi, the mango, the watermelon, the tomato, the croissant, the doughnut, the rose, the football, the volleyball, the tennis ball, the scooter, the bee, the bird, the butterfly, the fish, the hen, the horse, the parrot and the swan — are drawn in the line's module of pictures, `drawing/line/pictures.ts`, and join the line's set of `kinds/line/things.ts`, each named in English and Russian: one set, which `line`, `balance`, `cells` and `cards` read. The schemas whose things are of the set take it by their next minor version — `line`'s in `kinds/line/registry.ts`, `balance`'s in `kinds/balance/schema.ts`, `cells`' in `kinds/cells/registry.ts`, the eleven it listed beyond a line's leaving its list —; `cards`' is as it was, since it holds no picture to the set, and a test of the kind holds every picture its vectors name to the set instead.**
+
+- **The figures** keep to the paints the line's pictures have, so no token of either theme is new. The green apple is round, a leaf on each side of an upright stem, told from the red by its outline too, as a tree of the topic bears both and a child who does not tell red from green sees them; the football's patches are worked out from one pentagon.
+- **The tennis ball** comes beyond the topic's 20 tasks: the lesson's brief names it among the balls of four looks, a word that takes in more than one look, and a task of the lesson's own stage may lay it.
+- **The gallery.** The vectors `things-pictures-baskets` and `things-pictures-farm` lay the new pictures on rows only to look at, for the author's page and the screenshots, as the line's others do.
+
+— *Why:* the brief of the lesson of counting asks the topic's pictures to join the set of `line` and `balance`, one set and one drawing, by a minor version; the panel of `cards` is to lay a thing by the line's drawing of a thing, so its pictures belong where that drawing finds them, and the test of the line's drawing then holds each within its square, in the look's paints and named apart in both languages. A scene's picture stays unheld, as the brief draws a lacking one as nothing, so a module's scene never waits on a release of widgets for a picture; the kind's own vectors, the topic's tasks and the lesson's scenes, are held by its test, so a picture the panel would leave blank shows before a release.
+
+— *Rejected:*
+- a set of `cards`' own beside the line's — the apple and the pear drawn twice, and every check of a picture run over two lists;
+- the scene's picture held to the set by `cards`' schema — a module's scene that names a picture a later release draws would be refused, where the brief draws it as nothing;
+- the green apple as the apple with a mark of its colour — a mark is a bead's and a shape's, and a tree of apples would read as a row of signs;
+- new paints for the fruit or the birds — the look's paints serve, and every new token is one more in each theme.
+
+— *Consequence:* `drawing/line/pictures.ts`; `drawing/line/text.ts`; `kinds/line/things.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/vectors/things-pictures-baskets.json`; `kinds/line/vectors/things-pictures-farm.json`; `kinds/balance/schema.ts`; `kinds/balance/balance.schema.json`; `kinds/cells/things.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cards/counts.test.ts`; `docs/architecture.md`.

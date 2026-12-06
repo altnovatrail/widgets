@@ -1,0 +1,48 @@
+{
+  "description": "The drawing's gallery of pictures, the insects, the birds and the animals of a pond and a farm the cards of the topic of counting are. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "bee": {
+          "picture": "bee"
+        },
+        "butterfly": {
+          "picture": "butterfly"
+        },
+        "bird": {
+          "picture": "bird"
+        },
+        "parrot": {
+          "picture": "parrot"
+        },
+        "fish": {
+          "picture": "fish"
+        },
+        "swan": {
+          "picture": "swan"
+        },
+        "hen": {
+          "picture": "hen"
+        },
+        "horse": {
+          "picture": "horse"
+        }
+      },
+      "holds": ["bee", "butterfly", "bird", "parrot", "fish", "swan", "hen", "horse"]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
