@@ -19,6 +19,7 @@ import type {
 import { fileOfHandles, openShell, playEveryVector, vectorsWithStart } from "../handles.fixture.ts";
 import { cardsHandles, spec } from "./handles.ts";
 import { layout } from "./layout.ts";
+import { isDrawn } from "./sample.ts";
 import { type AnswerShown, panelParts, type Showings } from "./showing.ts";
 import { cardsWidget } from "./widget.ts";
 
@@ -77,14 +78,14 @@ async function opened(params: Record<string, unknown>) {
 
 // The handle that plays a tap: choose, its part the move's. A move that is no tap no handle makes.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
-  const keys = Object.keys(move);
-  if (keys.length !== 1 || typeof move.choose !== "string") return { name: "", args: {} };
-  return { name: "choose", args: { part: move.choose } };
+  const choose: unknown = (move as { readonly choose?: unknown }).choose;
+  if (Object.keys(move).length !== 1 || typeof choose !== "string") return { name: "", args: {} };
+  return { name: "choose", args: { part: choose } };
 }
 
 const vectors = vectorsWithStart<Scene, State, Move>(
   new URL("../../kinds/cards/vectors/", import.meta.url),
-);
+).filter(({ vector }) => isDrawn(vector));
 const scene = (name: string): Json => {
   const found = vectors.find((v) => v.name === name);
   if (found === undefined) throw new Error(`no scene vector ${name}`);

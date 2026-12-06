@@ -95,7 +95,12 @@ describe("the scene", () => {
       table: { rows: ["more"], columns: table.columns },
     });
     expect(scene.choosable).toEqual(["A", "B", "C", "D", "E", "F", "unsure"]);
-    expect(scene.choose).toEqual({ many: false, from: ["cards", "more"] });
+    expect(scene.choose).toEqual({
+      many: false,
+      from: ["cards", "more"],
+      number: false,
+      options: true,
+    });
     expect(scene.table?.rows).toEqual(["more"]);
   });
 
@@ -218,7 +223,7 @@ describe("the rules", () => {
 
   test("start with nothing chosen and list a tap on each card and option", () => {
     expect(cards.start(one)).toEqual({ chosen: [] });
-    expect(cards.moves(one, cards.start(one)).map((m) => m.choose)).toEqual([
+    expect(cards.moves(one, cards.start(one)).map((m) => ("choose" in m ? m.choose : m))).toEqual([
       "A",
       "B",
       "C",
@@ -598,7 +603,8 @@ describe("the schema", () => {
     expect(moveValid({ choose: "A", many: true })).toBe(false);
     expect(stateValid({ chosen: ["A", "A"] })).toBe(false);
     expect(keyValid(["A", "A"])).toBe(false);
-    expect(keyValid(3)).toBe(false);
+    expect(keyValid(3)).toBe(true);
+    expect(keyValid(-1)).toBe(false);
   });
 });
 

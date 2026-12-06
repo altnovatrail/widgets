@@ -1,0 +1,128 @@
+{
+  "description": "Twelve things whose taps choose many, past the kind's limit of states, as eleven cards and options are the most a tap may choose.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "shell",
+            "label": "shell"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "cards": [
+          {
+            "id": "g-shell-1",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-2",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-3",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-4",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-5",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-6",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-7",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-8",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-9",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-10",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-11",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-12",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {
+      "many": true
+    },
+    "goal": {
+      "count": {
+        "sign": "kind",
+        "is": "shell"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "limit"
+  }
+}

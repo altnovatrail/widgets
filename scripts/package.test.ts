@@ -176,11 +176,11 @@ describe("the form of a key", () => {
     expect(fits({ type: "number", maximum: 2 }, 3, kindSchema)).toBe(false);
   });
 
-  test("the sorted IDs of the cards that meet the goal, as the kind cards declares it", () => {
+  test("the sorted IDs of the cards that meet the goal, an option or a count, as the kind cards declares it", () => {
     const schema = tree.json("kinds/cards/cards.schema.json") as { $defs: { key: unknown } };
-    for (const key of [[], ["B"], ["A", "B"], ["th1"]])
+    for (const key of [[], ["B"], ["A", "B"], ["th1"], ["o-b"], 0, 14])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [["A", "A"], ["row:A"], "B", 1, "unreachable"]) {
+    for (const key of [["A", "A"], ["row:A"], "B", -1, 1.5, "unreachable"]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });

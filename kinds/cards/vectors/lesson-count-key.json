@@ -1,0 +1,328 @@
+{
+  "description": "The key of the lesson on counting, one scene through its four steps: the fruits of two baskets, 7, Pip's numbers for the pen; step 4 taps each fruit once, numbered, and a carrot tapped is let go by a second tap.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "apple",
+            "label": "apple"
+          },
+          {
+            "id": "carrot",
+            "label": "carrot"
+          },
+          {
+            "id": "banana",
+            "label": "banana"
+          },
+          {
+            "id": "pear",
+            "label": "pear"
+          },
+          {
+            "id": "onion",
+            "label": "onion"
+          }
+        ]
+      },
+      {
+        "id": "family",
+        "label": "family",
+        "values": [
+          {
+            "id": "fruit",
+            "label": "fruit"
+          },
+          {
+            "id": "vegetable",
+            "label": "vegetable"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "A",
+        "label": "A",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "A-apple-1",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "A-apple-2",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "A-apple-3",
+            "picture": "apple",
+            "signs": {
+              "kind": "apple",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "A-carrot-1",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "A-carrot-2",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "A-banana-1",
+            "picture": "banana",
+            "signs": {
+              "kind": "banana",
+              "family": "fruit"
+            }
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "B-pear-1",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-pear-2",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-pear-3",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "B-onion-1",
+            "picture": "onion",
+            "signs": {
+              "kind": "onion",
+              "family": "vegetable"
+            }
+          },
+          {
+            "id": "B-onion-2",
+            "picture": "onion",
+            "signs": {
+              "kind": "onion",
+              "family": "vegetable"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "n3",
+        "label": "3",
+        "number": 3
+      },
+      {
+        "id": "n4",
+        "label": "4",
+        "number": 4
+      },
+      {
+        "id": "n6",
+        "label": "6",
+        "number": 6
+      },
+      {
+        "id": "n7",
+        "label": "7",
+        "number": 7
+      },
+      {
+        "id": "n11",
+        "label": "11",
+        "number": 11
+      }
+    ],
+    "choose": {
+      "many": true,
+      "number": true,
+      "options": false
+    },
+    "goal": {
+      "count": {
+        "sign": "family",
+        "is": "fruit"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "B-pear-1"
+        },
+        "state": {
+          "chosen": ["B-pear-1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "A-apple-1"
+        },
+        "state": {
+          "chosen": ["A-apple-1", "B-pear-1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "A-apple-2"
+        },
+        "state": {
+          "chosen": ["A-apple-1", "A-apple-2", "B-pear-1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "A-apple-3"
+        },
+        "state": {
+          "chosen": ["A-apple-1", "A-apple-2", "A-apple-3", "B-pear-1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "A-banana-1"
+        },
+        "state": {
+          "chosen": ["A-apple-1", "A-apple-2", "A-apple-3", "A-banana-1", "B-pear-1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "B-pear-2"
+        },
+        "state": {
+          "chosen": ["A-apple-1", "A-apple-2", "A-apple-3", "A-banana-1", "B-pear-1", "B-pear-2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "B-pear-3"
+        },
+        "state": {
+          "chosen": [
+            "A-apple-1",
+            "A-apple-2",
+            "A-apple-3",
+            "A-banana-1",
+            "B-pear-1",
+            "B-pear-2",
+            "B-pear-3"
+          ]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "A-carrot-1"
+        },
+        "state": {
+          "chosen": [
+            "A-apple-1",
+            "A-apple-2",
+            "A-apple-3",
+            "A-banana-1",
+            "A-carrot-1",
+            "B-pear-1",
+            "B-pear-2",
+            "B-pear-3"
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "A-carrot-1"
+        },
+        "state": {
+          "chosen": [
+            "A-apple-1",
+            "A-apple-2",
+            "A-apple-3",
+            "A-banana-1",
+            "B-pear-1",
+            "B-pear-2",
+            "B-pear-3"
+          ]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "n7"
+        },
+        "refused": "not-choosable"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "cards": [
+        "A-apple-1",
+        "A-apple-2",
+        "A-apple-3",
+        "A-banana-1",
+        "B-pear-1",
+        "B-pear-2",
+        "B-pear-3"
+      ],
+      "option": "n7"
+    }
+  }
+}

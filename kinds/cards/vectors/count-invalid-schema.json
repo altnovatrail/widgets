@@ -1,0 +1,52 @@
+{
+  "description": "A thing with a text and a picture both and a holder the kind lacks; the schema refuses its goal of kinds with a number too.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "pear",
+            "label": "pear"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "holder": "bag",
+        "cards": [
+          {
+            "id": "g-pear-1",
+            "picture": "pear",
+            "text": "A pear.",
+            "signs": {
+              "kind": "pear"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "kinds": "kind",
+      "number": 1
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/groups/0/holder",
+        "message": "a holder of the kind"
+      },
+      {
+        "path": "/groups/0/cards/0",
+        "message": "one of the members \"text\" and \"picture\""
+      }
+    ]
+  }
+}

@@ -14,13 +14,18 @@ import {
   type Tab,
   weightOf,
 } from "../play.engines.ts";
-import { SAMPLE } from "./sample.ts";
+import { isDrawn, SAMPLE } from "./sample.ts";
 
 type Move = { choose: string };
 export type Vector = Played<unknown, Move>;
 
-/** The scene vectors of cards with a start, which a learner plays, by their files' names. */
-export const vectors = playable<Vector>(new URL("../../kinds/cards/vectors/", import.meta.url));
+/**
+ * The scene vectors of cards with a start, which a learner plays, by their files' names, but those
+ * the panel does not draw yet.
+ */
+export const vectors = playable<Vector>(
+  new URL("../../kinds/cards/vectors/", import.meta.url),
+).filter(({ vector }) => isDrawn(vector));
 
 /** The scene vector of a file. */
 export const named = namedIn(vectors);

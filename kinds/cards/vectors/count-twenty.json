@@ -1,0 +1,203 @@
+{
+  "description": "Twenty things in one group, the most a group holds, for the pen alone: one state, its key the count of the shells, 13.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "shell",
+            "label": "shell"
+          },
+          {
+            "id": "crab",
+            "label": "crab"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "cards": [
+          {
+            "id": "g-shell-1",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-2",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-3",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-4",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-5",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-6",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-7",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-8",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-9",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-10",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-11",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-12",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-shell-13",
+            "picture": "shell",
+            "signs": {
+              "kind": "shell"
+            }
+          },
+          {
+            "id": "g-crab-1",
+            "picture": "crab",
+            "signs": {
+              "kind": "crab"
+            }
+          },
+          {
+            "id": "g-crab-2",
+            "picture": "crab",
+            "signs": {
+              "kind": "crab"
+            }
+          },
+          {
+            "id": "g-crab-3",
+            "picture": "crab",
+            "signs": {
+              "kind": "crab"
+            }
+          },
+          {
+            "id": "g-crab-4",
+            "picture": "crab",
+            "signs": {
+              "kind": "crab"
+            }
+          },
+          {
+            "id": "g-crab-5",
+            "picture": "crab",
+            "signs": {
+              "kind": "crab"
+            }
+          },
+          {
+            "id": "g-crab-6",
+            "picture": "crab",
+            "signs": {
+              "kind": "crab"
+            }
+          },
+          {
+            "id": "g-crab-7",
+            "picture": "crab",
+            "signs": {
+              "kind": "crab"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "count": {
+        "sign": "kind",
+        "is": "shell"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 13,
+    "asks": "value",
+    "witness": {
+      "cards": [
+        "g-shell-1",
+        "g-shell-2",
+        "g-shell-3",
+        "g-shell-4",
+        "g-shell-5",
+        "g-shell-6",
+        "g-shell-7",
+        "g-shell-8",
+        "g-shell-9",
+        "g-shell-10",
+        "g-shell-11",
+        "g-shell-12",
+        "g-shell-13"
+      ]
+    }
+  }
+}

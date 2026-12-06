@@ -5,6 +5,7 @@
 // is read from its scene, its layout and the taps it plays, so a new member of the scene counts
 // here with no change.
 import { cards } from "../../kinds/cards/index.js";
+import { countForms } from "../../kinds/cards/scene.js";
 import { examples, layout } from "./layout.js";
 import { creature } from "./picture.js";
 
@@ -27,6 +28,46 @@ export const SAMPLE: readonly string[] = [
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
 export const PLAYED_AT = 640;
 
+const members = (value: unknown): Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+/**
+ * The members of a scene's parts that the panel does not draw or play yet, by the part that gives
+ * them: until it does, the engines, the sample and the handles' tests leave out every vector whose
+ * scene gives one; `just look` and the author's page still lay such a vector, as the panel draws
+ * the rest. Every list is empty once the panel draws things, holders and counts.
+ */
+export const UNDRAWN: Readonly<
+  Record<"card" | "group" | "option" | "choose" | "goal", readonly string[]>
+> = {
+  card: ["picture"],
+  group: ["holder"],
+  option: ["number", "groups", "sign", "values", "count"],
+  choose: ["number", "options"],
+  goal: [...countForms],
+};
+
+/** Whether the panel draws every member the vector's scene gives. */
+export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
+  const scene = members(vector.scene);
+  const groups = list(scene.groups).map(members);
+  const given = {
+    card: groups.flatMap((g) => list(g.cards).map(members)),
+    group: groups,
+    option: list(scene.options).map(members),
+    choose: [members(scene.choose)],
+    goal: [members(scene.goal)],
+  };
+  return Object.entries(given).every(([part, items]) =>
+    items.every((item) =>
+      Object.keys(item).every((name) => !UNDRAWN[part as keyof typeof UNDRAWN].includes(name)),
+    ),
+  );
+};
+
 const chosenCount = (state: unknown): number => {
   const chosen = (state as { chosen?: unknown } | undefined)?.chosen;
   return Array.isArray(chosen) ? chosen.length : 0;
@@ -41,7 +82,7 @@ const chosenCount = (state: unknown): number => {
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined) return found;
+  if (vector.start === undefined || !isDrawn(vector)) return found;
   const read = cards.read(vector.scene);
   if (!read.ok) return found;
   const scene = read.scene;

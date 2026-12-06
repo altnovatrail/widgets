@@ -1,0 +1,237 @@
+{
+  "description": "count-objects-fewest-vegetable: the kind fewest of over three baskets, carrots 7, tomatoes 5, potatoes 4; Potato.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "carrot",
+            "label": "carrot"
+          },
+          {
+            "id": "tomato",
+            "label": "tomato"
+          },
+          {
+            "id": "potato",
+            "label": "potato"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "b1",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "b1-carrot-1",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot"
+            }
+          },
+          {
+            "id": "b1-carrot-2",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot"
+            }
+          },
+          {
+            "id": "b1-carrot-3",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot"
+            }
+          },
+          {
+            "id": "b1-carrot-4",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot"
+            }
+          },
+          {
+            "id": "b1-carrot-5",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot"
+            }
+          },
+          {
+            "id": "b1-tomato-1",
+            "picture": "tomato",
+            "signs": {
+              "kind": "tomato"
+            }
+          }
+        ]
+      },
+      {
+        "id": "b2",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "b2-tomato-1",
+            "picture": "tomato",
+            "signs": {
+              "kind": "tomato"
+            }
+          },
+          {
+            "id": "b2-tomato-2",
+            "picture": "tomato",
+            "signs": {
+              "kind": "tomato"
+            }
+          },
+          {
+            "id": "b2-tomato-3",
+            "picture": "tomato",
+            "signs": {
+              "kind": "tomato"
+            }
+          },
+          {
+            "id": "b2-tomato-4",
+            "picture": "tomato",
+            "signs": {
+              "kind": "tomato"
+            }
+          },
+          {
+            "id": "b2-potato-1",
+            "picture": "potato",
+            "signs": {
+              "kind": "potato"
+            }
+          },
+          {
+            "id": "b2-potato-2",
+            "picture": "potato",
+            "signs": {
+              "kind": "potato"
+            }
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "holder": "basket",
+        "cards": [
+          {
+            "id": "b3-potato-1",
+            "picture": "potato",
+            "signs": {
+              "kind": "potato"
+            }
+          },
+          {
+            "id": "b3-potato-2",
+            "picture": "potato",
+            "signs": {
+              "kind": "potato"
+            }
+          },
+          {
+            "id": "b3-carrot-1",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot"
+            }
+          },
+          {
+            "id": "b3-carrot-2",
+            "picture": "carrot",
+            "signs": {
+              "kind": "carrot"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "tomato",
+        "label": "Tomato",
+        "sign": "kind",
+        "values": ["tomato"]
+      },
+      {
+        "id": "potato",
+        "label": "Potato",
+        "sign": "kind",
+        "values": ["potato"]
+      },
+      {
+        "id": "carrot",
+        "label": "Carrot",
+        "sign": "kind",
+        "values": ["carrot"]
+      },
+      {
+        "id": "untold",
+        "label": "It cannot be told"
+      },
+      {
+        "id": "same",
+        "label": "The same of each kind",
+        "sign": "kind",
+        "values": ["carrot", "tomato", "potato"]
+      }
+    ],
+    "goal": {
+      "fewest": "kind"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["potato"],
+    "asks": "parts",
+    "witness": {
+      "cards": [
+        "b1-carrot-1",
+        "b1-carrot-2",
+        "b1-carrot-3",
+        "b1-carrot-4",
+        "b1-carrot-5",
+        "b1-tomato-1",
+        "b2-tomato-1",
+        "b2-tomato-2",
+        "b2-tomato-3",
+        "b2-tomato-4",
+        "b2-potato-1",
+        "b2-potato-2",
+        "b3-potato-1",
+        "b3-potato-2",
+        "b3-carrot-1",
+        "b3-carrot-2"
+      ],
+      "values": [
+        {
+          "value": "carrot",
+          "count": 7
+        },
+        {
+          "value": "tomato",
+          "count": 5
+        },
+        {
+          "value": "potato",
+          "count": 4
+        }
+      ],
+      "option": "potato"
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "description": "count-objects-left-in-pencil-box: what is left in the box once every pencil is out, a goal of a condition with not; 5.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "pencil",
+            "label": "pencil"
+          },
+          {
+            "id": "ruler",
+            "label": "ruler"
+          },
+          {
+            "id": "notebook",
+            "label": "notebook"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "holder": "box",
+        "cards": [
+          {
+            "id": "g-pencil-1",
+            "picture": "pencil",
+            "signs": {
+              "kind": "pencil"
+            }
+          },
+          {
+            "id": "g-pencil-2",
+            "picture": "pencil",
+            "signs": {
+              "kind": "pencil"
+            }
+          },
+          {
+            "id": "g-pencil-3",
+            "picture": "pencil",
+            "signs": {
+              "kind": "pencil"
+            }
+          },
+          {
+            "id": "g-pencil-4",
+            "picture": "pencil",
+            "signs": {
+              "kind": "pencil"
+            }
+          },
+          {
+            "id": "g-ruler-1",
+            "picture": "ruler",
+            "signs": {
+              "kind": "ruler"
+            }
+          },
+          {
+            "id": "g-ruler-2",
+            "picture": "ruler",
+            "signs": {
+              "kind": "ruler"
+            }
+          },
+          {
+            "id": "g-ruler-3",
+            "picture": "ruler",
+            "signs": {
+              "kind": "ruler"
+            }
+          },
+          {
+            "id": "g-notebook-1",
+            "picture": "notebook",
+            "signs": {
+              "kind": "notebook"
+            }
+          },
+          {
+            "id": "g-notebook-2",
+            "picture": "notebook",
+            "signs": {
+              "kind": "notebook"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "count": {
+        "sign": "kind",
+        "not": "pencil"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "cards": ["g-ruler-1", "g-ruler-2", "g-ruler-3", "g-notebook-1", "g-notebook-2"]
+    }
+  }
+}

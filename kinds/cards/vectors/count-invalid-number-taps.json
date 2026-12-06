@@ -1,0 +1,150 @@
+{
+  "description": "Taps that number where options lay a count: the panel numbers by one of them alone.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "strawberry",
+            "label": "strawberry"
+          },
+          {
+            "id": "lemon",
+            "label": "lemon"
+          },
+          {
+            "id": "pear",
+            "label": "pear"
+          }
+        ]
+      },
+      {
+        "id": "family",
+        "label": "family",
+        "values": [
+          {
+            "id": "fruit",
+            "label": "fruit"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "holder": "plate",
+        "cards": [
+          {
+            "id": "g-strawberry-1",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-strawberry-2",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-strawberry-3",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-strawberry-4",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-lemon-1",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-lemon-2",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-pear-1",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "every",
+        "label": "every fruit",
+        "count": {
+          "by": "things",
+          "of": {
+            "sign": "family",
+            "is": "fruit"
+          }
+        }
+      },
+      {
+        "id": "strawberries",
+        "label": "the strawberries",
+        "count": {
+          "by": "things",
+          "of": {
+            "sign": "kind",
+            "is": "strawberry"
+          }
+        }
+      },
+      {
+        "id": "kinds",
+        "label": "each kind once",
+        "count": {
+          "by": "kinds",
+          "sign": "kind",
+          "of": {
+            "sign": "family",
+            "is": "fruit"
+          }
+        }
+      }
+    ],
+    "choose": {
+      "many": true,
+      "number": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/choose/number",
+        "message": "numbers by a tap where no option lays a count"
+      }
+    ]
+  }
+}

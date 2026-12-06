@@ -1,7 +1,9 @@
 // The solver of the kind cards: which cards of a scene meet its goal, read off the cards' signs
 // with no search, and the witness a hint and a walkthrough read — the rule the goal reads, a group's
-// shared values where it learns from a group, and for each card of the range how it fares by it.
+// shared values where it learns from a group, and for each card of the range how it fares by it;
+// a goal of counts is answered by counts.ts.
 import type { Json } from "../../cores/kind.js";
+import { conditionJson, holds, tally } from "./counts.js";
 import {
   type Card,
   type Condition,
@@ -18,14 +20,7 @@ export function range(scene: Scene, among: readonly string[]): Card[] {
 
 /** Whether a card meets a literal: has the value it names, or any other. */
 export function fits(card: Card, literal: Literal): boolean {
-  const value = card.signs.get(literal.sign);
-  return "is" in literal ? value === literal.is : value !== literal.not;
-}
-
-function holds(card: Card, condition: Condition): boolean {
-  if ("all" in condition) return condition.all.every((c) => holds(card, c));
-  if ("any" in condition) return condition.any.some((c) => holds(card, c));
-  return fits(card, condition);
+  return holds(card, literal);
 }
 
 /** A condition's literals, depth first, in the order the witness gives a card's fits. */
@@ -39,9 +34,17 @@ export function literals(condition: Condition): Literal[] {
 const same = (a: Card, b: Card, signs: readonly string[]): boolean =>
   signs.every((sign) => a.signs.get(sign) === b.signs.get(sign));
 
-/** The answer of a scene with a goal: the sorted IDs of the cards that meet it, and its witness. */
+/**
+ * The answer of a scene with a goal: the sorted IDs a state holds to meet it — the cards that meet
+ * it, the cards a count counts, or the option that names the answer of a kind or a group —, the whole number a
+ * goal of counts asks where it asks one, null where the key is the IDs, the option that names the
+ * answer where one does, and its witness.
+ */
 export interface Answer {
   readonly parts: readonly string[];
+  readonly value: number | null;
+  /** The option that names the answer, where one does. */
+  readonly option: string | null;
   readonly witness: { readonly [member: string]: Json };
 }
 
@@ -52,11 +55,13 @@ const byCodeUnits = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 
  * witness: the rule — the condition the goal names, the values the group shares as an all of them,
  * or the signs a card must differ by — and a row for each card of the range in the scene's order,
  * with whether it fits each literal of the rule, depth first, or the first other card it does not
- * differ from, none for a card that differs from every other.
+ * differ from, none for a card that differs from every other. A goal of counts gives its tally,
+ * or the message why the scene cannot answer it.
  */
-export function answer(scene: Scene): Answer | null {
+export function answer(scene: Scene): Answer | { readonly refused: string } | null {
   const goal = scene.goal;
   if (goal === null) return null;
+  if ("counts" in goal) return tally(scene, goal.counts, goal.among);
   const cards = range(scene, goal.among);
   if ("differs" in goal) {
     const rows = cards.map((card): Json => {
@@ -68,6 +73,8 @@ export function answer(scene: Scene): Answer | null {
       .map((card) => card.id);
     return {
       parts: parts.sort(byCodeUnits),
+      value: null,
+      option: null,
       witness: { rule: { differs: [...goal.differs] }, rows },
     };
   }
@@ -81,14 +88,10 @@ export function answer(scene: Scene): Answer | null {
     (card): Json => ({ card: card.id, fits: each.map((literal) => fits(card, literal)) }),
   );
   const parts = cards.filter((card) => holds(card, condition)).map((card) => card.id);
-  return { parts: parts.sort(byCodeUnits), witness: { rule: conditionJson(condition), rows } };
-}
-
-/** A condition as the scene's JSON gives it. */
-export function conditionJson(condition: Condition): Json {
-  if ("all" in condition) return { all: condition.all.map(conditionJson) };
-  if ("any" in condition) return { any: condition.any.map(conditionJson) };
-  return "is" in condition
-    ? { sign: condition.sign, is: condition.is }
-    : { sign: condition.sign, not: condition.not };
+  return {
+    parts: parts.sort(byCodeUnits),
+    value: null,
+    option: null,
+    witness: { rule: conditionJson(condition), rows },
+  };
 }

@@ -175,7 +175,8 @@ export const TARGET = 24;
  */
 export function examples(scene: Scene): ReadonlySet<string> {
   const main = new Set([...(scene.choose?.from ?? []), ...(scene.table?.rows ?? [])]);
-  const answered = new Set(answer(scene)?.parts ?? []);
+  const found = answer(scene);
+  const answered = new Set(found !== null && "parts" in found ? found.parts : []);
   return new Set(
     scene.groups
       .slice(0, -1)

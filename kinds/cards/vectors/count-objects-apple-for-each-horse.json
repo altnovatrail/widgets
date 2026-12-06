@@ -1,0 +1,112 @@
+{
+  "description": "count-objects-apple-for-each-horse: six horses and three cows; Kenji gives an apple to each horse, so the horses are counted, 6.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "horse",
+            "label": "horse"
+          },
+          {
+            "id": "cow",
+            "label": "cow"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "cards": [
+          {
+            "id": "g-horse-1",
+            "picture": "horse",
+            "signs": {
+              "kind": "horse"
+            }
+          },
+          {
+            "id": "g-horse-2",
+            "picture": "horse",
+            "signs": {
+              "kind": "horse"
+            }
+          },
+          {
+            "id": "g-horse-3",
+            "picture": "horse",
+            "signs": {
+              "kind": "horse"
+            }
+          },
+          {
+            "id": "g-horse-4",
+            "picture": "horse",
+            "signs": {
+              "kind": "horse"
+            }
+          },
+          {
+            "id": "g-horse-5",
+            "picture": "horse",
+            "signs": {
+              "kind": "horse"
+            }
+          },
+          {
+            "id": "g-horse-6",
+            "picture": "horse",
+            "signs": {
+              "kind": "horse"
+            }
+          },
+          {
+            "id": "g-cow-1",
+            "picture": "cow",
+            "signs": {
+              "kind": "cow"
+            }
+          },
+          {
+            "id": "g-cow-2",
+            "picture": "cow",
+            "signs": {
+              "kind": "cow"
+            }
+          },
+          {
+            "id": "g-cow-3",
+            "picture": "cow",
+            "signs": {
+              "kind": "cow"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "count": {
+        "sign": "kind",
+        "is": "horse"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "cards": ["g-horse-1", "g-horse-2", "g-horse-3", "g-horse-4", "g-horse-5", "g-horse-6"]
+    }
+  }
+}

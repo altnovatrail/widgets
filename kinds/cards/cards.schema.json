@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cards/1.0/cards.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cards/1.1/cards.schema.json",
   "title": "A scene of the widget kind cards",
-  "description": "Cards in groups, each giving a value to every sign the scene names; options to choose among; how a tap chooses; a table of signs, its rows the cards and its columns conditions of signs; and at most one goal, whose answer is the cards that meet it. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "Cards in groups, each giving a value to every sign the scene names; options to choose among; how a tap chooses; a table of signs, its rows the cards and its columns conditions of signs; and at most one goal, whose answer is the cards that meet it or a count of them. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "signs": {
@@ -28,7 +28,7 @@
       "maxItems": 6
     },
     "options": {
-      "description": "Options to choose among that are no cards, each a label, as an answer that the learner does not know yet; a tap chooses them wherever the scene lets a tap choose.",
+      "description": "Options to choose among that are no cards, each a label, as an answer that the learner does not know yet; a tap chooses them wherever the scene lets a tap choose, but an option that lays a count, which a tap lays. An option may name the answer it is: a number, groups or values of a sign, as a goal of counts finds its key.",
       "type": "array",
       "items": {
         "description": "An option.",
@@ -43,16 +43,165 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80
+          },
+          "number": {
+            "description": "The whole number the option names, as a count's answer.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999
+          },
+          "groups": {
+            "description": "The groups the option names, as the answer of a goal of groups: none, as none of them, or every one, as they all hold the same.",
+            "type": "array",
+            "items": {
+              "description": "A group, by its ID.",
+              "$ref": "#/$defs/id"
+            },
+            "minItems": 0,
+            "maxItems": 6,
+            "uniqueItems": true
+          },
+          "sign": {
+            "description": "The sign whose values the option names, by its ID.",
+            "$ref": "#/$defs/name"
+          },
+          "values": {
+            "description": "The values of the sign the option names, as the answer of a goal of the most or the fewest: one, or every one that ties.",
+            "type": "array",
+            "items": {
+              "description": "A value, by its ID.",
+              "$ref": "#/$defs/name"
+            },
+            "minItems": 1,
+            "maxItems": 12,
+            "uniqueItems": true
+          },
+          "count": {
+            "description": "The count a tap on the option lays on the cards, in place of choosing it.",
+            "$ref": "#/$defs/count",
+            "unevaluatedProperties": false
           }
         },
         "required": [
           "id",
           "label"
         ],
+        "dependentRequired": {
+          "sign": [
+            "values"
+          ],
+          "values": [
+            "sign"
+          ]
+        },
+        "allOf": [
+          {
+            "description": "Not number and groups together.",
+            "not": {
+              "properties": {
+                "number": {
+                  "description": "The member number."
+                },
+                "groups": {
+                  "description": "The member groups."
+                }
+              },
+              "required": [
+                "number",
+                "groups"
+              ]
+            }
+          },
+          {
+            "description": "Not number and values together.",
+            "not": {
+              "properties": {
+                "number": {
+                  "description": "The member number."
+                },
+                "values": {
+                  "description": "The member values."
+                }
+              },
+              "required": [
+                "number",
+                "values"
+              ]
+            }
+          },
+          {
+            "description": "Not number and count together.",
+            "not": {
+              "properties": {
+                "number": {
+                  "description": "The member number."
+                },
+                "count": {
+                  "description": "The member count."
+                }
+              },
+              "required": [
+                "number",
+                "count"
+              ]
+            }
+          },
+          {
+            "description": "Not groups and values together.",
+            "not": {
+              "properties": {
+                "groups": {
+                  "description": "The member groups."
+                },
+                "values": {
+                  "description": "The member values."
+                }
+              },
+              "required": [
+                "groups",
+                "values"
+              ]
+            }
+          },
+          {
+            "description": "Not groups and count together.",
+            "not": {
+              "properties": {
+                "groups": {
+                  "description": "The member groups."
+                },
+                "count": {
+                  "description": "The member count."
+                }
+              },
+              "required": [
+                "groups",
+                "count"
+              ]
+            }
+          },
+          {
+            "description": "Not values and count together.",
+            "not": {
+              "properties": {
+                "values": {
+                  "description": "The member values."
+                },
+                "count": {
+                  "description": "The member count."
+                }
+              },
+              "required": [
+                "values",
+                "count"
+              ]
+            }
+          }
+        ],
         "unevaluatedProperties": false
       },
       "minItems": 1,
-      "maxItems": 6
+      "maxItems": 8
     },
     "choose": {
       "description": "How a tap chooses, where it does: none where left out, a scene only to look at and mark with the pen.",
@@ -63,15 +212,23 @@
           "type": "boolean"
         },
         "from": {
-          "description": "The groups whose cards a tap chooses; every group where left out. The options are chosen whatever it names.",
+          "description": "The groups whose cards a tap chooses; every group where left out, and none where empty, so that a tap chooses only the options. The options are chosen whatever it names, unless options is false.",
           "type": "array",
           "items": {
             "description": "A group, by its ID.",
             "$ref": "#/$defs/id"
           },
-          "minItems": 1,
+          "minItems": 0,
           "maxItems": 6,
           "uniqueItems": true
+        },
+        "number": {
+          "description": "Whether the panel writes on each card chosen its number in the scene's order, group by group; false where left out. A scene whose options lay a count takes none.",
+          "type": "boolean"
+        },
+        "options": {
+          "description": "Whether a tap chooses the options that lay no count; true where left out, and false to leave them for the pen.",
+          "type": "boolean"
         }
       },
       "unevaluatedProperties": false
@@ -161,7 +318,7 @@
       "unevaluatedProperties": false
     },
     "goal": {
-      "description": "What a card is to meet, over the cards of the groups it ranges over: a condition of signs, the values every card of a group shares, or a difference from every other card by the signs named. The answer is the cards that meet it, and a state meets the goal where it holds them chosen.",
+      "description": "What a card is to meet, over the cards of the groups it ranges over: a condition of signs, the values every card of a group shares, or a difference from every other card by the signs named. The answer is the cards that meet it, and a state meets the goal where it holds them chosen. Or a count of the cards of the range, its answer a whole number, the cards counted held chosen or numbered by a count laid; or a value of a sign or groups the count finds, its answer the option that names them, held chosen.",
       "type": "object",
       "properties": {
         "signs": {
@@ -183,6 +340,68 @@
           "minItems": 1,
           "maxItems": 10,
           "uniqueItems": true
+        },
+        "count": {
+          "description": "A condition: the key is how many cards of the range meet it.",
+          "$ref": "#/$defs/condition",
+          "unevaluatedProperties": false
+        },
+        "kinds": {
+          "description": "A sign, by its ID: the key is how many of its values the cards of the range give, of those that meet the condition of, where it names one.",
+          "$ref": "#/$defs/name"
+        },
+        "parts": {
+          "description": "A sign, by its ID: the key is the sum over the cards of the range of the number each names for the card's value, a value it does not name counting none.",
+          "$ref": "#/$defs/name"
+        },
+        "most": {
+          "description": "A sign, by its ID: the key is the option that names the values the most cards of the range give, of those that meet the condition of, where it names one.",
+          "$ref": "#/$defs/name"
+        },
+        "fewest": {
+          "description": "A sign, by its ID: the key is the option that names the values the fewest cards of the range give, of those that meet the condition of, where it names one, a value no card gives left out.",
+          "$ref": "#/$defs/name"
+        },
+        "group-most": {
+          "description": "A condition: the key is the option that names the groups of the range with the most cards that meet it.",
+          "$ref": "#/$defs/condition",
+          "unevaluatedProperties": false
+        },
+        "group-fewest": {
+          "description": "A condition: the key is the option that names the groups of the range with the fewest cards that meet it.",
+          "$ref": "#/$defs/condition",
+          "unevaluatedProperties": false
+        },
+        "group-holds": {
+          "description": "A condition: the key is the option that names the groups of the range with exactly number cards that meet it, none where no group has.",
+          "$ref": "#/$defs/condition",
+          "unevaluatedProperties": false
+        },
+        "of": {
+          "description": "The condition a card of the range meets to be counted, for a goal of kinds, of the most or of the fewest; every card where left out.",
+          "$ref": "#/$defs/condition",
+          "unevaluatedProperties": false
+        },
+        "each": {
+          "description": "For a goal of parts, the number each value of its sign counts for, by the value's ID, as 2 for a hen's legs.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A value's ID.",
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "description": "The number the value counts for.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "minProperties": 1
+        },
+        "number": {
+          "description": "For a goal of a group that holds so many, how many.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
         },
         "among": {
           "description": "The groups whose cards the goal ranges over; where left out, every group but the one it learns from.",
@@ -229,6 +448,246 @@
           "required": [
             "differs"
           ]
+        },
+        {
+          "description": "A goal of the form count.",
+          "properties": {
+            "count": {
+              "description": "The goal's count."
+            }
+          },
+          "required": [
+            "count"
+          ]
+        },
+        {
+          "description": "A goal of the form kinds.",
+          "properties": {
+            "kinds": {
+              "description": "The goal's kinds."
+            }
+          },
+          "required": [
+            "kinds"
+          ]
+        },
+        {
+          "description": "A goal of the form parts.",
+          "properties": {
+            "parts": {
+              "description": "The goal's parts."
+            }
+          },
+          "required": [
+            "parts"
+          ]
+        },
+        {
+          "description": "A goal of the form most.",
+          "properties": {
+            "most": {
+              "description": "The goal's most."
+            }
+          },
+          "required": [
+            "most"
+          ]
+        },
+        {
+          "description": "A goal of the form fewest.",
+          "properties": {
+            "fewest": {
+              "description": "The goal's fewest."
+            }
+          },
+          "required": [
+            "fewest"
+          ]
+        },
+        {
+          "description": "A goal of the form group-most.",
+          "properties": {
+            "group-most": {
+              "description": "The goal's group-most."
+            }
+          },
+          "required": [
+            "group-most"
+          ]
+        },
+        {
+          "description": "A goal of the form group-fewest.",
+          "properties": {
+            "group-fewest": {
+              "description": "The goal's group-fewest."
+            }
+          },
+          "required": [
+            "group-fewest"
+          ]
+        },
+        {
+          "description": "A goal of the form group-holds.",
+          "properties": {
+            "group-holds": {
+              "description": "The goal's group-holds."
+            }
+          },
+          "required": [
+            "group-holds"
+          ]
+        }
+      ],
+      "dependentRequired": {
+        "each": [
+          "parts"
+        ],
+        "parts": [
+          "each"
+        ],
+        "number": [
+          "group-holds"
+        ],
+        "group-holds": [
+          "number"
+        ]
+      },
+      "allOf": [
+        {
+          "description": "No condition of beside the goal's signs: only a goal of kinds, of the most or of the fewest names one.",
+          "not": {
+            "properties": {
+              "of": {
+                "description": "The member of."
+              },
+              "signs": {
+                "description": "The member signs."
+              }
+            },
+            "required": [
+              "of",
+              "signs"
+            ]
+          }
+        },
+        {
+          "description": "No condition of beside the goal's like: only a goal of kinds, of the most or of the fewest names one.",
+          "not": {
+            "properties": {
+              "of": {
+                "description": "The member of."
+              },
+              "like": {
+                "description": "The member like."
+              }
+            },
+            "required": [
+              "of",
+              "like"
+            ]
+          }
+        },
+        {
+          "description": "No condition of beside the goal's differs: only a goal of kinds, of the most or of the fewest names one.",
+          "not": {
+            "properties": {
+              "of": {
+                "description": "The member of."
+              },
+              "differs": {
+                "description": "The member differs."
+              }
+            },
+            "required": [
+              "of",
+              "differs"
+            ]
+          }
+        },
+        {
+          "description": "No condition of beside the goal's count: only a goal of kinds, of the most or of the fewest names one.",
+          "not": {
+            "properties": {
+              "of": {
+                "description": "The member of."
+              },
+              "count": {
+                "description": "The member count."
+              }
+            },
+            "required": [
+              "of",
+              "count"
+            ]
+          }
+        },
+        {
+          "description": "No condition of beside the goal's parts: only a goal of kinds, of the most or of the fewest names one.",
+          "not": {
+            "properties": {
+              "of": {
+                "description": "The member of."
+              },
+              "parts": {
+                "description": "The member parts."
+              }
+            },
+            "required": [
+              "of",
+              "parts"
+            ]
+          }
+        },
+        {
+          "description": "No condition of beside the goal's group-most: only a goal of kinds, of the most or of the fewest names one.",
+          "not": {
+            "properties": {
+              "of": {
+                "description": "The member of."
+              },
+              "group-most": {
+                "description": "The member group-most."
+              }
+            },
+            "required": [
+              "of",
+              "group-most"
+            ]
+          }
+        },
+        {
+          "description": "No condition of beside the goal's group-fewest: only a goal of kinds, of the most or of the fewest names one.",
+          "not": {
+            "properties": {
+              "of": {
+                "description": "The member of."
+              },
+              "group-fewest": {
+                "description": "The member group-fewest."
+              }
+            },
+            "required": [
+              "of",
+              "group-fewest"
+            ]
+          }
+        },
+        {
+          "description": "No condition of beside the goal's group-holds: only a goal of kinds, of the most or of the fewest names one.",
+          "not": {
+            "properties": {
+              "of": {
+                "description": "The member of."
+              },
+              "group-holds": {
+                "description": "The member group-holds."
+              }
+            },
+            "required": [
+              "of",
+              "group-holds"
+            ]
+          }
         }
       ],
       "unevaluatedProperties": false
@@ -299,7 +758,7 @@
       ]
     },
     "card": {
-      "description": "A card: a creature drawn from its signs, or the card of a task, its statement's text.",
+      "description": "A card: a creature drawn from its signs, the card of a task, its statement's text, or a thing, its picture.",
       "type": "object",
       "properties": {
         "id": {
@@ -311,6 +770,10 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 300
+        },
+        "picture": {
+          "description": "A thing's picture, by its name in the set of pictures the kinds share, drawn small with no ID under it; a name the set lacks draws no picture.",
+          "$ref": "#/$defs/name"
         },
         "signs": {
           "description": "The value the card gives each sign of the scene, every one, by its ID.",
@@ -328,10 +791,24 @@
       "required": [
         "id",
         "signs"
-      ]
+      ],
+      "not": {
+        "properties": {
+          "text": {
+            "description": "The member text."
+          },
+          "picture": {
+            "description": "The member picture."
+          }
+        },
+        "required": [
+          "text",
+          "picture"
+        ]
+      }
     },
     "group": {
-      "description": "A group of cards, with its heading where it has one.",
+      "description": "A group of cards, with its heading and its holder where it has them.",
       "type": "object",
       "properties": {
         "id": {
@@ -339,10 +816,22 @@
           "$ref": "#/$defs/id"
         },
         "label": {
-          "description": "The group's heading, as Bips.",
+          "description": "The group's heading, as Bips or A.",
           "type": "string",
           "minLength": 1,
           "maxLength": 80
+        },
+        "holder": {
+          "description": "What the group's things stand in, drawn behind them; none where left out.",
+          "enum": [
+            "basket",
+            "box",
+            "bush",
+            "jar",
+            "plate",
+            "pond",
+            "tree"
+          ]
         },
         "cards": {
           "description": "The group's cards, in the order they are drawn.",
@@ -353,7 +842,7 @@
             "unevaluatedProperties": false
           },
           "minItems": 1,
-          "maxItems": 12
+          "maxItems": 20
         }
       },
       "required": [
@@ -439,21 +928,108 @@
         }
       ]
     },
+    "count": {
+      "description": "A count laid on the cards of every group: running numbers on each card that meets the condition of, every card where left out; or, by kinds, on the first card of each value of the sign among them, the others of that value faded.",
+      "type": "object",
+      "properties": {
+        "by": {
+          "description": "What is counted: things, or kinds of the sign.",
+          "enum": [
+            "things",
+            "kinds"
+          ]
+        },
+        "sign": {
+          "description": "The sign whose kinds are counted, by its ID; only by kinds.",
+          "$ref": "#/$defs/name"
+        },
+        "of": {
+          "description": "The condition a card meets to be counted.",
+          "$ref": "#/$defs/condition",
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "by"
+      ],
+      "oneOf": [
+        {
+          "description": "By things, with no sign.",
+          "properties": {
+            "by": {
+              "description": "By things.",
+              "const": "things"
+            }
+          },
+          "not": {
+            "properties": {
+              "sign": {
+                "description": "The member sign."
+              }
+            },
+            "required": [
+              "sign"
+            ]
+          }
+        },
+        {
+          "description": "By kinds of the sign.",
+          "properties": {
+            "by": {
+              "description": "By kinds.",
+              "const": "kinds"
+            },
+            "sign": {
+              "description": "The sign."
+            }
+          },
+          "required": [
+            "sign"
+          ]
+        }
+      ]
+    },
     "move": {
-      "description": "A tap on a card or an option, by its ID.",
+      "description": "A tap on a card or an option, by its ID; or a tap that lays the count an option names.",
       "type": "object",
       "properties": {
         "choose": {
           "description": "The card or the option, by its ID.",
           "$ref": "#/$defs/id"
+        },
+        "count": {
+          "description": "The count, as the option names it.",
+          "$ref": "#/$defs/count",
+          "unevaluatedProperties": false
         }
       },
-      "required": [
-        "choose"
+      "oneOf": [
+        {
+          "description": "A tap that chooses.",
+          "properties": {
+            "choose": {
+              "description": "The member choose."
+            }
+          },
+          "required": [
+            "choose"
+          ]
+        },
+        {
+          "description": "A tap that counts.",
+          "properties": {
+            "count": {
+              "description": "The member count."
+            }
+          },
+          "required": [
+            "count"
+          ]
+        }
       ]
     },
     "state": {
-      "description": "What is chosen.",
+      "description": "What is chosen, and the count laid where a tap has laid one.",
       "type": "object",
       "properties": {
         "chosen": {
@@ -464,6 +1040,11 @@
             "$ref": "#/$defs/id"
           },
           "uniqueItems": true
+        },
+        "counted": {
+          "description": "The count laid, as the option names it; left out where none is.",
+          "$ref": "#/$defs/count",
+          "unevaluatedProperties": false
         }
       },
       "required": [
@@ -471,13 +1052,23 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once; none where no card meets it.",
-      "type": "array",
-      "items": {
-        "description": "A card, by its ID.",
-        "$ref": "#/$defs/id"
-      },
-      "uniqueItems": true
+      "description": "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once, none where no card meets it; for a goal of a count, its whole number; for a goal of the most, the fewest or a group, the option that names the answer.",
+      "oneOf": [
+        {
+          "description": "The cards that meet the goal, or the option that names the answer.",
+          "type": "array",
+          "items": {
+            "description": "A card or an option, by its ID.",
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        {
+          "description": "A count's whole number.",
+          "type": "integer",
+          "minimum": 0
+        }
+      ]
     }
   }
 }

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R100.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R101.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2172,3 +2172,24 @@
 - a copy named apart from the brief's form, `b2-right-basketball#2` — the brief names the parts the tutor and the reading of marks see, and a scene needs no such pair of IDs.
 
 — *Consequence:* `drawing/balance/layout.ts`; `drawing/balance/layout.test.ts`; `kinds/balance/scene.ts`; `kinds/balance/kind.test.ts`; `drawing/balance/picture.ts`; `drawing/balance/picture.test.ts`; `drawing/balance/text.ts`; `drawing/balance/style.css`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Things and counts of `cards`
+
+**R100. A card of `cards` may be a thing, `picture` a name of the set of pictures the kinds share, not held to the set; a group may name its `holder`; an option may name a whole number, a set of groups or a set of a sign's values, or lay a count, `count {by, of}`, by things or by kinds of a sign, a tap that lays it, kept in the state as `counted`; `choose` may number the cards chosen, leave the options out or choose from no group. The goals of counts, answered by `kinds/cards/counts.ts` with no search, are `count`, `kinds` and `parts`, whose key is the whole number, and `most`, `fewest`, `group-most`, `group-fewest` and `group-holds`, whose answer is a set of values or of groups, ties kept, and whose key is the ID of the one option that names exactly that set. A group holds up to 20 cards and a scene up to 8 options. The schema is 1.1.**
+
+- **The option in the key.** The widget knows no language, so a kind or a group is answered by the scene's option that names it; a module's gate maps that option to the task's own by the task's binding. Ties are answers too: "The same of each" names every value, "They all hold the same" every group, "None of them" no group, so a task's every option is a set the goal may give, and the scene is refused where none or two name the answer.
+- **Numbers among the options.** Where options name numbers, one names the count's answer, so a showing rings it, and a scene whose numbers lack it is refused.
+- **The state.** A count's state holds the cards counted, chosen or numbered by a count laid, or the option of its number chosen; the first card of each kind is the answer of `kinds` by a count laid alone, since a learner may tap any card of a kind; `counted` is left out where none is laid, so every state of the first lesson keeps its form. A count is the option's own, so its move compares with the options' counts by its canonical key and the graph holds one state for each.
+
+— *Why:* spec's brief of the lesson of counting asks things as cards in holders, the goals of counts with their keys and witness, numbers on the cards chosen, `"options": false` and the move `count {by, of}` of the fork, and leaves the key of a value or a group to the option; the topic's 20 tasks ask each goal — the legs of hens and pigs, the kinds in two ponds, the basket with six fruits, the box with the most balls. The option's ID is the one form a tap gives and the tutor reads, as `balance` and `solids` key their answers by a part. A count a tap lays is a move of the kind's state, as `line`'s supposition is, so the protocol's view and the format's step stay as they are. Pictures not held to the set let the topic's scenes stand before the drawing has every picture, as the brief says a picture the set lacks draws nothing.
+
+— *Rejected:*
+- the key of a value or a group as its value's or group's own ID — an ID a tap does not give, and no form for "The same of each" or "None of them";
+- a tie refused — a task's options name ties, and the answer of a tie is the option that names it;
+- a count laid by a member of the scene, not an option's — the fork's choices are the options a child taps;
+- a count any well-formed move names — a state the scene lays no option for, and a graph without a bound;
+- `counted` in every state as `null` — the first lesson's expected states would change form;
+- pictures held to the line's set now — the topic's scenes would wait for the drawing of every thing;
+- a holder as any name — a holder the panel cannot draw would pass silently.
+
+— *Consequence:* `kinds/cards/scene.ts`; `kinds/cards/counts.ts`; `kinds/cards/counts.test.ts`; `kinds/cards/goal.ts`; `kinds/cards/kind.ts`; `kinds/cards/kind.test.ts`; `kinds/cards/schema.ts`; `kinds/cards/cards.schema.json`; `kinds/cards/vectors/count-*.json`; `drawing/cards/sample.ts`; `drawing/cards/play.engines.ts`; `drawing/cards/handles.test.ts`; `scripts/package.test.ts`; `docs/architecture.md`.

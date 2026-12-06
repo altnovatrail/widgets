@@ -75,7 +75,7 @@ export function panelParts(
 
 /** The parts a tap acts on: the card or the option it chooses. */
 export function tapped(stage: { readonly move: Move }): readonly string[] {
-  const id: unknown = stage.move?.choose;
+  const id: unknown = (stage.move as { readonly choose?: unknown } | undefined)?.choose;
   return typeof id === "string" ? [id] : [];
 }
 

@@ -1,0 +1,253 @@
+{
+  "description": "count-objects-bees-on-bushes: the thing most of over three bushes, bees 7, roses 6, butterflies 5; the option Bee, and The same of each names every kind.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "rose",
+            "label": "rose"
+          },
+          {
+            "id": "bee",
+            "label": "bee"
+          },
+          {
+            "id": "butterfly",
+            "label": "butterfly"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "b1",
+        "holder": "bush",
+        "cards": [
+          {
+            "id": "b1-rose-1",
+            "picture": "rose",
+            "signs": {
+              "kind": "rose"
+            }
+          },
+          {
+            "id": "b1-rose-2",
+            "picture": "rose",
+            "signs": {
+              "kind": "rose"
+            }
+          },
+          {
+            "id": "b1-rose-3",
+            "picture": "rose",
+            "signs": {
+              "kind": "rose"
+            }
+          },
+          {
+            "id": "b1-rose-4",
+            "picture": "rose",
+            "signs": {
+              "kind": "rose"
+            }
+          },
+          {
+            "id": "b1-rose-5",
+            "picture": "rose",
+            "signs": {
+              "kind": "rose"
+            }
+          },
+          {
+            "id": "b1-bee-1",
+            "picture": "bee",
+            "signs": {
+              "kind": "bee"
+            }
+          },
+          {
+            "id": "b1-bee-2",
+            "picture": "bee",
+            "signs": {
+              "kind": "bee"
+            }
+          },
+          {
+            "id": "b1-bee-3",
+            "picture": "bee",
+            "signs": {
+              "kind": "bee"
+            }
+          }
+        ]
+      },
+      {
+        "id": "b2",
+        "holder": "bush",
+        "cards": [
+          {
+            "id": "b2-butterfly-1",
+            "picture": "butterfly",
+            "signs": {
+              "kind": "butterfly"
+            }
+          },
+          {
+            "id": "b2-butterfly-2",
+            "picture": "butterfly",
+            "signs": {
+              "kind": "butterfly"
+            }
+          },
+          {
+            "id": "b2-butterfly-3",
+            "picture": "butterfly",
+            "signs": {
+              "kind": "butterfly"
+            }
+          },
+          {
+            "id": "b2-butterfly-4",
+            "picture": "butterfly",
+            "signs": {
+              "kind": "butterfly"
+            }
+          },
+          {
+            "id": "b2-butterfly-5",
+            "picture": "butterfly",
+            "signs": {
+              "kind": "butterfly"
+            }
+          },
+          {
+            "id": "b2-bee-1",
+            "picture": "bee",
+            "signs": {
+              "kind": "bee"
+            }
+          },
+          {
+            "id": "b2-bee-2",
+            "picture": "bee",
+            "signs": {
+              "kind": "bee"
+            }
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "holder": "bush",
+        "cards": [
+          {
+            "id": "b3-rose-1",
+            "picture": "rose",
+            "signs": {
+              "kind": "rose"
+            }
+          },
+          {
+            "id": "b3-bee-1",
+            "picture": "bee",
+            "signs": {
+              "kind": "bee"
+            }
+          },
+          {
+            "id": "b3-bee-2",
+            "picture": "bee",
+            "signs": {
+              "kind": "bee"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "bee",
+        "label": "Bee",
+        "sign": "kind",
+        "values": ["bee"]
+      },
+      {
+        "id": "rose",
+        "label": "Rose",
+        "sign": "kind",
+        "values": ["rose"]
+      },
+      {
+        "id": "butterfly",
+        "label": "Butterfly",
+        "sign": "kind",
+        "values": ["butterfly"]
+      },
+      {
+        "id": "untold",
+        "label": "It cannot be told"
+      },
+      {
+        "id": "same",
+        "label": "The same of each",
+        "sign": "kind",
+        "values": ["rose", "bee", "butterfly"]
+      }
+    ],
+    "goal": {
+      "most": "kind"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["bee"],
+    "asks": "parts",
+    "witness": {
+      "cards": [
+        "b1-rose-1",
+        "b1-rose-2",
+        "b1-rose-3",
+        "b1-rose-4",
+        "b1-rose-5",
+        "b1-bee-1",
+        "b1-bee-2",
+        "b1-bee-3",
+        "b2-butterfly-1",
+        "b2-butterfly-2",
+        "b2-butterfly-3",
+        "b2-butterfly-4",
+        "b2-butterfly-5",
+        "b2-bee-1",
+        "b2-bee-2",
+        "b3-rose-1",
+        "b3-bee-1",
+        "b3-bee-2"
+      ],
+      "values": [
+        {
+          "value": "rose",
+          "count": 6
+        },
+        {
+          "value": "bee",
+          "count": 7
+        },
+        {
+          "value": "butterfly",
+          "count": 5
+        }
+      ],
+      "option": "bee"
+    }
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "description": "The fork of the lesson on counting: what to count on Pip's plate, each choice a tap that lays its count; each kind once numbers the first strawberry, lemon and pear and meets the goal of 3 kinds, a second tap takes it back, and Pip's numbers are the pen's.",
+  "scene": {
+    "signs": [
+      {
+        "id": "kind",
+        "label": "kind",
+        "values": [
+          {
+            "id": "strawberry",
+            "label": "strawberry"
+          },
+          {
+            "id": "lemon",
+            "label": "lemon"
+          },
+          {
+            "id": "pear",
+            "label": "pear"
+          }
+        ]
+      },
+      {
+        "id": "family",
+        "label": "family",
+        "values": [
+          {
+            "id": "fruit",
+            "label": "fruit"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g",
+        "holder": "plate",
+        "cards": [
+          {
+            "id": "g-strawberry-1",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-strawberry-2",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-strawberry-3",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-strawberry-4",
+            "picture": "strawberry",
+            "signs": {
+              "kind": "strawberry",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-lemon-1",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-lemon-2",
+            "picture": "lemon",
+            "signs": {
+              "kind": "lemon",
+              "family": "fruit"
+            }
+          },
+          {
+            "id": "g-pear-1",
+            "picture": "pear",
+            "signs": {
+              "kind": "pear",
+              "family": "fruit"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "every",
+        "label": "every fruit",
+        "count": {
+          "by": "things",
+          "of": {
+            "sign": "family",
+            "is": "fruit"
+          }
+        }
+      },
+      {
+        "id": "strawberries",
+        "label": "the strawberries",
+        "count": {
+          "by": "things",
+          "of": {
+            "sign": "kind",
+            "is": "strawberry"
+          }
+        }
+      },
+      {
+        "id": "kinds",
+        "label": "each kind once",
+        "count": {
+          "by": "kinds",
+          "sign": "kind",
+          "of": {
+            "sign": "family",
+            "is": "fruit"
+          }
+        }
+      },
+      {
+        "id": "n2",
+        "label": "2",
+        "number": 2
+      },
+      {
+        "id": "n3",
+        "label": "3",
+        "number": 3
+      },
+      {
+        "id": "n4",
+        "label": "4",
+        "number": 4
+      },
+      {
+        "id": "n7",
+        "label": "7",
+        "number": 7
+      }
+    ],
+    "goal": {
+      "kinds": "kind",
+      "of": {
+        "sign": "family",
+        "is": "fruit"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "count": {
+            "by": "things",
+            "of": {
+              "sign": "family",
+              "is": "fruit"
+            }
+          }
+        },
+        "state": {
+          "chosen": [],
+          "counted": {
+            "by": "things",
+            "of": {
+              "sign": "family",
+              "is": "fruit"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "count": {
+            "by": "things",
+            "of": {
+              "sign": "kind",
+              "is": "strawberry"
+            }
+          }
+        },
+        "state": {
+          "chosen": [],
+          "counted": {
+            "by": "things",
+            "of": {
+              "sign": "kind",
+              "is": "strawberry"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "count": {
+            "of": {
+              "sign": "family",
+              "is": "fruit"
+            },
+            "sign": "kind",
+            "by": "kinds"
+          }
+        },
+        "state": {
+          "chosen": [],
+          "counted": {
+            "by": "kinds",
+            "sign": "kind",
+            "of": {
+              "sign": "family",
+              "is": "fruit"
+            }
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "count": {
+            "by": "kinds",
+            "sign": "kind",
+            "of": {
+              "sign": "family",
+              "is": "fruit"
+            }
+          }
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "count": {
+            "by": "kinds",
+            "sign": "kind"
+          }
+        },
+        "refused": "not-countable"
+      },
+      {
+        "move": {
+          "choose": "n3"
+        },
+        "refused": "not-choosable"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "cards": ["g-strawberry-1", "g-lemon-1", "g-pear-1"],
+      "values": ["strawberry", "lemon", "pear"],
+      "option": "n3"
+    }
+  }
+}

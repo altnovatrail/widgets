@@ -81,7 +81,7 @@
       },
       {
         "path": "/goal",
-        "message": "one of the members \"signs\", \"like\" and \"differs\""
+        "message": "one of the members \"signs\", \"like\", \"differs\", \"count\", \"kinds\", \"parts\", \"most\", \"fewest\", \"group-most\", \"group-fewest\" and \"group-holds\""
       }
     ]
   }

@@ -257,7 +257,7 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
     if (view === undefined) return;
     const move = tap(l, press.at, this.#point(event));
     if (move === undefined) return;
-    const at = view.scene.choosable.indexOf(move.choose);
+    const at = "choose" in move ? view.scene.choosable.indexOf(move.choose) : -1;
     if (at >= 0) this.#focus = at;
     this.#play(move);
   }
