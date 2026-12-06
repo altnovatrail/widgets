@@ -29,7 +29,16 @@ const vectorsOf = (kind: string): string[] =>
 describe("the manifest", () => {
   test("package.json gives the entry points of the cores and of every kind, and no dependency", () => {
     expect(
-      manifestProblems(manifest, ["balance", "cards", "cells", "expr", "line", "logic", "solids"]),
+      manifestProblems(manifest, [
+        "balance",
+        "cards",
+        "cells",
+        "dots",
+        "expr",
+        "line",
+        "logic",
+        "solids",
+      ]),
     ).toEqual([]);
   });
 
@@ -56,6 +65,7 @@ describe("the manifest", () => {
         "cards",
         "cells",
         "dial",
+        "dots",
         "expr",
         "line",
         "logic",
@@ -232,6 +242,15 @@ describe("the form of a key", () => {
     }
   });
 
+  test("a count of figures, as the kind dots declares it by the search core's form", () => {
+    const schema = tree.json("kinds/dots/dots.schema.json") as { $defs: { key: unknown } };
+    for (const key of [0, 6, "unreachable"])
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
+    for (const key of [-1, 1.5, "untold", ["box-6"]]) {
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
   test("a told answer or untold, as a kind on the core of constraints declares it", () => {
     const form = { oneOf: [searchKeySchema, { $ref: "#/$defs/part" }, untoldKeySchema] };
     for (const key of [2, "a1", "untold", "unreachable"])
@@ -288,6 +307,14 @@ describe("the consumer", () => {
       vectors: () => ["who-has-what-pets-parrot.json", "who-has-what-treats-undecided.json"],
     };
     expect(await consumerProblems(["logic"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give dots, and prove its key of a count", async () => {
+    const two = {
+      ...tree,
+      vectors: () => ["figure-counting-two-lines-cross.json", "dots-lesson-key.json"],
+    };
+    expect(await consumerProblems(["dots"], two)).toEqual([]);
   });
 
   test("an entry point that does not load, a kind without its limits, a schema without $id and a kind with no handle or no vector are problems", async () => {

@@ -1,0 +1,148 @@
+{
+  "description": "The task figure-counting-two-lines-cross, \"Two lines cross inside this triangle. Each runs from a corner to the middle of the side across. How many triangles can you see?\" Three small triangles and a piece of four corners; two small ones together twice, a small one with the piece twice, and the whole. The two pieces that touch at the crossing alone make none. Its answer slot's key and traps laid as Pip's box: the largest figure shaded piece by piece and its first piece let go, which meets nothing; a trap chosen, then the key, which meets the goal. The key is the count, read on the graph of picks, its witness each figure by its pieces and its corners, by size and then by its pieces.",
+  "scene": {
+    "points": {
+      "A": [0, 12],
+      "B": [12, 12],
+      "C": [6, 0],
+      "D": [9, 6],
+      "E": [3, 6],
+      "O": [6, 8]
+    },
+    "lines": [["A", "B"], ["C", "D", "B"], ["A", "E", "C"], ["A", "O", "D"], ["E", "O", "B"]],
+    "box": [3, 6, 7, 8, 9],
+    "operations": {
+      "pick": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "triangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [1, 2],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [1, 2, 3],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 4
+        },
+        "state": {
+          "picked": [1, 2, 3, 4],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [2, 3, 4],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "picked": [],
+          "chosen": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "picked": [],
+          "chosen": 8
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["E", "O", "A"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["O", "B", "A"]
+        },
+        {
+          "pieces": [4],
+          "corners": ["D", "B", "O"]
+        },
+        {
+          "pieces": [1, 2],
+          "corners": ["C", "D", "A"]
+        },
+        {
+          "pieces": [1, 3],
+          "corners": ["E", "B", "A"]
+        },
+        {
+          "pieces": [2, 4],
+          "corners": ["C", "B", "E"]
+        },
+        {
+          "pieces": [3, 4],
+          "corners": ["D", "B", "A"]
+        },
+        {
+          "pieces": [1, 2, 3, 4],
+          "corners": ["C", "B", "A"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "description": "A small triangle drawn inside a big one, a line from the big one's corner to its own: the piece round it would have an outline that passes A and D twice, so the drawing is refused at its lines.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [9, 0],
+      "C": [0, 9],
+      "D": [1, 1],
+      "E": [3, 1],
+      "F": [1, 3]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "A"], ["D", "E"], ["E", "F"], ["F", "D"], ["A", "D"]]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/lines",
+        "message": "a drawing each piece of which has an outline that passes no point twice"
+      }
+    ]
+  }
+}

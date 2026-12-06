@@ -1,0 +1,27 @@
+{
+  "description": "The choice on a scene with no box to choose from: refused at the operation, by the schema too.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [8, 0],
+      "C": [8, 8],
+      "D": [0, 8],
+      "O": [4, 4]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"], ["A", "O", "C"], ["B", "O", "D"]],
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/choose",
+        "message": "the scene's box, whose numbers the operation takes"
+      }
+    ]
+  }
+}

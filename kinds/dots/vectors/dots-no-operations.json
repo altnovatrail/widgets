@@ -1,0 +1,59 @@
+{
+  "description": "A scene that plays no operation and has no box, as a drawing a learner only marks with the pen: its state has no member, a pick and a choice are refused, and no state meets the goal. The count is the key all the same: the house's three triangles.",
+  "scene": {
+    "points": {
+      "P": [4, 0],
+      "Q": [0, 4],
+      "R": [8, 4],
+      "S": [8, 12],
+      "T": [0, 12]
+    },
+    "lines": [["Q", "P"], ["P", "R"], ["Q", "R"], ["R", "S"], ["T", "S"], ["Q", "T"], ["Q", "S"]],
+    "goal": {
+      "count": {
+        "of": "triangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["Q", "S", "T"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["P", "R", "Q"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["Q", "R", "S"]
+        }
+      ]
+    }
+  }
+}

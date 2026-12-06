@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.0/dots.schema.json",
+  "title": "A scene of the widget kind dots",
+  "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates, the lines through them, Pip's box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "type": "object",
+  "properties": {
+    "points": {
+      "description": "The points, by name, each at a place of its own: where two lines meet or cross, a line's ends, and any point a line is to be cut at. Every point is on a line.",
+      "type": "object",
+      "propertyNames": {
+        "description": "A point's name.",
+        "$ref": "#/$defs/point"
+      },
+      "additionalProperties": {
+        "description": "The point's place: x to the right, then y down.",
+        "type": "array",
+        "items": {
+          "description": "A coordinate.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "minProperties": 2,
+      "maxProperties": 40
+    },
+    "lines": {
+      "description": "The lines, each straight through two or more points in its order. A line names every point that lies on it; two lines meet or cross only at a point both name, and no two draw one stretch.",
+      "type": "array",
+      "items": {
+        "description": "A line: its points from one end to the other.",
+        "type": "array",
+        "items": {
+          "description": "A point of the line.",
+          "$ref": "#/$defs/point"
+        },
+        "minItems": 2,
+        "maxItems": 25,
+        "uniqueItems": true
+      },
+      "minItems": 1,
+      "maxItems": 40
+    },
+    "box": {
+      "description": "Pip's box: the numbers a learner chooses among, in the order the box shows them, each once. With a goal, it holds the count.",
+      "type": "array",
+      "items": {
+        "description": "A number of the box.",
+        "$ref": "#/$defs/number"
+      },
+      "minItems": 2,
+      "maxItems": 6,
+      "uniqueItems": true
+    },
+    "operations": {
+      "description": "The operations the scene plays, by their names; none where it plays none.",
+      "type": "object",
+      "properties": {
+        "pick": {
+          "description": "A tap on a piece shades it, and on a shaded one lets it go; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "choose": {
+          "description": "A tap on a number of Pip's box chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "goal": {
+      "description": "The goal: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too. A state meets it where the number chosen is the count.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "description": "The figures to count.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "Their shape.",
+              "enum": [
+                "triangle",
+                "square"
+              ]
+            }
+          },
+          "required": [
+            "of"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1,
+      "unevaluatedProperties": false
+    }
+  },
+  "required": [
+    "points",
+    "lines"
+  ],
+  "allOf": [
+    {
+      "description": "The operation choose needs the box, whose numbers it takes.",
+      "not": {
+        "description": "The operation choose with no box.",
+        "properties": {
+          "operations": {
+            "description": "The operations, choose among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "choose"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member box.",
+          "properties": {
+            "box": {
+              "description": "The member box."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "point": {
+      "description": "A point's name: a capital letter and up to two digits.",
+      "type": "string",
+      "pattern": "^[A-Z][0-9]{0,2}$"
+    },
+    "number": {
+      "description": "A number of Pip's box, from 0 to 12.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 12
+    },
+    "piece": {
+      "description": "A piece of the drawing, by its number, from 1.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 24
+    },
+    "move": {
+      "description": "A tap on a piece, or a tap on a number of the box.",
+      "oneOf": [
+        {
+          "description": "A tap on a piece: it is shaded, and a shaded one let go.",
+          "type": "object",
+          "properties": {
+            "pick": {
+              "description": "The piece.",
+              "$ref": "#/$defs/piece"
+            }
+          },
+          "required": [
+            "pick"
+          ]
+        },
+        {
+          "description": "A tap on a number of the box: it is chosen, and the one chosen let go.",
+          "type": "object",
+          "properties": {
+            "choose": {
+              "description": "The number.",
+              "$ref": "#/$defs/number"
+            }
+          },
+          "required": [
+            "choose"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "description": "A member for each operation the scene plays.",
+      "type": "object",
+      "properties": {
+        "picked": {
+          "description": "On a scene that plays pick, the pieces shaded, by their numbers, ascending; empty where none is.",
+          "type": "array",
+          "items": {
+            "description": "A piece shaded.",
+            "$ref": "#/$defs/piece"
+          },
+          "maxItems": 24,
+          "uniqueItems": true
+        },
+        "chosen": {
+          "description": "On a scene that plays choose, the number chosen, or null where none is.",
+          "anyOf": [
+            {
+              "description": "The number.",
+              "$ref": "#/$defs/number"
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number, whatever the goal asks — the fewest moves, a count, a maximum or a minimum —, or unreachable, where no state meets the goal.",
+      "oneOf": [
+        {
+          "description": "What the goal asks, a whole number.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "description": "No state of the scene's state graph meets the goal.",
+          "const": "unreachable"
+        }
+      ]
+    }
+  }
+}

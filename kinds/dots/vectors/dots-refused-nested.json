@@ -1,0 +1,36 @@
+{
+  "description": "A small square drawn inside a big one, no line joining them: the piece between them would have a hole and no one polygon round it, so the drawing is refused at its lines.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [8, 0],
+      "C": [8, 8],
+      "D": [0, 8],
+      "E": [2, 2],
+      "F": [4, 2],
+      "G": [4, 4],
+      "H": [2, 4]
+    },
+    "lines": [
+      ["A", "B"],
+      ["B", "C"],
+      ["C", "D"],
+      ["D", "A"],
+      ["E", "F"],
+      ["F", "G"],
+      ["G", "H"],
+      ["H", "E"]
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/lines",
+        "message": "a drawing no part of which lies inside a piece of another part"
+      }
+    ]
+  }
+}

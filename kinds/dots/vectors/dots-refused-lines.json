@@ -1,0 +1,35 @@
+{
+  "description": "Lines the reading refuses one by one: a point the scene lacks, a point named twice, and a line that is not straight in its order — bent at its middle point, and doubling back along itself.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [4, 4]
+    },
+    "lines": [["A", "E"], ["A", "B", "A"], ["A", "D", "C"], ["A", "C", "B"], ["A", "B", "C"]]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/lines/0/1",
+        "message": "a point of the scene, by its name"
+      },
+      {
+        "path": "/lines/1/2",
+        "message": "a point the line names once"
+      },
+      {
+        "path": "/lines/2/1",
+        "message": "a point between its neighbours on the line, which is straight"
+      },
+      {
+        "path": "/lines/3/1",
+        "message": "a point between its neighbours on the line, which is straight"
+      }
+    ]
+  }
+}

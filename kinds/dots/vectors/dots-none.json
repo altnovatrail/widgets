@@ -1,0 +1,71 @@
+{
+  "description": "A drawing that holds no figure of the shape asked: a long shape with no line in it, one piece of four corners, its sides 6 and 3. The count of squares is 0, the box holds it, and 0 chosen meets the goal.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [6, 0],
+      "C": [6, 3],
+      "D": [0, 3]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"]],
+    "box": [0, 1, 2],
+    "operations": {
+      "pick": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "picked": [1],
+          "chosen": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 0
+        },
+        "state": {
+          "picked": [1],
+          "chosen": 0
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 0,
+    "asks": "value",
+    "witness": {
+      "figures": []
+    }
+  }
+}

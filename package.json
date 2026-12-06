@@ -59,6 +59,13 @@
     "./kinds/cells/cells.schema.json": "./kinds/cells/cells.schema.json",
     "./kinds/cells/cells.handles.json": "./kinds/cells/cells.handles.json",
     "./kinds/cells/vectors/*": "./kinds/cells/vectors/*",
+    "./kinds/dots": {
+      "types": "./lib/kinds/dots/index.d.ts",
+      "default": "./lib/kinds/dots/index.js"
+    },
+    "./kinds/dots/dots.schema.json": "./kinds/dots/dots.schema.json",
+    "./kinds/dots/dots.handles.json": "./kinds/dots/dots.handles.json",
+    "./kinds/dots/vectors/*": "./kinds/dots/vectors/*",
     "./kinds/expr": {
       "types": "./lib/kinds/expr/index.d.ts",
       "default": "./lib/kinds/expr/index.js"

@@ -104,9 +104,10 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
  *   the scene with no search, and the witness that shows it, of the kind's own form: a kind whose
  *   answer is no number gives them, and its states meet the goal where they hold that answer. The
  *   proof's key gives each ID once, sorted by UTF-16 code units, whatever order the kind gives;
- * - value — a whole number read off the scene with no search, as the number a row's rule puts at
- *   its "?", how many of a thing the row holds once its rule fills it, or what a box of a number
- *   machine adds, its sign the operation's, and the witness that shows it, of the kind's own form;
+ * - value — a whole number read off the scene with no search of its graph, as the number a row's
+ *   rule puts at its "?", how many of a thing the row holds once its rule fills it, what a box of
+ *   a number machine adds, its sign the operation's, or how many figures a drawing holds, which
+ *   its kind counts on a graph of its own, and the witness that shows it, of the kind's own form;
  *   its states meet the goal where they hold that answer. The kind's schema bounds it under
  *   $defs/key, from 0 where no goal of the kind asks a sign;
  * - untold — the scene's clues leave the answer open, as "It cannot be told": two of their

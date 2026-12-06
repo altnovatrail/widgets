@@ -1,0 +1,41 @@
+{
+  "description": "What the lines may not do, each refused at its point or its line: a point on no line, P; a line that passes a point it does not name, A to C past B; a stretch drawn twice, D to E; and two lines that cross where no point of both is, F to G and H to I.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [0, 8],
+      "E": [8, 8],
+      "F": [12, 0],
+      "G": [16, 4],
+      "H": [16, 0],
+      "I": [12, 4],
+      "P": [20, 20]
+    },
+    "lines": [["A", "C"], ["B", "D"], ["D", "E"], ["E", "D"], ["F", "G"], ["H", "I"]]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points/P",
+        "message": "a point of a line"
+      },
+      {
+        "path": "/lines/0",
+        "message": "the point \"B\", which lies between \"A\" and \"C\", in its list"
+      },
+      {
+        "path": "/lines/3",
+        "message": "a stretch drawn once: \"E\" to \"D\""
+      },
+      {
+        "path": "/lines/5",
+        "message": "a point of both lines where \"H\" to \"I\" crosses \"F\" to \"G\""
+      }
+    ]
+  }
+}

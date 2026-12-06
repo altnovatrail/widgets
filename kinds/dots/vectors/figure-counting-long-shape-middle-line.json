@@ -1,0 +1,94 @@
+{
+  "description": "The task figure-counting-long-shape-middle-line, \"A line goes down the middle of this long shape. How many squares can you see?\" The line cuts two pieces, each a square; the long shape is none. The goal counts squares. Its answer slot's key and traps laid as Pip's box: the largest figure shaded piece by piece and its first piece let go, which meets nothing; a trap chosen, then the key, which meets the goal. The key is the count, read on the graph of picks, its witness each figure by its pieces and its corners, by size and then by its pieces.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [0, 4],
+      "E": [4, 4],
+      "F": [8, 4]
+    },
+    "lines": [["A", "B", "C"], ["D", "E", "F"], ["A", "D"], ["B", "E"], ["C", "F"]],
+    "box": [0, 1, 2, 3, 4],
+    "operations": {
+      "pick": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [2],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "picked": [],
+          "chosen": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "picked": [],
+          "chosen": 2
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A", "B", "E", "D"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["B", "C", "F", "E"]
+        }
+      ]
+    }
+  }
+}
