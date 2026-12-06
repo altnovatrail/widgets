@@ -205,9 +205,9 @@ describe("the form of a key", () => {
     }
   });
 
-  test("a tile's number, an operation's signed number or the fewest moves, as the kind expr declares it", () => {
+  test("a tile's number, an operation's signed number, a part of the box or the fewest moves, as the kind expr declares it", () => {
     const schema = tree.json("kinds/expr/expr.schema.json") as { $defs: { key: unknown } };
-    for (const key of [10, -3, 0, 2, "unreachable"])
+    for (const key of [10, -3, 0, 2, ["box-leaf"], ["box-a"], "unreachable"])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
     for (const key of [-11, 1.5, "untold", ["box-10"]]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);

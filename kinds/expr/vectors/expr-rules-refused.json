@@ -1,0 +1,37 @@
+{
+  "description": "Rule cards the schema takes and the kind refuses: no strip of the box is the row after two steps, so no tap could give the key.",
+  "scene": {
+    "things": {
+      "red": {
+        "bead": "red"
+      },
+      "blue": {
+        "bead": "blue"
+      }
+    },
+    "rules": {
+      "cards": [
+        {
+          "from": "red",
+          "to": ["blue"]
+        }
+      ],
+      "row": ["red", "blue"]
+    },
+    "box": ["red", ["blue", "red"], ["red", "blue"]],
+    "goal": {
+      "after": 2
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box whose strips hold the row after the steps"
+      }
+    ]
+  }
+}

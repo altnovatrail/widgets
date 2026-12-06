@@ -1,0 +1,33 @@
+{
+  "description": "Rule cards whose rows grow past 20 things: four beads each turned into three, three steps make 108, so the scene is refused at its goal.",
+  "scene": {
+    "things": {
+      "red": {
+        "bead": "red"
+      }
+    },
+    "rules": {
+      "cards": [
+        {
+          "from": "red",
+          "to": ["red", "red", "red"]
+        }
+      ],
+      "row": ["red", "red", "red", "red"]
+    },
+    "goal": {
+      "length": 3
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "steps that keep every row to 20 things"
+      }
+    ]
+  }
+}

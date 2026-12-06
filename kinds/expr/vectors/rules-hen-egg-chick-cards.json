@@ -1,0 +1,163 @@
+{
+  "description": "The task rules-hen-egg-chick-cards, \"On Sana's farm, both cards work at each step, all at once. How many chicks are there after two steps?\" One card turns an egg into a chick, the other a hen into a hen and an egg; a chick has no card and stays. The key is the count of chicks after two steps, 3.",
+  "scene": {
+    "things": {
+      "hen": {
+        "picture": "hen"
+      },
+      "egg": {
+        "picture": "egg"
+      },
+      "chick": {
+        "picture": "chick"
+      }
+    },
+    "rules": {
+      "cards": [
+        {
+          "from": "egg",
+          "to": ["chick"]
+        },
+        {
+          "from": "hen",
+          "to": ["hen", "egg"]
+        }
+      ],
+      "row": ["hen", "egg", "egg"]
+    },
+    "box": ["hen", "egg", "chick"],
+    "goal": {
+      "count": {
+        "thing": "chick",
+        "after": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rows": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "thing": "hen"
+          }
+        },
+        "state": {
+          "rows": [["hen"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "egg"
+          }
+        },
+        "state": {
+          "rows": [["hen", "egg"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "chick"
+          }
+        },
+        "state": {
+          "rows": [["hen", "egg", "chick"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "chick"
+          }
+        },
+        "state": {
+          "rows": [["hen", "egg", "chick", "chick"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "hen"
+          }
+        },
+        "state": {
+          "rows": [["hen", "egg", "chick", "chick"], ["hen"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "egg"
+          }
+        },
+        "state": {
+          "rows": [["hen", "egg", "chick", "chick"], ["hen", "egg"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "chick"
+          }
+        },
+        "state": {
+          "rows": [["hen", "egg", "chick", "chick"], ["hen", "egg", "chick"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "chick"
+          }
+        },
+        "state": {
+          "rows": [["hen", "egg", "chick", "chick"], ["hen", "egg", "chick", "chick"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "chick"
+          }
+        },
+        "state": {
+          "rows": [["hen", "egg", "chick", "chick"], ["hen", "egg", "chick", "chick", "chick"]],
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "rows": [["hen", "egg", "chick", "chick"], ["hen", "egg", "chick", "chick", "chick"]]
+    }
+  }
+}

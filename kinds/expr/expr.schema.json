@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/expr/1.0/expr.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/expr/1.1/expr.schema.json",
   "title": "A scene of the widget kind expr",
-  "description": "A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number; the machine turned round, a box under each box; Pip's box of number cards and operation cards; whether a fork's option lays a number in the tile in; and at most one goal: the number of the tile asked, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part \"tile-<n>\", a box \"op-<n>\", a turned box \"turn-op-<n>\", counted from the left. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A number machine, rule cards or a walk along arrows, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number; the machine turned round, a box under each box; Pip's box of number cards and operation cards; whether a fork's option lays a number in the tile in; and at most one goal: the number of the tile asked, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part \"tile-<n>\", a box \"op-<n>\", a turned box \"turn-op-<n>\", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; Pip's box of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "chain": {
@@ -78,11 +78,24 @@
       "maxItems": 3
     },
     "box": {
-      "description": "Pip's box: the cards a learner puts on a place or chooses, in the order the box shows them, each once; each its part, \"box-15\" for a number, \"box-add-3\" and \"box-take-3\" for \"+3\" and \"-3\".",
+      "description": "Pip's box, in the order it shows its items, each once. Beside a chain, the cards a learner puts on a place or chooses, each its part, \"box-15\" for a number, \"box-add-3\" and \"box-take-3\" for \"+3\" and \"-3\". Beside rule cards or a walk, things by their IDs, each its part \"box-<id>\", at most 6 a learner puts; beside rule cards, strips too, each the row a task's picture option draws, its part \"box-a\" for the first strip, \"box-b\" for the second.",
       "type": "array",
       "items": {
-        "description": "A card.",
-        "$ref": "#/$defs/card"
+        "description": "A card, a thing or a strip.",
+        "anyOf": [
+          {
+            "description": "A card.",
+            "$ref": "#/$defs/card"
+          },
+          {
+            "description": "A thing.",
+            "$ref": "#/$defs/thing-id"
+          },
+          {
+            "description": "A strip.",
+            "$ref": "#/$defs/row"
+          }
+        ]
       },
       "minItems": 1,
       "maxItems": 8,
@@ -93,7 +106,7 @@
       "type": "boolean"
     },
     "goal": {
-      "description": "The goal, by one member: the number of the tile asked, by its part; what the box asked does, by its part; every turned box the opposite of its box; or every tile the scene leaves to fill holding its number.",
+      "description": "The goal, by one member. Of a chain: the number of the tile asked, by its part; what the box asked does, by its part; every turned box the opposite of its box; or every tile the scene leaves to fill holding its number. Of rule cards: which strip is the row after the steps, how long that row is, or how many of a thing it holds. Of a walk: where it stops after the hops.",
       "type": "object",
       "properties": {
         "tile": {
@@ -113,16 +126,196 @@
         "run": {
           "description": "Every empty tile filled with its number.",
           "const": true
+        },
+        "after": {
+          "description": "Of rule cards, which strip of Pip's box is the row after so many steps, 1 to 4; of a walk, which thing of the box it stops at after so many hops.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "length": {
+          "description": "How many things the row holds after so many steps, 1 to 4.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "count": {
+          "description": "How many of a thing the row holds after so many steps.",
+          "type": "object",
+          "properties": {
+            "thing": {
+              "description": "The thing counted.",
+              "$ref": "#/$defs/thing-id"
+            },
+            "after": {
+              "description": "The steps, 1 to 4.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "thing",
+            "after"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
       "maxProperties": 1,
       "unevaluatedProperties": false
+    },
+    "things": {
+      "description": "The things of rule cards or of a walk, each by an ID of its own, with how it looks; two things alike are one thing for a goal only where they are one ID.",
+      "type": "object",
+      "propertyNames": {
+        "description": "A thing's ID.",
+        "$ref": "#/$defs/thing-id"
+      },
+      "additionalProperties": {
+        "description": "How the thing looks.",
+        "$ref": "#/$defs/thing",
+        "unevaluatedProperties": false
+      },
+      "minProperties": 1,
+      "maxProperties": 12
+    },
+    "rules": {
+      "description": "Rule cards: each turns one thing into one to 3, and a step turns every thing of the row at once, a thing no card names staying; the row the cards start from. A learner writes each row again underneath with the move put.",
+      "type": "object",
+      "properties": {
+        "cards": {
+          "description": "The cards, 1 to 2, each changing a thing no other card changes.",
+          "type": "array",
+          "items": {
+            "description": "A card.",
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The thing the card changes.",
+                "$ref": "#/$defs/thing-id"
+              },
+              "to": {
+                "description": "The things it turns into, in their order.",
+                "type": "array",
+                "items": {
+                  "description": "A thing.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                "minItems": 1,
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "row": {
+          "description": "The row the cards start from, 1 to 4 things, the first from the left first.",
+          "type": "array",
+          "items": {
+            "description": "A thing.",
+            "$ref": "#/$defs/thing-id"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "cards",
+        "row"
+      ],
+      "unevaluatedProperties": false
+    },
+    "walk": {
+      "description": "A walk along arrows: its states, each a thing with one arrow out to another, round a ring or with a tail into it, every one reached from the start; the walker hops along the arrows with the move hop.",
+      "type": "object",
+      "properties": {
+        "states": {
+          "description": "The states, 2 to 8, in the order the walk is drawn round, each a thing once.",
+          "type": "array",
+          "items": {
+            "description": "A state.",
+            "type": "object",
+            "properties": {
+              "thing": {
+                "description": "Its thing.",
+                "$ref": "#/$defs/thing-id"
+              },
+              "to": {
+                "description": "The thing of the state its arrow points to, another state.",
+                "$ref": "#/$defs/thing-id"
+              }
+            },
+            "required": [
+              "thing",
+              "to"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 8
+        },
+        "start": {
+          "description": "The thing of the state the walk starts at.",
+          "$ref": "#/$defs/thing-id"
+        }
+      },
+      "required": [
+        "states",
+        "start"
+      ],
+      "unevaluatedProperties": false
     }
   },
-  "required": [
-    "chain"
+  "oneOf": [
+    {
+      "description": "A number machine.",
+      "properties": {
+        "chain": {
+          "description": "The member chain."
+        }
+      },
+      "required": [
+        "chain"
+      ]
+    },
+    {
+      "description": "Rule cards.",
+      "properties": {
+        "rules": {
+          "description": "The member rules."
+        }
+      },
+      "required": [
+        "rules"
+      ]
+    },
+    {
+      "description": "A walk along arrows.",
+      "properties": {
+        "walk": {
+          "description": "The member walk."
+        }
+      },
+      "required": [
+        "walk"
+      ]
+    }
   ],
+  "dependentRequired": {
+    "rules": [
+      "things"
+    ],
+    "walk": [
+      "things"
+    ]
+  },
   "allOf": [
     {
       "description": "A goal of a tile needs the box, which holds its answer.",
@@ -225,10 +418,769 @@
           ]
         }
       }
+    },
+    {
+      "description": "A goal of a row's length needs rule cards.",
+      "not": {
+        "description": "The goal length with no rules.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "length": {
+                "description": "The member length."
+              }
+            },
+            "required": [
+              "length"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member rules.",
+          "properties": {
+            "rules": {
+              "description": "The member rules."
+            }
+          },
+          "required": [
+            "rules"
+          ]
+        }
+      }
+    },
+    {
+      "description": "A goal of a count of a thing needs rule cards.",
+      "not": {
+        "description": "The goal count with no rules.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "count": {
+                "description": "The member count."
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member rules.",
+          "properties": {
+            "rules": {
+              "description": "The member rules."
+            }
+          },
+          "required": [
+            "rules"
+          ]
+        }
+      }
+    },
+    {
+      "description": "A goal of where a row or a walk ends needs the box.",
+      "not": {
+        "description": "The goal after with no box.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "after": {
+                "description": "The member after."
+              }
+            },
+            "required": [
+              "after"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member box.",
+          "properties": {
+            "box": {
+              "description": "The member box."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        }
+      }
+    },
+    {
+      "description": "A goal of a row's length needs the box the rows are written from.",
+      "not": {
+        "description": "The goal length with no box.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "length": {
+                "description": "The member length."
+              }
+            },
+            "required": [
+              "length"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member box.",
+          "properties": {
+            "box": {
+              "description": "The member box."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        }
+      }
+    },
+    {
+      "description": "A goal of a count needs the box the rows are written from.",
+      "not": {
+        "description": "The goal count with no box.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "count": {
+                "description": "The member count."
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member box.",
+          "properties": {
+            "box": {
+              "description": "The member box."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        }
+      }
+    },
+    {
+      "description": "Rule cards ask at most 4 steps of the goal after.",
+      "not": {
+        "description": "Rule cards with a goal after past their steps.",
+        "properties": {
+          "rules": {
+            "description": "The member rules."
+          },
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "after": {
+                "description": "Past the steps.",
+                "type": "integer",
+                "minimum": 5
+              }
+            },
+            "required": [
+              "after"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "rules",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "A walk's box holds no strip.",
+      "not": {
+        "description": "The member walk with a box that holds such an item.",
+        "properties": {
+          "walk": {
+            "description": "The member walk."
+          },
+          "box": {
+            "description": "The box.",
+            "contains": {
+              "description": "A strip.",
+              "type": "array"
+            }
+          }
+        },
+        "required": [
+          "walk",
+          "box"
+        ]
+      }
+    },
+    {
+      "description": "A chain's box holds cards alone.",
+      "not": {
+        "description": "The member chain with a box that holds such an item.",
+        "properties": {
+          "chain": {
+            "description": "The member chain."
+          },
+          "box": {
+            "description": "The box.",
+            "contains": {
+              "description": "A thing or a strip.",
+              "anyOf": [
+                {
+                  "description": "A thing.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                {
+                  "description": "A strip.",
+                  "type": "array"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "chain",
+          "box"
+        ]
+      }
+    },
+    {
+      "description": "The goal tile needs a chain.",
+      "not": {
+        "description": "The goal tile with no chain.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "tile": {
+                "description": "The member tile."
+              }
+            },
+            "required": [
+              "tile"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member chain.",
+          "properties": {
+            "chain": {
+              "description": "The member chain."
+            }
+          },
+          "required": [
+            "chain"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal op needs a chain.",
+      "not": {
+        "description": "The goal op with no chain.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "op": {
+                "description": "The member op."
+              }
+            },
+            "required": [
+              "op"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member chain.",
+          "properties": {
+            "chain": {
+              "description": "The member chain."
+            }
+          },
+          "required": [
+            "chain"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal turned needs a chain.",
+      "not": {
+        "description": "The goal turned with no chain.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "turned": {
+                "description": "The member turned."
+              }
+            },
+            "required": [
+              "turned"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member chain.",
+          "properties": {
+            "chain": {
+              "description": "The member chain."
+            }
+          },
+          "required": [
+            "chain"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The goal run needs a chain.",
+      "not": {
+        "description": "The goal run with no chain.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "run": {
+                "description": "The member run."
+              }
+            },
+            "required": [
+              "run"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member chain.",
+          "properties": {
+            "chain": {
+              "description": "The member chain."
+            }
+          },
+          "required": [
+            "chain"
+          ]
+        }
+      }
+    },
+    {
+      "description": "No member things beside the member chain.",
+      "not": {
+        "description": "The members chain and things together.",
+        "properties": {
+          "chain": {
+            "description": "The member chain."
+          },
+          "things": {
+            "description": "The member things."
+          }
+        },
+        "required": [
+          "chain",
+          "things"
+        ]
+      }
+    },
+    {
+      "description": "No member turned beside the member rules.",
+      "not": {
+        "description": "The members rules and turned together.",
+        "properties": {
+          "rules": {
+            "description": "The member rules."
+          },
+          "turned": {
+            "description": "The member turned."
+          }
+        },
+        "required": [
+          "rules",
+          "turned"
+        ]
+      }
+    },
+    {
+      "description": "No member suppose beside the member rules.",
+      "not": {
+        "description": "The members rules and suppose together.",
+        "properties": {
+          "rules": {
+            "description": "The member rules."
+          },
+          "suppose": {
+            "description": "The member suppose."
+          }
+        },
+        "required": [
+          "rules",
+          "suppose"
+        ]
+      }
+    },
+    {
+      "description": "No member turned beside the member walk.",
+      "not": {
+        "description": "The members walk and turned together.",
+        "properties": {
+          "walk": {
+            "description": "The member walk."
+          },
+          "turned": {
+            "description": "The member turned."
+          }
+        },
+        "required": [
+          "walk",
+          "turned"
+        ]
+      }
+    },
+    {
+      "description": "No member suppose beside the member walk.",
+      "not": {
+        "description": "The members walk and suppose together.",
+        "properties": {
+          "walk": {
+            "description": "The member walk."
+          },
+          "suppose": {
+            "description": "The member suppose."
+          }
+        },
+        "required": [
+          "walk",
+          "suppose"
+        ]
+      }
+    },
+    {
+      "description": "No goal after beside the member chain.",
+      "not": {
+        "description": "The goal after beside the member chain.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "after": {
+                "description": "The member after."
+              }
+            },
+            "required": [
+              "after"
+            ],
+            "unevaluatedProperties": false
+          },
+          "chain": {
+            "description": "The member chain."
+          }
+        },
+        "required": [
+          "goal",
+          "chain"
+        ]
+      }
     }
   ],
   "unevaluatedProperties": false,
   "$defs": {
+    "thing-id": {
+      "description": "The ID of a thing the scene's things name: kebab-case, at most 12 characters; its part in Pip's box is \"box-<id>\".",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 12
+    },
+    "thing": {
+      "description": "How a thing looks: a bead, a shape, a card with a number or a picture, as line's things look.",
+      "oneOf": [
+        {
+          "description": "A bead of a colour.",
+          "type": "object",
+          "properties": {
+            "bead": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "bead"
+          ]
+        },
+        {
+          "description": "A shape of a colour.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "description": "The shape.",
+              "enum": [
+                "circle",
+                "square",
+                "triangle",
+                "diamond",
+                "star",
+                "moon",
+                "heart"
+              ]
+            },
+            "color": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "shape",
+            "color"
+          ]
+        },
+        {
+          "description": "A card with a number in figures.",
+          "type": "object",
+          "properties": {
+            "card": {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "dots": {
+              "description": "Not in dots; the same where left out.",
+              "const": false
+            }
+          },
+          "required": [
+            "card"
+          ]
+        },
+        {
+          "description": "A card with a number in dots, at most what a child counts at a glance.",
+          "type": "object",
+          "properties": {
+            "card": {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "dots": {
+              "description": "In dots.",
+              "const": true
+            }
+          },
+          "required": [
+            "card",
+            "dots"
+          ]
+        },
+        {
+          "description": "A picture of the set, with a name where it is a child or an animal of a queue.",
+          "type": "object",
+          "properties": {
+            "picture": {
+              "description": "The picture.",
+              "enum": [
+                "balloon",
+                "bell",
+                "bicycle",
+                "boat",
+                "bus",
+                "car",
+                "drum",
+                "flag",
+                "gift",
+                "helicopter",
+                "kite",
+                "robot",
+                "ship",
+                "teddy-bear",
+                "tractor",
+                "trophy",
+                "trumpet",
+                "dress",
+                "t-shirt",
+                "lemon",
+                "pear",
+                "maple-leaf",
+                "rock",
+                "shell",
+                "house",
+                "tent",
+                "juice-box",
+                "girl",
+                "boy",
+                "bear",
+                "camel",
+                "chick",
+                "cow",
+                "crab",
+                "duck",
+                "elephant",
+                "fox",
+                "frog",
+                "giraffe",
+                "goat",
+                "grasshopper",
+                "hedgehog",
+                "kangaroo",
+                "koala",
+                "monkey",
+                "owl",
+                "panda",
+                "pig",
+                "rabbit",
+                "sheep",
+                "tiger",
+                "zebra",
+                "egg",
+                "cake",
+                "pie",
+                "apple",
+                "banana",
+                "peach",
+                "strawberry",
+                "hat",
+                "boot",
+                "scarf",
+                "rocket",
+                "nesting-doll",
+                "guitar",
+                "basketball",
+                "brick",
+                "cat",
+                "mouse",
+                "alarm-clock",
+                "paperclip",
+                "key",
+                "pencil",
+                "crayon",
+                "ruler",
+                "carrot",
+                "pineapple",
+                "teapot",
+                "cup",
+                "spoon",
+                "basket",
+                "melon",
+                "potato",
+                "cucumber",
+                "onion",
+                "book",
+                "notebook",
+                "green-apple",
+                "kiwi",
+                "mango",
+                "watermelon",
+                "tomato",
+                "croissant",
+                "doughnut",
+                "rose",
+                "football",
+                "volleyball",
+                "tennis-ball",
+                "scooter",
+                "bee",
+                "bird",
+                "butterfly",
+                "fish",
+                "hen",
+                "horse",
+                "parrot",
+                "swan",
+                "sun",
+                "cloud",
+                "log",
+                "clover",
+                "mushroom",
+                "tulip",
+                "sunflower",
+                "cheese",
+                "shoe"
+              ]
+            },
+            "name": {
+              "description": "The name under the picture, in the module's language, as \"Eva\", not only spaces; none where left out.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "picture"
+          ]
+        }
+      ]
+    },
+    "row": {
+      "description": "A row of things by their IDs, the first from the left first: 1 to 20.",
+      "type": "array",
+      "items": {
+        "description": "A thing.",
+        "$ref": "#/$defs/thing-id"
+      },
+      "minItems": 1,
+      "maxItems": 20
+    },
     "number": {
       "description": "A number a tile holds, from 0 to 20.",
       "type": "integer",
@@ -253,13 +1205,26 @@
         }
       ]
     },
+    "choice": {
+      "description": "What a tap on Pip's box chooses: a card beside a chain; a thing by its ID, or a strip by its letter, beside rule cards or a walk.",
+      "anyOf": [
+        {
+          "description": "A card.",
+          "$ref": "#/$defs/card"
+        },
+        {
+          "description": "A thing's ID or a strip's letter.",
+          "$ref": "#/$defs/thing-id"
+        }
+      ]
+    },
     "place": {
       "description": "A place to fill, by its part: a tile the scene leaves empty or asks, \"tile-<n>\"; the box asked, \"op-<n>\"; an empty turned box, \"turn-op-<n>\".",
       "type": "string",
       "pattern": "^(tile-[1-4]|op-[1-3]|turn-op-[1-3])$"
     },
     "move": {
-      "description": "A card put on a place, a tap on the place and then on the card; a tap on a card with no place chosen; or a number supposed in the tile in, which no tap makes.",
+      "description": "A card put on a place, a tap on the place and then on the card; a tap on an item of the box with no place chosen; a number supposed in the tile in, which no tap makes; a thing put at the end of the row being written; or a hop along the arrow.",
       "oneOf": [
         {
           "description": "A card of the box put on a place, in place of the one there: a number on a tile, an operation on a box.",
@@ -290,12 +1255,12 @@
           ]
         },
         {
-          "description": "A tap on a card with no place chosen: the card chosen tapped again is let go.",
+          "description": "A tap on an item of the box with no place chosen: the one chosen tapped again is let go.",
           "type": "object",
           "properties": {
             "choose": {
-              "description": "The card.",
-              "$ref": "#/$defs/card"
+              "description": "The item.",
+              "$ref": "#/$defs/choice"
             }
           },
           "required": [
@@ -324,11 +1289,48 @@
           "required": [
             "suppose"
           ]
+        },
+        {
+          "description": "A thing of the box put at the end of the row being written, or at the start of a new row once the one above is written whole.",
+          "type": "object",
+          "properties": {
+            "put": {
+              "description": "The thing.",
+              "type": "object",
+              "properties": {
+                "thing": {
+                  "description": "The thing put.",
+                  "$ref": "#/$defs/thing-id"
+                }
+              },
+              "required": [
+                "thing"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "put"
+          ]
+        },
+        {
+          "description": "A hop of the walker along the arrow out of the state it stands at.",
+          "type": "object",
+          "properties": {
+            "hop": {
+              "description": "Nothing: the arrow is the state's.",
+              "type": "object",
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "hop"
+          ]
         }
       ]
     },
     "state": {
-      "description": "The cards put on places, the card chosen, and on a scene that names the supposition the number supposed.",
+      "description": "Of a chain, the cards put on places, and on a scene that names the supposition the number supposed; of rule cards, the rows written; of a walk, the hops made; and the item of the box chosen.",
       "type": "object",
       "properties": {
         "filled": {
@@ -345,11 +1347,11 @@
           "maxProperties": 4
         },
         "chosen": {
-          "description": "The card chosen, or null where none is.",
+          "description": "The item chosen, or null where none is.",
           "anyOf": [
             {
-              "description": "The card.",
-              "$ref": "#/$defs/card"
+              "description": "The item.",
+              "$ref": "#/$defs/choice"
             },
             {
               "description": "None.",
@@ -369,21 +1371,86 @@
               "type": "null"
             }
           ]
+        },
+        "rows": {
+          "description": "The rows written under the row the cards start from, the first step's first, each but the last written whole; none where none is.",
+          "type": "array",
+          "items": {
+            "description": "A row written.",
+            "$ref": "#/$defs/row"
+          },
+          "maxItems": 4
+        },
+        "hops": {
+          "description": "The hops the walker has made from the start, 0 to 20.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
         }
       },
       "required": [
-        "filled",
         "chosen"
-      ]
-    },
-    "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the number of the tile asked, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene; the fewest moves to the turned machine or every empty tile filled; or unreachable, where no moves reach it.",
+      ],
       "oneOf": [
         {
-          "description": "A whole number: a tile's number, an operation's signed number, or the fewest moves.",
+          "description": "A state of a chain.",
+          "properties": {
+            "filled": {
+              "description": "The member filled."
+            }
+          },
+          "required": [
+            "filled"
+          ]
+        },
+        {
+          "description": "A state of rule cards.",
+          "properties": {
+            "rows": {
+              "description": "The member rows."
+            }
+          },
+          "required": [
+            "rows"
+          ]
+        },
+        {
+          "description": "A state of a walk.",
+          "properties": {
+            "hops": {
+              "description": "The member hops."
+            }
+          },
+          "required": [
+            "hops"
+          ]
+        }
+      ],
+      "dependentRequired": {
+        "supposed": [
+          "filled"
+        ]
+      }
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof: the number of the tile asked, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene; the length of a row or the count of a thing after the steps; the part of Pip's box that holds the strip or the thing a row or a walk ends at; the fewest moves to the turned machine or every empty tile filled; or unreachable, where no moves reach it.",
+      "oneOf": [
+        {
+          "description": "A whole number: a tile's number, an operation's signed number, a row's length, a count, or the fewest moves.",
           "type": "integer",
           "minimum": -10,
           "maximum": 9007199254740991
+        },
+        {
+          "description": "The part of Pip's box that holds the strip or the thing a row or a walk ends at, the one ID of the key.",
+          "type": "array",
+          "items": {
+            "description": "A part of the box, \"box-<id>\" or \"box-<letter>\".",
+            "type": "string",
+            "pattern": "^box-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "minItems": 1,
+          "maxItems": 1
         },
         {
           "description": "No state of the scene's state graph meets the goal.",

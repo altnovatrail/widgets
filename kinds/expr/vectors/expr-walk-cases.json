@@ -1,0 +1,284 @@
+{
+  "description": "A walk of two states with no goal: the walker hops back and forth, the hops counted, the twentieth the last; a put and a fill belong to other scenes, op-not-in-scene; a hop with a member is no move.",
+  "scene": {
+    "things": {
+      "sun": {
+        "picture": "sun"
+      },
+      "moon": {
+        "shape": "moon",
+        "color": "yellow"
+      }
+    },
+    "walk": {
+      "states": [
+        {
+          "thing": "sun",
+          "to": "moon"
+        },
+        {
+          "thing": "moon",
+          "to": "sun"
+        }
+      ],
+      "start": "sun"
+    },
+    "box": ["sun", "moon"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 2,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 3,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 4,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 5,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 6,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 7,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 8,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 9,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 10,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 11,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 12,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 13,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 14,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 15,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 16,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 17,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 18,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 19,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "state": {
+          "hops": 20,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "refused": "too-far"
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "sun"
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 3
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "hop": {
+            "to": "sun"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "moon"
+        },
+        "state": {
+          "hops": 20,
+          "chosen": "moon"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

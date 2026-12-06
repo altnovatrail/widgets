@@ -1,0 +1,139 @@
+{
+  "description": "Rule cards with no goal: the learner writes one row, the row after one step, a thing no card names copied as it is. A wrong thing is put like a right one; once the row is written whole a put is refused, written; a strip and a thing chosen; a hop, a fill and a supposition belong to other scenes, op-not-in-scene; a put of no thing is no move.",
+  "scene": {
+    "things": {
+      "red": {
+        "bead": "red"
+      },
+      "blue": {
+        "bead": "blue"
+      }
+    },
+    "rules": {
+      "cards": [
+        {
+          "from": "red",
+          "to": ["red", "blue"]
+        }
+      ],
+      "row": ["blue", "red"]
+    },
+    "box": ["red", "blue", ["blue", "red", "blue"]]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rows": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["blue"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "red"
+          }
+        },
+        "state": {
+          "rows": [["blue", "red"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "red"
+          }
+        },
+        "state": {
+          "rows": [["blue", "red", "red"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "red"
+          }
+        },
+        "refused": "written"
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "rows": [["blue", "red", "red"]],
+          "chosen": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "blue"
+        },
+        "state": {
+          "rows": [["blue", "red", "red"]],
+          "chosen": "blue"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {}
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 3
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 3
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "put": {
+            "thing": 3
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "put": {}
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

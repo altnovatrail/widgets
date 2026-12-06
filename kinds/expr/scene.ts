@@ -4,7 +4,9 @@
 // number cards and operation cards; whether a fork's option lays a number in the tile in; and the
 // goal: the number of the tile asked, what the box asked does, the turned machine filled, or every
 // empty tile filled. The reading tells every tile's number and every box's operation from what the
-// scene gives, so that a goal's answer is read off the scene with no search.
+// scene gives, so that a goal's answer is read off the scene with no search. A scene of rule cards
+// or of a walk along arrows gives its own member in place of the chain, read by rules.ts and
+// walk.ts beside the things they draw.
 import { array, object, pointer } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import {
@@ -24,13 +26,13 @@ import {
   tilePart,
   turnedPart,
 } from "./chain.js";
+import { type RulesScene, readRules } from "./rules.js";
+import { maxBox, readThings, readBox as readThingsBox } from "./things.js";
+import { readWalk, type WalkScene } from "./walk.js";
 
 /** The fewest and the most boxes of a chain: one, as the topic's machines start, and three. */
 export const minOps = 1;
 export const maxOps = 3;
-
-/** The most cards of Pip's box. */
-export const maxBox = 8;
 
 /** The most places a chain leaves to fill: tiles, a box asked and turned boxes, together. */
 export const maxToFill = 4;
@@ -54,7 +56,8 @@ export interface Place {
   readonly takes: "number" | "op";
 }
 
-export interface Scene {
+export interface ChainScene {
+  readonly mode: "chain";
   /** What the scene gives each box, in order from the left. */
   readonly ops: readonly Box[];
   /** What the scene gives each tile, one more than the boxes. */
@@ -63,6 +66,8 @@ export interface Scene {
   readonly turned: readonly Box[] | null;
   /** Pip's box, its cards in the order it shows them. */
   readonly box: readonly Card[];
+  /** What choose takes: the cards of the box. */
+  readonly choices: readonly Card[];
   /** Whether a fork's option lays a number in the tile in, the move suppose. */
   readonly suppose: boolean;
   readonly goal: Goal | null;
@@ -71,6 +76,9 @@ export interface Scene {
   /** The places to fill, along the chain from the left and then along the turned machine. */
   readonly places: readonly Place[];
 }
+
+/** A scene of the kind: a number machine, rule cards or a walk along arrows. */
+export type Scene = ChainScene | RulesScene | WalkScene;
 
 /** The places a scene leaves to fill, in the order a state lists them. */
 function placesOf(ops: readonly Box[], tiles: readonly Tile[], turned: readonly Box[] | null) {
@@ -219,19 +227,58 @@ export function answerOf(scene: { readonly goal: Goal | null; readonly told: Tol
   return null;
 }
 
-const members = ["chain", "turned", "box", "suppose", "goal"];
+const members = ["chain", "turned", "box", "suppose", "goal", "things", "rules", "walk"];
+
+/** The members that say what a scene is, one of which it gives. */
+const modes = ["chain", "rules", "walk"] as const;
 
 /**
- * A scene read by the kind's schema, and refused where the schema cannot say it: a chain whose
- * given numbers do not tell every tile or disagree, a number in or out of a box past 0 to 20, an
+ * A scene read by the kind's schema, and refused where the schema cannot say it: of a chain, given
+ * numbers that do not tell every tile or disagree, a number in or out of a box past 0 to 20, an
  * asked box that would do nothing or more than its step, a turned box given that is not the
  * opposite of its box, more places to fill than a chain fills, a card given twice, a fork whose
- * tile in is given or whose box is asked, and a goal of a tile or a box whose answer the box lacks.
+ * tile in is given or whose box is asked, and a goal of a tile or a box whose answer the box lacks;
+ * of rule cards and of a walk, what their readings refuse.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
-  const root = object(input, "", errors, ["chain"], members);
+  const root = object(input, "", errors, [], members);
   if (root === undefined) return { ok: false, errors };
+  const given = modes.filter((mode) => root[mode] !== undefined);
+  if (given.length !== 1) {
+    errors.push({ path: "", message: `one member of ${modes.join(", ")}` });
+    return { ok: false, errors };
+  }
+  const [mode] = given as [(typeof modes)[number]];
+  if (mode === "chain") return readChainScene(root, errors);
+  for (const name of ["turned", "suppose"]) {
+    if (root[name] !== undefined) {
+      errors.push({ path: pointer("", name), message: "a member of a chain alone" });
+    }
+  }
+  if (root.things === undefined) {
+    errors.push({ path: "", message: 'the member "things" is missing' });
+    return { ok: false, errors };
+  }
+  const things = readThings(root.things, errors);
+  if (things === undefined) return { ok: false, errors };
+  const box =
+    root.box === undefined ? null : readThingsBox(things, root.box, errors, mode === "rules");
+  if (box === undefined) return { ok: false, errors };
+  const scene =
+    mode === "rules"
+      ? readRules(root.rules, root, things, box, errors)
+      : readWalk(root.walk, root, things, box, errors);
+  return scene === undefined || errors.length > 0 ? { ok: false, errors } : { ok: true, scene };
+}
+
+function readChainScene(
+  root: { readonly [member: string]: unknown },
+  errors: SceneError[],
+): Read<Scene> {
+  if (root.things !== undefined) {
+    errors.push({ path: "/things", message: "a member of rule cards or a walk alone" });
+  }
   const chain = readChain(root.chain, errors);
   const box = root.box === undefined ? [] : readBox(root.box, errors);
   const suppose = root.suppose === undefined ? false : root.suppose;
@@ -256,7 +303,17 @@ export function readScene(input: unknown): Read<Scene> {
       message: "a chain whose tile in is asked or empty and whose boxes are known",
     });
   }
-  const scene: Scene = { ...chain, turned, box, suppose: suppose === true, goal, told, places };
+  const scene: ChainScene = {
+    mode: "chain",
+    ...chain,
+    turned,
+    box,
+    choices: box,
+    suppose: suppose === true,
+    goal,
+    told,
+    places,
+  };
   const answer = answerOf(scene);
   if (answer !== null && !box.includes(answer)) {
     errors.push({ path: "/box", message: "a box that holds the goal's answer" });

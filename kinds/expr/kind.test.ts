@@ -8,6 +8,7 @@ import { cardPart, opOf, opText, runOf, tell } from "./chain.ts";
 import handles from "./expr.handles.json" with { type: "json" };
 import { expr, limit } from "./index.ts";
 import { chosenOf, filledOf, type Move, type Scene, type State, supposition } from "./kind.ts";
+import type { ChainScene } from "./scene.ts";
 import { exprSchema, schemaId, version } from "./schema.ts";
 
 const read = (input: unknown): Scene => {
@@ -126,7 +127,7 @@ describe("the chain", () => {
 
 describe("the reading", () => {
   test("tells the chain and lists its places to fill, along it and then the turned machine", () => {
-    const scene = read(turnedKey);
+    const scene = read(turnedKey) as ChainScene;
     expect(scene.told).toEqual({ tiles: [10, 15, 12], ops: [5, -3] });
     expect(scene.places).toEqual([
       { part: "tile-1", takes: "number" },
@@ -134,7 +135,9 @@ describe("the reading", () => {
       { part: "turn-op-1", takes: "op" },
       { part: "turn-op-2", takes: "op" },
     ]);
-    expect(read({ chain: { ops: ["+8", "?"], tiles: [7, null, 12] } }).places).toEqual([
+    expect(
+      (read({ chain: { ops: ["+8", "?"], tiles: [7, null, 12] } }) as ChainScene).places,
+    ).toEqual([
       { part: "tile-2", takes: "number" },
       { part: "op-2", takes: "op" },
     ]);
@@ -148,7 +151,7 @@ describe("the reading", () => {
 
   test("refuses what the schema says, at its place", () => {
     expect(errorsOf([])).toEqual([{ path: "", message: "an object" }]);
-    expect(errorsOf({})).toEqual([{ path: "", message: 'the member "chain" is missing' }]);
+    expect(errorsOf({})).toEqual([{ path: "", message: "one member of chain, rules, walk" }]);
     expect(errorsOf({ ...key, more: 1 })).toEqual([
       { path: "/more", message: "no member of this name is allowed here" },
     ]);

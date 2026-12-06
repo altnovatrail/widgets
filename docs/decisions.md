@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R114.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R115.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2469,3 +2469,25 @@
 - new paints for the fruit or the birds — the look's paints serve, and every new token is one more in each theme.
 
 — *Consequence:* `drawing/line/pictures.ts`; `drawing/line/text.ts`; `kinds/line/things.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/vectors/things-pictures-baskets.json`; `kinds/line/vectors/things-pictures-farm.json`; `kinds/balance/schema.ts`; `kinds/balance/balance.schema.json`; `kinds/cells/things.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cards/counts.test.ts`; `docs/architecture.md`.
+
+## Rule cards and walks of `expr`
+
+**R114. Rule cards and walks along arrows are scenes of `expr`, each by a member of its own beside `chain` — `rules`, the cards and the row they start from, and `walk`, the states with their arrows and the start —, a scene giving one of the three, with `things` beside the two by `line`'s looks and Pip's box of things, and of strips beside rule cards, each a strip's part by its letter, `box-a`. A learner writes each row again with `put {thing}`, a row breaking where the scene's row after that step does, and the walker hops with `hop`; the state keeps the rows written or the hops made, and the item chosen. The goals `after`, `length` and `count` of rule cards and `after` of a walk are read off the scene with no search, the strip's or the stop's part by the key `parts`, a length or a count by `value`. The solver puts only the thing the cards put next. The pictures are held to a closed set, `line`'s and the nine the topic lacks. The schema is 1.1.**
+
+- **Members, not modes.** `chain`, `rules` and `walk` are members of one scene, exactly one given; `turned` and `suppose` belong to a chain, `things` to the other two; a move of another scene's is refused `op-not-in-scene`.
+- **A put is never refused for being wrong**: the widget gives no verdict; a row's length is the scene's, so a learner's wrong thing moves no later row, and the rows written are at most the goal's steps.
+- **The solver's one put.** A state holding a wrong thing is off the graph; a showing there is refused as on any state the graph lacks, and undo returns to the graph. A length or a count is met by the rows written, so its box holds every thing they hold, or the scene is refused: a key no learner's rows could reach would enter a module.
+
+— *Why:* spec's brief of the lesson of rules says the topic's 21 tasks are ten machines, eight rule cards and three walks, one kind for the topic, and names `things` by `line`'s forms, `cards`, `row`, the rows in the state, `put {thing}`, `states`, `start`, `hop` and the goals with their keys, a strip's part `["box-b"]` from a task's picture options in the box ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)). A member beside `chain` keeps each scene's reading its own, as the chain's is, and the schema says which members go together. A row's break taken from the scene keeps every row's length bounded by the steps a goal refuses past 20 things, whatever is written. Every thing on every place of the apple card's two rows from a box of three is more than 88,000 states, past `line`'s limits, and a refusal of a wrong put would tell the answer thing by thing; the one right put keeps a row's graph a state for each thing written, the walkthrough and the showings on the right rows, as `cells` leaves a rectangle drawn wrong off its graph. A strip named by its letter among the strips gives the option's part as a task's choice option names it, A to E; things and strips share the box, as the brief's Pip's box does. A closed set refuses a misspelt picture at a module's build, and the drawing, which draws rows and walks later, has the names it must draw; the topic's nine pictures join `line`'s set when it draws them.
+
+— *Rejected:*
+- rows and walks as modes, a member `mode` naming one — a member more for what the one member given says;
+- the rule cards on `line`, whose things and box are drawn already — the topic split over two kinds, and its lesson into two segments wherever it showed both, as the brief says;
+- every thing tried at the next place — more than 88,000 states for one task, past the limits;
+- a wrong put refused — a verdict thing by thing, which the widget never gives;
+- a row breaking where the row above as written makes it — a row's length unbounded by the scene, and the states of a wrong row the solver never lays anyway;
+- pictures not held to a set, as `cards`' — a misspelt picture would pass the build and draw nothing;
+- a strip as its own member, `strips` — the brief lays the options in Pip's box, and its part is the box's;
+- the walk's stop met by the hops alone — a task asks a tap on the answer, which a hop cannot give.
+
+— *Consequence:* `kinds/expr/things.ts`; `kinds/expr/rules.ts`; `kinds/expr/walk.ts`; `kinds/expr/scene.ts`; `kinds/expr/kind.ts`; `kinds/expr/schema.ts`; `kinds/expr/expr.schema.json`; `kinds/expr/kind.test.ts`; `kinds/expr/rules.test.ts`; `kinds/expr/vectors/rules-*.json`; `kinds/expr/vectors/expr-rules-*.json`, `expr-walk-*.json`, `expr-things-invalid.json`; `scripts/package.test.ts`; `docs/architecture.md`.

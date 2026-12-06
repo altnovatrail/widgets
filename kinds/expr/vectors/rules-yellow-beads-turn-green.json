@@ -1,0 +1,111 @@
+{
+  "description": "The task rules-yellow-beads-turn-green, \"Tomas changes every yellow bead by the card, all at once. How many green beads does the row have then?\" The blue bead has no card and stays. The key is the count of green beads after one step, 4.",
+  "scene": {
+    "things": {
+      "yellow": {
+        "bead": "yellow"
+      },
+      "blue": {
+        "bead": "blue"
+      },
+      "green": {
+        "bead": "green"
+      }
+    },
+    "rules": {
+      "cards": [
+        {
+          "from": "yellow",
+          "to": ["green", "green"]
+        }
+      ],
+      "row": ["yellow", "blue", "yellow"]
+    },
+    "box": ["green", "blue", "yellow"],
+    "goal": {
+      "count": {
+        "thing": "green",
+        "after": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "rows": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": {
+            "thing": "green"
+          }
+        },
+        "state": {
+          "rows": [["green"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "green"
+          }
+        },
+        "state": {
+          "rows": [["green", "green"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "blue"
+          }
+        },
+        "state": {
+          "rows": [["green", "green", "blue"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "green"
+          }
+        },
+        "state": {
+          "rows": [["green", "green", "blue", "green"]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": {
+            "thing": "green"
+          }
+        },
+        "state": {
+          "rows": [["green", "green", "blue", "green", "green"]],
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "rows": [["green", "green", "blue", "green", "green"]]
+    }
+  }
+}

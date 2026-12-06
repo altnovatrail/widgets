@@ -1,0 +1,48 @@
+{
+  "description": "A walk the schema takes and the kind refuses: from the start the arrows go round the rock and the shell, and the log is never reached.",
+  "scene": {
+    "things": {
+      "rock": {
+        "picture": "rock"
+      },
+      "shell": {
+        "picture": "shell"
+      },
+      "log": {
+        "picture": "log"
+      }
+    },
+    "walk": {
+      "states": [
+        {
+          "thing": "rock",
+          "to": "shell"
+        },
+        {
+          "thing": "shell",
+          "to": "rock"
+        },
+        {
+          "thing": "log",
+          "to": "rock"
+        }
+      ],
+      "start": "rock"
+    },
+    "box": ["rock", "shell"],
+    "goal": {
+      "after": 1
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/walk/states/2",
+        "message": "a state the walk reaches"
+      }
+    ]
+  }
+}
