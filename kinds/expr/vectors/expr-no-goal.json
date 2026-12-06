@@ -1,0 +1,39 @@
+{
+  "description": "A chain with no goal and no box: no place takes a card, and there is nothing to prove.",
+  "scene": {
+    "chain": {
+      "ops": ["+1"],
+      "tiles": [0, 1]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 1
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 1
+          }
+        },
+        "refused": "given"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

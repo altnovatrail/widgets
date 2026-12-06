@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R111.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R112.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2409,3 +2409,23 @@
 - the panel laid in this part — its room, its taps and its marks are the drawing's next part, which lays these pieces.
 
 — *Consequence:* `drawing/solids/building.ts`; `drawing/solids/grid.ts`; `drawing/solids/box.ts`; `drawing/solids/sizes.ts`; `drawing/solids/text.ts`; `drawing/solids/style.css`; `drawing/solids/*.test.ts`; `drawing/solids/vectors.fixture.ts`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.
+## The kind `expr`
+
+**R111. The kind `expr` is a scene of its own, read by `kinds/expr/scene.ts` with no registry: a chain of 1 to 3 boxes, each an operation's text with its sign or `"?"`, and one tile more, each a number from 0 to 20, `"?"` or empty, one asked at most, every tile and box told by the numbers given; the machine turned round, a box under each box, empty or given as the opposite of its box; Pip's box of number cards and operation cards; `suppose` on a fork; and the goals `tile`, `op`, `turned` and `run`. The moves are `fill {at, card}`, a card on a place to fill by its part, `choose`, the card itself, and `suppose {number}`, a move of the state graph that the next move clears. The key of a tile is its number and of a box its operation as a signed number, `-3` for `"-3"`, on the key `value`, which the search core takes signed, the kind's schema bounding it, and the schema of vectors 1.6; of the turned machine and of the run the fewest moves. The limits are `line`'s. The schema is 1.0.**
+
+- **The places to fill** are the tiles left empty or asked, the box asked and the empty turned boxes, at most four, listed along the chain and then along the turned machine, which orders the state's `filled`.
+- **What the reading refuses** beyond the schema: given numbers that tell no tile or disagree, a number in or out of a box past 0 to 20, a box asked that does nothing or more than 10, a turned box given that is not the opposite of its box, two asked, a fork whose tile in is given or whose box is asked, a goal of a tile or a box not asked, and a goal whose answer the box lacks.
+- **A supposition** runs the number forward from the tile in, and the panel rings the first box that would leave 0 to 20 or the first given tile it differs from.
+
+— *Why:* spec's brief of the lesson of rules sets out the chain, the parts, the moves, the state and the goals, one kind for the topic; a scene of its own keeps the chain one mode until the rule cards and the walk come as members beside it. The fork's option as a move of the graph, as `balance` and `solids` have it, keeps the fork one scene with its states in the solver's graph, so a hint and a showing still find the learner's state after it. A task's options write an operation with its sign, so a signed number is the one key both a number task and a choice task compare, the gate's mapping to the option spec's to name; letting the core's `value` be signed changes no other kind, whose schema keeps its key from 0, and the vectors hold every key to its kind's form. The numbers of a machine are whole and from 0 to 20, so safe integers hold them exactly, as the layer's rule asks before the core of exact arithmetic. A given turned box that lied about its box, and a goal of a tile or a box whose card the box lacks, would draw a scene whose key no tap gives; a goal of the turned machine or of the run whose cards the box lacks keeps the search core's key, `unreachable`, as on every kind whose goal is the fewest moves. `line`'s limits, measured on the stand-in for a phone, hold every task and the lesson's scenes.
+
+— *Rejected:*
+- `suppose` as a member of the state set from outside the graph — a fork's states the solver never laid;
+- a key of an operation as its text, `"-3"` — a second form of key beside the number, and no number for the gate to compare a number task with;
+- a flag on the core's `value` that lets one kind's key be signed — a member every kind on the key carries, where the kind's schema already bounds the key;
+- the core of exact arithmetic for a chain's numbers — fractions where every number is a small whole one;
+- `choose {card}` as an object — `line`'s and `balance`'s choice is the card itself;
+- a goal of any tile — the brief asks the tile marked "?", and a tile left empty is filled, not asked;
+- `cells`' or `balance`'s limits — `line`'s are measured and hold the lesson's fork beside its box with room.
+
+— *Consequence:* `kinds/expr/chain.ts`; `kinds/expr/scene.ts`; `kinds/expr/kind.ts`; `kinds/expr/schema.ts`; `kinds/expr/index.ts`; `kinds/expr/expr.schema.json`; `kinds/expr/expr.handles.json`; `kinds/expr/kind.test.ts`; `kinds/expr/vectors/*.json`; `cores/kind.ts`; `cores/search.ts`; `cores/search.test.ts`; `cores/enumerate.test.ts`; `cores/vector.schema.json`; `kinds/vectors.test.ts`; `shell/shell.test.ts`; `package.json`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `.claude/rules/layer.md`; `docs/architecture.md`; `run/QUESTIONS.md`.

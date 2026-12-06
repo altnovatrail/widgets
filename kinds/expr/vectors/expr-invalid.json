@@ -1,0 +1,39 @@
+{
+  "description": "A scene against the schema: four boxes and five tiles, past three and four, a card of 30, a suppose that is no boolean, and a member the scene does not name, each refused at its place.",
+  "scene": {
+    "chain": {
+      "ops": ["+1", "+1", "+1", "+1"],
+      "tiles": [0, null, null, null, null]
+    },
+    "box": [30],
+    "suppose": "yes",
+    "more": 1
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/more",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/chain/ops",
+        "message": "an array of 1 to 3 items"
+      },
+      {
+        "path": "/chain/tiles",
+        "message": "an array of 2 to 4 items"
+      },
+      {
+        "path": "/box/0",
+        "message": "a number from 0 to 20, or an operation, \"+1\" to \"+10\" or \"-1\" to \"-10\""
+      },
+      {
+        "path": "/suppose",
+        "message": "true or false"
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "description": "Развилка of the lesson of rules, \"-4, then +6, and 13 came out. Which number went in?\": each option supposed in the tile in, the next clearing the one before — 3, which the box \"-4\" cannot take 4 from, 15, which comes out at 17, and 11, which fits —; the same number again leaves the state, a number past 20 is refused. The scene has no goal: the circle is read off the marks.",
+  "scene": {
+    "chain": {
+      "ops": ["-4", "+6"],
+      "tiles": ["?", null, 13]
+    },
+    "suppose": true
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 15
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": 15
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 11
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": 11
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 11
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": 11
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 21
+          }
+        },
+        "refused": "not-a-number"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -372,8 +372,8 @@ function pathTo<State, Move>(graph: StateGraph<State, Move>, end: StateNode<Stat
  * least measure of a state that meets it, with the path to the first state of it; the measures of
  * the states that meet it, which are the same on each, with the path to the first; or the parts or
  * the whole number the kind reads off its scene, or "untold" where its clues leave the answer open,
- * with its own witness, whatever states the graph reaches, a number that is no whole number from 0
- * thrown on as a fault of the kind. Where no state
+ * with its own witness, whatever states the graph reaches, a number that is no whole number, or a
+ * measure no whole number from 0, thrown on as a fault of the kind. Where no state
  * of the graph meets any other goal, the key is "unreachable", the whole graph its witness. The
  * order of the graph follows the kind's order of moves, so the same scene gives the same proof on
  * every run, and a key of parts gives each ID once, sorted by UTF-16 code units. A scene with no
@@ -405,8 +405,8 @@ export function prove<Scene, State extends Json, Move extends Json>(
     return { key, asks: "parts", witness: ask.witness, graph };
   }
   if (ask.key === "value") {
-    if (!Number.isSafeInteger(ask.value) || ask.value < 0) {
-      throw new RangeError(`a value read off a scene is a whole number from 0: ${ask.value}`);
+    if (!Number.isSafeInteger(ask.value)) {
+      throw new RangeError(`a value read off a scene is a whole number: ${ask.value}`);
     }
     return { key: ask.value, asks: "value", witness: ask.witness, graph };
   }

@@ -1,0 +1,73 @@
+{
+  "description": "Загадка and Шкатулка of the lesson of rules, \"A number went into Pip's machine. The first box adds 4, the second takes away 6, and 9 came out. What number went in?\": Pip's box 7, 11 and 19, a tap on 7, which did the boxes from the end, then on 19, which added both, then on 11, the answer, and on 11 again, which lets it go.",
+  "scene": {
+    "chain": {
+      "ops": ["+4", "-6"],
+      "tiles": ["?", null, 9]
+    },
+    "box": [7, 11, 19],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "filled": {},
+          "chosen": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 19
+        },
+        "state": {
+          "filled": {},
+          "chosen": 19
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 11
+        },
+        "state": {
+          "filled": {},
+          "chosen": 11
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 11
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "tiles": [11, 15, 9],
+      "ops": [4, -6]
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "description": "The task rules-machine-three-boxes-back, \"Yusuf's number went through all three boxes. Which number did he start with?\" Its answer slot's key and traps laid as Pip's box: a trap chosen, then the key, which meets the goal; the key put on the tile asked meets it too. The key is the tile's number, read off the chain with no search, its witness every tile and every box.",
+  "scene": {
+    "chain": {
+      "ops": ["+5", "-8", "+6"],
+      "tiles": ["?", null, null, 17]
+    },
+    "box": [11, 19, 20, 17, 14],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 11
+        },
+        "state": {
+          "filled": {},
+          "chosen": 11
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 14
+        },
+        "state": {
+          "filled": {},
+          "chosen": 14
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 14
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 14
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "tiles": [14, 19, 11, 17],
+      "ops": [5, -8, 6]
+    }
+  }
+}

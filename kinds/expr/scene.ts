@@ -1,0 +1,265 @@
+// A scene of the kind expr, a number machine: the chain from the left, tiles and boxes in turn, a
+// tile a number, the asked "?" or empty, a box an operation that adds or takes away, or "?" where it
+// is asked; beside it the machine turned round, a box under each box, empty or given; Pip's box of
+// number cards and operation cards; whether a fork's option lays a number in the tile in; and the
+// goal: the number of the tile asked, what the box asked does, the turned machine filled, or every
+// empty tile filled. The reading tells every tile's number and every box's operation from what the
+// scene gives, so that a goal's answer is read off the scene with no search.
+import { array, object, pointer } from "../../cores/json.js";
+import type { Read, SceneError } from "../../cores/kind.js";
+import {
+  ASKED,
+  type Box,
+  type Card,
+  isNumber,
+  maxNumber,
+  maxStep,
+  minNumber,
+  opOf,
+  opPart,
+  opText,
+  type Tile,
+  type Told,
+  tell,
+  tilePart,
+  turnedPart,
+} from "./chain.js";
+
+/** The fewest and the most boxes of a chain: one, as the topic's machines start, and three. */
+export const minOps = 1;
+export const maxOps = 3;
+
+/** The most cards of Pip's box. */
+export const maxBox = 8;
+
+/** The most places a chain leaves to fill: tiles, a box asked and turned boxes, together. */
+export const maxToFill = 4;
+
+/** The goals, by their one member. */
+export const goalNames = ["tile", "op", "turned", "run"] as const;
+
+/**
+ * The goal: the number of the tile asked, by its part; what the box asked does, by its part; every
+ * turned box the opposite of its box; or every tile the scene leaves to fill holding its number.
+ */
+export type Goal =
+  | { readonly tile: string }
+  | { readonly op: string }
+  | { readonly turned: true }
+  | { readonly run: true };
+
+/** A place to fill: its part, and whether it takes a number or an operation. */
+export interface Place {
+  readonly part: string;
+  readonly takes: "number" | "op";
+}
+
+export interface Scene {
+  /** What the scene gives each box, in order from the left. */
+  readonly ops: readonly Box[];
+  /** What the scene gives each tile, one more than the boxes. */
+  readonly tiles: readonly Tile[];
+  /** The turned machine, an item under each box, empty or given; null where the scene has none. */
+  readonly turned: readonly Box[] | null;
+  /** Pip's box, its cards in the order it shows them. */
+  readonly box: readonly Card[];
+  /** Whether a fork's option lays a number in the tile in, the move suppose. */
+  readonly suppose: boolean;
+  readonly goal: Goal | null;
+  /** Every tile's number and every box's operation, as the chain tells them. */
+  readonly told: Told;
+  /** The places to fill, along the chain from the left and then along the turned machine. */
+  readonly places: readonly Place[];
+}
+
+/** The places a scene leaves to fill, in the order a state lists them. */
+function placesOf(ops: readonly Box[], tiles: readonly Tile[], turned: readonly Box[] | null) {
+  const places: Place[] = [];
+  tiles.forEach((tile, i) => {
+    if (typeof tile !== "number") places.push({ part: tilePart(i + 1), takes: "number" });
+    if (i < ops.length && ops[i] === null) places.push({ part: opPart(i + 1), takes: "op" });
+  });
+  turned?.forEach((box, i) => {
+    if (box === null) places.push({ part: turnedPart(i + 1), takes: "op" });
+  });
+  return places;
+}
+
+/** An operation's text, or "?" where asked is allowed. */
+function readOp(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  asked: boolean,
+): Box | undefined {
+  if (asked && value === ASKED) return null;
+  const op = opOf(value);
+  if (op === undefined) {
+    errors.push({
+      path,
+      message: `an operation, "+1" to "+10" or "-1" to "-10"${asked ? ', or "?"' : ""}`,
+    });
+  }
+  return op;
+}
+
+function readTile(value: unknown, path: string, errors: SceneError[]): Tile | undefined {
+  if (value === null || value === ASKED) return value;
+  if (typeof value === "number" && isNumber(value)) return value;
+  errors.push({ path, message: `a number from ${minNumber} to ${maxNumber}, "?" or null` });
+  return undefined;
+}
+
+function readChain(value: unknown, errors: SceneError[]) {
+  const chain = object(value, "/chain", errors, ["ops", "tiles"]);
+  if (chain === undefined) return undefined;
+  const opsIn = array(chain.ops, "/chain/ops", errors, minOps, maxOps);
+  const ops = opsIn?.map((op, i) => readOp(op, pointer("/chain/ops", i), errors, true));
+  const tilesIn = array(chain.tiles, "/chain/tiles", errors, minOps + 1, maxOps + 1);
+  const tiles = tilesIn?.map((tile, i) => readTile(tile, pointer("/chain/tiles", i), errors));
+  if (ops === undefined || tiles === undefined) return undefined;
+  if (tiles.length !== ops.length + 1) {
+    errors.push({ path: "/chain/tiles", message: "one tile more than the boxes" });
+    return undefined;
+  }
+  if (ops.includes(undefined) || tiles.includes(undefined)) return undefined;
+  const asked = [...ops.filter((op) => op === null), ...tiles.filter((tile) => tile === ASKED)];
+  if (asked.length > 1) {
+    errors.push({ path: "/chain", message: 'a chain that asks one tile or box at most, by "?"' });
+    return undefined;
+  }
+  return { ops: ops as Box[], tiles: tiles as Tile[] };
+}
+
+function readTurned(value: unknown, ops: readonly Box[], told: Told, errors: SceneError[]) {
+  const items = array(value, "/turned", errors, minOps, maxOps);
+  if (items === undefined) return undefined;
+  if (items.length !== ops.length) {
+    errors.push({ path: "/turned", message: "a turned box under each box" });
+    return undefined;
+  }
+  const turned = items.map((item, i) =>
+    item === null ? null : readOp(item, pointer("/turned", i), errors, false),
+  );
+  if (turned.includes(undefined)) return undefined;
+  for (const [i, box] of turned.entries()) {
+    // A turned box the scene gives shows the machine undone: the opposite of the box above.
+    if (box !== null && box !== -(told.ops[i] as number)) {
+      errors.push({ path: pointer("/turned", i), message: "the opposite of the box above it" });
+      return undefined;
+    }
+  }
+  return turned as Box[];
+}
+
+function readBox(value: unknown, errors: SceneError[]): Card[] | undefined {
+  const items = array(value, "/box", errors, 1, maxBox);
+  if (items === undefined) return undefined;
+  const cards: Card[] = [];
+  for (const [i, item] of items.entries()) {
+    const path = pointer("/box", i);
+    if (typeof item === "number" ? !isNumber(item) : opOf(item) === undefined) {
+      errors.push({
+        path,
+        message: `a number from ${minNumber} to ${maxNumber}, or an operation, "+1" to "+${maxStep}" or "-1" to "-${maxStep}"`,
+      });
+      return undefined;
+    }
+    if (cards.includes(item as Card)) {
+      errors.push({ path, message: "a card the box holds once" });
+      return undefined;
+    }
+    cards.push(item as Card);
+  }
+  return cards;
+}
+
+function readGoal(
+  value: unknown,
+  scene: { ops: readonly Box[]; tiles: readonly Tile[]; turned: readonly Box[] | null },
+  errors: SceneError[],
+): Goal | undefined {
+  const goal = object(value, "/goal", errors, [], [...goalNames]);
+  if (goal === undefined) return undefined;
+  const names = Object.keys(goal);
+  if (names.length !== 1) {
+    errors.push({ path: "/goal", message: `one member of ${goalNames.join(", ")}` });
+    return undefined;
+  }
+  const [name] = names as [(typeof goalNames)[number]];
+  const at = goal[name];
+  if (name === "tile" || name === "op") {
+    const asked =
+      name === "tile"
+        ? scene.tiles.flatMap((tile, i) => (tile === ASKED ? [tilePart(i + 1)] : []))
+        : scene.ops.flatMap((op, i) => (op === null ? [opPart(i + 1)] : []));
+    if (typeof at !== "string" || !asked.includes(at)) {
+      errors.push({ path: "/goal", message: `the ${name === "tile" ? "tile" : "box"} asked` });
+      return undefined;
+    }
+    return name === "tile" ? { tile: at } : { op: at };
+  }
+  if (at !== true) {
+    errors.push({ path: pointer("/goal", name), message: "true" });
+    return undefined;
+  }
+  if (name === "turned" && scene.turned === null) {
+    errors.push({ path: "/goal", message: "a turned machine, which the goal fills" });
+    return undefined;
+  }
+  return name === "turned" ? { turned: true } : { run: true };
+}
+
+/** The answer of a goal of a tile or a box, a number or an operation's text; null for another. */
+export function answerOf(scene: { readonly goal: Goal | null; readonly told: Told }): Card | null {
+  const { goal, told } = scene;
+  if (goal === null) return null;
+  if ("tile" in goal) return told.tiles[Number(goal.tile.slice("tile-".length)) - 1] as number;
+  if ("op" in goal) return opText(told.ops[Number(goal.op.slice("op-".length)) - 1] as number);
+  return null;
+}
+
+const members = ["chain", "turned", "box", "suppose", "goal"];
+
+/**
+ * A scene read by the kind's schema, and refused where the schema cannot say it: a chain whose
+ * given numbers do not tell every tile or disagree, a number in or out of a box past 0 to 20, an
+ * asked box that would do nothing or more than its step, a turned box given that is not the
+ * opposite of its box, more places to fill than a chain fills, a card given twice, a fork whose
+ * tile in is given or whose box is asked, and a goal of a tile or a box whose answer the box lacks.
+ */
+export function readScene(input: unknown): Read<Scene> {
+  const errors: SceneError[] = [];
+  const root = object(input, "", errors, ["chain"], members);
+  if (root === undefined) return { ok: false, errors };
+  const chain = readChain(root.chain, errors);
+  const box = root.box === undefined ? [] : readBox(root.box, errors);
+  const suppose = root.suppose === undefined ? false : root.suppose;
+  if (typeof suppose !== "boolean") errors.push({ path: "/suppose", message: "true or false" });
+  if (chain === undefined || box === undefined || errors.length > 0) return { ok: false, errors };
+  const told = tell(chain.ops, chain.tiles);
+  if ("message" in told) {
+    return { ok: false, errors: [{ path: `/chain/${told.at}`, message: told.message }] };
+  }
+  const turned =
+    root.turned === undefined ? null : readTurned(root.turned, chain.ops, told, errors);
+  if (turned === undefined) return { ok: false, errors };
+  const goal = root.goal === undefined ? null : readGoal(root.goal, { ...chain, turned }, errors);
+  if (goal === undefined) return { ok: false, errors };
+  const places = placesOf(chain.ops, chain.tiles, turned);
+  if (places.length > maxToFill) {
+    errors.push({ path: "", message: `a chain of at most ${maxToFill} places to fill` });
+  }
+  if (suppose === true && (typeof chain.tiles[0] === "number" || chain.ops.includes(null))) {
+    errors.push({
+      path: "/suppose",
+      message: "a chain whose tile in is asked or empty and whose boxes are known",
+    });
+  }
+  const scene: Scene = { ...chain, turned, box, suppose: suppose === true, goal, told, places };
+  const answer = answerOf(scene);
+  if (answer !== null && !box.includes(answer)) {
+    errors.push({ path: "/box", message: "a box that holds the goal's answer" });
+  }
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, scene };
+}

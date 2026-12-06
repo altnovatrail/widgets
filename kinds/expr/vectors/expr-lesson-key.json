@@ -1,0 +1,158 @@
+{
+  "description": "Ключ of the lesson of rules, steps 1 to 3, \"The first box adds 5, the second takes away 3, and 12 came out. What number went in?\": the number cards 9, 10, 12, 15 and 20. Step 2 fills the middle tile, 9 and 12 the traps, then 15; step 3 chooses 10, which meets the goal, where 20 and 15 do not; 10 put on the tile in meets it too, and a number on the tile out, given, an operation the box lacks and a part of no tile are refused.",
+  "scene": {
+    "chain": {
+      "ops": ["+5", "-3"],
+      "tiles": ["?", null, 12]
+    },
+    "box": [9, 10, 12, 15, 20],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 12
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 12
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 15
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 15
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 20
+        },
+        "state": {
+          "filled": {
+            "tile-2": 15
+          },
+          "chosen": 20
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 15
+        },
+        "state": {
+          "filled": {
+            "tile-2": 15
+          },
+          "chosen": 15
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "filled": {
+            "tile-2": 15
+          },
+          "chosen": 10
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 10
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 10
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-3",
+            "card": 12
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": "+3"
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-4",
+            "card": 12
+          }
+        },
+        "refused": "no-place"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "tiles": [10, 15, 12],
+      "ops": [5, -3]
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "description": "The task rules-machine-middle-box-hidden, \"The middle box of Pia's machine is hidden. What does the middle box do?\" Its options laid as Pip's box, in their order: a wrong one chosen, then the key, which meets the goal; the key put on the box asked meets it too, and a card the box lacks is refused. The key is the box's operation as a signed number, its sign the operation's, read off the chain with no search.",
+  "scene": {
+    "chain": {
+      "ops": ["+7", "?", "-4"],
+      "tiles": [6, null, null, 15]
+    },
+    "box": ["+9", "+2", "+6", "-6", "+7"],
+    "goal": {
+      "op": "op-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "+9"
+        },
+        "state": {
+          "filled": {},
+          "chosen": "+9"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "+6"
+        },
+        "state": {
+          "filled": {},
+          "chosen": "+6"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "op-2",
+            "card": "+6"
+          }
+        },
+        "state": {
+          "filled": {
+            "op-2": "+6"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "op-2",
+            "card": 3
+          }
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "tiles": [6, 13, 19, 15],
+      "ops": [7, 6, -4]
+    }
+  }
+}

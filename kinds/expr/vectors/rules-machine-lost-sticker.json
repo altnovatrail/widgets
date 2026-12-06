@@ -1,0 +1,79 @@
+{
+  "description": "The task rules-machine-lost-sticker, \"A sticker fell off the second box of the machine. What does that box do?\" Its options laid as Pip's box, in their order: a wrong one chosen, then the key, which meets the goal; the key put on the box asked meets it too, and a card the box lacks is refused. The key is the box's operation as a signed number, its sign the operation's, read off the chain with no search.",
+  "scene": {
+    "chain": {
+      "ops": ["+8", "?"],
+      "tiles": [7, null, 12]
+    },
+    "box": ["+5", "+3", "+8", "-3", "-2"],
+    "goal": {
+      "op": "op-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "+5"
+        },
+        "state": {
+          "filled": {},
+          "chosen": "+5"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "-3"
+        },
+        "state": {
+          "filled": {},
+          "chosen": "-3"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "op-2",
+            "card": "-3"
+          }
+        },
+        "state": {
+          "filled": {
+            "op-2": "-3"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "op-2",
+            "card": 3
+          }
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": -3,
+    "asks": "value",
+    "witness": {
+      "tiles": [7, 15, 12],
+      "ops": [8, -3]
+    }
+  }
+}

@@ -349,6 +349,7 @@ describe("the schema of vectors", () => {
     const read: Json[] = [
       { key: ["b", "c"], asks: "parts", witness: { rule: "c" } },
       { key: 6, asks: "value", witness: { row: [1, 2] } },
+      { key: -3, asks: "value", witness: { ops: [8, -3] } },
       {
         key: "untold",
         witness: {
@@ -372,7 +373,7 @@ describe("the schema of vectors", () => {
       { key: 0, asks: "count", witness: { paths: [] }, ends: [] },
       { key: 2, asks: "max", witness: { path: [] }, ends: [] },
       { key: 0, asks: "paths", witness: { path: [] }, ends: [[0, 0]] },
-      { key: -1, asks: "value", witness: {} },
+      { key: 1.5, asks: "value", witness: {} },
       { key: ["b"], asks: "value", witness: {} },
       { key: 6, asks: "value" },
       { key: "untold" },

@@ -1,0 +1,71 @@
+{
+  "description": "A turned machine with one box given, the opposite of its box, and one to fill: \"+6, then -2\". The goal turned is one fill away; the box given takes no card.",
+  "scene": {
+    "chain": {
+      "ops": ["+6", "-2"],
+      "tiles": [3, null, null]
+    },
+    "turned": ["-6", null],
+    "box": ["+2", "-2"],
+    "goal": {
+      "turned": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "+2"
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "+2"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-2": "+2"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "+2"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "filled": {
+          "turn-op-2": "+2"
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

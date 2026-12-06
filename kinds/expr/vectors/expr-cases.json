@@ -1,0 +1,133 @@
+{
+  "description": "Every tile filled, \"+4, then +7, then -6, and 10 came out\": 5 given in, the boxes known, a box of numbers and an operation. The goal run is met where each tile left to fill holds its number, whatever is chosen; the fewest moves are two. A wrong number on a tile, then the right one; an operation on a tile, refused.",
+  "scene": {
+    "chain": {
+      "ops": ["+4", "+7", "-6"],
+      "tiles": [5, null, null, 10]
+    },
+    "box": [9, 16, 12, "-6"],
+    "goal": {
+      "run": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 12
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 12
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-3",
+            "card": 16
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 12,
+            "tile-3": 16
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 9,
+            "tile-3": 16
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "-6"
+        },
+        "state": {
+          "filled": {
+            "tile-2": 9,
+            "tile-3": 16
+          },
+          "chosen": "-6"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": "-6"
+          }
+        },
+        "refused": "wrong-card"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "op-1",
+            "card": "-6"
+          }
+        },
+        "refused": "given"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "fill": {
+            "at": "tile-2",
+            "card": 9
+          }
+        },
+        {
+          "fill": {
+            "at": "tile-3",
+            "card": 16
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "filled": {
+          "tile-2": 9,
+          "tile-3": 16
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

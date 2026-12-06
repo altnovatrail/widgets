@@ -355,7 +355,7 @@ describe("prove", () => {
     });
   });
 
-  test("gives a whole number a kind reads off its scene as the key, whatever states its graph reaches", () => {
+  test("gives a whole number a kind reads off its scene as the key, signed too, whatever states its graph reaches", () => {
     // The largest jug's capacity, an answer no state of the graph need hold.
     const kind: Kind<Scene, State, Move> = {
       ...jugs(),
@@ -373,7 +373,17 @@ describe("prove", () => {
     });
     expect("graph" in proof && proof.graph.asks).toBe("value");
     expect(proofJson(prove(kind, { capacities: [2, 4] }, seed))).toEqual({ undecided: "no-goal" });
-    for (const value of [-1, 1.5, Number.NaN, 2 ** 53]) {
+    // What a box of a number machine takes away is signed, as its operation is.
+    const signed: Kind<Scene, State, Move> = {
+      ...kind,
+      asks: () => ({ key: "value", value: -3, witness: {} }),
+    };
+    expect(proofJson(prove(signed, { capacities: [2, 4], goal: 3 }, seed))).toEqual({
+      key: -3,
+      asks: "value",
+      witness: {},
+    });
+    for (const value of [1.5, Number.NaN, 2 ** 53]) {
       const wrong: Kind<Scene, State, Move> = {
         ...kind,
         asks: () => ({ key: "value", value, witness: {} }),
