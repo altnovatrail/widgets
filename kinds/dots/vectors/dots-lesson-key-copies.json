@@ -1,0 +1,427 @@
+{
+  "description": "Step 4 of the key of the lesson on counting figures, in the notebook: each triangle kept on a copy of its own. The six kept in an order a child may take — the middle one, the whole, the left, the right, then the two of two pieces — stand in the state in one order, by their pieces, 1; 1, 2; 1, 2, 3; 2; 2, 3; 3, the state the lesson's step compares; the pieces shaded are let go at each copy, and the sixth copy meets the goal with no number chosen. The copy of pieces 1 and 3, which only touch at the top, is kept all the same, and with it the copies are no more the triangles alone; let go, they are again. A copy of no piece shaded is refused none-picked, and of the pieces of one kept already, kept. In the second sequence the copy of pieces 1 and 3 alone; a copy the state lacks is refused no-copy, its pieces in another order too. In the third the choice meets the goal whatever is kept.",
+  "scene": {
+    "points": {
+      "T": [6, 0],
+      "A": [0, 9],
+      "P": [4, 9],
+      "Q": [8, 9],
+      "B": [12, 9]
+    },
+    "lines": [["T", "A"], ["T", "P"], ["T", "Q"], ["T", "B"], ["A", "P", "Q", "B"]],
+    "box": [3, 5, 6, 7],
+    "operations": {
+      "pick": {},
+      "keep": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "triangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "kept": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [2],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[2]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "kept": [[2]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [1, 2],
+          "kept": [[2]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [1, 2, 3],
+          "kept": [[2]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1, 2, 3], [2]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "kept": [[1, 2, 3], [2]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [1, 2, 3], [2]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [3],
+          "kept": [[1], [1, 2, 3], [2]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [1, 2, 3], [2], [3]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [2],
+          "kept": [[1], [1, 2, 3], [2], [3]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [2, 3],
+          "kept": [[1], [1, 2, 3], [2], [3]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [1, 2, 3], [2], [2, 3], [3]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "kept": [[1], [1, 2, 3], [2], [2, 3], [3]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [1, 2],
+          "kept": [[1], [1, 2, 3], [2], [2, 3], [3]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]],
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "refused": "none-picked"
+      },
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]],
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [1, 3],
+          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]],
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "drop": [1, 3]
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]],
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [2],
+          "kept": [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]],
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "refused": "kept"
+      }
+    ],
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [1, 3],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1, 3]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "drop": [3, 1]
+        },
+        "refused": "no-copy"
+      },
+      {
+        "move": {
+          "drop": [1, 2]
+        },
+        "refused": "no-copy"
+      },
+      {
+        "move": {
+          "drop": [1, 3]
+        },
+        "state": {
+          "picked": [],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 3
+        },
+        "state": {
+          "picked": [1, 3],
+          "kept": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1, 3]],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1, 3]],
+          "chosen": 6
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1, 3]],
+          "chosen": 3
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["T", "P", "A"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["T", "Q", "P"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["T", "B", "Q"]
+        },
+        {
+          "pieces": [1, 2],
+          "corners": ["T", "Q", "A"]
+        },
+        {
+          "pieces": [2, 3],
+          "corners": ["T", "B", "P"]
+        },
+        {
+          "pieces": [1, 2, 3],
+          "corners": ["T", "B", "A"]
+        }
+      ]
+    }
+  }
+}

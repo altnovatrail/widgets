@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.0/dots.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.1/dots.schema.json",
   "title": "A scene of the widget kind dots",
-  "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates, the lines through them, Pip's box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, Pip's box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "points": {
@@ -44,6 +44,47 @@
       "minItems": 1,
       "maxItems": 40
     },
+    "paper": {
+      "description": "A sheet of squared paper in place of the points and the lines, as a shape cut from it: the kind draws the sides of its cells, a cell's side 1, and each cell is a piece. A point at a corner of a cell is named by the letter of its row of points, from A at the top, and its place along the row, from 0: \"B3\".",
+      "type": "object",
+      "properties": {
+        "across": {
+          "description": "How many cells the sheet is across.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "down": {
+          "description": "How many cells the sheet is down.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "out": {
+          "description": "The places left out, each once and each on the sheet, never every one: such a place is no piece, among cells too. None where left out.",
+          "type": "array",
+          "items": {
+            "description": "A place left out: how many cells from the left, then from the top, from 0.",
+            "type": "array",
+            "items": {
+              "description": "A count of cells.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 11
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "maxItems": 143,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "across",
+        "down"
+      ],
+      "unevaluatedProperties": false
+    },
     "box": {
       "description": "Pip's box: the numbers a learner chooses among, in the order the box shows them, each once. With a goal, it holds the count.",
       "type": "array",
@@ -64,6 +105,11 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "keep": {
+          "description": "A tap on the empty copy keeps the pieces shaded as a copy and lets them go, and a tap on a copy lets it go; the scene plays pick; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
         "choose": {
           "description": "A tap on a number of Pip's box chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
           "type": "object",
@@ -73,7 +119,7 @@
       "unevaluatedProperties": false
     },
     "goal": {
-      "description": "The goal: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too. A state meets it where the number chosen is the count.",
+      "description": "The goal: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too. A state meets it where the number chosen is the count, or where the copies kept are every figure of the shape and nothing else.",
       "type": "object",
       "properties": {
         "count": {
@@ -99,21 +145,92 @@
       "unevaluatedProperties": false
     }
   },
-  "required": [
-    "points",
-    "lines"
+  "dependentRequired": {
+    "points": [
+      "lines"
+    ],
+    "lines": [
+      "points"
+    ]
+  },
+  "oneOf": [
+    {
+      "description": "A drawing by its points and lines.",
+      "properties": {
+        "points": {
+          "description": "The member points."
+        }
+      },
+      "required": [
+        "points"
+      ]
+    },
+    {
+      "description": "A sheet of squared paper.",
+      "properties": {
+        "paper": {
+          "description": "The member paper."
+        }
+      },
+      "required": [
+        "paper"
+      ]
+    }
   ],
   "allOf": [
     {
+      "description": "The operation keep needs the operation pick, whose pieces shaded it keeps.",
+      "not": {
+        "description": "The operation keep without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, keep among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "keep"
+            ],
+            "unevaluatedProperties": false,
+            "not": {
+              "description": "The operation pick.",
+              "properties": {
+                "pick": {
+                  "description": "The operation pick."
+                }
+              },
+              "required": [
+                "pick"
+              ]
+            }
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
       "description": "The operation choose needs the box, whose numbers it takes.",
       "not": {
-        "description": "The operation choose with no box.",
+        "description": "The operation choose without it.",
         "properties": {
           "operations": {
             "description": "The operations, choose among them.",
             "properties": {
               "pick": {
                 "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
               },
               "choose": {
                 "description": "The operation choose."
@@ -161,8 +278,19 @@
       "minimum": 1,
       "maximum": 24
     },
+    "copy": {
+      "description": "A copy: its pieces, by their numbers, ascending.",
+      "type": "array",
+      "items": {
+        "description": "A piece of the copy.",
+        "$ref": "#/$defs/piece"
+      },
+      "minItems": 1,
+      "maxItems": 24,
+      "uniqueItems": true
+    },
     "move": {
-      "description": "A tap on a piece, or a tap on a number of the box.",
+      "description": "A tap on a piece, on the empty copy, on a copy kept, or on a number of the box.",
       "oneOf": [
         {
           "description": "A tap on a piece: it is shaded, and a shaded one let go.",
@@ -175,6 +303,33 @@
           },
           "required": [
             "pick"
+          ]
+        },
+        {
+          "description": "A tap on the empty copy: the pieces shaded are kept as a copy, and let go.",
+          "type": "object",
+          "properties": {
+            "keep": {
+              "description": "No parameters.",
+              "type": "object",
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "keep"
+          ]
+        },
+        {
+          "description": "A tap on a copy kept: it is let go.",
+          "type": "object",
+          "properties": {
+            "drop": {
+              "description": "The copy, as the state holds it.",
+              "$ref": "#/$defs/copy"
+            }
+          },
+          "required": [
+            "drop"
           ]
         },
         {
@@ -204,6 +359,15 @@
             "$ref": "#/$defs/piece"
           },
           "maxItems": 24,
+          "uniqueItems": true
+        },
+        "kept": {
+          "description": "On a scene that plays keep, the copies kept, each once, by their pieces from the first, of two that begin alike the shorter first; empty where none is.",
+          "type": "array",
+          "items": {
+            "description": "A copy kept.",
+            "$ref": "#/$defs/copy"
+          },
           "uniqueItems": true
         },
         "chosen": {

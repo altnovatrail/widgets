@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R134.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R136.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2908,3 +2908,49 @@
 - a piece with a hole, its outline two polygons — it waits for a drawing that asks it.
 
 — *Consequence:* `kinds/dots/pieces.ts`; `kinds/dots/count.ts`; `kinds/dots/scene.ts`; `kinds/dots/kind.ts`; `kinds/dots/schema.ts`; `kinds/dots/index.ts`; `kinds/dots/dots.schema.json`; `kinds/dots/dots.handles.json`; `kinds/dots/pieces.test.ts`; `kinds/dots/kind.test.ts`; `kinds/dots/vectors/*.json`; `kinds/vectors.test.ts`; `shell/shell.test.ts`; `cores/kind.ts`; `package.json`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## Squared paper of `dots`
+
+**R134. A sheet of squared paper is a member of a scene of `dots`, `paper`, in place of `points` and `lines`: `{"across": 3, "down": 2, "out": [[1, 0], [2, 0]]}`, how many cells across and down, 1 to 12 each, and the places left out, each `[x, y]` in cells from the left and from the top, from 0, each once and on the sheet, never every one. `kinds/dots/paper.ts` reads it into the drawing a scene of points and lines gives, a cell's side 1: a point at each corner of a cell, named by the kind — the letter of its row of points, `A` at the top, and its place along the row from 0, `B3` —; the lines the sides of the cells along each row and each column of points, a line running as far as a cell lies on either side of it; each cell a piece, numbered as the pieces of any drawing; and a place left out no piece, among cells too. The schema is 1.1.**
+
+- **What the reading refuses** beyond the schema: a place left out past the sheet's side; every place left out; more cells than a drawing has pieces. The schema says too that a scene has its points with its lines or its sheet, never both and never neither.
+- **Cells that touch at a corner alone**, and cells apart, are read: the lines run through the corner, and such cells make no figure together.
+- **The pieces** come of the same cut as any drawing's: `cut` of `kinds/dots/pieces.ts` takes from its caller which of the regions the lines bound are pieces, and the sheet takes for one a region of four points round a cell left in.
+
+— *Why:* the topic's five tasks of squared paper each give a grid of cells with places left out ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)), and spec's brief of the lesson on counting figures has such a grid be the lines of its cells' sides, a place left out no piece. A member says the grid as the task gives it, three members for a boot of four cells, where the lines of the same boot are seven of ten points, each named by the author; and it says what lines cannot: a place left out among cells is bounded by their sides, so the cut of lines alone makes a piece of it. Read into the kind's drawing, a sheet has the pieces, the figures, the count, the picks and the parts of any scene by one code, and its figures' corners are points by name, as a witness gives them. A name of a letter and a number is a point's name by the schema, the rows lettered as a page is read; a place is `[x, y]`, as a point's place is. Twelve cells a side is the longest strip whose count the kind reads, and the letters of thirteen rows of points. The sheet stands in place of the points and the lines since no task of the topic draws a line across a sheet with a place left out — the one square of four cells with a line across is whole, and is written as lines —, and the kind's names would stand beside the author's.
+
+— *Rejected:*
+- the lines of the cells' sides written by the author — a place left out among cells cut as a piece, and ten names for four cells;
+- regions that are no pieces listed beside the points and the lines, by their corners — the author still writes every line, and says a place by four points;
+- lines of the author's drawn on a sheet, `paper` beside `lines` — the points where such a line meets the cells' sides would be the author's to place and name beside the kind's own, and no task asks it;
+- the places left out by a cell's name of `cells`, `"b1"` — a second way to say a place in a kind whose points are `[x, y]`;
+- the sheet as rows of marks, `["#..", "###"]` — a form no scene of another kind has;
+- the cells numbered along the rows — the pieces of one drawing numbered two ways by how it was written;
+- a place left out among cells refused — the member is there to say it.
+
+— *Consequence:* `kinds/dots/paper.ts`; `kinds/dots/pieces.ts`; `kinds/dots/scene.ts`; `kinds/dots/schema.ts`; `kinds/dots/dots.schema.json`; `kinds/dots/paper.test.ts`; `kinds/dots/kind.test.ts`; `kinds/dots/vectors/*.json`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## Copies of `dots`
+
+**R135. Copies are an operation of `dots`, `keep`, on a scene that plays `pick`: `{"keep": {}}`, a tap on the empty copy, keeps the pieces shaded as a copy and lets them go, and `{"drop": [1, 2]}`, a tap on a copy, lets it go, the copy by its pieces as the state holds them. The state's member `kept` holds the copies, each its pieces ascending, in one order whatever order they were kept in: by their pieces from the first, and of two that begin alike the shorter first. A set of pieces that makes no figure is kept all the same. A state meets the goal `count` where the number chosen is the count, or where the copies kept are every figure of the shape asked and nothing else, in a drawing that holds one. The solver keeps a copy only in the count's order — where the copies kept are the count's first figures and the pieces shaded the next — and lets none go, so a state that holds any other copies is outside the scene's graph. A copy's parts are `copies`, the line of them, `copy-new`, its empty copy, and `copy:1.2`, a copy kept by its pieces; a scene keeps copies on a drawing of 23 pieces at most. The kind's handles give no showing of a state's distance, of a move's outcome or of the best path. The schema is 1.1.**
+
+- **The moves refuse** a copy of no piece shaded, `none-picked`; the pieces of a copy kept already, `kept`; a copy let go that the state does not hold, `no-copy`; a tap on the empty copy with a parameter, `not-a-move`; and either move on a scene that keeps no copies, `op-not-in-scene`. The reading refuses `keep` on a scene with no `pick`, which the schema says too, and on a drawing of more than 23 pieces.
+- **From outside the kind**, a copy of a state is read as the pieces shaded are: one of no piece counts as none, a copy twice once.
+- **The scene's graph** has the states of the picks and the choice again for each count of figures the solver has kept, within the kind's limits.
+
+— *Why:* spec's brief of the lesson on counting figures sets out the fourth step of its key — each triangle kept on a copy of its own by taps, the state the step compares, the two refusals, a copy that is no figure kept all the same — and has a state meet the goal by its copies as by its choice. The moves are written as the kind's others, each its one value: a tap with no parameter an empty object, as a strip of `cells` and a hop of `expr`; a copy by its pieces, which its part's ID spells too. To let a copy go is of the operation `keep`, which alone the brief's scene names. The copies' order is the order of the brief's state, so the same copies are one JSON. Every copy listed to the search would give the graph a state for every set of copies: the key's three pieces have seven sets to keep, 128 sets of copies, by eight sets shaded and its box 5,120 states, past the kind's limit on the lesson's own drawing. With none listed, as a supposition is not, a scene that keeps copies and has no box — a task whose answer is written on the sheet — would have a goal its graph says cannot be reached, while its copies reach it. Kept in the count's order, the graph grows by the count and one and holds one way to the goal by copies, which is the lesson's technique, the small ones first; a state off it has no distance and no showing, as any state a graph lacks. A state's distance in it is the taps left along that order, not the fewest: a figure shaded out of the order reads as farther, though kept at once it brings the goal closer. So the kind gives no showing that tells a distance or weighs a move; the brief's showings lay the figures, by size or all, and name no path. A part's ID is 64 characters at most by the widget protocol, and the copy of 24 pieces spells 67: a drawing of 23 is the largest whose every copy is a part. In a drawing that holds no figure of the shape, no copies are every such figure, so the scene would meet its goal before a move: there the choice of 0 alone meets it.
+
+— *Rejected:*
+- every `keep` and `drop` listed to the search — past the limit on the lesson's key;
+- none listed — a goal told out of reach on a scene whose copies reach it;
+- a copy of any figure not yet kept listed, in any order — a state for every set of figures: the flag's eight are 256 sets by 16 sets shaded and its box;
+- a goal of copies of its own beside the count — one key and one drawing under two goals, where the brief has one met either way;
+- no copies meeting a count of 0 — a goal met as the scene is given;
+- `drop` an operation of its own — a scene that keeps and cannot let go;
+- a copy let go by its place in the line, or by its part's ID — a place changes as copies are kept, and a part's ID is the drawing's;
+- a copy that is no figure refused — a verdict of the widget, which the step's check gives;
+- the copies in the order they were kept, or by size as the panel lays them — one line of copies in several JSONs, or a state apart from the brief's; the panel's order is the drawing's;
+- a shorter ID for a long copy, or a copy refused as it is kept where its ID would be too long — two forms of one part's ID, or a refusal the brief does not name, for a drawing of 24 pieces that no task draws;
+- a most count of copies with a refusal of its own — the brief names none, and the sets of a drawing's pieces bound them; how many the panel lays in a line is the drawing's.
+
+— *Consequence:* `kinds/dots/copies.ts`; `kinds/dots/kind.ts`; `kinds/dots/scene.ts`; `kinds/dots/schema.ts`; `kinds/dots/index.ts`; `kinds/dots/dots.schema.json`; `kinds/dots/kind.test.ts`; `kinds/dots/vectors/*.json`; `docs/architecture.md`; `run/QUESTIONS.md`.

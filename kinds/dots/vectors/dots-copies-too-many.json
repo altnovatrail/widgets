@@ -1,0 +1,24 @@
+{
+  "description": "Copies kept on a sheet of squared paper of four cells by six, 24 pieces: the copy of them all would be a part whose ID passes the widget protocol's 64 characters, so the scene is refused at the operation; a drawing of 23 pieces keeps its copies.",
+  "scene": {
+    "paper": {
+      "across": 4,
+      "down": 6
+    },
+    "operations": {
+      "pick": {},
+      "keep": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/keep",
+        "message": "a drawing of at most 23 pieces, a copy of which is a part by its ID"
+      }
+    ]
+  }
+}

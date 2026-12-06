@@ -12,11 +12,11 @@ import type { SceneError } from "../../cores/kind.js";
 /** The greatest coordinate of a point, the least 0. */
 export const maxCoordinate = 24;
 
-/** The fewest and the most points of a drawing. */
+/** The fewest and the most points a scene names; a sheet of squared paper has its own bounds. */
 export const minPoints = 2;
 export const maxPoints = 40;
 
-/** The most lines of a drawing, and the most points one line names: a row of the coordinates. */
+/** The most lines a scene draws, and the most points one line names: a row of the coordinates. */
 export const maxLines = 40;
 export const maxOnLine = maxCoordinate + 1;
 
@@ -227,11 +227,14 @@ function partsOf(count: number, ends: readonly (readonly [number, number])[]): n
  * no point twice: "nested" where a part of the drawing lies inside a piece of another part, which
  * then has a hole, and "touching" where a piece's outline comes back to a point of it, as round a
  * hole that one line or one corner joins to the piece's side. The stretches meet at their ends
- * alone, each drawn once, which the caller holds.
+ * alone, each drawn once, which the caller holds. A region the caller's piece refuses, by the
+ * points round it, is no piece, as a place left out of squared paper: no piece lies on that side
+ * of its stretches.
  */
 export function cut(
   points: readonly Point[],
   ends: readonly (readonly [number, number])[],
+  piece: (round: readonly Point[]) => boolean = () => true,
 ):
   | { readonly pieces: Piece[]; readonly sides: (readonly [number, number])[] }
   | "nested"
@@ -240,7 +243,9 @@ export function cut(
   const part = partsOf(points.length, ends);
   const found = walks.flatMap((walk, index) => {
     const places = walk.map((i) => points[i] as Point);
-    return twiceArea(places) > 0 ? [{ index, walk, places, middle: middleOf(places) }] : [];
+    return twiceArea(places) > 0 && piece(places)
+      ? [{ index, walk, places, middle: middleOf(places) }]
+      : [];
   });
   for (const { walk, places } of found) {
     const own = part[walk[0] as number];
@@ -335,6 +340,12 @@ function readLines(
   return lines.length === items.length ? lines : undefined;
 }
 
+/** Every stretch of every line, in the lines' order and along each. */
+const stretchesOf = (lines: readonly (readonly string[])[]): Omit<Stretch, "sides">[] =>
+  lines.flatMap((line, index) =>
+    line.slice(1).map((to, j) => ({ from: line[j] as string, to, line: index })),
+  );
+
 /**
  * What the lines may not do, which no schema can say: leave a point on no line, pass a point they
  * do not name, draw one stretch twice, or cross where no point of both is.
@@ -378,6 +389,42 @@ function checkLines(
 }
 
 /**
+ * The drawing of points and of lines that meet at their points alone, each stretch drawn once,
+ * with its pieces; undefined with its error added, at the member the lines came from, where a
+ * part of it lies inside a piece of another part, a piece's outline passes a point twice, or the
+ * lines cut more pieces than a drawing may. A region the caller's piece refuses is no piece.
+ */
+export function drawingOf(
+  points: readonly Point[],
+  lines: readonly (readonly string[])[],
+  path: string,
+  errors: SceneError[],
+  piece?: (round: readonly Point[]) => boolean,
+): Drawing | undefined {
+  const byName = new Map(points.map((p) => [p.name, p]));
+  const indexOf = new Map(points.map((p, i) => [p.name, i]));
+  const open = stretchesOf(lines);
+  const made = cut(
+    points,
+    open.map((s) => [indexOf.get(s.from) as number, indexOf.get(s.to) as number] as const),
+    piece,
+  );
+  if (typeof made === "string") {
+    errors.push({ path, message: uncut[made] });
+    return undefined;
+  }
+  if (made.pieces.length > maxPieces) {
+    errors.push({ path, message: `a drawing of at most ${maxPieces} pieces` });
+    return undefined;
+  }
+  const stretches = open.map((s, i) => ({
+    ...s,
+    sides: made.sides[i] as readonly [number, number],
+  }));
+  return { points, byName, lines, stretches, pieces: made.pieces };
+}
+
+/**
  * A drawing read from a scene's points and lines, with its pieces; undefined with its errors
  * added where the schema refuses them or cannot say what is wrong: two points at one place, a
  * point on no line, a line that is not straight in its order, that passes a point it does not
@@ -396,29 +443,9 @@ export function readDrawing(
   const byName = new Map(points.map((p) => [p.name, p]));
   const lines = readLines(linesIn, byName, errors);
   if (lines === undefined) return undefined;
-  const open = lines.flatMap((line, index) =>
-    line.slice(1).map((to, j) => ({ from: line[j] as string, to, line: index })),
-  );
-  checkLines(points, byName, open, errors);
+  checkLines(points, byName, stretchesOf(lines), errors);
   if (errors.length > before) return undefined;
-  const indexOf = new Map(points.map((p, i) => [p.name, i]));
-  const made = cut(
-    points,
-    open.map((s) => [indexOf.get(s.from) as number, indexOf.get(s.to) as number] as const),
-  );
-  if (typeof made === "string") {
-    errors.push({ path: "/lines", message: uncut[made] });
-    return undefined;
-  }
-  if (made.pieces.length > maxPieces) {
-    errors.push({ path: "/lines", message: `a drawing of at most ${maxPieces} pieces` });
-    return undefined;
-  }
-  const stretches = open.map((s, i) => ({
-    ...s,
-    sides: made.sides[i] as readonly [number, number],
-  }));
-  return { points, byName, lines, stretches, pieces: made.pieces };
+  return drawingOf(points, lines, "/lines", errors);
 }
 
 /** The pieces picked with one more, or without it where it was picked, in ascending order. */

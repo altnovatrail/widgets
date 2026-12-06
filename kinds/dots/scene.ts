@@ -1,9 +1,13 @@
-// A scene of the kind dots: a drawing of points and straight lines, with the pieces the lines cut;
-// Pip's box of whole numbers; the operations it plays, by their names — pick, a tap on a piece
-// that shades it, and choose, a tap on a number of the box —; and the goal: how many triangles or
-// squares the drawing holds. The reading finds no answer: the count is the kind's.
-import { array, integer, object, pointer, string } from "../../cores/json.js";
+// A scene of the kind dots: a drawing of points and straight lines, or a sheet of squared paper
+// read into one, with the pieces the lines cut; Pip's box of whole numbers; the operations it
+// plays, by their names — pick, a tap on a piece that shades it, keep, a tap on the empty copy
+// that keeps the pieces shaded as a copy, and choose, a tap on a number of the box —; and the
+// goal: how many triangles or squares the drawing holds. The reading finds no answer: the count
+// is the kind's.
+import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
+import { maxKeptPieces } from "./copies.js";
+import { readPaper } from "./paper.js";
 import { type Drawing, readDrawing, type Shape, shapes } from "./pieces.js";
 
 /** The least and the greatest number of Pip's box. */
@@ -15,7 +19,7 @@ export const minBox = 2;
 export const maxBox = 6;
 
 /** The operations a scene may play, in the order the solver tries their moves. */
-export const operationNames = ["pick", "choose"] as const;
+export const operationNames = ["pick", "keep", "choose"] as const;
 export type OperationName = (typeof operationNames)[number];
 
 /** The goal: how many figures of a shape the drawing holds. */
@@ -77,21 +81,57 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
   return of === undefined ? undefined : { of: of as Shape };
 }
 
+/** The members a scene draws by, unless a sheet of squared paper stands in their place. */
+const drawn = ["points", "lines"] as const;
+
+/**
+ * The scene's drawing: of its points and lines, both there, or of its sheet of squared paper, with
+ * neither beside it.
+ */
+function readDrawn(root: Readonly<Record<string, unknown>>, errors: SceneError[]) {
+  const given = drawn.filter((name) => Object.hasOwn(root, name));
+  if (Object.hasOwn(root, "paper")) {
+    for (const name of given) {
+      errors.push({ path: pointer("", name), message: "no member beside a sheet of paper" });
+    }
+    return readPaper(root.paper, errors);
+  }
+  for (const name of drawn.filter((member) => !given.includes(member))) {
+    errors.push({ path: "", message: `the member "${name}" is missing` });
+  }
+  return given.length < drawn.length ? undefined : readDrawing(root.points, root.lines, errors);
+}
+
 /**
  * A scene read by the kind's schema, and refused where the schema cannot say it: what the drawing
- * refuses, as kinds/dots/pieces.ts lists it.
+ * refuses, as kinds/dots/pieces.ts lists it, and the sheet of paper, as kinds/dots/paper.ts does;
+ * and copies kept on a drawing of more pieces than a copy's part names.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
-  const root = object(input, "", errors, ["points", "lines"], ["box", "operations", "goal"]);
+  const root = object(input, "", errors, [], [...drawn, "paper", "box", "operations", "goal"]);
   if (root === undefined) return { ok: false, errors };
-  const drawing = readDrawing(root.points, root.lines, errors);
+  const drawing = readDrawn(root, errors);
   const box = root.box === undefined ? [] : readBox(root.box, errors);
   const plays =
     root.operations === undefined
       ? new Set<OperationName>()
       : readOperations(root.operations, errors);
   const goal = root.goal === undefined ? null : readGoal(root.goal, errors);
+  // Whether the scene names pick, well formed or not: one refused is told so at its own place.
+  const picks = isObject(root.operations) && Object.hasOwn(root.operations, "pick");
+  if (plays?.has("keep") && !picks) {
+    errors.push({
+      path: "/operations/keep",
+      message: "the operation pick, whose pieces shaded a copy keeps",
+    });
+  }
+  if (plays?.has("keep") && drawing !== undefined && drawing.pieces.length > maxKeptPieces) {
+    errors.push({
+      path: "/operations/keep",
+      message: `a drawing of at most ${maxKeptPieces} pieces, a copy of which is a part by its ID`,
+    });
+  }
   if (plays?.has("choose") && root.box === undefined) {
     errors.push({
       path: "/operations/choose",

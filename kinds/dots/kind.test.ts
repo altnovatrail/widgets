@@ -5,10 +5,11 @@ import type { Json } from "../../cores/kind.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
+import { byPieces, copiesPart, copyPart, maxKeptPieces, newCopyPart } from "./copies.ts";
 import { figuresOf } from "./count.ts";
 import handles from "./dots.handles.json" with { type: "json" };
 import { dots, limit, workLimit } from "./index.ts";
-import { chosenOf, type Move, pickedOf, type Scene, type State } from "./kind.ts";
+import { chosenOf, keptOf, type Move, pickedOf, type Scene, type State } from "./kind.ts";
 import { boxPart, piecePart } from "./scene.ts";
 import { dotsSchema, schemaId, version } from "./schema.ts";
 
@@ -69,6 +70,15 @@ const flag = {
   goal: { count: { of: "triangle" } },
 };
 
+// Step 4 of the key: each triangle kept on a copy of its own.
+const notebook = { ...key, operations: { pick: {}, keep: {}, choose: {} } };
+
+// The task green-strip: three cells of squared paper in a row.
+const greenStrip = { paper: { across: 3, down: 1 }, goal: { count: { of: "square" } } };
+
+// The moves that keep a copy of the pieces, from a state with nothing shaded.
+const copy = (...pieces: number[]): Move[] => [...pieces.map((pick) => ({ pick })), { keep: {} }];
+
 // A scene with one member left out.
 const without = (scene: object, member: string) =>
   Object.fromEntries(Object.entries(scene).filter(([name]) => name !== member));
@@ -93,6 +103,7 @@ describe("the reading", () => {
     expect(scene.drawing.pieces).toHaveLength(3);
     expect(scene.box).toEqual([3, 5, 6, 7]);
     expect([...scene.plays]).toEqual(["pick", "choose"]);
+    expect([...read(notebook).plays]).toEqual(["pick", "keep", "choose"]);
     expect(scene.goal).toEqual({ of: "triangle" });
     expect(scene.figures).toHaveLength(6);
     expect(read(without(without(without(key, "box"), "operations"), "goal"))).toMatchObject({
@@ -106,11 +117,78 @@ describe("the reading", () => {
     expect([piecePart(2), boxPart(6), boxPart(0)]).toEqual(["piece-2", "box-6", "box-0"]);
   });
 
+  test("names the line of copies, its empty copy and a copy kept by their parts", () => {
+    expect([copiesPart, newCopyPart, copyPart([2]), copyPart([1, 2, 10])]).toEqual([
+      "copies",
+      "copy-new",
+      "copy:2",
+      "copy:1.2.10",
+    ]);
+  });
+
+  test("keeps copies only on a drawing whose every copy is a part by the widget protocol's ID", () => {
+    const common = new URL("../../widget-protocol/schemas/common.schema.json", import.meta.url);
+    const { $defs } = JSON.parse(readFileSync(common, "utf8")) as {
+      $defs: { part_id: { pattern: string } };
+    };
+    const partId = new RegExp($defs.part_id.pattern);
+    const first = (count: number) => Array.from({ length: count }, (_, i) => i + 1);
+    // The copy of every piece is the longest ID; of 24 pieces, 23 of them pass it too.
+    expect(copyPart(first(maxKeptPieces))).toMatch(partId);
+    expect(copyPart(first(maxKeptPieces + 1))).not.toMatch(partId);
+    expect(copyPart(first(maxKeptPieces + 1).slice(1))).not.toMatch(partId);
+    // A sheet of four cells by six, with one left out and whole.
+    const sheet = (out: number[][]) => ({
+      paper: { across: 4, down: 6, out },
+      operations: { pick: {}, keep: {} },
+    });
+    const most = read(sheet([[3, 5]]));
+    expect(most.drawing.pieces).toHaveLength(maxKeptPieces);
+    const all = play(most, dots.start(most), ...copy(...first(maxKeptPieces)));
+    expect(all.kept).toEqual([first(maxKeptPieces)]);
+    expect(errorsOf(sheet([]))).toEqual([
+      {
+        path: "/operations/keep",
+        message: "a drawing of at most 23 pieces, a copy of which is a part by its ID",
+      },
+    ]);
+    // With no copies kept, the whole sheet is read.
+    expect(read({ ...sheet([]), operations: { pick: {} } }).drawing.pieces).toHaveLength(24);
+  });
+
+  test("reads a sheet of squared paper in place of the points and the lines", () => {
+    const scene = read(greenStrip);
+    expect(scene.drawing.pieces).toHaveLength(3);
+    expect(scene.figures?.map((figure) => figure.pieces)).toEqual([[1], [2], [3]]);
+    expect(errorsOf({ ...greenStrip, paper: { across: 3 } })).toEqual([
+      { path: "/paper", message: 'the member "down" is missing' },
+    ]);
+    expect(errorsOf({ ...greenStrip, points: key.points, lines: key.lines })).toEqual([
+      { path: "/points", message: "no member beside a sheet of paper" },
+      { path: "/lines", message: "no member beside a sheet of paper" },
+    ]);
+    // A sheet refused beside them is refused too, each at its place.
+    expect(errorsOf({ paper: { across: 0, down: 1 }, lines: key.lines })).toEqual([
+      { path: "/lines", message: "no member beside a sheet of paper" },
+      { path: "/paper/across", message: "a whole number from 1 to 12" },
+    ]);
+  });
+
   test("refuses what the schema says, at its place", () => {
     expect(errorsOf([])).toEqual([{ path: "", message: "an object" }]);
     expect(errorsOf({})).toEqual([
       { path: "", message: 'the member "points" is missing' },
       { path: "", message: 'the member "lines" is missing' },
+    ]);
+    expect(errorsOf({ points: key.points })).toEqual([
+      { path: "", message: 'the member "lines" is missing' },
+    ]);
+    expect(errorsOf({ ...without(key, "box"), operations: { keep: {} } })).toEqual([
+      { path: "/operations/keep", message: "the operation pick, whose pieces shaded a copy keeps" },
+    ]);
+    // A pick that is refused is named at its own place alone.
+    expect(errorsOf({ ...key, operations: { pick: 1, keep: {} } })).toEqual([
+      { path: "/operations/pick", message: "an object" },
     ]);
     expect(errorsOf({ ...key, more: 1 })).toEqual([
       { path: "/more", message: "no member of this name is allowed here" },
@@ -244,6 +322,7 @@ describe("the moves", () => {
     expect(start).toEqual({ picked: [], chosen: null });
     expect(dots.start(read(flag))).toEqual({ chosen: null });
     expect(dots.start(read(without(key, "operations")))).toEqual({});
+    expect(dots.start(read(notebook))).toEqual({ picked: [], kept: [], chosen: null });
   });
 
   test("shade a piece and let it go, the pieces shaded ascending whatever the order of taps", () => {
@@ -260,8 +339,63 @@ describe("the moves", () => {
     expect(play(scene, five, { choose: 5 })).toEqual({ picked: [2], chosen: null });
   });
 
+  test("keep the pieces shaded as a copy and let them go, the copies in one order whatever order they were kept in", () => {
+    const book = read(notebook);
+    const one = play(book, dots.start(book), { pick: 2 }, { pick: 1 }, { keep: {} });
+    expect(one).toEqual({ picked: [], kept: [[1, 2]], chosen: null });
+    const three = play(book, one, ...copy(2), ...copy(1));
+    expect(three).toEqual({ picked: [], kept: [[1], [1, 2], [2]], chosen: null });
+    expect(play(book, dots.start(book), ...copy(1), ...copy(2), ...copy(1, 2))).toEqual(three);
+    // A set of pieces that makes no figure is kept all the same.
+    expect(play(book, three, ...copy(3, 1)).kept).toEqual([[1], [1, 2], [1, 3], [2]]);
+  });
+
+  test("let a copy go, by its pieces as the state holds them, and nothing else", () => {
+    const book = read(notebook);
+    const kept = play(
+      book,
+      dots.start(book),
+      ...copy(1),
+      ...copy(1, 3),
+      { pick: 2 },
+      { choose: 5 },
+    );
+    expect(kept).toEqual({ picked: [2], kept: [[1], [1, 3]], chosen: 5 });
+    expect(play(book, kept, { drop: [1, 3] })).toEqual({ picked: [2], kept: [[1]], chosen: 5 });
+    expect(play(book, kept, { drop: [1] }, { drop: [1, 3] })).toEqual({
+      picked: [2],
+      kept: [],
+      chosen: 5,
+    });
+  });
+
+  test("order the copies by their pieces, the shorter of two that begin alike first", () => {
+    const copies = [[2, 3], [10], [1, 2, 3], [2], [1], [1, 2], [3]];
+    expect(copies.sort(byPieces)).toEqual([[1], [1, 2], [1, 2, 3], [2], [2, 3], [3], [10]]);
+  });
+
+  test("refuse a copy with the kind's codes", () => {
+    const book = read(notebook);
+    const empty = dots.start(book);
+    expect(refusal(book, empty, { keep: {} })).toBe("none-picked");
+    const kept = play(book, empty, ...copy(1, 2), { pick: 1 }, { pick: 2 });
+    expect(refusal(book, kept, { keep: {} })).toBe("kept");
+    for (const parameter of [null, 1, [], [1], { pieces: [1] }]) {
+      expect(refusal(book, kept, { keep: parameter }), JSON.stringify(parameter)).toBe(
+        "not-a-move",
+      );
+    }
+    for (const one of [[1], [2, 1], [1, 2, 3], [], [1, "2"], 1, "1.2", null, { 0: 1, 1: 2 }]) {
+      expect(refusal(book, kept, { drop: one }), JSON.stringify(one)).toBe("no-copy");
+    }
+    expect(refusal(book, kept, { keep: {}, drop: [1, 2] })).toBe("not-a-move");
+    // A scene that keeps no copies plays neither move of the operation.
+    expect(refusal(scene, start, { keep: {} })).toBe("op-not-in-scene");
+    expect(refusal(scene, start, { drop: [1] })).toBe("op-not-in-scene");
+  });
+
   test("are refused with the kind's codes", () => {
-    for (const move of [null, 3, "pick", [], {}, { pick: 1, choose: 3 }, { keep: {} }]) {
+    for (const move of [null, 3, "pick", [], {}, { pick: 1, choose: 3 }, { shade: 1 }]) {
       expect(refusal(scene, start, move), JSON.stringify(move)).toBe("not-a-move");
     }
     for (const piece of [0, 4, -1, 1.5, "1", null, [1]]) {
@@ -293,6 +427,26 @@ describe("the moves", () => {
     expect(chosenOf(picks, { picked: [1], chosen: 6 })).toBeNull();
   });
 
+  test("read the copies of a state from outside the kind: one of no piece counts as none, a copy twice once", () => {
+    const book = read(notebook);
+    const outside = {
+      picked: [],
+      kept: [[3, 1], [2], [1, 3, 3], [9, "1"], [], "2", [2, 4], null],
+      chosen: null,
+    } as unknown as State;
+    expect(keptOf(book, outside)).toEqual([[1, 3], [2]]);
+    expect(play(book, outside, { drop: [2] })).toEqual({
+      picked: [],
+      kept: [[1, 3]],
+      chosen: null,
+    });
+    for (const state of [null, [], { kept: "1" }, { kept: { 0: [1] } }] as unknown as State[]) {
+      expect(keptOf(book, state)).toEqual([]);
+    }
+    // A scene that keeps no copies reads none.
+    expect(keptOf(scene, { picked: [], kept: [[1]], chosen: null })).toEqual([]);
+  });
+
   test("are listed for the solver: each piece, then each number of the box", () => {
     expect(dots.moves(scene, start)).toEqual([
       { pick: 1 },
@@ -304,6 +458,39 @@ describe("the moves", () => {
       { choose: 7 },
     ]);
     expect(dots.moves(read(without(key, "operations")), {})).toEqual([]);
+  });
+
+  test("are listed for the solver with the copy of the next figure of the count in order, and no other", () => {
+    const book = read({ ...without(key, "box"), operations: { pick: {}, keep: {} } });
+    const picks = [{ pick: 1 }, { pick: 2 }, { pick: 3 }];
+    const empty = dots.start(book);
+    expect(dots.moves(book, empty)).toEqual(picks);
+    // The first figure of the count is piece 1: shaded, it is kept; piece 2 first is not.
+    expect(dots.moves(book, play(book, empty, { pick: 1 }))).toEqual([...picks, { keep: {} }]);
+    expect(dots.moves(book, play(book, empty, { pick: 2 }))).toEqual(picks);
+    const first = play(book, empty, ...copy(1));
+    expect(dots.moves(book, play(book, first, { pick: 2 }))).toEqual([...picks, { keep: {} }]);
+    // After a copy out of the count's order, or one that is no figure, the solver keeps none.
+    const second = play(book, empty, ...copy(2));
+    expect(dots.moves(book, play(book, second, { pick: 1 }))).toEqual(picks);
+    const wrong = play(book, empty, ...copy(1, 3));
+    expect(dots.moves(book, play(book, wrong, { pick: 1 }))).toEqual(picks);
+    // With every figure kept there is none next; with no goal there is none to keep.
+    const all = play(
+      book,
+      empty,
+      ...copy(1),
+      ...copy(2),
+      ...copy(3),
+      ...copy(1, 2),
+      ...copy(2, 3),
+      ...copy(1, 2, 3),
+    );
+    expect(dots.moves(book, play(book, all, { pick: 1 }, { pick: 3 }))).toEqual(picks);
+    const open = read({ ...without(notebook, "goal") });
+    expect(dots.moves(open, play(open, dots.start(open), { pick: 1 }))).not.toContainEqual({
+      keep: {},
+    });
   });
 });
 
@@ -323,6 +510,81 @@ describe("the goal", () => {
     );
   });
 
+  test("is met where the copies kept are every figure of the shape asked and nothing else", () => {
+    const book = read(notebook);
+    const five = play(
+      book,
+      dots.start(book),
+      ...copy(2),
+      ...copy(1, 2, 3),
+      ...copy(1),
+      ...copy(3),
+      ...copy(2, 3),
+    );
+    expect(dots.meets(book, five)).toBe(false);
+    // Step 4 of the key: the six triangles, kept in an order a child may take, are the state the
+    // lesson's brief gives, and meet the goal with no number chosen.
+    const six = play(book, five, ...copy(1, 2));
+    expect(six.kept).toEqual([[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]]);
+    expect(dots.meets(book, six)).toBe(true);
+    // Pieces 1 and 3 only touch at the top: their copy is one too many, and in place of a
+    // triangle one too few.
+    const seven = play(book, six, ...copy(1, 3));
+    expect(dots.meets(book, seven)).toBe(false);
+    expect(dots.meets(book, play(book, seven, { drop: [2, 3] }))).toBe(false);
+    expect(dots.meets(book, play(book, seven, { drop: [1, 3] }))).toBe(true);
+    // The number chosen meets it whatever is kept.
+    expect(dots.meets(book, play(book, seven, { choose: 6 }))).toBe(true);
+    expect(dots.meets(book, play(book, six, { choose: 3 }))).toBe(true);
+  });
+
+  test("is met by the copies alone on a scene with no box, along the count in order", () => {
+    const scene = { ...without(key, "box"), operations: { pick: {}, keep: {} } };
+    const graph = stateGraph(dots, scene, "0");
+    if (!graph.ok) throw new Error("the key's graph is within the limits");
+    // A state for every set of pieces shaded beside each count of figures kept so far.
+    expect(graph.graph.nodes).toHaveLength(2 ** 3 * 7);
+    // One, two, three; one and two, two and three; the whole: 16 taps.
+    expect(graph.graph.nodes[0]?.distance).toBe(16);
+    expect(proofJson(prove(dots, scene, "0"))).toMatchObject({ key: 6, asks: "value" });
+  });
+
+  test("is not met by no copies where the drawing holds no figure", () => {
+    const none = read({
+      points: { A: [0, 0], B: [6, 0], C: [6, 3], D: [0, 3] },
+      lines: [
+        ["A", "B"],
+        ["B", "C"],
+        ["C", "D"],
+        ["D", "A"],
+      ],
+      box: [0, 1],
+      operations: { pick: {}, keep: {}, choose: {} },
+      goal: { count: { of: "square" } },
+    });
+    const start = dots.start(none);
+    expect(dots.meets(none, start)).toBe(false);
+    expect(dots.meets(none, play(none, start, ...copy(1)))).toBe(false);
+    expect(dots.meets(none, play(none, start, { choose: 0 }))).toBe(true);
+  });
+
+  // The topic's tasks of squared paper, each with its own key (tasks at 0e6a341 of modules).
+  test.each([
+    ["cells-tall-shape", 6],
+    ["green-strip", 3],
+    ["paper-boot", 4],
+    ["paper-cross", 5],
+    ["tiles-wide-top", 7],
+  ])("of the task figure-counting-%s is the task's key, %i", (name, taskKey) => {
+    const file = new URL(`./vectors/figure-counting-${name}.json`, import.meta.url);
+    const vector = JSON.parse(readFileSync(file, "utf8")) as { scene: { paper?: unknown } };
+    expect(vector.scene.paper).toBeDefined();
+    expect(proofJson(prove(dots, vector.scene, "0"))).toMatchObject({
+      key: taskKey,
+      asks: "value",
+    });
+  });
+
   test("gives the count as the key, read off the scene, with the figures as its witness", () => {
     expect(proofJson(prove(dots, key, "0"))).toEqual({
       key: 6,
@@ -333,7 +595,7 @@ describe("the goal", () => {
   });
 
   test("gives the same key whatever the scene plays, and with no box", () => {
-    for (const operations of [{}, { pick: {} }]) {
+    for (const operations of [{}, { pick: {} }, { pick: {}, keep: {} }]) {
       const scene = { ...without(key, "box"), operations };
       expect(proofJson(prove(dots, scene, "0"))).toMatchObject({ key: 6, asks: "value" });
       const r = read(scene);
@@ -360,6 +622,26 @@ describe("the limits", () => {
     expect(2 ** 9 * 6).toBeLessThanOrEqual(limit);
     expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 2);
   });
+
+  test("hold a scene that keeps copies by a state for each count of figures kept in order", () => {
+    // The task tiles-wide-top: six cells and seven squares beside a box of five.
+    const file = new URL("./vectors/figure-counting-tiles-wide-top.json", import.meta.url);
+    const vector = JSON.parse(readFileSync(file, "utf8")) as { scene: unknown };
+    const graph = stateGraph(dots, vector.scene, "0");
+    expect(graph.ok && graph.graph.nodes.length).toBe(2 ** 6 * 8 * 6);
+    expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 2);
+    // The topic's most cut drawing, nine pieces and three squares: with copies and no box it
+    // decides, and beside its box of five it passes the limit of states.
+    const nine = new URL("./vectors/figure-counting-squares-inside-squares.json", import.meta.url);
+    const most = JSON.parse(readFileSync(nine, "utf8")) as { scene: object };
+    const kept = { ...without(most.scene, "box"), operations: { pick: {}, keep: {} } };
+    const sheet = stateGraph(dots, kept, "0");
+    expect(sheet.ok && sheet.graph.nodes.length).toBe(2 ** 9 * 4);
+    expect(sheet.ok && sheet.graph.work).toBeLessThan(workLimit);
+    const beside = { ...most.scene, operations: { pick: {}, keep: {}, choose: {} } };
+    expect(proofJson(prove(dots, beside, "0"))).toEqual({ undecided: "limit" });
+    // Three whole graphs: seconds on a host that runs other suites beside this one.
+  }, 30_000);
 
   test("hold the count of twelve pieces, and not the scene that shades them beside a box", () => {
     const twelve = { ...strip(12), goal: { count: { of: "square" } } };
@@ -401,6 +683,43 @@ describe("the schema", () => {
     ["a box with no choice", without(key, "operations"), true, true],
     ["no operation", { ...key, operations: {} }, true, true],
     ["a goal with no box", { ...without(key, "box"), operations: { pick: {} } }, true, true],
+    ["the key with copies", notebook, true, true],
+    [
+      "copies with no box",
+      { ...without(key, "box"), operations: { pick: {}, keep: {} } },
+      true,
+      true,
+    ],
+    ["a sheet of squared paper", greenStrip, true, true],
+    ["a sheet with a place left out", { paper: { across: 2, down: 2, out: [[1, 1]] } }, true, true],
+    ["a sheet with none left out", { paper: { across: 2, down: 2, out: [] } }, true, true],
+    ["copies with no pick", { ...key, operations: { keep: {}, choose: {} } }, false, false],
+    ["a sheet beside points and lines", { ...key, paper: greenStrip.paper }, false, false],
+    ["a sheet beside points", { points: key.points, ...greenStrip }, false, false],
+    ["a sheet beside lines", { lines: key.lines, ...greenStrip }, false, false],
+    ["a sheet with no cells down", { paper: { across: 2 } }, false, false],
+    ["a sheet of no cell across", { paper: { across: 0, down: 2 } }, false, false],
+    ["a sheet of 13 cells down", { paper: { across: 2, down: 13 } }, false, false],
+    ["a sheet's member more", { paper: { across: 2, down: 2, cell: 1 } }, false, false],
+    ["a place of three numbers", { paper: { across: 2, down: 2, out: [[0, 0, 0]] } }, false, false],
+    [
+      "a place left out twice",
+      {
+        paper: {
+          across: 2,
+          down: 2,
+          out: [
+            [0, 0],
+            [0, 0],
+          ],
+        },
+      },
+      false,
+      false,
+    ],
+    ["a place the sheet lacks", { paper: { across: 2, down: 2, out: [[2, 0]] } }, true, false],
+    ["every place left out", { paper: { across: 1, down: 1, out: [[0, 0]] } }, true, false],
+    ["a sheet of 25 cells", { paper: { across: 5, down: 5 } }, true, false],
     ["no points", without(key, "points"), false, false],
     ["no lines", without(key, "lines"), false, false],
     ["no line", { ...key, lines: [] }, false, false],
@@ -409,14 +728,14 @@ describe("the schema", () => {
     ["a point's name of two letters", { ...line, points: { AB: [0, 0], B: [4, 0] } }, false, false],
     ["a coordinate of 25", { ...line, points: { A: [0, 0], B: [25, 0] } }, false, false],
     ["a coordinate of a half", { ...line, points: { A: [0, 0], B: [0.5, 0] } }, false, false],
-    ["a place of three numbers", { ...line, points: { A: [0, 0], B: [4, 0, 0] } }, false, false],
+    ["a point of three numbers", { ...line, points: { A: [0, 0], B: [4, 0, 0] } }, false, false],
     ["a line of one point", { ...line, lines: [["A"]] }, false, false],
     ["a line of a point twice", { ...line, lines: [["A", "B", "A"]] }, false, false],
     ["a box of one number", { ...key, box: [6] }, false, false],
     ["a box of seven", { ...key, box: [0, 1, 2, 3, 4, 5, 6] }, false, false],
     ["a number of 13", { ...key, box: [6, 13] }, false, false],
     ["a number twice", { ...key, box: [6, 6, 3] }, false, false],
-    ["an operation of another name", { ...key, operations: { keep: {} } }, false, false],
+    ["an operation of another name", { ...key, operations: { shade: {} } }, false, false],
     ["an operation's parameter", { ...key, operations: { pick: { size: 2 } } }, false, false],
     ["the choice with no box", without(key, "box"), false, false],
     ["a goal of circles", { ...key, goal: { count: { of: "circle" } } }, false, false],
@@ -445,7 +764,15 @@ describe("the schema", () => {
   });
 
   test("takes the moves, states and keys of the kind, and no other", () => {
-    for (const move of [{ pick: 1 }, { pick: 24 }, { choose: 0 }, { choose: 12 }]) {
+    for (const move of [
+      { pick: 1 },
+      { pick: 24 },
+      { choose: 0 },
+      { choose: 12 },
+      { keep: {} },
+      { drop: [1] },
+      { drop: [1, 2, 24] },
+    ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
     for (const move of [
@@ -456,7 +783,14 @@ describe("the schema", () => {
       { choose: null },
       { pick: 1, choose: 6 },
       { pick: 1, more: 1 },
-      { keep: {} },
+      { keep: { pieces: [1] } },
+      { keep: null },
+      { keep: {}, drop: [1] },
+      { drop: [] },
+      { drop: [0] },
+      { drop: [1, 1] },
+      { drop: 1 },
+      { shade: 1 },
       {},
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
@@ -467,6 +801,8 @@ describe("the schema", () => {
       { chosen: null },
       { picked: [1, 3], chosen: 6 },
       { picked: [], chosen: 0 },
+      { picked: [], kept: [] },
+      { picked: [2], kept: [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]], chosen: null },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
@@ -476,6 +812,10 @@ describe("the schema", () => {
       { picked: 1 },
       { chosen: 13 },
       { chosen: "6" },
+      { kept: [1] },
+      { kept: [[]] },
+      { kept: [[0]] },
+      { kept: [[1], [1]] },
       { picked: [], chosen: null, more: 1 },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);

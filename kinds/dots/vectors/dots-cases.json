@@ -1,5 +1,5 @@
 {
-  "description": "The moves on a scene with no goal: a piece shaded and let go, the pieces shaded kept in ascending order whatever order they were tapped in, a number chosen and another in its place, and what the kind refuses — a piece the drawing lacks, 0 and 5 and one that is no whole number, a number the box lacks, a move of no operation of the kind, of two members and of none. A scene with no goal has nothing to prove.",
+  "description": "The moves on a scene with no goal: a piece shaded and let go, the pieces shaded kept in ascending order whatever order they were tapped in, a number chosen and another in its place, and what the kind refuses — a piece the drawing lacks, 0 and 5 and one that is no whole number, a number the box lacks, a copy kept or let go on a scene that keeps none, a move of no operation of the kind, of two members and of none. A scene with no goal has nothing to prove.",
   "scene": {
     "points": {
       "A": [0, 0],
@@ -148,6 +148,18 @@
       {
         "move": {
           "keep": {}
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "drop": [1]
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "shade": 1
         },
         "refused": "not-a-move"
       },

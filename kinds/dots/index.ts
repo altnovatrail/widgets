@@ -7,7 +7,9 @@ import { dotsKind } from "./kind.js";
  * value of line's. A drawing has a state for every set of its pieces shaded, with each number of
  * Pip's box chosen or none, and the count reads every set of pieces within the same limit: the
  * topic's most cut drawing, nine pieces beside a box of five, takes 3,072 states, and a drawing of
- * thirteen pieces passes the limit by its sets alone, so its count enters no module.
+ * thirteen pieces passes the limit by its sets alone, so its count enters no module. A scene that
+ * keeps copies has those states again for each count of figures the solver has kept in the
+ * count's order: six tiles of seven squares beside a box of five take 3,072 too.
  */
 export const limit = 5_000;
 

@@ -1,0 +1,33 @@
+{
+  "description": "The places left out of a sheet of squared paper of two cells by two: one past its right side and one under it, which the schema takes and the kind refuses; and a place of three numbers and one left out twice, which the schema refuses too.",
+  "scene": {
+    "paper": {
+      "across": 2,
+      "down": 2,
+      "out": [[2, 0], [0, 2], [0, 0, 0], [1, 1], [1, 1]]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/paper/out/0/0",
+        "message": "a whole number from 0 to 1"
+      },
+      {
+        "path": "/paper/out/1/1",
+        "message": "a whole number from 0 to 1"
+      },
+      {
+        "path": "/paper/out/2",
+        "message": "an array of exactly 2 items"
+      },
+      {
+        "path": "/paper/out/4",
+        "message": "a place left out once"
+      }
+    ]
+  }
+}

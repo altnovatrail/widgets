@@ -13,7 +13,7 @@
       "pick": {
         "size": 2
       },
-      "keep": {}
+      "shade": {}
     },
     "goal": {
       "count": {
@@ -48,7 +48,7 @@
         "message": "an array of 2 to 6 items"
       },
       {
-        "path": "/operations/keep",
+        "path": "/operations/shade",
         "message": "no member of this name is allowed here"
       },
       {
