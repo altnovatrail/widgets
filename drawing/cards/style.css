@@ -1,8 +1,11 @@
 /* The widget's look: the panel with its hairlines and headings, a card's face, a creature in the
    colour of its sign with a shade, its pattern, eyes, horns and hat, a card of a task in its frame,
-   the card chosen ringed in blue with its tag, the options as pills, the table of signs, and the
-   marks of a lesson's step, the tutor and the keys, in the light theme and the dark one, which init
-   and settings choose by data-theme on the root. No font is fetched: the system's own faces serve. */
+   the card chosen ringed in blue with its tag, a thing painted by the shared look of a thing of
+   `drawing/things.css` on its holder's light backdrop, with its number or faded, the options as
+   pills, the table of signs, and the marks of a lesson's step, the tutor and the keys, in the light
+   theme and the dark one, which init and settings choose by data-theme on the root. No font is
+   fetched: the system's own faces serve. */
+@import "../things.css";
 :root {
   --stage: #f8f7f1;
   --card: #f2f2f5;
@@ -49,6 +52,20 @@
   --amber: #d9881a;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
+  --surface: #ffffff;
+  --track: #8a948e;
+  --h-basket: #f3e6cc;
+  --h-basket-edge: #d8bd8c;
+  --h-box: #eee6d8;
+  --h-box-edge: #cbb99a;
+  --h-bush: #dcefd6;
+  --h-jar: #e2f1f8;
+  --h-jar-edge: #a8b6bf;
+  --h-plate: #f1f1ee;
+  --h-plate-edge: #d4d4cd;
+  --h-pond: #d6ebf7;
+  --h-tree: #dff0d8;
+  --h-tree-edge: #b28a5e;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -97,6 +114,20 @@
   --amber: #ffb04a;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
+  --surface: #2c322f;
+  --track: #7d8882;
+  --h-basket: #3b3326;
+  --h-basket-edge: #5e4d33;
+  --h-box: #36322a;
+  --h-box-edge: #564c3c;
+  --h-bush: #24372a;
+  --h-jar: #26363f;
+  --h-jar-edge: #50606a;
+  --h-plate: #2f3431;
+  --h-plate-edge: #4c5450;
+  --h-pond: #213744;
+  --h-tree: #25392b;
+  --h-tree-edge: #6c5236;
   color-scheme: dark;
 }
 html,
@@ -219,6 +250,63 @@ body {
 }
 .card.learn .face {
   fill: var(--learn);
+}
+/* A thing's small card on its holder, its number on a blue pill in its corner; a thing a count of
+   kinds leaves faded keeps its place, pale. */
+.card.thing-card .face {
+  fill: var(--surface);
+  stroke: var(--card-line);
+  stroke-width: 1;
+}
+.card.faded {
+  opacity: 0.3;
+}
+.card .number-pill {
+  fill: var(--accent);
+}
+.card .number {
+  fill: var(--on-accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* A holder's light backdrop behind its things. */
+.holder .h-basket {
+  fill: var(--h-basket);
+}
+.holder .h-basket-edge {
+  fill: var(--h-basket-edge);
+}
+.holder .h-box {
+  fill: var(--h-box);
+}
+.holder .h-box-edge {
+  fill: var(--h-box-edge);
+}
+.holder .h-bush {
+  fill: var(--h-bush);
+}
+.holder .h-jar {
+  fill: var(--h-jar);
+}
+.holder .h-jar-edge {
+  fill: var(--h-jar-edge);
+}
+.holder .h-plate {
+  fill: var(--h-plate);
+}
+.holder .h-plate-edge {
+  fill: none;
+  stroke: var(--h-plate-edge);
+  stroke-width: 1.5;
+}
+.holder .h-pond {
+  fill: var(--h-pond);
+}
+.holder .h-tree {
+  fill: var(--h-tree);
+}
+.holder .h-tree-edge {
+  fill: var(--h-tree-edge);
 }
 .card.choosable,
 .option.choosable {

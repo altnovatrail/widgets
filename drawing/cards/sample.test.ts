@@ -4,7 +4,7 @@
 // sample that grows past what it needs.
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
-import { PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
+import { isDrawn, PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
 
 sampleOfEngines<Sampled>(
   new URL("../../kinds/cards/vectors/", import.meta.url),
@@ -62,6 +62,28 @@ describe("what a vector draws", () => {
       "tap that lets go",
     ]);
     expect(played(false).has("tap that adds to many")).toBe(false);
+  });
+
+  test("reads things in holders side by side, and leaves a holder of creatures undrawn", () => {
+    const thing = (id: string) => ({
+      id,
+      picture: "apple",
+      signs: { colour: "blue", size: "big" },
+    });
+    const drawn = things({
+      scene: {
+        signs,
+        groups: [
+          { id: "A", holder: "basket", cards: [thing("a1")] },
+          { id: "B", holder: "plate", cards: [thing("b1")] },
+        ],
+      },
+      start: { state: { chosen: [] } },
+      sequences: [],
+    });
+    expect([...drawn]).toEqual(["things", "holders", "holders side by side"]);
+    expect(isDrawn({ scene: { groups: [{ holder: "basket", cards: [card("A")] }] } })).toBe(false);
+    expect(isDrawn({ scene: { groups: [{ holder: "basket", cards: [thing("a")] }] } })).toBe(true);
   });
 
   test("is nothing for a vector the kind does not take, or with no start", () => {

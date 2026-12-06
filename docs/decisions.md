@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R118.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R119.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2558,3 +2558,25 @@
 - the panel laid in this part — its layout, its taps and the parts' outlines are the drawing's next part.
 
 — *Consequence:* `drawing/solids/plan.ts`; `drawing/solids/wall.ts`; `drawing/solids/die.ts`; `drawing/solids/building.ts`; `drawing/solids/grid.ts`; `drawing/solids/sizes.ts`; `drawing/solids/text.ts`; `drawing/solids/style.css`; `drawing/solids/*.test.ts`; `docs/architecture.md`.
+
+## The panel of things of `cards`
+
+**R118. The panel of `cards` lays a group whose every card is a thing as a holder of things, worked out with no DOM by `drawing/cards/things.ts` beside its layout: the groups of a run side by side, as many in a line as still take three things to a line each, each its label above its holder's light backdrop and its things in centred lines in the scene's order, each a small card of the line's picture with no ID under it, at the brief's sizes — on a phone a card of 28 on a pitch of 32 and its number 11 px, on an iPad 44 on 50 —; a phone's option at least 44 wide. On each card a state numbers, by a count laid or by the taps, a thing's or a creature's, its number stands on a blue pill in its top right corner, and a card a count of kinds leaves out is faded in its place. A thing chosen is ringed with no tag, a thing the tutor shows has the dashed mark alone, and the option whose count is laid shows as chosen. A tap on an option that names a count lays it, and a step's next tap and the solver's lines count it as a tap; the keys' cursor moves along the cards a tap chooses, then the options a tap chooses or counts by. A thing in a group of creatures or tasks is laid as they are, by its picture.**
+
+- **Holders side by side.** The brief's two holders at four things to a line and three at three on a phone's sheet of 306 fix the gap between holders at 3 and a holder's padding at 2 on a phone; on an iPad 16 and 8. Past three to a line, a holder goes to the next line of holders, the lines balanced, so no holder takes fewer than three things to a line wherever room allows.
+- **A thing's label** is its value of the scene's first sign, the brief's "apple", since the kind knows no sign by name; a scene with no sign gives the picture's name.
+- **What the state shows** is drawn inside a card's box: the number in its corner, the fade over the whole card, the ring round it, so nothing moves under the pen's marks, as the brief asks of the groups' layout.
+- **The handles** stay as they are: a count laid by the tutor is the handles' and the lesson's work, with `show_answer`'s numbers and the hints, so the handles' tests play the taps that choose and leave a count's move.
+
+— *Why:* the brief of the lesson of counting lays the panel so — groups side by side, a holder as a light backdrop behind its things, its label above, things as small cards in centred lines, the numbers in a card's corner, a faded card keeping its box, the sizes of the phone — and the panel knows its width, not the device, as for the creatures. A tag on a thing of 28 would cover its neighbours and their numbers, and a ring and a number say already what is chosen. The option of the count laid is what a second tap takes back, so it shows as the choice it is. A pill of 44 is the brief's least option on a phone and stays within five in a line of 252.
+
+— *Rejected:*
+- things as the small cards of a band of examples with their hairlines — a card of 42 with an ID under it, no holder, and a group of 20 past a phone's sheet;
+- holders as equal shares of the width — a basket of two things as wide as one of twelve, the backdrop mostly empty;
+- holders in one line whatever their number — a line of one or two things a holder on a phone, past the brief's three;
+- the tag «my choice» on each thing chosen — seven tags over step 4's fruits, covering their numbers;
+- a number by a card, outside it — it would lie on a neighbour or between groups, and the brief puts it in a corner of the card;
+- a holder drawn as a picture of its own in a square of 100 — it would scale with its group and stretch; figures laid in its box keep their edges;
+- a thing's label as its ID and every value, as a creature's — the brief names a thing's label its kind's word.
+
+— *Consequence:* `drawing/cards/things.ts`; `drawing/cards/things.test.ts`; `drawing/cards/layout.ts`; `drawing/cards/gesture.ts`; `drawing/cards/gesture.test.ts`; `drawing/cards/showing.ts`; `drawing/cards/picture.ts`; `drawing/cards/text.ts`; `drawing/cards/cardsDrawing.ts`; `drawing/cards/style.css`; `drawing/cards/sample.ts`; `drawing/cards/play.engines.ts`; `drawing/cards/engines.test.ts`; `docs/architecture.md`.

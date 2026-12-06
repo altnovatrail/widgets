@@ -8,7 +8,7 @@
 import { answer } from "../../kinds/cards/goal.js";
 import type { Scene } from "../../kinds/cards/kind.js";
 import { cellId, columnId, rowId } from "../../kinds/cards/parts.js";
-import type { Card, Group } from "../../kinds/cards/scene.js";
+import type { Card, Group, Holder } from "../../kinds/cards/scene.js";
 import type { Box, Point } from "../frame.js";
 import {
   CARD_SIZES,
@@ -22,6 +22,7 @@ import {
   taskBox,
   wrap,
 } from "./picture.js";
+import { below, holdersInLine, isThings, perLine, share, THING_SIZES } from "./things.js";
 
 /** A line of text at its middle height, centred on x or starting from it. */
 export interface Text {
@@ -45,13 +46,15 @@ export interface LaidCard {
   readonly id: string;
   readonly group: string;
   readonly box: Box;
-  /** The square its creature is drawn in; none for a card of a task. */
+  /** The square its creature or its thing is drawn in; none for a card of a task. */
   readonly picture: { readonly x: number; readonly y: number; readonly side: number } | null;
   readonly lines: readonly Text[];
   /** A tap chooses it. */
   readonly choosable: boolean;
   /** Its group is the one a goal learns from, whose faces are tinted. */
   readonly learn: boolean;
+  /** A thing in a holder, drawn small by its picture with no ID under it. */
+  readonly thing: boolean;
 }
 
 export interface LaidGroup {
@@ -59,13 +62,17 @@ export interface LaidGroup {
   /** Its heading and its cards. */
   readonly box: Box;
   readonly heading: readonly Text[];
+  /** What its things stand in, drawn behind them; none for a group of no holder. */
+  readonly holder: Holder | null;
+  /** The box of its holder's backdrop, under its heading; none for a group of no things. */
+  readonly backdrop: Box | null;
 }
 
 export interface LaidOption {
   readonly id: string;
   readonly box: Box;
   readonly lines: readonly Text[];
-  /** A tap chooses it: on a scene of taps. */
+  /** A tap acts on it: chooses it, on a scene of taps, or lays the count it names. */
   readonly choosable: boolean;
 }
 
@@ -118,6 +125,8 @@ export interface Room {
   readonly heading: number;
   readonly option: {
     readonly height: number;
+    /** The narrowest a pill is. */
+    readonly least: number;
     readonly pad: number;
     readonly size: number;
     readonly gap: number;
@@ -145,7 +154,7 @@ export const ROOM: Readonly<Record<Device, Room>> = {
     section: 14,
     tag: 14,
     heading: 15,
-    option: { height: 48, pad: 16, size: 15, gap: 8 },
+    option: { height: 48, least: 48, pad: 16, size: 15, gap: 8 },
     table: { first: 60, column: 124, row: 42, size: 15 },
   },
   phone: {
@@ -158,7 +167,7 @@ export const ROOM: Readonly<Record<Device, Room>> = {
     section: 8,
     tag: 12,
     heading: 12.5,
-    option: { height: 36, pad: 10, size: 12.5, gap: 4 },
+    option: { height: 36, least: 44, pad: 10, size: 12.5, gap: 4 },
     table: { first: 30, column: 76, row: 28, size: 12.5 },
   },
 };
@@ -168,8 +177,8 @@ export const TARGET = 24;
 
 /**
  * The groups that stand in a band of examples, on a scene of two groups or more: every group but
- * the last that no tap chooses from, the table has no row of and that holds no card of the goal's
- * answer — the examples above the cards a lesson asks about, as the Bips and the not-Bips above
+ * the last that holds no thing, no tap chooses from, the table has no row of and that holds no card
+ * of the goal's answer — the examples above the cards a lesson asks about, as the Bips and the not-Bips above
  * the five to choose or to mark. A card of the answer is never a small card with no ID, since the
  * tutor's answer names it.
  */
@@ -180,7 +189,9 @@ export function examples(scene: Scene): ReadonlySet<string> {
   return new Set(
     scene.groups
       .slice(0, -1)
-      .filter((g) => !main.has(g.id) && !g.cards.some((card) => answered.has(card.id)))
+      .filter(
+        (g) => !isThings(g) && !main.has(g.id) && !g.cards.some((card) => answered.has(card.id)),
+      )
       .map((g) => g.id),
   );
 }
@@ -211,7 +222,7 @@ export function layout(scene: Scene, width: number): Layout {
   const options: LaidOption[] = [];
   const rules: Rule[] = [];
   const shown = examples(scene);
-  const choosable = new Set(scene.choosable);
+  const choosable = new Set([...scene.choosable, ...scene.counters.map((c) => c.id)]);
   const learnt = scene.goal !== null && "like" in scene.goal ? scene.goal.like : null;
   let y = room.top;
   let sections = 0;
@@ -254,7 +265,9 @@ export function layout(scene: Scene, width: number): Layout {
           const t = taskBox(card.text, w, on);
           return { card, width: w, height: t.height, picture: null, lines: t.lines };
         }
-        const c = cardBox(size, creature(scene, card).words, named ? card.id : null);
+        // A thing among creatures is drawn by its picture, with no words of its signs.
+        const words = card.picture === null ? creature(scene, card).words : [];
+        const c = cardBox(size, words, named ? card.id : null);
         const dx = (w - c.width) / 2;
         return {
           card,
@@ -312,6 +325,7 @@ export function layout(scene: Scene, width: number): Layout {
               })),
               choosable: choosable.has(b.card.id),
               learn,
+              thing: false,
             });
             x += b.width + gap;
           }
@@ -321,21 +335,109 @@ export function layout(scene: Scene, width: number): Layout {
           id: group.id,
           box: { x: at.x, y: at.y, width: blockWidth, height },
           heading: head,
+          holder: null,
+          backdrop: null,
         });
       },
     };
   };
 
-  // The groups in the scene's order, each run of examples side by side in bands.
-  const runs: { examples: boolean; groups: Group[] }[] = [];
+  // A group of things in its holder: its heading above, its things in centred lines of as many as
+  // the width takes, in the scene's order, on the backdrop of its holder.
+  const holder = (group: Group, width: number): Block => {
+    const t = THING_SIZES[on];
+    const per = perLine(width, on);
+    const lines: Card[][] = [];
+    for (let i = 0; i < group.cards.length; i += per) lines.push(group.cards.slice(i, i + per));
+    const inLine = Math.min(per, group.cards.length);
+    const gap = t.pitch - t.side;
+    const backWidth = inLine * t.pitch - gap + 2 * t.pad;
+    const heading =
+      group.label === null ? [] : wrap(group.label, width, room.heading).map((h) => h.trim());
+    const headH = heading.length * room.heading * LEADING + (heading.length > 0 ? room.line : 0);
+    const headWidth = Math.max(0, ...heading.map((h) => reckon(h) * room.heading));
+    const blockWidth = Math.max(backWidth, Math.min(headWidth, width));
+    const backHeight = lines.length * t.pitch - gap + 2 * t.pad + below(group.holder, on);
+    return {
+      width: blockWidth,
+      height: headH + backHeight,
+      lay(at) {
+        const head = heading.map((text, i) => ({
+          look: "heading",
+          text,
+          x: at.x + blockWidth / 2,
+          y: at.y + room.heading * LEADING * (i + 0.5),
+          size: room.heading,
+          anchor: "middle" as const,
+        }));
+        const top = at.y + headH;
+        lines.forEach((line, i) => {
+          let x = at.x + (blockWidth - (line.length * t.pitch - gap)) / 2;
+          const y = top + t.pad + i * t.pitch;
+          for (const card of line) {
+            cards.push({
+              id: card.id,
+              group: group.id,
+              box: { x, y, width: t.side, height: t.side },
+              picture: { x: x + t.inset, y: y + t.inset, side: t.side - 2 * t.inset },
+              lines: [],
+              choosable: choosable.has(card.id),
+              learn: false,
+              thing: true,
+            });
+            x += t.pitch;
+          }
+        });
+        groups.push({
+          id: group.id,
+          box: { x: at.x, y: at.y, width: blockWidth, height: headH + backHeight },
+          heading: head,
+          holder: group.holder,
+          backdrop: { x: at.x, y: top, width: blockWidth, height: backHeight },
+        });
+      },
+    };
+  };
+
+  // The groups in the scene's order: each run of examples side by side in bands, each run of
+  // groups of things side by side in lines of holders, each other group on its own.
+  type Run = { sort: "examples" | "things" | "one"; groups: Group[] };
+  const runs: Run[] = [];
   for (const group of scene.groups) {
-    const isExample = shown.has(group.id);
+    const sort = isThings(group) ? "things" : shown.has(group.id) ? "examples" : "one";
     const last = runs.at(-1);
-    if (last?.examples && isExample) last.groups.push(group);
-    else runs.push({ examples: isExample, groups: [group] });
+    if (last !== undefined && last.sort === sort && sort !== "one") last.groups.push(group);
+    else runs.push({ sort, groups: [group] });
   }
   for (const run of runs) {
-    if (!run.examples) {
+    if (run.sort === "things") {
+      // Holders side by side while each still takes three things to a line, the lines balanced.
+      const most = holdersInLine(run.groups.length, inner, on);
+      const count = Math.ceil(run.groups.length / most);
+      const inLine = Math.ceil(run.groups.length / count);
+      const each = share(inLine, inner, on);
+      const gap = THING_SIZES[on].gap;
+      const lines: Block[][] = [];
+      for (let i = 0; i < run.groups.length; i += inLine) {
+        lines.push(run.groups.slice(i, i + inLine).map((g) => holder(g, each)));
+      }
+      const heights = lines.map((line) => Math.max(...line.map((b) => b.height)));
+      const height = heights.reduce((s, h) => s + h, 0) + room.line * 2 * (lines.length - 1);
+      section(height, (top) => {
+        let at = top;
+        lines.forEach((line, i) => {
+          const lineWidth = line.reduce((s, b) => s + b.width, 0) + gap * (line.length - 1);
+          let x = room.side + (inner - lineWidth) / 2;
+          for (const b of line) {
+            b.lay({ x, y: at });
+            x += b.width + gap;
+          }
+          at += (heights[i] as number) + room.line * 2;
+        });
+      });
+      continue;
+    }
+    if (run.sort === "one") {
       const group = run.groups[0] as Group;
       const many = group.cards.length > 5 ? "medium" : "large";
       const b = block(group, CARD_SIZES[on][many], true, inner);
@@ -386,7 +488,7 @@ export function layout(scene: Scene, width: number): Layout {
       return {
         id: option.id,
         lines,
-        width: Math.min(Math.max(o.height, widest + 2 * o.pad), inner),
+        width: Math.min(Math.max(o.least, widest + 2 * o.pad), inner),
         height: Math.max(o.height, lines.length * o.size * LEADING + o.pad),
       };
     });

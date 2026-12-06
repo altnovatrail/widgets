@@ -81,9 +81,14 @@ describe("the parts", () => {
 });
 
 describe("the marks", () => {
-  test("a tap acts on the card or the option it chooses", () => {
-    expect(tapped({ move: { choose: "C" } })).toEqual(["C"]);
-    expect(tapped({ move: {} as Move })).toEqual([]);
+  test("a tap acts on the card or the option it chooses, or the option of the count it lays", () => {
+    expect(tapped(riddle)({ move: { choose: "C" } })).toEqual(["C"]);
+    expect(tapped(riddle)({ move: {} as Move })).toEqual([]);
+    const fork = named("lesson-count-fork.json");
+    const count = { by: "kinds", sign: "kind", of: { is: "fruit", sign: "family" } };
+    expect(tapped(fork)({ move: { count } })).toEqual(["kinds"]);
+    expect(tapped(fork)({ move: { count: { by: "kinds" } } })).toEqual([]);
+    expect(tapped(fork)({ move: { count: Number.NaN } as unknown as Move })).toEqual([]);
   });
 
   test("come in order: the lesson's parts, its next tap, the answer, the highlights, the cursor", () => {
@@ -94,14 +99,14 @@ describe("the marks", () => {
         shows: ["best_path"],
       },
     } as unknown as Lesson<State, Move>;
-    expect(panelMarks(lesson, ["D"], ["A"], "B")).toEqual([
+    expect(panelMarks(riddle, lesson, ["D"], ["A"], "B")).toEqual([
       { id: "bips", kind: "lesson" },
       { id: "C", kind: "hint" },
       { id: "D", kind: "answer" },
       { id: "A", kind: "highlight" },
       { id: "B", kind: "cursor" },
     ]);
-    expect(panelMarks(undefined, [], [], undefined)).toEqual([]);
+    expect(panelMarks(riddle, undefined, [], [], undefined)).toEqual([]);
   });
 
   test("lie round their part, each kind at a distance of its own", () => {
@@ -225,6 +230,12 @@ describe("the solver's lines", () => {
 
   test("say nothing on a scene only for the pen, which no tap leads to its answer", () => {
     expect(panelLines(key, asked(["distance", "graph"]), () => 0, "en")).toEqual([]);
+  });
+
+  test("speak on a scene whose taps only lay counts", () => {
+    const fork = named("lesson-count-fork.json");
+    expect(fork.choosable).toEqual([]);
+    expect(panelLines(fork, asked(["distance"]), () => 0, "en")).toHaveLength(1);
   });
 });
 

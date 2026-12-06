@@ -249,6 +249,63 @@ bundleInEngines("cards", (on) => {
     }
   });
 
+  test(
+    "plays step 4 of the key by taps at a phone's width: each fruit numbered, a carrot ringed and let go",
+    slow,
+    async () => {
+      await open(named("lesson-count-key.json").scene);
+      const wide = await width("306px");
+      try {
+        await quiet(tab);
+        const frame = await widgetFrame(tab);
+        expect(await frame.locator("g.holder.basket").count()).toBe(2);
+        const fruits = ["B-pear-1", "A-apple-1", "A-apple-2", "A-apple-3", "A-banana-1"];
+        for (const [i, id] of [...fruits, "B-pear-2", "B-pear-3"].entries()) {
+          const box = (await parts()).get(id) as Box;
+          expect(box.width, id).toBeCloseTo(28);
+          await click(tab, box);
+          await stateAt(i + 1);
+        }
+        const numbers = await frame.locator("g.card text.number").allTextContents();
+        expect(numbers.map(Number).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+        await click(tab, (await parts()).get("A-carrot-1"));
+        expect(await stateAt(8)).toMatchObject({ chosen: expect.arrayContaining(["A-carrot-1"]) });
+        expect(await frame.locator("g.card.thing-card.chosen rect.ring").count()).toBe(8);
+        expect(await frame.locator("g.tag").count()).toBe(0);
+        await click(tab, (await parts()).get("A-carrot-1"));
+        expect(await stateAt(9)).toEqual({ chosen: expect.not.arrayContaining(["A-carrot-1"]) });
+        // An option is left to the pen: a tap on it plays nothing.
+        await click(tab, (await parts()).get("n7"));
+        await settled(tab);
+        expect(await states()).toHaveLength(9);
+      } finally {
+        await width(wide);
+        await settled(tab);
+      }
+    },
+  );
+
+  test(
+    "lays the fork's counts by taps and keys, the other fruits of a kind faded",
+    slow,
+    async () => {
+      await open(named("lesson-count-fork.json").scene);
+      const frame = await widgetFrame(tab);
+      await click(tab, (await parts()).get("kinds"));
+      expect(await stateAt(1)).toMatchObject({ counted: { by: "kinds" } });
+      expect(await frame.locator("g.card text.number").allTextContents()).toEqual(["1", "2", "3"]);
+      expect(await frame.locator("g.card.faded").count()).toBe(4);
+      expect(await frame.locator("g.option.chosen").count()).toBe(1);
+      await frame.locator("main.cards > svg").focus();
+      await tab.keyboard.press("Home");
+      expect(await status()).toBe("every fruit");
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(2)).toMatchObject({ counted: { by: "things" } });
+      expect(await frame.locator("g.card text.number").count()).toBe(7);
+      expect(await frame.locator("g.card.faded").count()).toBe(0);
+    },
+  );
+
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(named("riddle.json").scene);
     await click(tab, (await parts()).get("C"));

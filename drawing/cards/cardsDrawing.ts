@@ -1,11 +1,13 @@
 // The panel of cards as SVG in the widget's document: the groups and their cards, each creature
-// drawn from its picture, the options as pills, the table of signs and the hairlines between the
+// drawn from its picture, each thing by the line's picture on its holder's backdrop with the number
+// a state writes on it or faded, the options as pills, the table of signs and the hairlines between the
 // sections; the card chosen ringed in blue with its tag; the learner's taps and keys as moves; and
 // the marks of a lesson's step, the tutor's highlights with the tag «Pip shows» on a card, the
 // answer the tutor shows with the table's ticks and crosses, and the keys' cursor. What lies where
 // and what a touch means is worked out in layout.ts, picture.ts, gesture.ts and showing.ts; this
 // module lays it and listens. Nothing moves: a tap lays the panel anew at once.
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
+import type { Card } from "../../kinds/cards/scene.js";
 import type { Size } from "../../shell/messages.js";
 import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../../shell/widget.js";
 import {
@@ -19,8 +21,10 @@ import {
   whole,
 } from "../frame.js";
 import { keyLetter } from "../keys.js";
+import { attributes, type Drawn } from "../line/shapes.js";
+import { placed } from "../line/thing.js";
 import { layerKeeper, type Mark } from "../solver.js";
-import { cursorStep, keyMove, tap } from "./gesture.js";
+import { cursorStep, keyMove, moveOf, tapOn, targets } from "./gesture.js";
 import { type Layout, layout, partBoxes, type Text } from "./layout.js";
 import { creature, type Shape } from "./picture.js";
 import {
@@ -30,6 +34,8 @@ import {
   chosenTag,
   cursorSaid,
   markBox,
+  numberBadge,
+  numbersOf,
   panelLines,
   panelMarks,
   panelParts,
@@ -38,6 +44,7 @@ import {
   type Showings,
 } from "./showing.js";
 import { type Language, language, refusal, text } from "./text.js";
+import { holderFigures, THING_SIZES, thingDrawn } from "./things.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -255,23 +262,23 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#press = undefined;
     if (press === undefined || press.id !== event.pointerId || press.on !== l) return;
     if (view === undefined) return;
-    const move = tap(l, press.at, this.#point(event));
-    if (move === undefined) return;
-    const at = "choose" in move ? view.scene.choosable.indexOf(move.choose) : -1;
+    const id = tapOn(l, press.at, this.#point(event));
+    if (id === undefined) return;
+    const at = targets(view.scene).indexOf(id);
     if (at >= 0) this.#focus = at;
-    this.#play(move);
+    this.#play(moveOf(view.scene, id));
   }
 
   #key(event: KeyboardEvent): void {
     const view = this.#view;
     if (view === undefined || event.target !== this.#svg) return;
     const bare = !event.ctrlKey && !event.metaKey && !event.altKey;
-    const count = view.scene.choosable.length;
-    const to = bare ? cursorStep(count, this.#focus, event.key) : undefined;
+    const acted = targets(view.scene);
+    const to = bare ? cursorStep(acted.length, this.#focus, event.key) : undefined;
     if (to !== undefined) {
       event.preventDefault();
       this.#focus = to;
-      const id = view.scene.choosable[to];
+      const id = acted[to];
       const part = panelParts(view.scene, view.state, this.#layout as Layout, this.#lang).find(
         (p) => p.id === id,
       );
@@ -294,10 +301,16 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
     if (view === undefined || l === undefined || svg === undefined) return;
     const said = text(this.#lang);
     const scene = view.scene;
-    const taps = scene.choosable.length > 0;
-    const cursor =
-      this.#doc.activeElement === svg && taps ? scene.choosable[this.#focus] : undefined;
-    const marks = panelMarks(view.lesson, this.#answer?.parts ?? [], this.#highlights, cursor);
+    const acted = targets(scene);
+    const taps = acted.length > 0;
+    const cursor = this.#doc.activeElement === svg && taps ? acted[this.#focus] : undefined;
+    const marks = panelMarks(
+      scene,
+      view.lesson,
+      this.#answer?.parts ?? [],
+      this.#highlights,
+      cursor,
+    );
     const lines = panelLines(
       scene,
       view.lesson,
@@ -316,18 +329,19 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
     svg.setAttribute("viewBox", `${framed.x} ${framed.y} ${framed.width} ${framed.height}`);
     const chosen = chosenOf(scene, view.state);
     const shown = new Set(pipTagged(scene, l, this.#highlights, chosen));
-    svg.replaceChildren(...this.#panel(scene, chosen, shown, l, marks));
+    svg.replaceChildren(...this.#panel(scene, view.state, chosen, shown, l, marks));
     if (this.#owed) {
       this.#owed = false;
       this.#surface.settled();
     }
   }
 
-  // What the panel draws, back to front: the hairlines, the headings, the cards, the options, the
-  // table with the answer's ticks and crosses, the marks, and the tags of the cards chosen and
-  // shown over all.
+  // What the panel draws, back to front: the hairlines, the holders' backdrops, the headings, the
+  // cards, each thing with its number, the options, the table with the answer's ticks and crosses,
+  // the marks, and the tags of the cards chosen and shown over all.
   #panel(
     scene: Scene,
+    state: State,
     chosen: ReadonlySet<string>,
     shown: ReadonlySet<string>,
     l: Layout,
@@ -346,8 +360,19 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
         }),
       );
     }
-    for (const group of l.groups) out.push(...group.heading.map((t) => this.#text(t)));
+    for (const group of l.groups) {
+      if (group.backdrop !== null && group.holder !== null) {
+        const back = this.#el("g", `holder ${group.holder}`, {});
+        back.append(
+          ...holderFigures(group.holder, group.backdrop, l.device).map((d) => this.#figure(d)),
+        );
+        out.push(back);
+      }
+      out.push(...group.heading.map((t) => this.#text(t)));
+    }
     const cards = new Map(scene.groups.flatMap((g) => g.cards.map((c) => [c.id, c] as const)));
+    const { numbers, faded } = numbersOf(scene, state);
+    const corner = THING_SIZES[l.device].corner;
     for (const laid of l.cards) {
       const card = cards.get(laid.id);
       if (card === undefined) continue;
@@ -357,16 +382,34 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
         [
           "card",
           laid.picture === null ? "task" : "",
+          laid.thing ? "thing-card" : "",
           laid.learn ? "learn" : "",
           laid.choosable ? "choosable" : "",
           on ? "chosen" : "",
+          faded.has(laid.id) ? "faded" : "",
         ]
           .filter((c) => c !== "")
           .join(" "),
         {},
       );
+      if (laid.thing) {
+        // A thing: its face, its picture, its number in its corner, and a ring where chosen; no
+        // tag, which would cover its neighbours.
+        g.append(this.#rect("face", laid.box, corner));
+        if (laid.picture !== null) g.append(this.#thing(card, laid.picture));
+        if (on) {
+          const ring = markBox(laid.box, "ring", corner);
+          g.append(this.#rect("ring", ring, ring.r));
+        }
+        g.append(...this.#number(laid.box, numbers.get(laid.id), l));
+        out.push(g);
+        continue;
+      }
       g.append(this.#rect("face", laid.box, 14));
-      if (laid.picture !== null) {
+      if (laid.picture !== null && card.picture !== null) {
+        // A thing among creatures or tasks keeps its picture, laid in a creature's square.
+        g.append(this.#thing(card, laid.picture));
+      } else if (laid.picture !== null) {
         const drawn = creature(scene, card);
         const art = this.#el("svg", `creature ${drawn.colour}`, {
           x: String(laid.picture.x),
@@ -379,6 +422,7 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
         g.append(art);
       }
       g.append(...laid.lines.map((t) => this.#text(t)));
+      g.append(...this.#number(laid.box, numbers.get(laid.id), l));
       if (on) {
         const b = laid.box;
         const ring = markBox(b, "ring");
@@ -439,10 +483,11 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
       g.setAttribute("aria-label", said.table);
       out.push(g);
     }
+    const things = new Set(l.cards.filter((c) => c.thing).map((c) => c.id));
     for (const mark of marks) {
       const box = boxes.get(mark.id);
       if (box === undefined) continue;
-      const m = markBox(box, mark.kind);
+      const m = markBox(box, mark.kind, things.has(mark.id) ? corner : 14);
       out.push(this.#rect(`mark ${mark.kind}`, m, m.r));
     }
     out.push(...tags);
@@ -453,6 +498,37 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
     const t = this.#el("g", className, {});
     t.append(this.#rect("pill", tag.box, tag.box.height / 2), this.#text(tag.text));
     return t;
+  }
+
+  // A thing's picture of the line's set in its square, as the line draws it.
+  #thing(
+    card: Card,
+    square: { readonly x: number; readonly y: number; readonly side: number },
+  ): SVGElement {
+    const art = this.#el("g", "thing", {
+      transform: placed(
+        { x: square.x + square.side / 2, y: square.y + square.side / 2 },
+        square.side,
+      ),
+    });
+    art.append(...thingDrawn(card).map((d) => this.#figure(d)));
+    return art;
+  }
+
+  // The number a state writes on a card, on its pill in the card's top right corner; none where
+  // it writes none.
+  #number(box: Box, n: number | undefined, l: Layout): SVGElement[] {
+    if (n === undefined) return [];
+    const badge = numberBadge(box, n, l.device);
+    return [this.#rect("number-pill", badge.box, badge.box.height / 2), this.#text(badge.text)];
+  }
+
+  // A figure of a thing or a holder as its SVG element.
+  #figure(drawn: Drawn): SVGElement {
+    const { class: className = "", ...rest } = attributes(drawn);
+    const element = this.#el(drawn.el, className, rest);
+    if (drawn.el === "text") element.textContent = drawn.text;
+    return element;
   }
 
   #shape(shape: Shape): SVGElement {

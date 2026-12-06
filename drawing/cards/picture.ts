@@ -165,9 +165,24 @@ export function creature(scene: Scene, card: Card): Creature {
   return { colour, shapes, words };
 }
 
-/** What a card says to a screen reader: its ID and its values' labels, or a task's text. */
+/**
+ * A thing's label, the word the tutor and a screen reader take: its value's label of the scene's
+ * first sign, "apple", or its picture's name where the scene names no sign.
+ */
+export function thingLabel(scene: Scene, card: Card): string {
+  const sign = scene.signs[0];
+  const value = sign === undefined ? undefined : card.signs.get(sign.id);
+  const label = sign?.values.find((v) => v.id === value)?.label;
+  return label ?? card.picture ?? card.id;
+}
+
+/**
+ * What a card says to a screen reader: its ID and its values' labels, a task's text, or a thing's
+ * word, "apple".
+ */
 export function describe(scene: Scene, card: Card): string {
   if (card.text !== null) return card.text;
+  if (card.picture !== null) return thingLabel(scene, card);
   const values = scene.signs.flatMap((sign) => {
     const value = card.signs.get(sign.id);
     const label = sign.values.find((v) => v.id === value)?.label;
