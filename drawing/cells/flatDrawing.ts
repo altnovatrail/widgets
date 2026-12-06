@@ -1,32 +1,66 @@
 // The flat panel of cells as SVG in the widget's document: the sheet from straight above with its
 // things, under it the strip with ▶ and Pip's box, and what the state lays over them — the arrows
-// put, the figure, a count's numbers, the ring of the cell chosen —; the arrow of the strip chosen
-// and the keys' cursor, marked over the panel; and the learner's taps and keys as moves. What lies
-// where is worked out in flat.ts and the modules it names, what a touch means in flatGesture.ts;
-// the document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts;
-// this module lays what is the panel's own. Nothing moves, so no tap changes a box or the height.
+// put, the figure, a count's numbers, the ring of the cell chosen —; what the tutor and a lesson's
+// step show — the highlights, the cells' names, the way and the answer of a goal of things, the
+// solver's marks, and its lines under the panel —; the arrow of the strip chosen and the keys'
+// cursor, marked over the panel; and the learner's taps and keys as moves. What lies where is
+// worked out in flat.ts and the modules it names, what a touch means in flatGesture.ts, what is
+// shown in flatShowing.ts; the document, its touch, keys and camera are the panel's every kind
+// shares, panelDrawing.ts; this module lays what is the panel's own. Nothing moves, so no tap
+// changes a box or the height.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
-import type { Surface, View } from "../../shell/widget.js";
+import type { Answers, Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
 import { placed } from "../line/thing.js";
 import type { StagePart } from "../panel.js";
-import { type Laid, PanelDrawing } from "../panelDrawing.js";
+import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { type FlatLayout, flatLayout, flatParts, flatShown } from "./flat.js";
 import { flatMarks, hit, markBox, type Tap, tap, tapOn, targets, writes } from "./flatGesture.js";
+import { type FlatShowing, joined, shownFigures, shownLines } from "./flatShowing.js";
 import { arrowPart } from "./flatStrip.js";
 import type { Stamp } from "./flatThings.js";
-import type { Showings } from "./showing.js";
+import { layerKeeper, type Showings, type Shown } from "./showing.js";
 import { flatTapSaid, flatWords } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
-export class FlatDrawing extends PanelDrawing<Scene, State, Move, FlatLayout> implements Showings {
+export class FlatDrawing
+  extends ShowingPanelDrawing<Scene, State, Move, FlatLayout, FlatShowing>
+  implements Omit<Showings, "turn">
+{
   /** The arrow of the strip chosen, by its place, until a new state or a tap lets it go. */
   #arrow: number | null = null;
+  /** Whether each cell's name is written in it, until clear. */
+  #names = false;
+  /** The solver's lines, said under the panel, where a lesson's step or the tutor asks them. */
+  readonly #lines: HTMLElement;
+  readonly #layer = layerKeeper<State>();
 
   constructor(doc: Document, surface: Surface<Move>) {
-    super(doc, surface, "flat");
+    super(doc, surface, "flat", joined);
+    this.#lines = doc.createElement("p");
+    this.#lines.className = "solver";
+    this.#lines.hidden = true;
+  }
+
+  names(): void {
+    this.#names = true;
+    this.lay();
+  }
+
+  solver(shown: Shown, answers: Answers<State, Move>, version: number): void {
+    this.shows({ solver: { answers, shows: new Set([shown]) } }, version);
+  }
+
+  override clear(): void {
+    this.#names = false;
+    super.clear();
+  }
+
+  // The solver's lines lie under the sheet and the strip, so none moves a cell or an arrow.
+  protected override below(): readonly HTMLElement[] {
+    return [this.#lines];
   }
 
   protected laidOut(scene: Scene, width: number): FlatLayout {
@@ -70,20 +104,6 @@ export class FlatDrawing extends PanelDrawing<Scene, State, Move, FlatLayout> im
     return true;
   }
 
-  // The canvas's showings have no part on the flat panel yet: it has no eye to turn, and it lays
-  // neither the cells' names nor the solver's answers.
-  names(): void {
-    // Nothing is laid.
-  }
-
-  solver(): void {
-    // Nothing is laid.
-  }
-
-  turn(): void {
-    // Nothing turns.
-  }
-
   // A tap on a target: its move played, or the arrow it chooses, and what the panel says of it.
   #tap(view: Seen, l: FlatLayout, next: Tap | undefined): void {
     if (next === undefined) return;
@@ -111,6 +131,22 @@ export class FlatDrawing extends PanelDrawing<Scene, State, Move, FlatLayout> im
     const { scene, state } = view;
     const over = flatShown(scene, state, l);
     const box = l.strip?.box ?? null;
+    const asked = {
+      lesson: view.lesson,
+      showing: this.showing(view),
+      highlights: this.highlights,
+      names: this.#names,
+    };
+    const lines = shownLines(
+      scene,
+      state,
+      asked,
+      (held, layers) => this.#layer(view, held, layers),
+      this.lang,
+    );
+    this.#lines.textContent = lines.join(" — ");
+    this.#lines.hidden = lines.length === 0;
+    const shown = shownFigures(scene, l, this.shown(view, l), asked);
     return {
       label: w.panel(scene.sheet.rows, scene.sheet.cols),
       keys: w.keys(writes(scene, l)),
@@ -118,8 +154,12 @@ export class FlatDrawing extends PanelDrawing<Scene, State, Move, FlatLayout> im
         ...l.figures.map((drawn) => this.figure(drawn)),
         ...l.stamps.map((stamp) => this.#stamp(stamp)),
         ...(box === null ? [] : [this.caption("flat-caption", box.caption, w.box)]),
+        // A mark on the sheet lies under what the state lays, so no ring hides Pip's finger or a
+        // count's number; one on the strip, ▶ or Pip's box over it, where ▶ would hide it.
+        ...shown.under.map((drawn) => this.figure(drawn)),
         ...over.stamps.map((stamp) => this.#stamp(stamp)),
         ...over.figures.map((drawn) => this.figure(drawn)),
+        ...shown.over.map((drawn) => this.figure(drawn)),
         ...this.marked(flatMarks(this.#arrow, cursor), this.boxes(view, l), (mark, part) =>
           markBox(mark, part, l),
         ),

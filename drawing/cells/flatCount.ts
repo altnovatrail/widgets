@@ -20,16 +20,36 @@ export function countedAt(sheet: Sheet, state: State): ReadonlyMap<number, numbe
 }
 
 /**
- * The pill of a number of a type's size in a cell's top right corner: as high as the type, as wide
- * as its digits, and never past its cell's sides, so that the pills of a long row's small cells
- * keep apart.
+ * The pill of a label of a type's size in a top corner of a cell: as high as the type, as wide as
+ * its characters, and never past its cell's sides, so that the pills of a long row's small cells
+ * keep apart. A count's number takes the right corner, which leaves the left to a showing's.
  */
-export function countPill(cell: Box, n: number, size: number): Box {
+export function cornerPill(cell: Box, label: string, size: number, corner: "left" | "right"): Box {
   const height = Math.round(size * 1.25);
-  const digits = Math.max(height, Math.ceil(String(n).length * size * DIGIT + PAD));
+  const digits = Math.max(height, Math.ceil(label.length * size * DIGIT + PAD));
   const width = Math.min(cell.width, digits);
-  const x = Math.max(cell.x, cell.x + cell.width - COUNT_INSET - width);
+  const x =
+    corner === "left"
+      ? Math.min(cell.x + COUNT_INSET, cell.x + cell.width - width)
+      : Math.max(cell.x, cell.x + cell.width - COUNT_INSET - width);
   return { x, y: cell.y + COUNT_INSET, width, height };
+}
+
+/** The pill of a count's number, in its cell's top right corner. */
+export const countPill = (cell: Box, n: number, size: number): Box =>
+  cornerPill(cell, String(n), size, "right");
+
+/** A pill and the label on it as figures, of the classes `<look>-pill` and `<look>-number`. */
+export function pillFigures(
+  look: string,
+  pill: Box,
+  label: string,
+  size: number,
+): readonly Drawn[] {
+  return [
+    rect(`${look}-pill`, pill.x, pill.y, pill.width, pill.height, pill.height / 2),
+    words(`${look}-number`, pill.x + pill.width / 2, pill.y + pill.height / 2, size, label),
+  ];
 }
 
 /** The numbers of a count as figures, a pill and its number for each cell counted. */
@@ -40,11 +60,6 @@ export function countFigures(
 ): readonly Drawn[] {
   return [...counted].flatMap(([cell, n]) => {
     const box = cells[cell];
-    if (box === undefined) return [];
-    const pill = countPill(box, n, size);
-    return [
-      rect("count-pill", pill.x, pill.y, pill.width, pill.height, pill.height / 2),
-      words("count-number", pill.x + pill.width / 2, pill.y + pill.height / 2, size, String(n)),
-    ];
+    return box === undefined ? [] : pillFigures("count", countPill(box, n, size), String(n), size);
   });
 }

@@ -611,6 +611,24 @@ describe("stateGraph", () => {
     );
   });
 
+  test("finds a state that holds a showing made a move at the node of the state without it, as the kind gives it", () => {
+    const kind = jugs();
+    // A third amount stands for a showing: no move writes it, and the graph holds the two jugs.
+    const shown: typeof kind = { ...kind, graphState: (_scene, state) => state.slice(0, 2) };
+    const plain = stateGraph(kind, { capacities: [3, 5], goal: 4 }, seed);
+    const result = stateGraph(shown, { capacities: [3, 5], goal: 4 }, seed);
+    if (!result.ok || !plain.ok) {
+      throw new Error("undecided");
+    }
+    expect(plain.graph.at([3, 0, 7])).toBeUndefined();
+    const node = result.graph.at([3, 0, 7]);
+    expect(node?.state).toEqual([3, 0]);
+    expect(node).toBe(result.graph.at([3, 0]));
+    expect(node?.distance).toBe(plain.graph.at([3, 0])?.distance);
+    // A state the scene cannot reach stays none, with the showing or without.
+    expect(result.graph.at([1, 1, 7])).toBeUndefined();
+  });
+
   test("marks no goal and no distance on a scene with no goal", () => {
     const result = stateGraph(jugs(), { capacities: [3, 5] }, seed);
     if (!result.ok) {

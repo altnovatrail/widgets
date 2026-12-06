@@ -7,7 +7,7 @@
 
 import type { Card, Group, Half, Scene } from "../../kinds/cards/scene.js";
 import { joinId, joints } from "../../kinds/cards/tiles.js";
-import type { Box, Point } from "../frame.js";
+import { type Box, boxRound, type Point } from "../frame.js";
 import { frameBetween } from "../line/layout.js";
 import { circle, type Drawn, rect, words } from "../line/shapes.js";
 import { dotsOf } from "../line/thing.js";
@@ -114,17 +114,6 @@ export interface TilesLaid {
 
 const square = (x: number, y: number, side: number): Box => ({ x, y, width: side, height: side });
 
-const union = (a: Box, b: Box): Box => {
-  const x = Math.min(a.x, b.x);
-  const y = Math.min(a.y, b.y);
-  return {
-    x,
-    y,
-    width: Math.max(a.x + a.width, b.x + b.width) - x,
-    height: Math.max(a.y + a.height, b.y + b.height) - y,
-  };
-};
-
 const middle = (b: Box): Point => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
 
 /**
@@ -146,7 +135,7 @@ export function endToEnd(group: Group, half: number): TilesLaid {
       square(a.x * half, a.y * half, half),
       square(b.x * half, b.y * half, half),
     ] as const;
-    return { id: card.id, box: union(halves[0], halves[1]), halves };
+    return { id: card.id, box: boxRound(halves[0], halves[1]), halves };
   });
   const byId = new Map(tiles.map((t) => [t.id, t] as const));
   const laid = joints(group).map(([a, b]): JointLaid => {
@@ -167,7 +156,7 @@ export function apart(card: Card, half: number, upright: boolean): TileLaid {
     square(0, 0, half),
     upright ? square(0, half, half) : square(half, 0, half),
   ] as const;
-  return { id: card.id, box: union(halves[0], halves[1]), halves };
+  return { id: card.id, box: boxRound(halves[0], halves[1]), halves };
 }
 
 /** A tile's box and halves moved by an offset. */

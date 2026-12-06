@@ -29,6 +29,17 @@ export function boxAround(points: readonly Point[], pad: number): Box {
   return { x, y, width: Math.max(...xs) + pad - x, height: Math.max(...ys) + pad - y };
 }
 
+/** The box round two boxes. */
+export function boxRound(a: Box, b: Box): Box {
+  return boxAround(
+    [a, b].flatMap((c) => [
+      { x: c.x, y: c.y },
+      { x: c.x + c.width, y: c.y + c.height },
+    ]),
+    0,
+  );
+}
+
 /** The part of the stage the camera shows, in the stage's pixels. */
 export type View = Box;
 

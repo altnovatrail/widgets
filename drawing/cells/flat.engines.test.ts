@@ -2,11 +2,13 @@
 // platform's host opens it, played by touch on the parts the widget reports: a scene seen flat laid
 // as one SVG in place of the canvas, at the height of its sheet; every target a finger's size; a
 // thing chosen by a tap; step 4 of the lesson's key written and walked by taps to the brief's
-// state, no box and no height changed on the way; the undo's chord; the keys; the camera; the
-// settings; the brief's sizes on a phone's panel; and a lesson's segment whose views lay the flat
-// panel and the table in turn. The scene vectors themselves are played by the files of their
-// shares. Every message the widget sends is held to the protocol by the test host. The engines are
-// those the environment's ENGINES names, all three without it.
+// state, no box and no height changed on the way; the undo's chord; the keys; the camera; what the
+// tutor shows — the highlights, the names, the way and the answer of a goal of things, the solver's
+// line —; a count from an end by its handle and by a lesson's fork; the settings; the brief's sizes
+// on a phone's panel; and a lesson's segment whose views lay the flat panel and the table in turn.
+// The scene vectors themselves are played by the files of their shares. Every message the widget
+// sends is held to the protocol by the test host. The engines are those the environment's ENGINES
+// names, all three without it.
 import { beforeAll, expect, test } from "vitest";
 import { cells } from "../../kinds/cells/index.ts";
 import {
@@ -86,7 +88,9 @@ bundleInEngines("cells", (on) => {
       if (!read.ok) throw new Error(`${file} is no scene`);
       const at = await parts();
       const aimed = targets(read.scene, flatLayout(read.scene, PLAYED_AT));
-      expect(aimed.length, file).toBeGreaterThan(0);
+      // A count from an end is the one move no tap makes: a scene that plays it alone has no target.
+      const tapped = Object.keys(vector.scene.operations).filter((op) => op !== "count_from");
+      expect(aimed.length > 0, file).toBe(tapped.length > 0);
       for (const t of aimed) {
         const box = at.get(t.id);
         expect(box?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
@@ -285,6 +289,127 @@ bundleInEngines("cells", (on) => {
         await width(wide);
         await settled(tab);
       }
+    },
+  );
+
+  test(
+    "lays what the tutor shows — a run of cells and Pip's box outlined, the names, the way and the answer of the goal, the solver's line under the panel — with no box moved, takes it away by clear, and refuses the eye's turn",
+    slow,
+    async () => {
+      await open(key());
+      const frame = await widgetFrame(tab);
+      const laid = (selector: string) => frame.locator(selector).count();
+      const before = await parts();
+      const done = { result: { outcome: "done", version: 0 } };
+      const shelf = ["A1", "A2", "A3", "A4"];
+      expect(await call("highlight", { parts: [...shelf, "box"] }, 0, 1)).toMatchObject(done);
+      await frame.locator("rect.mark.highlight").first().waitFor();
+      expect(await laid("rect.mark.highlight")).toBe(2);
+      // One outline round the shelf, on the sides of its first and last cells, a stroke's width over.
+      const run = (await frame.locator("rect.mark.highlight").first().boundingBox()) as Box;
+      const [first, last] = [before.get("A1") as Box, before.get("A4") as Box];
+      expect(Math.abs(run.x - first.x)).toBeLessThanOrEqual(2);
+      expect(Math.abs(run.x + run.width - (last.x + last.width))).toBeLessThanOrEqual(2);
+      expect(Math.abs(run.height - first.height)).toBeLessThanOrEqual(4);
+      // Pip's box a little out of its own.
+      const out = (await frame.locator("rect.mark.highlight").nth(1).boundingBox()) as Box;
+      expect(out.width).toBeGreaterThan((before.get("box") as Box).width);
+      for (const handle of ["show_names", "show_way", "show_answer", "show_distance"]) {
+        expect(await call(handle, {}, 0, 1), handle).toMatchObject(done);
+      }
+      await frame.locator("p.solver").waitFor();
+      expect(await laid("text.flat-name")).toBe(12);
+      expect(await laid("rect.mark.way")).toBe(2);
+      expect(await frame.locator("text.way-number").allTextContents()).toEqual(["1", "2"]);
+      expect(await laid("rect.mark.answer")).toBe(1);
+      expect(await frame.locator("p.solver").textContent()).toBe(
+        "No move here gives the answer: it is read off the sheet.",
+      );
+      // The line lies under the strip: the widget asks its height, and no part moves.
+      await quiet(tab);
+      expect(await parts()).toEqual(before);
+      expect(await call("turn_camera", { place: "above" }, 0, 1)).toMatchObject({
+        result: { outcome: "refused", reason: "seen-flat" },
+      });
+      // A fill keeps the tutor's highlights and lets the showings of the version before it go.
+      await tapOn("arrow-1");
+      await tapOn("box-down");
+      await stateAt(1);
+      await frame.locator("rect.mark.way").first().waitFor({ state: "detached" });
+      expect(await laid("rect.mark.answer, text.way-number")).toBe(0);
+      expect(await laid("rect.mark.highlight")).toBe(2);
+      expect(await call("clear", {}, 1, 2)).toMatchObject({ result: { outcome: "done" } });
+      await frame.locator("rect.mark.highlight").first().waitFor({ state: "detached" });
+      expect(await laid("text.flat-name, p.solver:not([hidden])")).toBe(0);
+      await quiet(tab);
+      expect(await parts()).toEqual(before);
+      // On a strip written whole the path is ▶ pressed for each arrow: its ring and its places lie
+      // over ▶, which would hide them.
+      await open(named("paths-key.json").scene);
+      expect(await call("show_best_path", {}, 0, 1)).toMatchObject(done);
+      const strip = await widgetFrame(tab);
+      await strip.locator("rect.step-pill").waitFor();
+      expect(await strip.locator("g.strip-play ~ rect.mark.path").count()).toBe(1);
+      expect(await strip.locator("g.strip-play ~ rect.step-pill").count()).toBe(1);
+      expect(await strip.locator("text.step-number").textContent()).toBe("1–5");
+    },
+  );
+
+  test(
+    "numbers the tower from the end a count's handle names, each number in its cell, and lays a lesson step's parts dashed and the solver's answer where the state counts",
+    slow,
+    async () => {
+      const tower = named("positions-fork.json").scene;
+      const ready = (await tab.evaluate(
+        (params) => (globalThis as unknown as Page).host.open(params),
+        {
+          mode: "child",
+          seed: "0",
+          language: "en",
+          theme: "light",
+          reduced_motion: true,
+          segment: {
+            scenes: { tower },
+            steps: [
+              {
+                scene: "tower",
+                moves: [],
+                parts: ["E1"],
+                solver: ["distance"],
+                fork: [{ option: 0, move: { count_from: { end: "bottom" } } }],
+              },
+            ],
+          },
+        },
+      )) as { result?: unknown };
+      expect(ready.result).toMatchObject({ kind: "cells", version: 0 });
+      await quiet(tab);
+      const frame = await widgetFrame(tab);
+      const said = "No move here gives the answer: it is read off the sheet.";
+      expect(await frame.locator("rect.mark.lesson").count()).toBe(1);
+      expect(await frame.locator("p.solver").textContent()).toBe(said);
+      const at = await parts();
+      await tab.evaluate(() =>
+        (globalThis as unknown as Page).host.notify("view", { step: 0, option: 0 }),
+      );
+      await frame.locator("rect.count-pill").first().waitFor();
+      expect(await frame.locator("text.count-number").allTextContents()).toEqual([
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+      ]);
+      // The solver answers at the state that counts as at the one that does not.
+      expect(await frame.locator("p.solver").textContent()).toBe(said);
+      expect(await call("count_from", { end: "top" }, 1, 1)).toMatchObject({
+        result: { outcome: "done", version: 2 },
+      });
+      expect(await stateAt(2)).toEqual({ marks: {}, counted_from: "top" });
+      expect(await call("show_graph", {}, 2, 1)).toMatchObject({ result: { outcome: "done" } });
+      await quiet(tab);
+      expect(await frame.locator("rect.count-pill").count()).toBe(5);
+      expect(await parts()).toEqual(at);
     },
   );
 

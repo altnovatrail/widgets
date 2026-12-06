@@ -3,7 +3,9 @@
 // learner's marks; any other lies on the canvas's table, its eye the learner's to turn. A lesson's
 // view that lays a scene of the other view takes the drawing laid away and starts the other in the
 // same document, with the settings and the highlights that stand; the widget then asks its size
-// anew, since the table keeps a ratio and the panel asks the height of its sheet.
+// anew, since the table keeps a ratio and the panel asks the height of its sheet. Of the kind's
+// showings each drawing lays its own: the eye turns on the table alone, and a goal of things is
+// shown on the flat panel alone, where the things are drawn.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Size } from "../../shell/messages.js";
@@ -17,17 +19,16 @@ import type {
   View,
 } from "../../shell/widget.js";
 import { FlatDrawing } from "./flatDrawing.js";
+import type { FlatShowing } from "./flatShowing.js";
 import type { Showings, Shown, TurnTo } from "./showing.js";
 import { type Screen, TableDrawing } from "./tableDrawing.js";
 
 type Seen = View<Scene, State, Move>;
 
-/**
- * Either drawing of the kind: it frames its parts, lays the kind's showings, takes the keys' focus
- * and can be taken away.
- */
-type Either = Drawing<Scene, State, Move> &
-  Showings & { camera(parts: readonly string[]): void; focus(): void; leave(): void };
+/** The drawing laid in the document: the flat panel, or the canvas's table. */
+type Laid =
+  | { readonly flat: true; readonly drawing: FlatDrawing }
+  | { readonly flat: false; readonly drawing: TableDrawing };
 
 const flat = (view: Seen): boolean => view.scene.view === "flat";
 
@@ -35,8 +36,7 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
   readonly #doc: Document;
   readonly #screen: Screen;
   readonly #surface: Surface<Move>;
-  /** The drawing laid in the document, and whether it is the flat panel. */
-  #laid?: { readonly flat: boolean; readonly drawing: Either };
+  #laid?: Laid;
   #settings?: Settings;
   #highlights: readonly string[] = [];
 
@@ -63,7 +63,7 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
     const active = this.#doc.activeElement;
     const keyed = active !== null && active !== this.#doc.body;
     laid.drawing.leave();
-    const next = this.#start(view);
+    const next = this.#start(view).drawing;
     next.highlight(this.#highlights);
     if (keyed) next.focus();
     this.#surface.resized();
@@ -103,17 +103,23 @@ export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#laid?.drawing.solver(shown, answers, version);
   }
 
+  // The handle refuses the turn on a scene seen flat, so only the table is ever asked.
   turn(to: TurnTo): void {
-    this.#laid?.drawing.turn(to);
+    if (this.#laid?.flat === false) this.#laid.drawing.turn(to);
+  }
+
+  // The handles refuse a goal's showing on the table, so only the flat panel is ever asked.
+  shows(showing: FlatShowing, version: number): void {
+    if (this.#laid?.flat === true) this.#laid.drawing.shows(showing, version);
   }
 
   // Starts the drawing of the view's scene in the document, in place of whatever lies there.
-  #start(view: Seen): Either {
-    const drawing: Either = flat(view)
-      ? new FlatDrawing(this.#doc, this.#surface)
-      : new TableDrawing(this.#doc, this.#screen, this.#surface);
-    this.#laid = { flat: flat(view), drawing };
-    drawing.start(view, this.#settings as Settings);
-    return drawing;
+  #start(view: Seen): Laid {
+    const laid: Laid = flat(view)
+      ? { flat: true, drawing: new FlatDrawing(this.#doc, this.#surface) }
+      : { flat: false, drawing: new TableDrawing(this.#doc, this.#screen, this.#surface) };
+    this.#laid = laid;
+    laid.drawing.start(view, this.#settings as Settings);
+    return laid;
   }
 }

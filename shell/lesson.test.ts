@@ -217,6 +217,45 @@ describe("a step's view", () => {
     expect(lesson.solver?.distance).toBe(3);
   });
 
+  test("answers at a state that holds a showing made a move, a fork's option among them, as at the state without it", () => {
+    // A row of three things with a tap and a count from an end: the count is a fork's option,
+    // which no move of the search makes, and the solver answers after it all the same.
+    const row = {
+      sheet: {
+        rows: 1,
+        cols: 3,
+        things: { cat: { picture: "cat" }, owl: { picture: "owl" }, fox: { picture: "fox" } },
+        holds: { A1: "cat", A2: "owl", A3: "fox" },
+      },
+      operations: { choose: {}, count_from: {} },
+      goal: { thing_at: { nth: 2, end: "right" } },
+    };
+    const counting: Segment = {
+      scenes: { row },
+      steps: [
+        {
+          scene: "row",
+          moves: [],
+          fork: [
+            { option: 0, move: { count_from: { end: "left" } } },
+            { option: 1, move: { count_from: { end: "right" } } },
+          ],
+          solver: ["distance"],
+        },
+      ],
+    };
+    const plain = lessonAt(counting, 0);
+    expect(plain.fork.map(({ option, outcome }) => [option, outcome])).toEqual([
+      [0, "same"],
+      [1, "same"],
+    ]);
+    const counted = lessonAt(counting, 0, [], 1);
+    expect(counted.solver?.distance).toBe(1);
+    expect(counted.solver?.best.map((stage) => stage.move)).toEqual([{ choose: { cell: "A2" } }]);
+    const chosen = lessonAt(counting, 0, [{ choose: { cell: "A2" } }], 1);
+    expect(chosen.solver?.distance).toBe(0);
+  });
+
   test("highlights its parts while the state is the one it laid", () => {
     expect(lessonAt(segment, 1).parts).toEqual(["A1", "A2"]);
     expect(lessonAt(segment, 1, [], 3).parts).toEqual(["A1", "A2"]);

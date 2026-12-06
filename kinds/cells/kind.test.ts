@@ -262,6 +262,33 @@ describe("a registry", () => {
     expect(() => cellsKind({ ...testRegistry, operations: [started] }, 1)).toThrow(/second/);
   });
 
+  test("refuses a showing made a move that keeps no member of the state to set back", () => {
+    const shown = { ...idle, showing: true as const };
+    expect(() => cellsKind({ ...testRegistry, operations: [shown] }, 1)).toThrow(/idle.*showing/);
+    const kept = { ...tally, showing: true as const };
+    expect(() => cellsKind({ ...testRegistry, operations: [kept] }, 1)).not.toThrow();
+  });
+
+  test("gives the solver a state with a showing's member as the scene starts it, and any other state itself", () => {
+    const shown = { ...tally, showing: true as const };
+    const showing = cellsKind({ ...testRegistry, operations: [mark, shown] }, 10);
+    const r = showing.read({
+      sheet: { rows: 1, cols: 1 },
+      operations: { mark: { color: "red" }, tally: { most: 5 } },
+    });
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    const start = showing.start(r.scene);
+    expect(showing.graphState?.(r.scene, start)).toBe(start);
+    const counted = { ...start, count: 3 };
+    expect(showing.graphState?.(r.scene, counted)).toEqual(start);
+    // A state from outside that lacks the member is left as it is, and so is a scene without one.
+    const { count: _, ...lacking } = counted;
+    expect(showing.graphState?.(r.scene, lacking)).toBe(lacking);
+    const plain = read({ sheet: { rows: 1, cols: 1 }, operations: { tally: { most: 5 } } });
+    const state = { ...kind.start(plain), count: 3 };
+    expect(kind.graphState?.(plain, state)).toBe(state);
+  });
+
   test("refuses an operation that keeps a member and does not start it, or the other way", () => {
     const { start: _, ...unstarted } = tally;
     expect(() => cellsKind({ ...testRegistry, operations: [unstarted] }, 1)).toThrow(/tally/);

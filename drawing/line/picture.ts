@@ -28,6 +28,7 @@ import {
 import type { Held } from "../../kinds/line/things.js";
 import { type GearsOptions, marksOf } from "../../kinds/line/turn.js";
 import { supposedWaysOf, type WaysSupposition, waysSupposition } from "../../kinds/line/ways.js";
+import { boxRound } from "../frame.js";
 import { thingCentre } from "./box.js";
 import { PANEL, panelPart, WAYS } from "./gears.js";
 import {
@@ -363,16 +364,6 @@ function placeLook(shown: Picture, place: number): string {
   return shows.filter((what) => what !== "").join(" ");
 }
 
-/** The box round two boxes. */
-const union = (a: Box, b: Box): Box =>
-  boxAround(
-    [a, b].flatMap((c) => [
-      { x: c.x, y: c.y },
-      { x: c.x + c.width, y: c.y + c.height },
-    ]),
-    0,
-  );
-
 /**
  * The parts the stage lays, by their stage boxes: each place; on a line of things each gap between
  * neighbouring places, round a ring the last's to the first; each gap between posts, one part with a
@@ -417,7 +408,7 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
       id,
       label: said.gap(gap[0], gap[1]),
       look: "",
-      box: same === undefined ? box : union(same.box, box),
+      box: same === undefined ? box : boxRound(same.box, box),
     });
   }
   parts.push(...between.values());

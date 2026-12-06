@@ -241,6 +241,41 @@
       "class": "solve"
     },
     {
+      "name": "choose",
+      "description": "Choose a cell that holds a thing, as the learner's tap on it does, the answer to which thing lies where the statement says: the cell chosen is ringed, another takes its place, and the cell chosen again is let go. Only where the scene allows a choice; refused off the sheet and on a cell that holds no thing. The learner can undo it.",
+      "inputSchema": {
+        "description": "The cell to choose.",
+        "type": "object",
+        "properties": {
+          "cell": {
+            "description": "The cell, named by its row's letter from the top and its column's number from the left, as \"B3\".",
+            "type": "string",
+            "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6])$"
+          }
+        },
+        "required": ["cell"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "count_from",
+      "description": "Count the things of a sheet of one row or one column from an end, as a lesson's fork does: 1, 2, … is written beside the things from that end, empty cells not counted, in place of a count from the other end. It shows a count and answers nothing: no cell is chosen. Only where the scene allows the count; refused for an end the sheet's line has not, as left on a column. The learner can undo it.",
+      "inputSchema": {
+        "description": "The end to count from.",
+        "type": "object",
+        "properties": {
+          "end": {
+            "description": "The end: left or right on a sheet of one row, top or bottom on a sheet of one column.",
+            "enum": ["left", "right", "top", "bottom"]
+          }
+        },
+        "required": ["end"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "rectangle",
       "description": "Draw a rectangle along the lines of the grid by two cells at its opposite corners, in either order, as the learner would; it takes the place of the rectangle drawn before. Only where the scene allows a rectangle; refused where it would go over a hole. The learner can undo it.",
       "inputSchema": {
@@ -346,6 +381,39 @@
       "class": "solve"
     },
     {
+      "name": "strip_fill",
+      "description": "Put an arrow of Pip's box on an empty arrow of the strip under the sheet, as the learner's two taps do, in place of the arrow put there before; the figure goes back to the cell it starts on, so the strip is walked again from its first arrow. Only where the scene's strip has arrows to write, parts arrow-<n> whose look says an arrow or empty; refused for a place the strip lacks, an arrow or a frame the scene gives, and an arrow Pip's box lacks. The learner can undo it.",
+      "inputSchema": {
+        "description": "The place on the strip and the arrow put there.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The place of the empty arrow on the strip, counted from 1 at its first item, as the part arrow-<n> numbers it.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "arrow": {
+            "description": "The arrow, one of those in Pip's box, parts box-<arrow>.",
+            "enum": ["up", "left", "right", "down"]
+          }
+        },
+        "required": ["at", "arrow"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "strip",
+      "description": "Do the strip's next arrow, as the learner's tap on the part strip-play does: the figure goes one cell that way. Only where the scene has a strip; refused while an arrow of the strip is still empty, once every arrow is done, and where the next arrow leads off the sheet, onto a hole or a stone, or through a wall. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_best_path",
       "description": "Show on the sheet the solver's best path from the state now to the goal — where the key is a count, to the nearest state counted; a maximum or a minimum, to its best —: the parts each move acts on, numbered in turn. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
@@ -367,7 +435,7 @@
     },
     {
       "name": "show_distance",
-      "description": "Say in the widget's bar the fewest moves left from the state now to the goal, as the best path leads, or that it can no longer be reached; on a maximum or a minimum whose best can no longer be reached, that the goal is met, or can still be met, short of its best. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
+      "description": "Say in the widget's bar, or under a sheet seen from above, the fewest moves left from the state now to the goal, as the best path leads, or that it can no longer be reached; on a maximum or a minimum whose best can no longer be reached, that the goal is met, or can still be met, short of its best. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -377,7 +445,27 @@
     },
     {
       "name": "show_graph",
-      "description": "Say in the widget's bar how many states each count of moves from the scene's start reaches, the layer of the state now marked. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
+      "description": "Say in the widget's bar, or under a sheet seen from above, how many states each count of moves from the scene's start reaches, the layer of the state now marked. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_way",
+      "description": "Show how the scene's goal finds its thing, on a sheet seen from above: a green ring with 1, 2, … in turn on the thing the statement starts from and on each cell a step leaves, on the two things the answer lies between, on the things counted before the n-th from an end, or on the things whose row and column meet; on a goal that counts things, on each thing counted, in the order of the count. The thing asked itself is not marked: show_answer rings it. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, where the goal names no cell on the way — a cell named outright, the first from an end, a count of none —, and on a sheet that lies on the table.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, where the count is none, and on a sheet that lies on the table.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -397,7 +485,7 @@
     },
     {
       "name": "turn_camera",
-      "description": "Turn the camera around the sheet, smoothly, so that the learner sees it from another side or from higher or lower: to one of its two places, on the table, a little west of the sheet's last row and high over it, or straight above the sheet; or to an azimuth and an elevation. What is not given is kept from where the camera stands, or from the place given. The camera stays where it is turned until the learner or you turn it again; the learner turns it by a drag begun off the sheet, and the switch in the bar brings it back to its place. The state does not change.",
+      "description": "Only for a sheet on the table: a sheet seen from above, whose parts are its cells and things with no lines to fold along, has no camera to turn, and the call is refused there. Turn the camera around the sheet, smoothly, so that the learner sees it from another side or from higher or lower: to one of its two places, on the table, a little west of the sheet's last row and high over it, or straight above the sheet; or to an azimuth and an elevation. What is not given is kept from where the camera stands, or from the place given. The camera stays where it is turned until the learner or you turn it again; the learner turns it by a drag begun off the sheet, and the switch in the bar brings it back to its place. The state does not change.",
       "inputSchema": {
         "description": "Where the camera goes: a place, an azimuth, an elevation, or a place with either angle.",
         "type": "object",

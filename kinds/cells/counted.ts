@@ -72,6 +72,7 @@ export const countFrom: Operation<true> = {
     },
   },
   flat: true,
+  showing: true,
 
   read(value, sheet, path, errors) {
     const before = errors.length;

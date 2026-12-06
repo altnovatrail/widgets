@@ -50,6 +50,7 @@ export const SAMPLE: readonly string[] = [
   "polyomino-grid-56-d3-4.json",
   "polyomino-grid-56-d4-1.json",
   "polyomino-grid-56-d5-3.json",
+  "positions-fork.json",
   "positions-key.json",
   "positions-riddle.json",
   "rectangle-grid-56-d5-1.json",
@@ -77,7 +78,7 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  */
 export const UNDRAWN: readonly string[] = [
   ...["tangram", "card", "overlay", "pile"],
-  ...["fill", "candidates", "count_from", "lay_on"],
+  ...["fill", "candidates", "lay_on"],
 ];
 export const UNDRAWN_MEMBERS: readonly string[] = [
   "quarter_colors",
@@ -89,23 +90,25 @@ export const UNDRAWN_MEMBERS: readonly string[] = [
 export const UNDRAWN_SCENE: readonly string[] = ["options"];
 
 /**
- * What the flat panel lays and the table does not: the operations it plays by a tap, and the
+ * What the flat panel lays and the table does not: the operations it plays — by a tap, or, a count
+ * from an end, which no tap makes, by its handle alone, as a lesson's fork plays it —, and the
  * members of the sheet beyond those both lay. A scene seen flat is drawn where it allows and names
  * nothing else; a scene on the table, where it has none of them.
  */
 export const FLAT_ALONE: {
   readonly operations: readonly string[];
   readonly members: readonly string[];
-} = { operations: ["choose", "strip"], members: ["things", "holds"] };
+} = { operations: ["choose", "strip", "count_from"], members: ["things", "holds"] };
 
 /** The members of a sheet that both drawings lay: its size and its holes. */
 const BOTH: readonly string[] = ["rows", "cols", "holes"];
 
 /**
  * The operations the drawing plays by a tap whose moves have no handle yet: until each has, the
- * handles' tests leave out every vector whose scene allows one.
+ * handles' tests leave out every vector whose scene allows one. The list is empty once every
+ * operation played has its handle.
  */
-export const UNHANDLED: readonly string[] = ["choose", "strip"];
+export const UNHANDLED: readonly string[] = [];
 
 /** Whether a scene is seen flat, and so lies on the flat panel. */
 export const isFlat = (scene: unknown): boolean => members(scene).view === "flat";

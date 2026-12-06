@@ -4,7 +4,7 @@
 // the list that tablePlay.ts works out for each frame; frames run while something moves, and stop.
 // The tutor's handles of cells lay their showings here: the cells' names and the solver's answers,
 // and the eye turned.
-import type { Move, Scene } from "../../kinds/cells/kind.js";
+import { graphState, type Move, type Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Size } from "../../shell/messages.js";
 import type {
@@ -67,7 +67,7 @@ export interface Screen {
   token(name: string): string;
 }
 
-export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
+export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings, "shows"> {
   readonly #doc: Document;
   readonly #screen: Screen;
   readonly #surface: Surface<Move>;
@@ -401,7 +401,8 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
         text(this.#lang),
         view.lesson?.solver,
         this.#tutor,
-        (layers) => this.#layer(view, view.state, layers),
+        // The graph holds a state that shows a count as the state without it.
+        (layers) => this.#layer(view, graphState(view.scene, view.state), layers),
         view.state,
       ),
     );

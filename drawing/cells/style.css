@@ -193,8 +193,8 @@ body {
   background: transparent;
   pointer-events: none;
 }
-/* The flat panel, one SVG: each cell a square of its ground on a hairline grid, with no names and
-   no shadow; a thing in its cell, a letter in the ink; under the sheet the strip — the frame of an
+/* The flat panel, one SVG: each cell a square of its ground on a hairline grid, with no names
+   but where the tutor asks them and no shadow; a thing in its cell, a letter in the ink; under the sheet the strip — the frame of an
    arrow's cell, dashed where the learner writes the arrow, the arrows, ▶, faded while it plays
    nothing —, the hairlines and the caption of Pip's box; Pip's finger; a count's numbers on pills;
    the ring of the cell chosen. The panel takes its natural height, which it asks the host for, at
@@ -223,10 +223,88 @@ body {
   white-space: nowrap;
   clip-path: inset(50%);
 }
+/* The solver's lines a lesson's step or the tutor asks, under the sheet and the strip. */
+.flat .solver {
+  margin: 0;
+  padding: 0 16px 10px;
+  font-size: 0.9rem;
+  color: var(--violet);
+  font-weight: 600;
+}
 /* The marks on a part: the arrow of the strip chosen, ringed inside its cell in the blue of the
-   cell chosen, which leaves the violet to the tutor's marks; and the keys' cursor round it. */
+   cell chosen, which leaves the violet to the tutor's marks; the keys' cursor round it; the tutor's
+   highlight, an outline in its violet on the part's sides, a lesson's part the same dashed; inside
+   the part, a lesson's next move in amber, the solver's best path in violet with the places of its
+   moves on a pill, each move's outcome in its colour, and in the solver's green the way of a goal
+   of things, dashed, with its numbers, and its answer, whole. */
 .mark {
   fill: none;
+  pointer-events: none;
+}
+.mark.highlight,
+.mark.lesson,
+.mark.path {
+  stroke: var(--violet);
+  stroke-width: 3px;
+}
+.mark.lesson {
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--amber);
+  stroke-width: 3px;
+}
+.mark.outcome {
+  stroke-width: 3px;
+}
+.mark.outcome.closer {
+  stroke: var(--green);
+}
+.mark.outcome.same {
+  stroke: var(--amber);
+  stroke-dasharray: 4 3;
+}
+.mark.outcome.farther {
+  stroke: var(--red);
+  stroke-dasharray: 4 3;
+}
+.mark.outcome.unreachable {
+  stroke: var(--muted);
+  stroke-dasharray: 1 4;
+}
+.mark.way {
+  stroke: var(--green);
+  stroke-width: 2px;
+  stroke-dasharray: 4 3;
+}
+.mark.answer {
+  stroke: var(--green);
+  stroke-width: 3px;
+}
+.way-pill {
+  fill: var(--green);
+}
+.step-pill {
+  fill: var(--violet);
+}
+/* The surface's own colour reads on either pill in both themes, where white fades on the dark
+   theme's lighter violet and green. */
+.way-number,
+.step-number {
+  fill: var(--surface);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+/* A cell's name, which the tutor's switch writes in its bottom left corner: in the ink, on a halo
+   of the cell's ground, so that it reads over the thing a small cell leaves it no room beside. */
+.flat-name {
+  fill: var(--ink);
+  font-weight: 700;
+  stroke: var(--flat-cell);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
   pointer-events: none;
 }
 .mark.picked {

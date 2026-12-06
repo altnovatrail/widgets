@@ -23,10 +23,13 @@ export function spec(name: string): HandleSpec {
 /**
  * Turns the canvas's eye to a place, then to an azimuth and an elevation given in degrees; it stays
  * there past clear and the next reply, since where the learner looks from is no mark of the tutor's.
+ * A scene seen flat has no eye, and the call is refused there: done, it would tell the tutor of a
+ * turn nobody saw.
  */
 export const turnCamera: CellsHandle = {
   ...spec("turn_camera"),
   run(args, hand) {
+    if (hand.scene.view === "flat") return { ok: false, reason: "seen-flat" };
     const radians = (degrees: unknown) =>
       typeof degrees === "number" ? (degrees * Math.PI) / 180 : undefined;
     const place = args.place === "table" || args.place === "above" ? args.place : undefined;

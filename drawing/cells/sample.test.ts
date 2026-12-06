@@ -120,14 +120,16 @@ describe("what a vector draws", () => {
     expect(seen({ sheet, operations: { choose: {} } })).toBe(true);
     expect(seen({ sheet: { rows: 2, cols: 2, holes: ["A1"] }, operations: {} })).toBe(true);
     expect(seen(strip(["up", null]))).toBe(true);
-    // A frame's bracket and count, the walker of a step, walls and a count's move wait.
+    // A count from an end is laid, and played by its handle.
+    expect(seen({ sheet, operations: { count_from: {} } })).toBe(true);
+    // A frame's bracket and count, the walker of a step and walls wait.
     expect(seen(strip(["up", { repeat: 2, arrows: ["left"] }]))).toBe(false);
     expect(seen({ sheet, operations: { step: {} } })).toBe(false);
-    expect(seen({ sheet, operations: { count_from: {} } })).toBe(false);
     expect(seen({ sheet: { ...sheet, walls: [] }, operations: {} })).toBe(false);
     expect(seen({ sheet, operations: {}, options: [] })).toBe(false);
     // The same sheet on the table shows none of its things.
     expect(isDrawn({ scene: strip(["up"]) })).toBe(false);
+    expect(isDrawn({ scene: { sheet, operations: { count_from: {} } } })).toBe(false);
     const played: Sampled = {
       scene: { view: "flat", ...strip([null]), goal: { thing_at: {} } },
       start: { state: { marks: {}, strip_at: 0, strip_filled: {} } },

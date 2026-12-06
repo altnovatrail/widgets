@@ -118,6 +118,23 @@ describe("the count from an end", () => {
     expect(graph.ok && graph.graph.nodes.length).toBe(1);
   });
 
+  test("is a showing made a move: the scene's graph holds a state that counts as the state that does not", () => {
+    expect(countFrom.showing).toBe(true);
+    const goal = { thing_at: { nth: 2, end: "right" } };
+    const input = { ...scene(row, goal), operations: { choose: {}, count_from: {} } };
+    const s = read(input);
+    const graph = stateGraph(cells, input, "0");
+    if (!graph.ok) throw new Error("undecided");
+    const counted = { marks: {}, chosen: "A1", counted_from: "left" };
+    expect(cells.graphState?.(s, counted)).toEqual({ ...counted, counted_from: null });
+    const node = graph.graph.at(counted);
+    expect(node?.state).toEqual({ marks: {}, chosen: "A1", counted_from: null });
+    expect(node?.distance).toBe(1);
+    expect(graph.graph.at({ marks: {}, chosen: "A4", counted_from: "right" })?.goal).toBe(true);
+    // A cell no move chooses stays no state of the graph, counted or not.
+    expect(graph.graph.at({ marks: {}, chosen: "B9", counted_from: "left" })).toBeUndefined();
+  });
+
   test("names what it cannot read", () => {
     const path = "/operations/count_from";
     expect(errors(scene({ rows: 2, cols: 2, things, holds: { A1: "cat" } }))).toEqual([

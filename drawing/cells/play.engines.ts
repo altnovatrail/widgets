@@ -15,6 +15,7 @@ import {
 import type { Page } from "../../template/host.ts";
 import {
   asGiven,
+  byHandle,
   centre,
   click,
   drag,
@@ -118,12 +119,15 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * laid by a drag through each of its cells, and lifted by a tap on one, or a rectangle dragged from
  * one corner to the other, a rectangle of one cell out to a cell beside and back; and on the flat
  * panel a cell that holds a thing tapped to choose it, ▶ tapped for the strip's next arrow, and an
- * empty arrow of the strip tapped and then an arrow of Pip's box to put it there.
+ * empty arrow of the strip tapped and then an arrow of Pip's box to put it there. A count from an
+ * end no gesture makes — a lesson's fork plays it by its option, the tutor by its handle —, so it
+ * is the handle's call.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
-  const at = await partsOf(page);
   const [op] = Object.keys(move) as [string];
   const inner = move[op] as Record<string, unknown>;
+  if (op === "count_from") return byHandle(page, "count_from", inner);
+  const at = await partsOf(page);
   const pieces = Object.keys(scene.operations).filter(
     (o) => !["fold", "paint", "paper"].includes(o),
   );

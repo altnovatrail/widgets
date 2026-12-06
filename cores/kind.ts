@@ -76,6 +76,14 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
    * works on. A kind that leaves it out, or gives 0, keeps nothing so.
    */
   implied?(scene: Scene, state: State): number;
+  /**
+   * The state the scene's graph holds in place of a state: the same but for a showing made a move —
+   * a member no goal reads and no move listed here writes, as a count shown from an end —, set back
+   * as the scene starts it, so that the solver answers at a state that holds such a showing as at
+   * the one without. It gives the state itself where it holds none; a kind with no such move
+   * leaves it out.
+   */
+  graphState?(scene: Scene, state: State): State;
   hasGoal(scene: Scene): boolean;
   /** Whether the state meets the scene's goal; never true for a scene with no goal. */
   meets(scene: Scene, state: State): boolean;

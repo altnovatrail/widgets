@@ -53,7 +53,10 @@ export interface StateGraph<State, Move> {
   readonly layers: readonly (readonly number[])[];
   /** The graph's work, as the kind's limit of work counts it. */
   readonly work: number;
-  /** The node of a state, or undefined where the scene cannot reach it or it is no state. */
+  /**
+   * The node of a state, or undefined where the scene cannot reach it or it is no state: of a state
+   * that holds a showing made a move, the node of the state without it, as the kind gives it.
+   */
   at(state: State): StateNode<State, Move> | undefined;
 }
 
@@ -265,7 +268,8 @@ function search<Scene, State extends Json, Move extends Json>(
     at: (state) => {
       let key: string;
       try {
-        key = canonicalKey(state);
+        // A showing made a move is no state of the graph: the kind gives the state without it.
+        key = canonicalKey(kind.graphState?.(scene, state) ?? state);
       } catch {
         // A value that is no JSON of integers is no state the scene reaches.
         return undefined;

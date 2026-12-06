@@ -65,6 +65,13 @@ export interface Operation<Options = unknown> {
    */
   readonly flat?: true;
   /**
+   * Whether the operation's move is a showing made a move, as a fork's option is: its member of the
+   * state changes nothing a goal reads, and it lists no move for the search to try, so a state that
+   * holds one is no state of the scene's graph. The kind gives the solver such a state with the
+   * member as the scene starts it.
+   */
+  readonly showing?: true;
+  /**
    * The parameters, read as schema.options has them, by the sheet the scene has; undefined where
    * they cannot be read, with their errors added, so the parameters themselves are never undefined.
    */
