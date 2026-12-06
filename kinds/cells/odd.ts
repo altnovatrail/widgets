@@ -36,7 +36,12 @@ export const oddShape: Goal<Odd> = {
       });
     }
     if (errors.length > before || figure === undefined) return undefined;
-    return { ways: figure.forms.map(formKey).sort().join("|") };
+    return {
+      ways: figure.forms
+        .map(formKey)
+        .sort((a, b) => Number(a > b) - Number(a < b))
+        .join("|"),
+    };
   },
   // The kind reads this goal beside options alone, where the option chosen meets it.
   meets: () => false,

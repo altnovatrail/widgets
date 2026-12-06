@@ -237,7 +237,7 @@ export function merged(list: readonly Triangle[]): [number, number][][] {
         Math.atan2(dx * (y - at[1]) - dy * (x - at[0]), dx * (x - at[0]) + dy * (y - at[1]));
       const out = from.get(b.join(",")) as [number, number][];
       a = b;
-      b = out.reduce((best, e) => (turn(e) > turn(best) ? e : best));
+      b = out.reduce((best, e) => (turn(e) > turn(best) ? e : best), out[0] as [number, number]);
     }
     loops.push(
       loop.filter((p, k) => {
