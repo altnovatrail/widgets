@@ -621,6 +621,128 @@ describe("an operation that needs another", () => {
   });
 });
 
+describe("a scene seen flat", () => {
+  const laid: Operation<Color> = { ...mark, flat: true };
+  const registryFlat = { ...testRegistry, operations: [laid, tally, idle] };
+  const flat = cellsKind(registryFlat, 10);
+  const sheet = { rows: 1, cols: 1 };
+  const no = (name: string) =>
+    `the scene is seen flat, and the flat panel lays no operation ${name}`;
+
+  test("keeps its view, and a scene that names none has none", () => {
+    const seen = flat.read({ sheet, view: "flat", operations: { mark: { color: "red" } } });
+    expect(seen.ok && seen.scene.view).toBe("flat");
+    const on = flat.read({ sheet, operations: { mark: { color: "red" }, tally: { most: 1 } } });
+    expect(on.ok && "view" in on.scene).toBe(false);
+  });
+
+  test("allows the operations the flat panel lays alone, each other refused at it", () => {
+    const operations = { mark: { color: "red" }, tally: {}, idle: {} };
+    expect(flat.read({ sheet, view: "flat", operations })).toEqual({
+      ok: false,
+      errors: [
+        { path: "/operations/tally", message: no("tally") },
+        { path: "/operations/tally", message: 'the member "most" is missing' },
+        { path: "/operations/idle", message: no("idle") },
+      ],
+    });
+    // The states and the moves are those of the scene on the table: no rule reads the view.
+    const seen = flat.read({ sheet, view: "flat", operations: { mark: { color: "red" } } });
+    const on = flat.read({ sheet, operations: { mark: { color: "red" } } });
+    expect(seen.ok && on.ok && flat.start(seen.scene)).toEqual(on.ok && flat.start(on.scene));
+    expect(seen.ok && on.ok && flat.moves(seen.scene, flat.start(seen.scene))).toEqual(
+      on.ok && flat.moves(on.scene, flat.start(on.scene)),
+    );
+  });
+
+  test("refuses an option's operation the flat panel does not lay, at the option's", () => {
+    const options = [
+      { id: "a", operations: { tally: { most: 1 } } },
+      { id: "b", operations: { mark: { color: "blue" } } },
+    ];
+    expect(flat.read({ sheet, view: "flat", operations: {}, options })).toEqual({
+      ok: false,
+      errors: [{ path: "/options/0/operations/tally", message: no("tally") }],
+    });
+    expect(flat.read({ sheet, operations: {}, options }).ok).toBe(true);
+  });
+
+  test("names a view that is none, alone, and refuses no operation for it", () => {
+    const message = '"flat", the one view a scene names';
+    for (const view of ["table", "", 1, null, ["flat"]]) {
+      expect(flat.read({ sheet, view, operations: { tally: { most: 1 } } })).toEqual({
+        ok: false,
+        errors: [{ path: "/view", message }],
+      });
+    }
+  });
+
+  test("is said by the schema too, of the scene's operations and of an option's", () => {
+    const schema = cellsSchema(registryFlat);
+    expect(conventions(schema)).toEqual([]);
+    const valid = new Ajv2020({ strict: true, strictTypes: false })
+      .addSchema(schema)
+      .compile({ $ref: schemaId("1.3") });
+    const operations = { mark: { color: "red" } };
+    expect(valid({ sheet, view: "flat", operations })).toBe(true);
+    expect(valid({ sheet, view: "flat", operations: {} })).toBe(true);
+    expect(valid({ sheet, view: "table", operations })).toBe(false);
+    expect(valid({ sheet, view: "flat", operations: { ...operations, tally: { most: 1 } } })).toBe(
+      false,
+    );
+    expect(valid({ sheet, operations: { ...operations, tally: { most: 1 } } })).toBe(true);
+    const options = [
+      { id: "a", operations: { tally: { most: 1 } } },
+      { id: "b", operations },
+    ];
+    expect(valid({ sheet, view: "flat", operations: {}, options })).toBe(false);
+    expect(valid({ sheet, operations: {}, options })).toBe(true);
+    const laidOptions = [
+      { id: "a", operations },
+      { id: "b", sheet },
+    ];
+    expect(valid({ sheet, view: "flat", operations: {}, options: laidOptions })).toBe(true);
+  });
+
+  test("allows no operation where the registry's flat panel lays none", () => {
+    const schema = cellsSchema(testRegistry);
+    expect(conventions(schema)).toEqual([]);
+    const valid = new Ajv2020({ strict: true, strictTypes: false })
+      .addSchema(schema)
+      .compile({ $ref: schemaId("1.3") });
+    expect(valid({ sheet, view: "flat", operations: {} })).toBe(true);
+    expect(valid({ sheet, view: "flat", operations: { mark: { color: "red" } } })).toBe(false);
+    expect(kind.read({ sheet, view: "flat", operations: { mark: { color: "red" } } })).toEqual({
+      ok: false,
+      errors: [{ path: "/operations/mark", message: no("mark") }],
+    });
+  });
+
+  test("lays the tap, the strip, the count from an end, the fill and the candidates of the kind", () => {
+    expect(registry.operations.filter((op) => op.flat === true).map((op) => op.name)).toEqual([
+      "choose",
+      "strip",
+      "fill",
+      "candidates",
+      "count_from",
+    ]);
+    const valid = new Ajv2020({ strict: true, strictTypes: false })
+      .addSchema(cellsSchema(registry))
+      .compile({ $ref: schemaId(registry.version) });
+    const row = { rows: 1, cols: 2, things: { cat: { picture: "cat" } }, holds: { A1: "cat" } };
+    const lesson = { sheet: row, view: "flat", operations: { choose: {}, count_from: {} } };
+    expect(valid(lesson)).toBe(true);
+    expect(cellsKind(registry, 10).read(lesson).ok).toBe(true);
+    const painted = { ...lesson, operations: { choose: {}, paint: { color: "red" } } };
+    expect(valid(painted)).toBe(false);
+    expect(cellsKind(registry, 10).read(painted)).toEqual({
+      ok: false,
+      errors: [{ path: "/operations/paint", message: no("paint") }],
+    });
+    expect(valid({ ...painted, view: undefined })).toBe(true);
+  });
+});
+
 describe("the schema", () => {
   test("of the registry is the file kinds/cells/cells.schema.json", async () => {
     const text = `${JSON.stringify(cellsSchema(registry), null, 2)}\n`;

@@ -43,6 +43,12 @@ export interface Operation<Options = unknown> {
    */
   readonly needs?: readonly { readonly name: string; readonly why: string }[];
   /**
+   * Whether a scene seen flat may allow the operation: the flat panel lays only the operations a
+   * lesson has laid on it, so the kind refuses any other beside the view, at the operation, and its
+   * schema says the same.
+   */
+  readonly flat?: true;
+  /**
    * The parameters, read as schema.options has them, by the sheet the scene has; undefined where
    * they cannot be read, with their errors added, so the parameters themselves are never undefined.
    */

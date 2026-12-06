@@ -1,0 +1,36 @@
+{
+  "description": "An invalid strip to fill: an empty arrow with no box to fill it from, and an empty arrow in a frame, whose arrows the scene gives. The kind names each error and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "arrows": [
+          null,
+          {
+            "repeat": 2,
+            "arrows": ["right", null]
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/strip/arrows/1/arrows/1",
+        "message": "one of up, left, right, down"
+      },
+      {
+        "path": "/operations/strip/arrows",
+        "message": "an empty arrow, and no box to fill it from"
+      }
+    ]
+  }
+}

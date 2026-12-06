@@ -27,6 +27,7 @@
       },
       "asked": "B2"
     },
+    "view": "flat",
     "operations": {
       "fill": {
         "box": ["star", "circle", "heart"]

@@ -109,25 +109,35 @@ function between(sheet: Sheet, value: unknown, path: string, errors: SceneError[
   return { at, way: [a, b] };
 }
 
+/**
+ * The cells that hold a thing, in the order they are counted from an end of a sheet of one row —
+ * left, right — or one column — top, bottom —, empty cells and holes left out; undefined where the
+ * sheet has no such end.
+ */
+export function thingsFrom(sheet: Sheet, end: End): number[] | undefined {
+  if ((end === "left" || end === "right" ? sheet.rows : sheet.cols) !== 1) return undefined;
+  // A sheet of one row or one column lists its cells from the left or the top in reading order.
+  const order = Array.from({ length: sheet.rows * sheet.cols }, (_, i) => i);
+  if (end === "right" || end === "bottom") order.reverse();
+  return order.filter((cell) => thingIn(sheet, cell) !== undefined);
+}
+
 /** The n-th thing from an end of a sheet of one row or one column, or undefined with an error. */
 function counted(sheet: Sheet, o: Record<string, unknown>, path: string, errors: SceneError[]) {
   const nth = integer(o.nth, pointer(path, "nth"), errors, 1, maxSide);
   const end = string(o.end, pointer(path, "end"), errors, ends, `one of ${ends.join(", ")}`);
   if (nth === undefined || end === undefined) return undefined;
-  const across = end === "left" || end === "right";
-  if ((across ? sheet.rows : sheet.cols) !== 1) {
+  const things = thingsFrom(sheet, end as End);
+  if (things === undefined) {
     errors.push({
       path: pointer(path, "end"),
-      message: across
-        ? "counted from the left or the right on a sheet of one row"
-        : "counted from the top or the bottom on a sheet of one column",
+      message:
+        end === "left" || end === "right"
+          ? "counted from the left or the right on a sheet of one row"
+          : "counted from the top or the bottom on a sheet of one column",
     });
     return undefined;
   }
-  // A sheet of one row or one column lists its cells from the left or the top in reading order.
-  const order = Array.from({ length: sheet.rows * sheet.cols }, (_, i) => i);
-  if (end === "right" || end === "bottom") order.reverse();
-  const things = order.filter((cell) => thingIn(sheet, cell) !== undefined);
   if (nth > things.length) {
     errors.push({ path: pointer(path, "nth"), message: `only ${things.length} things to count` });
     return undefined;

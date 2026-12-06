@@ -1,0 +1,93 @@
+{
+  "description": "A count from an end on the table, with no goal: a row of five cells, a cat, an empty cell, a hole, an owl and a fox. The move keeps the end, from the right in place of from the left; the things counted are the three, the empty cell and the hole passed over. The top and the bottom are no ends of a row, and a move with a member of another name is none.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 5,
+      "holes": ["A3"],
+      "things": {
+        "cat": {
+          "picture": "cat"
+        },
+        "owl": {
+          "picture": "owl"
+        },
+        "fox": {
+          "picture": "fox"
+        }
+      },
+      "holds": {
+        "A1": "cat",
+        "A4": "owl",
+        "A5": "fox"
+      }
+    },
+    "operations": {
+      "count_from": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "counted_from": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "count_from": {
+            "end": "left"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counted_from": "left"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "count_from": {
+            "end": "right"
+          }
+        },
+        "state": {
+          "marks": {},
+          "counted_from": "right"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "count_from": {
+            "end": "top"
+          }
+        },
+        "refused": "no-end"
+      },
+      {
+        "move": {
+          "count_from": {
+            "end": "bottom"
+          }
+        },
+        "refused": "no-end"
+      },
+      {
+        "move": {
+          "count_from": {
+            "end": "left",
+            "nth": 2
+          }
+        },
+        "refused": "no-end"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "description": "A strip to fill on the table, with no goal: on a board of 2 by 3, from A1, an arrow right, an empty arrow and a frame of left twice, the box holding down and up alone. A fill of an arrow the scene gives, of the frame and of a place past the strip is refused, as are an arrow the box lacks, a fill with a member of another name and one that is no object. Down on the empty arrow walks right, down and left, and the frame's second left leads off the sheet, so the finger stays on B1. A state holds the arrows put by their items' places on the strip, the frame one item.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "figure": {
+          "bead": "red"
+        },
+        "arrows": [
+          "right",
+          null,
+          {
+            "repeat": 2,
+            "arrows": ["left"]
+          }
+        ],
+        "box": ["down", "up"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0,
+      "strip_filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 1,
+              "arrow": "down"
+            }
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 3,
+              "arrow": "down"
+            }
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 4,
+              "arrow": "down"
+            }
+          }
+        },
+        "refused": "no-arrow"
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 0,
+              "arrow": "down"
+            }
+          }
+        },
+        "refused": "no-arrow"
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 2,
+              "arrow": "left"
+            }
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 2,
+              "arrow": "down",
+              "again": true
+            }
+          }
+        },
+        "refused": "no-arrow"
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": 2
+          }
+        },
+        "refused": "no-arrow"
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "empty"
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 2,
+              "arrow": "down"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 0,
+          "strip_filled": {
+            "2": "down"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1,
+          "strip_filled": {
+            "2": "down"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2,
+          "strip_filled": {
+            "2": "down"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 3,
+          "strip_filled": {
+            "2": "down"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "off-sheet"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

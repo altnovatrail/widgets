@@ -1,0 +1,27 @@
+{
+  "description": "An invalid count from an end: a sheet of 2 by 2, neither one row nor one column, that holds no thing to count. The kind names each error and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "count_from": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/count_from",
+        "message": "things are counted from an end of one row or one column"
+      },
+      {
+        "path": "/operations/count_from",
+        "message": "no cell of the sheet holds a thing to count"
+      }
+    ]
+  }
+}

@@ -5,6 +5,7 @@ import { bishop, bishopOn, bishopReach } from "./bishop.js";
 import { card, cardAs } from "./card.js";
 import { choose } from "./choose.js";
 import { thingCount } from "./count.js";
+import { countFrom } from "./counted.js";
 import { counter, counterIn, counterMissed } from "./counter.js";
 import { cellsApart, cut, cutWays, nodes, parts, sides } from "./cut.js";
 import { area, cellsBeside, perimeter } from "./figure.js";
@@ -44,7 +45,7 @@ import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 import { tangram, tangramFill } from "./tangram.js";
 
 export const registry: Registry = {
-  version: "3.19",
+  version: "3.20",
   operations: [
     fold,
     paint,
@@ -66,6 +67,7 @@ export const registry: Registry = {
     pile,
     fill,
     candidates,
+    countFrom,
   ],
   goals: [
     allPainted,

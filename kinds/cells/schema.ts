@@ -5,6 +5,7 @@
 // for a reason a schema cannot say — a cell off the sheet, a mark on a hole — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
+import { views } from "./kind.js";
 import type { Registry, Schema } from "./operation.js";
 import { having, OPTION, optionsSchema } from "./options.js";
 import { punchSchema } from "./punch.js";
@@ -98,6 +99,16 @@ export function cellsSchema(registry: Registry): Schema {
       op.needs === undefined ? [] : [[op.name, op.needs.map((other) => other.name)]],
     ),
   );
+  // The operations a scene seen flat may allow, an option's too, which the kind refuses any other
+  // beside; none where the registry has none.
+  const flat = registry.operations.filter((op) => op.flat === true).map((op) => op.name);
+  const flatOperations = (description: string): Schema =>
+    flat.length === 0
+      ? { description, maxProperties: 0 }
+      : {
+          description,
+          propertyNames: { description: "An operation the flat panel lays.", enum: flat },
+        };
   const goals: Record<string, Json> = {};
   for (const goal of registry.goals) {
     goals[goal.name] = goal.schema;
@@ -123,6 +134,11 @@ export function cellsSchema(registry: Registry): Schema {
         },
         unevaluatedProperties: false,
       },
+      view: {
+        description:
+          "How the sheet is seen: flat, from straight above and still, its cells square, as a lesson's panel lays it under the learner's marks; a scene seen flat allows only the operations the flat panel lays. Where left out, the sheet lies on the table.",
+        enum: [...views],
+      },
       operations: {
         description:
           "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
@@ -141,6 +157,31 @@ export function cellsSchema(registry: Registry): Schema {
       },
     },
     required: ["sheet", "operations"],
+    // A scene seen flat allows the operations the flat panel lays alone, as the kind's reading has
+    // it. An option's are named under allOf: the option is closed where the scene lists it.
+    if: {
+      properties: { view: { description: "A scene seen flat.", const: "flat" } },
+      required: ["view"],
+    },
+    // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+    then: {
+      properties: {
+        operations: flatOperations("The operations of a scene seen flat."),
+        options: {
+          description: "The options of a scene seen flat.",
+          items: {
+            description: "An option of a scene seen flat.",
+            allOf: [
+              {
+                properties: {
+                  operations: flatOperations("The operations of an option of a scene seen flat."),
+                },
+              },
+            ],
+          },
+        },
+      },
+    },
     unevaluatedProperties: false,
     $defs: {
       operations: {

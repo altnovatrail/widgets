@@ -28,6 +28,7 @@
       },
       "asked": "B3"
     },
+    "view": "flat",
     "operations": {
       "fill": {
         "box": ["bell", "drum", "kite", "balloon"]

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.19/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.20/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -19,6 +19,12 @@
         ]
       },
       "unevaluatedProperties": false
+    },
+    "view": {
+      "description": "How the sheet is seen: flat, from straight above and still, its cells square, as a lesson's panel lays it under the learner's marks; a scene seen flat allows only the operations the flat panel lays. Where left out, the sheet lies on the table.",
+      "enum": [
+        "flat"
+      ]
     },
     "operations": {
       "description": "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
@@ -1034,6 +1040,59 @@
     "sheet",
     "operations"
   ],
+  "if": {
+    "properties": {
+      "view": {
+        "description": "A scene seen flat.",
+        "const": "flat"
+      }
+    },
+    "required": [
+      "view"
+    ]
+  },
+  "then": {
+    "properties": {
+      "operations": {
+        "description": "The operations of a scene seen flat.",
+        "propertyNames": {
+          "description": "An operation the flat panel lays.",
+          "enum": [
+            "choose",
+            "strip",
+            "fill",
+            "candidates",
+            "count_from"
+          ]
+        }
+      },
+      "options": {
+        "description": "The options of a scene seen flat.",
+        "items": {
+          "description": "An option of a scene seen flat.",
+          "allOf": [
+            {
+              "properties": {
+                "operations": {
+                  "description": "The operations of an option of a scene seen flat.",
+                  "propertyNames": {
+                    "description": "An operation the flat panel lays.",
+                    "enum": [
+                      "choose",
+                      "strip",
+                      "fill",
+                      "candidates",
+                      "count_from"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
   "unevaluatedProperties": false,
   "$defs": {
     "operations": {
@@ -1383,7 +1442,7 @@
           "unevaluatedProperties": false
         },
         "strip": {
-          "description": "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow.",
+          "description": "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow. A strip with an empty arrow is one to fill: a move puts an arrow of the box on an empty one, and no arrow is done while one is empty.",
           "type": "object",
           "properties": {
             "from": {
@@ -1396,10 +1455,10 @@
               "unevaluatedProperties": false
             },
             "arrows": {
-              "description": "The strip in the order it is done, 1 to 12 items, each an arrow or a frame.",
+              "description": "The strip in the order it is done, 1 to 12 items, each an arrow, a frame or an empty arrow.",
               "type": "array",
               "items": {
-                "description": "An arrow, or a frame of arrows.",
+                "description": "An arrow, a frame of arrows, or an empty arrow.",
                 "oneOf": [
                   {
                     "description": "An arrow: one cell that way.",
@@ -1409,6 +1468,10 @@
                       "right",
                       "down"
                     ]
+                  },
+                  {
+                    "description": "An empty arrow, which the learner fills with an arrow of the box.",
+                    "type": "null"
                   },
                   {
                     "description": "A frame: its arrows done in order, so many times over.",
@@ -1446,12 +1509,63 @@
               },
               "minItems": 1,
               "maxItems": 12
+            },
+            "box": {
+              "description": "Pip's box: the arrows an empty arrow takes, each once, in the order the box shows them; the part of each is \"box-<arrow>\". It stands where the strip has an empty arrow, and only there.",
+              "type": "array",
+              "items": {
+                "description": "An arrow of the box.",
+                "enum": [
+                  "up",
+                  "left",
+                  "right",
+                  "down"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 4,
+              "uniqueItems": true
             }
           },
           "required": [
             "from",
             "arrows"
           ],
+          "if": {
+            "properties": {
+              "arrows": {
+                "description": "A strip with an empty arrow.",
+                "contains": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "arrows"
+            ]
+          },
+          "then": {
+            "properties": {
+              "box": {
+                "description": "The box an empty arrow is filled from."
+              }
+            },
+            "required": [
+              "box"
+            ]
+          },
+          "else": {
+            "not": {
+              "properties": {
+                "box": {
+                  "description": "A box with no empty arrow to fill."
+                }
+              },
+              "required": [
+                "box"
+              ]
+            }
+          },
           "unevaluatedProperties": false
         },
         "tangram": {
@@ -1705,6 +1819,11 @@
           "description": "Lay in a cell the sheet leaves empty what its row and its column leave it of Pip's box, from the things given and put there: the move of a fork's option, one cell at a time, which changes nothing else; the scene allows fill; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
+        },
+        "count_from": {
+          "description": "Count the things of a sheet of one row or one column from an end: the move of a fork's option, which writes 1, 2, … beside the things from that end, empty cells not counted, and changes nothing else; the sheet holds things; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
         }
       },
       "allOf": [
@@ -1722,6 +1841,23 @@
             "required": [
               "rectangle",
               "polyomino"
+            ]
+          }
+        },
+        {
+          "description": "Not strip and fill together: the strip and Pip's box of fill lie in one place under the sheet, and the strip's own box names its parts as fill's does.",
+          "not": {
+            "properties": {
+              "strip": {
+                "description": "The operation strip."
+              },
+              "fill": {
+                "description": "The operation fill."
+              }
+            },
+            "required": [
+              "strip",
+              "fill"
             ]
           }
         },
@@ -2079,6 +2215,23 @@
             "required": [
               "card",
               "candidates"
+            ]
+          }
+        },
+        {
+          "description": "Not card and count_from together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "count_from": {
+                "description": "The operation count_from."
+              }
+            },
+            "required": [
+              "card",
+              "count_from"
             ]
           }
         },
@@ -3155,8 +3308,36 @@
           "unevaluatedProperties": false
         },
         "strip": {
-          "description": "Do the next arrow of the strip: the figure goes one cell its way, never off the sheet, onto a hole or a stone or across a wall.",
+          "description": "With no member, do the next arrow of the strip: the figure goes one cell its way, never off the sheet, onto a hole or a stone or across a wall, and not while an arrow is empty. With fill, put an arrow on an empty one.",
           "type": "object",
+          "properties": {
+            "fill": {
+              "description": "Put an arrow of the box on an empty arrow of the strip, in place of the one put there before; the figure goes back to the cell it starts on.",
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The empty arrow, by its item's place on the strip, from 1.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                "arrow": {
+                  "description": "The arrow of the box.",
+                  "enum": [
+                    "up",
+                    "left",
+                    "right",
+                    "down"
+                  ]
+                }
+              },
+              "required": [
+                "at",
+                "arrow"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
           "unevaluatedProperties": false
         },
         "tangram": {
@@ -3286,6 +3467,25 @@
           },
           "required": [
             "cell"
+          ],
+          "unevaluatedProperties": false
+        },
+        "count_from": {
+          "description": "Count the things from the end, in place of the count from the end before.",
+          "type": "object",
+          "properties": {
+            "end": {
+              "description": "The end counted from: left or right on a sheet of one row, top or bottom on one of one column.",
+              "enum": [
+                "left",
+                "right",
+                "top",
+                "bottom"
+              ]
+            }
+          },
+          "required": [
+            "end"
           ],
           "unevaluatedProperties": false
         },
@@ -3467,6 +3667,23 @@
           "minimum": 0,
           "maximum": 648
         },
+        "strip_filled": {
+          "description": "The arrows put on the strip's empty ones, each by its item's place on the strip, from 1, the places in ascending order; a state holds it where the strip has an empty arrow.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A place on the strip, 1 to 12.",
+            "pattern": "^(1|2|3|4|5|6|7|8|9|10|11|12)$"
+          },
+          "additionalProperties": {
+            "description": "The arrow put there.",
+            "enum": [
+              "up",
+              "left",
+              "right",
+              "down"
+            ]
+          }
+        },
         "tangram": {
           "description": "The pieces laid, each by the quarters it covers in reading order of their cells, top, right, bottom and left in a cell, ordered by their first quarters.",
           "type": "array",
@@ -3543,6 +3760,24 @@
             },
             {
               "description": "No candidates laid.",
+              "type": "null"
+            }
+          ]
+        },
+        "counted_from": {
+          "description": "The end the things are counted from, or null where they are not counted.",
+          "oneOf": [
+            {
+              "description": "The end counted from.",
+              "enum": [
+                "left",
+                "right",
+                "top",
+                "bottom"
+              ]
+            },
+            {
+              "description": "No count.",
               "type": "null"
             }
           ]

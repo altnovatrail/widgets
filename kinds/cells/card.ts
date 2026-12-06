@@ -199,6 +199,7 @@ const played = [
   "pile",
   "fill",
   "candidates",
+  "count_from",
 ];
 
 /** The moves tried from every state: a mirror at the left shows what one at the right does, and one

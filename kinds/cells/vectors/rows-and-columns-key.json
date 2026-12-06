@@ -23,6 +23,7 @@
       },
       "asked": "B2"
     },
+    "view": "flat",
     "operations": {
       "fill": {
         "box": ["owl", "fox", "rabbit"]

@@ -1,0 +1,42 @@
+{
+  "description": "A scene seen flat that allows operations the flat panel does not lay: paint and a fold beside the tap, which it lays. The kind names each at its operation and gives no state.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "things": {
+        "cat": {
+          "picture": "cat"
+        }
+      },
+      "holds": {
+        "A1": "cat"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "fold": {
+        "color": "red"
+      },
+      "paint": {
+        "color": "red"
+      },
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/fold",
+        "message": "the scene is seen flat, and the flat panel lays no operation fold"
+      },
+      {
+        "path": "/operations/paint",
+        "message": "the scene is seen flat, and the flat panel lays no operation paint"
+      }
+    ]
+  }
+}

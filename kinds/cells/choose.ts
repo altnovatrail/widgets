@@ -46,6 +46,7 @@ export const choose: Operation<true> = {
       },
     },
   },
+  flat: true,
 
   read(value, sheet, path, errors) {
     const before = errors.length;

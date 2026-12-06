@@ -72,7 +72,7 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  */
 export const UNDRAWN: readonly string[] = [
   ...["choose", "strip", "tangram", "card", "overlay", "pile"],
-  ...["fill", "candidates"],
+  ...["fill", "candidates", "count_from"],
 ];
 export const UNDRAWN_MEMBERS: readonly string[] = [
   "things",
@@ -83,7 +83,7 @@ export const UNDRAWN_MEMBERS: readonly string[] = [
   "frames",
 ];
 /** The members of a scene beside its sheet, operations and goal that the drawing does not draw yet. */
-export const UNDRAWN_SCENE: readonly string[] = ["options"];
+export const UNDRAWN_SCENE: readonly string[] = ["options", "view"];
 
 /** Whether marks of nodes or sides hold a sign, which the drawing does not draw yet. */
 const signed = (marks: unknown): boolean =>

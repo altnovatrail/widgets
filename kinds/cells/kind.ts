@@ -1,8 +1,9 @@
 // The kind cells, assembled from a registry of operations and goals: a scene is a sheet, the
 // operations it allows with their parameters, at most one goal, and a task's options, each the
-// scene with operations of its own, or a picture, the sheet it shows. A move names one operation, which plays it by its own rules,
+// scene with operations of its own, or a picture, the sheet it shows; and how the sheet is seen,
+// where it is seen flat. A move names one operation, which plays it by its own rules,
 // or taps an option; the kind only reads the sheet and the options and dispatches.
-import { array, isObject, map, object, pointer } from "../../cores/json.js";
+import { array, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import {
   checkRegistry,
@@ -27,8 +28,19 @@ import {
 } from "./options.js";
 import { marksJson, readSheet, type Sheet, type State } from "./sheet.js";
 
+/**
+ * How a scene's sheet is seen where the scene says: flat, from straight above and still, its cells
+ * square, as a lesson's panel lays it under the learner's marks. A scene that names none lies on
+ * the table. No rule of an operation and no goal reads it; the kind only refuses beside it an
+ * operation the flat panel does not lay.
+ */
+export const views = ["flat"] as const;
+export type View = (typeof views)[number];
+
 export interface Scene {
   readonly sheet: Sheet;
+  /** How the sheet is seen, where the scene says. */
+  readonly view?: View;
   /** The operations the scene allows, with their parameters, in the registry's order. */
   readonly operations: readonly { readonly op: Operation; readonly options: unknown }[];
   /** The goal, read with the operations of the option that leads to it where the scene has options. */
@@ -148,13 +160,14 @@ export function cellsKind(
    * needs one of them adds no second error to the operation's own. Where the operations are no map,
    * which ones the scene meant is unknown: the goal reads them as all the kind's, and the map's own
    * error stands alone. `besides` names the operations an option's stand beside, which a pair
-   * apart reads too.
+   * apart reads too. On a scene seen flat, an operation the flat panel does not lay is refused.
    */
   const readOperations = (
     value: unknown,
     path: string,
     sheet: Sheet | undefined,
     errors: SceneError[],
+    flat: boolean,
     besides: ReadonlySet<string> = new Set(),
   ): ReadOps => {
     const chosen = new Map<string, unknown>();
@@ -173,6 +186,12 @@ export function cellsKind(
         continue;
       }
       allows.set(named, undefined);
+      if (flat && op.flat !== true) {
+        errors.push({
+          path: at,
+          message: `the scene is seen flat, and the flat panel lays no operation ${named}`,
+        });
+      }
       const apart = [
         ...(op.apart ?? []).filter((other) => names.has(other.name)),
         ...outer.flatMap((name) =>
@@ -238,6 +257,7 @@ export function cellsKind(
     sheet: Sheet | undefined,
     own: ReadOps,
     errors: SceneError[],
+    flat: boolean,
   ): ReadOption[] | undefined => {
     const list = array(value, "/options", errors, minOptions, maxOptions);
     if (list === undefined) return undefined;
@@ -266,7 +286,7 @@ export function cellsKind(
       const ops =
         o.operations === undefined
           ? undefined
-          : readOperations(o.operations, pointer(at, "operations"), sheet, errors, besides);
+          : readOperations(o.operations, pointer(at, "operations"), sheet, errors, flat, besides);
       const allows = new Map([...own.allows, ...(ops?.allows ?? [])]);
       const shown = o.sheet === undefined ? undefined : readShown(o.sheet, at, sheet, errors);
       read.push({
@@ -423,10 +443,18 @@ export function cellsKind(
     workLimit,
     read(input: unknown): Read<Scene> {
       const errors: SceneError[] = [];
-      const o = object(input, "", errors, ["sheet", "operations"], ["goal", "options"]);
+      const o = object(input, "", errors, ["sheet", "operations"], ["goal", "options", "view"]);
       if (o === undefined) {
         return { ok: false, errors };
       }
+      const view =
+        o.view === undefined
+          ? undefined
+          : (string(o.view, "/view", errors, views, `"flat", the one view a scene names`) as
+              | View
+              | undefined);
+      // A view that does not read has its own error alone.
+      const flat = view !== undefined;
       const sheet = readSheet(o.sheet, "/sheet", errors);
       // Holes punched are a picture's: the scene's own paper is punched by its operation.
       if (isObject(o.sheet) && Object.hasOwn(o.sheet, "punches")) {
@@ -435,7 +463,7 @@ export function cellsKind(
           message: "holes punched, which only an option's picture shows: paper punches the scene's",
         });
       }
-      const own = readOperations(o.operations, "/operations", sheet, errors);
+      const own = readOperations(o.operations, "/operations", sheet, errors, flat);
       const readGoalWith = (allows: ReadonlyMap<string, unknown>, errs: SceneError[]) =>
         readGoal(
           o.goal,
@@ -462,7 +490,7 @@ export function cellsKind(
           errors.push({ path: pointer("/goal", goal.goal.name), message: alone });
         }
       } else {
-        const read = readOptions(o.options, sheet, own, errors);
+        const read = readOptions(o.options, sheet, own, errors, flat);
         if (read !== undefined) {
           ({ goal, options } = answer(o.goal, read, readGoalWith, sheet, errors));
         }
@@ -475,6 +503,7 @@ export function cellsKind(
         ok: true,
         scene: {
           sheet,
+          ...(view === undefined ? {} : { view }),
           operations: inRegistryOrder(registry.operations, own.chosen),
           goal,
           ...(options === undefined ? {} : { options }),

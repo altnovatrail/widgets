@@ -166,6 +166,7 @@ export const fill: Operation<FillOptions> = {
       },
     },
   },
+  flat: true,
 
   read(value, sheet, path, errors) {
     const before = errors.length;
@@ -254,6 +255,7 @@ export const candidates: Operation<true> = {
     },
   },
   needs: [{ name: FILL, why: "the candidates of a cell are things of fill's box" }],
+  flat: true,
 
   read(value, sheet, path, errors) {
     const before = errors.length;
