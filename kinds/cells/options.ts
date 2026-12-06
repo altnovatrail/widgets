@@ -1,7 +1,8 @@
 // A task's options, "which of A to E": each option a scene of its own, the scene's operations with
-// the option's in place of those of the same name, as five strips of arrows from one start. The
-// scene's goal is read with each option's operations and tells off the scene, with no search,
-// whether the option leads to it; the one that does is the key. The learner answers by a tap on an
+// the option's in place of those of the same name, as five strips of arrows from one start, or a
+// picture, the sheet it shows, as five cards. The scene's goal is read with each option's
+// operations and tells off the scene, with no search, whether the option leads to it, or whether
+// its sheet shows what the scene's operations lead to; the one that does is the key. The learner answers by a tap on an
 // option, and trying one is a showing, not a move: the options are never played.
 import type { Json, Played } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
@@ -56,17 +57,28 @@ const id = (description: string): Schema => ({
   maxLength: maxIdLength,
 });
 
+/**
+ * A choice of anyOf that holds the member: named under properties beside required, as a strict
+ * validator asks of a required member.
+ */
+export const having = (member: string, description: string): Schema => ({
+  description,
+  properties: { [member]: { description: `The member ${member}.` } },
+  required: [member],
+});
+
 /** The parts of the kind's schema that options make: the scene's member, an option, a move, a state. */
 export const optionsSchema = {
   member: {
-    description: `A task's options, ${minOptions} to ${maxOptions}, each a scene of its own: the scene's operations with the option's in place of those of the same name. The goal, which tells off the scene whether an option leads to it, is read with each option's operations, and the one that leads there is the key; a tap chooses an option, and an option's operations are shown, never played.`,
+    description: `A task's options, ${minOptions} to ${maxOptions}, each a scene of its own: the scene's operations with the option's in place of those of the same name, or a picture, the sheet the option shows. The goal, which tells off the scene whether an option leads to it, or whether its sheet shows what the scene's operations lead to, is read with each option's operations, and the one that leads there is the key; a tap chooses an option, and an option's operations are shown, never played.`,
     type: "array",
     items: { description: "An option.", $ref: "#/$defs/option", unevaluatedProperties: false },
     minItems: minOptions,
     maxItems: maxOptions,
   },
   def: {
-    description: 'An option of the task, its part "option-<id>".',
+    description:
+      'An option of the task, its part "option-<id>": operations, a sheet it shows, or both.',
     type: "object",
     properties: {
       id: id("The option's ID, kebab-case, at most 12 characters, each once in the scene."),
@@ -76,8 +88,18 @@ export const optionsSchema = {
         $ref: "#/$defs/operations",
         unevaluatedProperties: false,
       },
+      sheet: {
+        description:
+          "The picture the option shows, a sheet of the scene's rows and columns, which a goal that reads pictures compares with what the scene's operations lead to.",
+        $ref: "#/$defs/sheet",
+        unevaluatedProperties: false,
+      },
     },
-    required: ["id", "operations"],
+    required: ["id"],
+    anyOf: [
+      having("operations", "An option that sets operations."),
+      having("sheet", "An option that shows a sheet."),
+    ],
   },
   move: id("A tap on an option, by its ID: the option chosen tapped again is let go."),
   state: {

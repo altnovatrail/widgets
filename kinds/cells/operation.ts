@@ -100,6 +100,17 @@ export interface Goal<Options = unknown> {
    * is asked.
    */
   fits?(sheet: Sheet, options: Options): { readonly fits: boolean; readonly witness: Witness };
+  /**
+   * Whether the sheet an option shows, of the scene's size, is what the scene's operations lead
+   * to as the goal asks, and what shows it: a goal that gives it stands beside options that are
+   * pictures, each option's sheet, in place of fits; or why the goal cannot compare that sheet,
+   * which the kind refuses at it. Only a scene that reads is asked.
+   */
+  fitsSheet?(
+    sheet: Sheet,
+    options: Options,
+    shown: Sheet,
+  ): { readonly fits: boolean; readonly witness: Witness } | { readonly refused: string };
 }
 
 /** What shows a key read off the scene, in the kind's own form. */

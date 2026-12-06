@@ -6,9 +6,9 @@
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import type { Registry, Schema } from "./operation.js";
-import { OPTION, optionsSchema } from "./options.js";
+import { having, OPTION, optionsSchema } from "./options.js";
 import { quartersSchema } from "./quarter.js";
-import { cellPattern, colors, maxFirst, maxSide } from "./sheet.js";
+import { cellPattern, colors, maxFirst, maxSide, signs } from "./sheet.js";
 import { nodePattern, sidePattern } from "./side.js";
 import { cellThingsSchema } from "./things.js";
 
@@ -26,7 +26,7 @@ const placeMarks = (description: string, def: string): Schema => ({
   propertyNames: { $ref: `#/$defs/${def}` },
   additionalProperties: {
     description: "The mark of the place.",
-    $ref: "#/$defs/mark",
+    $ref: "#/$defs/place-mark",
     unevaluatedProperties: false,
   },
 });
@@ -101,7 +101,7 @@ export function cellsSchema(registry: Registry): Schema {
     $id: schemaId(registry.version),
     title: "A scene of the widget kind cells",
     description:
-      "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       sheet: {
@@ -167,6 +167,39 @@ export function cellsSchema(registry: Registry): Schema {
           },
         },
         minProperties: 1,
+      },
+      "place-mark": {
+        description:
+          "What a node or a side carries: a cell's mark, or a sign beside it or alone, upright where it is neither turned nor mirrored.",
+        type: "object",
+        properties: {
+          color: { description: "A colour, by its name.", enum: [...colors] },
+          number: {
+            description: "A whole number written at the place.",
+            type: "integer",
+            minimum: Number.MIN_SAFE_INTEGER,
+            maximum: Number.MAX_SAFE_INTEGER,
+          },
+          sign: { description: "A sign, by its name.", enum: [...signs] },
+          turned: {
+            description:
+              "Quarter turns clockwise of the sign, after its mirror; upright where left out.",
+            type: "integer",
+            minimum: 0,
+            maximum: 3,
+          },
+          mirrored: {
+            description:
+              "Whether the sign is mirrored, its left and right changed, before its turn.",
+            type: "boolean",
+          },
+        },
+        anyOf: [
+          having("color", "A mark with a colour."),
+          having("number", "A mark with a number."),
+          having("sign", "A mark with a sign."),
+        ],
+        dependentRequired: { turned: ["sign"], mirrored: ["sign"] },
       },
       marks: {
         description:

@@ -1,6 +1,7 @@
 // The operations and goals of the kind cells. A new operation or goal is a module of its own,
 // listed here, with the next minor version: nothing else of the kind changes for it.
 import { bishop, bishopOn, bishopReach } from "./bishop.js";
+import { card, cardAs } from "./card.js";
 import { choose } from "./choose.js";
 import { thingCount } from "./count.js";
 import { counter, counterIn, counterMissed } from "./counter.js";
@@ -36,7 +37,7 @@ import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 import { tangram, tangramFill } from "./tangram.js";
 
 export const registry: Registry = {
-  version: "3.14",
+  version: "3.15",
   operations: [
     fold,
     paint,
@@ -53,6 +54,7 @@ export const registry: Registry = {
     choose,
     strip,
     tangram,
+    card,
   ],
   goals: [
     allPainted,
@@ -97,5 +99,6 @@ export const registry: Registry = {
     stripTo,
     tangramFill,
     colorMore,
+    cardAs,
   ],
 };

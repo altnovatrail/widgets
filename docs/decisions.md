@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R115.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R116.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2491,3 +2491,27 @@
 - the walk's stop met by the hops alone — a task asks a tap on the answer, which a hop cannot give.
 
 — *Consequence:* `kinds/expr/things.ts`; `kinds/expr/rules.ts`; `kinds/expr/walk.ts`; `kinds/expr/scene.ts`; `kinds/expr/kind.ts`; `kinds/expr/schema.ts`; `kinds/expr/expr.schema.json`; `kinds/expr/kind.test.ts`; `kinds/expr/rules.test.ts`; `kinds/expr/vectors/rules-*.json`; `kinds/expr/vectors/expr-rules-*.json`, `expr-walk-*.json`, `expr-things-invalid.json`; `scripts/package.test.ts`; `docs/architecture.md`.
+
+## A card turned and mirrored of `cells`
+
+**R115. A card that is turned or seen in a mirror is the whole sheet of `cells`, square, and an operation of its own, `card`: a move turns it a quarter clockwise, `{"turn": "clockwise"}`, or lays it as a mirror at an edge shows it, `{"mirror": "right"}`, and the state keeps how it lies, `"card": {"turn", "mirrored"}`, one of eight ways, the cells keeping their names; a sheet with walls, things or a table of numbers is no card, and no operation that plays on the cells stands beside it. A dot is a colour of a node, a sign — `sun`, a closed list — a mark of a node or a side with its own `turned` and `mirrored`. The goal `card_as {"turn" | "mirror"}` asks the card so laid. A task's option may show a sheet, `{"id", "sheet"}`, of the scene's size, in place of operations or beside them, and a goal tells such options by `fitsSheet` of the interface of a goal, in place of `fits`: an option fits where its sheet shows what the card shows so laid, its witness the places that differ. The schema is 3.15.**
+- **The card is the sheet.** Its squares are cells, its triangles quarters, a half two cells of one colour, a dot at a corner, an edge's middle or the centre a node's mark: each card of the eight tasks is a sheet the kind already reads, and a quarter turn of the cells is the one the goal of symmetry reads.
+- **The state keeps the lie, not the marks.** Turned marks in the state would need the quarters, nodes, sides and signs there too, which no other operation keeps; eight lies are the whole graph, and the picture of each is worked out from the scene's sheet.
+- **A sign keeps its own turn and mirror**, since a sun mirrored or turned back in an option is a trap only its figure tells, and the card's lie composes with it.
+- **Options as pictures.** An option of the card is a picture, not a move: of the five, some are the card turned or mirrored and some no lie of it at all, a dot left where the colours turned. A sheet is the one form that draws each, as the drawing draws the scene's, and the goal compares it with the card laid; a goal reads either sheets or operations, so an option of the other form, or operations beside a sheet, is refused, never silently ignored, as is an option's sheet the goal cannot compare.
+- **Nothing that plays on the cells beside the card.** Paint, a piece or a figure names the cells as they lie upright, so beside a card turned its moves and its member of the state would read another frame than the drawing lays; no task asks both.
+
+— *Why:* eight tasks of the topic `mirror-and-turn` of `olympiad-tasks-1` ask which of five pictures shows a card turned a quarter or a half clockwise, or seen in a mirror at its right or below it ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)): cards of four squares, of nine, of two halves and of four triangles, with dots at corners and edges and a sun that turns or mirrors with the card. The solutions say what goes where — "the dot goes from the top left to the bottom right" —, which is a turn of the card's places, and its technique is acting it out, so the learner turns the card and taps the option that shows it. The tasks of sheets on each other ask a picture among options too, so the option's sheet serves them.
+
+— *Rejected:*
+- the card as a thing of parts, beside the sheet — the quarters, the nodes and their marks are the sheet's already, and a thing would read them anew;
+- a turn and a mirror that rewrite the marks in the state — the quarters, the nodes' and sides' marks and the signs are the sheet's, which no state holds;
+- an option that names a lie of the card, `{"turn": 2}` — two of the five pictures of a task are no lie of the card;
+- an option's picture as a parameter of the card operation, `shows` — the scene's own card would take it too, and the sheets on each other need the same form;
+- the marks of an option only, in place of a whole sheet — the drawing draws a sheet, and a sheet of other walls or holes is one form more later;
+- a mirror at the left and at the top tried as moves — they reach the states the right and the bottom do;
+- an anticlockwise turn — the tasks turn clockwise, and three quarters are the turn back;
+- a sign on a cell — the tasks' signs stand at an edge, and a cell's mark is its paint, which the state keeps;
+- paint and the other operations beside the card, their cells named as the card lies — every operation would read the lie, for no task.
+
+— *Consequence:* `kinds/cells/card.ts`; `kinds/cells/card.test.ts`; `kinds/cells/sheet.ts`; `kinds/cells/kind.ts`; `kinds/cells/operation.ts`; `kinds/cells/options.ts`; `kinds/cells/schema.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cut.test.ts`; `kinds/cells/vectors/mirror-and-turn-*.json`; `kinds/cells/vectors/card-*.json`; `kinds/cells/vectors/options-invalid.json`, `-sheet-strip.json`; `drawing/cells/sample.ts`; `docs/architecture.md`; `run/DEBT.md`.

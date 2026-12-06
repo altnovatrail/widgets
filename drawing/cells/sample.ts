@@ -67,7 +67,7 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  * author's page still lay such a vector, as a sheet with none of them. Both lists are empty once
  * the drawing draws every operation of the registry and every member of the sheet.
  */
-export const UNDRAWN: readonly string[] = ["choose", "strip", "tangram"];
+export const UNDRAWN: readonly string[] = ["choose", "strip", "tangram", "card"];
 export const UNDRAWN_MEMBERS: readonly string[] = [
   "things",
   "holds",
@@ -77,15 +77,22 @@ export const UNDRAWN_MEMBERS: readonly string[] = [
 /** The members of a scene beside its sheet, operations and goal that the drawing does not draw yet. */
 export const UNDRAWN_SCENE: readonly string[] = ["options"];
 
+/** Whether marks of nodes or sides hold a sign, which the drawing does not draw yet. */
+const signed = (marks: unknown): boolean =>
+  Object.values(members(marks)).some((mark) => members(mark).sign !== undefined);
+
 /**
- * Whether the drawing draws every operation the vector's scene allows, every member of its sheet
- * and every member of the scene.
+ * Whether the drawing draws every operation the vector's scene allows, every member of its sheet,
+ * every mark of a node or a side, and every member of the scene.
  */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
   const scene = members(vector.scene);
+  const sheet = members(scene.sheet);
   return (
     Object.keys(members(scene.operations)).every((name) => !UNDRAWN.includes(name)) &&
-    Object.keys(members(scene.sheet)).every((name) => !UNDRAWN_MEMBERS.includes(name)) &&
+    Object.keys(sheet).every((name) => !UNDRAWN_MEMBERS.includes(name)) &&
+    !signed(sheet.node_marks) &&
+    !signed(sheet.side_marks) &&
     Object.keys(scene).every((name) => !UNDRAWN_SCENE.includes(name))
   );
 };

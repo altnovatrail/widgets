@@ -38,6 +38,23 @@ export interface Mark {
   readonly number?: number;
 }
 
+/** The signs a node or a side may carry, by name: the drawing gives each its figure. */
+export const signs = ["sun"] as const;
+export type Sign = (typeof signs)[number];
+
+/**
+ * What a node or a side carries: a cell's mark, or a sign beside it or alone, drawn upright but
+ * where it is mirrored, its left and right changed, and then turned by quarters clockwise, as a
+ * card turned or seen in a mirror shows it.
+ */
+export interface PlaceMark extends Mark {
+  readonly sign?: Sign;
+  /** Quarter turns clockwise, 1 to 3; upright where absent. */
+  readonly turned?: number;
+  /** Whether the sign is mirrored before it is turned; never false, left out instead. */
+  readonly mirrored?: true;
+}
+
 export interface Sheet {
   readonly rows: number;
   readonly cols: number;
@@ -48,9 +65,9 @@ export interface Sheet {
   /** The marks the scene gives its cells. */
   readonly marks: ReadonlyMap<number, Mark>;
   /** The marks the scene gives nodes of the grid, by their names; none where it gives none. */
-  readonly nodeMarks?: ReadonlyMap<string, Mark>;
+  readonly nodeMarks?: ReadonlyMap<string, PlaceMark>;
   /** The marks the scene gives sides of cells, by their names; none where it gives none. */
-  readonly sideMarks?: ReadonlyMap<string, Mark>;
+  readonly sideMarks?: ReadonlyMap<string, PlaceMark>;
   /**
    * The number of the first cell, A1, where the sheet is a table of numbers: each cell holds the
    * number after the one before it in reading order, a hole too, though nothing lies on it.
@@ -183,6 +200,16 @@ export function readMark(value: unknown, path: string, errors: SceneError[]): Ma
     errors.push({ path, message: "a colour, a number, or both" });
     return undefined;
   }
+  return readColorNumber(o, path, errors, before);
+}
+
+/** The colour and the number of a mark read as an object; undefined where errors came since before. */
+function readColorNumber(
+  o: Readonly<Record<string, unknown>>,
+  path: string,
+  errors: SceneError[],
+  before: number,
+): Mark | undefined {
   const color =
     o.color === undefined
       ? undefined
@@ -203,6 +230,52 @@ export function readMark(value: unknown, path: string, errors: SceneError[]): Ma
     return undefined;
   }
   return { ...(color === undefined ? {} : { color }), ...(number === undefined ? {} : { number }) };
+}
+
+/**
+ * A node's or a side's mark: a cell's, or a sign with it or alone, turned 0 to 3 quarters and
+ * mirrored or not, which only a sign may be.
+ */
+export function readPlaceMark(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): PlaceMark | undefined {
+  const before = errors.length;
+  const o = object(value, path, errors, [], ["color", "number", "sign", "turned", "mirrored"]);
+  if (o === undefined) {
+    return undefined;
+  }
+  if (o.color === undefined && o.number === undefined && o.sign === undefined) {
+    errors.push({ path, message: "a colour, a number, a sign, or more than one" });
+    return undefined;
+  }
+  const sign =
+    o.sign === undefined
+      ? undefined
+      : (string(o.sign, pointer(path, "sign"), errors, signs, `one of ${signs.join(", ")}`) as
+          | Sign
+          | undefined);
+  const turned =
+    o.turned === undefined ? 0 : integer(o.turned, pointer(path, "turned"), errors, 0, 3);
+  if (o.mirrored !== undefined && typeof o.mirrored !== "boolean") {
+    errors.push({ path: pointer(path, "mirrored"), message: "true or false" });
+  }
+  for (const member of ["turned", "mirrored"]) {
+    if (o[member] !== undefined && o.sign === undefined) {
+      errors.push({ path: pointer(path, member), message: "only a sign is turned or mirrored" });
+    }
+  }
+  const mark = readColorNumber(o, path, errors, before);
+  if (mark === undefined) {
+    return undefined;
+  }
+  return {
+    ...mark,
+    ...(sign === undefined ? {} : { sign }),
+    ...(turned === 0 || turned === undefined ? {} : { turned }),
+    ...(o.mirrored === true ? { mirrored: true as const } : {}),
+  };
 }
 
 /**
@@ -396,12 +469,12 @@ function readPlaceMarks(
   path: string,
   errors: SceneError[],
   places: { readonly pattern: RegExp; readonly what: string; on(name: string): boolean },
-): ReadonlyMap<string, Mark> {
-  const marks = new Map<string, Mark>();
+): ReadonlyMap<string, PlaceMark> {
+  const marks = new Map<string, PlaceMark>();
   const members = value === undefined ? {} : (map(value, path, errors) ?? {});
   for (const [name, item] of Object.entries(members)) {
     const at = pointer(path, name);
-    const mark = readMark(item, at, errors);
+    const mark = readPlaceMark(item, at, errors);
     if (string(name, at, errors, places.pattern, places.what) === undefined) continue;
     if (!places.on(name)) {
       errors.push({ path: at, message: "off the sheet, or beside holes alone: a mark on nothing" });

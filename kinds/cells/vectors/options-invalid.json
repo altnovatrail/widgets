@@ -1,5 +1,5 @@
 {
-  "description": "Options the kind refuses: an ID not in kebab-case, one named twice, an option with no operations, an operation the kind lacks, and a strip from a cell off the sheet. An option that does not read has its own errors alone: the goal is not read with it.",
+  "description": "Options the kind refuses: an ID not in kebab-case, one named twice, an option that sets no operations and shows no sheet, an operation the kind lacks, and a strip from a cell off the sheet. An option that does not read has its own errors alone: the goal is not read with it.",
   "scene": {
     "sheet": {
       "rows": 1,
@@ -72,7 +72,7 @@
       },
       {
         "path": "/options/3",
-        "message": "the member \"operations\" is missing"
+        "message": "an option sets operations, shows a sheet, or both"
       },
       {
         "path": "/options/4/operations/fly",

@@ -115,7 +115,7 @@ describe("the nodes and sides of the grid", () => {
         path: "/sheet/node_marks/v9:h0",
         message: "off the sheet, or beside holes alone: a mark on nothing",
       },
-      { path: "/sheet/node_marks/A1", message: "a colour, a number, or both" },
+      { path: "/sheet/node_marks/A1", message: "a colour, a number, a sign, or more than one" },
       { path: "/sheet/node_marks/A1", message: "a node's name, as v1:h1" },
       { path: "/sheet/side_marks/v0:A/color", message: "one of red, blue, green, yellow" },
       {

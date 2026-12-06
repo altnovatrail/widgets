@@ -102,6 +102,12 @@ describe("what a vector draws", () => {
     expect(isDrawn({ scene: { sheet: { rows: 1, cols: 2 }, operations: { choose: {} } } })).toBe(
       false,
     );
+    const marked = (member: string, mark: unknown) => ({
+      scene: { sheet: { rows: 2, cols: 2, [member]: { "v1:h1": mark } }, operations: {} },
+    });
+    expect(isDrawn(marked("node_marks", { color: "red" }))).toBe(true);
+    expect(isDrawn(marked("node_marks", { sign: "sun" }))).toBe(false);
+    expect(isDrawn(marked("side_marks", { color: "red", sign: "sun" }))).toBe(false);
     const start = { state: { marks: {}, chosen: null } };
     const choose = { sheet, operations: { choose: {} } };
     expect(things({ scene: choose, start, sequences: [] }).size).toBe(0);

@@ -1,0 +1,285 @@
+{
+  "description": "A card of 2 by 2, A1 red, a number on B2, a quarter of A2 blue, a sun on the middle of the top edge and a dot on the side between A1 and B1, to be laid as three quarter turns show it. The moves the rules refuse: no turn or mirror, a turn the other way, a mirror at no edge, a turn and a mirror at once. Three turns lay it so; a mirror at the left and one at the top make a half turn, and the mirror at the top then makes the mirror at the right again. The fewest moves are 3: no two moves, of turns and mirrors, lay it so.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "B2": {
+          "number": 7
+        }
+      },
+      "quarter_colors": {
+        "A2:top": "blue"
+      },
+      "node_marks": {
+        "v1:h0": {
+          "sign": "sun"
+        }
+      },
+      "side_marks": {
+        "h1:1": {
+          "color": "green"
+        }
+      }
+    },
+    "operations": {
+      "card": {}
+    },
+    "goal": {
+      "card_as": {
+        "turn": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "B2": {
+          "number": 7
+        }
+      },
+      "card": {
+        "turn": 0,
+        "mirrored": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "card": {}
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "anticlockwise"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "card": {
+            "mirror": "middle"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise",
+            "mirror": "right"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "number": 7
+            }
+          },
+          "card": {
+            "turn": 1,
+            "mirrored": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "number": 7
+            }
+          },
+          "card": {
+            "turn": 2,
+            "mirrored": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "number": 7
+            }
+          },
+          "card": {
+            "turn": 3,
+            "mirrored": false
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "number": 7
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": false
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "card": {
+            "mirror": "left"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "number": 7
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": true
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "card": {
+            "mirror": "top"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "number": 7
+            }
+          },
+          "card": {
+            "turn": 2,
+            "mirrored": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "card": {
+            "mirror": "top"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "number": 7
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": true
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "card": {
+            "turn": "clockwise"
+          }
+        },
+        {
+          "card": {
+            "turn": "clockwise"
+          }
+        },
+        {
+          "card": {
+            "turn": "clockwise"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {
+          "A1": {
+            "color": "red"
+          },
+          "B2": {
+            "number": 7
+          }
+        },
+        "card": {
+          "turn": 3,
+          "mirrored": false
+        }
+      }
+    ]
+  }
+}

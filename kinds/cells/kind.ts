@@ -1,6 +1,6 @@
 // The kind cells, assembled from a registry of operations and goals: a scene is a sheet, the
 // operations it allows with their parameters, at most one goal, and a task's options, each the
-// scene with operations of its own. A move names one operation, which plays it by its own rules,
+// scene with operations of its own, or a picture, the sheet it shows. A move names one operation, which plays it by its own rules,
 // or taps an option; the kind only reads the sheet and the options and dispatches.
 import { array, isObject, map, object, pointer } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
@@ -45,10 +45,19 @@ interface ReadOps {
   readonly named: ReadonlySet<string>;
 }
 
-/** An option as read: its ID, the operations its scene allows, and whether it read with no error. */
+/**
+ * An option as read: its ID, where it stands in the scene, the operations its scene allows, the
+ * sheet it shows where it gives one, and whether it read with no error.
+ */
 interface ReadOption {
   readonly id: string;
+  readonly at: string;
   readonly allows: ReadonlyMap<string, unknown>;
+  /** Whether the option sets operations, read or not. */
+  readonly sets: boolean;
+  /** Whether the option gives a sheet, read or not. */
+  readonly shows: boolean;
+  readonly sheet?: Sheet;
   readonly ok: boolean;
 }
 
@@ -183,9 +192,30 @@ export function cellsKind(
     };
   };
 
+  /** The sheet an option shows, of the scene's sheet's size, or undefined with its errors. */
+  const readShown = (
+    value: unknown,
+    at: string,
+    sheet: Sheet | undefined,
+    errors: SceneError[],
+  ): Sheet | undefined => {
+    const path = pointer(at, "sheet");
+    const shown = readSheet(value, path, errors);
+    if (shown === undefined || sheet === undefined) return undefined;
+    if (shown.rows !== sheet.rows || shown.cols !== sheet.cols) {
+      errors.push({
+        path,
+        message: `a sheet of ${shown.rows} × ${shown.cols}: an option shows the scene's sheet, of ${sheet.rows} × ${sheet.cols}`,
+      });
+      return undefined;
+    }
+    return shown;
+  };
+
   /**
    * The scene's options, each by its ID with the operations its scene allows — the scene's, the
-   * option's in place of those of the same name —, or undefined where they are no list.
+   * option's in place of those of the same name — and the sheet it shows, of the scene's size, or
+   * undefined where they are no list. An option sets operations, shows a sheet, or both.
    */
   const readOptions = (
     value: unknown,
@@ -200,10 +230,13 @@ export function cellsKind(
     list.forEach((item, i) => {
       const at = pointer("/options", i);
       const before = errors.length;
-      const o = object(item, at, errors, ["id", "operations"]);
+      const o = object(item, at, errors, ["id"], ["operations", "sheet"]);
       if (o === undefined) {
-        read.push({ id: "", allows: own.allows, ok: false });
+        read.push({ id: "", at, allows: own.allows, sets: false, shows: false, ok: false });
         return;
+      }
+      if (o.operations === undefined && o.sheet === undefined) {
+        errors.push({ path: at, message: "an option sets operations, shows a sheet, or both" });
       }
       const id = typeof o.id === "string" && isOptionId(o.id) ? o.id : undefined;
       if (id === undefined) {
@@ -214,9 +247,21 @@ export function cellsKind(
       } else if (read.some((option) => option.id === id)) {
         errors.push({ path: pointer(at, "id"), message: "an option named twice" });
       }
-      const ops = readOperations(o.operations, pointer(at, "operations"), sheet, errors, besides);
-      const allows = new Map([...own.allows, ...ops.allows]);
-      read.push({ id: id ?? "", allows, ok: errors.length === before });
+      const ops =
+        o.operations === undefined
+          ? undefined
+          : readOperations(o.operations, pointer(at, "operations"), sheet, errors, besides);
+      const allows = new Map([...own.allows, ...(ops?.allows ?? [])]);
+      const shown = o.sheet === undefined ? undefined : readShown(o.sheet, at, sheet, errors);
+      read.push({
+        id: id ?? "",
+        at,
+        allows,
+        sets: o.operations !== undefined,
+        shows: o.sheet !== undefined,
+        ...(shown === undefined ? {} : { sheet: shown }),
+        ok: errors.length === before,
+      });
     });
     return read;
   };
@@ -237,7 +282,7 @@ export function cellsKind(
     if (goalValue === undefined) return { goal: null, options: { ids } };
     const named = isObject(goalValue) ? Object.keys(goalValue) : [];
     const found = named.length === 1 ? goals.get(named[0] as string) : undefined;
-    if (found !== undefined && found.fits === undefined) {
+    if (found !== undefined && found.fits === undefined && found.fitsSheet === undefined) {
       errors.push({
         path: pointer("/goal", found.name),
         message:
@@ -245,12 +290,45 @@ export function cellsKind(
       });
       return { goal: null };
     }
+    // A goal tells options apart by the sheets they show, or by their operations, never both.
+    const bySheet = found?.fitsSheet !== undefined;
+    const mismatched: SceneError[] = [];
+    for (const option of found === undefined ? [] : read.filter((o) => o.ok)) {
+      if (bySheet && !option.shows) {
+        mismatched.push({
+          path: option.at,
+          message: `the goal ${found?.name} tells an option by the sheet it shows, and this one shows none`,
+        });
+      } else if (bySheet && option.sets) {
+        mismatched.push({
+          path: pointer(option.at, "operations"),
+          message: `the goal ${found?.name} tells an option by the sheet it shows, and plays none of its operations`,
+        });
+      } else if (!bySheet && option.shows) {
+        mismatched.push({
+          path: pointer(option.at, "sheet"),
+          message: `the goal ${found?.name} tells an option by its operations and reads no sheet it shows`,
+        });
+      }
+    }
+    if (mismatched.length > 0) {
+      errors.push(...mismatched);
+      // The goal's own errors still show, read with the first option's operations.
+      readWith(read[0]?.allows ?? new Map(), errors);
+      return { goal: null };
+    }
     // An option that does not read has its own errors alone, as an operation does.
     const each = read
       .filter((option) => option.ok)
       .map((option) => {
         const errs: SceneError[] = [];
-        return { id: option.id, goal: readWith(option.allows, errs), errs };
+        return {
+          id: option.id,
+          at: option.at,
+          goal: readWith(option.allows, errs),
+          errs,
+          shown: option.sheet,
+        };
       });
     const text = (e: SceneError) => `${e.path} ${e.message}`;
     // An error is every option's only where every option reads and gives it.
@@ -268,8 +346,17 @@ export function cellsKind(
         }
       }
     }
-    const told = each.flatMap(({ id, goal }) => {
-      const fits = sheet === undefined ? undefined : goal?.goal.fits?.(sheet, goal.options);
+    const told = each.flatMap(({ id, at, goal, shown }) => {
+      const fits =
+        sheet === undefined || goal === null
+          ? undefined
+          : shown === undefined
+            ? goal.goal.fits?.(sheet, goal.options)
+            : goal.goal.fitsSheet?.(sheet, goal.options, shown);
+      if (fits !== undefined && "refused" in fits) {
+        errors.push({ path: pointer(at, "sheet"), message: fits.refused });
+        return [];
+      }
       return goal === null || fits === undefined ? [] : [{ id, goal, ...fits }];
     });
     if (told.length < read.length) return { goal: null };

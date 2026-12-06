@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.14/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.15/cells.schema.json",
   "title": "A scene of the widget kind cells",
-  "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "sheet": {
@@ -16,7 +16,7 @@
       "unevaluatedProperties": false
     },
     "options": {
-      "description": "A task's options, 2 to 10, each a scene of its own: the scene's operations with the option's in place of those of the same name. The goal, which tells off the scene whether an option leads to it, is read with each option's operations, and the one that leads there is the key; a tap chooses an option, and an option's operations are shown, never played.",
+      "description": "A task's options, 2 to 10, each a scene of its own: the scene's operations with the option's in place of those of the same name, or a picture, the sheet the option shows. The goal, which tells off the scene whether an option leads to it, or whether its sheet shows what the scene's operations lead to, is read with each option's operations, and the one that leads there is the key; a tap chooses an option, and an option's operations are shown, never played.",
       "type": "array",
       "items": {
         "description": "An option.",
@@ -763,6 +763,30 @@
             "colors"
           ],
           "unevaluatedProperties": false
+        },
+        "card_as": {
+          "description": "The card lies as a turn the way clock hands go, or a mirror at an edge, shows it; one of the two. Beside a task's options, each a picture of the card by the sheet it shows, the option that shows the card so laid is the key. The scene allows the operation card.",
+          "type": "object",
+          "properties": {
+            "turn": {
+              "description": "Quarter turns clockwise: 1 a quarter, 2 a half, 3 three quarters.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "mirror": {
+              "description": "The edge of the card a mirror stands at.",
+              "enum": [
+                "top",
+                "right",
+                "bottom",
+                "left"
+              ]
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -1240,6 +1264,11 @@
             "set"
           ],
           "unevaluatedProperties": false
+        },
+        "card": {
+          "description": "The whole sheet as a square card on the table, turned a quarter the way clock hands go or seen in a mirror at an edge; its cells keep their names, and its marks, quarters, holes, nodes and sides move with it. The sheet holds no wall, thing or table of numbers.",
+          "type": "object",
+          "unevaluatedProperties": false
         }
       },
       "allOf": [
@@ -1293,11 +1322,266 @@
               "rectangle"
             ]
           }
+        },
+        {
+          "description": "Not card and fold together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "fold": {
+                "description": "The operation fold."
+              }
+            },
+            "required": [
+              "card",
+              "fold"
+            ]
+          }
+        },
+        {
+          "description": "Not card and paint together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "paint": {
+                "description": "The operation paint."
+              }
+            },
+            "required": [
+              "card",
+              "paint"
+            ]
+          }
+        },
+        {
+          "description": "Not card and step together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "step": {
+                "description": "The operation step."
+              }
+            },
+            "required": [
+              "card",
+              "step"
+            ]
+          }
+        },
+        {
+          "description": "Not card and knight together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "knight": {
+                "description": "The operation knight."
+              }
+            },
+            "required": [
+              "card",
+              "knight"
+            ]
+          }
+        },
+        {
+          "description": "Not card and bishop together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "bishop": {
+                "description": "The operation bishop."
+              }
+            },
+            "required": [
+              "card",
+              "bishop"
+            ]
+          }
+        },
+        {
+          "description": "Not card and paper together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "paper": {
+                "description": "The operation paper."
+              }
+            },
+            "required": [
+              "card",
+              "paper"
+            ]
+          }
+        },
+        {
+          "description": "Not card and counter together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "counter": {
+                "description": "The operation counter."
+              }
+            },
+            "required": [
+              "card",
+              "counter"
+            ]
+          }
+        },
+        {
+          "description": "Not card and sieve together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "sieve": {
+                "description": "The operation sieve."
+              }
+            },
+            "required": [
+              "card",
+              "sieve"
+            ]
+          }
+        },
+        {
+          "description": "Not card and path together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "path": {
+                "description": "The operation path."
+              }
+            },
+            "required": [
+              "card",
+              "path"
+            ]
+          }
+        },
+        {
+          "description": "Not card and cut together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "cut": {
+                "description": "The operation cut."
+              }
+            },
+            "required": [
+              "card",
+              "cut"
+            ]
+          }
+        },
+        {
+          "description": "Not card and polyomino together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "polyomino": {
+                "description": "The operation polyomino."
+              }
+            },
+            "required": [
+              "card",
+              "polyomino"
+            ]
+          }
+        },
+        {
+          "description": "Not card and rectangle together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "rectangle": {
+                "description": "The operation rectangle."
+              }
+            },
+            "required": [
+              "card",
+              "rectangle"
+            ]
+          }
+        },
+        {
+          "description": "Not card and choose together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "card",
+              "choose"
+            ]
+          }
+        },
+        {
+          "description": "Not card and strip together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "strip": {
+                "description": "The operation strip."
+              }
+            },
+            "required": [
+              "card",
+              "strip"
+            ]
+          }
+        },
+        {
+          "description": "Not card and tangram together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "tangram": {
+                "description": "The operation tangram."
+              }
+            },
+            "required": [
+              "card",
+              "tangram"
+            ]
+          }
         }
       ]
     },
     "option": {
-      "description": "An option of the task, its part \"option-<id>\".",
+      "description": "An option of the task, its part \"option-<id>\": operations, a sheet it shows, or both.",
       "type": "object",
       "properties": {
         "id": {
@@ -1310,11 +1594,39 @@
           "description": "The operations the option sets, each by its name with its parameters, in place of the scene's of the same name.",
           "$ref": "#/$defs/operations",
           "unevaluatedProperties": false
+        },
+        "sheet": {
+          "description": "The picture the option shows, a sheet of the scene's rows and columns, which a goal that reads pictures compares with what the scene's operations lead to.",
+          "$ref": "#/$defs/sheet",
+          "unevaluatedProperties": false
         }
       },
       "required": [
-        "id",
-        "operations"
+        "id"
+      ],
+      "anyOf": [
+        {
+          "description": "An option that sets operations.",
+          "properties": {
+            "operations": {
+              "description": "The member operations."
+            }
+          },
+          "required": [
+            "operations"
+          ]
+        },
+        {
+          "description": "An option that shows a sheet.",
+          "properties": {
+            "sheet": {
+              "description": "The member sheet."
+            }
+          },
+          "required": [
+            "sheet"
+          ]
+        }
       ]
     },
     "cell": {
@@ -1353,6 +1665,86 @@
         }
       },
       "minProperties": 1
+    },
+    "place-mark": {
+      "description": "What a node or a side carries: a cell's mark, or a sign beside it or alone, upright where it is neither turned nor mirrored.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "A colour, by its name.",
+          "enum": [
+            "red",
+            "blue",
+            "green",
+            "yellow"
+          ]
+        },
+        "number": {
+          "description": "A whole number written at the place.",
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "sign": {
+          "description": "A sign, by its name.",
+          "enum": [
+            "sun"
+          ]
+        },
+        "turned": {
+          "description": "Quarter turns clockwise of the sign, after its mirror; upright where left out.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "mirrored": {
+          "description": "Whether the sign is mirrored, its left and right changed, before its turn.",
+          "type": "boolean"
+        }
+      },
+      "anyOf": [
+        {
+          "description": "A mark with a colour.",
+          "properties": {
+            "color": {
+              "description": "The member color."
+            }
+          },
+          "required": [
+            "color"
+          ]
+        },
+        {
+          "description": "A mark with a number.",
+          "properties": {
+            "number": {
+              "description": "The member number."
+            }
+          },
+          "required": [
+            "number"
+          ]
+        },
+        {
+          "description": "A mark with a sign.",
+          "properties": {
+            "sign": {
+              "description": "The member sign."
+            }
+          },
+          "required": [
+            "sign"
+          ]
+        }
+      ],
+      "dependentRequired": {
+        "turned": [
+          "sign"
+        ],
+        "mirrored": [
+          "sign"
+        ]
+      }
     },
     "marks": {
       "description": "The marks of cells, each by the cell's name; a cell with no mark is left out.",
@@ -1444,7 +1836,7 @@
           },
           "additionalProperties": {
             "description": "The mark of the place.",
-            "$ref": "#/$defs/mark",
+            "$ref": "#/$defs/place-mark",
             "unevaluatedProperties": false
           }
         },
@@ -1456,7 +1848,7 @@
           },
           "additionalProperties": {
             "description": "The mark of the place.",
-            "$ref": "#/$defs/mark",
+            "$ref": "#/$defs/place-mark",
             "unevaluatedProperties": false
           }
         },
@@ -2173,6 +2565,28 @@
           "maxProperties": 1,
           "unevaluatedProperties": false
         },
+        "card": {
+          "description": "The card turned a quarter clockwise, or seen in a mirror at an edge.",
+          "type": "object",
+          "properties": {
+            "turn": {
+              "description": "A quarter turn the way clock hands go.",
+              "const": "clockwise"
+            },
+            "mirror": {
+              "description": "The edge a mirror stands at: at the left or the right, left and right change; at the top or the bottom, top and bottom.",
+              "enum": [
+                "top",
+                "right",
+                "bottom",
+                "left"
+              ]
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        },
         "option": {
           "description": "A tap on an option, by its ID: the option chosen tapped again is let go.",
           "type": "string",
@@ -2364,6 +2778,27 @@
             "minItems": 1,
             "uniqueItems": true
           }
+        },
+        "card": {
+          "description": "How the card lies: the scene's card mirrored, left and right changed, where mirrored, then turned so many quarters clockwise.",
+          "type": "object",
+          "properties": {
+            "turn": {
+              "description": "Quarter turns clockwise, after the mirror.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "mirrored": {
+              "description": "Whether the card is mirrored, left and right changed.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "turn",
+            "mirrored"
+          ],
+          "unevaluatedProperties": false
         },
         "option": {
           "description": "The option chosen, or null where none is; only where the scene has options.",

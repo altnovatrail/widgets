@@ -1,0 +1,33 @@
+{
+  "description": "A card the kind refuses: a sheet of 2 by 3, which a quarter turn lays off itself, and a goal that asks a turn and a mirror at once.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3
+    },
+    "operations": {
+      "card": {}
+    },
+    "goal": {
+      "card_as": {
+        "turn": 2,
+        "mirror": "right"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/card",
+        "message": "a sheet of 2 × 3: a card is square, so a quarter turn lays it on itself"
+      },
+      {
+        "path": "/goal/card_as",
+        "message": "a turn or a mirror, one of the two"
+      }
+    ]
+  }
+}
