@@ -37,6 +37,9 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 });
 
 const slow = { timeout: 60_000 };
+// Opens every scene vector in Chromium and taps each target of it: about a minute there on a
+// lightly loaded host, so the minute of the file's other slow tests would fail it on a busy one.
+const everyVector = { timeout: 180_000 };
 const start = { painted: {}, chosen: null, eye: null };
 
 bundleInEngines("solids", (on) => {
@@ -57,7 +60,7 @@ bundleInEngines("solids", (on) => {
 
   test(
     "gives every square, place and thing a tap makes a move on 24 by 24, on every scene vector the engine plays",
-    slow,
+    everyVector,
     async () => {
       for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
         const ready = await open(vector.scene, { seed: vector.seed });
