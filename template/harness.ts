@@ -28,8 +28,8 @@ export const ENGINES = ["chromium", "webkit", "firefox"] as const;
 export type Engine = (typeof ENGINES)[number];
 
 /**
- * The engines a run takes, from the environment's ENGINES, a list by commas: ci-test takes
- * Chromium and ci-engines WebKit and Firefox, so that CI runs them side by side; without it, all
+ * The engines a run takes, from the environment's ENGINES, a list by commas: each check with the
+ * browsers sets its one, so that CI runs the engines side by side, a job each; without it, all
  * three.
  */
 export function engines(

@@ -467,6 +467,37 @@ As the script prints it — the frames in flight below upright, past upright, at
 - Dealt by their place in the list, a few long vectors — `path-maze.json`, 62 s in WebKit and Firefox together, `route-par-56-d3-3.json` 44 s, `polyomino-grid-56-d3-4.json` 42 s, `fold-4x4-a1.json` 41 s — fell into two of the four files, which took 193 and 173 s against 114 and 115; dealt by weight, a vector's moves and the openings of its sequences, the four took 143–162 s.
 - WebKit's and Firefox's time is now that of their slowest file, the drawing's other tests among them, 161 s: a fifth file of vectors would leave it as it is.
 
+### 5.3. The tests in the browsers at a job's limit of time in CI
+
+**The measurement.** The logs of the jobs "TypeScript / engines" and "TypeScript / test" of the workflow CI on the pull request of the epic E6, read by `gh run view --job <id> --log`, 2026-12-06, where Vitest prints each file's time and each test's: the run on the commit `12574e8`, both jobs green, and the run on `810b82b`, whose job of the engines GitHub cancelled at its limit of 20 minutes. Six kinds have a drawing then — `cells`, `line`, `cards`, `balance`, `solids`, `expr` —, and `ci-engines` runs every file of the tests in the browsers in WebKit and in Firefox, `ci-test` in Chromium beside the tests in Node. The runner is GitHub's `ubuntu-24.04` of four processors, on which Vitest runs three files at once; the tools are those `package-lock.json` and `.devcontainer/Dockerfile` pin at the commit. Then, on the machine of measurements 5.1, with two other sessions at work on it and one run with the browsers at a time: `ci-engines` of `12574e8` with `--reporter=verbose`, Vitest's 19 workers; and, with the tests dealt among four checks, each in one engine — `ci-test`, Chromium without the shares of the scene vectors; `ci-vectors`, the shares in Chromium; `ci-engines`, WebKit; `ci-firefox`, Firefox —, WebKit's check on four of the machine's processors alone, by `taskset`, two compact cores with both threads of each, as the runner has two cores with two threads each, with the share of those four that was busy read from `/proc/stat` before and after; and `just ci` once, its `coverage/lcov.info` compared line by line with the report that the job "TypeScript / test" of `12574e8` kept as its artifact.
+
+| Job, commit | The job | Its recipe, s | Vitest's `Duration`, s | Files | The files' times together, s |
+|---|---|---|---|---|---|
+| "TypeScript / engines", `12574e8` | 18 min 42 s | 1,045 | 1,041 | 36 | 3,044 |
+| "TypeScript / test", `12574e8` | 14 min 44 s | 830 | 825 | 196, of them 36 of the browsers | 2,323, of them 2,179 the browsers' |
+| "TypeScript / engines", `810b82b` | cancelled at 20 min | 1,145 until then | — | 35 of 36 done | 3,329 |
+
+| The tests' time at `12574e8`, s | Chromium, in `ci-test` | WebKit | Firefox |
+|---|---|---|---|
+| the shares of the scene vectors, 14 files | 1,284 | 671 | 603 |
+| each kind's test that opens every scene vector for its targets, 5 tests | 162 | 165 | 158 |
+| the other tests of the drawings | 176 | 160 | 160 |
+| the lessons of the test host, 11 tests | 286 | 266 | 258 |
+| spec's conformance tests | 79 | 77 | 84 |
+| the test host's other scenarios | 161 | 158 | 161 |
+| all | 2,148 | 1,497 | 1,424 |
+
+- The time is the tests' own: Vitest's `Duration` is all but 4–5 s of a recipe, and a job adds about a minute to its recipe — the checkout and the toolchain image from the cache. Three files at once: the files' times together, over three, are 1,015 s of the engines' 1,041 and 774 s of the 825 of `ci-test`.
+- A test takes the same time in each engine, and on the runner what it takes here: the eleven lessons 286, 266 and 258 s; and here, 19 files at once, WebKit's and Firefox's tests took 1,537 and 1,501 s in a run of 287 s, against 1,497 and 1,424 s on the runner. The tests are waits, as measurements 5.1 found: a run is as long as its files together over the files it runs at once.
+- A runner's speed varies: on `810b82b` each file of more than half a minute that the green run before it, on `49180f1`, holds too took 6–26% longer than there, the five of `cells` 16–23% — `drawing/cells/vectors-2.engines.test.ts` 263 s against 214 —, and the 35 files done took 3,329 s before the limit, where `49180f1` took 2,825 s for its 34 and 17 min 19 s the job.
+- By kind, the files of WebKit and Firefox together: `cells` 1,079 s, `line` 597, `solids` 335, `cards` 327, `balance` 244, `expr` 147, and the test host's own with spec's cases 310. A kind beside `cells` and `line` is two to three minutes of tests in each engine.
+- Chromium's shares are 1,295 s of the 2,179 s of its files in the browsers.
+- The test that opens every scene vector for its targets is a ninth of WebKit's time and of Firefox's; dealt, it opens beyond Chromium the samples of its five kinds, 54 of their 415 vectors, a seventh to an eleventh of a kind's.
+- Dealt among the four checks, by the figures of `12574e8` at three files at once and a minute for the job: `ci-test` about 7 minutes, `ci-vectors` 8, `ci-engines` and `ci-firefox` 9 each, an estimate until the pull request's next run shows them.
+- WebKit's check on four processors here, three files at once: its 36 files and 433 tests in 529 s by Vitest's `Duration`, 530 s the whole, with 49% of the four processors busy through it, whoever used them. Three files at once leave about half of two cores idle, and twice the files would leave none: more workers than Vitest's default shorten no job without runs in CI to show that the waits hold on a runner whose speed varies.
+- The coverage without the shares: the report of `ci-test` holds as run every line that the report of `12574e8` holds so, 17,601 lines in each and none lost.
+- `just ci` here, the four checks in two rows side by side, with a load of 30 on the machine's 20 processors from the other sessions: 303 s the whole — `ci-engines` 132 s then `ci-firefox` 140 s by Vitest's `Duration`, beside `ci-test` 135 s then `ci-vectors` 166 s.
+
 ## 6. State graphs of the kind `line`
 
 ### 6.1. The open line and the ring at the limits of `cells`

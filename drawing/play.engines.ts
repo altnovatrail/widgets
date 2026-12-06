@@ -63,6 +63,18 @@ export function playable<V extends { readonly start?: unknown }>(folder: URL): R
     .filter(({ vector }) => vector.start !== undefined);
 }
 
+/**
+ * The vectors an engine plays of a kind's: every one in Chromium, and beyond it the sample, whose
+ * vectors between them draw each thing any vector draws, so that what an engine adds of its own —
+ * its way with the drawing or with a touch — shows on each thing once.
+ */
+export const playedIn = <V>(
+  engine: Engine,
+  vectors: Read<V>,
+  sample: readonly string[],
+): Read<V> =>
+  engine === "chromium" ? vectors : vectors.filter(({ file }) => sample.includes(file));
+
 /** The scene vector of a file among the vectors given. */
 export const namedIn =
   <V>(vectors: Read<V>) =>
@@ -188,6 +200,8 @@ export async function stood(page: Tab): Promise<void> {
 
 /** What a test of a kind's bundle reaches in one engine, once the browser is open. */
 export interface OnHost {
+  /** The engine the tests run in. */
+  readonly engine: Engine;
   /** The test host's tab, the browser's for the file's tests in the engine. */
   readonly tab: Tab;
   /** Opens a browser of its own on the bundle, in the same engine. */
@@ -223,6 +237,7 @@ export function bundleInEngines(kind: string, body: (on: OnHost) => void): void 
   describe.each(engines())(`the bundle of ${kind} in %s`, (engine: Engine) => {
     const tab = hostOf(kind, engine, () => built);
     body({
+      engine,
       get tab() {
         return tab();
       },
@@ -394,7 +409,7 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
 
       // A test of its own for each vector, so that the time allowed holds for one vector, not for
       // all of them, whose count grows with every operation.
-      for (const { file, vector } of mine(engine === "chromium" ? vectors : sampled, opened)) {
+      for (const { file, vector } of mine(playedIn(engine, vectors, sample), opened)) {
         test(plays.named(file), async () => {
           const tab = tabOf();
           if (plays.first === true) await asGiven(tab, vector);

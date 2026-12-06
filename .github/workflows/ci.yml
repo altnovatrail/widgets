@@ -36,7 +36,8 @@ jobs:
   # for release-verify-npm. Its coverage job sends the report of ci-test to Codecov by OIDC, and a
   # nested job has no more than this one gives it: without id-token: write the run would not start
   # at all. The tests in the browsers run in Chromium inside ci-test, and by the input engines in
-  # WebKit and Firefox as the check "TypeScript / engines", side by side.
+  # WebKit as the check "TypeScript / engines", side by side; the job browsers below runs the rest
+  # of them.
   typescript:
     name: TypeScript
     permissions:
@@ -45,3 +46,61 @@ jobs:
     uses: altnovatrail/.github/.github/workflows/typescript.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
     with:
       engines: true
+
+  # The tests in the browsers that the two jobs of the shared checks cannot hold within the limit
+  # of time a job has there: ci-firefox, the tests of ci-engines in Firefox, and ci-vectors, every
+  # scene vector played in Chromium, which ci-test leaves out. A job each, side by side with the
+  # shared ones and named as theirs are, "TypeScript / firefox" and "TypeScript / vectors", so that
+  # a check keeps its name if the shared checks come to run its recipe. A test of
+  # scripts/checks.test.ts holds the matrix to the justfile's recipes: a recipe of the browsers that
+  # no job runs would pass unseen.
+  #
+  # Each runs as a check of the shared typescript.yml does: in the toolchain stage of
+  # .devcontainer/Dockerfile, from the entry the shared checks keep in the cache of GitHub Actions
+  # by the hash of the Dockerfile, which a push to main saves, or built here on a miss; as the
+  # runner's user, with its home in /tmp, with --init and --ipc=host, which Playwright asks for a
+  # container with browsers, and with CI alone of the step's environment. Without the spec
+  # submodule, as there: a test that reads spec/ fails here too. The cache's path and key, the
+  # image's name, the limit of time and the pins of the actions are the shared workflow's at the
+  # release pinned above, written again here: a move of that pin reads them against its
+  # typescript.yml, since a key that differs finds no entry and builds the image on every run.
+  browsers:
+    name: TypeScript / ${{ matrix.check }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      # Each check reports on its own, rather than the first one to fail cancelling the other.
+      fail-fast: false
+      matrix:
+        check: [firefox, vectors]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Toolchain image from the cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/novatrail-toolchain.tar
+          key: toolchain-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.devcontainer/Dockerfile') }}
+
+      # The file of docker save, where the cache had one and it loads as the image; else the stage
+      # built from the Dockerfile, which copies nothing from the repository and so takes no context.
+      - name: Toolchain image
+        run: |
+          tar=$RUNNER_TEMP/novatrail-toolchain.tar
+          if [ -f "$tar" ] && docker load --quiet --input "$tar" && docker image inspect novatrail-toolchain > /dev/null; then
+              echo "Toolchain image: loaded from its file."
+          else
+              docker build --target toolchain --tag novatrail-toolchain - < .devcontainer/Dockerfile
+          fi
+          rm -f -- "$tar"
+
+      - name: ci-${{ matrix.check }}
+        env:
+          RECIPE: ci-${{ matrix.check }}
+        run: |
+          docker run --rm --init --ipc=host --user "$(id -u):$(id -g)" \
+              --env HOME=/tmp --env CI \
+              --volume "$PWD:/work" --workdir /work \
+              novatrail-toolchain just "$RECIPE"

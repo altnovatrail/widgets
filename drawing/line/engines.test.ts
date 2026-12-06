@@ -23,6 +23,7 @@ import {
   laysSettings,
   type Message,
   POLL,
+  playedIn,
   stateAt as stateAtOn,
   stood,
   type Tab,
@@ -30,6 +31,7 @@ import {
 
 import { HOP_MS, TARGET } from "./layout.ts";
 import { named, openPaused, shares, vectors, weight } from "./play.engines.ts";
+import { SAMPLE } from "./sample.ts";
 
 test("splits the plays of the scene vectors into shares, each file numbered in turn", () => {
   const files = shares();
@@ -39,8 +41,9 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 });
 
 const slow = { timeout: 60_000 };
-// Opens every scene vector that plays, and their number grows with each mode of line: about 40 s
-// in Chromium and 55 s in Firefox on a lightly loaded host, so a minute left no room for a busy one.
+// Opens every scene vector in Chromium, and their number grows with each mode of line: the test
+// takes about a minute there on a lightly loaded host, so the minute of the file's other slow
+// tests would fail it on a busy one.
 const everyVector = { timeout: 180_000 };
 
 bundleInEngines("line", (on) => {
@@ -52,10 +55,10 @@ bundleInEngines("line", (on) => {
   const { open, parts, stateAt, status, call } = on;
 
   test(
-    "gives every target a finger's size, on every scene vector that plays",
+    "gives every target a finger's size, on every scene vector the engine plays",
     everyVector,
     async () => {
-      for (const { file, vector } of vectors) {
+      for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
         const ready = await open(vector.scene, { seed: vector.seed });
         expect(ready.result, file).toMatchObject({ kind: "line", version: 0 });
         const at = await parts();

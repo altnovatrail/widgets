@@ -20,10 +20,11 @@ import {
   settled,
   widgetFrame,
 } from "../../template/harness.ts";
-import { bundleInEngines, click, laysSettings, type Tab } from "../play.engines.ts";
+import { bundleInEngines, click, laysSettings, playedIn, type Tab } from "../play.engines.ts";
 import { targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
+import { SAMPLE } from "./sample.ts";
 
 test("splits the plays of the scene vectors into shares, each file numbered in turn", () => {
   const files = shares();
@@ -53,10 +54,10 @@ bundleInEngines("balance", (on) => {
     }, to);
 
   test(
-    "gives every option and place a tap makes a move on 36 by 36, a shape and a number of rows 28 by 28, on every scene vector",
+    "gives every option and place a tap makes a move on 36 by 36, a shape and a number of rows 28 by 28, on every scene vector the engine plays",
     slow,
     async () => {
-      for (const { file, vector } of vectors) {
+      for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
         const ready = await open(vector.scene, { seed: vector.seed });
         expect(ready.result, file).toMatchObject({ kind: "balance", version: 0 });
         const read = balance.read(vector.scene);
