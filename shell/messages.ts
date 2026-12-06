@@ -6,7 +6,7 @@
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 /** The protocol version of these types, as their schemas' $id names it. */
-export const protocolVersion = "1.1";
+export const protocolVersion = "1.2";
 
 /** Any message of the widget protocol as an envelope of JSON-RPC 2.0, before its method or its answer is read: a request, which is answered; a notification, which is not; a response with its result; or a response with an error. A side checks a message it receives against this schema first, then against the schema of the messages it receives. */
 export type Envelope = RpcRequest | RpcNotification | RpcResult | RpcError;
@@ -121,6 +121,8 @@ export type Part = {
   label: string;
   /** The part's box. */
   box: Box;
+  /** Its outline where a box is too coarse — the faces in sight of a part the kind draws in depth, whose box overlaps its neighbours', or a piece of a figure that is no rectangle: one polygon or more in the widget's CSS pixels, within the box, each of an area above 0 and overlapping none of the others. A part with an outline is read against it, not its box: its middle is the centroid of its polygons, their areas taken together, and a point lies on it when it lies within one of them. */
+  outline?: Polygon[];
   /** The state's version at which the part last changed; a mark made for version v holds on to it while this is at most v. */
   changed: StateVersion;
 };
@@ -135,6 +137,17 @@ export type Box = {
   width: number;
   /** Its height. */
   height: number;
+};
+
+/** A polygon in the widget's CSS pixels: its corners in order round it, the last joined to the first, its sides crossing none of the others. */
+export type Polygon = Point[];
+
+/** A point in the widget's CSS pixels, from the top left corner of its document. */
+export type Point = {
+  /** Its distance from the left edge. */
+  x: number;
+  /** Its distance from the top edge. */
+  y: number;
 };
 
 /** The size the widget wants: its proportions, or its height at a given width. */
@@ -380,7 +393,7 @@ export type RefusedResult = {
   outcome: "refused";
   /** The state's version, the same as before the call. */
   version: StateVersion;
-  /** Why: the shell's codes — no-handle, the kind has no such handle; bad-arguments, the arguments fail its schema or name a part the widget has not; not-allowed, its class is not allowed in this mode and place; changed-state, a show handle changed the state; not-in-history, a rewind handle reached no state of the history; no-goal, a solve handle asked the solver on a scene with no goal; no-graph, the solver has no graph that holds the state now — or the kind's own, as why its rules refused a move. */
+  /** Why: the shell's codes — no-handle, the kind has no such handle; bad-arguments, the arguments fail its schema or name a part the widget has not; not-allowed, its class is not allowed in this mode where the widget runs, a task or a lesson's segment; changed-state, a show handle changed the state; not-in-history, a rewind handle reached no state of the history; no-goal, a solve handle asked the solver on a scene with no goal; no-graph, the solver has no graph that holds the state now — or the kind's own, as why its rules refused a move. */
   reason: Code;
 };
 
@@ -486,7 +499,7 @@ export type SizeParams = {
   size: Size;
 };
 
-/** The widget cannot go on: the host shows its place as failed and closes the port. */
+/** The widget cannot go on: the host shows its panel as failed and closes the port. */
 export type FailedNotification = {
   /** The version of JSON-RPC. */
   jsonrpc: Jsonrpc;

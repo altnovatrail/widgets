@@ -3,7 +3,7 @@
   "title": "A widget that answers init two seconds late is shown once it answers.",
   "document": "late",
   "must": [
-    "Shows the widget's place as a skeleton until ready comes.",
+    "Shows the widget's panel as a skeleton until ready comes.",
     "Waits for ready at least five seconds from the moment the iframe goes into the page.",
     "Shows the widget once ready comes, and fails it not."
   ]

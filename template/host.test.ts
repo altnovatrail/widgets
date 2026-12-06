@@ -370,6 +370,64 @@ describe("the conformance of a widget's messages", () => {
     ]);
   });
 
+  test("takes a part's outline the protocol takes, and names one its schema refuses or that leaves its box", () => {
+    const outlined = (outline: unknown): Kept => ({
+      jsonrpc: "2.0",
+      method: "parts",
+      params: {
+        version: 0,
+        parts: [
+          {
+            id: "A1",
+            label: "A1",
+            box: { x: 0, y: 0, width: 10, height: 10 },
+            outline,
+            changed: 0,
+          },
+        ],
+      },
+    });
+    const spec = (name: string): Kept =>
+      parse(
+        readFileSync(
+          new URL(`../widget-protocol/examples/to-host/${name}.yaml`, import.meta.url),
+          "utf8",
+        ),
+      );
+    const corners = [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 0, y: 10 },
+    ];
+    expect(
+      conformed({
+        document: "cells.html",
+        sent: [init],
+        received: [ready, spec("valid/parts-notification-3"), outlined([corners])],
+      }),
+    ).toEqual([]);
+    expect(
+      conformed({
+        document: "cells.html",
+        sent: [init],
+        received: [
+          ready,
+          spec("invalid/parts-notification-4"),
+          spec("invalid/parts-notification-5"),
+          outlined([corners.map(({ x, y }) => ({ x: x + 1, y }))]),
+        ],
+      }),
+    ).toEqual([
+      expect.stringMatching(
+        /^message 1 \(parts\) fails the schema: .*minItems at #\/params\/parts\/0\/outline\/0/,
+      ),
+      expect.stringMatching(
+        /^message 2 \(parts\) fails the schema: .*unevaluatedProperties at #\/params\/parts\/0\/outline\/0\/2/,
+      ),
+      "message 3 (parts): part A1: polygon 0 of its outline leaves its box",
+    ]);
+  });
+
   test("names a message before ready, and a request never answered while the host kept the widget", () => {
     expect(
       conformed({ document: "cells.html", sent: [init, call], received: [state(1), ready] }),

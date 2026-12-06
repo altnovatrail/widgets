@@ -131,17 +131,24 @@ describe("the faces in sight", () => {
       for (const id of counted) expect(laid.hidden).toContain(id);
       for (const id of laid.hidden) if (!counted.includes(id)) more.push(`${file} ${id}`);
     }
-    // The key's low tower at the back left stands behind a tower of three and beside one of two;
-    // the tall tower's bottom cube of a bird's task, behind a low one and a tower of two at its
-    // right in front; and the tall tower's bottom cube at the back of a task, so too.
+    // A low tower at the back left behind a tower of three and beside one of two; the tall tower's
+    // bottom cube of a bird's task, behind a low one and a tower of two at its right in front; and
+    // the tall tower's bottom cube at the back of a task, so too.
     expect(more).toEqual([
       "solids-cases.json back-1-1",
-      "solids-lesson-key-from-above.json back-1-1",
-      "solids-lesson-key.json back-1-1",
       "solids-limit.json back-1-1",
       "views-bird-looks-down.json back-2-1",
       "views-tall-one-at-back.json back-2-1",
     ]);
+  });
+
+  test("show the corner of the top of the key's low tower at the back, behind the tower of three", () => {
+    const laid = layBuilding(named("solids-lesson-key").rows as Rows, options(), origin);
+    expect(laid.hidden).toEqual([]);
+    const back1 = laid.towers.find((t) => t.id === "back-1");
+    expect(back1).toBeDefined();
+    expect(back1?.box).not.toBeNull();
+    expect(back1?.cubes[0]?.box).not.toBeNull();
   });
 
   test("hide a top cube where taller towers stand in front of it and at its right", () => {

@@ -1,0 +1,25 @@
+# error: minItems at #/params/parts/0/outline/0
+# An outline's polygon of two corners.
+{
+  "jsonrpc": "2.0",
+  "method": "parts",
+  "params": {
+    "version": 0,
+    "parts": [
+      {
+        "id": "back-1",
+        "label": "The tower of one cube at the back left",
+        "box": {
+          "x": 46,
+          "y": 30,
+          "width": 26,
+          "height": 13
+        },
+        "outline": [
+          [{ "x": 59, "y": 30 }, { "x": 72, "y": 30 }]
+        ],
+        "changed": 0
+      }
+    ]
+  }
+}

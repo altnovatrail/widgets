@@ -25,7 +25,8 @@ const errorsOf = (input: unknown) => {
 
 const at = { version: 0, seed: "0" };
 
-// The building of the key of the lesson of views: the back row 1, 2 and 0, the front row 3, 0 and 1.
+// A building of two rows, the back row 1, 2 and 0, the front row 3, 0 and 1: its low tower at the
+// back left stands behind the tower of three and beside one of two.
 const rows = [
   [1, 2, 0],
   [3, 0, 1],
@@ -744,10 +745,10 @@ describe("the wall", () => {
   });
 });
 
-// The fork of the lesson of cubes and dice: a die with 6 on top, 4 in front and 2 on the right, its
+// The fork of the lesson of cubes and dice: a die with 6 on top, 4 in front and 5 on the right, its
 // bottom flat with "?", and Pip's box of 2, 3 and 5 for the circle after it.
 const dieFork = {
-  dice: [{ id: "die", top: 6, front: 4, right: 2 }],
+  dice: [{ id: "die", top: 6, front: 4, right: 5 }],
   faces: [{ id: "bottom", of: "die", face: "bottom", label: "bottom" }],
   box: [{ number: 2 }, { number: 3 }, { number: 5 }],
   suppose: true,

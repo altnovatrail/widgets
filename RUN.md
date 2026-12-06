@@ -1,6 +1,6 @@
 # RUN.md — work plan of widgets
 
-What widgets does, does not do and has still to decide — [docs/architecture.md](docs/architecture.md); why — [docs/decisions.md](docs/decisions.md). The platform is in `spec/`, a submodule at tag v0.28.1: the component's card — the one in `spec/docs/architecture.md` whose heading names `widgets`; the order of repositories — `spec/docs/repositories.md`; learners' data and law — `spec/docs/privacy.md`; the platform's decisions — `spec/docs/decisions.md`. Small tasks, one at a time, each reviewed by the author; only the current epic is in detail. The first epic details the component by its card: no code, it decides what to build. Other tables, each a file opening with its rules: 2, epics for later — [run/EPICS.md](run/EPICS.md); 3, questions to the author — [run/QUESTIONS.md](run/QUESTIONS.md); 4, debt — [run/DEBT.md](run/DEBT.md). Open tasks outside an epic — [run/TASKS.md](run/TASKS.md).
+What widgets does, does not do and has still to decide — [docs/architecture.md](docs/architecture.md); why — [docs/decisions.md](docs/decisions.md). The platform is in `spec/`, a submodule at tag v0.29.0: the component's card — the one in `spec/docs/architecture.md` whose heading names `widgets`; the order of repositories — `spec/docs/repositories.md`; learners' data and law — `spec/docs/privacy.md`; the platform's decisions — `spec/docs/decisions.md`. Small tasks, one at a time, each reviewed by the author; only the current epic is in detail. The first epic details the component by its card: no code, it decides what to build. Other tables, each a file opening with its rules: 2, epics for later — [run/EPICS.md](run/EPICS.md); 3, questions to the author — [run/QUESTIONS.md](run/QUESTIONS.md); 4, debt — [run/DEBT.md](run/DEBT.md). Open tasks outside an epic — [run/TASKS.md](run/TASKS.md).
 
 Language: rules and tables in English, terse, for the session; the bodies of tasks in table 1 and in `run/TASKS.md` in Russian — the author writes and reviews them.
 
@@ -193,6 +193,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
   - удалить строки В30–В36.
 - **Как проверить:** `just ci`; `docs-check-repo`; `git -C spec describe --tags --match "v*"` — v0.29.0; `grep -nE "^\| В3[0-6] " run/QUESTIONS.md` — пусто.
 - **Разделы:** spec v0.29.0: `widget-protocol/` (README, `schemas/common.schema.json`, примеры, кейсы хоста), `docs/decisions.md` (места, ключ сцены, виды 1 класса), `docs/architecture.md` (карточка `widgets`), `COORDINATION.md`, `run/INBOX.md`, `run/DEBT.md` (Д332), брифы `draft/lesson-ordering/`, `-views/`, `-cubes-and-dice/`, `-figure-counting/`, `-rules/`; оболочка `shell/`, `template/`, `widget-protocol/`; docs/architecture.md (части, рамки, `expr`, `solids`); В11, В16, В18–В20, В30–В36; T140 в `docs/plan/E6.md` — образец.
+- **Выяснилось при планировании (решено исполнителем; запись R116):** `outline` даёт вид: `DrawnPart` оболочки несёт его, оболочка шлёт как есть, ничего не строит и не проверяет на устройстве; тестовый хост проверяет каждое сообщение сверх схемы — многоугольник в рамке части, стороны не пересекаются, площадь больше 0, не перекрывает другой (общая сторона или угол — не перекрытие), допуск округления 0,000001 CSS px, — как находку прогона, не отказ виджета: протокол отказывает виджету только по схеме и порядку. Отвергнуто: оболочка строит `outline` из рамки, оболочка проверяет и шлёт `failed`, хост отказывает виджету, сравнение без допуска, перекрытие по вершине внутри другого. Бриф `views` поменял постройку Ключа, бриф `cubes-and-dice` — кубик Развилки: векторы `solids-lesson-key`, `-key-from-above`, `solids-dice-fork` поправлены здесь. В11, В16, В18–В20 остаются: на v0.29.0 ответа ещё нет — нет векторов генератора в пакете, руководства для авторов, порога для субагентов и `--room`.
+- **Сделано (2026-12-06):** spec на v0.29.0; копия протокола 1.2 и типы сообщений, бандлы говорят 1.2; `outline` части — в `shell/widget.ts`, `shell/shell.ts`, проверка `template/outline.ts` в `template/conform.ts`; векторы `solids` — по брифам `views` и `cubes-and-dice`; docs/architecture.md 3.1, 3.2, 3.6, 3.45, 3.48, 3.49 и R107, R111, R116; тела T104, T157–T159; В30–В36 удалены, В11, В16, В18–В20 переписаны; копия векторов генератора без изменений; ветка `e6`; проверено `just ci`, `docs-check-repo`, code-review.
 
 #### T132. `cells` в слое: части одной формы — какой разрез верный, сколькими способами; фигура не как другие
 
@@ -299,8 +301,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Цель:** `solids` играется касанием одной панелью на iPad и на 390 CSS px в трёх движках; бандл в выпуске.
 - **Сделать:**
   - раскладка с местом под `room`; части по брифам; касание и клавиши `paint`, `choose`, `fill`, `add`; цели 24 × 24 — тест в Node;
+  - грани в глубину — `outline` у частей башен и кубиков: их видимые грани многоугольниками, протокол 1.2, рамка вокруг них, как `drawing/solids/building.ts` их уже считает; у кубика, которого не видно, части нет; оболочка шлёт `outline` как есть, тестовый хост проверяет каждое сообщение; касание сценария по такой части — в точку внутри её многоугольника, не в середину рамки (`template/harness.ts`);
   - `main.ts`, стиль, бандл и его файл; движки, доли векторов, выборка; раздел T155; запись R.
-- **Решить при планировании:** середина видимых граней — у части в протоколе только рамка (В33); рекомендация — пока рамка.
 - **Как проверить:** `just ci`; `docs-check-repo`; `just look --kind=solids` в обеих темах, обоих положениях, на `--phone`.
 - **Мой шаг:** постройки, виды и план на телефоне на странице автора.
 - **Разделы:** брифы `views`, `cubes-and-dice`; R42, R60, R70; `.claude/rules/drawing.md`, `.claude/rules/engines.md`, `.claude/rules/release.md`.
@@ -310,7 +312,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Цель:** ИИ играет и показывает виды, урок `views` — на тестовом хосте.
 - **Сделать:**
   - ручки `paint`, `choose`, `look`, `show_answer`, `show_makers` — по брифу `views`, «The solver's showings»; подсветки «Hints»;
-  - тестовый хост: этапы урока, состояния шагов 2 и 4; раздел ручек в конце docs/architecture.md; запись R.
+  - тестовый хост: этапы урока, состояния шагов 2 и 4; раздел ручек в конце docs/architecture.md; запись R;
+  - бриф `views` на spec v0.29.0: постройка Ключа — задний ряд 1, 1 и 0, передний 3, 0 и 1, низкая башня сзади слева видна углом верха; коробка — `a` 1, 1 и 3, `b` 3, 1 и 1; шаг 2 — столбцы 3, 1 и 1; петля шага 1 вокруг `back-1` читается по его `outline`; векторы `solids-lesson-key` и `solids-lesson-key-from-above` уже так.
 - **Как проверить:** `just ci`; `docs-check-repo`; сценарии урока в трёх движках.
 - **Мой шаг:** пройти урок `views` на странице автора.
 - **Разделы:** бриф `views`; docs/architecture.md 3.7; R53, R54, R61, R62; `.claude/rules/template.md`.
@@ -320,7 +323,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Цель:** ИИ играет и показывает счёт и кубик, урок `cubes-and-dice` — на тестовом хосте.
 - **Сделать:**
   - ручки `fill`, `add`, `suppose`, `show_hidden`, `show_count`, `show_answer` — по брифу, «The solver's showings»; подсветки «Hints»;
-  - тестовый хост: этапы урока, состояние шага 4; раздел T158; запись R.
+  - тестовый хост: этапы урока, состояние шага 4; раздел T158; запись R;
+  - бриф `cubes-and-dice` на spec v0.29.0: кубик Развилки — 6 сверху, 4 спереди, 5 справа, рука настоящего кубика; неверный круг вокруг 5 — «That is the right face…», вокруг 2 — «2 goes with the right face…»; зачёркивание кубика читается по его `outline`; пять кубиков темы, нарисованных зеркально, `modules` перерисует, рука не читается; вектор `solids-dice-fork` уже так.
 - **Как проверить:** как T158.
 - **Мой шаг:** пройти урок `cubes-and-dice` на странице автора.
 - **Разделы:** бриф `cubes-and-dice`; раздел T158; R53, R54; `.claude/rules/template.md`.
@@ -363,7 +367,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 #### T104. `dots`: рисунок, бандл, ручки, тестовый хост
 
 - **Цель:** `dots` на листе урока — по его брифу.
-- **Сделать:** крупно, дробится при старте.
+- **Сделать:** крупно, дробится при старте; кусок фигуры, который не прямоугольник, — треугольник, наклонная линия, — отдаёт `outline` части протокола 1.2: многоугольники в его рамке, середина — их центроид (бриф `figure-counting`, «A part with an outline»).
 - **Разделы:** бриф урока.
 
 #### T105. `cycle` в слое: циферблат и календарь — темы `clocks`, `calendar`
