@@ -320,6 +320,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Как проверить:** `just ci`; `docs-check-repo`; сценарии урока в трёх движках; снимки показов.
 - **Мой шаг:** пройти урок `balance` на странице автора.
 - **Разделы:** бриф `balance`; docs/architecture.md 3.7; R53, R54, R61, R62; `.claude/rules/template.md`.
+- **Выяснилось при планировании (решено исполнителем; запись R104):** `show_steps` кольцует и чашу ровных весов, где шаг говорит (сапог против шапки и шарфа); показы одной версии вместе и уходят со следующей; Ключ 1–3 — весы без ряда с вопросом «самая лёгкая», 4 — с рядом; ручки ходов на весах — с панелью рядов.
+- **Сделано (2026-12-06):** ручки `choose`, `order`, `suppose`, `show_steps`, `show_answer`, показы `drawing/balance/answer.ts`, урок в `template/balance.engines.test.ts`, раздел 3.43; ветка `e6`; `just ci`, `docs-check-repo`, code-review.
 
 #### T165. `balance` в слое: коробка чисел, `swap`, `take`, `suppose` и цели рядов — урок `shape-sums`
 

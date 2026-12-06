@@ -2,9 +2,10 @@
    dishes of its pans, the hairline above the options, the options' pills and words, and the places
    of the row of the chain with the ">" between them; the marks over them — the option chosen, the
    thing supposed, a balance that breaks it, the place chosen, a lesson's parts and its next tap, the
-   tutor's highlights and the keys' cursor —, in the light theme and the dark one, which init and
-   settings choose by data-theme on the root. The things on the pans, in the pills and on the places
-   are painted by the shared look of a thing. No font is fetched: the system's own faces serve. */
+   tutor's highlights and the keys' cursor — and the solver's showings, in the light theme and the
+   dark one, which init and settings choose by data-theme on the root. The things on the pans, in
+   the pills and on the places are painted by the shared look of a thing. No font is fetched: the
+   system's own faces serve. */
 @import "../things.css";
 :root {
   --stage: #f8f7f1;
@@ -160,6 +161,20 @@ body {
 .mark.cursor {
   stroke: var(--ink);
   stroke-width: 2;
+}
+/* The solver's showings the tutor asks for, in the solver's green: a lower pan ringed, the option
+   that answers ringed within its pill, and the chain laid faded on the row's places, each on a
+   ground of the stage over what the place holds. */
+.mark.lower,
+.mark.answer {
+  stroke: var(--green);
+  stroke-width: 2.5;
+}
+.told-ground {
+  fill: var(--stage);
+}
+.thing.told {
+  opacity: 0.5;
 }
 /* What the panel says to a screen reader alone. */
 .status {

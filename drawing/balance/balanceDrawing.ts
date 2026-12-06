@@ -2,9 +2,10 @@
 // as pills, the row of the chain with the things its places hold; the option chosen, the thing
 // supposed with the balances that break it, and the place chosen, marked over the panel; the
 // learner's taps and keys as moves; and the marks of a lesson's step, the tutor's highlights and
-// the keys' cursor. What lies where and what a touch means is worked out in layout.ts, picture.ts,
-// gesture.ts and showing.ts; this module lays it and listens. Nothing moves: a tap lays the panel
-// anew at once.
+// the keys' cursor; and the solver's showings the tutor asks for — the lower pans and the option
+// that answers ringed, the chain laid faded on the row. What lies where and what a touch means is
+// worked out in layout.ts, picture.ts, gesture.ts, showing.ts and answer.ts; this module lays it
+// and listens. Nothing moves: a tap lays the panel anew at once.
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
 import type { Size } from "../../shell/messages.js";
 import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../../shell/widget.js";
@@ -21,6 +22,7 @@ import {
 import { keyLetter } from "../keys.js";
 import { attributes, type Drawn } from "../line/shapes.js";
 import { placed as placedAt } from "../line/thing.js";
+import { joined, type Showing, type Showings, showingMarks, shownRow } from "./answer.js";
 import { cursorStep, hit, type Tap, type Target, tap, tapOn, targets } from "./gesture.js";
 import { type Layout, layout, placed } from "./layout.js";
 import { type Shown, shownFigures } from "./picture.js";
@@ -40,7 +42,7 @@ const SVG = "http://www.w3.org/2000/svg";
 /** The panel's width before the widget has one: the test host's. */
 const NOMINAL = 640;
 
-export class BalanceDrawing implements Drawing<Scene, State, Move> {
+export class BalanceDrawing implements Drawing<Scene, State, Move>, Showings {
   readonly #doc: Document;
   readonly #surface: Surface<Move>;
   #view?: View<Scene, State, Move>;
@@ -50,6 +52,8 @@ export class BalanceDrawing implements Drawing<Scene, State, Move> {
   #svg?: SVGSVGElement;
   #status?: HTMLElement;
   #highlights: readonly string[] = [];
+  /** The solver's showings, made at the state of a version, until another is laid or clear. */
+  #showing?: { readonly shown: Showing; readonly version: number };
   #framed?: Box;
   /** The parts the camera frames, so a new width frames them again on its layout. */
   #cameraParts: readonly string[] = [];
@@ -124,7 +128,10 @@ export class BalanceDrawing implements Drawing<Scene, State, Move> {
     // A new scene, and every new state — the tap that filled the place, an undo, the tutor's move —,
     // lets the place chosen go.
     const scene = view.scene !== this.#view?.scene;
-    if (scene || view.version !== this.#view?.version) this.#place = null;
+    if (scene || view.version !== this.#view?.version) {
+      this.#place = null;
+      this.#showing = undefined;
+    }
     this.#view = view;
     if (scene) {
       this.#focus = 0;
@@ -184,9 +191,19 @@ export class BalanceDrawing implements Drawing<Scene, State, Move> {
   }
 
   clear(): void {
+    this.#showing = undefined;
     if (this.#framed !== undefined) this.#owed = true;
     this.#framed = undefined;
     this.#cameraParts = [];
+    this.#lay();
+  }
+
+  shows(showing: Showing, version: number): void {
+    const before = this.#showing;
+    this.#showing = {
+      shown: before?.version === version ? joined(before.shown, showing) : showing,
+      version,
+    };
     this.#lay();
   }
 
@@ -314,7 +331,12 @@ export class BalanceDrawing implements Drawing<Scene, State, Move> {
     const taps = all.length > 0;
     const cursor = this.#doc.activeElement === svg && taps ? all[this.#focus]?.id : undefined;
     const held = heldOf(scene, view.state);
-    const marks = panelMarks(scene, held, this.#place, view.lesson, this.#highlights, cursor);
+    // A showing made for another version than the one laid shows nothing of the state on screen.
+    const showing = this.#showing?.version === view.version ? this.#showing.shown : undefined;
+    const marks = [
+      ...(showing === undefined ? [] : showingMarks(showing)),
+      ...panelMarks(scene, held, this.#place, view.lesson, this.#highlights, cursor),
+    ];
     svg.setAttribute("role", taps ? "application" : "img");
     svg.setAttribute("aria-label", taps ? `${w.panel} ${w.keys}` : w.panel);
     svg.setAttribute("width", String(l.width));
@@ -325,6 +347,19 @@ export class BalanceDrawing implements Drawing<Scene, State, Move> {
     const out: SVGElement[] = l.figures.map((drawn) => this.#figure(drawn));
     for (const thing of [...placed(l), ...rowThings(scene, held, l)]) {
       out.push(this.#thing(thing.shown, thing.box));
+    }
+    for (const told of showing === undefined ? [] : shownRow(scene, held, showing, l)) {
+      const p = told.place;
+      out.push(
+        this.#el("rect", "told-ground", {
+          x: String(p.x + 1),
+          y: String(p.y + 1),
+          width: String(p.width - 2),
+          height: String(p.height - 2),
+          rx: String(p.width / 6 - 1),
+        }),
+        this.#thing(told.shown, told.box, "thing told"),
+      );
     }
     for (const option of l.options) out.push(...option.lines.map((drawn) => this.#figure(drawn)));
     for (const mark of marks) {
@@ -349,8 +384,8 @@ export class BalanceDrawing implements Drawing<Scene, State, Move> {
   }
 
   // A thing, or a number on a pan, drawn in its square of 100 scaled to its box.
-  #thing(shown: Shown, box: Box): SVGElement {
-    const g = this.#el("g", "thing", {
+  #thing(shown: Shown, box: Box, className = "thing"): SVGElement {
+    const g = this.#el("g", className, {
       transform: placedAt({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, box.width),
     });
     g.append(...shownFigures(shown).map((drawn) => this.#figure(drawn)));

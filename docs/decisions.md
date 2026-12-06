@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R104.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R105.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2263,3 +2263,25 @@
 - the gears on a row's line with ticks and rails — a chain of gears is no fence, and its line would run through the teeth.
 
 — *Consequence:* `drawing/line/gears.ts`; `drawing/line/gears.test.ts`; `drawing/line/layout.ts`; `drawing/line/picture.ts`; `drawing/line/showing.ts`; `drawing/line/text.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/style.css`; `docs/architecture.md`.
+
+## The handles and the lesson of balance of `balance`
+
+**R104. The handles of `balance` beside the shell's are the panel's three taps, `choose {option}`, `order {at, thing}` and `suppose {thing}`, and two showings read off the scene with no search, `show_steps` and `show_answer`, all of the class `solve`; `show_steps` rings the pan that holds the heavier side of each balance — the lower pan, or on a level balance that a step tells the pan of its heavier thing — and lays the chain the steps tell faded on the row where the scene lays one with a place for each thing; `show_answer` rings the option that answers within its pill, or lays the chain where the goal asks the row; the showings of one version lie together and go once the drawing lays another version. The test host plays the lesson of balance in `template/balance.engines.test.ts`, Ключ's first three steps on its balances with no row and the question of the lightest, its fourth on the same balances with the row.**
+
+- **The rings.** A lower pan's ring lies 1 CSS px round the pan, within the ring of a balance that breaks a supposition, since a pan reaches its balance's box; the answer's ring 4 px within its pill, inside the ring of the option chosen, in the solver's green.
+- **Refusals.** `show_steps` `no-steps` where no balance tips or tells, and on a scene of moves; `show_answer` `no-goal` with no goal and `no-option` on a goal of a count or a number. Their handles on a scene of moves come with the rows' panel.
+- **Ключ.** Steps 1 to 3 lay the key's balances and options with no row and the goal `{"which": "lightest"}`, the question step 3 circles, derived in the test from the key's vector as the first lesson's creatures are from its key; step 4 lays the vector with the row and its goal of the chain.
+
+— *Why:* the brief asks `show_steps` to ring the lower pan of each balance and lay the chain in the row, and `show_answer` to ring the answer's option, both of the class `solve`, so a child's task never shows them; both are the scene's answer, which the kind reads at `read`, so they need no state graph and show on a scene past the kind's limits, as the answer of `cards` and of `line`. A level balance tells too — the boot against a hat and a scarf — and a showing of the steps that refused it would say the balance tells nothing. The chain faded on the row covers what the learner put there, so it goes at the learner's next tap, as the answer of `line` does, and a ring left past it would stand beside the learner's own answer. A tutor that asks both in one reply means both, so the second keeps the first. The brief draws the row from step 4 and keeps every part still; the row is the panel's last section, so a scene with no row lays every other part where the scene with it does, and steps 1 to 3 need no member to hide a row the format does not have.
+
+— *Rejected:*
+- the showings of the class `show` — the shell refuses a show handle the solver, and a child would see the answer on a task's scene;
+- `show_steps` as the lower pans alone — a level balance's step would show nothing, and a tutor would read that it tells nothing;
+- the showings kept until `clear` whatever the learner taps, as on `cards` — the faded chain would cover the places the learner fills, and the answer's ring stand beside the learner's choice;
+- the second showing of a reply in place of the first — a tutor that calls both would see one;
+- the answer's ring outside the pill at a distance of its own — the option chosen, the keys' cursor, the supposition, the highlight, the lesson's part and its next tap already take every distance out to 17 px;
+- Ключ's four steps on one scene with the row — the row would stand empty under the first three steps, which the brief draws without it;
+- a member of the scene that keeps the row's room undrawn — a change of the kind's schema for a room no part needs, since nothing lies below the row;
+- the handles of moves on the balances now — their panel and taps come with the rows of shapes and numbers.
+
+— *Consequence:* `kinds/balance/balance.handles.json`; `kinds/balance/kind.test.ts`; `drawing/balance/handles.ts`; `drawing/balance/handles.test.ts`; `drawing/balance/answer.ts`; `drawing/balance/answer.test.ts`; `drawing/balance/showing.ts`; `drawing/balance/widget.ts`; `drawing/balance/widget.test.ts`; `drawing/balance/balanceDrawing.ts`; `drawing/balance/style.css`; `template/balance.engines.test.ts`; `docs/architecture.md`.

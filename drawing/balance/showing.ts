@@ -126,9 +126,13 @@ export function panelMarks(
 /**
  * How far out from its part each kind of mark is drawn, each past the stroke of the one inside it,
  * so that every one shows at once: the option chosen and the place chosen hug their part, the keys'
- * cursor and the supposition outside them, the tutor's and the lesson's farther out.
+ * cursor and the supposition outside them, the tutor's and the lesson's farther out. The solver's
+ * ring of an option that answers lies within its pill, and of a lower pan hugs the pan, within the
+ * ring of a balance that breaks a supposition, whose box the pans reach.
  */
 const OUT: Readonly<Record<string, number>> = {
+  answer: -4,
+  lower: 1,
   chosen: 2,
   picked: 2,
   break: 4,
@@ -169,19 +173,17 @@ export function rowThings(
   return (l.row?.places ?? []).flatMap((p, i) => {
     const thing = held.row.get(i + 1);
     const shown = thing === undefined ? undefined : scene.things.get(thing);
-    if (shown === undefined) return [];
-    const inset = p.box.width / 8;
-    return [
-      {
-        id: p.id,
-        shown,
-        box: {
-          x: p.box.x + inset,
-          y: p.box.y + inset,
-          width: p.box.width - 2 * inset,
-          height: p.box.height - 2 * inset,
-        },
-      },
-    ];
+    return shown === undefined ? [] : [{ id: p.id, shown, box: inPlace(p.box) }];
   });
+}
+
+/** The box a thing is drawn in on a place of the row, inset within the place. */
+export function inPlace(place: Box): Box {
+  const inset = place.width / 8;
+  return {
+    x: place.x + inset,
+    y: place.y + inset,
+    width: place.width - 2 * inset,
+    height: place.height - 2 * inset,
+  };
 }

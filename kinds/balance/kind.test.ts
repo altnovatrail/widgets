@@ -719,6 +719,6 @@ describe("the schema", () => {
   });
 });
 
-test("the handles file is the shell's handles, as they are, until the kind's drawing adds its own", () => {
-  expect(handles).toEqual(shell);
+test("the handles file opens with the shell's handles, as they are", () => {
+  expect(handles.handles.slice(0, shell.handles.length)).toEqual(shell.handles);
 });
