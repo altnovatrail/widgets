@@ -101,7 +101,8 @@ function stateOf(
   supposed: Pairs | null,
 ): State {
   const json: Record<string, string> = {};
-  for (const name of [...pairs.keys()].sort()) json[name] = pairs.get(name) as string;
+  for (const name of [...pairs.keys()].sort((a, b) => Number(a > b) - Number(a < b)))
+    json[name] = pairs.get(name) as string;
   return {
     ...(scene.fill === null ? {} : { pairs: json }),
     chosen,
