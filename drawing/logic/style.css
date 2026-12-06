@@ -1,0 +1,158 @@
+/* The panel of logic: the row of places with their numbers, the table with its outline, its
+   hairlines and the ground of its heads, the slots, a slot a tap fills dashed, the names and the
+   words of the scene, the hairlines and caption of Pip's box; a pair the scene gives in the ink,
+   one a fill made in the ink too, a supposition's and what follows from it faded; the bar's line;
+   and the marks of the state — the places or cells of the clue a supposition breaks, the item
+   chosen. A thing is painted by the shared look of a thing, a creature by the shared look of a
+   creature, in the light theme and the dark one, which init and settings choose by data-theme on
+   the root; the look of a thing reads the surface, the track and the violet here beside the ink.
+   No font is fetched: the system's own faces serve. */
+@import "../things.css";
+@import "../creatures.css";
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --muted: #5d6862;
+  --hair: #dadfd6;
+  --track: #8a948e;
+  --sheet: #ffffff;
+  --heads: #f1f3ee;
+  --grid: #d3dad2;
+  --frame: #8a948e;
+  --slot: #ffffff;
+  --violet: #6844d4;
+  --blue: #0071e3;
+  --red: #d23f2a;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --muted: #a2ada7;
+  --hair: #2d3531;
+  --track: #7d8882;
+  --sheet: #1f2623;
+  --heads: #262e2a;
+  --grid: #39423d;
+  --frame: #7d8882;
+  --slot: #232b27;
+  --violet: #a98cff;
+  --blue: #4f9bff;
+  --red: #ff7a5f;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* Before init the theme is unknown, so the host's page shows through. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms. */
+.logic {
+  display: block;
+}
+.logic svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.logic svg:focus-visible {
+  outline: none;
+}
+/* A creature takes no touch, as a thing takes none: the panel's targets are its parts. */
+.creature {
+  pointer-events: none;
+}
+/* The table: its outline its only frame, hairlines between its rows and columns, the heads on a
+   ground of their own, the cells empty for the pen. */
+.sheet {
+  fill: var(--sheet);
+}
+.heads {
+  fill: var(--heads);
+}
+.grid {
+  fill: var(--grid);
+}
+.frame {
+  fill: none;
+  stroke: var(--frame);
+  stroke-width: 1.5px;
+}
+/* A slot, framed whole; one a tap fills dashed, as a place to fill is. */
+.slot {
+  fill: var(--slot);
+  stroke: var(--frame);
+  stroke-width: 1.5px;
+}
+.slot.place {
+  stroke-dasharray: 4 3;
+}
+.number {
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.name,
+.held {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.words {
+  fill: var(--muted);
+}
+.option {
+  fill: var(--ink);
+}
+/* A tick of a pair in its cell: the scene's in the ink. */
+.tick {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* A supposition, and what follows from it, faded: a name or a thing in its slot, a tick in its
+   cell. */
+.supposed {
+  opacity: 0.45;
+}
+.bar-said {
+  fill: var(--red);
+  font-weight: 600;
+}
+.hair {
+  fill: var(--hair);
+}
+.caption {
+  fill: var(--muted);
+  font-weight: 600;
+}
+/* The marks of the state round a part: the places or the cells of the clue a supposition breaks in
+   red, the item of Pip's box chosen ringed in blue. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+}
+.mark.break {
+  stroke: var(--red);
+  stroke-width: 3;
+}
+.mark.chosen {
+  stroke: var(--blue);
+  stroke-width: 3;
+}

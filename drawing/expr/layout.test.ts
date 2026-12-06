@@ -10,6 +10,7 @@ import { describe, expect, test } from "vitest";
 import { expr } from "../../kinds/expr/index.ts";
 import type { Scene } from "../../kinds/expr/kind.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
+import { overlap, within } from "../boxes.fixture.ts";
 import type { Box } from "../frame.ts";
 import { bounds } from "../line/shapes.ts";
 import { targets } from "./gesture.ts";
@@ -38,16 +39,6 @@ const vectors = readdirSync(folder)
   });
 const named = (file: string) => vectors.find((v) => v.file === `${file}.json`)?.scene as Scene;
 
-const within = (inner: Box, outer: Box, slack = 0.01) =>
-  inner.x >= outer.x - slack &&
-  inner.y >= outer.y - slack &&
-  inner.x + inner.width <= outer.x + outer.width + slack &&
-  inner.y + inner.height <= outer.y + outer.height + slack;
-const overlap = (a: Box, b: Box) =>
-  a.x < b.x + b.width - 0.01 &&
-  b.x < a.x + a.width - 0.01 &&
-  a.y < b.y + b.height - 0.01 &&
-  b.y < a.y + a.height - 0.01;
 const boxOf = (scene: Scene, l: Layout, id: string): Box => {
   const part = panelParts(scene, l, "en").find((p) => p.id === id);
   if (part === undefined) throw new Error(`no part ${id}`);

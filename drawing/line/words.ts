@@ -33,13 +33,14 @@ export function wordsWidth(text: string, size: number): number {
 }
 
 /**
- * The size a name is written at within a room: `NAME` where it fits, else as much smaller as it
- * needs, down to `LEAST_NAME`, past which the drawing squeezes it into the room.
+ * The size a name is written at within a room: `NAME`, or the larger size a wider panel writes its
+ * names at, where it fits, else as much smaller as it needs, down to `LEAST_NAME`, past which the
+ * drawing squeezes it into the room.
  */
-export function nameSize(name: string, room: number): number {
-  const width = wordsWidth(name, NAME);
-  if (width <= room) return NAME;
-  return Math.max(LEAST_NAME, Math.floor((NAME * room) / width));
+export function nameSize(name: string, room: number, size: number = NAME): number {
+  const width = wordsWidth(name, size);
+  if (width <= room) return size;
+  return Math.max(LEAST_NAME, Math.floor((size * room) / width));
 }
 
 /**

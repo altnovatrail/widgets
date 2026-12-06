@@ -263,6 +263,35 @@ describe("a queue", () => {
     for (const middle of middles) expect(middle).toBeCloseTo(middles[0] as number, 9);
   });
 
+  test("gives each of several cells in words its own width, the others sharing the rest", () => {
+    const wides = [
+      { index: 1, width: 104 },
+      { index: 3, width: 60 },
+    ];
+    const laid = boxLayout(5, PHONE_SHEET, 0, wides);
+    expect(laid.caption.anchor).toBe("start");
+    const plain = (PHONE_SHEET - 2 * BOX_EDGE - 104 - 60) / 3;
+    expect(laid.cells.map((c) => c.width)).toEqual([plain, 104, plain, 60, plain]);
+    expect(new Set(laid.cells.map((c) => c.y)).size).toBe(1);
+    expect(laid.box.width).toBeCloseTo(PHONE_SHEET - 2 * BOX_EDGE, 9);
+    // Beside the caption where they all fit there, each plain cell at its most.
+    const beside = boxLayout(3, PAGE_WIDTH, 0, wides.slice(0, 1).concat({ index: 2, width: 60 }));
+    expect(beside.caption.anchor).toBe("end");
+    expect(beside.cells.map((c) => c.width)).toEqual([CELL, 104, 60]);
+    // Cells in words alone, wider together than the stage: a line each, none wider than the stage.
+    const alone = boxLayout(2, 200, 0, [
+      { index: 0, width: 150 },
+      { index: 1, width: 400 },
+    ]);
+    expect(alone.cells.map((c) => c.width)).toEqual([150, 200 - 2 * BOX_EDGE]);
+    expect(alone.cells[1]?.y).toBeGreaterThan(alone.cells[0]?.y as number);
+    // One alone is laid as it was given by itself.
+    expect(boxLayout(4, PHONE_SHEET, 0, [{ index: 3, width: 104 }])).toEqual(
+      boxLayout(4, PHONE_SHEET, 0, { index: 3, width: 104 }),
+    );
+    expect(boxLayout(4, PHONE_SHEET, 0, [])).toEqual(boxLayout(4, PHONE_SHEET, 0));
+  });
+
   test("gives a name in the box its cell less 4 px, and the option's lines their cell less 8 px each side", () => {
     const box = layout(named("ordering-key").line, PHONE_SHEET).box as BoxLaid;
     expect(nameRoom(box, 0)).toBe((box.cells[0]?.width as number) - 4);

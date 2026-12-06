@@ -439,14 +439,27 @@ describe("wrapping", () => {
 
 describe("the look", () => {
   const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+  // The look of a creature, which the cards' look imports and logic's too.
+  const shared = readFileSync(new URL("../creatures.css", import.meta.url), "utf8");
   const tokens = (block: string) =>
     [...block.matchAll(/(--[a-z-]+):/g)].map((m) => m[1] as string).sort();
-  const light = css.slice(css.indexOf(":root {"), css.indexOf(":root[data-theme"));
-  const dark = css.slice(css.indexOf(":root[data-theme"), css.indexOf("html,"));
+  const lightOf = (look: string) =>
+    look.slice(look.indexOf(":root {"), look.indexOf(":root[data-theme"));
+  const darkOf = (look: string, after: string) =>
+    look.slice(look.indexOf(":root[data-theme"), look.indexOf(after));
 
   test("gives each token in the dark theme too", () => {
-    expect(tokens(light).length).toBeGreaterThan(0);
-    expect(tokens(dark)).toEqual(tokens(light));
+    for (const [look, after] of [
+      [css, "html,"],
+      [shared, ".creature"],
+    ] as const) {
+      expect(tokens(lightOf(look)).length).toBeGreaterThan(0);
+      expect(tokens(darkOf(look, after))).toEqual(tokens(lightOf(look)));
+    }
+  });
+
+  test("imports the look of a creature and of a thing, each on a line of its own", () => {
+    expect(css).toContain('\n@import "../things.css";\n@import "../creatures.css";\n');
   });
 
   test("paints every look a shape names, every colour and a card's lines", () => {
@@ -473,11 +486,11 @@ describe("the look", () => {
       tail: "yes",
     });
     expect([...new Set(looks(creature(scene, card).shapes))].sort()).toEqual([...named].sort());
-    for (const look of named) expect(css).toMatch(new RegExp(`\\.creature \\.${look}\\b`));
+    for (const look of named) expect(shared).toMatch(new RegExp(`\\.creature \\.${look}\\b`));
     for (const colour of [...COLOURS, "plain"]) {
-      expect(css).toContain(`.creature.${colour} {`);
-      expect(tokens(light)).toContain(`--creature-${colour}`);
-      expect(tokens(light)).toContain(`--creature-${colour}-shade`);
+      expect(shared).toContain(`.creature.${colour} {`);
+      expect(tokens(lightOf(shared))).toContain(`--creature-${colour}`);
+      expect(tokens(lightOf(shared))).toContain(`--creature-${colour}-shade`);
     }
     for (const look of ["face", "id", "words", "text"])
       expect(css).toMatch(new RegExp(`\\.${look} \\{`));

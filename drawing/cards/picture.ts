@@ -148,13 +148,16 @@ const HAT: readonly Shape[] = [
 ];
 
 /** The value a card gives a sign the picture knows, where the picture knows that value too. */
-function known(card: Card, sign: string): string | undefined {
+function known(card: Pick<Card, "signs">, sign: string): string | undefined {
   const value = card.signs.get(sign);
   return value !== undefined && KNOWN.get(sign)?.includes(value) ? value : undefined;
 }
 
-/** The creature a card of the scene shows. */
-export function creature(scene: Scene, card: Card): Creature {
+/**
+ * The creature a card of the scene shows, read off the scene's signs and the card's values of
+ * them alone, so that a kind whose cards are creatures by the same signs draws them by it.
+ */
+export function creature(scene: Pick<Scene, "signs">, card: Pick<Card, "signs">): Creature {
   const words: string[] = [];
   for (const sign of scene.signs) {
     const value = card.signs.get(sign.id);
@@ -247,7 +250,7 @@ const PAD_TOP = 5;
 const PAD_BOTTOM = 7;
 const GAP = 2;
 /** The room a card leaves beside its lines of words, in CSS px. */
-const MARGIN = 2;
+export const CARD_MARGIN = 2;
 
 /** A class of characters reckoned alike: its name, its characters and its width. */
 export interface TypeClass {
@@ -355,7 +358,7 @@ export function cardBox(size: CardSize, words: readonly string[], id: string | n
   const lines: TextLine[] = [];
   const x = size.width / 2;
   let y = PAD_TOP + size.picture + GAP;
-  const inner = size.width - 2 * MARGIN;
+  const inner = size.width - 2 * CARD_MARGIN;
   const lay = (look: "id" | "words", text: string, type: number) => {
     for (const piece of wrap(text, inner, type)) {
       const height = type * LEADING;

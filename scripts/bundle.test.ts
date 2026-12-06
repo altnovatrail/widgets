@@ -179,6 +179,15 @@ describe("a kind's bundle", () => {
     }
   });
 
+  test("of cards holds the shared look of a creature after that of a thing, and no import", async () => {
+    const look = lookOf(fileURLToPath(new URL("../drawing/cards/", import.meta.url)));
+    const shared = (name: string) =>
+      readFileSync(new URL(`../drawing/${name}.css`, import.meta.url), "utf8").trim();
+    expect(look).toContain(shared("creatures"));
+    expect(look.indexOf(shared("creatures"))).toBeGreaterThan(look.indexOf(shared("things")));
+    expect(look).not.toContain("@import");
+  });
+
   test("goes to a folder inside the repository alone", () => {
     expect(outputFolder("dist", "/r")).toBe("/r/dist");
     expect(outputFolder("/r/out/a", "/r")).toBe("/r/out/a");

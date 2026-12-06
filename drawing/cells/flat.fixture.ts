@@ -54,12 +54,7 @@ export const flatVectors: readonly { readonly file: string; readonly scene: Scen
     return r?.ok === true ? [{ file, scene: r.scene }] : [];
   });
 
-/** Whether a box lies within another, to a hundredth of a pixel. */
-export const within = (inner: Box, outer: Box, slack = 0.01): boolean =>
-  inner.x >= outer.x - slack &&
-  inner.y >= outer.y - slack &&
-  inner.x + inner.width <= outer.x + outer.width + slack &&
-  inner.y + inner.height <= outer.y + outer.height + slack;
+export { within } from "../boxes.fixture.ts";
 
 /** The middle of a box. */
 export const middle = (b: Box): { readonly x: number; readonly y: number } => ({

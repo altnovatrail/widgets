@@ -3,7 +3,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { solids } from "../../kinds/solids/index.ts";
 import type { Scene } from "../../kinds/solids/kind.ts";
-import type { Box } from "../frame.ts";
 
 /** The sheet of the brief's phone of 390 CSS px, beside the tool bar. */
 export const SHEET = 306;
@@ -33,8 +32,4 @@ export function read(scene: unknown): Scene {
   return r.scene;
 }
 
-export const within = (inner: Box, outer: Box, slack = 0.01): boolean =>
-  inner.x >= outer.x - slack &&
-  inner.y >= outer.y - slack &&
-  inner.x + inner.width <= outer.x + outer.width + slack &&
-  inner.y + inner.height <= outer.y + outer.height + slack;
+export { within } from "../boxes.fixture.ts";

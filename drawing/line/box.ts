@@ -53,19 +53,22 @@ export interface Wide {
  * as they fit up to `CELL`, in one line beside the caption while each cell keeps `LEAST_CELL`; else
  * the caption above them, in one line where each still keeps `LEAST_CELL`, or in as many lines as
  * keep each `LEAST_CELL` wide, a line going on to the next where its next cell would pass the
- * stage. A cell `wide` keeps its own width, no wider than the stage; a box with names has lines of
- * `NAMED_ROW`; the things `BOX_THING` on their side, smaller only in a cell too narrow for it.
+ * stage. A cell `wide` keeps its own width, no wider than the stage, and a box may have several, as
+ * the two options in words of a box of logic; a box with names has lines of `NAMED_ROW`; the
+ * things `BOX_THING` on their side, smaller only in a cell too narrow for it.
  */
 export function boxLayout(
   count: number,
   width: number,
   top: number,
-  wide?: Wide,
+  wide?: Wide | readonly Wide[],
   named = false,
 ): BoxLaid {
   const room = Math.max(0, width - 2 * BOX_EDGE);
-  const fixed = wide === undefined ? 0 : Math.min(wide.width, room);
-  const plain = count - (wide === undefined ? 0 : 1);
+  const wides = wide === undefined ? [] : "index" in wide ? [wide] : wide;
+  const own = new Map(wides.map((w) => [w.index, Math.min(w.width, room)]));
+  const fixed = [...own.values()].reduce((sum, w) => sum + w, 0);
+  const plain = count - own.size;
   // The width of each plain cell where they share a stretch; where there is none, a cell's most.
   const share = (stretch: number) => (plain === 0 ? CELL : stretch / plain);
   const beside = room - CAPTION - fixed >= 0 && share(room - CAPTION - fixed) >= LEAST_CELL;
@@ -75,7 +78,7 @@ export function boxLayout(
   else if (oneLine) cell = share(room - fixed);
   cell = Math.min(CELL, cell);
   const row = named ? NAMED_ROW : BOX_ROW;
-  const widths = Array.from({ length: count }, (_, i) => (i === wide?.index ? fixed : cell));
+  const widths = Array.from({ length: count }, (_, i) => own.get(i) ?? cell);
   // Each cell's line and its place along it, a line going on where its next cell would pass.
   const placed: { line: number; along: number }[] = [];
   let line = 0;

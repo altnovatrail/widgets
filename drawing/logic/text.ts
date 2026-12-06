@@ -1,0 +1,128 @@
+// The panel's words in the interface language: the parts' labels for a screen reader and the log of
+// calls — a place of the row by its number, a name and a thing at the head of its row or column, a
+// row, a column and a cell of the table, a slot by the member it stands for, Pip's box and its
+// items —, what a part shows of the state, and the bar's line of a supposition that leaves a name
+// with nothing. The scene's own words — a name, a card's name, the words of an option — are said
+// as the scene gives them. A language it lacks falls back to English.
+
+import type { Scene, Thing, WordId } from "../../kinds/logic/scene.js";
+import { type Language, thingName } from "../line/text.js";
+
+export { type Language, language } from "../line/text.js";
+
+const words = {
+  en: {
+    panel: "Who has what.",
+    place: "Place",
+    row: "Row",
+    column: "Column",
+    slot: "Slot",
+    pip: "Pip's box",
+    given: "given",
+    empty: "empty",
+    chosen: "chosen",
+    supposed: "supposed",
+    follows: "follows from the supposition",
+    breaks: "breaks the supposition",
+    noPlace: "No place is left for",
+    nothing: "Nothing is left for",
+  },
+  ru: {
+    panel: "У кого что.",
+    place: "Место",
+    row: "Строка",
+    column: "Столбец",
+    slot: "Ячейка",
+    pip: "Коробка Пипа",
+    given: "дано",
+    empty: "пусто",
+    chosen: "выбрано",
+    supposed: "предположено",
+    follows: "следует из предположения",
+    breaks: "опровергает предположение",
+    noPlace: "Не осталось места для",
+    nothing: "Ничего не осталось для",
+  },
+} as const;
+
+/** The panel's words that are no part's label, in a language. */
+export const said = (lang: Language) => words[lang];
+
+/** A place of the row, by its number: "Place 3". */
+export const placeLabel = (place: string, lang: Language): string =>
+  `${words[lang].place} ${place}`;
+
+/**
+ * What a thing of the group what is, in words: a place by its number; a card of a creature by the
+ * name it is labelled by; any other thing by its name, else what it is in the interface language.
+ */
+export function thingWords(scene: Pick<Scene, "row">, thing: Thing, lang: Language): string {
+  if (scene.row !== null) return placeLabel(thing.id, lang);
+  if ("signs" in thing) return thing.name;
+  return thingName(thing, lang);
+}
+
+/**
+ * What a card of a creature says at the head of its column: its name and each value's label, in
+ * the scene's order of signs, "Zog: red, stripes, a tail".
+ */
+export function creatureWords(scene: Pick<Scene, "signs">, thing: Thing): string | undefined {
+  if (!("signs" in thing)) return undefined;
+  const values = (scene.signs ?? []).flatMap((sign) => {
+    const label = sign.values.find((v) => v.id === thing.signs.get(sign.id))?.label;
+    return label === undefined ? [] : [label];
+  });
+  return values.length === 0 ? thing.name : `${thing.name}: ${values.join(", ")}`;
+}
+
+/** What a member of either group is, in words, by its ID: a name as the scene gives it, or a thing. */
+export function memberWords(
+  scene: Pick<Scene, "who" | "what" | "row">,
+  id: string,
+  lang: Language,
+): string {
+  const name = scene.who.find((m) => m.id === id);
+  if (name !== undefined) return name.name;
+  const thing = scene.what.find((m) => m.id === id);
+  return thing === undefined ? id : thingWords(scene, thing, lang);
+}
+
+/**
+ * What an item of Pip's box is, in words, by its ID: the words of an option as the scene gives
+ * them; a card of a number its figure, which beside a row is no place; else its member.
+ */
+export function itemWords(
+  scene: Pick<Scene, "who" | "what" | "row" | "words" | "boxGroup">,
+  id: string,
+  lang: Language,
+): string {
+  const option = scene.words.get(id as WordId);
+  if (option !== undefined) return option;
+  return scene.boxGroup === "card" ? id : memberWords(scene, id, lang);
+}
+
+/** A row of the table, by its name: "Row: Kit". */
+export const rowLabel = (name: string, lang: Language): string => `${words[lang].row}: ${name}`;
+
+/** A column of the table, by its thing: "Column: drum". */
+export const columnLabel = (thing: string, lang: Language): string =>
+  `${words[lang].column}: ${thing}`;
+
+/** A cell of the table, by its name and its thing: "Kit, drum". */
+export const cellLabel = (name: string, thing: string): string => `${name}, ${thing}`;
+
+/** A slot, by the member it stands for: "Slot: drum". */
+export const slotLabel = (member: string, lang: Language): string =>
+  `${words[lang].slot}: ${member}`;
+
+/** An item of Pip's box: "Pip's box: Remy". */
+export const itemLabel = (item: string, lang: Language): string => `${words[lang].pip}: ${item}`;
+
+/**
+ * What the bar says of a supposition that leaves a name with nothing: no place on a row, nothing
+ * of a table. The name ends the line, so no language bends it.
+ */
+export function strandedSaid(scene: Pick<Scene, "row">, name: string, lang: Language): string {
+  const w = words[lang];
+  return `${scene.row === null ? w.nothing : w.noPlace} ${name}.`;
+}

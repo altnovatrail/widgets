@@ -7,6 +7,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { balance } from "../../kinds/balance/index.ts";
 import type { Scene } from "../../kinds/balance/kind.ts";
+import { overlap } from "../boxes.fixture.ts";
 import type { Box } from "../frame.ts";
 import { layout } from "./layout.ts";
 import {
@@ -56,11 +57,6 @@ const rowsOf = (scene: Scene, width: number): LaidRows => {
   return rows;
 };
 const right = (b: Box) => b.x + b.width;
-const overlap = (a: Box, b: Box) =>
-  a.x < b.x + b.width - 0.01 &&
-  b.x < a.x + a.width - 0.01 &&
-  a.y < b.y + b.height - 0.01 &&
-  b.y < a.y + a.height - 0.01;
 
 describe("which scenes are rows", () => {
   test("those that lay a number on a pan or Pip's box; balances of things alone stay balances", () => {

@@ -36,6 +36,14 @@ describe("a name", () => {
     expect(wordsWidth("Hedgehog", size)).toBeLessThanOrEqual(50);
     expect(nameSize("Bartholomew-Alexander", 30)).toBe(LEAST_NAME);
   });
+
+  test("is written at a size of its panel's where it fits, as a table's name on an iPad", () => {
+    expect(nameSize("Nia", 55, 15)).toBe(15);
+    const size = nameSize("Kangaroo", 55, 15);
+    expect(size).toBeLessThan(15);
+    expect(wordsWidth("Kangaroo", size)).toBeLessThanOrEqual(55);
+    expect(nameSize("Bartholomew-Alexander", 30, 15)).toBe(LEAST_NAME);
+  });
 });
 
 describe("the option's cell", () => {
