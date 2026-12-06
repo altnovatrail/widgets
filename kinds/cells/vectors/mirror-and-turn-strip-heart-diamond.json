@@ -1,0 +1,200 @@
+{
+  "description": "The task mirror-and-turn-strip-heart-diamond: a strip of 2 rows by 6 columns folded right onto left along v3, a heart with its tip down punched at A3 and a diamond at B1 of the folded strip. Opened, each has a twin as far right of the fold, mirrored, which leaves either as it was: hearts at A3 and A4, diamonds at B1 and B6, the key B. A keeps one layer, C swaps the twins' places, D shows the other layer alone, E misses B6.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 6
+    },
+    "operations": {
+      "paper": {
+        "lines": ["v3"]
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 2,
+          "cols": 6,
+          "punches": {
+            "A3": {
+              "sign": "heart"
+            },
+            "B1": {
+              "sign": "diamond"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 2,
+          "cols": 6,
+          "punches": {
+            "A3": {
+              "sign": "heart"
+            },
+            "A4": {
+              "sign": "heart"
+            },
+            "B1": {
+              "sign": "diamond"
+            },
+            "B6": {
+              "sign": "diamond"
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 2,
+          "cols": 6,
+          "punches": {
+            "A3": {
+              "sign": "heart"
+            },
+            "A6": {
+              "sign": "heart"
+            },
+            "B1": {
+              "sign": "diamond"
+            },
+            "B4": {
+              "sign": "diamond"
+            }
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 2,
+          "cols": 6,
+          "punches": {
+            "A4": {
+              "sign": "heart"
+            },
+            "B6": {
+              "sign": "diamond"
+            }
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 2,
+          "cols": 6,
+          "punches": {
+            "A3": {
+              "sign": "heart"
+            },
+            "A4": {
+              "sign": "heart"
+            },
+            "B1": {
+              "sign": "diamond"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "v3",
+            "lay": "right"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "A3",
+            "sign": "heart"
+          },
+          {
+            "cell": "B1",
+            "sign": "diamond"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folded": {}
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "e"
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {}
+          },
+          "option": "e"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {}
+          },
+          "option": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A4", "B6"]
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A4", "A6", "B4", "B6"]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "differs": ["A3", "B1"]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "differs": ["B6"]
+        }
+      ]
+    }
+  }
+}

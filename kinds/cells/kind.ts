@@ -412,6 +412,13 @@ export function cellsKind(
         return { ok: false, errors };
       }
       const sheet = readSheet(o.sheet, "/sheet", errors);
+      // Holes punched are a picture's: the scene's own paper is punched by its operation.
+      if (isObject(o.sheet) && Object.hasOwn(o.sheet, "punches")) {
+        errors.push({
+          path: "/sheet/punches",
+          message: "holes punched, which only an option's picture shows: paper punches the scene's",
+        });
+      }
       const own = readOperations(o.operations, "/operations", sheet, errors);
       const readGoalWith = (allows: ReadonlyMap<string, unknown>, errs: SceneError[]) =>
         readGoal(
@@ -433,6 +440,10 @@ export function cellsKind(
             message:
               "the goal tells a task's options apart, one against the others, and the scene gives none",
           });
+        }
+        const alone = goal?.goal.alone?.(goal.options);
+        if (goal != null && alone !== undefined) {
+          errors.push({ path: pointer("/goal", goal.goal.name), message: alone });
         }
       } else {
         const read = readOptions(o.options, sheet, own, errors);

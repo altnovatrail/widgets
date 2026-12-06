@@ -12,19 +12,15 @@ import { cells } from "../../kinds/cells/index.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import { type PolyominoOptions, setFigureOn } from "../../kinds/cells/polyomino.js";
 import type { State } from "../../kinds/cells/sheet.js";
-import type { GridLine } from "./geometry.js";
+import type { GridLine, Side, Toward } from "./geometry.js";
 import { type Picture, paperExtent } from "./picture.js";
 
-/** A side of a line: "a", left or top; "b", right or bottom. */
-export type Side = "a" | "b";
+export type { Side, Toward };
 
 /** A cell's name, counted from 0. */
 function cell(picture: Picture, index: number): string {
   return picture.places[index]?.name as string;
 }
-
-/** A side of a cell, as a tap near it or an arrow names it. */
-export type Toward = "top" | "right" | "bottom" | "left";
 
 /**
  * What a tap on a cell does: the move it makes, and the piece chosen after it, if any; on a scene

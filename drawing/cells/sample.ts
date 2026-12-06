@@ -38,6 +38,7 @@ export const SAMPLE: readonly string[] = [
   "mosaic-grid-56-d2-2.json",
   "nodes-gaps-56-d4-2.json",
   "number-div-56-d2-2.json",
+  "paper-as-alone.json",
   "paper-grid-56-d1-2.json",
   "path-enum-12-d3-5.json",
   "path-maze.json",
@@ -69,7 +70,7 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  * author's page still lay such a vector, as a sheet with none of them. Both lists are empty once
  * the drawing draws every operation of the registry and every member of the sheet.
  */
-export const UNDRAWN: readonly string[] = ["choose", "strip", "tangram", "card"];
+export const UNDRAWN: readonly string[] = ["choose", "strip", "tangram", "card", "overlay", "pile"];
 export const UNDRAWN_MEMBERS: readonly string[] = [
   "things",
   "holds",

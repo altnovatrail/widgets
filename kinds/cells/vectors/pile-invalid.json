@@ -1,0 +1,86 @@
+{
+  "description": "Leaves the kind refuses: an ID twice, an ID too long, a shape and a colour it lacks, a corner off the sheet, and a leaf with no box. The leaves do not read, so their pairs are not read either.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "pile": {
+        "leaves": [
+          {
+            "id": "a",
+            "shape": "rectangle",
+            "color": "red",
+            "from": "A1",
+            "to": "B2"
+          },
+          {
+            "id": "a",
+            "shape": "circle",
+            "color": "blue",
+            "from": "A1",
+            "to": "A1"
+          },
+          {
+            "id": "a-very-long-id",
+            "shape": "oval",
+            "color": "grey",
+            "from": "A1",
+            "to": "C3"
+          },
+          {
+            "id": "b",
+            "shape": "square",
+            "color": "red"
+          }
+        ],
+        "on": [["a", "b"]]
+      }
+    },
+    "goal": {
+      "pile_at": {
+        "place": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/pile/leaves/1/id",
+        "message": "an ID named twice"
+      },
+      {
+        "path": "/operations/pile/leaves/2/id",
+        "message": "an ID of at most 12 characters"
+      },
+      {
+        "path": "/operations/pile/leaves/2/shape",
+        "message": "one of rectangle, square, circle, diamond, hexagon"
+      },
+      {
+        "path": "/operations/pile/leaves/2/color",
+        "message": "one of red, orange, yellow, green, blue, purple, pink, white, brown"
+      },
+      {
+        "path": "/operations/pile/leaves/2/to",
+        "message": "no cell C3 on a sheet of 2 × 2"
+      },
+      {
+        "path": "/operations/pile/leaves/3",
+        "message": "the member \"from\" is missing"
+      },
+      {
+        "path": "/operations/pile/leaves/3",
+        "message": "the member \"to\" is missing"
+      },
+      {
+        "path": "/goal/pile_at",
+        "message": "parameters the kind cannot read"
+      }
+    ]
+  }
+}

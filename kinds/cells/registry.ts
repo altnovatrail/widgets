@@ -14,11 +14,13 @@ import { knight, knightOn } from "./knight.js";
 import { numberAt } from "./number.js";
 import { oddShape } from "./odd.js";
 import type { Registry } from "./operation.js";
+import { overlay, overlaySeen } from "./overlay.js";
 import { paint } from "./paint.js";
 import { allPainted, cellsPainted } from "./painted.js";
 import { paper } from "./paper.js";
 import { largestPart, partsBeside } from "./part.js";
 import { path, pathClosed, pathCount, pathTo } from "./path.js";
+import { pile, pileAt } from "./pile.js";
 import {
   polyomino,
   polyominoCover,
@@ -29,6 +31,7 @@ import {
   polyominoTilings,
 } from "./polyomino.js";
 import { thingAt } from "./position.js";
+import { paperAs } from "./punch.js";
 import { rectangle, rectangleAreaPerimeter } from "./rectangle.js";
 import { polyominoFill } from "./set.js";
 import { colorMore } from "./share.js";
@@ -39,7 +42,7 @@ import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 import { tangram, tangramFill } from "./tangram.js";
 
 export const registry: Registry = {
-  version: "3.16",
+  version: "3.17",
   operations: [
     fold,
     paint,
@@ -57,6 +60,8 @@ export const registry: Registry = {
     strip,
     tangram,
     card,
+    overlay,
+    pile,
   ],
   goals: [
     allPainted,
@@ -106,5 +111,8 @@ export const registry: Registry = {
     tangramFill,
     colorMore,
     cardAs,
+    overlaySeen,
+    pileAt,
+    paperAs,
   ],
 };

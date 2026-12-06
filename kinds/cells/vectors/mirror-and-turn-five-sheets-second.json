@@ -1,0 +1,166 @@
+{
+  "description": "The task mirror-and-turn-five-sheets-second: five leaves put down one by one on a table of 4 by 4 — a green square at the top left, an orange rectangle at the top, a pink rectangle at the bottom, a blue one on the right, a yellow circle at the bottom right. Orange lies on green, blue on orange, pink on blue, yellow on pink and blue: green came first, so orange came second, the key. A tap on green, the first, meets nothing.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "operations": {
+      "pile": {
+        "leaves": [
+          {
+            "id": "green",
+            "shape": "square",
+            "color": "green",
+            "from": "A1",
+            "to": "B2"
+          },
+          {
+            "id": "orange",
+            "shape": "rectangle",
+            "color": "orange",
+            "from": "A2",
+            "to": "B4"
+          },
+          {
+            "id": "pink",
+            "shape": "rectangle",
+            "color": "pink",
+            "from": "C1",
+            "to": "D3"
+          },
+          {
+            "id": "blue",
+            "shape": "rectangle",
+            "color": "blue",
+            "from": "B3",
+            "to": "D4"
+          },
+          {
+            "id": "yellow",
+            "shape": "circle",
+            "color": "yellow",
+            "from": "C3",
+            "to": "D4"
+          }
+        ],
+        "on": [
+          ["orange", "green"],
+          ["blue", "orange"],
+          ["pink", "blue"],
+          ["yellow", "pink"],
+          ["yellow", "blue"]
+        ]
+      }
+    },
+    "goal": {
+      "pile_at": {
+        "place": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pile": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pile": {
+            "leaf": "green"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": "green"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "leaf": "orange"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": "orange"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["leaf-orange"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "leaf": "green",
+          "lost": [5],
+          "left": [1, 2, 3, 4],
+          "by": ["orange-on-green"]
+        },
+        {
+          "leaf": "orange",
+          "lost": [1, 5],
+          "left": [2, 3, 4],
+          "by": ["orange-on-green", "blue-on-orange"]
+        },
+        {
+          "leaf": "green",
+          "lost": [4],
+          "left": [1, 2, 3],
+          "by": ["orange-on-green"]
+        },
+        {
+          "leaf": "pink",
+          "lost": [1, 5],
+          "left": [2, 3, 4],
+          "by": ["pink-on-blue", "yellow-on-pink"]
+        },
+        {
+          "leaf": "blue",
+          "lost": [1, 2, 4, 5],
+          "left": [3],
+          "by": ["blue-on-orange", "pink-on-blue"]
+        },
+        {
+          "leaf": "green",
+          "lost": [3],
+          "left": [1, 2],
+          "by": ["one-each"]
+        },
+        {
+          "leaf": "orange",
+          "lost": [3, 4],
+          "left": [2],
+          "by": ["blue-on-orange"]
+        },
+        {
+          "leaf": "green",
+          "lost": [2],
+          "left": [1],
+          "by": ["orange-on-green"]
+        },
+        {
+          "leaf": "pink",
+          "lost": [2, 3],
+          "left": [4],
+          "by": ["pink-on-blue"]
+        },
+        {
+          "leaf": "yellow",
+          "lost": [1, 2, 3, 4],
+          "left": [5],
+          "by": ["yellow-on-pink"]
+        }
+      ]
+    }
+  }
+}

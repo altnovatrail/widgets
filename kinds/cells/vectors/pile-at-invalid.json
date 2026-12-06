@@ -1,0 +1,30 @@
+{
+  "description": "The goal of a pile on a scene that allows no operation pile, so no leaf is chosen.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "paint": {
+        "color": "red"
+      }
+    },
+    "goal": {
+      "pile_at": {
+        "place": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pile_at",
+        "message": "the scene allows no operation pile, so no leaf is chosen"
+      }
+    ]
+  }
+}

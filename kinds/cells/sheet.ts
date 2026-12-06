@@ -38,22 +38,51 @@ export interface Mark {
   readonly number?: number;
 }
 
-/** The signs a node or a side may carry, by name: the drawing gives each its figure. */
-export const signs = ["sun"] as const;
+/**
+ * The signs a node or a side may carry, and the shapes a punch cuts, by name: the drawing gives
+ * each its figure.
+ */
+export const signs = ["sun", "star", "heart", "diamond"] as const;
 export type Sign = (typeof signs)[number];
 
 /**
- * What a node or a side carries: a cell's mark, or a sign beside it or alone, drawn upright but
- * where it is mirrored, its left and right changed, and then turned by quarters clockwise, as a
- * card turned or seen in a mirror shows it.
+ * How each sign looks the same: in a mirror, its left and right changed, and after a half turn. A
+ * star with a point up and a heart with its tip down are the same in a mirror, a diamond after a
+ * half turn too; the sun is drawn with a face, which neither leaves as it was.
  */
-export interface PlaceMark extends Mark {
+const symmetric: Readonly<Record<Sign, { readonly mirror: boolean; readonly half: boolean }>> = {
+  sun: { mirror: false, half: false },
+  star: { mirror: true, half: false },
+  heart: { mirror: true, half: false },
+  diamond: { mirror: true, half: true },
+};
+
+/** A sign drawn upright but where it is mirrored, then turned by quarters clockwise. */
+export interface SignMark {
   readonly sign?: Sign;
   /** Quarter turns clockwise, 1 to 3; upright where absent. */
   readonly turned?: number;
   /** Whether the sign is mirrored before it is turned; never false, left out instead. */
   readonly mirrored?: true;
 }
+
+/**
+ * What a sign shows, one text for two ways of laying it that look alike, so that pictures compare
+ * signs as a child sees them; "" where there is none.
+ */
+export function signShown(mark: SignMark): string {
+  if (mark.sign === undefined) return "";
+  const same = symmetric[mark.sign];
+  const turned = (mark.turned ?? 0) % (same.half ? 2 : 4);
+  return `${mark.sign}|${turned}|${mark.mirrored === true && !same.mirror}`;
+}
+
+/**
+ * What a node or a side carries: a cell's mark, or a sign beside it or alone, drawn upright but
+ * where it is mirrored, its left and right changed, and then turned by quarters clockwise, as a
+ * card turned or seen in a mirror shows it.
+ */
+export interface PlaceMark extends Mark, SignMark {}
 
 export interface Sheet {
   readonly rows: number;
@@ -89,6 +118,11 @@ export interface Sheet {
   readonly quarterColors?: ReadonlyMap<number, Color>;
   /** The quarters cut out, by index: no figure of quarters lies on one; none where none is cut. */
   readonly quarterHoles?: ReadonlySet<number>;
+  /**
+   * The holes a punch went through, by the cell's index, each of its sign's shape, round where it
+   * has none: what a picture of paper punched and opened shows; none where none is punched.
+   */
+  readonly punches?: ReadonlyMap<number, SignMark>;
 }
 
 /** Whether a cell is a stone: it holds a thing that blocks. */
@@ -250,6 +284,18 @@ export function readPlaceMark(
     errors.push({ path, message: "a colour, a number, a sign, or more than one" });
     return undefined;
   }
+  const sign = readSign(o, path, errors);
+  const mark = readColorNumber(o, path, errors, before);
+  return mark === undefined || sign === undefined ? undefined : { ...mark, ...sign };
+}
+
+/** The sign of a mark read as an object, with its turn and its mirror; {} where it has none. */
+export function readSign(
+  o: Readonly<Record<string, unknown>>,
+  path: string,
+  errors: SceneError[],
+): SignMark | undefined {
+  const before = errors.length;
   const sign =
     o.sign === undefined
       ? undefined
@@ -266,16 +312,40 @@ export function readPlaceMark(
       errors.push({ path: pointer(path, member), message: "only a sign is turned or mirrored" });
     }
   }
-  const mark = readColorNumber(o, path, errors, before);
-  if (mark === undefined) {
+  if (errors.length > before) {
     return undefined;
   }
   return {
-    ...mark,
     ...(sign === undefined ? {} : { sign }),
     ...(turned === 0 || turned === undefined ? {} : { turned }),
     ...(o.mirrored === true ? { mirrored: true as const } : {}),
   };
+}
+
+/**
+ * The holes punched through the sheet, by the cell's name: each on a cell that is no hole, its
+ * shape a sign, turned and mirrored as a sign is, or round where it names none.
+ */
+function readPunches(
+  bare: Sheet,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): ReadonlyMap<number, SignMark> {
+  const punches = new Map<number, SignMark>();
+  const members = value === undefined ? {} : (map(value, path, errors) ?? {});
+  for (const [name, item] of Object.entries(members)) {
+    const at = pointer(path, name);
+    const cell = readCell(bare, name, at, errors);
+    const o = object(item, at, errors, [], ["sign", "turned", "mirrored"]);
+    const sign = o === undefined ? undefined : readSign(o, at, errors);
+    if (cell !== undefined && bare.holes.has(cell)) {
+      errors.push({ path: at, message: "a punch through a hole: no paper is there" });
+    } else if (cell !== undefined && sign !== undefined) {
+      punches.set(cell, sign);
+    }
+  }
+  return punches;
 }
 
 /**
@@ -292,7 +362,7 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     ["rows", "cols"],
     [
       ...["holes", "walls", "doors", "marks", "node_marks", "side_marks", "numbers", "things"],
-      ...["holds", "quarter_colors", "quarter_holes"],
+      ...["holds", "quarter_colors", "quarter_holes", "punches"],
     ],
   );
   if (o === undefined) {
@@ -390,6 +460,8 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
         : integer(numbers.first, pointer(numbersPath, "first"), errors, 0, maxFirst);
   }
 
+  const punches = readPunches(placed, o.punches, pointer(path, "punches"), errors);
+
   const things = readCellThings(
     o.things,
     o.holds,
@@ -419,6 +491,7 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     ...(stones.size > 0 ? { stones } : {}),
     ...(quarters.colors.size > 0 ? { quarterColors: quarters.colors } : {}),
     ...(quarters.holes.size > 0 ? { quarterHoles: quarters.holes } : {}),
+    ...(punches.size > 0 ? { punches } : {}),
   };
 }
 

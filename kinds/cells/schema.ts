@@ -7,6 +7,7 @@ import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import type { Registry, Schema } from "./operation.js";
 import { having, OPTION, optionsSchema } from "./options.js";
+import { punchSchema } from "./punch.js";
 import { quartersSchema } from "./quarter.js";
 import { cellPattern, colors, maxFirst, maxSide, signs } from "./sheet.js";
 import { nodePattern, sidePattern } from "./side.js";
@@ -105,8 +106,13 @@ export function cellsSchema(registry: Registry): Schema {
     type: "object",
     properties: {
       sheet: {
-        description: "The sheet as the scene gives it.",
+        description:
+          "The sheet as the scene gives it, with no holes punched, which only an option's picture shows: paper punches the scene's.",
         $ref: "#/$defs/sheet",
+        not: {
+          properties: { punches: { description: "The holes punched." } },
+          required: ["punches"],
+        },
         unevaluatedProperties: false,
       },
       operations: {
@@ -290,6 +296,17 @@ export function cellsSchema(registry: Registry): Schema {
           },
           ...things.members,
           ...quarters.members,
+          punches: {
+            description:
+              "The holes punched through cells, each by the cell's name, none on a hole: what a picture of paper punched and opened shows, an option's sheet alone.",
+            type: "object",
+            propertyNames: { $ref: "#/$defs/cell" },
+            additionalProperties: {
+              description: "The hole punched through the cell.",
+              $ref: "#/$defs/punch",
+              unevaluatedProperties: false,
+            },
+          },
         },
         required: ["rows", "cols"],
         not: {
@@ -304,6 +321,7 @@ export function cellsSchema(registry: Registry): Schema {
       },
       ...things.defs,
       ...quarters.defs,
+      punch: punchSchema,
       move: {
         description:
           "A move: one member, named by the operation it plays, holding what a move of the operation holds.",

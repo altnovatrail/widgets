@@ -39,7 +39,7 @@
     "errors": [
       {
         "path": "/sheet/node_marks/v0:h0/sign",
-        "message": "one of sun"
+        "message": "one of sun, star, heart, diamond"
       },
       {
         "path": "/sheet/node_marks/v1:h0/turned",

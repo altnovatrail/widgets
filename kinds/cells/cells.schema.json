@@ -1,13 +1,23 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.16/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.17/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "sheet": {
-      "description": "The sheet as the scene gives it.",
+      "description": "The sheet as the scene gives it, with no holes punched, which only an option's picture shows: paper punches the scene's.",
       "$ref": "#/$defs/sheet",
+      "not": {
+        "properties": {
+          "punches": {
+            "description": "The holes punched."
+          }
+        },
+        "required": [
+          "punches"
+        ]
+      },
       "unevaluatedProperties": false
     },
     "operations": {
@@ -876,6 +886,115 @@
           "minProperties": 1,
           "maxProperties": 1,
           "unevaluatedProperties": false
+        },
+        "overlay_seen": {
+          "description": "Every clear card is laid. Beside a task's options, each a picture of a card by the sheet it shows, the option that shows what is seen through every card laid together is the key. The scene allows the operation overlay.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "pile_at": {
+          "description": "The leaf put down n-th, 1 the first, at the bottom of the pile: its part is the key, read off the scene by the core of constraints with the derivation that tells it, and a state meets the goal where the leaf chosen is it. The clues tell it: a pile whose clues fit no order, or two orders that put two leaves there, is refused. The scene allows the operation pile.",
+          "type": "object",
+          "properties": {
+            "place": {
+              "description": "The place in the order the leaves were put down, 1 the first, the pile's count the last.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "place"
+          ],
+          "unevaluatedProperties": false
+        },
+        "paper_as": {
+          "description": "The paper folded as the statement folds it, by paper's own rules, punched through every layer where it punches, then opened: each hole of the open sheet of its punch's shape, mirrored as its layer lay. Beside a task's options, each a picture of the open sheet by the holes it shows, the option that shows those holes is the key; without options a state meets the goal where the paper is punched through those cells, which one punch reaches. The scene allows the operation paper.",
+          "type": "object",
+          "properties": {
+            "folds": {
+              "description": "The statement's folds, in its order, each a fold the operation paper takes.",
+              "type": "array",
+              "items": {
+                "description": "A fold along a line, laying a part over the other.",
+                "type": "object",
+                "properties": {
+                  "line": {
+                    "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1.",
+                    "type": "string",
+                    "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+                  },
+                  "lay": {
+                    "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
+                    "enum": [
+                      "left",
+                      "right",
+                      "top",
+                      "bottom"
+                    ]
+                  }
+                },
+                "required": [
+                  "line",
+                  "lay"
+                ],
+                "unevaluatedProperties": false
+              },
+              "minItems": 1
+            },
+            "punches": {
+              "description": "The statement's punches, 1 to 4, each through every layer at a place of the folded paper, each place once.",
+              "type": "array",
+              "items": {
+                "description": "A punch: its place, by the cell of the sheet the folded paper lies on there, and the shape it cuts.",
+                "type": "object",
+                "properties": {
+                  "cell": {
+                    "description": "The place.",
+                    "$ref": "#/$defs/cell"
+                  },
+                  "sign": {
+                    "description": "The shape the punch cuts, a sign; round where left out.",
+                    "enum": [
+                      "sun",
+                      "star",
+                      "heart",
+                      "diamond"
+                    ]
+                  },
+                  "turned": {
+                    "description": "Quarter turns clockwise of the shape, after its mirror; upright where left out.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "mirrored": {
+                    "description": "Whether the shape is mirrored, its left and right changed, before its turn.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "cell"
+                ],
+                "dependentRequired": {
+                  "turned": [
+                    "sign"
+                  ],
+                  "mirrored": [
+                    "sign"
+                  ]
+                },
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "folds",
+            "punches"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -1368,6 +1487,170 @@
           "description": "The whole sheet as a square card on the table, turned a quarter the way clock hands go or seen in a mirror at an edge; its cells keep their names, and its marks, quarters, holes, nodes and sides move with it. The sheet holds no wall, thing or table of numbers.",
           "type": "object",
           "unevaluatedProperties": false
+        },
+        "overlay": {
+          "description": "Clear cards laid one on another, edges matching: the scene's sheet is card 1, at the bottom, and the cards here are laid on it in their order, card 2 first; where two colour one place, the upper is seen. The sheet and each card show colours alone.",
+          "type": "object",
+          "properties": {
+            "cards": {
+              "description": "The cards laid on the sheet, 1 to 4, the lowest first.",
+              "type": "array",
+              "items": {
+                "description": "A clear card of the scene's sheet's size, by the colours it shows: of whole cells, and of quarters, a half of a square two of them.",
+                "type": "object",
+                "properties": {
+                  "marks": {
+                    "description": "The colours of cells, each by the cell's name; a cell with none is left out.",
+                    "type": "object",
+                    "propertyNames": {
+                      "$ref": "#/$defs/cell"
+                    },
+                    "additionalProperties": {
+                      "description": "The colour of the cell.",
+                      "type": "object",
+                      "properties": {
+                        "color": {
+                          "description": "A colour, by its name.",
+                          "enum": [
+                            "red",
+                            "blue",
+                            "green",
+                            "yellow"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "color"
+                      ],
+                      "unevaluatedProperties": false
+                    }
+                  },
+                  "quarter_colors": {
+                    "description": "The colours of quarters of cells, each by the quarter's name: a quarter of a cell that is no hole and carries no colour of its own, never one cut out; no move changes them.",
+                    "type": "object",
+                    "propertyNames": {
+                      "$ref": "#/$defs/quarter"
+                    },
+                    "additionalProperties": {
+                      "description": "The quarter's colour.",
+                      "enum": [
+                        "red",
+                        "blue",
+                        "green",
+                        "yellow"
+                      ]
+                    }
+                  }
+                },
+                "minProperties": 1,
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "cards"
+          ],
+          "unevaluatedProperties": false
+        },
+        "pile": {
+          "description": "A pile of leaves of paper put down on the table one at a time, each over a box of the sheet's cells, covering what lies under it, with which lies on which as the statement's picture shows; a tap chooses a leaf.",
+          "type": "object",
+          "properties": {
+            "leaves": {
+              "description": "The leaves, 2 to 10, in no order of the pile.",
+              "type": "array",
+              "items": {
+                "description": "A leaf, its part \"leaf-<id>\".",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "description": "The leaf's ID, kebab-case, at most 12 characters, each once in the pile, with no word \"on\" of its own, which names a clue.",
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                    "maxLength": 12,
+                    "not": {
+                      "type": "string",
+                      "pattern": "(^|-)on(-|$)"
+                    }
+                  },
+                  "shape": {
+                    "description": "The shape it is cut in.",
+                    "enum": [
+                      "rectangle",
+                      "square",
+                      "circle",
+                      "diamond",
+                      "hexagon"
+                    ]
+                  },
+                  "color": {
+                    "description": "Its colour.",
+                    "enum": [
+                      "red",
+                      "orange",
+                      "yellow",
+                      "green",
+                      "blue",
+                      "purple",
+                      "pink",
+                      "white",
+                      "brown"
+                    ]
+                  },
+                  "from": {
+                    "description": "A corner cell of the box it lies over.",
+                    "$ref": "#/$defs/cell"
+                  },
+                  "to": {
+                    "description": "The opposite corner cell of the box.",
+                    "$ref": "#/$defs/cell"
+                  }
+                },
+                "required": [
+                  "id",
+                  "shape",
+                  "color",
+                  "from",
+                  "to"
+                ],
+                "unevaluatedProperties": false
+              },
+              "minItems": 2,
+              "maxItems": 10
+            },
+            "on": {
+              "description": "Which leaf lies on which, each pair once, their boxes sharing a cell: the first lies on the second, put down after it.",
+              "type": "array",
+              "items": {
+                "description": "A leaf, then the leaf it lies on.",
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "description": "The leaf on top.",
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                    "maxLength": 12
+                  },
+                  {
+                    "description": "The leaf under it.",
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                    "maxLength": 12
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "leaves",
+            "on"
+          ],
+          "unevaluatedProperties": false
         }
       },
       "allOf": [
@@ -1676,6 +1959,74 @@
               "tangram"
             ]
           }
+        },
+        {
+          "description": "Not card and overlay together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "overlay": {
+                "description": "The operation overlay."
+              }
+            },
+            "required": [
+              "card",
+              "overlay"
+            ]
+          }
+        },
+        {
+          "description": "Not card and pile together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "pile": {
+                "description": "The operation pile."
+              }
+            },
+            "required": [
+              "card",
+              "pile"
+            ]
+          }
+        },
+        {
+          "description": "Not overlay and fold together: it colours the sheet, card 1, while the cards are seen as the scene gives them.",
+          "not": {
+            "properties": {
+              "overlay": {
+                "description": "The operation overlay."
+              },
+              "fold": {
+                "description": "The operation fold."
+              }
+            },
+            "required": [
+              "overlay",
+              "fold"
+            ]
+          }
+        },
+        {
+          "description": "Not overlay and paint together: it colours the sheet, card 1, while the cards are seen as the scene gives them.",
+          "not": {
+            "properties": {
+              "overlay": {
+                "description": "The operation overlay."
+              },
+              "paint": {
+                "description": "The operation paint."
+              }
+            },
+            "required": [
+              "overlay",
+              "paint"
+            ]
+          }
         }
       ]
     },
@@ -1787,7 +2138,10 @@
         "sign": {
           "description": "A sign, by its name.",
           "enum": [
-            "sun"
+            "sun",
+            "star",
+            "heart",
+            "diamond"
           ]
         },
         "turned": {
@@ -2031,6 +2385,18 @@
             "$ref": "#/$defs/quarter"
           },
           "uniqueItems": true
+        },
+        "punches": {
+          "description": "The holes punched through cells, each by the cell's name, none on a hole: what a picture of paper punched and opened shows, an option's sheet alone.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/cell"
+          },
+          "additionalProperties": {
+            "description": "The hole punched through the cell.",
+            "$ref": "#/$defs/punch",
+            "unevaluatedProperties": false
+          }
         }
       },
       "required": [
@@ -2359,6 +2725,39 @@
       "type": "string",
       "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6]):(top|right|bottom|left)$"
     },
+    "punch": {
+      "description": "A hole punched through the cell, round where it names no sign, else the sign's shape, upright where it is neither turned nor mirrored.",
+      "type": "object",
+      "properties": {
+        "sign": {
+          "description": "The shape the punch cuts, a sign; round where left out.",
+          "enum": [
+            "sun",
+            "star",
+            "heart",
+            "diamond"
+          ]
+        },
+        "turned": {
+          "description": "Quarter turns clockwise of the shape, after its mirror; upright where left out.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "mirrored": {
+          "description": "Whether the shape is mirrored, its left and right changed, before its turn.",
+          "type": "boolean"
+        }
+      },
+      "dependentRequired": {
+        "turned": [
+          "sign"
+        ],
+        "mirrored": [
+          "sign"
+        ]
+      }
+    },
     "move": {
       "description": "A move: one member, named by the operation it plays, holding what a move of the operation holds.",
       "type": "object",
@@ -2686,6 +3085,38 @@
           "maxProperties": 1,
           "unevaluatedProperties": false
         },
+        "overlay": {
+          "description": "The next card laid on the top one.",
+          "type": "object",
+          "properties": {
+            "card": {
+              "description": "The card's number, 2 the first laid on the sheet, card 1.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 5
+            }
+          },
+          "required": [
+            "card"
+          ],
+          "unevaluatedProperties": false
+        },
+        "pile": {
+          "description": "A tap on a leaf: it is chosen, and the leaf chosen tapped again is let go.",
+          "type": "object",
+          "properties": {
+            "leaf": {
+              "description": "The leaf, by its ID.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            }
+          },
+          "required": [
+            "leaf"
+          ],
+          "unevaluatedProperties": false
+        },
         "option": {
           "description": "A tap on an option, by its ID: the option chosen tapped again is let go.",
           "type": "string",
@@ -2899,6 +3330,27 @@
           ],
           "unevaluatedProperties": false
         },
+        "overlay": {
+          "description": "The number of the top card: 1 where only the sheet, card 1, lies.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "pile": {
+          "description": "The leaf chosen, by its ID, or null where none is.",
+          "oneOf": [
+            {
+              "description": "The leaf chosen.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            {
+              "description": "No leaf chosen.",
+              "type": "null"
+            }
+          ]
+        },
         "option": {
           "description": "The option chosen, or null where none is; only where the scene has options.",
           "oneOf": [
@@ -2982,6 +3434,17 @@
                   "color-yellow",
                   "color-same"
                 ]
+              },
+              "minItems": 1,
+              "maxItems": 1
+            },
+            {
+              "description": "The part of the leaf asked, \"leaf-<id>\", the one ID of the key.",
+              "type": "array",
+              "items": {
+                "description": "A part of a leaf, \"leaf-<id>\".",
+                "type": "string",
+                "pattern": "^leaf-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
               },
               "minItems": 1,
               "maxItems": 1

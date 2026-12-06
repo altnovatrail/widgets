@@ -1,0 +1,40 @@
+{
+  "description": "The goal of a sheet folded and punched on a scene that allows no operation paper, so nothing is punched.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "paint": {
+        "color": "red"
+      }
+    },
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "v1",
+            "lay": "left"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "A2"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/paper_as",
+        "message": "the scene allows no operation paper, so nothing is punched"
+      }
+    ]
+  }
+}

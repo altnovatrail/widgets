@@ -1,0 +1,168 @@
+{
+  "description": "Shapes punched through a sheet of 4 rows by 2 columns folded top onto bottom along h2: a heart with its tip down at C1, a diamond at D2. Opened, the top layer lay mirrored top and bottom, so its heart at B1 has its tip up, a half turn of the heart mirrored, which looks as a heart turned a half; its diamond at A2 looks as it was. A draws both hearts tip down, C turns the bottom one too; B, the top heart turned a half and the bottom diamond drawn turned a half and mirrored, which looks as it was, is the key.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 2
+    },
+    "operations": {
+      "paper": {
+        "lines": ["h2"]
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 4,
+          "cols": 2,
+          "punches": {
+            "A2": {
+              "sign": "diamond"
+            },
+            "B1": {
+              "sign": "heart"
+            },
+            "C1": {
+              "sign": "heart"
+            },
+            "D2": {
+              "sign": "diamond"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 4,
+          "cols": 2,
+          "punches": {
+            "A2": {
+              "sign": "diamond"
+            },
+            "B1": {
+              "sign": "heart",
+              "turned": 2
+            },
+            "C1": {
+              "sign": "heart"
+            },
+            "D2": {
+              "sign": "diamond",
+              "turned": 2,
+              "mirrored": true
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 4,
+          "cols": 2,
+          "punches": {
+            "A2": {
+              "sign": "diamond"
+            },
+            "B1": {
+              "sign": "heart",
+              "turned": 2
+            },
+            "C1": {
+              "sign": "heart",
+              "turned": 2
+            },
+            "D2": {
+              "sign": "diamond"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "h2",
+            "lay": "top"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "C1",
+            "sign": "heart"
+          },
+          {
+            "cell": "D2",
+            "sign": "diamond"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folded": {}
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {}
+          },
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {}
+          },
+          "option": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["B1"]
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["C1"]
+        }
+      ]
+    }
+  }
+}

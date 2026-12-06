@@ -1,0 +1,46 @@
+{
+  "description": "The goal of a pile of two leaves asking the third place, which the pile has not.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2
+    },
+    "operations": {
+      "pile": {
+        "leaves": [
+          {
+            "id": "a",
+            "shape": "square",
+            "color": "red",
+            "from": "A1",
+            "to": "A2"
+          },
+          {
+            "id": "b",
+            "shape": "square",
+            "color": "blue",
+            "from": "A2",
+            "to": "A2"
+          }
+        ],
+        "on": [["b", "a"]]
+      }
+    },
+    "goal": {
+      "pile_at": {
+        "place": 3
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pile_at/place",
+        "message": "a whole number from 1 to 2"
+      }
+    ]
+  }
+}

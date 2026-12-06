@@ -1,0 +1,90 @@
+{
+  "description": "Holes punched the kind refuses: on the scene's own sheet, which paper punches; and in an option's picture, a punch through a hole, a shape it lacks, a mirror that is no boolean and a member a punch lacks.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "punches": {
+        "A1": {}
+      }
+    },
+    "operations": {
+      "paper": {}
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "holes": ["B2"],
+          "punches": {
+            "B2": {},
+            "A1": {
+              "sign": "moon"
+            },
+            "A2": {
+              "sign": "star",
+              "mirrored": "yes"
+            },
+            "B1": {
+              "color": "red"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "punches": {
+            "A1": {}
+          }
+        }
+      }
+    ],
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "v1",
+            "lay": "left"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "A2"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sheet/punches",
+        "message": "holes punched, which only an option's picture shows: paper punches the scene's"
+      },
+      {
+        "path": "/options/0/sheet/punches/B2",
+        "message": "a punch through a hole: no paper is there"
+      },
+      {
+        "path": "/options/0/sheet/punches/A1/sign",
+        "message": "one of sun, star, heart, diamond"
+      },
+      {
+        "path": "/options/0/sheet/punches/A2/mirrored",
+        "message": "true or false"
+      },
+      {
+        "path": "/options/0/sheet/punches/B1/color",
+        "message": "no member of this name is allowed here"
+      }
+    ]
+  }
+}

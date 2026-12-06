@@ -1,0 +1,290 @@
+{
+  "description": "The task mirror-and-turn-clear-cards-half-square: two clear cards of 3 by 3, card 2 laid on card 1. Card 1, the sheet: red A1 and B2, yellow the bottom right half of C3. Card 2: blue the top left half of B2, C1 and C3. Where colours meet the upper is seen, so B2 keeps red on its bottom right half and blue covers the yellow corner of C3. A lays card 1 on top, B leaves card 2 out, C covers the whole of B2, D leaves the red corner out; E is the key.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "B2": {
+          "color": "red"
+        }
+      },
+      "quarter_colors": {
+        "C3:right": "yellow",
+        "C3:bottom": "yellow"
+      }
+    },
+    "operations": {
+      "overlay": {
+        "cards": [
+          {
+            "marks": {
+              "C1": {
+                "color": "blue"
+              },
+              "C3": {
+                "color": "blue"
+              }
+            },
+            "quarter_colors": {
+              "B2:top": "blue",
+              "B2:left": "blue"
+            }
+          }
+        ]
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            },
+            "C1": {
+              "color": "blue"
+            }
+          },
+          "quarter_colors": {
+            "C3:top": "blue",
+            "C3:left": "blue",
+            "C3:right": "yellow",
+            "C3:bottom": "yellow"
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            }
+          },
+          "quarter_colors": {
+            "C3:right": "yellow",
+            "C3:bottom": "yellow"
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "blue"
+            },
+            "C1": {
+              "color": "blue"
+            },
+            "C3": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "C1": {
+              "color": "blue"
+            },
+            "C3": {
+              "color": "blue"
+            }
+          },
+          "quarter_colors": {
+            "B2:top": "blue",
+            "B2:left": "blue"
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 3,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "C1": {
+              "color": "blue"
+            },
+            "C3": {
+              "color": "blue"
+            }
+          },
+          "quarter_colors": {
+            "B2:top": "blue",
+            "B2:left": "blue",
+            "B2:right": "red",
+            "B2:bottom": "red"
+          }
+        }
+      }
+    ],
+    "goal": {
+      "overlay_seen": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "B2": {
+          "color": "red"
+        }
+      },
+      "overlay": 1,
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "overlay": {
+            "card": 2
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            }
+          },
+          "overlay": 2,
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            }
+          },
+          "overlay": 2,
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "e"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            }
+          },
+          "overlay": 2,
+          "option": "e"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "overlay": {
+            "card": 3
+          }
+        },
+        "refused": "no-card"
+      },
+      {
+        "move": {
+          "option": "e"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            }
+          },
+          "overlay": 1,
+          "option": "e"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-e"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["B2:top", "B2:left", "C3:right", "C3:bottom"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["B2:top", "B2:left", "C1", "C3"]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["B2:right", "B2:bottom"]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "differs": ["A1", "B2:right", "B2:bottom"]
+        },
+        {
+          "option": "e",
+          "fits": true,
+          "differs": []
+        }
+      ]
+    }
+  }
+}

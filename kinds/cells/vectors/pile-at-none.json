@@ -1,0 +1,53 @@
+{
+  "description": "A pile whose clues no order fits: a on b, b on c and c on a, so a lies, through the others, on itself, and the kind refuses the scene.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "pile": {
+        "leaves": [
+          {
+            "id": "a",
+            "shape": "circle",
+            "color": "red",
+            "from": "A1",
+            "to": "B2"
+          },
+          {
+            "id": "b",
+            "shape": "circle",
+            "color": "blue",
+            "from": "A1",
+            "to": "B2"
+          },
+          {
+            "id": "c",
+            "shape": "circle",
+            "color": "green",
+            "from": "A1",
+            "to": "B2"
+          }
+        ],
+        "on": [["a", "b"], ["b", "c"], ["c", "a"]]
+      }
+    },
+    "goal": {
+      "pile_at": {
+        "place": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pile_at",
+        "message": "clues some order of the pile fits: a leaf lies, through others, on itself"
+      }
+    ]
+  }
+}

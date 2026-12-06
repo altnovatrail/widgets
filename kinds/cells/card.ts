@@ -7,7 +7,7 @@ import { isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played } from "../../cores/kind.js";
 import type { Goal, Operation, Schema } from "./operation.js";
 import { isQuarterHole, quarterColor, quarterName } from "./quarter.js";
-import { cellName, type PlaceMark, type Sheet, type State } from "./sheet.js";
+import { cellName, type PlaceMark, type Sheet, type State, signShown } from "./sheet.js";
 import { gridSides, sideName } from "./side.js";
 
 /** The edges of the card, where a mirror stands, clockwise from the top. */
@@ -54,13 +54,16 @@ export function afterMove(lie: Lie, move: { turn: true } | { mirror: Edge }): Li
   return { turn: (across + 4 - lie.turn) % 4, mirrored: !lie.mirrored };
 }
 
-/** A sign's mark as the card lies: its own mirror and turn after the card's. */
-function laidMark(lie: Lie, mark: PlaceMark): PlaceMark {
+/**
+ * A sign's mark as the card lies, or as a layer of paper folded so lies: its own mirror and turn
+ * after the card's.
+ */
+export function laidMark<M extends PlaceMark>(lie: Lie, mark: M): M {
   if (mark.sign === undefined) return mark;
   const turned = (lie.turn + (lie.mirrored ? 4 - (mark.turned ?? 0) : (mark.turned ?? 0))) % 4;
   const mirrored = lie.mirrored !== (mark.mirrored === true);
   const { turned: _t, mirrored: _m, ...rest } = mark;
-  return { ...rest, ...(turned === 0 ? {} : { turned }), ...(mirrored ? { mirrored } : {}) };
+  return { ...rest, ...(turned === 0 ? {} : { turned }), ...(mirrored ? { mirrored } : {}) } as M;
 }
 
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -88,7 +91,7 @@ function placePoint(name: string): Point {
 type Picture = ReadonlyMap<string, string>;
 
 const markText = (mark: PlaceMark): string =>
-  [mark.color, mark.number, mark.sign, mark.turned, mark.mirrored].map((v) => v ?? "").join("|");
+  [mark.color, mark.number, signShown(mark)].map((v) => v ?? "").join("|");
 
 /** What the sheet shows as the card lies. */
 function picture(sheet: Sheet, lie: Lie): Picture {
@@ -166,6 +169,8 @@ const notOnCard = (sheet: Sheet): string | undefined => {
     return "things on the sheet: a card shows colours, numbers, signs and holes";
   if (sheet.first !== undefined)
     return "a table of numbers: a turn would lay its numbers out of order";
+  if (sheet.punches !== undefined)
+    return "holes punched in the sheet: a card shows colours, numbers, signs and holes";
   return undefined;
 };
 
@@ -188,6 +193,8 @@ const played = [
   "choose",
   "strip",
   "tangram",
+  "overlay",
+  "pile",
 ];
 
 /** The moves tried from every state: a mirror at the left shows what one at the right does, and one

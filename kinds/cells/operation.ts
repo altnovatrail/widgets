@@ -88,6 +88,12 @@ export interface Goal<Options = unknown> {
   ): Options | undefined;
   meets(sheet: Sheet, options: Options, state: State): boolean;
   /**
+   * Why the goal, as read, stands beside a task's options alone, as a statement no state of the
+   * scene's operations can show: the kind refuses it at the goal on a scene with none; undefined
+   * where a state may meet it.
+   */
+  alone?(options: Options): string | undefined;
+  /**
    * What the goal asks of the scene's state graph where it is not the fewest moves: a count of the
    * states that meet it, the greatest or least measure of one, or the measures every one shares,
    * whose form key gives.

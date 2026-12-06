@@ -1,0 +1,155 @@
+{
+  "description": "The goal of a sheet folded and punched with no options: a sheet of 3 rows by 4 columns folded right onto left along v2 and punched at B2. A state meets it where the paper is punched through B2 and B3, two moves; a punch elsewhere opens other holes, and meets nothing.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4
+    },
+    "operations": {
+      "paper": {
+        "lines": ["v2"]
+      }
+    },
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "v2",
+            "lay": "right"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "B2"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folded": {}
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v2",
+              "lay": "right"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "A3": "A2",
+              "A4": "A1",
+              "B3": "B2",
+              "B4": "B1",
+              "C3": "C2",
+              "C4": "C1"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "B1"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["B1", "B4"]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v2",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "A1": "A4",
+              "A2": "A3",
+              "B1": "B4",
+              "B2": "B3",
+              "C1": "C4",
+              "C2": "C3"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "B3"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["B2", "B3"]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "paper": {
+            "fold": {
+              "line": "v2",
+              "lay": "left"
+            }
+          }
+        },
+        {
+          "paper": {
+            "punch": {
+              "cell": "B3"
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "paper": {
+          "punched": ["B2", "B3"]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "description": "The pile of mirror-and-turn-labelled-pile-first asked which card went down second: B, C, D and E each lie on A alone, so two orders that fit put two cards there, and the kind refuses the scene, where the first card is told.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "operations": {
+      "pile": {
+        "leaves": [
+          {
+            "id": "a",
+            "shape": "rectangle",
+            "color": "blue",
+            "from": "B2",
+            "to": "C3"
+          },
+          {
+            "id": "b",
+            "shape": "rectangle",
+            "color": "green",
+            "from": "A3",
+            "to": "B4"
+          },
+          {
+            "id": "c",
+            "shape": "square",
+            "color": "purple",
+            "from": "C3",
+            "to": "D4"
+          },
+          {
+            "id": "d",
+            "shape": "rectangle",
+            "color": "yellow",
+            "from": "A1",
+            "to": "B2"
+          },
+          {
+            "id": "e",
+            "shape": "rectangle",
+            "color": "red",
+            "from": "C1",
+            "to": "D2"
+          }
+        ],
+        "on": [["b", "a"], ["c", "a"], ["d", "a"], ["e", "a"]]
+      }
+    },
+    "goal": {
+      "pile_at": {
+        "place": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pile_at",
+        "message": "clues that tell the leaf on the place: two orders that fit put two leaves there"
+      }
+    ]
+  }
+}

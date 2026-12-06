@@ -1,0 +1,210 @@
+{
+  "description": "The task mirror-and-turn-fold-two-holes: a sheet of 4 rows by 3 columns folded top onto bottom along h2, two round holes punched through both layers at row 1, column 1 and row 2, column 3 of the folded sheet, C1 and D3. Opened, each hole has a twin as far above the fold: B1 and A3 beside C1 and D3, the key A. B shows the bottom layer alone, C the twins unmirrored, D misses A3, E the top layer alone. The learner's paper takes one punch, which shows the near pair, then a tap on A.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 3
+    },
+    "operations": {
+      "paper": {
+        "lines": ["h2"]
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 4,
+          "cols": 3,
+          "punches": {
+            "A3": {},
+            "B1": {},
+            "C1": {},
+            "D3": {}
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 4,
+          "cols": 3,
+          "punches": {
+            "C1": {},
+            "D3": {}
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 4,
+          "cols": 3,
+          "punches": {
+            "A1": {},
+            "B3": {},
+            "C1": {},
+            "D3": {}
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 4,
+          "cols": 3,
+          "punches": {
+            "B1": {},
+            "C1": {},
+            "D3": {}
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 4,
+          "cols": 3,
+          "punches": {
+            "A3": {},
+            "B1": {}
+          }
+        }
+      }
+    ],
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "h2",
+            "lay": "top"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "C1"
+          },
+          {
+            "cell": "D3"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folded": {}
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "h2",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folded": {
+              "A1": "D1",
+              "A2": "D2",
+              "A3": "D3",
+              "B1": "C1",
+              "B2": "C2",
+              "B3": "C3"
+            }
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C1"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["B1", "C1"]
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["B1", "C1"]
+          },
+          "option": "b"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "punched": ["B1", "C1"]
+          },
+          "option": "a"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-a"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["A3", "B1"]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A1", "A3", "B1", "B3"]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "differs": ["A3"]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "differs": ["C1", "D3"]
+        }
+      ]
+    }
+  }
+}

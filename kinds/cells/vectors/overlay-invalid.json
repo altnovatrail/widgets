@@ -1,0 +1,70 @@
+{
+  "description": "Clear cards the kind refuses: the sheet, card 1, with a hole, which a clear card does not show; a card with a number; a card with no colour, which changes nothing seen; a card with a member it lacks; and the goal with a member it lacks.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "holes": ["B2"],
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "overlay": {
+        "cards": [
+          {
+            "marks": {
+              "A1": {
+                "color": "blue",
+                "number": 3
+              }
+            }
+          },
+          {},
+          {
+            "marks": {
+              "A2": {
+                "color": "blue"
+              }
+            },
+            "walls": []
+          }
+        ]
+      }
+    },
+    "goal": {
+      "overlay_seen": {
+        "cards": 3
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/overlay",
+        "message": "card 1, the sheet, with holes: a clear card shows colours alone"
+      },
+      {
+        "path": "/operations/overlay/cards/0",
+        "message": "a card with numbers: a clear card shows colours alone"
+      },
+      {
+        "path": "/operations/overlay/cards/1",
+        "message": "a card with no colour, which changes nothing seen"
+      },
+      {
+        "path": "/operations/overlay/cards/2/walls",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal/overlay_seen/cards",
+        "message": "no member of this name is allowed here"
+      }
+    ]
+  }
+}
