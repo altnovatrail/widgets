@@ -197,7 +197,46 @@ body {
    no shadow; a thing in its cell, a letter in the ink; under the sheet the strip — the frame of an
    arrow's cell, dashed where the learner writes the arrow, the arrows, ▶, faded while it plays
    nothing —, the hairlines and the caption of Pip's box; Pip's finger; a count's numbers on pills;
-   the ring of the cell chosen. */
+   the ring of the cell chosen. The panel takes its natural height, which it asks the host for, at
+   the top of the document; a touch taps, never zooms; the keys' cursor is its own mark, so the
+   panel shows no outline of focus, a click's either, which Chromium draws round an SVG it focuses
+   by the pointer. */
+.flat {
+  display: block;
+}
+.flat svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.flat svg:focus {
+  outline: none;
+}
+/* What the panel says to a screen reader alone. */
+.flat .status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* The marks on a part: the arrow of the strip chosen, ringed inside its cell in the blue of the
+   cell chosen, which leaves the violet to the tutor's marks; and the keys' cursor round it. */
+.mark {
+  fill: none;
+  pointer-events: none;
+}
+.mark.picked {
+  stroke: var(--chosen);
+  stroke-width: 3px;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
 .flat-cell {
   fill: var(--flat-cell);
   stroke: var(--flat-hair);

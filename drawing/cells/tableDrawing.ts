@@ -93,6 +93,9 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
   /** The shell was told the parts move, and is owed word once they stop. */
   #owed = false;
   #frame?: { readonly request: number; readonly timer: ReturnType<typeof setTimeout> };
+  /** Ends what the drawing listens to on its document, once it is taken away. */
+  readonly #left = new AbortController();
+  #resized?: ResizeObserver;
 
   constructor(doc: Document, screen: Screen, surface: Surface<Move>) {
     this.#doc = doc;
@@ -106,11 +109,17 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#play = new TablePlay(picture(view.scene, view.state));
     const root = doc.createElement("main");
     root.className = "cells";
-    const laid = bar(doc, {
-      undo: () => this.#act(() => this.#surface.undo()),
-      reset: () => this.#act(() => this.#surface.reset()),
-      view: () => this.#toggle(),
-    });
+    // The document outlives the canvas where the kind lays its other drawing in its place.
+    const until = this.#left.signal;
+    const laid = bar(
+      doc,
+      {
+        undo: () => this.#act(() => this.#surface.undo()),
+        reset: () => this.#act(() => this.#surface.reset()),
+        view: () => this.#toggle(),
+      },
+      until,
+    );
     const stage = doc.createElement("div");
     stage.className = "stage";
     const canvas = doc.createElement("canvas");
@@ -128,8 +137,8 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     // Whatever the learner presses or keys anywhere in the document, the eye then keeps its place as
     // the width changes: caught before the canvas, the bar or a tab's button acts on it.
     const hold = () => this.#play?.hold();
-    doc.addEventListener("pointerdown", hold, { capture: true });
-    doc.addEventListener("keydown", hold, { capture: true });
+    doc.addEventListener("pointerdown", hold, { capture: true, signal: until });
+    doc.addEventListener("keydown", hold, { capture: true, signal: until });
     canvas.addEventListener("pointerdown", (event) => this.#down(event));
     canvas.addEventListener("pointermove", (event) => this.#move(event));
     canvas.addEventListener("pointerup", (event) => this.#up(event));
@@ -164,6 +173,24 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
     });
     resized.observe(canvas);
     resized.observe(laid.element);
+    this.#resized = resized;
+  }
+
+  /**
+   * Takes the drawing away for good, where the kind lays its other drawing in its place: it draws
+   * no frame more — an engine may tell the canvas or a tab's button that held the focus of its blur as
+   * it is removed —, listens to its document no more and watches no size. Its elements go with
+   * whatever is laid next.
+   */
+  leave(): void {
+    this.#cancelFrame();
+    this.#left.abort();
+    this.#resized?.disconnect();
+  }
+
+  /** Gives the canvas the keys' focus, as the kind does for the drawing it lays in another's place. */
+  focus(): void {
+    this.#canvas?.focus();
   }
 
   show(view: View<Scene, State, Move>, change: Change<Move>): void {
@@ -394,6 +421,7 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Showings {
   // makes up for.
   #draw(): void {
     this.#cancelFrame();
+    if (this.#left.signal.aborted) return;
     const play = this.#play;
     const pen = this.#pen;
     const canvas = this.#canvas;

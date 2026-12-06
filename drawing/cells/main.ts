@@ -3,7 +3,8 @@
 // reaches the document's window, to give the shell its window and the drawing its document and
 // what the canvas reads of the window, its pixels and its look.
 import { startWidget } from "../../shell/index.js";
-import { type Screen, TableDrawing } from "./tableDrawing.js";
+import { CellsDrawing } from "./cellsDrawing.js";
+import type { Screen } from "./tableDrawing.js";
 import { cellsWidget } from "./widget.js";
 
 // The entry gives the shell its window and the drawing its document; nothing else reaches them.
@@ -21,5 +22,5 @@ const screen: Screen = {
 
 startWidget(
   theWindow,
-  cellsWidget((surface) => new TableDrawing(theDocument, screen, surface)),
+  cellsWidget((surface) => new CellsDrawing(theDocument, screen, surface)),
 );

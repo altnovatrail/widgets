@@ -112,4 +112,40 @@ describe("what a vector draws", () => {
     const choose = { sheet, operations: { choose: {} } };
     expect(things({ scene: choose, start, sequences: [] }).size).toBe(0);
   });
+
+  test("takes a scene seen flat for drawn where the flat panel lays all of it, and reads its view", () => {
+    const sheet = { rows: 1, cols: 2, things: { a: { letter: "A" } }, holds: { A1: "a" } };
+    const seen = (scene: Record<string, unknown>) => isDrawn({ scene: { view: "flat", ...scene } });
+    const strip = (arrows: readonly unknown[]) => ({ sheet, operations: { strip: { arrows } } });
+    expect(seen({ sheet, operations: { choose: {} } })).toBe(true);
+    expect(seen({ sheet: { rows: 2, cols: 2, holes: ["A1"] }, operations: {} })).toBe(true);
+    expect(seen(strip(["up", null]))).toBe(true);
+    // A frame's bracket and count, the walker of a step, walls and a count's move wait.
+    expect(seen(strip(["up", { repeat: 2, arrows: ["left"] }]))).toBe(false);
+    expect(seen({ sheet, operations: { step: {} } })).toBe(false);
+    expect(seen({ sheet, operations: { count_from: {} } })).toBe(false);
+    expect(seen({ sheet: { ...sheet, walls: [] }, operations: {} })).toBe(false);
+    expect(seen({ sheet, operations: {}, options: [] })).toBe(false);
+    // The same sheet on the table shows none of its things.
+    expect(isDrawn({ scene: strip(["up"]) })).toBe(false);
+    const played: Sampled = {
+      scene: { view: "flat", ...strip([null]), goal: { thing_at: {} } },
+      start: { state: { marks: {}, strip_at: 0, strip_filled: {} } },
+      sequences: [
+        [
+          { move: { strip: { fill: { at: 1, arrow: "up" } } }, state: {} },
+          { move: { strip: {} }, state: {} },
+        ],
+      ],
+    };
+    expect([...things(played)]).toEqual([
+      "sheet things",
+      "sheet holds",
+      "view flat",
+      "operation strip",
+      "goal thing_at",
+      "move strip",
+      "move strip fill",
+    ]);
+  });
 });

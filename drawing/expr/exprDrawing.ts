@@ -10,7 +10,6 @@
 import type { Move, Scene, State } from "../../kinds/expr/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
-import { LABEL } from "../line/layout.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import {
@@ -102,17 +101,7 @@ export class ExprDrawing
     ];
     const out: SVGElement[] = l.figures.map((drawn) => this.figure(drawn));
     const caption = captionOf(l);
-    if (caption !== null) {
-      const text = this.el("text", "caption", {
-        x: String(caption.x),
-        y: String(caption.y),
-        "font-size": String(LABEL),
-        "text-anchor": caption.anchor,
-        "dominant-baseline": "central",
-      });
-      text.textContent = w.pip;
-      out.push(text);
-    }
+    if (caption !== null) out.push(this.caption("caption", caption, w.pip));
     out.push(
       ...[
         ...laidTurned(scene, l, showing),

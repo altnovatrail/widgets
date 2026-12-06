@@ -2,7 +2,8 @@
 // the solver's showings at the state now — the best path, each move's outcome, the distance and the
 // graph's layers —, all of the class solve; and the switches of the drawing and the eye's turn, of
 // the class show, from the module of show handles. A new operation of the registry comes with its handle here and
-// in the file of handles, once the drawing plays it: until then it stands in `UNDRAWN` of sample.ts.
+// in the file of handles, once the drawing plays it: until then it stands in `UNDRAWN` of sample.ts,
+// or, where the flat panel plays it by a tap before its handle is written, in `UNHANDLED` there.
 import type { Json } from "../../cores/kind.js";
 import type { Move } from "../../kinds/cells/kind.js";
 import type { Arguments } from "../../shell/widget.js";

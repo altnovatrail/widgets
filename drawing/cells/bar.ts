@@ -30,7 +30,11 @@ export interface Acts {
   view(): void;
 }
 
-export function bar(doc: Document, acts: Acts): Bar {
+/**
+ * The bar, laid in an element of its own. It listens to the document's keys until the signal
+ * given ends, as the drawing does once it is taken away.
+ */
+export function bar(doc: Document, acts: Acts, until: AbortSignal): Bar {
   const element = doc.createElement("div");
   element.className = "bar";
   const button = (kind: string, act: () => void) => {
@@ -71,7 +75,7 @@ export function bar(doc: Document, acts: Acts): Bar {
       acts.undo();
     }
   };
-  doc.addEventListener("keydown", keys);
+  doc.addEventListener("keydown", keys, { signal: until });
   return {
     element,
     words(lang) {

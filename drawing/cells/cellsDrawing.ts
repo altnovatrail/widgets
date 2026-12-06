@@ -1,0 +1,119 @@
+// The drawing of cells as the shell takes it: one of the kind's two, by the scene. A scene seen
+// flat lies on the flat panel, one SVG that nothing moves, as a lesson lays a sheet under the
+// learner's marks; any other lies on the canvas's table, its eye the learner's to turn. A lesson's
+// view that lays a scene of the other view takes the drawing laid away and starts the other in the
+// same document, with the settings and the highlights that stand; the widget then asks its size
+// anew, since the table keeps a ratio and the panel asks the height of its sheet.
+import type { Move, Scene } from "../../kinds/cells/kind.js";
+import type { State } from "../../kinds/cells/sheet.js";
+import type { Size } from "../../shell/messages.js";
+import type {
+  Answers,
+  Change,
+  Drawing,
+  DrawnPart,
+  Settings,
+  Surface,
+  View,
+} from "../../shell/widget.js";
+import { FlatDrawing } from "./flatDrawing.js";
+import type { Showings, Shown, TurnTo } from "./showing.js";
+import { type Screen, TableDrawing } from "./tableDrawing.js";
+
+type Seen = View<Scene, State, Move>;
+
+/**
+ * Either drawing of the kind: it frames its parts, lays the kind's showings, takes the keys' focus
+ * and can be taken away.
+ */
+type Either = Drawing<Scene, State, Move> &
+  Showings & { camera(parts: readonly string[]): void; focus(): void; leave(): void };
+
+const flat = (view: Seen): boolean => view.scene.view === "flat";
+
+export class CellsDrawing implements Drawing<Scene, State, Move>, Showings {
+  readonly #doc: Document;
+  readonly #screen: Screen;
+  readonly #surface: Surface<Move>;
+  /** The drawing laid in the document, and whether it is the flat panel. */
+  #laid?: { readonly flat: boolean; readonly drawing: Either };
+  #settings?: Settings;
+  #highlights: readonly string[] = [];
+
+  constructor(doc: Document, screen: Screen, surface: Surface<Move>) {
+    this.#doc = doc;
+    this.#screen = screen;
+    this.#surface = surface;
+  }
+
+  start(view: Seen, settings: Settings): void {
+    this.#settings = settings;
+    this.#start(view);
+  }
+
+  show(view: Seen, change: Change<Move>): void {
+    const laid = this.#laid;
+    if (laid === undefined) return;
+    if (laid.flat === flat(view)) {
+      laid.drawing.show(view, change);
+      return;
+    }
+    // A learner at the keys stays at them: the focus would fall to the document with the element
+    // that held it.
+    const active = this.#doc.activeElement;
+    const keyed = active !== null && active !== this.#doc.body;
+    laid.drawing.leave();
+    const next = this.#start(view);
+    next.highlight(this.#highlights);
+    if (keyed) next.focus();
+    this.#surface.resized();
+  }
+
+  settings(settings: Settings): void {
+    this.#settings = settings;
+    this.#laid?.drawing.settings(settings);
+  }
+
+  parts(): readonly DrawnPart[] | undefined {
+    return this.#laid?.drawing.parts();
+  }
+
+  size(): Size {
+    return this.#laid?.drawing.size() ?? { ratio: 1 };
+  }
+
+  highlight(parts: readonly string[]): void {
+    this.#highlights = parts;
+    this.#laid?.drawing.highlight(parts);
+  }
+
+  clear(): void {
+    this.#laid?.drawing.clear();
+  }
+
+  camera(parts: readonly string[]): void {
+    this.#laid?.drawing.camera(parts);
+  }
+
+  names(): void {
+    this.#laid?.drawing.names();
+  }
+
+  solver(shown: Shown, answers: Answers<State, Move>, version: number): void {
+    this.#laid?.drawing.solver(shown, answers, version);
+  }
+
+  turn(to: TurnTo): void {
+    this.#laid?.drawing.turn(to);
+  }
+
+  // Starts the drawing of the view's scene in the document, in place of whatever lies there.
+  #start(view: Seen): Either {
+    const drawing: Either = flat(view)
+      ? new FlatDrawing(this.#doc, this.#surface)
+      : new TableDrawing(this.#doc, this.#screen, this.#surface);
+    this.#laid = { flat: flat(view), drawing };
+    drawing.start(view, this.#settings as Settings);
+    return drawing;
+  }
+}

@@ -354,6 +354,8 @@ export interface Plays<Scene, Move> {
     /** How long the clock runs after each move, in milliseconds. */
     readonly run: number;
     readonly named: (file: string) => string;
+    /** Whether a vector's scene moves at all: every one does where this is left out. */
+    readonly moves?: (file: string) => boolean;
   };
 }
 
@@ -403,7 +405,9 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
     deal(list, files.length, ({ file, vector }) => weightOf(vector, count(file), plays.first))[
       share
     ] ?? [];
-  const sampled = vectors.filter(({ file }) => sample.includes(file));
+  const sampled = vectors.filter(
+    ({ file }) => sample.includes(file) && motion?.moves?.(file) !== false,
+  );
   const opened = (file: string) => openings(file).length;
 
   let built: Bundle;

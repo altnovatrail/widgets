@@ -363,6 +363,20 @@ const flat = {
     play: "Next arrow",
     idle: "no arrow to play",
     finger: "Pip's finger",
+    panel: (rows: number, cols: number) => `A sheet of ${rows} by ${cols} cells, seen from above.`,
+    keys: (writes: boolean) =>
+      `The arrow keys move among the parts a tap acts on; Enter or Space taps there${writes ? ", Escape lets the arrow chosen go" : ""}.`,
+    picked: "tap an arrow of Pip's box to put it there.",
+    first: "Tap an empty arrow of the strip first.",
+    refused: "That tap is not allowed.",
+    why: {
+      empty: "An arrow is still empty.",
+      done: "Every arrow is done.",
+      "off-sheet": "The next arrow leads off the sheet.",
+      hole: "The next arrow leads onto a hole.",
+      stone: "The next arrow leads onto a stone.",
+      wall: "A wall is in the way of the next arrow.",
+    },
   },
   ru: {
     empty: "пусто",
@@ -375,12 +389,46 @@ const flat = {
     play: "Следующая стрелка",
     idle: "нет стрелки",
     finger: "Палец Пипа",
+    panel: (rows: number, cols: number) => `Лист клеток ${rows} на ${cols}, вид сверху.`,
+    keys: (writes: boolean) =>
+      `Стрелки ведут по частям, которых можно коснуться; Enter или пробел касается там${writes ? ", Escape снимает выбор стрелки" : ""}.`,
+    picked: "коснитесь стрелки в коробке Пипа, чтобы поставить её сюда.",
+    first: "Сначала коснитесь пустой стрелки полосы.",
+    refused: "Так коснуться нельзя.",
+    why: {
+      empty: "Есть ещё пустая стрелка.",
+      done: "Все стрелки пройдены.",
+      "off-sheet": "Следующая стрелка ведёт за край листа.",
+      hole: "Следующая стрелка ведёт на дырку.",
+      stone: "Следующая стрелка ведёт на камень.",
+      wall: "Следующей стрелке мешает стенка.",
+    },
   },
 } as const;
 
 /** The words of the flat panel in a language. */
 export function flatWords(lang: Language): (typeof flat)[Language] {
   return flat[lang];
+}
+
+/**
+ * What the flat panel says to a screen reader after a tap: of an arrow of the strip chosen, its
+ * label and how to fill it; of an arrow of the box tapped with none chosen, what to tap first; of a
+ * move the rules refuse, why; nothing of a move taken or of an arrow let go.
+ */
+export function flatTapSaid(
+  tap: { readonly said?: "picked" | "first" },
+  label: string,
+  refused: string | undefined,
+  lang: Language,
+): string {
+  const said = flat[lang];
+  if (refused !== undefined) {
+    const why: Readonly<Record<string, string>> = said.why;
+    return Object.hasOwn(why, refused) ? (why[refused] ?? said.refused) : said.refused;
+  }
+  if (tap.said === "picked") return `${label}: ${said.picked}`;
+  return tap.said === "first" ? said.first : "";
 }
 
 /** What a thing in a cell is, in words: a line's name of its look, or a letter as it is. */

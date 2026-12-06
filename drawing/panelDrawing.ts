@@ -22,6 +22,7 @@ import {
 } from "./frame.js";
 import type { SceneShowings } from "./handles.js";
 import { keyLetter } from "./keys.js";
+import { LABEL } from "./line/layout.js";
 import { attributes, type Drawn } from "./line/shapes.js";
 import { type Language, language } from "./line/text.js";
 import { cursorSaid, cursorStep, type Kept, keptAt, keptWith, type StagePart } from "./panel.js";
@@ -76,6 +77,9 @@ export abstract class PanelDrawing<
   #press?: { readonly id: number; readonly at: Point; readonly on: Layout };
   /** The height the widget last asked the host for; -1 while it has none. */
   #asked = -1;
+  /** Ends what the drawing listens to on its document, once it is taken away. */
+  readonly #left = new AbortController();
+  #resized?: ResizeObserver;
 
   /** A drawing in a document, its panel's element of the class the kind's look names. */
   constructor(doc: Document, surface: Surface<Move>, name: string) {
@@ -161,20 +165,25 @@ export abstract class PanelDrawing<
     svg.addEventListener("keydown", (event) => this.#key(event));
     svg.addEventListener("focus", () => this.lay());
     svg.addEventListener("blur", () => this.lay());
-    doc.addEventListener("keydown", (event) => {
-      const chord = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey;
-      if (chord && keyLetter(event.key, event.code) === "z") {
-        event.preventDefault();
-        this.say("");
-        this.surface.undo();
-      }
-    });
+    // The document outlives the panel where a kind lays another drawing in its place.
+    doc.addEventListener(
+      "keydown",
+      (event) => {
+        const chord = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey;
+        if (chord && keyLetter(event.key, event.code) === "z") {
+          event.preventDefault();
+          this.say("");
+          this.surface.undo();
+        }
+      },
+      { signal: this.#left.signal },
+    );
     this.view = view;
     this.lang = language(settings.language);
     this.layout = this.laidOut(view.scene, this.#width());
     this.settings(settings);
     this.#asked = this.size().height ?? -1;
-    new ResizeObserver(() => {
+    this.#resized = new ResizeObserver(() => {
       if (this.#width() !== this.layout?.width) this.relay();
       const height = this.size().height ?? -1;
       if (height !== this.#asked) {
@@ -183,7 +192,23 @@ export abstract class PanelDrawing<
       }
       this.owed = true;
       this.lay();
-    }).observe(root);
+    });
+    this.#resized.observe(root);
+  }
+
+  /**
+   * Takes the drawing away for good, where a kind lays another in its place: it listens to its
+   * document no more, watches no size and lays nothing more — an engine may tell an element that held
+   * the focus of its blur as it is removed. Its elements go with whatever is laid next.
+   */
+  leave(): void {
+    this.#left.abort();
+    this.#resized?.disconnect();
+  }
+
+  /** Gives the panel the keys' focus, as a kind does for the drawing it lays in another's place. */
+  focus(): void {
+    this.#svg?.focus();
   }
 
   show(view: View<Scene, State, Move>, _change: Change<Move>): void {
@@ -298,6 +323,7 @@ export abstract class PanelDrawing<
     const l = this.layout;
     const svg = this.#svg;
     if (view === undefined || l === undefined || svg === undefined) return;
+    if (this.#left.signal.aborted) return;
     const reach = this.reach(view, l);
     const taps = reach.length > 0;
     const cursor = this.doc.activeElement === svg && taps ? reach[this.#focus] : undefined;
@@ -332,6 +358,26 @@ export abstract class PanelDrawing<
       height: String(box.height),
       ...(r === undefined ? {} : { rx: String(r) }),
     });
+  }
+
+  /**
+   * The caption of Pip's box as a line's box lays it: its words ending or starting at its point, in
+   * the type of a line's labels.
+   */
+  protected caption(
+    className: string,
+    at: Point & { readonly anchor: "end" | "start" },
+    words: string,
+  ): SVGElement {
+    const text = this.el("text", className, {
+      x: String(at.x),
+      y: String(at.y),
+      "font-size": String(LABEL),
+      "text-anchor": at.anchor,
+      "dominant-baseline": "central",
+    });
+    text.textContent = words;
+    return text;
   }
 
   /** A figure as its SVG element, a text's words its content. */
