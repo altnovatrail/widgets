@@ -32,6 +32,7 @@ import { type LaidCard, type Layout, layout, partBoxes, type Text } from "./layo
 import { creature, type Shape } from "./picture.js";
 import {
   type AnswerShown,
+  answerBadge,
   cellMark,
   chosenOf,
   chosenTag,
@@ -496,6 +497,21 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
       } else if (shown.has(laid.id)) {
         tags.push(this.#tag("tag pip", pipTag(laid.box, said.pipShows, l.device, l.width)));
       }
+      out.push(g);
+    }
+    // The numbers of the answer the tutor shows, over the cards so that a card faded keeps its
+    // number bright, each on a green pill over the number the state writes there, which it hides
+    // until the next reply, as the tutor's showing does.
+    const counted = new Map((this.#answer?.numbers ?? []).map(({ id, n }) => [id, n] as const));
+    for (const laid of l.cards) {
+      const n = counted.get(laid.id);
+      if (n === undefined) continue;
+      const badge = answerBadge(laid.box, n, numbers.get(laid.id), l.device);
+      const g = this.#el("g", "answer-number", {});
+      g.append(
+        this.#rect("answer-pill", badge.box, badge.box.height / 2),
+        this.#text({ ...badge.text, look: "answer-digits" }),
+      );
       out.push(g);
     }
     for (const option of l.options) {

@@ -11,6 +11,7 @@ import type { Answers, Lesson } from "../../shell/widget.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
 import { layout, ROOM } from "./layout.ts";
 import {
+  answerBadge,
   answerShown,
   cellMark,
   chosenOf,
@@ -190,8 +191,50 @@ describe("the answer the tutor shows", () => {
       ["cell:E:horns", true],
       ["cell:E:no-hat", false],
     ]);
-    expect(answerShown(riddle)).toEqual({ parts: ["C"], cells: [] });
+    expect(answerShown(riddle)).toEqual({ parts: ["C"], numbers: [], cells: [] });
     expect(answerShown(named("no-goal.json"))).toBeNull();
+  });
+
+  test("on a goal of counts numbers the cards it counts and rings the option of its answer, none where no option names it", () => {
+    const n = (shown: ReturnType<typeof answerShown>) => shown?.numbers.map((c) => [c.id, c.n]);
+    // One by one: the last number is the count, and Pip's number of it ringed.
+    const birds = answerShown(named("lesson-count-solo.json"));
+    expect(birds?.parts).toEqual(["n8"]);
+    expect(birds?.numbers.at(-1)).toEqual({ id: "t2-bird-1", n: 8 });
+    // By the legs of each kind: the last number is the sum, and no option names numbers.
+    const legs = answerShown(named("count-objects-hens-pigs-legs.json"));
+    expect(legs?.parts).toEqual([]);
+    expect(n(legs)).toEqual([
+      ["g-hen-1", 2],
+      ["g-hen-2", 4],
+      ["g-hen-3", 6],
+      ["g-pig-1", 10],
+      ["g-pig-2", 14],
+    ]);
+    // Afresh in each kind compared: each kind's last number is its count.
+    const bees = answerShown(named("count-objects-bees-on-bushes.json"));
+    expect(bees?.parts).toEqual(["bee"]);
+    const last = new Map((bees?.numbers ?? []).map((c) => [c.id.replace(/-\d+$/, ""), c.n]));
+    expect(Object.fromEntries(last)).toMatchObject({ "b1-rose": 5, "b2-butterfly": 5 });
+    expect(bees?.numbers.filter((c) => c.id.includes("-bee-")).at(-1)?.n).toBe(
+      bees?.numbers.filter((c) => c.id.includes("-bee-")).length,
+    );
+    // Afresh in each group compared, its option ringed.
+    const balls = answerShown(named("count-objects-box-most-balls.json"));
+    expect(balls?.parts).toHaveLength(1);
+    expect(balls?.numbers.find((c) => c.id === "B-football-1")?.n).toBe(1);
+    expect(balls?.numbers.find((c) => c.id === "A-football-4")?.n).toBe(4);
+  });
+
+  test("writes its number over the state's as wide as the wider of the two, in the card's corner", () => {
+    const card = { x: 0, y: 0, width: 28, height: 28 };
+    const alone = answerBadge(card, 3, undefined, "phone");
+    expect(answerBadge(card, 3, 2, "phone")).toEqual(alone);
+    const over = answerBadge(card, 3, 10, "phone");
+    expect(over.box.width).toBeGreaterThan(alone.box.width);
+    expect(over.box.x + over.box.width).toBe(card.width);
+    expect(over.text.text).toBe("3");
+    expect(over.text.x).toBe(over.box.x + over.box.width / 2);
   });
 
   test("draws a tick or a cross about the middle of its cell, within it", () => {

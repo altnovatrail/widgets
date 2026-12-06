@@ -160,7 +160,8 @@ export function fileOfHandles(
  * Plays every vector's sequences through the handles, each from a widget opened on the vector's
  * scene and seed in grown-up mode: a move whose handle refuses is held to the vector's reason, a
  * move it plays to the vector's state. A move no handle's arguments can carry is the rules' to
- * refuse, never the tutor's to make, and is skipped. Gives the count of moves played.
+ * refuse, never the tutor's to make, and is skipped; a handle that names a part for a move finds
+ * it in the vector's scene. Gives the count of moves played.
  */
 export async function playEveryVector<
   Scene,
@@ -170,16 +171,17 @@ export async function playEveryVector<
 >(
   vectors: readonly { readonly name: string; readonly vector: Vector<Scene, State, Move> }[],
   kind: () => WidgetKind<Scene, State, Move, D>,
-  handleOf: (move: Move) => { readonly name: string; readonly args: Json },
+  handleOf: (move: Move, scene: Json) => { readonly name: string; readonly args: Json },
 ): Promise<number> {
   let played = 0;
   for (const { name, vector: v } of vectors) {
+    const scene = v.scene as unknown as Json;
     for (const sequence of v.sequences) {
-      const widget = await openShell(kind(), { scene: v.scene as unknown as Json, seed: v.seed });
+      const widget = await openShell(kind(), { scene, seed: v.seed });
       const handles = new Handles(kind());
       let version = 0;
       for (const step of sequence) {
-        const { name: handle, args } = handleOf(step.move);
+        const { name: handle, args } = handleOf(step.move, scene);
         if (handles.get(handle) === undefined || !handles.fits(handle, args)) continue;
         const answer = await widget.call(handle, args, version);
         const what = `${name}: ${JSON.stringify(step.move)}`;

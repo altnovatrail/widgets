@@ -96,8 +96,26 @@
       "class": "solve"
     },
     {
+      "name": "count",
+      "description": "Lay the count an option names, by the option's ID, as the learner's tap on it does: number the cards it counts in the scene's order, group by group, or, by kinds, the first card of each kind, the others of that kind faded. A count of the option whose count is laid takes it back; another option's count takes its place. Refused where the scene has no such option, or where the option names no count. The learner can undo it.",
+      "inputSchema": {
+        "description": "The option whose count to lay.",
+        "type": "object",
+        "properties": {
+          "part": {
+            "description": "The ID of the option, as the widget's parts give it.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,23}$"
+          }
+        },
+        "required": ["part"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene: ring the cards that meet the goal, and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
+      "description": "Show the answer the solver reads off the scene: ring the cards that meet the goal; on a goal of counts, write in green on each card it counts its number, in order, afresh in each group or kind the goal compares, and ring the option that names the answer in place of the cards; and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

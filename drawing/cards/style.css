@@ -49,6 +49,7 @@
   --sheet-frame: #b8c2d1;
   --violet: #6844d4;
   --green: #1d7a52;
+  --on-green: #ffffff;
   --amber: #d9881a;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
@@ -119,6 +120,7 @@
   --sheet-frame: #56606a;
   --violet: #a98cff;
   --green: #3fae7a;
+  --on-green: #0f1d16;
   --amber: #ffb04a;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
@@ -282,6 +284,16 @@ body {
 }
 .card .number {
   fill: var(--on-accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* The number the tutor's answer writes on a card it counts, in the solver's green, over the
+   number the state writes there. */
+.answer-number .answer-pill {
+  fill: var(--green);
+}
+.answer-number .answer-digits {
+  fill: var(--on-green);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

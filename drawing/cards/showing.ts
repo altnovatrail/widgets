@@ -5,7 +5,9 @@
 // tutor's highlights and the keys' cursor — each round its part at a distance of its own, so that
 // all show at once, the tags of the card chosen and of a card the tutor shows, the ticks and
 // crosses of the answer in the table's cells, and the solver's lines a lesson's step asks.
+
 import { canonicalKey } from "../../cores/key.js";
+import type { Json } from "../../cores/kind.js";
 import { fits } from "../../kinds/cards/goal.js";
 import {
   counter,
@@ -19,7 +21,7 @@ import {
   tried,
 } from "../../kinds/cards/kind.js";
 import { cellId, type Part, parts } from "../../kinds/cards/parts.js";
-import type { Half } from "../../kinds/cards/scene.js";
+import type { Counts, Half } from "../../kinds/cards/scene.js";
 import type { Answers, Lesson } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import { allMarks, barLines, type Mark } from "../solver.js";
@@ -108,6 +110,25 @@ export function numberBadge(
       size,
       anchor: "middle",
     },
+  };
+}
+
+/**
+ * The number the tutor's answer writes on a card, laid over the number the state writes there:
+ * as wide as the wider of the two, so none of the state's pill shows beside it.
+ */
+export function answerBadge(
+  card: Box,
+  n: number,
+  under: number | undefined,
+  on: Device,
+): { readonly box: Box; readonly text: Text } {
+  const own = numberBadge(card, n, on);
+  const below = under === undefined ? undefined : numberBadge(card, under, on);
+  if (below === undefined || below.box.width <= own.box.width) return own;
+  return {
+    box: below.box,
+    text: { ...own.text, x: below.box.x + below.box.width / 2 },
   };
 }
 
@@ -246,10 +267,18 @@ export function panelMarks(
   ];
 }
 
-/** What the tutor's showing of the answer lays: the cards that meet the goal, each cell's sign. */
+/**
+ * What the tutor's showing of the answer lays: the parts it rings, the numbers it writes on the
+ * cards a count counts, each cell's sign.
+ */
 export interface AnswerShown {
-  /** The cards that meet the goal, by their IDs, as the scene's key gives them. */
+  /**
+   * The parts ringed, by their IDs: the cards that meet the goal, as the scene's key gives them, or
+   * on a goal of counts the option that names its answer, none where no option does.
+   */
   readonly parts: readonly string[];
+  /** The number written on each card a goal of counts counts, by the card's ID, in the scene's order. */
+  readonly numbers: readonly { readonly id: string; readonly n: number }[];
   /** Each cell of the table, by its part's ID, and whether its card meets its column's condition. */
   readonly cells: readonly { readonly id: string; readonly fits: boolean }[];
 }
@@ -264,16 +293,62 @@ export interface Showings {
 }
 
 /**
- * The answer read off the scene, the cards that meet the goal and a tick or a cross for each cell
- * of the table by its column's sign; none where the scene has no goal.
+ * The answer read off the scene, the cards that meet the goal — on a goal of counts, the cards it
+ * counts numbered and the option of its answer — and a tick or a cross for each cell of the table
+ * by its column's sign; none where the scene has no goal.
  */
 export function answerShown(scene: Scene): AnswerShown | null {
-  if (scene.answer === null) return null;
+  const found = scene.answer;
+  if (found === null) return null;
   const columns = scene.table?.columns ?? [];
   const cells = tableCards(scene).flatMap((card) =>
     columns.map((column) => ({ id: cellId(card.id, column.id), fits: fits(card, column.literal) })),
   );
-  return { parts: scene.answer.parts, cells };
+  const goal = scene.goal;
+  if (goal === null || !("counts" in goal)) return { parts: found.parts, numbers: [], cells };
+  return {
+    parts: found.option === null ? [] : [found.option],
+    numbers: countedNumbers(scene, goal.counts, found.witness),
+    cells,
+  };
+}
+
+/**
+ * The numbers a showing writes on the cards a goal of counts counts, the witness's cards in the
+ * scene's order: one by one, so the last is the count; by the number each kind gives, so the last
+ * is the sum; or afresh in each group or each kind a goal of the most or the fewest compares, so
+ * each one's last number is its count.
+ */
+export function countedNumbers(
+  scene: Scene,
+  counts: Counts,
+  witness: { readonly [member: string]: Json },
+): readonly { readonly id: string; readonly n: number }[] {
+  const ids = Array.isArray(witness.cards)
+    ? witness.cards.filter((id): id is string => typeof id === "string")
+    : [];
+  const each = Array.isArray(witness.each) ? witness.each : [];
+  const cards = new Map(
+    scene.groups.flatMap((g) => g.cards.map((c) => [c.id, { group: g.id, card: c }] as const)),
+  );
+  const tally = new Map<string, number>();
+  let sum = 0;
+  return ids.map((id, i) => {
+    const at = cards.get(id);
+    if (counts.form === "parts") {
+      const n = each[i];
+      sum += typeof n === "number" ? n : 0;
+      return { id, n: sum };
+    }
+    if (counts.form === "count" || counts.form === "kinds") return { id, n: i + 1 };
+    const by =
+      counts.form === "most" || counts.form === "fewest"
+        ? (at?.card.signs.get(counts.sign) ?? "")
+        : (at?.group ?? "");
+    const n = (tally.get(by) ?? 0) + 1;
+    tally.set(by, n);
+    return { id, n };
+  });
 }
 
 /** A tick or a cross in a cell, as a path of strokes about the cell's middle. */
