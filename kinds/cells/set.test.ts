@@ -164,6 +164,25 @@ describe("polyomino_fill", () => {
     ]);
   });
 
+  test("fills no cell a quarter of which is coloured or cut out", () => {
+    const halves = {
+      sheet: {
+        rows: 1,
+        cols: 3,
+        quarter_holes: ["A1:top", "A1:left"],
+        quarter_colors: { "A2:top": "red" },
+      },
+      operations: { polyomino: { set: [domino, line3] } },
+      goal: { polyomino_fill: {} },
+    };
+    expect(errors(halves)).toEqual([
+      {
+        path: "/goal/polyomino_fill",
+        message:
+          "no choice of the set's figures, each once, covers the cells to fill, so the goal has no answer",
+      },
+    ]);
+  });
   test("names a scene with no polyomino", () => {
     expect(
       errors({ sheet: { rows: 1, cols: 2 }, operations: {}, goal: { polyomino_fill: {} } }),

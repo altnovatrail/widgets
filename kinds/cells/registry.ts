@@ -28,13 +28,15 @@ import {
 import { thingAt } from "./position.js";
 import { rectangle, rectangleAreaPerimeter } from "./rectangle.js";
 import { polyominoFill } from "./set.js";
+import { colorMore } from "./share.js";
 import { sieve, sieveLeast } from "./sieve.js";
 import { step, stepOn, stepReach, stepReachThing } from "./step.js";
 import { strip, stripEnd, stripTo } from "./strip.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
+import { tangram, tangramFill } from "./tangram.js";
 
 export const registry: Registry = {
-  version: "3.12",
+  version: "3.13",
   operations: [
     fold,
     paint,
@@ -50,6 +52,7 @@ export const registry: Registry = {
     rectangle,
     choose,
     strip,
+    tangram,
   ],
   goals: [
     allPainted,
@@ -92,5 +95,7 @@ export const registry: Registry = {
     thingCount,
     stripEnd,
     stripTo,
+    tangramFill,
+    colorMore,
   ],
 };

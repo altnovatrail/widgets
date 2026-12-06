@@ -1,0 +1,138 @@
+{
+  "description": "The task pieces-boat-bow: a boat of tangram pieces 3 units by 3 — the sail a large triangle on A2 to B3, the hull a square on C2 and a small triangle on C3 —, the cells and quarters off the boat cut out, and the bow's place, the upper right half of C1, empty. Five pieces, one at a time, turned but never turned over: A a middling triangle, drawn turned by an eighth and given upright, B a square, C a parallelogram, D a small triangle, E a large one. The key is the piece D, the task's key; the square does not fit the bow at all.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "holes": ["A1", "A3", "B1"],
+      "marks": {
+        "B2": {
+          "color": "red"
+        },
+        "C2": {
+          "color": "yellow"
+        }
+      },
+      "quarter_colors": {
+        "A2:bottom": "red",
+        "A2:left": "red",
+        "B3:bottom": "red",
+        "B3:left": "red",
+        "C3:top": "yellow",
+        "C3:left": "yellow"
+      },
+      "quarter_holes": [
+        "A2:top",
+        "A2:right",
+        "B3:top",
+        "B3:right",
+        "C1:bottom",
+        "C1:left",
+        "C3:right",
+        "C3:bottom"
+      ]
+    },
+    "operations": {
+      "tangram": {
+        "set": [
+          {
+            "id": "a",
+            "quarters": ["A1:right", "A1:bottom", "A2:bottom", "A2:left"]
+          },
+          {
+            "id": "b",
+            "quarters": ["A1:top", "A1:right", "A1:bottom", "A1:left"]
+          },
+          {
+            "id": "c",
+            "quarters": ["A1:right", "A1:bottom", "A2:top", "A2:left"]
+          },
+          {
+            "id": "d",
+            "quarters": ["A1:top", "A1:right"]
+          },
+          {
+            "id": "e",
+            "quarters": [
+              "A1:top",
+              "A1:right",
+              "A2:top",
+              "A2:right",
+              "A2:bottom",
+              "A2:left",
+              "B2:top",
+              "B2:right"
+            ]
+          }
+        ],
+        "flip": false,
+        "pieces": 1
+      }
+    },
+    "goal": {
+      "tangram_fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "B2": {
+          "color": "red"
+        },
+        "C2": {
+          "color": "yellow"
+        }
+      },
+      "tangram": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "tangram": {
+            "lay": {
+              "quarters": ["C1:top", "C1:right", "C1:bottom", "C1:left"]
+            }
+          }
+        },
+        "refused": "hole"
+      },
+      {
+        "move": {
+          "tangram": {
+            "lay": {
+              "quarters": ["C1:top", "C1:right"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "B2": {
+              "color": "red"
+            },
+            "C2": {
+              "color": "yellow"
+            }
+          },
+          "tangram": [["C1:top", "C1:right"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["figure-d"],
+    "asks": "parts",
+    "witness": {
+      "laid": [
+        {
+          "figure": "d",
+          "quarters": ["C1:top", "C1:right"]
+        }
+      ]
+    }
+  }
+}

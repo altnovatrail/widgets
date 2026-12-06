@@ -7,6 +7,7 @@ import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import type { Registry, Schema } from "./operation.js";
 import { OPTION, optionsSchema } from "./options.js";
+import { quartersSchema } from "./quarter.js";
 import { cellPattern, colors, maxFirst, maxSide } from "./sheet.js";
 import { nodePattern, sidePattern } from "./side.js";
 import { cellThingsSchema } from "./things.js";
@@ -93,6 +94,7 @@ export function cellsSchema(registry: Registry): Schema {
     goals[goal.name] = goal.schema;
   }
   const things = cellThingsSchema();
+  const quarters = quartersSchema(colors);
 
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
@@ -179,7 +181,7 @@ export function cellsSchema(registry: Registry): Schema {
       },
       sheet: {
         description:
-          "Rows and columns of cells, the cells cut out, the walls between cells, the marks the cells, the nodes of the grid and the sides of cells carry, and the things the cells hold.",
+          "Rows and columns of cells, the cells cut out, the walls between cells, the marks the cells, the nodes of the grid and the sides of cells carry, the things the cells hold, and the colours of quarters of cells and the quarters cut out.",
         type: "object",
         properties: {
           rows: {
@@ -254,6 +256,7 @@ export function cellsSchema(registry: Registry): Schema {
             unevaluatedProperties: false,
           },
           ...things.members,
+          ...quarters.members,
         },
         required: ["rows", "cols"],
         not: {
@@ -267,6 +270,7 @@ export function cellsSchema(registry: Registry): Schema {
         },
       },
       ...things.defs,
+      ...quarters.defs,
       move: {
         description:
           "A move: one member, named by the operation it plays, holding what a move of the operation holds.",

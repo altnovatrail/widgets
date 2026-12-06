@@ -1,0 +1,47 @@
+{
+  "description": "A sheet of 2 by 2 that lays tangram pieces beside figures of cells, and paint beside the pieces' goal: the kind refuses the pieces beside the figures, which a drag lays alike and whose parts share their names, and the goal of the pieces beside paint, whose quarters to fill are the scene's own.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "tangram": {
+        "set": [
+          {
+            "id": "a",
+            "quarters": ["A1:top", "A1:right", "A1:bottom", "A1:left"]
+          },
+          {
+            "id": "b",
+            "quarters": ["A1:bottom", "A1:left"]
+          }
+        ]
+      },
+      "polyomino": {
+        "shapes": [["A1", "A2"]]
+      },
+      "paint": {
+        "color": "red"
+      }
+    },
+    "goal": {
+      "tangram_fill": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/tangram",
+        "message": "the scene allows polyomino beside tangram: both lay a task's figures by the same drag, and their parts share their names"
+      },
+      {
+        "path": "/goal/tangram_fill",
+        "message": "the scene allows polyomino, paint beside tangram: the quarters to fill are the scene's own, which the figures alone cover"
+      }
+    ]
+  }
+}

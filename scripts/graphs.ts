@@ -304,15 +304,34 @@ function lineScenes(): Measured[] {
 }
 
 /**
- * The scenes measured: the course's largest of folds, of paint, of one figure and of a rectangle;
- * sheets of folds, of paper, of paths, of cuts, of dominoes, of a rectangle and of the table of
- * numbers about the kind's limit of states, folds of 7 × 7 and paper of 6 × 6 past its limit of
- * work; past the limit of states, the course's sheet of stamps and sheets of folds, of paint, of
- * paths, of cuts, of dominoes and of a rectangle; past the limit of work, paper of 8 × 8, the
- * largest sheet whose states carry a mark on every cell, the largest paper, whose states carry where
- * every cell lies, the largest sheets of figures of six cells and of a rectangle, whose first states
- * have the most moves to try, and paint on the largest sheet with a number in every cell and 11
- * cells left to paint, as few states as the course's paint, each of 676 marks.
+ * The scene of the task pieces-rocket-nose, a rocket of tangram pieces 4 × 4 with its nose's gap
+ * and five pieces to try, with the pieces that may lie at once: the task's one, or more, and no goal
+ * where more, since only one piece fills the gap.
+ */
+function rocket(pieces?: number): unknown {
+  const scene = vectorScene("pieces-rocket-nose.json") as {
+    readonly sheet: unknown;
+    readonly operations: { readonly tangram: { readonly pieces?: number } };
+  };
+  if (pieces === 1) return scene;
+  const { pieces: _one, ...tangram } = scene.operations.tangram;
+  return {
+    sheet: scene.sheet,
+    operations: { tangram: { ...tangram, ...(pieces === undefined ? {} : { pieces }) } },
+  };
+}
+
+/**
+ * The scenes measured: the course's largest of folds, of paint, of one figure, of a rectangle and of
+ * tangram pieces; sheets of folds, of paper, of paths, of cuts, of dominoes, of a rectangle, of
+ * tangram pieces two at once and of the table of numbers about the kind's limit of states, folds of
+ * 7 × 7 and paper of 6 × 6 past its limit of work; past the limit of states, the course's sheet of
+ * stamps and sheets of folds, of paint, of paths, of cuts, of dominoes, of a rectangle and of
+ * tangram pieces all at once, on the rocket and on 26 × 26; past the limit of work, paper of 8 × 8,
+ * the largest sheet whose states carry a mark on every cell, the largest paper, whose states carry
+ * where every cell lies, the largest sheets of figures of six cells and of a rectangle, whose first
+ * states have the most moves to try, and paint on the largest sheet with a number in every cell and
+ * 11 cells left to paint, as few states as the course's paint, each of 676 marks.
  */
 export function scenes(kind: Measurable = "cells"): Measured[] {
   if (kind === "line") {
@@ -376,6 +395,8 @@ export function scenes(kind: Measurable = "cells"): Measured[] {
       name: "a rectangle, 9 × 9",
       scene: { sheet: { rows: 9, cols: 9 }, operations: { rectangle: {} } },
     },
+    { name: "tangram pieces, 4 × 4 — the task `pieces-rocket-nose`", scene: rocket(1) },
+    { name: "tangram pieces, two at once, the rocket 4 × 4", scene: rocket(2) },
     {
       name: "counter by ±1 and ±26, 26 × 26",
       scene: {
@@ -415,6 +436,16 @@ export function scenes(kind: Measurable = "cells"): Measured[] {
     {
       name: "a rectangle, 10 × 10",
       scene: { sheet: { rows: 10, cols: 10 }, operations: { rectangle: {} } },
+    },
+    { name: "tangram pieces, every one at once, the rocket 4 × 4", scene: rocket() },
+    {
+      name: "tangram pieces, every one at once, 26 × 26",
+      scene: {
+        sheet: { rows: 26, cols: 26 },
+        operations: {
+          tangram: (rocket() as { operations: { tangram: unknown } }).operations.tangram,
+        },
+      },
     },
     { name: "fold, 26 × 26, a number in every cell", scene: numbered(26) },
     {

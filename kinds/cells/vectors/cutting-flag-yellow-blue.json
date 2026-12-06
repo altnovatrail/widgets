@@ -1,0 +1,60 @@
+{
+  "description": "The task cutting-flag-yellow-blue: a square flag of 2 by 2 cells, its top row yellow, B1 blue, B2 halved by its diagonal, green above and red below. Yellow covers 8 quarters and blue 4, so the key is yellow, the task's key.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "yellow"
+        },
+        "A2": {
+          "color": "yellow"
+        },
+        "B1": {
+          "color": "blue"
+        }
+      },
+      "quarter_colors": {
+        "B2:top": "green",
+        "B2:right": "green",
+        "B2:bottom": "red",
+        "B2:left": "red"
+      }
+    },
+    "operations": {},
+    "goal": {
+      "color_more": {
+        "colors": ["yellow", "blue"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "yellow"
+        },
+        "A2": {
+          "color": "yellow"
+        },
+        "B1": {
+          "color": "blue"
+        }
+      }
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["color-yellow"],
+    "asks": "parts",
+    "witness": {
+      "quarters": {
+        "yellow": 8,
+        "blue": 4
+      }
+    }
+  }
+}

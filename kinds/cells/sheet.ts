@@ -6,9 +6,11 @@
 // of the table is a row of the sheet and the table's width the sheet's columns. Its cells may hold
 // things, each by its ID, which no move changes; a thing that blocks makes its cell a stone. A sheet
 // of rooms gives its doors in place of its walls: a wall stands on every side between two cells but
-// a door.
+// a door. The quarters of its cells, the triangles their diagonals cut, may carry colours or be cut
+// out, as a square card of triangles or the outline of a tangram figure is.
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
+import { readQuarters } from "./quarter.js";
 import { isSheetNode, isSheetSide, nodeAt, nodePattern, sideAt, sidePattern } from "./side.js";
 import { type CellThing, readCellThings } from "./things.js";
 
@@ -63,6 +65,13 @@ export interface Sheet {
    * strip and a path stop before it, as at a hole; none where no thing blocks.
    */
   readonly stones?: ReadonlySet<number>;
+  /**
+   * The colours of quarters of cells, by the quarter's index, its cell's index times four and its
+   * side's place, top, right, bottom, left; none where the scene gives none.
+   */
+  readonly quarterColors?: ReadonlyMap<number, Color>;
+  /** The quarters cut out, by index: no figure of quarters lies on one; none where none is cut. */
+  readonly quarterHoles?: ReadonlySet<number>;
 }
 
 /** Whether a cell is a stone: it holds a thing that blocks. */
@@ -208,7 +217,10 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     path,
     errors,
     ["rows", "cols"],
-    ["holes", "walls", "doors", "marks", "node_marks", "side_marks", "numbers", "things", "holds"],
+    [
+      ...["holes", "walls", "doors", "marks", "node_marks", "side_marks", "numbers", "things"],
+      ...["holds", "quarter_colors", "quarter_holes"],
+    ],
   );
   if (o === undefined) {
     return undefined;
@@ -270,6 +282,14 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
   }
 
   const placed: Sheet = { ...bare, holes };
+  const quarters = readQuarters(
+    { ...placed, marks },
+    o.quarter_colors,
+    o.quarter_holes,
+    path,
+    errors,
+    colors,
+  );
   const nodeMarks = readPlaceMarks(o.node_marks, pointer(path, "node_marks"), errors, {
     pattern: nodePattern,
     what: "a node's name, as v1:h1",
@@ -324,6 +344,8 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     ...(things.things.size > 0 ? { things: things.things } : {}),
     ...(things.holds.size > 0 ? { holds: things.holds } : {}),
     ...(stones.size > 0 ? { stones } : {}),
+    ...(quarters.colors.size > 0 ? { quarterColors: quarters.colors } : {}),
+    ...(quarters.holes.size > 0 ? { quarterHoles: quarters.holes } : {}),
   };
 }
 

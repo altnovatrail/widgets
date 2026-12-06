@@ -1,0 +1,39 @@
+{
+  "description": "A sheet of 1 by 2, A1 green, that allows paint, and a goal of green against blue: the kind refuses the operation, since the colours compared are the sheet's own, and blue, which no cell or quarter carries.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "green"
+        }
+      }
+    },
+    "operations": {
+      "paint": {
+        "color": "blue"
+      }
+    },
+    "goal": {
+      "color_more": {
+        "colors": ["green", "blue"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/color_more",
+        "message": "the scene allows paint: the colours are the sheet's own, which no move changes"
+      },
+      {
+        "path": "/goal/color_more/colors/1",
+        "message": "no cell or quarter of the sheet carries blue, so it is compared with nothing"
+      }
+    ]
+  }
+}

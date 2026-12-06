@@ -310,6 +310,21 @@ The limit of work of 6 000 000:
 - 10 × 10 stops at its 3,001st state, as the first state's 3,025 rectangles are played, in 17.8 ms; 26 × 26 stops on the count of its first state's rectangles, none listed, in 0.1 ms.
 - The other scenes of the same run took what 2.5 gives within twice its times on the stand-in, the slowest past the limits paper of 6 × 6, 0.51 s, and fold of 7 × 7, 0.47 s.
 
+### 2.7. Tangram pieces of `cells`
+
+**The measurement.** `just graphs 5 cells`, the scenes of 2.6 and four of tangram pieces, on 2026-12-06, on the same laptop in the devcontainer, with no other agent or run on the machine, by the versions of 2.5 — Node 24.21.0, Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone —; the median of five runs in a row, at the limits of `kinds/cells/index.ts`, 3 000 states and work of 6 000 000; the load average 6.3 as the run began, falling from a run before, and 3.7 at the end. The pieces' scenes: the task `pieces-rocket-nose`'s vector, a rocket 4 × 4 with its nose's gap and five pieces, one at a time, turned but never turned over; the same pieces two at once and every one at once, with no goal; and every one at once on a bare 26 × 26. The rows of the other scenes are not recorded here.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| tangram pieces, 4 × 4 — the task `pieces-rocket-nose` | 59 | 11,600 | 0.7 | 0.6 | 2.0 | 1.0 | 3.8 |
+| tangram pieces, two at once, the rocket 4 × 4 | 881 | 406,040 | 10.1 | 7.7 | 13.0 | 8.0 | 44.3 |
+| tangram pieces, every one at once, the rocket 4 × 4 | past the limit of states | — | 32.5 | 22.6 | 44.0 | 25.0 | 129.1 |
+| tangram pieces, every one at once, 26 × 26 | past the limit of states | — | 18.8 | 18.0 | 33.0 | 14.0 | 107.5 |
+
+- The task's graph, one piece at a time, ends in 3.8 ms on the stand-in, and two pieces at once in 44.3 ms, a twentieth of the second a hint has.
+- Every piece at once passes the limit of states on the rocket, in 0.13 s on the stand-in, and on 26 × 26 in 0.11 s, both stopped by their count of states, not of work.
+- The other scenes of the same run took what 2.5 gives within twice its times on the stand-in, the slowest past the limits paper of 6 × 6, 0.53 s, and fold of 7 × 7, 0.38 s.
+
 ## 3. The canvas of `cells` against the prototype
 
 ### 3.1. A fold of the sheet of 4 × 4 on the table, frame by frame
