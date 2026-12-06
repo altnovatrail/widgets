@@ -144,6 +144,12 @@ describe("a move's parts on the flat panel", () => {
     expect(moveParts(key, { step: { to: "B2" } })).toEqual(["B2"]);
     expect(moveParts(fork, { count_from: { end: "top" } })).toEqual([]);
   });
+
+  test("are the row of the option tapped", () => {
+    const strips = named("paths-riddle");
+    expect(moveParts(strips, { option: "b" })).toEqual(["option-b"]);
+    expect(moveParts(strips, { option: 2 } as unknown as Move)).toEqual([]);
+  });
 });
 
 describe("the places of a part's moves along the path", () => {

@@ -1,5 +1,5 @@
 {
-  "description": "The task paths-bear-honey-up-then-frame: a board of 5 by 5, the bear on E5, the honey on A2 and rocks on C5, E3 and B4, which block. Of the five strips, A stops under the honey on B2, B steps onto the rock on C5, C onto the rock on E3, and D does its frame twice and stops on B3; E, up and a frame of left and up three times, lands on the honey, the task's key. A tap on D meets nothing, a tap on E meets the goal, and E tapped again is let go.",
+  "description": "The task paths-bear-honey-up-then-frame, seen flat: a board of 5 by 5, the bear on E5, the honey on A2 and rocks on C5, E3 and B4, which block. Of the five strips, A stops under the honey on B2, B steps onto the rock on C5, C onto the rock on E3, and D does its frame twice and stops on B3; E, up and a frame of left and up three times, lands on the honey, the task's key. A tap on D meets nothing, a tap on E meets the goal, and E tapped again is let go.",
   "scene": {
     "sheet": {
       "rows": 5,
@@ -20,6 +20,7 @@
         "B4": "rock"
       }
     },
+    "view": "flat",
     "operations": {},
     "options": [
       {

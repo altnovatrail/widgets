@@ -3,6 +3,7 @@
 // other place, with Playwright's clock and without it; and the plays of the vectors, split into
 // shares, as every kind's are in `drawing/play.engines.ts`.
 import { expect } from "vitest";
+import { OPTION, optionPart } from "../../kinds/cells/options.ts";
 import type { Direction } from "../../kinds/cells/path.ts";
 import {
   type Box,
@@ -118,8 +119,9 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * cell across it, or a cut dragged from a cell beside its side onto the cell across it, or a figure
  * laid by a drag through each of its cells, and lifted by a tap on one, or a rectangle dragged from
  * one corner to the other, a rectangle of one cell out to a cell beside and back; and on the flat
- * panel a cell that holds a thing tapped to choose it, ▶ tapped for the strip's next arrow, and an
- * empty arrow of the strip tapped and then an arrow of Pip's box to put it there. A count from an
+ * panel a cell that holds a thing tapped to choose it, the cell the piece steps to, the row of an
+ * option, ▶ tapped for the strip's next arrow, and an empty arrow of the strip tapped and then an
+ * arrow of Pip's box to put it there. A count from an
  * end no gesture makes — a lesson's fork plays it by its option, the tutor by its handle —, so it
  * is the handle's call.
  */
@@ -128,6 +130,8 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   const inner = move[op] as Record<string, unknown>;
   if (op === "count_from") return byHandle(page, "count_from", inner);
   const at = await partsOf(page);
+  // A tap on an option names it by its ID alone.
+  if (op === OPTION) return click(page, at.get(optionPart(String(move[op]))));
   const pieces = Object.keys(scene.operations).filter(
     (o) => !["fold", "paint", "paper"].includes(o),
   );
@@ -201,7 +205,9 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     const col = Math.floor(cols / 2);
     return drag(page, cell(near, col), cell(far, col));
   }
-  if (pieces.length > 1 || Object.hasOwn(scene.operations, "paint")) await click(page, at.get(op));
+  // On the table a piece is chosen by a tap before its move; the flat panel has no such tap.
+  const chosen = pieces.length > 1 || Object.hasOwn(scene.operations, "paint");
+  if (chosen && !isFlat(scene)) await click(page, at.get(op));
   return click(page, at.get(inner.to as string));
 }
 

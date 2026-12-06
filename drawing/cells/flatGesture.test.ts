@@ -1,8 +1,8 @@
 // What a touch and the keys mean on the flat panel of cells: the targets in the order they lie, a
 // finger's size on every scene vector seen flat; a tap that chooses a cell, chooses an arrow of the
-// strip and puts an arrow of Pip's box on it, and does the strip's next arrow; the taps of the
-// lesson's key, step 4, played by the kind's rules to the brief's state; what takes no tap; the
-// marks; and what the panel says of a tap.
+// strip and puts an arrow of Pip's box on it, does the strip's next arrow, steps the piece to a
+// cell and chooses an option's row; the taps of the lesson's key, step 4, played by the kind's
+// rules to the brief's state; what takes no tap; the marks; and what the panel says of a tap.
 import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
@@ -76,6 +76,44 @@ describe("the targets of the flat panel", () => {
     ]);
   });
 
+  test("are every cell but a hole where the scene steps a piece, a rock's too", () => {
+    const fork = named("paths-fork");
+    expect(ids(fork, flatLayout(fork, PANEL))).toEqual([
+      ...["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3"],
+    ]);
+    const holed = read({
+      sheet: { rows: 1, cols: 3, holes: ["A2"] },
+      view: "flat",
+      operations: { step: { cell: "A1" } },
+    });
+    expect(ids(holed, flatLayout(holed, PANEL))).toEqual(["A1", "A3"]);
+  });
+
+  test("are the cells of things alone where the scene plays choose beside its step", () => {
+    const both = read({
+      sheet: { rows: 1, cols: 3, things: { a: { letter: "A" } }, holds: { A3: "a" } },
+      view: "flat",
+      operations: { step: { cell: "A1" }, choose: {} },
+    });
+    const l = flatLayout(both, PANEL);
+    expect(ids(both, l)).toEqual(["A3"]);
+    expect(tapAt(both, l, "A3", null)?.move).toEqual({ choose: { cell: "A3" } });
+    expect(tapAt(both, l, "A2", null)).toBeUndefined();
+  });
+
+  test("are the options' rows, after the strip's where the scene plays one", () => {
+    const riddle = named("paths-riddle");
+    expect(ids(riddle, flatLayout(riddle, PANEL))).toEqual(["option-a", "option-b", "option-c"]);
+    const strip = { from: "A1", arrows: ["right"] };
+    const both = read({
+      sheet: { rows: 2, cols: 2 },
+      view: "flat",
+      operations: { strip },
+      options: ["a", "b"].map((id) => ({ id, operations: { strip } })),
+    });
+    expect(ids(both, flatLayout(both, PANEL))).toEqual(["strip-play", "option-a", "option-b"]);
+  });
+
   test("are none on a sheet only to look at, or one with a count alone", () => {
     for (const file of ["positions-fork", "rows-and-columns-key"]) {
       const scene = named(file);
@@ -139,6 +177,32 @@ describe("a tap on the flat panel", () => {
     const scene = named("positions-key");
     const l = flatLayout(scene, PANEL);
     expect(tapAt(scene, l, "strip-play", 2)).toEqual({ move: { strip: {} }, arrow: null });
+  });
+
+  test("steps the piece to the cell tapped, which the rules may refuse", () => {
+    const fork = named("paths-fork");
+    const l = flatLayout(fork, PANEL);
+    expect(tapAt(fork, l, "C1", null)).toEqual({ move: { step: { to: "C1" } }, arrow: null });
+    // A rock takes the tap, and the rules say why the piece does not step there.
+    const onRock = tapAt(fork, l, "B2", null) as Tap;
+    expect(onRock.move).toEqual({ step: { to: "B2" } });
+    const played = kind.play(fork, kind.start(fork), onRock.move as Move, {
+      version: 0,
+      seed: "0",
+    });
+    expect(played).toMatchObject({ ok: false, reason: "stone" });
+  });
+
+  test("chooses the option whose row is tapped, anywhere on its row", () => {
+    const riddle = named("paths-riddle");
+    const l = flatLayout(riddle, PANEL);
+    expect(tapAt(riddle, l, "option-b", null)).toEqual({ move: { option: "b" }, arrow: null });
+    const row = l.options?.rows[2];
+    if (row === undefined) throw new Error("the riddle has three options");
+    const [letter, last] = [middle(row.mark), middle(row.items[3]?.box as Box)];
+    expect(tap(riddle, l, letter, last, null)?.move).toEqual({ option: "c" });
+    // Between two rows a touch is on neither.
+    expect(hit(riddle, l, { x: row.box.x + 4, y: row.box.y - 1 })).toBeUndefined();
   });
 
   test("takes nothing on a cell where the scene plays no choose, on the figure or on Pip's box between its arrows", () => {
@@ -238,6 +302,21 @@ describe("what the flat panel says of a tap", () => {
     expect(flatTapSaid({}, "", "no-thing", "en")).toBe("That tap is not allowed.");
     expect(flatTapSaid({}, "", "no-thing", "ru")).toBe("Так коснуться нельзя.");
     expect(flatTapSaid({}, "", undefined, "en")).toBe("");
+  });
+
+  test("says of a step refused what the table says, and of an option none has", () => {
+    const step = { move: { step: { to: "B2" } } };
+    expect(flatTapSaid(step, "", "stone", "en")).toBe("Nothing steps on a stone.");
+    expect(flatTapSaid(step, "", "wall", "ru")).toBe("Мешает стенка.");
+    expect(flatTapSaid(step, "", "not-its-move", "en")).toBe("The piece does not move there.");
+    expect(flatTapSaid(step, "", undefined, "en")).toBe("");
+    // The strip's ▶ keeps the strip's own words.
+    expect(flatTapSaid({ move: { strip: {} } }, "", "wall", "en")).toBe(
+      "A wall is in the way of the next arrow.",
+    );
+    expect(flatTapSaid({ move: { option: "z" } }, "", "not-an-option", "en")).toBe(
+      "There is no such option.",
+    );
   });
 
   test("names the panel by its sheet's rows and columns", () => {

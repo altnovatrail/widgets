@@ -16,9 +16,17 @@ export const maxOptions = 10;
 /** The member of a move and of the state a tap on an option has. */
 export const OPTION = "option";
 
-/** A scene's options, by their IDs in the scene's order, and the one that leads to its goal. */
+/**
+ * A scene's options, by their IDs in the scene's order, the operations each sets, and the one that
+ * leads to its goal.
+ */
 export interface Options {
   readonly ids: readonly string[];
+  /**
+   * The operations each option sets, by the option's ID and the operation's name, with their
+   * parameters as read: what a drawing lays of an option, since no move plays them.
+   */
+  readonly sets: ReadonlyMap<string, ReadonlyMap<string, unknown>>;
   /** The option whose scene leads to the goal, and what shows it; none where the scene has no goal. */
   readonly answer?: { readonly id: string; readonly witness: Witness };
 }

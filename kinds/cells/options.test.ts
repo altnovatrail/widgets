@@ -85,10 +85,19 @@ describe("options", () => {
     });
   });
 
+  test("keep what each option sets, by its ID and the operation's name, as read", () => {
+    const s = read(scene);
+    expect([...(s.options?.sets.keys() ?? [])]).toEqual(["short", "long", "rock"]);
+    expect([...(s.options?.sets.get("rock")?.keys() ?? [])]).toEqual(["strip"]);
+    // The strip as the operation reads it: its start a cell's index, its arrows its items.
+    expect(s.options?.sets.get("rock")?.get("strip")).toMatchObject({ from: 4, items: ["right"] });
+    expect(s.options?.sets.get("long")?.get("strip")).toMatchObject({ from: 0 });
+  });
+
   test("count a state's option that no option has as none, and meet nothing with no goal", () => {
     const s = read(scene);
     expect(cells.meets(s, { marks: {}, option: "far" })).toBe(false);
-    const options = s.options ?? { ids: [] };
+    const options = s.options ?? { ids: [], sets: new Map() };
     expect(chosenOption(options, { marks: {}, option: "far" })).toBeUndefined();
     expect(playOption(options, { marks: {}, option: "far" }, "short")).toEqual({
       ok: true,

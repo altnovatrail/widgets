@@ -5,7 +5,9 @@
 // state, no box and no height changed on the way; the undo's chord; the keys; the camera; what the
 // tutor shows — the highlights, the names, the way and the answer of a goal of things, the solver's
 // line —; a count from an end by its handle and by a lesson's fork; the settings; the brief's sizes
-// on a phone's panel; and a lesson's segment whose views lay the flat panel and the table in turn.
+// on a phone's panel; a way — a strip of a task's options chosen by a tap on its row, the walker
+// stepped by taps on cells, the walls of rooms, a strip with a frame walked by ▶, and their sizes
+// on a phone's panel —; and a lesson's segment whose views lay the flat panel and the table in turn.
 // The scene vectors themselves are played by the files of their shares. Every message the widget
 // sends is held to the protocol by the test host. The engines are those the environment's ENGINES
 // names, all three without it.
@@ -19,7 +21,7 @@ import {
   widgetFrame,
 } from "../../template/harness.ts";
 import type { Page } from "../../template/host.ts";
-import { bundleInEngines, click, laysSettings, playedIn, type Tab } from "../play.engines.ts";
+import { bundleInEngines, click, laysSettings, POLL, playedIn, type Tab } from "../play.engines.ts";
 import { PANEL } from "./flat.fixture.ts";
 import { flatLayout } from "./flat.ts";
 import { targets } from "./flatGesture.ts";
@@ -77,7 +79,7 @@ bundleInEngines("cells", (on) => {
     },
   );
 
-  test("gives every cell, arrow and ▶ a tap makes a move on 24 by 24, on every scene vector seen flat the engine plays", {
+  test("gives every cell, arrow, ▶ and row of an option a tap makes a move on 24 by 24, on every scene vector seen flat the engine plays", {
     timeout: 180_000,
   }, async () => {
     const flat = playedIn(on.engine, vectors, SAMPLE).filter(({ vector }) => isFlat(vector.scene));
@@ -90,7 +92,8 @@ bundleInEngines("cells", (on) => {
       const aimed = targets(read.scene, flatLayout(read.scene, PLAYED_AT));
       // A count from an end is the one move no tap makes: a scene that plays it alone has no target.
       const tapped = Object.keys(vector.scene.operations).filter((op) => op !== "count_from");
-      expect(aimed.length > 0, file).toBe(tapped.length > 0);
+      const offered = read.scene.options?.ids ?? [];
+      expect(aimed.length > 0, file).toBe(tapped.length + offered.length > 0);
       for (const t of aimed) {
         const box = at.get(t.id);
         expect(box?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
@@ -410,6 +413,193 @@ bundleInEngines("cells", (on) => {
       await quiet(tab);
       expect(await frame.locator("rect.count-pill").count()).toBe(5);
       expect(await parts()).toEqual(at);
+    },
+  );
+
+  /** Holds that a walker's part lies within a cell's, once the widget reports it there. */
+  const walkerOn = (cell: string, part = "figure") =>
+    expect
+      .poll(async () => {
+        const at = await parts();
+        const [walker, on] = [at.get(part), at.get(cell)];
+        return (
+          walker !== undefined &&
+          on !== undefined &&
+          walker.x >= on.x &&
+          walker.y >= on.y &&
+          walker.x + walker.width <= on.x + on.width &&
+          walker.y + walker.height <= on.y + on.height
+        );
+      }, POLL)
+      .toBe(true);
+
+  test(
+    "chooses a strip of a task's options by a tap on its row, rings it, lets it go by a second tap, the walker on the cell the strips start from",
+    slow,
+    async () => {
+      const ready = await open(named("paths-riddle.json").scene);
+      expect(ready.result).toMatchObject({ kind: "cells", version: 0 });
+      const frame = await widgetFrame(tab);
+      const at = await parts();
+      expect([...at.keys()].slice(-4)).toEqual(["option-a", "option-b", "option-c", "figure"]);
+      expect(await frame.locator("g.option-letter text").allTextContents()).toEqual([
+        "A",
+        "B",
+        "C",
+      ]);
+      // At the test host's width an option's arrow is 40: a row is its letter and five arrows.
+      const [a, b, c] = ["a", "b", "c"].map((id) => at.get(`option-${id}`) as Box);
+      expect(a?.width).toBeCloseTo(6 * 40 + 6);
+      expect(a?.height).toBeCloseTo(46);
+      expect(c?.x).toBeCloseTo(a?.x ?? 0);
+      expect(c?.width).toBeCloseTo(5 * 40 + 6);
+      await walkerOn("C1");
+      expect(await frame.locator("g.thing.flat-figure").count()).toBe(1);
+      await tapOn("option-b");
+      expect(await stateAt(1)).toEqual({ marks: {}, option: "b" });
+      await frame.locator("rect.flat-chosen").waitFor();
+      const ring = (await frame.locator("rect.flat-chosen").boundingBox()) as Box;
+      expect(Math.abs(ring.width - (b?.width ?? 0))).toBeLessThanOrEqual(6);
+      expect(Math.abs(ring.height - (b?.height ?? 0))).toBeLessThanOrEqual(6);
+      await tapOn("option-c");
+      expect(await stateAt(2)).toEqual({ marks: {}, option: "c" });
+      expect(await frame.locator("rect.flat-chosen").count()).toBe(1);
+      await tapOn("option-c");
+      expect(await stateAt(3)).toEqual({ marks: {}, option: null });
+      await frame.locator("rect.flat-chosen").waitFor({ state: "detached" });
+      await quiet(tab);
+      // No tap moved a row, a cell or the walker.
+      const after = await parts();
+      for (const [id, box] of at) expect(after.get(id), id).toEqual(box);
+    },
+  );
+
+  test(
+    "steps the walker by a tap on a cell, says why the rules refuse a step, and moves no box but the walker's",
+    slow,
+    async () => {
+      await open(named("paths-fork.json").scene);
+      const frame = await widgetFrame(tab);
+      const before = await parts();
+      await walkerOn("B1");
+      expect(await frame.locator("g.thing.flat-figure").count()).toBe(1);
+      await tapOn("C1");
+      expect(await stateAt(1)).toEqual({ marks: {}, step_at: "C1" });
+      await walkerOn("C1");
+      // A rock takes the tap, and so does a cell too far: the rules say why the walker stays.
+      await tapOn("C2");
+      await settled(tab);
+      expect(await status()).toBe("Nothing steps on a stone.");
+      await tapOn("A3");
+      await settled(tab);
+      expect(await status()).toBe("The piece does not move there.");
+      expect(await sent("state")).toHaveLength(1);
+      await tapOn("B1");
+      expect(await stateAt(2)).toEqual({ marks: {}, step_at: "B1" });
+      await walkerOn("B1");
+      await quiet(tab);
+      const after = await parts();
+      for (const [id, box] of before) expect(after.get(id), id).toEqual(box);
+    },
+  );
+
+  test(
+    "draws the walls of rooms, a door a side with none, and refuses a step through a wall",
+    slow,
+    async () => {
+      await open(named("paths-frog-toy-rooms.json").scene);
+      const frame = await widgetFrame(tab);
+      // A sheet of 3 by 3 has twelve sides between cells, and the rooms six doors.
+      expect(await frame.locator("rect.flat-wall").count()).toBe(6);
+      const band = (await frame.locator("rect.flat-wall").first().boundingBox()) as Box;
+      // An eighth of a cell of 64.
+      expect(Math.min(band.width, band.height)).toBeCloseTo(8, 0);
+      expect(Math.max(band.width, band.height)).toBeGreaterThanOrEqual(64);
+      await walkerOn("A1");
+      await tapOn("B1");
+      await settled(tab);
+      expect(await status()).toBe("A wall is in the way.");
+      expect(await sent("state")).toHaveLength(0);
+      await tapOn("A2");
+      expect(await stateAt(1)).toEqual({ marks: {}, step_at: "A2" });
+      await walkerOn("A2");
+    },
+  );
+
+  test(
+    "walks a strip with a frame by ▶, the frame a bracket with its count and a part for each of its arrows",
+    slow,
+    async () => {
+      await open(named("paths-robot-frame-three-times.json").scene);
+      const frame = await widgetFrame(tab);
+      const at = await parts();
+      expect(await frame.locator("rect.strip-frame").count()).toBe(1);
+      expect(await frame.locator("text.strip-count").allTextContents()).toEqual(["×3"]);
+      // The frame's part holds its two arrows' and the room of its count; the next arrow follows it.
+      const [whole, first, second, next] = ["arrow-1", "arrow-1-1", "arrow-1-2", "arrow-2"].map(
+        (id) => at.get(id) as Box,
+      );
+      expect(first?.width).toBeCloseTo(48);
+      expect(first?.x).toBeCloseTo(whole?.x ?? 0);
+      expect(second?.x).toBeCloseTo((first?.x ?? 0) + 48);
+      expect(whole?.width).toBeGreaterThan(2 * 48 + 20);
+      expect(next?.x).toBeCloseTo((whole?.x ?? 0) + (whole?.width ?? 0));
+      await walkerOn("E1");
+      // Up and right three times, then right: seven presses of ▶.
+      for (let done = 1; done <= 7; done += 1) {
+        await tapOn("strip-play");
+        expect(await stateAt(done)).toEqual({ marks: {}, strip_at: done });
+      }
+      await frame.locator("g.strip-play.off").waitFor();
+      await walkerOn("B5");
+      await quiet(tab);
+      const after = await parts();
+      for (const [id, box] of at) {
+        if (id !== "figure") expect(after.get(id), id).toEqual(box);
+      }
+    },
+  );
+
+  test(
+    "lays the brief's sizes of a way on a phone's panel — an option's arrows of 32, a strip of eight arrows of 40 in two lines — and plays there",
+    slow,
+    async () => {
+      await open(named("paths-riddle.json").scene);
+      const wide = await width(`${PANEL}px`);
+      try {
+        await quiet(tab);
+        const rows = await parts();
+        const [a, c] = [rows.get("option-a") as Box, rows.get("option-c") as Box];
+        expect(a.width).toBeCloseTo(6 * 32 + 6);
+        expect(a.height).toBeCloseTo(32 + 6);
+        expect(c.x).toBeCloseTo(a.x);
+        expect(c.width).toBeCloseTo(5 * 32 + 6);
+        expect((rows.get("A1") as Box).width).toBeCloseTo(40);
+        await tapOn("option-a");
+        expect(await stateAt(1)).toEqual({ marks: {}, option: "a" });
+        // A widget opened anew stands at the test host's width again.
+        await open(named("paths-crab-eight-arrows.json").scene);
+        await width(`${PANEL}px`);
+        await quiet(tab);
+        const at = await parts();
+        const [first, seventh, eighth, play] = ["arrow-1", "arrow-7", "arrow-8", "strip-play"].map(
+          (id) => at.get(id) as Box,
+        );
+        expect(first?.width).toBeCloseTo(40);
+        expect(first?.height).toBeCloseTo(40);
+        expect(seventh?.y).toBeCloseTo(first?.y ?? 0);
+        expect((seventh?.x ?? 0) + 40 - (first?.x ?? 0)).toBeCloseTo(7 * 40);
+        expect(eighth?.y).toBeGreaterThanOrEqual((first?.y ?? 0) + 40);
+        expect(play?.y).toBeCloseTo(eighth?.y ?? 0);
+        expect(play?.width).toBeCloseTo(40);
+        for (let done = 1; done <= 8; done += 1) {
+          await tapOn("strip-play");
+          expect(await stateAt(done)).toEqual({ marks: {}, strip_at: done });
+        }
+      } finally {
+        await width(wide);
+        await settled(tab);
+      }
     },
   );
 

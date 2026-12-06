@@ -5,6 +5,7 @@
 // outlined, a run of cells in a row or a column as one, the cells' names, and the solver's lines
 // under the panel. Every mark lies inside its part or on its sides, and none changes a box.
 import { graphState, type Move, type Scene } from "../../kinds/cells/kind.js";
+import { OPTION, optionPart } from "../../kinds/cells/options.js";
 import { directions } from "../../kinds/cells/path.js";
 import { cellAt, cellName, type State } from "../../kinds/cells/sheet.js";
 import { thingPart } from "../../kinds/cells/things.js";
@@ -97,12 +98,14 @@ export function joined(before: FlatShowing, showing: FlatShowing): FlatShowing {
 
 /**
  * The parts a move acts on, on the flat panel: the cell chosen or stepped to, ▶ for the strip's
- * next arrow, and for an arrow put its place on the strip and the arrow of Pip's box; a count from
- * an end acts on no part.
+ * next arrow, for an arrow put its place on the strip and the arrow of Pip's box, and the row of
+ * the option tapped; a count from an end acts on no part.
  */
 export function moveParts(scene: Scene, move: Move): readonly string[] {
   const [name] = Object.keys(move);
-  const inner = (move as Record<string, Record<string, unknown>>)[name as string] ?? {};
+  const held = (move as Record<string, unknown>)[name as string];
+  if (name === OPTION) return typeof held === "string" ? [optionPart(held)] : [];
+  const inner = (held ?? {}) as Record<string, unknown>;
   if (name === "strip") {
     const fill = inner.fill as { readonly at?: unknown; readonly arrow?: unknown } | undefined;
     if (fill === undefined) return [PLAY_PART];

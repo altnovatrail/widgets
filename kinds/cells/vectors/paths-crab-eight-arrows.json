@@ -1,5 +1,5 @@
 {
-  "description": "The task paths-crab-eight-arrows: a board of 5 by 5 with the letters A to E, the crab on E1 and a strip of eight arrows, up 2, right 3, up, left, up. The crab passes C4, the letter E on B4, and B3, the letter B, and stops on A3, the letter A, the task's key. Seven arrows done, on B, meet nothing; the eighth meets the goal.",
+  "description": "The task paths-crab-eight-arrows, seen flat: a board of 5 by 5 with the letters A to E, the crab on E1 and a strip of eight arrows, up 2, right 3, up, left, up. The crab passes C4, the letter E on B4, and B3, the letter B, and stops on A3, the letter A, the task's key. Seven arrows done, on B, meet nothing; the eighth meets the goal.",
   "scene": {
     "sheet": {
       "rows": 5,
@@ -29,6 +29,7 @@
         "B4": "e"
       }
     },
+    "view": "flat",
     "operations": {
       "strip": {
         "from": "E1",

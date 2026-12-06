@@ -43,7 +43,11 @@ export const SAMPLE: readonly string[] = [
   "paper-grid-56-d1-2.json",
   "path-enum-12-d3-5.json",
   "path-maze.json",
-  "paths-key.json",
+  "paths-bear-honey-up-then-frame.json",
+  "paths-fork.json",
+  "paths-frog-toy-rooms.json",
+  "paths-horse-walls-program.json",
+  "paths-robot-frame-three-times.json",
   "perimeter-grid-56-d2-1.json",
   "pieces-hole.json",
   "pieces-robot-pair.json",
@@ -86,29 +90,46 @@ export const UNDRAWN_MEMBERS: readonly string[] = [
   "asked",
   "frames",
 ];
-/** The members of a scene beside its sheet, operations, goal and view that no drawing draws yet. */
-export const UNDRAWN_SCENE: readonly string[] = ["options"];
+/** What a drawing lays: operations by their names, and members of the sheet. */
+interface Laid {
+  readonly operations: readonly string[];
+  readonly members: readonly string[];
+}
 
 /**
  * What the flat panel lays and the table does not: the operations it plays — by a tap, or, a count
  * from an end, which no tap makes, by its handle alone, as a lesson's fork plays it —, and the
  * members of the sheet beyond those both lay. A scene seen flat is drawn where it allows and names
- * nothing else; a scene on the table, where it has none of them.
+ * nothing but these and what both lay; a scene on the table, where it has none of them.
  */
-export const FLAT_ALONE: {
-  readonly operations: readonly string[];
-  readonly members: readonly string[];
-} = { operations: ["choose", "strip", "count_from"], members: ["things", "holds"] };
-
-/** The members of a sheet that both drawings lay: its size and its holes. */
-const BOTH: readonly string[] = ["rows", "cols", "holes"];
+export const FLAT_ALONE: Laid = {
+  operations: ["choose", "strip", "count_from"],
+  members: ["things", "holds"],
+};
 
 /**
- * The operations the drawing plays by a tap whose moves have no handle yet: until each has, the
- * handles' tests leave out every vector whose scene allows one. The list is empty once every
- * operation played has its handle.
+ * What both drawings lay: the piece that steps, and of a sheet its size, its holes, its walls and
+ * the doors of its rooms.
  */
-export const UNHANDLED: readonly string[] = [];
+const BOTH: Laid = {
+  operations: ["step"],
+  members: ["rows", "cols", "holes", "walls", "doors"],
+};
+
+/**
+ * The operations an option of a scene seen flat may set for the flat panel to lay it, a row under
+ * the sheet: an option of another operation, or one that shows a sheet, no drawing lays yet, and
+ * the table lays no option at all.
+ */
+export const FLAT_OPTIONS: readonly string[] = ["strip"];
+
+/**
+ * The moves the drawing plays by a tap that have no handle yet, by the member that names each: an
+ * operation, or `option`, the tap on a task's option. Until each has its handle, the handles' tests
+ * leave out every vector whose scene takes such a move. The list is empty once every move played
+ * has its handle.
+ */
+export const UNHANDLED: readonly string[] = ["option"];
 
 /** Whether a scene is seen flat, and so lies on the flat panel. */
 export const isFlat = (scene: unknown): boolean => members(scene).view === "flat";
@@ -117,16 +138,48 @@ export const isFlat = (scene: unknown): boolean => members(scene).view === "flat
 const signed = (marks: unknown): boolean =>
   Object.values(members(marks)).some((mark) => members(mark).sign !== undefined);
 
-/** Whether a strip holds a frame, whose bracket and count the flat panel does not lay yet. */
+/** Whether a strip holds a frame, drawn as a bracket round its arrows with its count. */
 const framed = (strip: unknown): boolean => {
   const arrows = members(strip).arrows;
   return Array.isArray(arrows) && arrows.some((item) => isObject(item));
 };
 
+/** The options of a scene, each an object, or none where the scene names none. */
+const optionsOf = (
+  scene: Record<string, unknown>,
+): readonly Record<string, unknown>[] | undefined =>
+  scene.options === undefined
+    ? undefined
+    : (Array.isArray(scene.options) ? scene.options : []).map(members);
+
+/** Whether the flat panel lays every option: each sets operations it lays a row of, and no sheet. */
+const optionsLaid = (options: readonly Record<string, unknown>[]): boolean =>
+  options.length > 0 &&
+  options.every((option) => {
+    const set = Object.keys(members(option.operations));
+    return (
+      option.sheet === undefined &&
+      set.length > 0 &&
+      set.every((name) => FLAT_OPTIONS.includes(name))
+    );
+  });
+
+/**
+ * Whether every move the vector's scene takes has its handle: no operation it allows and no tap on
+ * an option stands in `UNHANDLED`.
+ */
+export const isHandled = (vector: { readonly scene: unknown }): boolean => {
+  const scene = members(vector.scene);
+  return (
+    Object.keys(members(scene.operations)).every((name) => !UNHANDLED.includes(name)) &&
+    (scene.options === undefined || !UNHANDLED.includes("option"))
+  );
+};
+
 /**
  * Whether the drawing draws every operation the vector's scene allows, every member of its sheet,
- * every mark of a node or a side, and every member of the scene: on the flat panel where the scene
- * is seen flat, else on the table.
+ * every mark of a node or a side, and its options: on the flat panel where the scene is seen flat,
+ * else on the table.
  */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
   const scene = members(vector.scene);
@@ -134,21 +187,24 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
   const allowed = members(scene.operations);
   const operations = Object.keys(allowed);
   const named = Object.keys(sheet);
+  const options = optionsOf(scene);
   if (
     operations.some((name) => UNDRAWN.includes(name)) ||
-    named.some((name) => UNDRAWN_MEMBERS.includes(name)) ||
-    Object.keys(scene).some((name) => UNDRAWN_SCENE.includes(name))
+    named.some((name) => UNDRAWN_MEMBERS.includes(name))
   ) {
     return false;
   }
   if (isFlat(scene)) {
+    const laid = (drawn: keyof Laid, name: string): boolean =>
+      FLAT_ALONE[drawn].includes(name) || BOTH[drawn].includes(name);
     return (
-      operations.every((name) => FLAT_ALONE.operations.includes(name)) &&
-      named.every((name) => FLAT_ALONE.members.includes(name) || BOTH.includes(name)) &&
-      !framed(allowed.strip)
+      operations.every((name) => laid("operations", name)) &&
+      named.every((name) => laid("members", name)) &&
+      (options === undefined || optionsLaid(options))
     );
   }
   return (
+    options === undefined &&
     !operations.some((name) => FLAT_ALONE.operations.includes(name)) &&
     !named.some((name) => FLAT_ALONE.members.includes(name)) &&
     !signed(sheet.node_marks) &&
@@ -178,9 +234,13 @@ function moveThings(name: string, move: unknown, found: Set<string>): void {
 /**
  * What a vector draws and plays, each thing a few words: the sheet's members beyond its size —
  * holes, walls, marks — and what a mark of a cell, a node or a side carries; the place the eye
- * first stands in, or that the scene is seen flat; each operation, and a piece chosen by a tap before its move, where the scene has more than one piece
- * or a piece beside paint, the path's end a piece; the goal; and the things of each move the vector plays to a state. A
- * vector the kind does not take, with no start, or that the drawing does not draw yet, draws nothing.
+ * first stands in; each operation, and a piece chosen by a tap before its move, where the scene
+ * has more than one piece or a piece beside paint, the path's end a piece; a frame of the strip;
+ * each operation an option sets, and a frame of an option's strip; the goal; and the things of
+ * each move the vector plays to a state. A scene seen flat draws that it is, and each of its
+ * things as the flat panel's own, `flat …`, since the panel lays in its own way what the table
+ * lays too — a wall, the piece that steps —, and an engine shows its way with both. A vector the
+ * kind does not take, with no start, or that the drawing does not draw yet, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
@@ -197,10 +257,17 @@ export function things(vector: Sampled): ReadonlySet<string> {
     for (const mark of Object.values(members(marks)))
       for (const name of Object.keys(members(mark))) found.add(`${what} ${name}`);
   }
-  if (isFlat(scene)) found.add("view flat");
-  else found.add(`first ${firstPosition(Number(sheet.rows), Number(sheet.cols), PLAYED_AT)}`);
+  const flat = isFlat(scene);
+  if (!flat) found.add(`first ${firstPosition(Number(sheet.rows), Number(sheet.cols), PLAYED_AT)}`);
   const operations = Object.keys(members(scene.operations));
   for (const name of operations) found.add(`operation ${name}`);
+  if (framed(members(scene.operations).strip)) found.add("strip frame");
+  for (const option of optionsOf(scene) ?? []) {
+    for (const [name, set] of Object.entries(members(option.operations))) {
+      found.add(`option ${name}`);
+      if (name === "strip" && framed(set)) found.add("option strip frame");
+    }
+  }
   const state = members(members(vector.start).state);
   // The path's end is chosen as a piece is.
   const pieces = operations.filter(
@@ -213,5 +280,5 @@ export function things(vector: Sampled): ReadonlySet<string> {
     if (step.state === undefined) continue;
     for (const [name, move] of Object.entries(members(step.move))) moveThings(name, move, found);
   }
-  return found;
+  return flat ? new Set(["view flat", ...[...found].map((thing) => `flat ${thing}`)]) : found;
 }

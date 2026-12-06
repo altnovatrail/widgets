@@ -1,13 +1,14 @@
 // The flat panel of cells as SVG in the widget's document: the sheet from straight above with its
-// things, under it the strip with ▶ and Pip's box, and what the state lays over them — the arrows
-// put, the figure, a count's numbers, the ring of the cell chosen —; what the tutor and a lesson's
-// step show — the highlights, the cells' names, the way and the answer of a goal of things, the
-// solver's marks, and its lines under the panel —; the arrow of the strip chosen and the keys'
-// cursor, marked over the panel; and the learner's taps and keys as moves. What lies where is
-// worked out in flat.ts and the modules it names, what a touch means in flatGesture.ts, what is
-// shown in flatShowing.ts; the document, its touch, keys and camera are the panel's every kind
-// shares, panelDrawing.ts; this module lays what is the panel's own. Nothing moves, so no tap
-// changes a box or the height.
+// things and its walls, under it the strip with ▶ and Pip's box and the rows of a task's options,
+// and what the state lays over them — the arrows put, the walkers, a count's numbers, the ring of
+// the cell or of the option chosen —; what the tutor and a lesson's step show — the highlights, the
+// cells' names, the way and the answer of a goal of things, the solver's marks, and its lines
+// under the panel —; the arrow of the strip chosen and the keys' cursor, marked over the panel;
+// and the learner's taps and keys as moves. What lies where is worked out in flat.ts and the
+// modules it names, what a touch means in flatGesture.ts, what is shown in flatShowing.ts; the
+// document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
+// module lays what is the panel's own. Nothing moves — a walker is laid at once on its next cell —,
+// so no tap changes a box or the height.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Answers, Surface, View } from "../../shell/widget.js";

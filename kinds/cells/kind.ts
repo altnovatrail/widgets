@@ -360,7 +360,8 @@ export function cellsKind(
     errors: SceneError[],
   ): { goal: Scene["goal"]; options?: Options } => {
     const ids = read.map((option) => option.id);
-    if (goalValue === undefined) return { goal: null, options: { ids } };
+    const sets = new Map(read.map((option) => [option.id, option.own] as const));
+    if (goalValue === undefined) return { goal: null, options: { ids, sets } };
     const named = isObject(goalValue) ? Object.keys(goalValue) : [];
     const found = named.length === 1 ? goals.get(named[0] as string) : undefined;
     if (
@@ -473,6 +474,7 @@ export function cellsKind(
       goal: first.goal,
       options: {
         ids,
+        sets,
         answer: {
           id: first.id,
           witness: {

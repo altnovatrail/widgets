@@ -1,11 +1,14 @@
 // The flat panel of cells, as a lesson lays a sheet under the learner's marks, worked out with no
 // DOM from the scene and the width alone: the sheet from straight above at the panel's top, its
 // cells square on a hairline grid with no names of rows or columns, a thing in each cell that
-// holds one; under it the strip of arrows with ▶ and Pip's box, where the scene plays a strip. A
-// cell's side follows the sheet and the width; no state moves a part, so a mark keeps its place and
-// the panel its height. What a state lays over it — the arrows put, the figure, a count's numbers,
-// the ring of the cell chosen — and every part with its box and label are worked out here too; the
-// strip's own in flatStrip.ts, a count's in flatCount.ts, a thing's in flatThings.ts.
+// holds one, a band on each side a wall stands on; under it the strip of arrows with ▶ and Pip's
+// box, where the scene plays a strip, and the strips of a task's options, one under another. A
+// cell's side follows the sheet and the width; no state moves a part but a walker, so a mark keeps
+// its place and the panel its height. What a state lays over it — the arrows put, the walkers, a
+// count's numbers, the ring of the cell or of the option chosen — and every part with its box and
+// label are worked out here too; the strip's own in flatStrip.ts, the options' in flatOptions.ts,
+// a walker's in flatFigure.ts, a wall's in flatWalls.ts, a count's in flatCount.ts, a thing's in
+// flatThings.ts.
 import { chosenOf } from "../../kinds/cells/choose.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { cellName, type State } from "../../kinds/cells/sheet.js";
@@ -14,6 +17,17 @@ import type { Box } from "../frame.js";
 import { type Drawn, rect } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { countedAt, countFigures } from "./flatCount.js";
+import { walkerParts, walkerStamps, walkersOf } from "./flatFigure.js";
+import {
+  chosenRow,
+  type OptionsLaid,
+  optionStrips,
+  optionsFigures,
+  optionsLayout,
+  optionsParts,
+  optionsShown,
+  optionsStamps,
+} from "./flatOptions.js";
 import {
   type StripLaid,
   stripAt,
@@ -25,6 +39,7 @@ import {
   stripStamps,
 } from "./flatStrip.js";
 import { laidThings, type Stamp, thingSide, thingStamps } from "./flatThings.js";
+import { wallFigures } from "./flatWalls.js";
 import { flatThingName, flatWords, type Language, text } from "./text.js";
 
 /** The sizes of the flat panel in CSS px, on one device. */
@@ -35,6 +50,8 @@ export interface FlatSizes {
   readonly fill: number;
   /** The side of an arrow's cell of the strip, and of ▶. */
   readonly arrow: number;
+  /** The side of an arrow's cell of an option's strip, and of the square of its letter. */
+  readonly option: number;
   /** The room above the sheet, at each side of the panel, under the sheet and under the panel. */
   readonly top: number;
   readonly edge: number;
@@ -47,12 +64,18 @@ export interface FlatSizes {
 /**
  * The briefs' sizes: on a phone, whose panel is 298 wide, cells of 40, so a row of seven is 280
  * wide, and a square to fill of 3 by 3 in cells of 72 and of 4 by 4 in cells of 64, the strip's
- * arrows and ▶ 40 by 40; on an iPad, at the test host's 640, cells of 64, a square to fill in cells
- * of 96 and arrows of 48.
+ * arrows and ▶ 40 by 40, an arrow of an option's strip 32; on an iPad, at the test host's 640,
+ * cells of 64, a square to fill in cells of 96, arrows of 48 and an option's of 40.
  */
 export const FLAT_SIZES: Readonly<Record<Device, FlatSizes>> = {
-  phone: { cell: 40, fill: 72, arrow: 40, top: 6, edge: 9, gap: 10, bottom: 8, number: 11 },
-  ipad: { cell: 64, fill: 96, arrow: 48, top: 12, edge: 16, gap: 14, bottom: 14, number: 13 },
+  phone: {
+    ...{ cell: 40, fill: 72, arrow: 40, option: 32 },
+    ...{ top: 6, edge: 9, gap: 10, bottom: 8, number: 11 },
+  },
+  ipad: {
+    ...{ cell: 64, fill: 96, arrow: 48, option: 40 },
+    ...{ top: 12, edge: 16, gap: 14, bottom: 14, number: 13 },
+  },
 };
 
 /** A cell's side is a multiple of this, in CSS px, so its half and its quarter fall on whole pixels. */
@@ -89,12 +112,15 @@ export interface FlatLayout {
   readonly cells: readonly Box[];
   /** The strip under the sheet, where the scene plays one. */
   readonly strip: StripLaid | null;
+  /** The rows of the options' strips under them, where every option of the scene sets a strip. */
+  readonly options: OptionsLaid | null;
   /**
    * What the panel draws that no state changes, back to front: each cell's square but a hole's, the
-   * frames of the strip's arrows and the hairlines of Pip's box.
+   * walls' bands, the frames of the strip's arrows, the hairlines of Pip's box and the frames of
+   * the options' arrows.
    */
   readonly figures: readonly Drawn[];
-  /** The things in their cells and the arrows the scene gives, over the figures. */
+  /** The things in their cells, the arrows the scene gives and the options' letters, over them. */
   readonly stamps: readonly Stamp[];
 }
 
@@ -128,24 +154,36 @@ export function flatLayout(scene: Scene, width: number): FlatLayout {
   const strip =
     options === undefined ? null : stripLayout(options, width, under + s.gap, s.arrow, s.edge);
   const played = options === undefined || strip === null ? undefined : { options, strip };
-  // Pip's box keeps its own room under it; the sheet and a strip with no box take the panel's.
-  const height = strip?.box?.bottom ?? (strip?.bottom ?? under) + s.bottom;
+  // The options' rows lie under the strip and its box, or under the sheet where there is none.
+  const offered = optionStrips(scene);
+  const above = strip === null ? under : (strip.box?.bottom ?? strip.bottom);
+  const told =
+    offered === undefined
+      ? undefined
+      : { offered, laid: optionsLayout(offered, width, above + s.gap, s.option, s.edge) };
+  // Pip's box keeps its own room under it; the sheet, a strip with no box and the options' rows
+  // take the panel's.
+  const plain = strip?.box?.bottom ?? (strip?.bottom ?? under) + s.bottom;
   return {
     device: on,
     width,
-    height,
+    height: told === undefined ? plain : told.laid.bottom + s.bottom,
     side,
     thing,
     sheet,
     cells,
     strip,
+    options: told?.laid ?? null,
     figures: [
       ...ground,
+      ...wallFigures(scene.sheet, cells, sheet),
       ...(played === undefined ? [] : stripFigures(played.options, played.strip)),
+      ...(told === undefined ? [] : optionsFigures(told.offered, told.laid)),
     ],
     stamps: [
       ...thingStamps(scene.sheet, cells, thing),
       ...(played === undefined ? [] : stripStamps(played.options, played.strip)),
+      ...(told === undefined ? [] : optionsStamps(told.offered, told.laid)),
     ],
   };
 }
@@ -160,9 +198,9 @@ function stripOn(scene: Scene, state: State, l: FlatLayout) {
 
 /** What a state lays over the panel: stamps over the layout's, then figures over them all. */
 export interface FlatShown {
-  /** The arrows put on the strip, ▶ and the figure. */
+  /** The arrows put on the strip, ▶ and the walkers. */
   readonly stamps: readonly Stamp[];
-  /** A count's numbers and the ring of the cell chosen. */
+  /** The ring of the option chosen, a count's numbers and the ring of the cell chosen. */
   readonly figures: readonly Drawn[];
 }
 
@@ -172,11 +210,12 @@ export function flatShown(scene: Scene, state: State, l: FlatLayout): FlatShown 
   const strip = stripOn(scene, state, l);
   const chosen = l.cells[chosenOf(sheet, state) ?? -1];
   return {
-    stamps:
-      strip === undefined
-        ? []
-        : stripShown(sheet, strip.options, strip.at, strip.laid, l.cells, l.thing),
+    stamps: [
+      ...(strip === undefined ? [] : stripShown(strip.at, strip.laid)),
+      ...walkerStamps(sheet, walkersOf(scene, state), l.cells, l.thing),
+    ],
     figures: [
+      ...(l.options === null ? [] : optionsShown(chosenRow(scene, state), l.options)),
       ...countFigures(countedAt(sheet, state), l.cells, FLAT_SIZES[l.device].number),
       ...(chosen === undefined
         ? []
@@ -198,7 +237,7 @@ export function flatShown(scene: Scene, state: State, l: FlatLayout): FlatShown 
  * Every part of the panel in its order, with its box, its label in the interface language and what
  * it shows of the state: each cell by its name, its label what it holds — a thing's name, "empty",
  * "hole" —, its look that it is chosen and its number in a count; each thing by the part a key
- * names, its box its cell's; then the strip's parts.
+ * names, its box its cell's; then the strip's parts, the options' rows and the walkers.
  */
 export function flatParts(
   scene: Scene,
@@ -236,11 +275,14 @@ export function flatParts(
     }),
   );
   const strip = stripOn(scene, state, l);
+  const offered = optionStrips(scene);
   return [
     ...cells,
     ...things,
-    ...(strip === undefined
+    ...(strip === undefined ? [] : stripParts(strip.options, strip.at, strip.laid, lang)),
+    ...(offered === undefined || l.options === null
       ? []
-      : stripParts(sheet, strip.options, strip.at, strip.laid, l.cells, l.thing, lang)),
+      : optionsParts(offered, l.options, chosenRow(scene, state), lang)),
+    ...walkerParts(sheet, walkersOf(scene, state), l.cells, l.thing, lang),
   ];
 }

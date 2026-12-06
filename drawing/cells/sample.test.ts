@@ -122,14 +122,34 @@ describe("what a vector draws", () => {
     expect(seen(strip(["up", null]))).toBe(true);
     // A count from an end is laid, and played by its handle.
     expect(seen({ sheet, operations: { count_from: {} } })).toBe(true);
-    // A frame's bracket and count, the walker of a step and walls wait.
-    expect(seen(strip(["up", { repeat: 2, arrows: ["left"] }]))).toBe(false);
-    expect(seen({ sheet, operations: { step: {} } })).toBe(false);
-    expect(seen({ sheet: { ...sheet, walls: [] }, operations: {} })).toBe(false);
-    expect(seen({ sheet, operations: {}, options: [] })).toBe(false);
-    // The same sheet on the table shows none of its things.
+    // A frame, the piece that steps, walls and the doors of rooms are laid.
+    expect(seen(strip(["up", { repeat: 2, arrows: ["left"] }]))).toBe(true);
+    expect(seen({ sheet, operations: { step: {} } })).toBe(true);
+    expect(seen({ sheet: { ...sheet, walls: [], doors: [] }, operations: {} })).toBe(true);
+    // Options are laid where each sets a strip and nothing else.
+    const option = (id: string, more: Record<string, unknown> = {}) => ({
+      id,
+      operations: { strip: { arrows: ["up"] } },
+      ...more,
+    });
+    const offered = (options: unknown) => seen({ sheet, operations: {}, options });
+    expect(offered([option("a"), option("b")])).toBe(true);
+    expect(offered([])).toBe(false);
+    expect(offered("a")).toBe(false);
+    expect(offered([option("a"), { id: "b", operations: {} }])).toBe(false);
+    expect(offered([option("a"), { id: "b", operations: { step: {} } }])).toBe(false);
+    expect(offered([option("a"), option("b", { sheet: { rows: 1, cols: 1 } })])).toBe(false);
+    // The same sheet on the table shows none of its things, and the table lays no option.
     expect(isDrawn({ scene: strip(["up"]) })).toBe(false);
     expect(isDrawn({ scene: { sheet, operations: { count_from: {} } } })).toBe(false);
+    const table = { sheet: { rows: 2, cols: 2 }, operations: { step: {} } };
+    expect(isDrawn({ scene: table })).toBe(true);
+    expect(isDrawn({ scene: { ...table, options: [option("a")] } })).toBe(false);
+  });
+
+  test("names a flat scene's things as the flat panel's own, with its frames and its options", () => {
+    const sheet = { rows: 1, cols: 2, things: { a: { letter: "A" } }, holds: { A1: "a" } };
+    const strip = (arrows: readonly unknown[]) => ({ sheet, operations: { strip: { arrows } } });
     const played: Sampled = {
       scene: { view: "flat", ...strip([null]), goal: { thing_at: {} } },
       start: { state: { marks: {}, strip_at: 0, strip_filled: {} } },
@@ -141,13 +161,36 @@ describe("what a vector draws", () => {
       ],
     };
     expect([...things(played)]).toEqual([
-      "sheet things",
-      "sheet holds",
       "view flat",
-      "operation strip",
-      "goal thing_at",
-      "move strip",
-      "move strip fill",
+      "flat sheet things",
+      "flat sheet holds",
+      "flat operation strip",
+      "flat goal thing_at",
+      "flat move strip",
+      "flat move strip fill",
+    ]);
+    const frame = { repeat: 2, arrows: ["left"] };
+    const told: Sampled = {
+      scene: {
+        view: "flat",
+        ...strip(["up", frame]),
+        options: [
+          { id: "a", operations: { strip: { arrows: ["up"] } } },
+          { id: "b", operations: { strip: { arrows: [frame] } } },
+        ],
+      },
+      start: { state: { marks: {}, option: null } },
+      sequences: [[{ move: { option: "b" }, state: {} }]],
+    };
+    expect([...things(told)]).toEqual([
+      "view flat",
+      "flat sheet things",
+      "flat sheet holds",
+      "flat operation strip",
+      "flat strip frame",
+      "flat option strip",
+      "flat option strip frame",
+      "flat move option",
     ]);
   });
 });

@@ -1,5 +1,5 @@
 {
-  "description": "The task paths-robot-frame-three-times: a board of 5 by 5 with the letters A to E, the robot on E1 and a strip of a frame, up and right three times, then right. The frame is read as six arrows, so the strip has seven places past the start: the robot passes D1, D2, C2, C3, B3 and B4, the letter C, and stops on B5, the letter E, the task's key. The frame done twice, on C3, and three times, on C, meet nothing.",
+  "description": "The task paths-robot-frame-three-times, seen flat: a board of 5 by 5 with the letters A to E, the robot on E1 and a strip of a frame, up and right three times, then right. The frame is read as six arrows, so the strip has seven places past the start: the robot passes D1, D2, C2, C3, B3 and B4, the letter C, and stops on B5, the letter E, the task's key. The frame done twice, on C3, and three times, on C, meet nothing.",
   "scene": {
     "sheet": {
       "rows": 5,
@@ -29,6 +29,7 @@
         "B5": "e"
       }
     },
+    "view": "flat",
     "operations": {
       "strip": {
         "from": "E1",

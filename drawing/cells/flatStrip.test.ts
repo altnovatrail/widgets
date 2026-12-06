@@ -1,8 +1,9 @@
 // The strip under the sheet of the flat panel: its arrows in lines of cells at the briefs' sizes,
-// ▶ after the last, Pip's box under them as a line's; an arrow's figure for each direction; the
-// frames, dashed where the learner writes; the arrows a state puts, ▶ faded while it plays
-// nothing, the figure on its cell — Pip's finger in the cell's corner, or the scene's look —; and
-// the strip's parts with their labels in English and Russian.
+// ▶ after the last, Pip's box under them as a line's; a frame's cells with the room of its count,
+// its bracket and its count; a row broken into lines; an arrow's figure for each direction; the
+// frames of the cells, dashed where the learner writes; the arrows a state puts and ▶ faded while
+// it plays nothing; and the strip's parts with their labels in English and Russian, a frame's
+// arrows each a part.
 import { describe, expect, test } from "vitest";
 import type { Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
@@ -12,9 +13,13 @@ import { flat, middle, PANEL, read, stateAfter, within } from "./flat.fixture.ts
 import { FLAT_SIZES, flatLayout } from "./flat.ts";
 import {
   arrowFigure,
-  FINGER_SHARE,
+  arrowSide,
+  COUNT_SHARE,
   FRAME_INSET,
+  inLines,
+  itemWidth,
   LINE_GAP,
+  lineWidth,
   PLAY_GAP,
   stripAt,
   stripFigures,
@@ -27,6 +32,7 @@ import {
 
 const key = flat("positions-key");
 const cases = flat("strip-fill-cases");
+const robot = flat("paths-robot-frame-three-times");
 const optionsOf = (scene: Scene): StripOptions => stripOf(scene) as StripOptions;
 const down = { strip: { fill: { at: 1, arrow: "down" } } };
 const left = { strip: { fill: { at: 2, arrow: "left" } } };
@@ -44,6 +50,28 @@ describe("the strip a scene plays", () => {
   test("is its operation's, and none on a scene with no strip", () => {
     expect(stripOf(key)?.items).toEqual([null, null]);
     expect(stripOf(flat("positions-riddle"))).toBeUndefined();
+  });
+});
+
+describe("a row broken into lines", () => {
+  test("keeps its pieces on one line while they fit, each after its gap, and none leads a line", () => {
+    const row = [
+      { width: 40, gap: 0 },
+      { width: 40, gap: 0 },
+      { width: 40, gap: 8 },
+    ];
+    expect(inLines(row, 128)).toEqual([
+      { line: 0, along: 0, width: 40 },
+      { line: 0, along: 40, width: 40 },
+      { line: 0, along: 88, width: 40 },
+    ]);
+    const broken = inLines(row, 127);
+    expect(broken[2]).toEqual({ line: 1, along: 0, width: 40 });
+    expect(lineWidth(broken, 0)).toBe(80);
+    expect(lineWidth(broken, 1)).toBe(40);
+    expect(lineWidth(broken, 2)).toBe(0);
+    // A piece wider than the room still takes a line of its own.
+    expect(inLines([{ width: 90, gap: 0 }], 10)).toEqual([{ line: 0, along: 0, width: 90 }]);
   });
 });
 
@@ -103,6 +131,10 @@ describe("the strip's layout", () => {
         expect(within(item.box, { x: 0, y: 0, width: PANEL, height: laid.bottom })).toBe(true);
       }
     }
+    // The crab's eight arrows: seven, then the eighth with ▶ beside it.
+    const crab = stripLayout(optionsOf(flat("paths-crab-eight-arrows")), PANEL, 0, 40, 9);
+    expect(crab.items[7]?.box.y).toBe(40 + LINE_GAP);
+    expect(crab.play.y).toBe(40 + LINE_GAP);
   });
 
   test("lays twelve arrows of 48 in one line at the test host's width", () => {
@@ -111,24 +143,25 @@ describe("the strip's layout", () => {
     expect(laid.play.width).toBe(48);
   });
 
-  test("gives a frame one item as wide as its arrows, a cell for each", () => {
+  test("gives a frame one item: a cell for each of its arrows, then the room of its count", () => {
     const laid = stripLayout(optionsOf(cases), PANEL, 0, 40, 9);
     const frame = laid.items[2];
     expect(frame?.at).toBe(3);
     expect(laid.items.map((item) => item.cells.length)).toEqual([1, 1, 1]);
-    const twice = read({
-      sheet: { rows: 3, cols: 3 },
-      view: "flat",
-      operations: {
-        strip: { from: "A1", arrows: ["down", { repeat: 2, arrows: ["right", "down"] }] },
-      },
-    });
-    const wide = stripLayout(optionsOf(twice), PANEL, 0, 40, 9).items[1];
-    expect(wide?.box.width).toBe(80);
-    expect(wide?.cells.map((cell) => cell.x - (wide?.box.x ?? 0))).toEqual([0, 40]);
+    expect(laid.items.map((item) => item.count === undefined)).toEqual([true, true, false]);
+    // The robot's frame of two arrows done three times, then one arrow, then ▶.
+    const walked = stripLayout(optionsOf(robot), PANEL, 0, 40, 9);
+    const [wide, last] = walked.items;
+    if (wide?.count === undefined || last === undefined) throw new Error("the robot's frame");
+    expect(wide.box.width).toBe(80 + 40 * COUNT_SHARE);
+    expect(wide.cells.map((cell) => cell.x - wide.box.x)).toEqual([0, 40]);
+    expect(wide.count).toEqual({ ...wide.box, x: wide.box.x + 80, width: 40 * COUNT_SHARE });
+    expect(last.box.x).toBe(wide.box.x + wide.box.width);
+    expect(walked.play.y).toBe(0);
+    expect(itemWidth(optionsOf(robot).items[0] ?? null, 48)).toBe(Math.floor(2.6 * 48));
   });
 
-  test("narrows its cells only where the longest frame would pass the panel's room", () => {
+  test("narrows its cells only where the longest frame with its count would pass the panel's room", () => {
     const framed = read({
       sheet: { rows: 3, cols: 3 },
       view: "flat",
@@ -136,10 +169,15 @@ describe("the strip's layout", () => {
         strip: { from: "A1", arrows: [{ repeat: 2, arrows: ["right", "down", "left", "up"] }] },
       },
     });
+    const { items } = optionsOf(framed);
+    expect(arrowSide(items, 40, 120)).toBe(26);
+    expect(arrowSide(items, 40, 280)).toBe(40);
+    // With a cell more beside it on its line, as the letter of an option's row.
+    expect(arrowSide(items, 40, 120, 1)).toBe(21);
     const laid = stripLayout(optionsOf(framed), 138, 0, 40, 9);
-    expect(laid.items[0]?.box).toEqual({ x: 9, y: 0, width: 120, height: 30 });
-    expect(laid.play).toEqual({ x: 54, y: 30 + LINE_GAP, width: 30, height: 30 });
-    expect(stripLayout(optionsOf(framed), PANEL, 0, 40, 9).items[0]?.box.width).toBe(160);
+    expect(laid.items[0]?.box).toEqual({ x: 9, y: 0, width: 119, height: 26 });
+    expect(laid.play).toEqual({ x: 56, y: 26 + LINE_GAP, width: 26, height: 26 });
+    expect(stripLayout(optionsOf(framed), PANEL, 0, 40, 9).items[0]?.box.width).toBe(184);
   });
 
   test("keeps a line for each arrow on a panel narrower than two", () => {
@@ -187,6 +225,31 @@ describe("what the strip draws that no state changes", () => {
     expect(figures.filter((f) => f.look === "flat-hair")).toHaveLength(2);
   });
 
+  test("draws a frame's bracket round its arrows and its count, under the cells, and the count after them", () => {
+    const options = optionsOf(robot);
+    const laid = stripLayout(options, PANEL, 0, 40, 9);
+    const figures = stripFigures(options, laid);
+    expect(figures.map((f) => f.look)).toEqual([
+      "strip-frame",
+      "strip-cell",
+      "strip-cell",
+      "strip-count",
+      "strip-cell",
+    ]);
+    const [bracket, , , count] = figures;
+    const frame = laid.items[0];
+    if (bracket?.el !== "rect" || count?.el !== "text" || frame?.count === undefined) {
+      throw new Error("a frame's bracket and count");
+    }
+    expect(bracket.x).toBeGreaterThanOrEqual(frame.box.x);
+    expect(bracket.x + bracket.width).toBeLessThanOrEqual(frame.box.x + frame.box.width);
+    expect(bracket.height).toBeLessThanOrEqual(frame.box.height);
+    expect(count.text).toBe("×3");
+    expect(count.x).toBeGreaterThan(frame.count.x);
+    expect(count.x).toBeLessThan(frame.count.x + frame.count.width);
+    expect(count.y).toBe(frame.box.y + 20);
+  });
+
   test("draws no hairline where the strip has no box", () => {
     const options = optionsOf(flat("paths-key"));
     const figures = stripFigures(options, stripLayout(options, PANEL, 0, 40, 9));
@@ -207,7 +270,7 @@ describe("what the strip draws that no state changes", () => {
     expect(stamps[0]?.figures).toEqual([arrowFigure("right")]);
     expect(stamps[1]?.figures).toEqual([arrowFigure("left")]);
     expect(middle(stamps[0]?.box as never)).toEqual(middle(laid.items[0]?.box as never));
-    expect(middle(stamps[1]?.box as never)).toEqual(middle(laid.items[2]?.box as never));
+    expect(middle(stamps[1]?.box as never)).toEqual(middle(laid.items[2]?.cells[0] as never));
     expect(stamps[2]?.figures).toEqual([arrowFigure("down")]);
     expect(stamps[2]?.box.width).toBe(laid.box?.size);
     expect(middle(stamps[3]?.box as never)).toEqual(middle(laid.box?.cells[1] as never));
@@ -255,6 +318,16 @@ describe("where a state stands on the strip", () => {
       ready: false,
     });
   });
+
+  test("walks a frame's arrows as often as it repeats them, one for each ▶", () => {
+    const given = optionsOf(robot);
+    const walked = Array.from({ length: 8 }, (_, done) =>
+      stripAt(robot.sheet, given, { ...stateAfter(robot), strip_at: done }),
+    );
+    // Up and right three times over from E1, then right: the last of seven arrows lands on B5.
+    expect(walked.map((at) => at.cell)).toEqual([20, 15, 16, 11, 12, 7, 8, 9]);
+    expect(walked.map((at) => at.ready)).toEqual([...Array.from({ length: 7 }, () => true), false]);
+  });
 });
 
 describe("what a state lays of the strip", () => {
@@ -262,98 +335,26 @@ describe("what a state lays of the strip", () => {
   const l = flatLayout(key, PANEL);
   const laid = l.strip;
   if (laid === null) throw new Error("the key's strip");
-  const shown = (state: State) =>
-    stripShown(key.sheet, options, stripAt(key.sheet, options, state), laid, l.cells, l.thing);
+  const shown = (state: State) => stripShown(stripAt(key.sheet, options, state), laid);
 
-  test("is ▶ faded and Pip's finger in the corner of the drum's cell at the start", () => {
+  test("is ▶ faded at the start", () => {
     const stamps = shown(stateAfter(key));
-    expect(stamps.map((s) => s.look)).toEqual(["strip-play off", "flat-figure"]);
+    expect(stamps.map((s) => s.look)).toEqual(["strip-play off"]);
     expect(stamps[0]?.box).toEqual(laid.play);
-    const finger = stamps[1]?.box;
-    const cell = l.cells[2];
-    if (finger === undefined || cell === undefined) throw new Error("the finger");
-    expect(finger.width).toBe(Math.round(40 * FINGER_SHARE));
-    expect(within(finger, cell)).toBe(true);
-    expect(finger.x + finger.width).toBe(cell.x + cell.width - 1);
-    expect(finger.y + finger.height).toBe(cell.y + cell.height - 1);
-    for (const figure of stamps[1]?.figures ?? []) {
-      const b = bounds(figure);
-      expect(Math.min(b.x0, b.y0)).toBeGreaterThanOrEqual(0);
-      expect(Math.max(b.x1, b.y1)).toBeLessThanOrEqual(100);
-    }
   });
 
-  test("is each arrow put in its cell, ▶ whole once none is empty, the finger where it walked", () => {
+  test("is each arrow put in its cell, and ▶ whole once none is empty", () => {
     const one = shown(stateAfter(key, left));
-    expect(one.map((s) => s.look)).toEqual(["strip-arrow put", "strip-play off", "flat-figure"]);
+    expect(one.map((s) => s.look)).toEqual(["strip-arrow put", "strip-play off"]);
     expect(one[0]?.figures).toEqual([arrowFigure("left")]);
     expect(middle(one[0]?.box as never)).toEqual(middle(laid.items[1]?.box as never));
     const walked = shown(stateAfter(key, down, left, next));
-    expect(walked.map((s) => s.look)).toEqual([
-      "strip-arrow put",
-      "strip-arrow put",
-      "strip-play",
-      "flat-figure",
-    ]);
-    expect(within(walked[3]?.box as never, l.cells[6] as never)).toBe(true);
+    expect(walked.map((s) => s.look)).toEqual(["strip-arrow put", "strip-arrow put", "strip-play"]);
   });
 
-  test("is the scene's look of the figure at a thing's side, in the middle of a cell that holds none", () => {
-    const bead = optionsOf(cases);
-    const wide = flatLayout(cases, 640);
-    const stamps = stripShown(
-      cases.sheet,
-      bead,
-      stripAt(cases.sheet, bead, stateAfter(cases)),
-      wide.strip as never,
-      wide.cells,
-      wide.thing,
-    );
-    const figure = stamps.at(-1);
-    expect(figure?.look).toBe("thing flat-figure");
-    expect(figure?.box.width).toBe(48);
-    expect(middle(figure?.box as never)).toEqual(middle(wide.cells[0] as never));
-  });
-
-  test("is the scene's look of the figure in the corner of a cell that holds a thing, as the finger is", () => {
-    const bee = read({
-      sheet: { rows: 1, cols: 2, things: { rose: { picture: "rose" } }, holds: { A2: "rose" } },
-      view: "flat",
-      operations: { strip: { from: "A1", figure: { bead: "red" }, arrows: ["right"] } },
-    });
-    const options = optionsOf(bee);
-    const l = flatLayout(bee, PANEL);
-    const at = (state: State) => {
-      const args = [options, stripAt(bee.sheet, options, state), l.strip as never] as const;
-      return {
-        stamp: stripShown(bee.sheet, ...args, l.cells, l.thing).at(-1)?.box,
-        part: stripParts(bee.sheet, ...args, l.cells, l.thing, "en").at(-1)?.box,
-      };
-    };
-    const [first, rose] = l.cells;
-    if (first === undefined || rose === undefined) throw new Error("the row's two cells");
-    const start = at(stateAfter(bee));
-    expect(start.stamp).toEqual({ x: first.x + 4, y: first.y + 4, width: 32, height: 32 });
-    expect(start.part).toEqual(start.stamp);
-    const side = Math.round(40 * FINGER_SHARE);
-    const end = at(stateAfter(bee, next));
-    expect(end.stamp).toEqual({
-      x: rose.x + 40 - side - 1,
-      y: rose.y + 40 - side - 1,
-      width: side,
-      height: side,
-    });
-    expect(end.part).toEqual(end.stamp);
-  });
-
-  test("lays no figure and no arrow where the panel has no such cell", () => {
+  test("lays no arrow where the strip has no such place", () => {
     const at = { cell: 99, ready: true, put: new Map([[9, "up" as const]]) };
-    expect(stripShown(key.sheet, options, at, laid, l.cells, l.thing).map((s) => s.look)).toEqual([
-      "strip-play",
-    ]);
-    expect(
-      stripParts(key.sheet, options, at, laid, l.cells, l.thing, "en").map((p) => p.id),
-    ).not.toContain("figure");
+    expect(stripShown(at, laid).map((s) => s.look)).toEqual(["strip-play"]);
   });
 });
 
@@ -361,17 +362,9 @@ describe("the strip's parts", () => {
   const options = optionsOf(key);
   const l = flatLayout(key, PANEL);
   const parts = (state: State, lang: "en" | "ru" = "en") =>
-    stripParts(
-      key.sheet,
-      options,
-      stripAt(key.sheet, options, state),
-      l.strip as never,
-      l.cells,
-      l.thing,
-      lang,
-    );
+    stripParts(options, stripAt(key.sheet, options, state), l.strip as never, lang);
 
-  test("are the arrows by their order, ▶, Pip's box, its arrows and the figure", () => {
+  test("are the arrows by their order, ▶, Pip's box and its arrows", () => {
     const start = parts(stateAfter(key));
     expect(start.map((p) => p.id)).toEqual([
       "arrow-1",
@@ -382,7 +375,6 @@ describe("the strip's parts", () => {
       "box-down",
       "box-left",
       "box-right",
-      "figure",
     ]);
     expect(start.map((p) => p.label)).toEqual([
       "arrow 1",
@@ -393,7 +385,6 @@ describe("the strip's parts", () => {
       "down",
       "left",
       "right",
-      "Pip's finger",
     ]);
     expect(start.map((p) => p.look)).toEqual([
       "empty",
@@ -404,32 +395,27 @@ describe("the strip's parts", () => {
       "",
       "",
       "",
-      "A3",
     ]);
     const s = FLAT_SIZES.phone;
     for (const part of start) {
       expect(within(part.box, { x: 0, y: 0, width: PANEL, height: l.height })).toBe(true);
-      if (part.id !== "figure") {
-        expect(Math.min(part.box.width, part.box.height)).toBeGreaterThanOrEqual(s.arrow);
-      }
+      expect(Math.min(part.box.width, part.box.height)).toBeGreaterThanOrEqual(s.arrow);
     }
     expect(start[3]?.box).toEqual(l.strip?.box?.box);
     expect(start[4]?.box).toEqual(l.strip?.box?.cells[0]);
   });
 
-  test("say the arrow put, that ▶ plays, and the cell the figure stands on", () => {
+  test("say the arrow put and that ▶ plays", () => {
     const walked = parts(stateAfter(key, down, left, next));
     expect(walked[0]).toMatchObject({ label: "arrow 1", look: "down" });
     expect(walked[1]).toMatchObject({ label: "arrow 2", look: "left" });
     expect(walked[2]?.look).toBe("");
-    expect(walked.at(-1)?.look).toBe("B3");
   });
 
-  test("keep every box whatever the state, but the figure's", () => {
+  test("keep every box whatever the state", () => {
     const start = parts(stateAfter(key));
     const end = parts(stateAfter(key, down, left, next, next));
-    expect(end.slice(0, -1).map((p) => p.box)).toEqual(start.slice(0, -1).map((p) => p.box));
-    expect(end.at(-1)?.box).not.toEqual(start.at(-1)?.box);
+    expect(end.map((p) => p.box)).toEqual(start.map((p) => p.box));
   });
 
   test("are worded in Russian", () => {
@@ -442,49 +428,74 @@ describe("the strip's parts", () => {
       "вниз",
       "влево",
       "вправо",
-      "Палец Пипа",
     ]);
     expect(parts(stateAfter(key), "ru")[2]?.look).toBe("нет стрелки");
   });
 
-  test("name a frame by its count and arrows, a given arrow, and the figure by its look", () => {
+  test("name a frame by its count and arrows, each of its arrows a part of its own, and a given arrow", () => {
     const bead = optionsOf(cases);
     const wide = flatLayout(cases, 640);
     const laid = (lang: "en" | "ru") =>
-      stripParts(
-        cases.sheet,
-        bead,
-        stripAt(cases.sheet, bead, stateAfter(cases)),
-        wide.strip as never,
-        wide.cells,
-        wide.thing,
-        lang,
-      );
+      stripParts(bead, stripAt(cases.sheet, bead, stateAfter(cases)), wide.strip as never, lang);
+    expect(laid("en").map((p) => p.id)).toEqual([
+      "arrow-1",
+      "arrow-2",
+      "arrow-3",
+      "arrow-3-1",
+      "strip-play",
+      "box",
+      "box-down",
+      "box-up",
+    ]);
     expect(laid("en").map((p) => p.label)).toEqual([
       "arrow 1, right",
       "arrow 2",
       "arrow 3, 2 times: left",
+      "arrow 1 of frame 3, left",
       "Next arrow",
       "Pip's box",
       "down",
       "up",
-      "red",
     ]);
     // A given arrow and a frame say nothing of the state; the arrow to write says that it is empty.
     expect(
       laid("en")
         .map((p) => p.look)
-        .slice(0, 3),
-    ).toEqual(["", "empty", ""]);
+        .slice(0, 4),
+    ).toEqual(["", "empty", "", ""]);
     expect(laid("ru")[1]).toMatchObject({ label: "стрелка 2", look: "пусто" });
     expect(laid("ru")[2]?.label).toBe("стрелка 3, 2 раза: влево");
-    expect(laid("ru").at(-1)?.label).toBe("красная");
-    expect(laid("en").at(-1)?.box).toEqual({
-      x: (wide.cells[0]?.x ?? 0) + 8,
-      y: (wide.cells[0]?.y ?? 0) + 8,
-      width: 48,
-      height: 48,
-    });
+    expect(laid("ru")[3]?.label).toBe("стрелка 1 рамки 3, влево");
+    // An arrow of a frame has its own cell for its box, inside the frame's.
+    const [frame, own] = [laid("en")[2], laid("en")[3]];
+    expect(own?.box).toEqual(wide.strip?.items[2]?.cells[0]);
+    expect(within(own?.box as never, frame?.box as never)).toBe(true);
+    expect(frame?.box.width).toBeGreaterThan(own?.box.width ?? 0);
+  });
+
+  test("lay the robot's frame as its part and a part for each of its two arrows", () => {
+    const given = optionsOf(robot);
+    const laid = flatLayout(robot, PANEL);
+    const robots = stripParts(
+      given,
+      stripAt(robot.sheet, given, stateAfter(robot)),
+      laid.strip as never,
+      "en",
+    );
+    expect(robots.map((p) => p.id)).toEqual([
+      "arrow-1",
+      "arrow-1-1",
+      "arrow-1-2",
+      "arrow-2",
+      "strip-play",
+    ]);
+    expect(robots.map((p) => p.label)).toEqual([
+      "arrow 1, 3 times: up, right",
+      "arrow 1 of frame 1, up",
+      "arrow 2 of frame 1, right",
+      "arrow 2, right",
+      "Next arrow",
+    ]);
   });
 
   test("lay no part of Pip's box where the strip has none", () => {
@@ -492,22 +503,11 @@ describe("the strip's parts", () => {
     const given = optionsOf(paths);
     const laid = flatLayout(paths, PANEL);
     const ids = stripParts(
-      paths.sheet,
       given,
       stripAt(paths.sheet, given, stateAfter(paths)),
       laid.strip as never,
-      laid.cells,
-      laid.thing,
       "en",
     ).map((p) => p.id);
-    expect(ids).toEqual([
-      "arrow-1",
-      "arrow-2",
-      "arrow-3",
-      "arrow-4",
-      "arrow-5",
-      "strip-play",
-      "figure",
-    ]);
+    expect(ids).toEqual(["arrow-1", "arrow-2", "arrow-3", "arrow-4", "arrow-5", "strip-play"]);
   });
 });

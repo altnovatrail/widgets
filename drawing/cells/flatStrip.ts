@@ -1,13 +1,15 @@
 // The strip of arrows under the sheet of the flat panel of cells, worked out with no DOM: where its
 // arrows lie, in lines of cells, with ▶ after the last of them, and Pip's box of arrows under them,
 // laid as a line's box is; the frame of each arrow's cell, dashed where the learner writes the
-// arrow, and the arrows the scene gives; what a state lays — the arrows put, ▶ faded while it would
-// play nothing, and the figure on the cell it stands on, Pip's finger where the scene gives it no
-// look —; and the strip's parts. The state changes no box here, so a tap moves nothing.
+// arrow, a frame's bracket round its arrows with its count, and the arrows the scene gives; what a
+// state lays — the arrows put, and ▶ faded while it would play nothing —; where its figure stands;
+// and the strip's parts. The state changes no box here, so a tap moves nothing. A row of items is
+// laid and drawn here for the strips of a task's options too, flatOptions.ts.
 import type { Scene } from "../../kinds/cells/kind.js";
 import type { Direction } from "../../kinds/cells/path.js";
-import { cellName, type Sheet, type State } from "../../kinds/cells/sheet.js";
+import type { Sheet, State } from "../../kinds/cells/sheet.js";
 import {
+  type Frame,
   type Item,
   placeOn,
   type StripOptions,
@@ -16,21 +18,24 @@ import {
 } from "../../kinds/cells/strip.js";
 import type { Box } from "../frame.js";
 import { type BoxLaid, boxHairs, boxLayout } from "../line/box.js";
-import { circle, type Drawn, path, rect } from "../line/shapes.js";
+import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
-import { cellThingFigures, inMiddle, type Stamp } from "./flatThings.js";
-import { arrowLabel, flatThingName, flatWords, type Language } from "./text.js";
+import { inMiddle, type Stamp } from "./flatThings.js";
+import { arrowLabel, flatWords, framedLabel, type Language } from "./text.js";
 
 /** The strip a scene plays by its own operation, or undefined where it plays none. */
 export const stripOf = (scene: Scene): StripOptions | undefined =>
   scene.operations.find(({ op }) => op.name === "strip")?.options as StripOptions | undefined;
 
-/** The parts of the strip: an arrow by its item's place from 1, ▶, Pip's box, its arrows, the figure. */
+/**
+ * The parts of the strip: an item by its place from 1, an arrow of a frame by the frame's place
+ * and its own, ▶, Pip's box and its arrows.
+ */
 export const arrowPart = (at: number): string => `arrow-${at}`;
+export const framedPart = (at: number, own: number): string => `arrow-${at}-${own}`;
 export const PLAY_PART = "strip-play";
 export const BOX_PART = "box";
 export const boxArrowPart = (arrow: Direction): string => `box-${arrow}`;
-export const FIGURE_PART = "figure";
 
 /** The room before ▶ on its line, and between two lines of the strip, in CSS px. */
 export const PLAY_GAP = 8;
@@ -38,15 +43,21 @@ export const LINE_GAP = 4;
 /** How far the frame of an arrow's cell stands in from the cell, and an arrow from its frame. */
 export const FRAME_INSET = 2;
 export const ARROW_INSET = 6;
-/** The share of its cell's side the finger takes, in the cell's corner. */
-export const FINGER_SHARE = 0.55;
+/** The share of an arrow's cell a frame's count takes after its arrows, and its type's of the cell. */
+export const COUNT_SHARE = 0.6;
+export const COUNT_TYPE = 0.34;
 
-/** An item of the strip where it lies: an arrow's one cell, or a frame's, one for each arrow of it. */
+/**
+ * An item of the strip where it lies: an arrow's one cell, or a frame's, one for each arrow of it
+ * and after them the room of its count.
+ */
 export interface LaidItem {
   /** Its place on the strip as the scene writes it, from 1. */
   readonly at: number;
   readonly box: Box;
   readonly cells: readonly Box[];
+  /** The room of a frame's count, after its arrows. */
+  readonly count?: Box;
 }
 
 export interface StripLaid {
@@ -59,8 +70,69 @@ export interface StripLaid {
   readonly bottom: number;
 }
 
+const frameOf = (item: Item): Frame | undefined =>
+  item !== null && typeof item === "object" ? item : undefined;
+
 const arrowsOf = (item: Item): readonly (Direction | null)[] =>
   item === null || typeof item === "string" ? [item] : item.arrows;
+
+/** How many cells of an arrow an item takes along its line: a frame's arrows and its count's room. */
+const cellsWide = (item: Item): number =>
+  arrowsOf(item).length + (frameOf(item) === undefined ? 0 : COUNT_SHARE);
+
+/**
+ * The side of an arrow's cell of a row of items in a room: the side asked, narrower only where the
+ * longest item, a frame with its count, would pass the room at it, with so many cells more beside
+ * it on its line, as the letter of an option's row.
+ */
+export function arrowSide(items: readonly Item[], side: number, room: number, beside = 0): number {
+  const longest = Math.max(1, ...items.map(cellsWide));
+  return Math.max(1, Math.min(side, Math.floor(room / (longest + beside))));
+}
+
+/** How wide an item lies at an arrow's side: its arrows' cells, and a frame's count in whole pixels. */
+export const itemWidth = (item: Item, arrow: number): number =>
+  arrowsOf(item).length * arrow +
+  (frameOf(item) === undefined ? 0 : Math.floor(arrow * COUNT_SHARE));
+
+/** A piece of a row where it lies once the row is broken into lines: its line and how far along. */
+export interface Along {
+  readonly line: number;
+  readonly along: number;
+  readonly width: number;
+}
+
+/**
+ * The pieces of a row, each of a width after a gap, broken into lines of a room: a piece goes on
+ * to the next line where it would pass the room, and no gap leads a line.
+ */
+export function inLines(
+  pieces: readonly { readonly width: number; readonly gap: number }[],
+  room: number,
+): readonly Along[] {
+  const placed: Along[] = [];
+  let line = 0;
+  let along = 0;
+  for (const piece of pieces) {
+    if (along > 0 && along + piece.gap + piece.width > room) [line, along] = [line + 1, 0];
+    else if (along > 0) along += piece.gap;
+    placed.push({ line, along, width: piece.width });
+    along += piece.width;
+  }
+  return placed;
+}
+
+/** How wide a line of a row broken into lines is. */
+export const lineWidth = (placed: readonly Along[], line: number): number =>
+  Math.max(0, ...placed.flatMap((p) => (p.line === line ? [p.along + p.width] : [])));
+
+/** An item in its box: a cell of the arrow's side for each of its arrows, then a frame's count. */
+export function laidItem(item: Item, at: number, box: Box, arrow: number): LaidItem {
+  const cells = arrowsOf(item).map((_, k) => ({ ...box, x: box.x + k * arrow, width: arrow }));
+  if (frameOf(item) === undefined) return { at, box, cells };
+  const taken = cells.length * arrow;
+  return { at, box, cells, count: { ...box, x: box.x + taken, width: box.width - taken } };
+}
 
 /**
  * The strip laid on a panel of a width from a height down, an arrow's cell of a side: its items
@@ -76,34 +148,24 @@ export function stripLayout(
   edge: number,
 ): StripLaid {
   const room = Math.max(1, width - 2 * edge);
-  const longest = Math.max(1, ...options.items.map((item) => arrowsOf(item).length));
-  const arrow = Math.max(1, Math.min(side, Math.floor(room / longest)));
-  const placed: { readonly line: number; readonly along: number; readonly width: number }[] = [];
-  let line = 0;
-  let along = 0;
-  const put = (wide: number, gap: number): void => {
-    if (along > 0 && along + gap + wide > room) [line, along] = [line + 1, 0];
-    else if (along > 0) along += gap;
-    placed.push({ line, along, width: wide });
-    along += wide;
-  };
-  for (const item of options.items) put(arrowsOf(item).length * arrow, 0);
-  put(arrow, PLAY_GAP);
-  const lineWidth = (n: number): number =>
-    Math.max(...placed.flatMap((p) => (p.line === n ? [p.along + p.width] : [])));
+  const arrow = arrowSide(options.items, side, room);
+  const placed = inLines(
+    [
+      ...options.items.map((item) => ({ width: itemWidth(item, arrow), gap: 0 })),
+      { width: arrow, gap: PLAY_GAP },
+    ],
+    room,
+  );
   const boxes = placed.map(
     (p): Box => ({
-      x: Math.floor((width - lineWidth(p.line)) / 2) + p.along,
+      x: Math.floor((width - lineWidth(placed, p.line)) / 2) + p.along,
       y: top + p.line * (arrow + LINE_GAP),
       width: p.width,
       height: arrow,
     }),
   );
-  const items = options.items.map((item, i): LaidItem => {
-    const box = boxes[i] as Box;
-    const cells = arrowsOf(item).map((_, k) => ({ ...box, x: box.x + k * arrow, width: arrow }));
-    return { at: i + 1, box, cells };
-  });
+  const items = options.items.map((item, i) => laidItem(item, i + 1, boxes[i] as Box, arrow));
+  const line = placed[placed.length - 1]?.line ?? 0;
   const under = top + (line + 1) * arrow + line * LINE_GAP;
   const box = options.box === undefined ? null : boxLayout(options.box.length, width, under);
   return { items, play: boxes[boxes.length - 1] as Box, box, bottom: box?.bottom ?? under };
@@ -140,38 +202,76 @@ const arrowStamp = (arrow: Direction, cell: Box, side: number, look: string): St
 
 const glyphSide = (cell: Box): number => Math.max(0, cell.width - 2 * ARROW_INSET);
 
+/** What a frame's count says: how many times its arrows are done. */
+export const countSaid = (repeat: number): string => `×${repeat}`;
+
 /**
- * What the strip draws that no state changes, back to front: the frame of each arrow's cell,
- * dashed where the arrow is the learner's to write, and the hairlines of Pip's box.
+ * What a row of items draws that no state changes, back to front: a frame's bracket, a band round
+ * its arrows and its count, under the frame of each arrow's cell, dashed where the arrow is the
+ * learner's to write, and the count after a frame's arrows.
  */
-export function stripFigures(options: StripOptions, laid: StripLaid): readonly Drawn[] {
-  const frames = laid.items.flatMap((item, i) =>
-    item.cells.map((cell) =>
+export function itemFigures(items: readonly Item[], laid: readonly LaidItem[]): readonly Drawn[] {
+  return laid.flatMap((item, i) => {
+    const given = items[i] ?? null;
+    const frame = frameOf(given);
+    const side = item.cells[0]?.width ?? 0;
+    const cells = item.cells.map((cell) =>
       rect(
-        options.items[i] === null ? "strip-cell empty" : "strip-cell",
+        given === null ? "strip-cell empty" : "strip-cell",
         cell.x + FRAME_INSET,
         cell.y + FRAME_INSET,
         cell.width - 2 * FRAME_INSET,
         cell.height - 2 * FRAME_INSET,
         cell.width / 6,
       ),
-    ),
+    );
+    if (frame === undefined || item.count === undefined) return cells;
+    const { box, count } = item;
+    return [
+      rect("strip-frame", box.x + 0.5, box.y + 0.5, box.width - 1, box.height - 1, side / 5),
+      ...cells,
+      words(
+        "strip-count",
+        count.x + count.width / 2 - FRAME_INSET / 2,
+        count.y + count.height / 2,
+        Math.max(8, Math.round(side * COUNT_TYPE)),
+        countSaid(frame.repeat),
+      ),
+    ];
+  });
+}
+
+/** The arrows a row of items gives, a frame's too, each in its cell under a class of the look. */
+export function itemStamps(
+  items: readonly Item[],
+  laid: readonly LaidItem[],
+  look: string,
+): readonly Stamp[] {
+  return laid.flatMap((item, i) =>
+    arrowsOf(items[i] ?? null).flatMap((arrow, k) => {
+      const cell = item.cells[k] as Box;
+      return arrow === null ? [] : [arrowStamp(arrow, cell, glyphSide(cell), look)];
+    }),
   );
-  return [...frames, ...(laid.box === null ? [] : boxHairs(laid.box, "flat-hair"))];
+}
+
+/**
+ * What the strip draws that no state changes, back to front: its items' figures and the hairlines
+ * of Pip's box.
+ */
+export function stripFigures(options: StripOptions, laid: StripLaid): readonly Drawn[] {
+  return [
+    ...itemFigures(options.items, laid.items),
+    ...(laid.box === null ? [] : boxHairs(laid.box, "flat-hair")),
+  ];
 }
 
 /** The arrows no state changes: those the scene gives on the strip, a frame's too, and Pip's box's. */
 export function stripStamps(options: StripOptions, laid: StripLaid): readonly Stamp[] {
-  const given = laid.items.flatMap((item, i) =>
-    arrowsOf(options.items[i] as Item).flatMap((arrow, k) => {
-      const cell = item.cells[k] as Box;
-      return arrow === null ? [] : [arrowStamp(arrow, cell, glyphSide(cell), "strip-arrow")];
-    }),
-  );
   const boxed = (options.box ?? []).map((arrow, i) =>
     arrowStamp(arrow, laid.box?.cells[i] as Box, laid.box?.size ?? 0, "strip-arrow boxed"),
   );
-  return [...given, ...boxed];
+  return [...itemStamps(options.items, laid.items, "strip-arrow"), ...boxed];
 }
 
 /** Where the strip stands in a state: the cell of its figure, and whether ▶ has an arrow to play. */
@@ -195,43 +295,11 @@ export function stripAt(sheet: Sheet, options: StripOptions, state: State): Stri
   return { cell: walk.way[at] as number, ready: at < walk.arrows.length, put };
 }
 
-// Pip's finger in the square of 100 by 100: a hand that points up, one outline, and two knuckles.
-const FINGER: readonly Drawn[] = [
-  path(
-    "finger",
-    "M40 17 A11 11 0 0 1 62 17 L62 44 L66 44 Q78 44 78 56 L78 80 Q78 94 64 94 L40 94 Q26 94 26 80 L26 68 L19 60 Q13 52 21 48 Q28 45 34 52 L40 58 Z",
-  ),
-  path("finger-line", "M62 46 L62 60 M51 62 L51 70"),
-];
-
 /**
- * The square the figure takes in a cell: a thing's, in the middle, where the scene gives it a look
- * and the cell holds no thing; else the cell's bottom right corner, so that the thing shows.
+ * What a state lays of the strip, back to front: the arrows put on its empty ones, and ▶, faded
+ * while it would play nothing.
  */
-function figureBox(sheet: Sheet, options: StripOptions, at: number, cell: Box, thing: number): Box {
-  if (options.figure !== undefined && !sheet.holds?.has(at)) return inMiddle(cell, thing);
-  const side = Math.round(cell.width * FINGER_SHARE);
-  return {
-    x: cell.x + cell.width - side - 1,
-    y: cell.y + cell.height - side - 1,
-    width: side,
-    height: side,
-  };
-}
-
-/**
- * What a state lays of the strip, back to front: the arrows put on its empty ones, ▶, and the
- * figure in its cell — the scene's look, at a thing's side on a cell that holds none, or Pip's
- * finger; in the cell's corner over a thing, so that the thing the cell holds still shows.
- */
-export function stripShown(
-  sheet: Sheet,
-  options: StripOptions,
-  at: StripAt,
-  laid: StripLaid,
-  cells: readonly Box[],
-  thing: number,
-): readonly Stamp[] {
+export function stripShown(at: StripAt, laid: StripLaid): readonly Stamp[] {
   const put = [...at.put].flatMap(([place, arrow]) => {
     const cell = laid.items[place - 1]?.cells[0];
     return cell === undefined ? [] : [arrowStamp(arrow, cell, glyphSide(cell), "strip-arrow put")];
@@ -241,46 +309,44 @@ export function stripShown(
     box: laid.play,
     figures: [circle("button", 50, 50, 44), path("sign", "M40 30 L74 50 L40 70 Z")],
   };
-  const on = cells[at.cell];
-  const figure: Stamp[] =
-    on === undefined
-      ? []
-      : [
-          {
-            look: options.figure === undefined ? "flat-figure" : "thing flat-figure",
-            box: figureBox(sheet, options, at.cell, on, thing),
-            figures: options.figure === undefined ? FINGER : cellThingFigures(options.figure),
-          },
-        ];
-  return [...put, play, ...figure];
+  return [...put, play];
 }
 
 /**
- * The strip's parts in their order: each item of the strip, ▶, Pip's box and its arrows, and the
- * figure. An arrow's label says its place and what the scene gives there; its look, where the
- * arrow is the learner's to write, the arrow the state put there or that it is empty. The figure's
- * look is the cell it stands on.
+ * The strip's parts in their order: each item of the strip, a frame followed by each of its
+ * arrows, then ▶, Pip's box and its arrows. An arrow's label says its place and what the scene
+ * gives there; its look, where the arrow is the learner's to write, the arrow the state put there
+ * or that it is empty. An arrow of a frame is a part by the frame's place and its own, its box its
+ * own cell.
  */
 export function stripParts(
-  sheet: Sheet,
   options: StripOptions,
   at: StripAt,
   laid: StripLaid,
-  cells: readonly Box[],
-  thing: number,
   lang: Language,
 ): readonly StagePart[] {
   const w = flatWords(lang);
-  const arrows = laid.items.map((item, i): StagePart => {
+  const arrows = laid.items.flatMap((item, i): StagePart[] => {
     const given = options.items[i] ?? null;
     const put = at.put.get(item.at);
     const written = put === undefined ? w.empty : w.arrows[put];
-    return {
-      id: arrowPart(item.at),
-      label: arrowLabel(item.at, given, lang),
-      look: given === null ? written : "",
-      box: item.box,
-    };
+    const framed = (frameOf(given)?.arrows ?? []).map(
+      (arrow, k): StagePart => ({
+        id: framedPart(item.at, k + 1),
+        label: framedLabel(item.at, k + 1, arrow, lang),
+        look: "",
+        box: item.cells[k] as Box,
+      }),
+    );
+    return [
+      {
+        id: arrowPart(item.at),
+        label: arrowLabel(item.at, given, lang),
+        look: given === null ? written : "",
+        box: item.box,
+      },
+      ...framed,
+    ];
   });
   const box: StagePart[] =
     laid.box === null
@@ -294,22 +360,9 @@ export function stripParts(
             box: laid.box?.cells[i] as Box,
           })),
         ];
-  const on = cells[at.cell];
-  const figure: StagePart[] =
-    on === undefined
-      ? []
-      : [
-          {
-            id: FIGURE_PART,
-            label: options.figure === undefined ? w.finger : flatThingName(options.figure, lang),
-            look: cellName(sheet, at.cell),
-            box: figureBox(sheet, options, at.cell, on, thing),
-          },
-        ];
   return [
     ...arrows,
     { id: PLAY_PART, label: w.play, look: at.ready ? "" : w.idle, box: laid.play },
     ...box,
-    ...figure,
   ];
 }

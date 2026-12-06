@@ -1,5 +1,5 @@
 {
-  "description": "The task paths-horse-walls-program: a board of 4 by 4, the horse on D1, the carrot on A4, a rock on C3 and walls between C1 and B1, B2 and B3, A3 and A4. A crosses the wall above C1, C the wall beside the carrot, E steps onto the rock, D stops on B4 under the carrot; B, right three times along the bottom and up three times by the edge, lands on the carrot, the task's key.",
+  "description": "The task paths-horse-walls-program, seen flat: a board of 4 by 4, the horse on D1, the carrot on A4, a rock on C3 and walls between C1 and B1, B2 and B3, A3 and A4. A crosses the wall above C1, C the wall beside the carrot, E steps onto the rock, D stops on B4 under the carrot; B, right three times along the bottom and up three times by the edge, lands on the carrot, the task's key.",
   "scene": {
     "sheet": {
       "rows": 4,
@@ -19,6 +19,7 @@
         "C3": "rock"
       }
     },
+    "view": "flat",
     "operations": {},
     "options": [
       {

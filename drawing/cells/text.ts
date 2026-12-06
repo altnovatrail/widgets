@@ -1,6 +1,7 @@
 // The drawing's words in the interface language: the parts' labels for a screen reader and the
 // log of calls, its buttons, what it says of a move the rules refused, what a lesson's step shows
 // of the solver, and the words of the flat panel. A language it lacks falls back to English.
+import type { Direction } from "../../kinds/cells/path.js";
 import type { Item } from "../../kinds/cells/strip.js";
 import type { CellThing } from "../../kinds/cells/things.js";
 import { thingName } from "../line/text.js";
@@ -358,7 +359,9 @@ const flat = {
     chosen: "chosen",
     arrows: { up: "up", left: "left", right: "right", down: "down" },
     arrow: (n: number) => `arrow ${n}`,
+    framed: (n: number, frame: number) => `arrow ${n} of frame ${frame}`,
     times: (n: number, arrows: string) => `${n} times: ${arrows}`,
+    option: (letter: string, arrows: string) => `option ${letter}: ${arrows}`,
     box: "Pip's box",
     play: "Next arrow",
     idle: "no arrow to play",
@@ -383,8 +386,10 @@ const flat = {
     chosen: "выбрано",
     arrows: { up: "вверх", left: "влево", right: "вправо", down: "вниз" },
     arrow: (n: number) => `стрелка ${n}`,
+    framed: (n: number, frame: number) => `стрелка ${n} рамки ${frame}`,
     // A frame repeats its arrows 2 to 9 times: 2–4 раза, 5–9 раз.
     times: (n: number, arrows: string) => `${n} ${n < 5 ? "раза" : "раз"}: ${arrows}`,
+    option: (letter: string, arrows: string) => `вариант ${letter}: ${arrows}`,
     box: "Коробка Пипа",
     play: "Следующая стрелка",
     idle: "нет стрелки",
@@ -414,16 +419,20 @@ export function flatWords(lang: Language): (typeof flat)[Language] {
 /**
  * What the flat panel says to a screen reader after a tap: of an arrow of the strip chosen, its
  * label and how to fill it; of an arrow of the box tapped with none chosen, what to tap first; of a
- * move the rules refuse, why; nothing of a move taken or of an arrow let go.
+ * move the rules refuse, why — of the strip's next arrow in the panel's own words, of any other
+ * move, as a step of the piece, in the words the table says it in —; nothing of a move taken or of
+ * an arrow let go.
  */
 export function flatTapSaid(
-  tap: { readonly said?: "picked" | "first" },
+  tap: { readonly said?: "picked" | "first"; readonly move?: { readonly [name: string]: unknown } },
   label: string,
   refused: string | undefined,
   lang: Language,
 ): string {
   const said = flat[lang];
   if (refused !== undefined) {
+    const [operation] = Object.keys(tap.move ?? {});
+    if (operation !== undefined && operation !== "strip") return refusal(refused, lang, operation);
     const why: Readonly<Record<string, string>> = said.why;
     return Object.hasOwn(why, refused) ? (why[refused] ?? said.refused) : said.refused;
   }
@@ -443,10 +452,23 @@ export function flatThingName(thing: CellThing, lang: Language): string {
  */
 export function arrowLabel(at: number, item: Item, lang: Language): string {
   const said = flat[lang];
-  if (item === null) return said.arrow(at);
-  const given =
-    typeof item === "string"
-      ? said.arrows[item]
-      : said.times(item.repeat, item.arrows.map((arrow) => said.arrows[arrow]).join(", "));
-  return `${said.arrow(at)}, ${given}`;
+  return item === null ? said.arrow(at) : `${said.arrow(at)}, ${itemSaid(item, lang)}`;
+}
+
+/**
+ * An item of a strip in words: an arrow its direction, a frame its count and its arrows, an arrow
+ * left for the learner that it is empty.
+ */
+export function itemSaid(item: Item, lang: Language): string {
+  const said = flat[lang];
+  if (item === null) return said.empty;
+  return typeof item === "string"
+    ? said.arrows[item]
+    : said.times(item.repeat, item.arrows.map((arrow) => said.arrows[arrow]).join(", "));
+}
+
+/** The label of an arrow of a frame, by the frame's place on the strip and its own in the frame. */
+export function framedLabel(at: number, own: number, arrow: Direction, lang: Language): string {
+  const said = flat[lang];
+  return `${said.framed(own, at)}, ${said.arrows[arrow]}`;
 }

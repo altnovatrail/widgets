@@ -196,8 +196,8 @@ body {
 /* The flat panel, one SVG: each cell a square of its ground on a hairline grid, with no names
    but where the tutor asks them and no shadow; a thing in its cell, a letter in the ink; under the sheet the strip — the frame of an
    arrow's cell, dashed where the learner writes the arrow, the arrows, ▶, faded while it plays
-   nothing —, the hairlines and the caption of Pip's box; Pip's finger; a count's numbers on pills;
-   the ring of the cell chosen. The panel takes its natural height, which it asks the host for, at
+   nothing —, the hairlines and the caption of Pip's box; the rows of a task's options; the walkers;
+   a count's numbers on pills; the ring of the cell or of the option chosen. The panel takes its natural height, which it asks the host for, at
    the top of the document; a touch taps, never zooms; the keys' cursor is its own mark, so the
    panel shows no outline of focus, a click's either, which Chromium draws round an SVG it focuses
    by the pointer. */
@@ -332,6 +332,38 @@ body {
 }
 .strip-cell.empty {
   stroke-dasharray: 4 3;
+}
+/* A frame's bracket, a band round its arrows and its count, and the count; a wall's band on a side
+   between two cells; the letter of an option's row; and the piece that steps where the scene gives
+   it no look, the table's disc with its dot. */
+.strip-frame {
+  fill: var(--line);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.strip-count {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+/* In the ink, which reads on a cell's ground in either theme, where the table's wall and piece are
+   painted for its paper alone. */
+.flat-wall {
+  fill: var(--ink);
+}
+.option-letter {
+  pointer-events: none;
+}
+.option-letter .letter {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.flat-figure .piece {
+  fill: var(--ink);
+}
+.flat-figure .piece-glyph {
+  fill: var(--flat-cell);
 }
 .strip-arrow,
 .strip-play,

@@ -25,7 +25,7 @@ import { written } from "./flat.fixture.ts";
 import type { FlatShowing } from "./flatShowing.ts";
 import { cellsHandles } from "./handles.ts";
 import { picture } from "./picture.ts";
-import { isDrawn, UNDRAWN, UNHANDLED } from "./sample.ts";
+import { isDrawn, isHandled, UNDRAWN, UNHANDLED } from "./sample.ts";
 import * as show from "./show.ts";
 import type { Showings, Shown, TurnTo } from "./showing.ts";
 import { cellsWidget } from "./widget.ts";
@@ -104,17 +104,11 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   return { name: operation, args: inner };
 }
 
-// The vectors the drawing draws whose moves all have handles: those of an operation played by a
-// tap alone so far are left out.
+// The vectors the drawing draws whose moves all have handles: those of a move played by a tap
+// alone so far, as the tap on a task's option, are left out.
 const vectors = vectorsWithStart<Scene, State, Move>(
   new URL("../../kinds/cells/vectors/", import.meta.url),
-).filter(
-  ({ vector }) =>
-    isDrawn(vector) &&
-    Object.keys((vector.scene as { operations?: object }).operations ?? {}).every(
-      (name) => !UNHANDLED.includes(name),
-    ),
-);
+).filter(({ vector }) => isDrawn(vector) && isHandled(vector));
 const vector = (name: string) =>
   vectors.find((v) => v.name === name)?.vector as Vector<Scene, State, Move>;
 
@@ -155,7 +149,8 @@ describe("the arguments of the handles of cells", () => {
     const moveHandles = cellsHandles.filter(
       (handle) => handle.class === "solve" && !handle.name.startsWith("show_"),
     );
-    expect(UNHANDLED).toEqual([]);
+    // The tap on a task's option waits for its handle.
+    expect(UNHANDLED).toEqual(["option"]);
     expect(moveHandles.map((handle) => handle.name)).toEqual([
       ...operations.filter(
         (name) =>
