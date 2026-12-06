@@ -1,13 +1,16 @@
 // The panel of cards as SVG in the widget's document: the groups and their cards, each creature
 // drawn from its picture, each thing by the line's picture on its holder's backdrop with the number
-// a state writes on it or faded, the options as pills, the table of signs and the hairlines between the
-// sections; the card chosen ringed in blue with its tag; the learner's taps and keys as moves; and
+// a state writes on it or faded, each domino tile with its dots, a gap with the tile laid or tried
+// in it and the joints a tried tile breaks, the options as pills, the table of signs and the
+// hairlines between the sections; the card chosen ringed in blue with its tag; the gap chosen for a
+// tile; the learner's taps and keys as moves; and
 // the marks of a lesson's step, the tutor's highlights with the tag «Pip shows» on a card, the
 // answer the tutor shows with the table's ticks and crosses, and the keys' cursor. What lies where
 // and what a touch means is worked out in layout.ts, picture.ts, gesture.ts and showing.ts; this
 // module lays it and listens. Nothing moves: a tap lays the panel anew at once.
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
-import type { Card } from "../../kinds/cards/scene.js";
+import { type Card, type Half, isGap } from "../../kinds/cards/scene.js";
+import { halfId } from "../../kinds/cards/tiles.js";
 import type { Size } from "../../shell/messages.js";
 import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../../shell/widget.js";
 import {
@@ -24,8 +27,8 @@ import { keyLetter } from "../keys.js";
 import { attributes, type Drawn } from "../line/shapes.js";
 import { placed } from "../line/thing.js";
 import { layerKeeper, type Mark } from "../solver.js";
-import { cursorStep, keyMove, moveOf, tapOn, targets } from "./gesture.js";
-import { type Layout, layout, partBoxes, type Text } from "./layout.js";
+import { type Acted, act, cursorStep, keyAct, tapOn, targets } from "./gesture.js";
+import { type LaidCard, type Layout, layout, partBoxes, type Text } from "./layout.js";
 import { creature, type Shape } from "./picture.js";
 import {
   type AnswerShown,
@@ -42,9 +45,12 @@ import {
   pipTag,
   pipTagged,
   type Showings,
+  type TilesShown,
+  tilesShown,
 } from "./showing.js";
 import { type Language, language, refusal, text } from "./text.js";
 import { holderFigures, THING_SIZES, thingDrawn } from "./things.js";
+import { halfFigures, split, type TileLaid, tileCorner } from "./tiles.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -76,6 +82,13 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
   #press?: { readonly id: number; readonly at: Point; readonly on: Layout };
   /** The height the widget last asked the host for; -1 while it has none. */
   #asked = -1;
+  /** The gap chosen for a tile of the box, by its ID; none while none is. */
+  #gap?: string;
+  /**
+   * The gap to stay chosen once the tile's move just played is shown: every other new state, an
+   * undo or a reset among them, lets it go.
+   */
+  #keep?: string;
   /** The shell is owed word once the parts stand. */
   #owed = false;
 
@@ -140,7 +153,12 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
   }
 
   show(view: View<Scene, State, Move>, _change: Change<Move>): void {
+    // A gap let go by the new state takes its word with it.
+    if (this.#gap !== undefined && this.#keep === undefined) this.#say("");
+    this.#gap = this.#keep;
+    this.#keep = undefined;
     if (view.scene !== this.#view?.scene) {
+      this.#gap = undefined;
       this.#focus = 0;
       this.#framed = undefined;
       this.#cameraParts = [];
@@ -169,7 +187,7 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
     const dy = scroller?.scrollTop ?? 0;
     const r = svg.getBoundingClientRect();
     const fit = this.#fit();
-    return panelParts(view.scene, view.state, l, this.#lang).map((p) => {
+    return panelParts(view.scene, view.state, l, this.#lang, this.#gap).map((p) => {
       const b = onScreen(fit, p.box);
       return {
         id: p.id,
@@ -245,6 +263,36 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
     if (!taken.ok) this.#say(refusal(taken.reason, this.#lang));
   }
 
+  // Does what a tap or Enter meant: plays its move, keeping the gap chosen where it says so, or
+  // chooses the gap or lets it go, or says to tap the gap first.
+  #act(acted: Acted): void {
+    const said = text(this.#lang);
+    if (acted.gapFirst === true) {
+      this.#say(said.gapFirst);
+      this.#lay();
+      return;
+    }
+    if (acted.move === undefined) {
+      this.#gap = acted.gap ?? undefined;
+      this.#say(this.#gap === undefined ? "" : said.gapChosen);
+      this.#owed = true;
+      this.#lay();
+      return;
+    }
+    this.#keep = acted.gap ?? undefined;
+    this.#play(acted.move);
+    this.#keep = undefined;
+  }
+
+  // Lets the gap chosen go, where one is.
+  #letGo(): void {
+    if (this.#gap === undefined) return;
+    this.#gap = undefined;
+    this.#say("");
+    this.#owed = true;
+    this.#lay();
+  }
+
   #point(event: PointerEvent): Point {
     const r = (this.#svg as SVGSVGElement).getBoundingClientRect();
     return onStage(this.#fit(), { x: event.clientX - r.left, y: event.clientY - r.top });
@@ -263,10 +311,14 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
     if (press === undefined || press.id !== event.pointerId || press.on !== l) return;
     if (view === undefined) return;
     const id = tapOn(l, press.at, this.#point(event));
-    if (id === undefined) return;
+    // A tap off every target lets the gap go.
+    if (id === undefined) {
+      this.#letGo();
+      return;
+    }
     const at = targets(view.scene).indexOf(id);
     if (at >= 0) this.#focus = at;
-    this.#play(moveOf(view.scene, id));
+    this.#act(act(view.scene, view.state, this.#gap, id));
   }
 
   #key(event: KeyboardEvent): void {
@@ -279,16 +331,23 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
       event.preventDefault();
       this.#focus = to;
       const id = acted[to];
-      const part = panelParts(view.scene, view.state, this.#layout as Layout, this.#lang).find(
-        (p) => p.id === id,
-      );
+      const part = panelParts(
+        view.scene,
+        view.state,
+        this.#layout as Layout,
+        this.#lang,
+        this.#gap,
+      ).find((p) => p.id === id);
       this.#say(cursorSaid(part));
       this.#lay();
     } else if (bare && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
       if (event.repeat) return;
-      const move = keyMove(view.scene, this.#focus);
-      if (move !== undefined) this.#play(move);
+      const acted = keyAct(view.scene, view.state, this.#gap, this.#focus);
+      if (acted !== undefined) this.#act(acted);
+    } else if (bare && event.key === "Escape" && this.#gap !== undefined) {
+      event.preventDefault();
+      this.#letGo();
     }
   }
 
@@ -322,7 +381,8 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#solver.hidden = lines.length === 0;
     }
     svg.setAttribute("role", taps ? "application" : "img");
-    svg.setAttribute("aria-label", taps ? `${said.panel} ${said.keys}` : said.panel);
+    const keys = scene.box.length > 0 ? `${said.keys} ${said.keysTiles}` : said.keys;
+    svg.setAttribute("aria-label", taps ? `${said.panel} ${keys}` : said.panel);
     svg.setAttribute("width", String(l.width));
     svg.setAttribute("height", String(l.height));
     const framed = this.#framed ?? whole(l);
@@ -373,10 +433,15 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
     const cards = new Map(scene.groups.flatMap((g) => g.cards.map((c) => [c.id, c] as const)));
     const { numbers, faded } = numbersOf(scene, state);
     const corner = THING_SIZES[l.device].corner;
+    const tiles = tilesShown(scene, state);
     for (const laid of l.cards) {
       const card = cards.get(laid.id);
       if (card === undefined) continue;
       const on = chosen.has(laid.id);
+      if (laid.tile !== null) {
+        out.push(this.#tile(laid, laid.tile, card, tiles, on, l.half));
+        continue;
+      }
       const g = this.#el(
         "g",
         [
@@ -483,15 +548,102 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
       g.setAttribute("aria-label", said.table);
       out.push(g);
     }
-    const things = new Set(l.cards.filter((c) => c.thing).map((c) => c.id));
+    // A joint a tried tile breaks, its two halves unequal, ringed in red: a supposition's break,
+    // never a verdict.
+    for (const joint of l.joints) {
+      if (tiles.tried?.rings.includes(joint.id) !== true) continue;
+      const ring = markBox(joint.box, "ring", 4);
+      out.push(this.#rect("break", ring, ring.r));
+    }
+    // A thing's mark has its card's corners, a tile's, its halves' and its joints' a tile's.
+    const tileParts = [
+      ...l.cards
+        .filter((c) => c.tile !== null)
+        .flatMap((c) => [c.id, halfId(c.id, 1), halfId(c.id, 2)]),
+      ...l.joints.map((j) => j.id),
+    ];
+    const small = new Map([
+      ...l.cards.filter((c) => c.thing).map((c) => [c.id, corner] as const),
+      ...tileParts.map((id) => [id, tileCorner(l.half)] as const),
+    ]);
     for (const mark of marks) {
       const box = boxes.get(mark.id);
       if (box === undefined) continue;
-      const m = markBox(box, mark.kind, things.has(mark.id) ? corner : 14);
+      const m = markBox(box, mark.kind, small.get(mark.id) ?? 14);
       out.push(this.#rect(`mark ${mark.kind}`, m, m.r));
     }
     out.push(...tags);
     return out;
+  }
+
+  // A domino tile where it lies: its face, the hairline across it between its halves and each
+  // half's dots, a "?" or a cloud, as the state shows them. A gap is two dashed halves with a "?"
+  // in each, the tile laid in it drawn whole in its place, a tile tried there faded over it; the
+  // gap chosen for a tile of the box on the marks' violet; a tile of the box laid in a gap faded
+  // in its own place; the tile chosen ringed in blue, with no tag.
+  #tile(
+    laid: LaidCard,
+    tile: TileLaid,
+    card: Card,
+    tiles: TilesShown,
+    chosen: boolean,
+    half: number,
+  ): SVGElement {
+    const corner = tileCorner(half);
+    const gap = isGap(card);
+    const picked = this.#gap === laid.id;
+    const g = this.#el(
+      "g",
+      [
+        "card",
+        "tile",
+        gap ? "gap" : "",
+        laid.choosable ? "choosable" : "",
+        chosen ? "chosen" : "",
+        picked ? "picked" : "",
+        tiles.faded.has(laid.id) ? "faded" : "",
+      ]
+        .filter((c) => c !== "")
+        .join(" "),
+      { "data-part": laid.id },
+    );
+    if (picked) g.append(this.#rect("pick", tile.box, corner));
+    const shown = tiles.halves.get(laid.id) ?? ["?", "?"];
+    const whole = (className: string, halves: readonly [Half, Half]): SVGElement => {
+      const t = this.#el("g", className, {});
+      const cut = split(tile.halves);
+      t.append(
+        this.#rect("face", tile.box, corner),
+        this.#el("line", "split", {
+          x1: String(cut.from.x),
+          y1: String(cut.from.y),
+          x2: String(cut.to.x),
+          y2: String(cut.to.y),
+        }),
+        ...tile.halves.flatMap((box, i) =>
+          halfFigures(halves[i] as Half, box).map((d) => this.#figure(d)),
+        ),
+      );
+      return t;
+    };
+    if (gap && tiles.laid.has(laid.id)) {
+      g.append(whole("body", shown));
+    } else if (gap) {
+      g.append(...tile.halves.flatMap((box) => halfFigures("?", box).map((d) => this.#figure(d))));
+      if (tiles.tried?.gap === laid.id) g.append(whole("body tried", shown));
+    } else {
+      g.append(whole("body", shown));
+    }
+    g.append(...laid.lines.map((t) => this.#text(t)));
+    if (chosen) {
+      const ring = markBox(tile.box, "ring", corner);
+      g.append(this.#rect("ring", ring, ring.r));
+    }
+    if (picked) {
+      const ring = markBox(tile.box, "ring", corner);
+      g.append(this.#rect("pick-ring", ring, ring.r));
+    }
+    return g;
   }
 
   #tag(className: string, tag: { readonly box: Box; readonly text: Text }): SVGElement {

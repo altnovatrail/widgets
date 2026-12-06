@@ -83,9 +83,18 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   return { name: "choose", args: { part: choose } };
 }
 
+// No handle makes a move of tiles — laid, turned or tried —, so a vector that plays one is left out
+// of the handles' plays, whose later states would hold it.
+const tileMove = (move: unknown) =>
+  typeof move === "object" &&
+  move !== null &&
+  ["place", "turn", "try"].some((name) => Object.hasOwn(move, name));
 const vectors = vectorsWithStart<Scene, State, Move>(
   new URL("../../kinds/cards/vectors/", import.meta.url),
-).filter(({ vector }) => isDrawn(vector));
+).filter(
+  ({ vector }) =>
+    isDrawn(vector) && !vector.sequences.some((sequence) => sequence.some((s) => tileMove(s.move))),
+);
 const scene = (name: string): Json => {
   const found = vectors.find((v) => v.name === name);
   if (found === undefined) throw new Error(`no scene vector ${name}`);

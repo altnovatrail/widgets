@@ -1,7 +1,10 @@
 // The panel's words in the interface language: the tags of the card chosen and of a card the
-// tutor shows, what a thing's number and a faded thing say, the parts' labels for a screen reader and the log of calls, what the panel says to
-// a screen reader of the card the keys reach and of a tap the rules refused, and what it says of
-// the solver where a lesson's step asks. A language it lacks falls back to English.
+// tutor shows, what a thing's number and a faded thing say, the dots of a tile and its halves, a
+// joint, a gap chosen, a tile tried and a joint it breaks, the parts' labels for a screen reader
+// and the log of calls, what the panel says to a screen reader of the card the keys reach and of a
+// tap the rules refused, and what it says of the solver where a lesson's step asks. A language it
+// lacks falls back to English.
+import type { Half } from "../../kinds/cards/scene.js";
 
 export type Language = "en" | "ru";
 
@@ -15,11 +18,21 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-choosable": "This card is not one to choose.",
     "no-part": "There is no such card.",
     "not-countable": "That is no count to lay here.",
+    "not-placeable": "No tile is laid here.",
+    "not-a-gap": "That is no gap.",
+    "not-in-box": "That tile is not one to lay.",
+    "not-laid": "No tile lies there to turn.",
+    "not-triable": "That tile is not one to try.",
   },
   ru: {
     "not-choosable": "Эту карточку не выбирают.",
     "no-part": "Такой карточки нет.",
     "not-countable": "Такого счёта здесь нет.",
+    "not-placeable": "Здесь плитки не кладут.",
+    "not-a-gap": "Это не пропуск.",
+    "not-in-box": "Эту плитку не кладут.",
+    "not-laid": "Там нет плитки, чтобы повернуть.",
+    "not-triable": "Эту плитку не пробуют.",
   },
 };
 
@@ -36,6 +49,8 @@ interface Phrases {
   readonly refused: string;
   readonly panel: string;
   readonly keys: string;
+  /** What the keys and taps do besides, where a tap lays tiles. */
+  readonly keysTiles: string;
   readonly table: string;
   /** Leads the label of a card's row of the table. */
   readonly row: string;
@@ -49,10 +64,27 @@ interface Phrases {
   readonly metShort: string;
   readonly short: string;
   readonly layered: string;
+  /** A gap a tile is tried in, faded there. */
+  readonly tried: string;
+  /** A joint whose halves a tried tile leaves unequal. */
+  readonly breaks: string;
+  /** A gap chosen for a tile of the box. */
+  readonly gapChosen: string;
+  /** A tile of the box tapped with no gap chosen, where a tap lays tiles. */
+  readonly gapFirst: string;
+  /** A half of no dots. */
+  readonly blank: string;
+  readonly cloud: string;
+  /** Leads a joint's label. */
+  readonly joint: string;
+  /** A half's dots in words, 1 to 6 of them. */
+  readonly dots: (n: number) => string;
 }
 
 function wordsOf(said: Phrases) {
   const left = (n: number) => `${said.left} ${n}`;
+  const half = (h: Half): string =>
+    h === "?" ? "?" : h === "cloud" ? said.cloud : h === 0 ? said.blank : said.dots(h);
   return {
     ...said,
     row: (card: string) => `${said.row} ${card}`,
@@ -62,6 +94,11 @@ function wordsOf(said: Phrases) {
     counted: left,
     noneCounted: said.unreachable,
     best: left,
+    half,
+    /** A tile's label: what names it, then the dots of its halves as they show. */
+    tile: (name: string, halves: readonly [Half, Half]) =>
+      `${name}: ${halves.map(half).join(", ")}`,
+    joint: (a: string, b: string) => `${said.joint} ${a}, ${b}`,
   };
 }
 
@@ -75,6 +112,8 @@ const words = {
     refused: "That tap is not allowed.",
     panel: "Cards.",
     keys: "Arrows move among what a tap chooses or counts by; Enter or Space taps there: it chooses or lets go, lays a count or takes it back.",
+    keysTiles:
+      "A tap on the gap chooses it, then a tile lies there and a tap on the gap turns it; Escape lets the gap go.",
     table: "Table of signs",
     row: "Row",
     toAnswer: "Taps left to the answer:",
@@ -84,6 +123,14 @@ const words = {
     metShort: "The answer is chosen.",
     short: "The answer can still be chosen.",
     layered: "Choices by taps from the start",
+    tried: "tried",
+    breaks: "halves differ",
+    gapChosen: "The gap is chosen: tap a tile to lay it there.",
+    gapFirst: "Tap the gap first.",
+    blank: "blank",
+    cloud: "cloud",
+    joint: "joint",
+    dots: (n) => (n === 1 ? "1 dot" : `${n} dots`),
   }),
   ru: wordsOf({
     chosenTag: "мой выбор",
@@ -94,6 +141,8 @@ const words = {
     refused: "Так выбрать нельзя.",
     panel: "Карточки.",
     keys: "Стрелки ведут по тому, что выбирают или чем считают касанием; Enter или пробел касается там: выбирает или снимает выбор, кладёт счёт или убирает его.",
+    keysTiles:
+      "Касание пропуска выбирает его, затем плитка ложится туда, а касание пропуска поворачивает её; Escape снимает выбор пропуска.",
     table: "Таблица признаков",
     row: "Строка",
     toAnswer: "Касаний до ответа:",
@@ -103,6 +152,14 @@ const words = {
     metShort: "Ответ выбран.",
     short: "Ответ ещё можно выбрать.",
     layered: "Выборы по числу касаний от начала",
+    tried: "пробная",
+    breaks: "половинки разные",
+    gapChosen: "Пропуск выбран: коснись плитки, чтобы положить её туда.",
+    gapFirst: "Сначала коснись пропуска.",
+    blank: "пусто",
+    cloud: "облако",
+    joint: "стык",
+    dots: (n) => `${n} ${n === 1 ? "точка" : n < 5 ? "точки" : "точек"}`,
   }),
 };
 

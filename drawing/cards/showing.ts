@@ -7,8 +7,19 @@
 // crosses of the answer in the table's cells, and the solver's lines a lesson's step asks.
 import { canonicalKey } from "../../cores/key.js";
 import { fits } from "../../kinds/cards/goal.js";
-import { counter, laid, type Move, type Scene, type State } from "../../kinds/cards/kind.js";
+import {
+  counter,
+  laid,
+  lying,
+  type Move,
+  type Scene,
+  type State,
+  shows,
+  type Tried,
+  tried,
+} from "../../kinds/cards/kind.js";
 import { cellId, type Part, parts } from "../../kinds/cards/parts.js";
+import type { Half } from "../../kinds/cards/scene.js";
 import type { Answers, Lesson } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import { allMarks, barLines, type Mark } from "../solver.js";
@@ -25,10 +36,36 @@ import { THING_SIZES } from "./things.js";
 export function chosenOf(scene: Scene, state: State): ReadonlySet<string> {
   const held = Array.isArray(state.chosen) ? state.chosen : [];
   const count = counter(scene, state)?.id;
+  const trial = tried(scene, state)?.card;
   return new Set([
     ...scene.choosable.filter((id) => held.includes(id)),
     ...(count === undefined ? [] : [count]),
+    ...scene.options.filter((o) => trial !== undefined && o.try === trial).map((o) => o.id),
   ]);
+}
+
+/** What a state shows of the tiles: each tile's halves, the tile laid or tried in each gap. */
+export interface TilesShown {
+  /** The halves each tile shows, by its card's ID: a gap shows the tile laid or tried in it. */
+  readonly halves: ReadonlyMap<string, readonly [Half, Half]>;
+  /** The box's tile laid in each gap, by the gap's ID. */
+  readonly laid: ReadonlyMap<string, string>;
+  /** The tiles of the box laid in a gap, faded in their places. */
+  readonly faded: ReadonlySet<string>;
+  /** The tile tried in the gap, faded there, and the joints it rings; none where none is. */
+  readonly tried: Tried | null;
+}
+
+/** What a state shows of the tiles of a scene. */
+export function tilesShown(scene: Scene, state: State): TilesShown {
+  const show = shows(scene, state);
+  const halves = new Map(
+    scene.groups.flatMap((g) =>
+      g.cards.filter((c) => c.tile !== null).map((c) => [c.id, show(c)] as const),
+    ),
+  );
+  const laid = new Map([...lying(scene, state)].map(([gap, lies]) => [gap, lies.card] as const));
+  return { halves, laid, faded: new Set(laid.values()), tried: tried(scene, state) };
 }
 
 /**
@@ -89,27 +126,39 @@ export function cursorSaid(part: PanelPart | undefined): string {
 
 /**
  * Every part of the scene in its order, with its label and its box: a card and an option show
- * whether it is chosen, every other part nothing of the state.
+ * whether it is chosen, numbered or faded, the gap chosen for a tile as chosen and a gap a tile is
+ * tried in as tried; a tile and its halves say the dots they show; a joint a tried tile breaks
+ * shows it; every other part nothing of the state.
  */
 export function panelParts(
   scene: Scene,
   state: State,
   l: Layout,
   lang: Language,
+  gap?: string,
 ): readonly PanelPart[] {
   const said = text(lang);
   const boxes = partBoxes(l);
   const chosen = chosenOf(scene, state);
   const { numbers, faded } = numbersOf(scene, state);
+  const tiles = tilesShown(scene, state);
   const look = (id: string) => {
     const n = numbers.get(id);
     return [
-      chosen.has(id) ? said.chosen : "",
+      chosen.has(id) || id === gap ? said.chosen : "",
       n === undefined ? "" : said.number(n),
-      faded.has(id) ? said.faded : "",
+      faded.has(id) || tiles.faded.has(id) ? said.faded : "",
+      tiles.tried?.gap === id ? said.tried : "",
+      tiles.tried?.rings.includes(id) === true ? said.breaks : "",
     ]
       .filter((w) => w !== "")
       .join(", ");
+  };
+  const tileLabel = (id: string): string | undefined => {
+    const halves = tiles.halves.get(id);
+    if (halves === undefined) return undefined;
+    const lies = tiles.laid.get(id) ?? (tiles.tried?.gap === id ? tiles.tried.card : undefined);
+    return said.tile(lies === undefined ? id : `${id}, ${lies}`, halves);
   };
   const cards = new Map(scene.groups.flatMap((g) => g.cards.map((c) => [c.id, c] as const)));
   const columns = new Map((scene.table?.columns ?? []).map((c) => [c.id, c.label] as const));
@@ -119,7 +168,7 @@ export function panelParts(
         return scene.groups.find((g) => g.id === part.group)?.label ?? part.id;
       case "card": {
         const card = cards.get(part.card);
-        return card === undefined ? part.id : describe(scene, card);
+        return card === undefined ? part.id : (tileLabel(card.id) ?? describe(scene, card));
       }
       case "option":
         return scene.options.find((o) => o.id === part.id)?.label ?? part.id;
@@ -129,9 +178,12 @@ export function panelParts(
         return columns.get(part.column) ?? part.column;
       case "cell":
         return said.cell(part.card, columns.get(part.column) ?? part.column);
-      case "half":
+      case "half": {
+        const half = tiles.halves.get(part.card)?.[part.half - 1];
+        return half === undefined ? part.id : said.half(half);
+      }
       case "join":
-        return part.id;
+        return said.joint(part.cards[0], part.cards[1]);
     }
   };
   return parts(scene).flatMap((part) => {
@@ -140,12 +192,29 @@ export function panelParts(
   });
 }
 
-/** The parts a tap acts on: the card or the option it chooses. */
+/**
+ * The parts a tap acts on: the card or the option it chooses, the gap and the tile of the box a
+ * tile is laid by, the gap whose tile it turns, the option that tries a tile.
+ */
 export const tapped =
   (scene: Scene) =>
   (stage: { readonly move: Move }): readonly string[] => {
-    const move = stage.move as { readonly choose?: unknown; readonly count?: unknown } | undefined;
+    const move = stage.move as
+      | {
+          readonly choose?: unknown;
+          readonly count?: unknown;
+          readonly place?: { readonly at?: unknown; readonly card?: unknown };
+          readonly turn?: { readonly at?: unknown };
+          readonly try?: { readonly card?: unknown };
+        }
+      | undefined;
     if (typeof move?.choose === "string") return [move.choose];
+    const ids = (...values: unknown[]) => values.filter((v): v is string => typeof v === "string");
+    if (move?.place !== undefined) return ids(move.place.at, move.place.card);
+    if (move?.turn !== undefined) return ids(move.turn.at);
+    if (move?.try !== undefined) {
+      return scene.options.filter((o) => o.try === move.try?.card).map((o) => o.id);
+    }
     if (move?.count === undefined) return [];
     let key: string;
     try {
@@ -223,9 +292,9 @@ export function cellMark(box: Box, fit: boolean): { readonly look: string; reado
 
 /**
  * The cards that take the tag «Pip shows»: each the tutor highlights, but one chosen, which keeps
- * its own tag, the small cards of a band of examples and the things in a holder, which a tag would
- * cover with their neighbours and their heading. A group, an option and the table's parts take the dashed mark
- * alone, as the lesson's mockup draws them.
+ * its own tag, the small cards of a band of examples, the things in a holder and the tiles, which a
+ * tag would cover with their neighbours and their heading. A group, an option and the table's parts
+ * take the dashed mark alone, as the lesson's mockup draws them.
  */
 export function pipTagged(
   scene: Scene,
@@ -240,7 +309,8 @@ export function pipTagged(
         highlights.includes(card.id) &&
         !chosen.has(card.id) &&
         !band.has(card.group) &&
-        !card.thing,
+        !card.thing &&
+        card.tile === null,
     )
     .map((card) => card.id);
 }

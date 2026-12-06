@@ -610,28 +610,27 @@ export function perch(l: Layout, index: number): Point {
   return beside(l.spots[index] as Spot, JUMPER.lift + l.out);
 }
 
-/**
- * The frame of the gap between a place and the next, by the first's index, round a ring past the
- * last: centred between the two, as high across the line as a thing and along it the room between
- * their things, at least `GAP_LEAST`, so over their edges where they stand closer; as a box on the
- * stage, round the frame turned with the line. `along` and `across` are the frame's own sides.
- */
-export function gapFrame(
-  l: Layout,
-  index: number,
-): {
+/** A frame between two neighbours, its sides along the way from one to the other and across it. */
+export interface Frame {
   readonly box: Box;
   readonly along: number;
   readonly across: number;
   readonly outline: string;
-} {
-  const a = (l.spots[index] as Spot).at;
-  const b = (l.spots[(index + 1) % l.spots.length] as Spot).at;
+}
+
+/**
+ * The frame between two neighbours by their middles, each a thing of a side across the way between
+ * them: centred between the two, as high across the way as a thing and along it the room between
+ * the things, at least `GAP_LEAST`, so over their edges where they stand closer or touch; as a box
+ * on the stage, round the frame turned with the way. The gaps of a line of things and the joints of
+ * a chain of tiles are framed alike.
+ */
+export function frameBetween(a: Point, b: Point, thing: number): Frame {
   const d = sub(b, a);
   const u = unit(d);
   const n = { x: -u.y, y: u.x };
-  const along = Math.max(GAP_LEAST, length(d) - l.thing);
-  const across = l.thing;
+  const along = Math.max(GAP_LEAST, length(d) - thing);
+  const across = thing;
   const width = Math.abs(u.x) * along + Math.abs(u.y) * across;
   const height = Math.abs(u.y) * along + Math.abs(u.x) * across;
   const mid = add(a, d, 0.5);
@@ -642,6 +641,13 @@ export function gapFrame(
     across,
     outline: `M ${[corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)].map(pt).join(" L ")} Z`,
   };
+}
+
+/** The frame of the gap between a place and the next, by the first's index, round a ring past the last. */
+export function gapFrame(l: Layout, index: number): Frame {
+  const a = (l.spots[index] as Spot).at;
+  const b = (l.spots[(index + 1) % l.spots.length] as Spot).at;
+  return frameBetween(a, b, l.thing);
 }
 
 /** A rectangle with rounded corners, as an SVG path's data. */

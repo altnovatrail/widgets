@@ -66,6 +66,14 @@
   --h-pond: #d6ebf7;
   --h-tree: #dff0d8;
   --h-tree-edge: #b28a5e;
+  --tile: #fbfaf5;
+  --tile-line: #3d4541;
+  --tile-pip: #1d1d1f;
+  --tile-ask: #8a948e;
+  --cloud: #d7dee8;
+  --cloud-line: #a6b2c2;
+  --violet-tint: rgba(104, 68, 212, 0.14);
+  --break: #d1361d;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -128,6 +136,14 @@
   --h-pond: #213744;
   --h-tree: #25392b;
   --h-tree-edge: #6c5236;
+  --tile: #2f3532;
+  --tile-line: #b9c3bd;
+  --tile-pip: #eef2ef;
+  --tile-ask: #8f9a94;
+  --cloud: #4a5563;
+  --cloud-line: #6d7a8b;
+  --violet-tint: rgba(169, 140, 255, 0.2);
+  --break: #ff6a4d;
   color-scheme: dark;
 }
 html,
@@ -307,6 +323,52 @@ body {
 }
 .holder .h-tree-edge {
   fill: var(--h-tree-edge);
+}
+/* A domino tile: a light face with a dark edge and a hairline between its halves, its dots dark;
+   a hidden half dashed with its "?", or under a cloud; a tile tried in the gap faded; the gap
+   chosen for a tile on the marks' violet; a joint a tried tile breaks ringed in red. */
+.card.tile .face {
+  fill: var(--tile);
+  stroke: var(--tile-line);
+  stroke-width: 1.5;
+}
+.card.tile .split {
+  stroke: var(--tile-line);
+  stroke-width: 1;
+}
+.card.tile .pip {
+  fill: var(--tile-pip);
+}
+.card.tile .ask-half {
+  fill: none;
+  stroke: var(--tile-ask);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.card.tile .ask {
+  fill: var(--tile-ask);
+  font-weight: 700;
+}
+.card.tile .cloud {
+  fill: var(--cloud);
+  stroke: var(--cloud-line);
+  stroke-width: 0.5;
+}
+.card.tile .tried {
+  opacity: 0.5;
+}
+.card.tile .pick {
+  fill: var(--violet-tint);
+}
+.card.tile .pick-ring {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2.5;
+}
+.break {
+  fill: none;
+  stroke: var(--break);
+  stroke-width: 2.5;
 }
 .card.choosable,
 .option.choosable {

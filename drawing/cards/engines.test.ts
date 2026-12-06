@@ -18,7 +18,7 @@ import {
   widgetFrame,
 } from "../../template/harness.ts";
 import { bundleInEngines, click, laysSettings, type Tab } from "../play.engines.ts";
-import { ROOM, TARGET } from "./layout.ts";
+import { acted, ROOM, TARGET } from "./layout.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
 
 test("splits the plays of the scene vectors into shares, each file numbered in turn", () => {
@@ -31,6 +31,8 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 });
 
 const slow = { timeout: 60_000 };
+// Every vector opened in turn, the tiles' among them, which a loaded host takes past a minute.
+const everyVector = { timeout: 180_000 };
 
 bundleInEngines("cards", (on) => {
   let tab: Tab;
@@ -48,8 +50,8 @@ bundleInEngines("cards", (on) => {
     }, to);
 
   test(
-    "gives every card and option a tap chooses a finger's size, on every scene vector",
-    slow,
+    "gives every card, tile and option a tap acts on a finger's size, on every scene vector",
+    everyVector,
     async () => {
       for (const { file, vector } of vectors) {
         const ready = await open(vector.scene, { seed: vector.seed });
@@ -57,7 +59,7 @@ bundleInEngines("cards", (on) => {
         const read = cards.read(vector.scene);
         if (!read.ok) throw new Error(`${file} is no scene`);
         const at = await parts();
-        for (const id of read.scene.choosable) {
+        for (const id of acted(read.scene)) {
           const box = at.get(id);
           expect(box?.width, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
           expect(box?.height, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
@@ -305,6 +307,88 @@ bundleInEngines("cards", (on) => {
       expect(await frame.locator("g.card.faded").count()).toBe(0);
     },
   );
+
+  test(
+    "plays step 4 of the dominoes' key by taps at a phone's width: the gap chosen, C laid and turned",
+    slow,
+    async () => {
+      await open(named("lesson-dominoes-key.json").scene);
+      const wide = await width("306px");
+      try {
+        await quiet(tab);
+        const frame = await widgetFrame(tab);
+        const at = await parts();
+        for (const id of ["gap", "A", "B", "C", "D", "E"]) {
+          expect(at.get(id)?.width, id).toBeGreaterThanOrEqual(2 * TARGET);
+          expect(at.get(id)?.height, id).toBeGreaterThanOrEqual(TARGET);
+        }
+        expect((at.get("join:t1:gap")?.width ?? 0) + 0.5).toBeGreaterThanOrEqual(12);
+        const gap = at.get("gap");
+        await click(tab, gap);
+        await frame.locator("g.tile.picked").waitFor();
+        expect(await status()).toBe("The gap is chosen: tap a tile to lay it there.");
+        await click(tab, (await parts()).get("C"));
+        expect(await stateAt(1)).toEqual({
+          chosen: [],
+          laid: { gap: { card: "C", turned: false } },
+        });
+        expect(await frame.locator('g.tile.faded[data-part="C"]').count()).toBe(1);
+        expect(await frame.locator('g.tile[data-part="gap"] .ask-half').count()).toBe(0);
+        // The gap stays chosen: a tap on it turns the tile, which keeps its box.
+        await click(tab, (await parts()).get("gap"));
+        expect(await stateAt(2)).toEqual({
+          chosen: [],
+          laid: { gap: { card: "C", turned: true } },
+        });
+        expect((await parts()).get("gap")).toEqual(gap);
+        // Escape lets the gap go, and a tap on a tile of the box then chooses it.
+        await frame.locator("main.cards > svg").press("Escape");
+        await frame.locator("g.tile.picked").waitFor({ state: "detached" });
+        await click(tab, (await parts()).get("A"));
+        expect(await stateAt(3)).toMatchObject({ chosen: ["A"] });
+        expect(await frame.locator("g.tile.chosen rect.ring").count()).toBe(1);
+      } finally {
+        await width(wide);
+        await settled(tab);
+      }
+    },
+  );
+
+  test("says to tap the gap first, and lays a tile by the keys", slow, async () => {
+    await open(named("lesson-dominoes-solo.json").scene);
+    const frame = await widgetFrame(tab);
+    await click(tab, (await parts()).get("D"));
+    await expect.poll(status).toBe("Tap the gap first.");
+    expect(await states()).toHaveLength(0);
+    await frame.locator("main.cards > svg").focus();
+    await tab.keyboard.press("Home");
+    await tab.keyboard.press("Enter");
+    await frame.locator("g.tile.picked").waitFor();
+    await tab.keyboard.press("End");
+    await tab.keyboard.press("ArrowLeft");
+    await tab.keyboard.press("Enter");
+    expect(await stateAt(1)).toEqual({
+      chosen: [],
+      laid: { gap: { card: "D", turned: false } },
+    });
+    // A tap off every target lets the gap go.
+    const panel = (await tab.locator("#widget iframe").boundingBox()) as Box;
+    await tab.mouse.click(panel.x + 2, panel.y + 2);
+    await frame.locator("g.tile.picked").waitFor({ state: "detached" });
+  });
+
+  test("tries the fork's tiles by their options, ringing the joint each breaks", slow, async () => {
+    await open(named("lesson-dominoes-fork.json").scene);
+    const frame = await widgetFrame(tab);
+    await click(tab, (await parts()).get("try-a"));
+    expect(await stateAt(1)).toEqual({ chosen: [], tried: "A" });
+    expect(await frame.locator("rect.break").count()).toBe(1);
+    expect(await frame.locator("g.tile .tried").count()).toBe(1);
+    expect(await frame.locator("g.option.chosen").count()).toBe(1);
+    await click(tab, (await parts()).get("try-c"));
+    expect(await stateAt(2)).toEqual({ chosen: [], tried: "C" });
+    expect(await frame.locator("rect.break").count()).toBe(0);
+  });
 
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(named("riddle.json").scene);

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R121.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R122.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2625,3 +2625,26 @@
 - `cells`' or `balance`'s limits — `line`'s are measured on rows larger than any match.
 
 — *Consequence:* `kinds/logic/scene.ts`; `kinds/logic/match.ts`; `kinds/logic/kind.ts`; `kinds/logic/schema.ts`; `kinds/logic/index.ts`; `kinds/logic/logic.schema.json`; `kinds/logic/logic.handles.json`; `kinds/logic/kind.test.ts`; `kinds/logic/vectors/*.json`; `kinds/vectors.test.ts`; `shell/shell.test.ts`; `package.json`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `docs/architecture.md`.
+
+## The panel of tiles of `cards`
+
+**R121. The panel of `cards` lays a group whose every card is a tile in a section of its own, worked out with no DOM by `drawing/cards/tiles.ts`: a chain end to end on one line, a ring round the edge of a rectangle of halves as square as its count allows, its squares clockwise from the top-left corner two to a tile, a row apart, flat or upright, each tile's ID under it. One half's side holds for every tile of the scene — 28 on a phone and 44 on an iPad, or the largest whole side at which every line of tiles fits within the panel's sides, at least 24 for a row, which else goes on in lines, and for a chain or a ring, which cannot break, as small as the width needs —, so a tile laid in a gap takes the gap's box. A half shows its dots as a die lays them, by the line's layout of a card of dots, a "?" on a dashed square, a cloud as puffs; a gap is its two dashed halves. A joint is framed by the rule of a line's gaps, shared as `frameBetween` of `drawing/line/layout.ts`. The tile laid in a gap is drawn whole there and faded in its row; a tile tried is faded over the gap, each joint it breaks ringed in red. A tap on a gap chooses it; a tile of the box tapped then lies in it and the gap stays chosen; the gap chosen tapped turns its tile, or, empty, is let go; with none chosen a tile of the box is chosen where a tap chooses it; an option that names a tile tries it; a tap off every target, Escape and every new state but a tile laid or turned let the gap go.**
+
+- **The joints, shared with `line`.** A joint is the frame between two neighbours' touching halves — centred on the edge, as high as a half, 12 CSS px across, as a line's gap between things standing closer than 12 —, so the rule and its least side live once, in the line's layout, and the brief's "a box centred on the touching edges, as high as a tile and at least 12 CSS px wide" is that rule.
+- **The ring, its own.** A ring of tiles is laid on the squares of a rectangle's edge, which a two-square tile fills, where the line's ring lays points round a circle or a figure's sides; their only shared rule — the last neighbour touches the first — is the kind's, in its joints.
+- **Pip's five tiles on a phone.** The brief lays them 5 × 56 and four gaps of 6, 304, on a sheet of 306; the panel keeps its sides of 6, so its 294 take halves of 27, and with them the key's snake, 216.
+- **The gap stays chosen** after a tile is laid or turned in it, so the key's step 4 — the gap, then C, then C in the gap to turn it — is three taps as the brief says them, and another tile takes the gap's place by one tap.
+- **The handles** stay as they are: a tile laid, turned or tried is the panel's tap alone, so the handles' tests leave out every vector that plays one, until the handles make those moves.
+
+— *Why:* the brief of the lesson on dominoes lays the snake flat on one line with a hairline across each tile, a gap of two dashed halves with a "?" in each, Pip's tiles apart in one line with their letters under them, dots as a die lays them, a half of 28 on a phone, and a joint's box centred on the touching edges at least 12 wide; it says the snake keeps its layout and a tile laid stays in Pip's line faded, so no mark has to follow a part, which one half's side for the scene and a layout of the scene alone give. A tile is small beside its neighbours, as a thing is, so the ring of the card chosen and the tutor's dashed mark say enough with no tag over them. A tap that turns the tile in the gap chosen, the gap kept chosen after a lay, plays the brief's step 4 by its own taps and replaces a tile by one, while a gap not chosen is chosen first, so a stray tap on a laid tile turns nothing. A ring of tiles is a chain with one joint more, so laying it on a rectangle's edge keeps every tile straight and every joint an edge that touches.
+
+— *Rejected:*
+- the panel's sides narrowed to 1 on a phone to keep Pip's tiles at 28 — the marks round the end tiles would be cut by the panel's edge;
+- a gap of 3 between Pip's tiles to keep 28 — tiles apart read as one row of halves, and a mark round one covers its neighbour;
+- a half's side for each group — a tile laid in the gap would not take its box, and the snake and Pip's tiles would differ;
+- the gap let go by every new state, as a line's place to fill is — a tile laid could not be turned by one tap or replaced at all, since a tap on a filled gap must turn it;
+- a tap on a filled gap not chosen that turns it — a stray tap would turn the tile, and a choice of a tile of the box after it would lay that tile;
+- a ring of tiles on the line's ring — points on a circle, not squares, and a tile there would bend at a corner;
+- the tag «my choice» on a tile — a tag of 60 over tiles 6 apart covers its neighbours.
+
+— *Consequence:* `drawing/cards/tiles.ts`; `drawing/cards/tiles.test.ts`; `drawing/line/layout.ts`; `drawing/cards/layout.ts`; `drawing/cards/layout.test.ts`; `drawing/cards/gesture.ts`; `drawing/cards/gesture.test.ts`; `drawing/cards/showing.ts`; `drawing/cards/text.ts`; `drawing/cards/cardsDrawing.ts`; `drawing/cards/style.css`; `drawing/cards/sample.ts`; `drawing/cards/play.engines.ts`; `drawing/cards/engines.test.ts`; `drawing/cards/handles.test.ts`; `docs/architecture.md`.
