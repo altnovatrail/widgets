@@ -13,7 +13,7 @@ import type { Json } from "../../cores/kind.js";
 import { maxSigns } from "../cards/scene.js";
 import { conditionSchema, type SignDefs, signIdSchema, signSchema } from "../cards/schema.js";
 import { clueIdSchema } from "../line/clues.js";
-import { idPattern, lookForms, maxIdLength, maxName, maxWords } from "../line/things.js";
+import { idPattern, lookForms, maxIdLength, maxName, maxWords, pictures } from "../line/things.js";
 import {
   cardPattern,
   maxBox,
@@ -22,13 +22,12 @@ import {
   minClues,
   minMembers,
   NONE,
-  pictures,
   rowForms,
   wordIds,
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.4";
+export const version = "1.5";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {

@@ -12,7 +12,6 @@ import { array, integer, isObject, object, pointer, string } from "../../cores/j
 import type { SceneError } from "../../cores/kind.js";
 import { holds } from "../cards/counts.js";
 import { readCondition, readSigns, readSignValues, type Sign } from "../cards/scene.js";
-import { pictures as cellsPictures } from "../cells/things.js";
 import { type Clue, readClueId } from "../line/clues.js";
 import {
   idPattern,
@@ -20,16 +19,11 @@ import {
   maxIdLength,
   maxName,
   maxWords,
+  type Picture,
+  pictures,
   readLook,
   UNTOLD,
 } from "../line/things.js";
-
-/**
- * The pictures a thing may be: the set of cells, which holds line's, the treats of the topic who
- * has what among them.
- */
-export const pictures = cellsPictures;
-export type Picture = (typeof pictures)[number];
 
 /** The ID kept for the option "Nobody" or "Nothing" of Pip's box, which is never an answer. */
 export const NONE = "none";
@@ -73,9 +67,8 @@ export interface Creature {
 }
 
 /**
- * A thing of the group what: an ID and how it looks, by line's looks and this kind's pictures, or a
- * card of a creature. A place of a row is one too, its ID its number from the left, "1" to the
- * row's count.
+ * A thing of the group what: an ID and how it looks, by line's looks and its pictures, or a card of
+ * a creature. A place of a row is one too, its ID its number from the left, "1" to the row's count.
  */
 export type Thing = ({ readonly id: string } & Look<Picture>) | Creature;
 

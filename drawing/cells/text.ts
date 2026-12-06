@@ -4,7 +4,6 @@
 import type { Item } from "../../kinds/cells/strip.js";
 import type { CellThing } from "../../kinds/cells/things.js";
 import { thingName } from "../line/text.js";
-import { asLineThing } from "./flatThings.js";
 import type { Picture, Place } from "./picture.js";
 
 export type Language = "en" | "ru";
@@ -384,16 +383,9 @@ export function flatWords(lang: Language): (typeof flat)[Language] {
   return flat[lang];
 }
 
-/**
- * What a thing in a cell is, in words: a line's name of its look, a letter as it is, and a picture
- * a line's set does not name by the name the scene gives it, or by its own in English.
- */
+/** What a thing in a cell is, in words: a line's name of its look, or a letter as it is. */
 export function flatThingName(thing: CellThing, lang: Language): string {
-  if ("letter" in thing) return thing.letter;
-  const known = asLineThing(thing);
-  if (known !== undefined) return thingName(known, lang);
-  const unnamed = thing as { readonly picture: string; readonly name?: string };
-  return unnamed.name ?? unnamed.picture.replaceAll("-", " ");
+  return "letter" in thing ? thing.letter : thingName(thing, lang);
 }
 
 /**

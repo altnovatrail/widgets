@@ -1,5 +1,5 @@
 {
-  "description": "The task who-has-what-treats-undecided: Jada, Rafe and Cleo pick a cupcake, a doughnut and a lollipop, two pictures beyond the set of cells; Rafe picks no doughnut, nor does Cleo. The goal asks who picks the cupcake: Jada has the doughnut, and the cupcake may be Rafe's or Cleo's, so the key is untold, the two matches its witness. A tap on Rafe meets nothing, on \"It cannot be told\" the goal.",
+  "description": "The task who-has-what-treats-undecided: Jada, Rafe and Cleo pick a cupcake, a doughnut and a lollipop; Rafe picks no doughnut, nor does Cleo. The goal asks who picks the cupcake: Jada has the doughnut, and the cupcake may be Rafe's or Cleo's, so the key is untold, the two matches its witness. A tap on Rafe meets nothing, on \"It cannot be told\" the goal.",
   "scene": {
     "who": [
       {

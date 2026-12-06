@@ -310,9 +310,9 @@ describe("the words of the flat panel", () => {
     expect(flatThingName({ shape: "star", color: "yellow" }, "en")).toBe("yellow star");
   });
 
-  test("name a picture a line's set lacks by the scene's name, or by its own in English", () => {
+  test("name a picture in the language, and by the scene's name where it has one", () => {
     expect(flatThingName({ picture: "palm-tree" }, "en")).toBe("palm tree");
-    expect(flatThingName({ picture: "palm-tree" }, "ru")).toBe("palm tree");
+    expect(flatThingName({ picture: "palm-tree" }, "ru")).toBe("пальма");
     expect(flatThingName({ picture: "penguin", name: "Pingu" }, "en")).toBe("Pingu");
   });
 

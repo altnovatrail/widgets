@@ -353,7 +353,7 @@ describe("a scene of things", () => {
     ]);
   });
 
-  test("names its things by IDs of the looks of line, its pictures line's and the topic's", () => {
+  test("names its things by IDs of the looks of line, its pictures line's", () => {
     expect(errorsOf(with_(ring, { things: [] }))).toEqual([
       { path: "/things", message: "an object" },
     ]);

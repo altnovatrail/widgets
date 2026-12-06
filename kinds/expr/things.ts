@@ -7,19 +7,12 @@ import type { Json, SceneError } from "../../cores/kind.js";
 import {
   idPattern,
   type Look,
-  pictures as linePictures,
   lookForms,
   maxIdLength,
+  type Picture,
+  pictures,
   readLook,
 } from "../line/things.js";
-
-/**
- * The pictures a thing may be: line's set, and the things the topic's rule cards and walks draw
- * that it lacks — a sun and a cloud, a log, a piece of cheese and a shoe —, which the drawing adds
- * to line's set as it draws them.
- */
-export const pictures = [...linePictures, ...["sun", "cloud", "log", "cheese", "shoe"]] as const;
-export type Picture = (typeof pictures)[number];
 
 /** A thing as a scene describes it. */
 export type Thing = Look<Picture>;

@@ -13,7 +13,6 @@ import type { Move, Scene } from "./kind.ts";
 import { latin, latinProblem } from "./latin.ts";
 import { registry } from "./registry.ts";
 import { cellAt, readSheet, type Sheet, type State } from "./sheet.ts";
-import { pictures } from "./things.ts";
 
 const at = { version: 0, seed: "0" };
 
@@ -79,10 +78,13 @@ describe("the kind", () => {
     expect(registry.goals.map((goal) => goal.name)).toContain("latin");
   });
 
-  test("names the pictures the crossings of the topic draw", () => {
-    for (const picture of ["glasses", "shoe", "backpack", "ring", "button", "aeroplane", "kiwi"]) {
-      expect(pictures).toContain(picture);
-    }
+  test("reads the pictures the crossings of the topic draw", () => {
+    const names = ["glasses", "shoe", "backpack", "ring", "button", "aeroplane", "kiwi"];
+    const things = Object.fromEntries(names.map((picture) => [picture, { picture }]));
+    expect(sheetErrors({ rows: 1, cols: 1, things })).toEqual([]);
+    expect(sheetErrors({ rows: 1, cols: 1, things: { dragon: { picture: "dragon" } } })).toEqual([
+      { path: "/sheet/things/dragon/picture", message: "a picture of the set" },
+    ]);
   });
 });
 

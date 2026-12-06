@@ -1,43 +1,24 @@
 // Things in the cells of a sheet — fruit in a market stall, toys in a box, animals in a row — each
 // named once by an ID of its own with how it looks, and the cells that hold them. The looks are
-// those of a line's things, read by the same code, with the letter of a cell beside them and more
-// pictures: one set of looks, which one drawing draws. Things lie still: no move changes them, and
-// they change no rule of another operation but one: a thing that blocks, as a rock, is a stone no
-// figure steps on. A goal reads them, and a tap chooses a cell that holds one.
+// those of a line's things, its set of pictures among them, read by the same code, with the letter
+// of a cell beside them: one set of looks, which one drawing draws. Things lie still: no move
+// changes them, and they change no rule of another operation but one: a thing that blocks, as a
+// rock, is a stone no figure steps on. A goal reads them, and a tap chooses a cell that holds one.
 import { isObject, map, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import {
   idPattern,
   type Look,
-  pictures as linePictures,
   lookForm,
   lookForms,
   maxIdLength,
   maxThings,
+  type Picture,
+  pictures,
   readLook,
 } from "../line/things.js";
 import type { Schema } from "./operation.js";
 import type { Direction } from "./path.js";
-
-/**
- * The pictures beyond a line's that the things in cells of the course's first grade draw: the fruit,
- * the food, the stickers, the animals, the clothes, the things of a cupboard, the puzzle piece and
- * the lorry of the topic of positions, the ladybird, the trees and the landmarks of a map — a
- * snowman, the moon — that the strips of arrows of the topics of paths and positions pass, and the
- * clothes, the small things and the aeroplane of the topic of rows and columns. They have no
- * figures yet: a line's set takes each as it is drawn, so that the two kinds share one set.
- */
-export const morePictures = [
-  ...["blueberries", "cherries", "coconut", "grapes", "biscuit", "cheese", "honey"],
-  ...["milk", "pizza", "cloud", "fir-tree", "rainbow", "snowflake", "sun", "dog", "dolphin"],
-  ...["octopus", "whale", "gloves", "socks", "lion", "bucket", "candle"],
-  ...["crown", "lantern", "lorry", "ladybird", "palm-tree", "puzzle-piece", "tree"],
-  ...["snowman", "moon", "glasses", "shoe", "backpack", "ring", "button", "aeroplane"],
-] as const;
-
-/** The pictures a thing in a cell may be: a line's and those beyond them. */
-export const pictures = [...linePictures, ...morePictures] as const;
-export type Picture = (typeof pictures)[number];
 
 /** The letters a cell may show, one capital Latin letter, as the options A to E of a task. */
 export const letterPattern = /^[A-Z]$/;

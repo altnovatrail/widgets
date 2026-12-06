@@ -1,13 +1,11 @@
 // The things in the cells of the flat panel of cells, worked out with no DOM: a thing's figures in
-// the square of 100 by 100 a line's thing is drawn in — a line's own where its set draws the look,
-// a letter as the letter, and a picture the set has no figure for yet as a blank tile —, the side a
-// thing is drawn at, the square it takes in its cell, and its part, whose box is its cell's. The
-// drawing lays each stamp scaled to its box.
+// the square of 100 by 100 a line's thing is drawn in — a line's own, or a letter as the letter —,
+// the side a thing is drawn at, the square it takes in its cell, and its part, whose box is its
+// cell's. The drawing lays each stamp scaled to its box.
 import type { Sheet } from "../../kinds/cells/sheet.js";
 import { type CellThing, thingPart } from "../../kinds/cells/things.js";
-import { pictures, type Thing } from "../../kinds/line/things.js";
 import { type Box, boxAround, type Point } from "../frame.js";
-import { type Drawn, rect, words } from "../line/shapes.js";
+import { type Drawn, words } from "../line/shapes.js";
 import { MOST_THING, thingFigures } from "../line/thing.js";
 
 /** Figures of a square of 100 by 100 that the drawing scales to a box, in a group of a look. */
@@ -36,26 +34,10 @@ export function inMiddle(box: Box, side: number): Box {
   };
 }
 
-const drawn: ReadonlySet<string> = new Set(pictures);
-
-/**
- * A thing in a cell as a thing of a line, where a line draws its look: every look but a letter and
- * a picture a line's set has no figure for.
- */
-export function asLineThing(thing: CellThing): Thing | undefined {
-  if ("letter" in thing) return undefined;
-  if ("picture" in thing && !drawn.has(thing.picture)) return undefined;
-  return thing as Thing;
-}
-
-/**
- * The figures of a thing in a cell: a line's, the letter in the ink, or, for a picture with no
- * figure yet, a blank tile, so that the cell is seen to hold a thing.
- */
+/** The figures of a thing in a cell: a line's, or the letter in the ink. */
 export function cellThingFigures(thing: CellThing): readonly Drawn[] {
   if ("letter" in thing) return [words("letter", 50, 53, 64, thing.letter)];
-  const known = asLineThing(thing);
-  return known === undefined ? [rect("undrawn", 14, 14, 72, 72, 16)] : thingFigures(known);
+  return thingFigures(thing);
 }
 
 /** The stamp of each thing a cell holds, in reading order, at a side in the middle of its cell. */

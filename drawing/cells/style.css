@@ -194,10 +194,10 @@ body {
   pointer-events: none;
 }
 /* The flat panel, one SVG: each cell a square of its ground on a hairline grid, with no names and
-   no shadow; a thing in its cell, a letter in the ink and a picture with no figure yet a blank
-   tile; under the sheet the strip — the frame of an arrow's cell, dashed where the learner writes
-   the arrow, the arrows, ▶, faded while it plays nothing —, the hairlines and the caption of Pip's
-   box; Pip's finger; a count's numbers on pills; the ring of the cell chosen. */
+   no shadow; a thing in its cell, a letter in the ink; under the sheet the strip — the frame of an
+   arrow's cell, dashed where the learner writes the arrow, the arrows, ▶, faded while it plays
+   nothing —, the hairlines and the caption of Pip's box; Pip's finger; a count's numbers on pills;
+   the ring of the cell chosen. */
 .flat-cell {
   fill: var(--flat-cell);
   stroke: var(--flat-hair);
@@ -207,13 +207,6 @@ body {
 .thing .letter {
   fill: var(--ink);
   font-weight: 700;
-}
-.thing .undrawn {
-  fill: none;
-  stroke: var(--track);
-  stroke-width: 1px;
-  stroke-dasharray: 3 2;
-  vector-effect: non-scaling-stroke;
 }
 .strip-cell {
   fill: var(--flat-cell);

@@ -33,8 +33,11 @@ export type Shape = (typeof shapes)[number];
  * and the animals of a pond and a farm that the cards of the topic of counting are; and the treats,
  * the clothes, the toys, the flowers, the turtle and the places of a row that the tables of the
  * topic who has what match; and the vegetables of a bed, the bread, the plants, the penguin and the
- * snail that the sheets of the lessons of positions and paths hold: one set for every kind that
- * draws a picture, as one drawing draws it.
+ * snail that the sheets of the lessons of positions and paths hold; and the berries, the food, the
+ * stickers of the sky, the animals of the sea, the clothes, the things of a cupboard, the trees and
+ * the landmarks of a map that the sheets of the topics of positions, paths and rows and columns
+ * hold, with the cherry and the nut on the parts of a cake and a chocolate bar to share and the log
+ * a frog hops by: the one set of every kind that draws a picture, as one drawing draws each.
  */
 export const pictures = [
   ...["balloon", "bell", "bicycle", "boat", "bus", "car", "drum", "flag", "gift"],
@@ -55,6 +58,12 @@ export const pictures = [
   ...["castle", "island", "mountain"],
   ...["aubergine", "broccoli", "corn", "garlic", "mushroom", "pepper", "bread", "clover"],
   ...["cactus", "penguin", "snail"],
+  ...["blueberries", "cherries", "coconut", "grapes", "biscuit", "cheese", "honey"],
+  ...["milk", "pizza", "cloud", "fir-tree", "rainbow", "snowflake", "sun", "dog", "dolphin"],
+  ...["octopus", "whale", "gloves", "socks", "lion", "bucket", "candle"],
+  ...["crown", "lantern", "lorry", "ladybird", "palm-tree", "puzzle-piece", "tree"],
+  ...["snowman", "moon", "glasses", "shoe", "backpack", "ring", "button", "aeroplane"],
+  ...["cherry", "nut", "log"],
 ] as const;
 export type Picture = (typeof pictures)[number];
 
@@ -101,7 +110,8 @@ export const idPattern = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 /**
  * How a thing looks: a bead of a colour, a shape of a colour, a card of a number, a picture of a
  * set, which may carry a name — a child or an animal in a queue, "a girl (Eva)" —, in the module's
- * language. Another kind that reads the same looks names its own set of pictures.
+ * language. The set of pictures is a parameter of the type and of its reading, and every kind gives
+ * the line's: no kind lists a picture of its own, so that each one a scene may name is drawn.
  */
 export type Look<P extends string> =
   | { readonly bead: Color }

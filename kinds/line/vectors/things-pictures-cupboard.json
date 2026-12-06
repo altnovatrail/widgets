@@ -1,0 +1,65 @@
+{
+  "description": "The drawing's gallery of pictures, the things of a cupboard, the puzzle piece and the small things the sheets of the topics of positions and rows and columns hold. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "bucket": {
+          "picture": "bucket"
+        },
+        "candle": {
+          "picture": "candle"
+        },
+        "crown": {
+          "picture": "crown"
+        },
+        "lantern": {
+          "picture": "lantern"
+        },
+        "puzzle-piece": {
+          "picture": "puzzle-piece"
+        },
+        "glasses": {
+          "picture": "glasses"
+        },
+        "shoe": {
+          "picture": "shoe"
+        },
+        "backpack": {
+          "picture": "backpack"
+        },
+        "ring": {
+          "picture": "ring"
+        },
+        "button": {
+          "picture": "button"
+        }
+      },
+      "holds": [
+        "bucket",
+        "candle",
+        "crown",
+        "lantern",
+        "puzzle-piece",
+        "glasses",
+        "shoe",
+        "backpack",
+        "ring",
+        "button"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

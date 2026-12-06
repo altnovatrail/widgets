@@ -1,19 +1,11 @@
-// The things in the cells of the flat panel: the side a thing is drawn at, its figures — a line's,
-// a letter, a blank tile for a picture with no figure yet —, the stamp of each cell that holds one,
-// and each thing once with its cell's box, or the box round its cells and their squares.
+// The things in the cells of the flat panel: the side a thing is drawn at, its figures — a line's
+// or a letter —, the stamp of each cell that holds one, and each thing once with its cell's box, or
+// the box round its cells and their squares.
 import { describe, expect, test } from "vitest";
-import { morePictures } from "../../kinds/cells/things.ts";
 import { MOST_THING, thingFigures } from "../line/thing.ts";
 import { flat, middle, PANEL, read } from "./flat.fixture.ts";
 import { flatLayout } from "./flat.ts";
-import {
-  asLineThing,
-  cellThingFigures,
-  inMiddle,
-  laidThings,
-  thingSide,
-  thingStamps,
-} from "./flatThings.ts";
+import { cellThingFigures, inMiddle, laidThings, thingSide, thingStamps } from "./flatThings.ts";
 
 describe("the side of a thing in a cell", () => {
   test("is the cell's less 8 CSS px, at most a line's largest", () => {
@@ -43,7 +35,6 @@ describe("the figures of a thing in a cell", () => {
       { shape: "star", color: "yellow" },
       { card: 7, dots: false },
     ] as const) {
-      expect(asLineThing(thing)).toBe(thing);
       expect(cellThingFigures(thing)).toEqual(thingFigures(thing));
     }
   });
@@ -55,16 +46,12 @@ describe("the figures of a thing in a cell", () => {
 
   test("are the letter for a letter", () => {
     const [figure] = cellThingFigures({ letter: "B" });
-    expect(asLineThing({ letter: "B" })).toBeUndefined();
     expect(figure).toMatchObject({ el: "text", look: "letter", text: "B" });
   });
 
-  test("are a blank tile for each picture a line's set has no figure for", () => {
-    for (const picture of morePictures) {
-      expect(asLineThing({ picture })).toBeUndefined();
-      expect(cellThingFigures({ picture })).toEqual([
-        expect.objectContaining({ el: "rect", look: "undrawn" }),
-      ]);
+  test("are a line's for a picture of a map and of a cake to share", () => {
+    for (const picture of ["palm-tree", "moon", "cherry", "nut"] as const) {
+      expect(cellThingFigures({ picture })).toEqual(thingFigures({ picture }));
     }
   });
 });

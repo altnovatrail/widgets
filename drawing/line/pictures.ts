@@ -3,10 +3,13 @@
 // alternation, the food, clothes, toys, animals and things of a desk that the balances of the topic
 // balance weigh, the fruit, flowers, balls, birds and animals the cards of the topic of counting
 // are, the treats, clothes, toys, flowers and places of a row the tables of the topic who has what
-// match, and the vegetables, the bread, the plants, the penguin and the snail the sheets of the
-// lessons of positions and paths hold — each flat, the repository's own figures in a square of 100
-// by 100, painted by the paints of the style: no font, no file and nothing fetched. Nothing here
-// names the DOM.
+// match, the vegetables, the bread, the plants, the penguin and the snail the sheets of the
+// lessons of positions and paths hold, and the berries, the food, the sky's stickers, the sea's
+// animals, the clothes, a cupboard's things, the trees and a map's landmarks of the sheets of
+// positions, paths and rows and columns, with the cherry and the nut of a cake and a bar to share
+// and the log of a walk — each flat, the repository's own figures in a square of 100 by 100,
+// painted by the paints of the style: no font, no file and nothing fetched. Nothing here names the
+// DOM.
 
 import type { Picture } from "../../kinds/line/things.js";
 import { bar as band, circle, type Drawn, ellipse, path, rect, ring } from "./shapes.js";
@@ -86,6 +89,61 @@ const heart = (cx: number, cy: number, turn: number): string => {
   const p = (radius: number, degrees: number) => at(cx, cy, radius, turn + degrees).join(" ");
   return `M${cx} ${cy} Q${p(24, -58)} ${p(30, -32)} Q${p(38, -16)} ${p(26, 0)} Q${p(38, 16)} ${p(30, 32)} Q${p(24, 58)} ${cx} ${cy} Z`;
 };
+
+// A circle as a subpath: a second one within a first in one path is a hole through it, as a
+// button's.
+const disc = (cx: number, cy: number, radius: number): string =>
+  `M${cx} ${cy - radius} A${radius} ${radius} 0 1 0 ${cx} ${cy + radius} A${radius} ${radius} 0 1 0 ${cx} ${cy - radius} Z`;
+
+// A polygon by its corners about a centre, each at a distance and an angle.
+const polygon = (cx: number, cy: number, corners: readonly (readonly [number, number])[]): string =>
+  `${corners
+    .map(([radius, a], i) => `${i === 0 ? "M" : "L"}${at(cx, cy, radius, a).join(" ")}`)
+    .join(" ")} Z`;
+
+// The corners of a star of points about its centre, each point at a distance and each notch
+// between two at another.
+const starCorners = (points: number, outer: number, inner: number): [number, number][] =>
+  Array.from({ length: points * 2 }, (_, i): [number, number] => [
+    i % 2 === 0 ? outer : inner,
+    (i * 180) / points,
+  ]);
+
+// The crown a blueberry keeps of its flower, a cell of a honeycomb, and a star beside the moon.
+const STAR = starCorners(5, 7, 3);
+const HEXAGON = starCorners(3, 10, 10);
+const SPARK = starCorners(4, 11, 4);
+
+// A half ring over a centre line, a rainbow's band, from its outer radius to its inner one.
+const arch = (cx: number, cy: number, outer: number, inner: number): string =>
+  `M${cx - outer} ${cy} A${outer} ${outer} 0 0 1 ${cx + outer} ${cy} L${cx + inner} ${cy} A${inner} ${inner} 0 0 0 ${cx - inner} ${cy} Z`;
+
+// A glove from the left side of its hand, its thumb at the left, or at the right where it is the
+// pair's other one: four fingers over a palm and a cuff.
+const glove = (left: number, other: boolean): Drawn[] => {
+  const x = (dx: number, width = 0) => (other ? left + 34 - dx - width : left + dx);
+  return [
+    ...[24, 16, 18, 26].map((top, i) => r("red", x(i * 8.75, 7.75), top, 7.75, 40, 3.8)),
+    r("red", x(0, 34), 46, 34, 32, 6),
+    b("red", x(4), 64, x(-7), 47, 9),
+    c("red", x(-7), 47, 4.5),
+    r("blue", x(0, 34), 74, 34, 14, 3),
+  ];
+};
+
+// A sock from the left side of its leg, its foot to the right: a cuff, a heel and a toe.
+const sock = (x: number): Drawn[] => [
+  d(
+    "green",
+    `M${x} 14 L${x + 18} 14 L${x + 18} 54 L${x + 32} 64 Q${x + 42} 72 ${x + 36} 82 Q${x + 30} 91 ${x + 18} 85 L${x + 5} 77 Q${x} 73 ${x} 66 Z`,
+  ),
+  d("yellow", `M${x} 60 Q${x + 9} 62 ${x + 12} 70 L${x + 7} 78 Q${x} 74 ${x} 66 Z`),
+  d(
+    "yellow",
+    `M${x + 30} 62.6 Q${x + 42} 72 ${x + 36} 82 Q${x + 33} 86 ${x + 29} 87 Q${x + 34} 74 ${x + 30} 62.6 Z`,
+  ),
+  r("yellow", x - 2, 10, 22, 11, 3),
+];
 
 /** Each picture of the set, its figures back to front. */
 export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
@@ -1301,5 +1359,439 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
     c("brown", 60, 52, 29),
     o("orange", 60, 52, 24, 17),
     o("orange", 60, 52, 11, 5),
+  ],
+  // Three large berries, each with the crown of its flower, as the grapes are a bunch of many.
+  blueberries: [
+    d("green", "M52 26 Q60 6 82 8 Q76 28 54 30 Z"),
+    ...(
+      [
+        [32, 46],
+        [68, 52],
+        [44, 74],
+      ] as const
+    ).flatMap(([x, y]) => [
+      c("blue", x, y, 20),
+      d("dark", polygon(x, y - 2, STAR)),
+      e("shine", x - 10, y - 9, 4, 3),
+    ]),
+  ],
+  // Two cherries on stalks that meet under a leaf.
+  cherries: [
+    d("brown", "M49 12 Q30 30 27 54 L31 55 Q34 33 52 15 Z"),
+    d("brown", "M49 15 Q66 30 69 56 L73 55 Q70 27 52 12 Z"),
+    d("green", "M50 14 Q62 2 84 8 Q72 24 50 14 Z"),
+    c("red", 29, 72, 20),
+    c("red", 71, 74, 20),
+    e("shine", 21, 64, 4, 6),
+    e("shine", 63, 66, 4, 6),
+  ],
+  // One cherry, which a part of a cake holds: a round fruit on a long stalk, as the apple is a
+  // heart with a short one.
+  cherry: [
+    d("brown", "M47 40 Q48 20 66 6 L70 10 Q54 22 53 40 Z"),
+    d("green", "M66 10 Q80 2 94 12 Q80 24 66 10 Z"),
+    c("red", 50, 64, 28),
+    e("shine", 38, 54, 5, 9),
+  ],
+  // A whole coconut: a rough ball with its three eyes and a tuft, as the kiwi is a slice.
+  coconut: [
+    d("tan", "M40 20 L44 6 L50 16 L57 5 L60 20 Z"),
+    e("brown", 50, 56, 39, 37),
+    b("tan", 22, 50, 30, 74, 2),
+    b("tan", 72, 44, 78, 66, 2),
+    b("tan", 44, 78, 60, 84, 2),
+    c("dark", 40, 38, 4.5),
+    c("dark", 58, 38, 4.5),
+    c("dark", 49, 52, 4.5),
+  ],
+  grapes: [
+    b("brown", 50, 26, 54, 6, 4),
+    d("green", "M54 14 Q68 2 88 10 Q76 28 56 22 Z"),
+    ...(
+      [
+        [23, 36],
+        [41, 36],
+        [59, 36],
+        [77, 36],
+        [32, 52],
+        [50, 52],
+        [68, 52],
+        [41, 68],
+        [59, 68],
+        [50, 84],
+      ] as const
+    ).flatMap(([x, y]) => [c("purple", x, y, 10.5), c("shine", x - 3, y - 4, 2.5)]),
+  ],
+  // A hazelnut, which a part of a chocolate bar holds: a pale cap over a body that ends in a point.
+  nut: [
+    d("brown", "M50 95 Q20 78 14 50 Q12 22 50 18 Q88 22 86 50 Q80 78 50 95 Z"),
+    d("tan", "M20 36 Q50 4 80 36 Q50 50 20 36 Z"),
+    e("shine", 32, 60, 5, 12),
+  ],
+  // A round biscuit with a wavy edge and chips, as the doughnut is a ring.
+  biscuit: [
+    ...[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) =>
+      c("tan", ...at(50, 50, 33, a), 9),
+    ),
+    c("tan", 50, 50, 34),
+    c("brown", 36, 36, 5),
+    c("brown", 60, 32, 4),
+    c("brown", 68, 54, 5),
+    c("brown", 44, 58, 4),
+    c("brown", 56, 72, 4.5),
+    c("brown", 30, 62, 3.5),
+  ],
+  // A wedge of cheese with its holes, its top face paler by a shine.
+  cheese: [
+    d("yellow", "M8 54 L72 20 L92 54 L92 84 L8 84 Z"),
+    d("shine", "M8 54 L72 20 L92 54 Z"),
+    c("orange", 28, 68, 7),
+    c("orange", 56, 72, 5),
+    c("orange", 78, 66, 6),
+    e("orange", 64, 42, 6, 4),
+  ],
+  // A jar of honey under its lid, a cell of the comb on its label.
+  honey: [
+    d(
+      "orange",
+      "M22 36 Q22 28 30 28 L70 28 Q78 28 78 36 L82 78 Q82 92 68 92 L32 92 Q18 92 18 78 Z",
+    ),
+    r("brown", 24, 12, 52, 16, 4),
+    r("white", 30, 46, 40, 30, 5),
+    d("yellow", polygon(50, 61, HEXAGON)),
+    e("shine", 76, 60, 2.5, 14),
+  ],
+  // A bottle of milk under its cap, as the box of juice has a straw.
+  milk: [
+    d(
+      "white",
+      "M40 20 L60 20 L60 34 Q76 42 76 58 L76 88 Q76 94 70 94 L30 94 Q24 94 24 88 L24 58 Q24 42 40 34 Z",
+    ),
+    r("blue", 37, 8, 26, 13, 3),
+    r("blue", 24, 58, 52, 20),
+    c("white", 50, 68, 6),
+  ],
+  // A slice of pizza, its point down under the crust, as the cheese lies on its side.
+  pizza: [
+    d("yellow", "M12 30 Q50 18 88 30 L50 95 Z"),
+    d("tan", "M8 28 Q50 4 92 28 L88 38 Q50 20 12 38 Z"),
+    c("red", 38, 42, 7),
+    c("red", 60, 46, 7),
+    c("red", 50, 66, 6),
+    c("green", 50, 34, 3),
+    c("green", 44, 54, 3),
+  ],
+  // A cloud of one outline, so that the edge a white figure has runs round it once.
+  cloud: [
+    d(
+      "white",
+      "M24 78 Q6 78 6 62 Q6 48 20 46 Q20 24 40 24 Q54 24 60 36 Q66 30 74 32 Q88 34 88 50 Q96 54 94 66 Q92 78 78 78 Z",
+    ),
+    d("glass", "M26 72 Q14 72 13 62 Q22 68 40 68 L76 68 Q86 68 89 60 Q90 72 78 72 Z"),
+  ],
+  // A fir of three tiers on a short trunk, as the tree is a round crown.
+  "fir-tree": [
+    r("brown", 43, 78, 14, 18, 2),
+    d("green", "M50 4 L70 30 L60 30 L78 54 L66 54 L88 80 L12 80 L34 54 L22 54 L40 30 L30 30 Z"),
+    b("shine", 50, 12, 38, 28, 3),
+    b("shine", 46, 34, 30, 52, 3),
+    b("shine", 42, 58, 22, 77, 3),
+  ],
+  rainbow: (["red", "orange", "yellow", "green", "blue", "purple"] as const).map((p, i) =>
+    d(p, arch(50, 78, 46 - i * 6, 40 - i * 6)),
+  ),
+  snowflake: [
+    ...[0, 60, 120].map((a) => b("blue", ...at(50, 50, 44, a), ...at(50, 50, 44, a + 180), 5)),
+    ...[0, 60, 120, 180, 240, 300].flatMap((a) =>
+      [-22, 22].map((turn) => b("blue", ...at(50, 50, 24, a), ...at(50, 50, 38, a + turn), 4)),
+    ),
+    c("glass", 50, 50, 6),
+  ],
+  // A disc with eight rays and no stem, as the sunflower stands on one.
+  sun: [
+    ...[0, 45, 90, 135, 180, 225, 270, 315].map((a) =>
+      d(
+        "orange",
+        polygon(50, 50, [
+          [28, a - 13],
+          [47, a],
+          [28, a + 13],
+        ]),
+      ),
+    ),
+    c("yellow", 50, 50, 27),
+    e("shine", 40, 40, 7, 5),
+  ],
+  // A dog's face: ears that hang, a patch over one eye and a tongue, as the fox's stand.
+  dog: [
+    e("tan", 50, 50, 30, 32),
+    d("brown", "M26 22 Q6 26 7 56 Q9 76 22 72 Q30 52 36 26 Z"),
+    d("brown", "M74 22 Q94 26 93 56 Q91 76 78 72 Q70 52 64 26 Z"),
+    e("brown", 62, 43, 9, 10),
+    d("red", "M44 74 L56 74 Q57 90 50 90 Q43 90 44 74 Z"),
+    e("white", 50, 66, 17, 13),
+    e("dark", 50, 59, 6.5, 4.5),
+    ...eyes(50, 43, 12, 3.5),
+  ],
+  // A dolphin leaping: an arched body with a beak, a fin on its back and a tail of two flukes.
+  dolphin: [
+    d("blue", "M84 54 L98 60 L90 68 L88 84 L78 66 Z"),
+    d("blue", "M48 26 Q58 6 72 8 Q66 20 68 34 Z"),
+    d(
+      "blue",
+      "M4 64 L18 54 Q24 30 52 24 Q78 24 88 56 L80 64 Q70 46 52 48 Q38 52 30 66 Q16 72 4 64 Z",
+    ),
+    d("blue", "M40 52 Q38 70 50 76 Q48 62 52 50 Z"),
+    d("white", "M8 64 L20 58 Q32 56 40 52 Q34 60 30 66 Q18 70 8 64 Z"),
+    c("dark", 27, 48, 2.5),
+  ],
+  // An octopus: a round head over its eight arms, which a child counts.
+  octopus: [
+    ...(
+      [
+        [28, 54, 8, 68],
+        [33, 60, 17, 85],
+        [40, 63, 31, 93],
+        [47, 64, 44, 95],
+        [53, 64, 56, 95],
+        [60, 63, 69, 93],
+        [67, 60, 83, 85],
+        [72, 54, 92, 68],
+      ] as const
+    ).flatMap(([x1, y1, x2, y2]) => [b("purple", x1, y1, x2, y2, 7), c("purple", x2, y2, 3.5)]),
+    e("purple", 50, 40, 31, 29),
+    c("white", 39, 42, 8),
+    c("white", 61, 42, 8),
+    ...eyes(50, 43, 11, 3.5),
+    d("dark", "M43 56 Q50 62 57 56 L57 58 Q50 65 43 58 Z"),
+    e("shine", 36, 22, 7, 4),
+  ],
+  // A whale: a great head, a pale belly, a tail up behind and a spout over it.
+  whale: [
+    d("glass", "M34 32 Q34 16 20 8 Q30 20 29 32 Z"),
+    d("glass", "M36 32 Q36 16 50 8 Q40 20 41 32 Z"),
+    d("blue", "M86 48 Q70 38 68 22 Q82 24 87 38 Q90 24 97 22 Q99 38 90 48 Z"),
+    d(
+      "blue",
+      "M5 60 Q5 34 38 34 Q62 34 74 54 Q80 56 84 44 L92 46 Q90 66 74 78 Q60 88 40 88 Q5 88 5 60 Z",
+    ),
+    d("white", "M7 68 Q30 78 62 74 Q54 88 40 88 Q12 88 7 68 Z"),
+    c("dark", 24, 56, 3),
+  ],
+  gloves: [...glove(14, false), ...glove(52, true)],
+  socks: [...sock(8), ...sock(54)],
+  // A lion's face in its mane, as the tiger has stripes and the sunflower a stem.
+  lion: [
+    ...[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) =>
+      c("brown", ...at(50, 52, 30, a), 13),
+    ),
+    c("tan", 28, 30, 8),
+    c("tan", 72, 30, 8),
+    c("tan", 50, 54, 26),
+    e("skin", 50, 66, 12, 9),
+    d("dark", "M44 58 L56 58 L50 65 Z"),
+    ...eyes(50, 47, 10, 3),
+  ],
+  // A bucket with its handle down across its front, as the basket's stands over it.
+  bucket: [
+    d("blue", "M14 34 L86 34 L76 90 Q50 96 24 90 Z"),
+    e("blue", 50, 34, 36, 9),
+    e("glass", 50, 34, 31, 6),
+    d("grey", "M17 42 Q50 88 83 42 L79 42 Q50 80 21 42 Z"),
+    c("grey", 19, 43, 3.5),
+    c("grey", 81, 43, 3.5),
+    e("shine", 30, 62, 3, 14),
+  ],
+  // A candle alight in a dish with a ring to hold it by.
+  candle: [
+    o("grey", 82, 80, 9, 5),
+    e("grey", 46, 86, 32, 7),
+    r("red", 36, 36, 20, 48, 3),
+    b("dark", 46, 30, 46, 38, 2),
+    d("orange", "M46 6 Q58 20 46 34 Q34 20 46 6 Z"),
+    d("yellow", "M46 16 Q52 24 46 32 Q40 24 46 16 Z"),
+    e("shine", 41, 58, 2.5, 14),
+  ],
+  crown: [
+    d("yellow", "M10 80 L10 30 L30 54 L50 20 L70 54 L90 30 L90 80 Z"),
+    c("yellow", 10, 28, 5.5),
+    c("yellow", 50, 18, 5.5),
+    c("yellow", 90, 28, 5.5),
+    r("orange", 10, 70, 80, 14, 2),
+    c("red", 50, 77, 4.5),
+    c("blue", 28, 77, 3.5),
+    c("blue", 72, 77, 3.5),
+  ],
+  // A lantern: a flame behind glass between a roof with a ring and a foot.
+  lantern: [
+    o("dark", 50, 13, 9, 5),
+    r("glass", 30, 34, 40, 46, 2),
+    d("orange", "M50 42 Q62 58 50 74 Q38 58 50 42 Z"),
+    d("yellow", "M50 54 Q56 62 50 72 Q44 62 50 54 Z"),
+    r("dark", 28, 34, 5, 46),
+    r("dark", 67, 34, 5, 46),
+    d("dark", "M26 36 L38 20 L62 20 L74 36 Z"),
+    r("dark", 24, 78, 52, 13, 3),
+  ],
+  // A lorry: a box for its load behind a cab, as the bus is one long body of windows.
+  lorry: [
+    r("grey", 8, 62, 84, 10, 2),
+    r("blue", 6, 24, 56, 42, 3),
+    r("white", 6, 40, 56, 7),
+    d("red", "M64 36 L80 36 Q84 36 86 40 L94 54 L94 68 L64 68 Z"),
+    d("glass", "M69 41 L80 41 L87 54 L69 54 Z"),
+    ...wheel(22, 76, 10),
+    ...wheel(46, 76, 10),
+    ...wheel(80, 76, 10),
+  ],
+  // A ladybird from above: red wing cases with spots, a dark head and six legs, as the bee is
+  // striped under wings.
+  ladybird: [
+    ...(
+      [
+        [24, 46, 8, 38],
+        [19, 60, 5, 60],
+        [24, 74, 8, 84],
+      ] as const
+    ).flatMap(([x1, y1, x2, y2]) => [
+      b("dark", x1, y1, x2, y2, 3),
+      b("dark", 100 - x1, y1, 100 - x2, y2, 3),
+    ]),
+    b("dark", 44, 16, 38, 6, 2.5),
+    b("dark", 56, 16, 62, 6, 2.5),
+    c("dark", 50, 28, 16),
+    e("red", 50, 60, 32, 30),
+    b("dark", 50, 31, 50, 90, 3),
+    c("dark", 36, 48, 6),
+    c("dark", 64, 48, 6),
+    c("dark", 31, 66, 5),
+    c("dark", 69, 66, 5),
+    c("dark", 40, 80, 4.5),
+    c("dark", 60, 80, 4.5),
+    c("white", 43, 21, 3.5),
+    c("white", 57, 21, 3.5),
+  ],
+  // A palm alone: a bent trunk under its leaves with two nuts, as the island has sand and sea.
+  "palm-tree": [
+    d("brown", "M38 95 Q38 62 48 36 L58 38 Q52 64 56 95 Z"),
+    d("green", "M52 38 Q30 14 6 26 Q30 26 46 44 Z"),
+    d("green", "M52 38 Q74 12 96 24 Q74 26 58 44 Z"),
+    d("green", "M52 40 Q24 40 12 62 Q32 48 54 48 Z"),
+    d("green", "M54 40 Q80 40 90 60 Q72 48 52 48 Z"),
+    d("green", "M48 40 Q42 14 56 4 Q58 22 58 42 Z"),
+    c("brown", 46, 46, 5),
+    c("brown", 56, 48, 5),
+  ],
+  // A piece of a jigsaw: a knob at its top and at its right, a socket at its foot and at its left.
+  "puzzle-piece": [
+    d(
+      "purple",
+      "M16 32 L34 32 A10 10 0 1 1 50 32 L68 32 L68 50 A10 10 0 1 1 68 66 L68 84 L50 84 A10 10 0 1 0 34 84 L16 84 L16 66 A10 10 0 1 0 16 50 Z",
+    ),
+    e("shine", 58, 42, 5, 3),
+  ],
+  // A tree of leaves: one round crown on a brown trunk, as the broccoli's stalk is green and forks.
+  tree: [
+    d("brown", "M42 95 L44 54 L56 54 L58 95 Z"),
+    e("green", 50, 38, 38, 33),
+    b("brown", 50, 70, 50, 52, 5),
+    b("brown", 50, 60, 38, 48, 4),
+    b("brown", 50, 56, 62, 44, 4),
+    e("shine", 34, 24, 9, 5),
+  ],
+  // A snowman: three balls of snow, each over the one below, a hat, a carrot and arms of sticks.
+  snowman: [
+    b("brown", 36, 50, 12, 38, 3),
+    b("brown", 64, 50, 88, 38, 3),
+    c("white", 50, 76, 20),
+    c("white", 50, 50, 15),
+    c("white", 50, 28, 11),
+    r("dark", 41, 5, 18, 13, 2),
+    r("dark", 35, 16, 30, 4, 2),
+    ...eyes(50, 26, 4, 1.8),
+    d("orange", "M50 29 L63 32 L50 34 Z"),
+    r("red", 39, 37, 22, 5, 2),
+    c("dark", 50, 47, 2),
+    c("dark", 50, 55, 2),
+    c("dark", 50, 74, 2.5),
+  ],
+  // A crescent with two stars beside it, as the shape of a moon has its colour's mark and none.
+  moon: [
+    d("yellow", "M50.3 16.6 A36 36 0 1 0 77.4 65.4 A28 28 0 1 1 50.3 16.6 Z"),
+    d("yellow", polygon(78, 26, SPARK)),
+    d(
+      "yellow",
+      polygon(
+        90,
+        50,
+        SPARK.map(([radius, a]) => [radius * 0.6, a] as const),
+      ),
+    ),
+  ],
+  glasses: [
+    b("dark", 9, 46, 3, 34, 4),
+    b("dark", 91, 46, 97, 34, 4),
+    d("dark", "M43 50 Q50 40 57 50 L57 55 Q50 46 43 55 Z"),
+    c("glass", 27, 56, 17),
+    c("glass", 73, 56, 17),
+    o("dark", 27, 56, 21, 16),
+    o("dark", 73, 56, 21, 16),
+    e("shine", 21, 50, 4, 6),
+    e("shine", 67, 50, 4, 6),
+  ],
+  // A low shoe with laces on a pale sole, as the boot has a tall shaft.
+  shoe: [
+    d("red", "M10 38 L34 38 Q40 52 54 56 L80 62 Q92 66 92 78 L10 78 Z"),
+    d("blue", "M10 38 L20 38 L20 78 L10 78 Z"),
+    r("white", 8, 76, 86, 11, 5),
+    b("white", 40, 52, 48, 44, 3),
+    b("white", 49, 57, 57, 49, 3),
+    b("white", 58, 61, 66, 53, 3),
+  ],
+  // A backpack from its front: a loop to hang it by, a pocket and a strap at each side.
+  backpack: [
+    o("dark", 50, 15, 11, 6),
+    r("grey", 10, 42, 12, 40, 5),
+    r("grey", 78, 42, 12, 40, 5),
+    d("blue", "M20 42 Q20 16 50 16 Q80 16 80 42 L80 84 Q80 92 72 92 L28 92 Q20 92 20 84 Z"),
+    r("yellow", 30, 56, 40, 26, 6),
+    b("dark", 30, 44, 70, 44, 3),
+    r("dark", 46, 62, 8, 6, 2),
+  ],
+  // A ring for a finger with a stone, as the key's ring has a bit.
+  ring: [
+    o("yellow", 50, 64, 30, 22),
+    d("blue", "M36 26 L43 14 L57 14 L64 26 L50 44 Z"),
+    d("shine", "M43 14 L57 14 L50 26 Z"),
+  ],
+  // A button of four holes, each a hole through it.
+  button: [
+    d(
+      "pink",
+      [disc(50, 50, 40), disc(40, 40, 5), disc(60, 40, 5), disc(40, 60, 5), disc(60, 60, 5)].join(
+        " ",
+      ),
+    ),
+    o("shine", 50, 50, 31, 27),
+  ],
+  // An aeroplane from its side, flying left: a row of windows, a wing each side and a tail.
+  aeroplane: [
+    d("grey", "M46 42 L60 16 L68 16 L62 42 Z"),
+    d("blue", "M72 42 L88 14 L97 16 L90 50 Z"),
+    d("white", "M4 52 Q8 40 30 38 L84 38 Q96 40 96 47 Q96 58 80 60 L28 60 Q8 62 4 52 Z"),
+    d("glass", "M12 47 Q16 42 25 42 L25 48 Z"),
+    ...[36, 46, 56, 66, 76].map((x) => c("glass", x, 47, 2.6)),
+    d("grey", "M42 54 L64 88 L74 88 L62 54 Z"),
+  ],
+  // A log on its side: the rings of its cut end and the stub of a branch.
+  log: [
+    d("brown", "M62 36 L66 22 L76 22 L74 36 Z"),
+    e("tan", 71, 22, 5, 2.5),
+    d("brown", "M20 34 L82 34 Q93 34 93 52 Q93 70 82 70 L20 70 Z"),
+    e("tan", 20, 52, 12, 18),
+    e("brown", 20, 52, 7.5, 11.5),
+    e("tan", 20, 52, 4.5, 7),
+    b("tan", 42, 44, 60, 44, 2),
+    b("tan", 54, 60, 78, 60, 2),
   ],
 };
