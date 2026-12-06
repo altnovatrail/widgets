@@ -60,7 +60,9 @@ bundleInEngines("line", (on) => {
         expect(ready.result, file).toMatchObject({ kind: "line", version: 0 });
         const at = await parts();
         const ops = vector.scene.operations;
-        const tapped = ["post", "cut", "fill", "change"].some((op) => Object.hasOwn(ops, op));
+        const tapped = ["post", "cut", "fill", "change", "turn"].some((op) =>
+          Object.hasOwn(ops, op),
+        );
         for (const [id, box] of at) {
           const place = /^[0-9]+$/.test(id);
           if (
@@ -70,7 +72,8 @@ bundleInEngines("line", (on) => {
             // The frame of a gap between places is at least 12 px along the line.
             expect(Math.max(box.width, box.height), `${file}: ${id}`).toBeGreaterThanOrEqual(12);
           }
-          if ((place && tapped) || id === "forward" || id === "back" || id.startsWith("box-")) {
+          const cell = id.startsWith("box-") || id.startsWith("way-");
+          if ((place && tapped) || id === "forward" || id === "back" || cell) {
             expect(box.width, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
             expect(box.height, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
           }
@@ -290,6 +293,60 @@ bundleInEngines("line", (on) => {
         "Jon",
       ]);
       expect(await stage.locator("circle.break").count()).toBe(2);
+    },
+  );
+
+  test(
+    "marks gears by touch and keys: a gear, then its way; a refusal said; ways supposed faded and ringed",
+    slow,
+    async () => {
+      await open(named("alternation-key.json").scene);
+      const frame = await widgetFrame(tab);
+      const stage = frame.locator("svg");
+      // A way with no gear chosen says to tap a gear first.
+      await click(tab, (await parts()).get("way-clockwise"));
+      expect(await status()).toBe("Tap a gear first, then the way it turns.");
+      await click(tab, (await parts()).get("2"));
+      expect(await status()).toBe("Gear 2. Now tap the way it turns.");
+      expect(await stage.locator("circle.picked").count()).toBe(1);
+      await click(tab, (await parts()).get("way-anticlockwise"));
+      expect(await stateAt(1)).toEqual({ posts: [], turns: { "2": "anticlockwise" } });
+      expect(await stage.locator("circle.picked").count()).toBe(0);
+      expect(await stage.locator(".turn-mark").count()).toBeGreaterThan(0);
+      // The driver whose way is given is chosen as any gear, and its mark refused, the bar saying why.
+      await click(tab, (await parts()).get("1"));
+      await click(tab, (await parts()).get("way-clockwise"));
+      expect(await status()).toBe("The way this gear turns is given.");
+      // The keys: from the panel back up to the gear last tapped, along the gears, down to the
+      // panel, Enter as a tap.
+      await stage.focus();
+      await tab.keyboard.press("ArrowUp");
+      expect(await status()).toBe("Gear 1: turns clockwise, as given");
+      await tab.keyboard.press("ArrowRight");
+      await tab.keyboard.press("ArrowRight");
+      await tab.keyboard.press("Enter");
+      expect(await status()).toBe("Gear 3. Now tap the way it turns.");
+      await tab.keyboard.press("ArrowDown");
+      expect(await status()).toBe("Clockwise");
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(2)).toEqual({
+        posts: [],
+        turns: { "2": "anticlockwise", "3": "clockwise" },
+      });
+      await tab.keyboard.press("ArrowUp");
+      expect(await status()).toBe("Gear 3: marked clockwise");
+      // Undo takes the last mark back.
+      await frame.getByRole("button", { name: "Undo" }).click();
+      expect(await stateAt(3)).toEqual({ posts: [], turns: { "2": "anticlockwise" } });
+      // The fork's ways supposed by the handle: faded on every gear, the first that breaks ringed.
+      await open(named("alternation-fork.json").scene);
+      const ways = ["clockwise", "clockwise", "clockwise", "clockwise", "clockwise", "clockwise"];
+      expect(await call("suppose", { ways }, 0, 1)).toMatchObject({ result: { outcome: "done" } });
+      await stateAt(1);
+      const fork = (await widgetFrame(tab)).locator("svg");
+      expect(await fork.locator("path.turn-supposed").count()).toBe(6);
+      expect(await fork.locator("circle.break").count()).toBe(1);
+      expect((await parts()).has("2")).toBe(true);
     },
   );
 

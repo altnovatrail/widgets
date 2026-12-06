@@ -19,10 +19,14 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "alternation-bracelet-red-white.json",
   "alternation-crab-shells-from-three.json",
+  "alternation-fork.json",
+  "alternation-gear-column-like-d.json",
   "alternation-moons-stars-gaps.json",
+  "alternation-six-gears-row.json",
   "cases.json",
   "gaps-12-d2-1.json",
   "gaps-12-d4-4.json",
+  "gears-untold.json",
   "ordering-box.json",
   "ordering-brick-tower-both-ends.json",
   "ordering-drum-not-first.json",
@@ -48,8 +52,8 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  * author's page still lay such a vector, as a line with none of them. The lists are empty once the
  * drawing draws every operation of the registry and every member of the line.
  */
-export const UNDRAWN: readonly string[] = ["turn"];
-export const UNDRAWN_MEMBERS: readonly string[] = ["gears"];
+export const UNDRAWN: readonly string[] = [];
+export const UNDRAWN_MEMBERS: readonly string[] = [];
 
 /** Whether the drawing draws every operation the vector's scene allows and every member of its line. */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
@@ -76,7 +80,8 @@ const drawn = (name: string, value: unknown): boolean =>
 /**
  * What a vector draws and plays, each thing a few words: the line's shape and its members beyond
  * its size; things on its places, and their letters, by its shape; a queue's names, or else numbers
- * left out where the places lie close; the option "It cannot be told"; each operation; the goal and
+ * left out where the places lie close; the option "It cannot be told"; gears by their shape, a gear
+ * apart, a driver's way untold and the gears' looks; each operation; the goal and
  * each of its parameters; and each move the vector plays to a state — a jump by its way, a cut
  * beside posts by a stroke across the line, a supposition and a change by their forms. A vector the
  * kind does not take, or with no start, draws nothing.
@@ -96,6 +101,13 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (laid.names !== undefined) found.add("names under their pictures");
   else if (laid.labelled.includes(false)) found.add("numbers thinned");
   if (read.scene.line.untold !== null) found.add("the option untold");
+  const gears = read.scene.line.gears;
+  if (gears !== null) {
+    found.add(`gears on a ${laid.shape}`);
+    if (gears.apart.length > 0) found.add("a gear apart");
+    if (gears.way === null) found.add("a driver's way untold");
+    if (gears.looks !== null) found.add("gears' looks");
+  }
   const operations = Object.keys(members(scene.operations));
   for (const name of operations) found.add(`operation ${name}`);
   for (const [name, options] of Object.entries(members(scene.goal))) {

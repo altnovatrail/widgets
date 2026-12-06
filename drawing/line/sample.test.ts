@@ -90,18 +90,17 @@ describe("what a vector draws", () => {
     ]);
   });
 
-  test("is nothing for a vector of an operation or a member of the line not drawn yet", () => {
+  test("takes every operation and member of the line as drawn", () => {
     const queue = {
       places: 3,
       things: { ann: { picture: "girl", name: "Ann" } },
       holds: ["ann", null, null],
     };
     expect(isDrawn({ scene: { line: { places: 3 }, operations: { post: {} } } })).toBe(true);
+    // Gears and their marks, a queue's option "It cannot be told", a queue supposed, its story and
+    // its changes are drawn.
     const chain = { places: 3, gears: { driver: 1 } };
-    expect(isDrawn({ scene: { line: chain, operations: {} } })).toBe(false);
-    expect(isDrawn({ scene: { line: chain, operations: { turn: {} } } })).toBe(false);
-    expect(things(vector({ line: chain, operations: { turn: {} } })).size).toBe(0);
-    // A queue's option "It cannot be told", a queue supposed, its story and its changes are drawn.
+    expect(isDrawn({ scene: { line: chain, operations: { turn: {} } } })).toBe(true);
     expect(isDrawn({ scene: { line: { ...queue, story: [] }, operations: {} } })).toBe(true);
     expect(isDrawn({ scene: { line: queue, operations: { change: {} } } })).toBe(true);
     const untold = { ...queue, things: { ...queue.things, untold: { words: "No" } } };
@@ -131,6 +130,43 @@ describe("what a vector draws", () => {
     expect(found.has("numbers thinned")).toBe(false);
     expect(found.has("the option untold")).toBe(true);
     expect(found.has("move suppose queue")).toBe(true);
+  });
+
+  test("names gears by their shape, a gear apart, a way untold, their looks and their moves", () => {
+    const found = things({
+      scene: {
+        line: { places: 3, first: 1, vertical: true, gears: { driver: 1, apart: [2] } },
+        operations: { turn: {}, suppose: {} },
+      },
+      start: { state: { posts: [], turns: {}, supposed: null } },
+      sequences: [
+        [
+          { move: { turn: { at: 2, way: "clockwise" } }, state: {} },
+          { move: { suppose: { ways: ["clockwise", "anticlockwise", "still"] } }, state: {} },
+        ],
+      ],
+    });
+    expect([...found].filter((thing) => /gear|driver|turn|ways/.test(thing))).toEqual([
+      "line gears",
+      "gears on a upright",
+      "a gear apart",
+      "a driver's way untold",
+      "operation turn",
+      "move turn",
+      "move suppose ways",
+    ]);
+    const looks = [{ letter: "A" }, { letter: "B" }, { letter: "C" }];
+    const told = things(
+      vector({
+        line: { places: 3, first: 1, gears: { driver: 1, way: "clockwise", looks } },
+        operations: { turn: {} },
+      }),
+    );
+    expect([...told].filter((thing) => /gear|driver/.test(thing))).toEqual([
+      "line gears",
+      "gears on a row",
+      "gears' looks",
+    ]);
   });
 
   test("names a change by its form, and a queue's story", () => {

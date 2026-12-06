@@ -4,14 +4,17 @@
 // the arrows move the keys' cursor along the places; Shift with Enter cuts. On a line with Pip's box
 // a tap on a place to fill chooses it, and a tap on a thing of the box then puts the thing there,
 // or with no place chosen is the choice of the thing. On a queue that changes, the taps on its
-// places and its box are the changes', as change.ts has them. Nothing here names the DOM.
+// places and its box are the changes', as change.ts has them; on a line of gears, the taps on its
+// gears and its panel of ways are the marks', as turn.ts has them. Nothing here names the DOM.
 import { toFill } from "../../kinds/line/box.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { lastPlace, placeOn } from "../../kinds/line/line.js";
 import { cellAt } from "./box.js";
 import { changeOnBox, changeOnPlace } from "./change.js";
+import { PANEL } from "./gears.js";
 import { crossed, type Layout, nearest, type Point, type Shape } from "./layout.js";
 import type { Picture } from "./picture.js";
+import { turnOnGear, turnOnWay } from "./turn.js";
 
 /** The place a jump of the jumper lands on, or undefined where it would leave an open line. */
 export function landing(shown: Picture, way: "forward" | "back"): number | undefined {
@@ -83,9 +86,10 @@ export function cursorStep(
 export const DRIFT = 10;
 
 /**
- * The item the keys' cursor goes to on a line with Pip's box, its things counted past the places:
- * on the line as `cursorStep` has it — but a ring's Down and Up, an upright line's Right, go down
- * to the box, and a row's Right goes on from its last place into it —; in the box Left and Right
+ * The item the keys' cursor goes to on a line with Pip's box, its things counted past the places —
+ * or under gears the panel of ways, its ways counted so —: on the line as `cursorStep` has it — but
+ * a row's or a ring's Down and an upright line's Right go down to the box, a ring's Up nowhere, and
+ * a row's Right goes on from its last place into it —; in the box Left and Right
  * along it, Up back to the place the cursor left, `back`; Home and End to the ends of the line or
  * of the box, where the cursor is. Undefined for another key.
  */
@@ -129,10 +133,16 @@ export interface Tapped {
  * plays fills is chosen, and tapped again, let go, with the move a tap makes there; a thing of the
  * box goes on the place chosen, or with none is the choice of it where the scene plays choices;
  * any other place makes the move a tap makes. On a queue that changes, a tap is the changes' alone,
- * so a fill there is its handle's.
+ * so a fill there is its handle's; on a line of gears, the marks', the items past the gears the ways
+ * of the panel.
  */
 export function tapItem(shown: Picture, index: number, picked: number | undefined): Tapped {
   const places = shown.line.places;
+  if (shown.gears !== null) {
+    if (index < places) return turnOnGear(shown, shown.line.first + index, picked);
+    const way = PANEL[index - places];
+    return way === undefined ? {} : turnOnWay(shown, way, picked);
+  }
   const changing = shown.queue !== null;
   if (index >= places) {
     const thing = shown.box[index - places];
@@ -153,7 +163,8 @@ export function tapItem(shown: Picture, index: number, picked: number | undefine
 
 /**
  * What a press released means, from where it went down to where it came up on the stage, at the
- * stage's scale on the screen: a tap on a thing of the box, or on the nearest place, as `tapItem`
+ * stage's scale on the screen: a tap on a thing of the box or a way of the panel under gears, or on
+ * the nearest place, as `tapItem`
  * has it; or a stroke, which cuts the place it crosses where the scene allows cuts, and else, where
  * a tap would put a post, says how to cut. `focus` is the item's index a tap moves the keys' cursor
  * to, a thing of the box's past the places.
@@ -172,7 +183,8 @@ export function release(
       return { move: cutMove(l.spots[index]?.number as number) };
     return shown.cut && shown.post ? { cutHow: true } : {};
   }
-  const cell = l.box === undefined ? undefined : cellAt(l.box, to);
+  const panel = l.box ?? l.ways;
+  const cell = panel === undefined ? undefined : cellAt(panel, to);
   const index = cell === undefined ? nearest(l, to) : l.spots.length + cell;
   if (index === undefined) return {};
   return { ...tapItem(shown, index, picked), focus: index };

@@ -4,7 +4,8 @@
 // first place whose given thing is not the part's. Where every given thing agrees, the part goes
 // round to the place to fill, which it leaves to the learner. A queue tried lays its names faded on
 // the "?", each a whole thing with its name under it, and rings each place of the first clue it
-// breaks; the solver's showings of a queue lay names faded the same way.
+// breaks; the solver's showings of a queue lay names faded the same way. The ways supposed of a
+// line of gears ring the first gear that breaks the rule.
 import type { Thing } from "../../kinds/line/things.js";
 import { type Box, type Layout, nameOf, type Point } from "./layout.js";
 import { indexOf, type Picture } from "./picture.js";
@@ -106,6 +107,22 @@ export interface TriedLaid {
   readonly names: readonly Faded[];
   /** The rings round the places of the first clue the queue breaks, none where it keeps every clue. */
   readonly rings: readonly { readonly at: Point; readonly r: number }[];
+}
+
+/**
+ * The ring round the first gear whose way supposed breaks the rule, past its teeth as a ring round a
+ * thing is past the thing; none where no ways are supposed or every gear keeps the rule. The ways
+ * themselves lie faded on the gears' hubs, as gears.ts draws them.
+ */
+export function waysBreak(
+  shown: Picture,
+  l: Layout,
+): { readonly at: Point; readonly r: number } | undefined {
+  const breaks = shown.gears?.supposed?.breaks ?? null;
+  const spot = breaks === null ? undefined : l.spots[indexOf(shown.line, breaks)];
+  return spot === undefined || l.gear === undefined
+    ? undefined
+    : { at: spot.at, r: l.gear.outer + BREAK_OUT };
 }
 
 /** Where a queue tried lies on the stage: nothing where none is tried. */

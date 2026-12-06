@@ -2,12 +2,13 @@
 // line, its places and numbers, the things on them, the posts and the gaps between them, the cuts,
 // the jumper and the stretch a goal asks, a notebook's letters under a row of things, a queue's
 // names under their pictures and the option "It cannot be told" in Pip's box, the part supposed
-// and where it breaks, the queue tried and the clue it breaks, the jumps' buttons and the button
-// of leaving a queue; the learner's taps, strokes and keys as moves; and the marks of the tutor, a
-// lesson's step and the solver, with the posts or the gaps counted, the copies and the answer
-// of a row's rule, and the answer and a step of a queue. What lies where and what a touch means is
-// worked out in layout.ts, picture.ts, thing.ts, gesture.ts, change.ts, showing.ts, rule.ts,
-// letters.ts, suppose.ts and told.ts; this module lays it and listens. The only motion is the
+// and where it breaks, the queue tried and the clue it breaks, a line of gears with its panel of
+// ways and the ways supposed, the jumps' buttons and the button of leaving a queue; the learner's
+// taps, strokes and keys as moves; and the marks of the tutor, a lesson's step and the solver, with
+// the posts or the gaps counted, the copies and the answer of a row's rule, and the answer and a
+// step of a queue. What lies where and what a touch means is worked out in layout.ts, picture.ts,
+// thing.ts, gesture.ts, change.ts, turn.ts, gears.ts, showing.ts, rule.ts, letters.ts, suppose.ts
+// and told.ts; this module lays it and listens. The only motion is the
 // jumper's hop, frame by frame while it runs.
 
 import type { Way } from "../../kinds/line/gears.js";
@@ -60,11 +61,13 @@ import {
 import { lettersLaid } from "./letters.js";
 import {
   counterText,
+  gearName,
   indexOf,
   itemId,
   itemLabel,
   jumps,
   type Picture,
+  pastPlaces,
   picture,
   placeLabel,
   raised,
@@ -82,7 +85,7 @@ import {
   stageMarks,
   type Told,
 } from "./showing.js";
-import { supposedLaid, triedLaid } from "./suppose.js";
+import { supposedLaid, triedLaid, waysBreak } from "./suppose.js";
 import { type Language, language, refusal, stepLine, text } from "./text.js";
 import { heldFigures, placed, thingFigures } from "./thing.js";
 import { toldLaid } from "./told.js";
@@ -426,7 +429,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   #play(move: Move): void {
     this.#bar?.say("");
     const taken = this.#surface.play(move);
-    if (!taken.ok) this.#bar?.say(refusal(taken.reason, this.#lang));
+    if (!taken.ok) {
+      this.#bar?.say(refusal(taken.reason, this.#lang, (this.#shown?.gears ?? null) !== null));
+    }
   }
 
   #point(event: PointerEvent): Point {
@@ -463,7 +468,10 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     if (meant.picked !== undefined) {
       this.#picked = meant.picked ?? undefined;
       const name = chosenName(shown, this.#picked);
-      if (name !== undefined) {
+      if (shown.gears !== null && meant.picked !== null) {
+        const gear = gearName(shown.gears, shown.line.first, meant.picked, this.#lang);
+        this.#bar?.say(said.gearChosen(gear));
+      } else if (name !== undefined) {
         this.#bar?.say(said.nameChosen(nameOf(shown.line.things.get(name)) ?? name));
       } else if (meant.picked !== null) {
         this.#bar?.say(said.picked(placeLabel(shown, meant.picked, this.#lang)));
@@ -473,7 +481,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#lay();
     }
     if (meant.move !== undefined) this.#play(meant.move);
-    else if (meant.pickFirst) this.#bar?.say(said.pickFirst);
+    else if (meant.pickFirst)
+      this.#bar?.say(shown.gears === null ? said.pickFirst : said.gearFirst);
   }
 
   #key(event: KeyboardEvent): void {
@@ -484,7 +493,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const places = l.spots.length;
     if (this.#focus < places) this.#back = this.#focus;
     const to = bare
-      ? itemStep(l.shape, places, shown.box.length, this.#focus, event.key, this.#back)
+      ? itemStep(l.shape, places, pastPlaces(shown), this.#focus, event.key, this.#back)
       : undefined;
     if (to !== undefined) {
       event.preventDefault();
@@ -585,6 +594,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         ...(does === undefined ? [] : [said.enter(does)]),
         ...(shown.post && shown.cut ? [said.shiftCut] : []),
         ...(shown.queue !== null ? [said.changeKeys] : shown.box.length > 0 ? [said.boxKeys] : []),
+        ...(shown.gears !== null && shown.turn ? [said.gearKeys] : []),
       ].join(" "),
     );
     svg.setAttribute("width", String(l.width));
@@ -632,7 +642,10 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     if (shown.gears !== null && l.gear !== undefined) {
       const picked = l.spots.find((spot) => spot.number === this.#picked);
       if (picked !== undefined) out.push(this.#circle("picked", picked.at, l.thing / 2 + 4));
-      out.push(...this.#gears(shown, l), ...this.#rings(laid));
+      out.push(...this.#gears(shown, l));
+      const breaks = waysBreak(shown, l);
+      if (breaks !== undefined) out.push(this.#circle("break", breaks.at, breaks.r));
+      out.push(...this.#rings(laid));
       this.#jumper = undefined;
       return out;
     }

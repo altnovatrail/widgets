@@ -179,9 +179,9 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose, as a fork of a lesson does by its option, the form the line takes. On a queue whose clues place names hidden on its \"?\", which names stand there: they are laid faded on the \"?\", and the places of the first clue, in the statement's order, that they break are ringed; refused on a queue that names no hidden name once on each \"?\", or a name the box hides on none. Else which part the row repeats: the part is laid small at the corner of each thing the line gives, from its first place on, and the first place whose thing differs is ringed; where none does, it goes round to the place to fill, which it leaves empty; refused on a part of no things or more than four, or a thing the line lacks. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose. The learner can undo it.",
+      "description": "Suppose, as a lesson's fork does by its option, the form the line takes. On gears, each gear's way, the driver's too: laid faded on the gears, the first gear out from the driver whose way breaks the rule ringed — touching gears turn opposite ways, a gear nothing turns stands still —; refused unless it names a way for each gear. On a queue with names hidden on its \"?\", the names there: laid faded on the \"?\", the places of the first clue they break ringed; refused unless each hidden name stands once on a \"?\". Else the part the row repeats: laid small at the corner of each thing the line gives, from its first place, the first place whose thing differs ringed, or where none does, round to the place to fill, left empty; refused on a part of no things or over four, or a thing the line lacks. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose. The learner can undo it.",
       "inputSchema": {
-        "description": "The part supposed, or the queue.",
+        "description": "The part supposed, the queue, or the gears' ways.",
         "type": "object",
         "properties": {
           "part": {
@@ -208,6 +208,17 @@
             "minItems": 1,
             "maxItems": 10,
             "uniqueItems": true
+          },
+          "ways": {
+            "description": "A way for each gear, one for each of the line's places, from its first place on, the driver's among them.",
+            "type": "array",
+            "items": {
+              "description": "A gear's way.",
+              "type": "string",
+              "enum": ["clockwise", "anticlockwise", "still"]
+            },
+            "minItems": 1,
+            "maxItems": 101
           }
         },
         "oneOf": [
@@ -226,6 +237,14 @@
               }
             },
             "required": ["queue"]
+          },
+          {
+            "properties": {
+              "ways": {
+                "description": "The gears' ways supposed."
+              }
+            },
+            "required": ["ways"]
           }
         ],
         "unevaluatedProperties": false
@@ -284,6 +303,30 @@
             "required": ["joins"]
           }
         ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "turn",
+      "description": "Mark the way a gear of the line turns, in place of the way marked before, as the learner would by a tap on the gear and then on a way of the panel: clockwise, anticlockwise, or still where nothing turns it. The mark lies on the gear's hub. Only where the scene lets the learner mark the gears; refused on the driver whose way the scene gives, or where the line has no such gear. The learner can undo it.",
+      "inputSchema": {
+        "description": "The gear and its way.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The gear, by its place's number, as the line numbers its places from its first number on.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "way": {
+            "description": "\"clockwise\", \"anticlockwise\", or \"still\" for a gear that does not turn: its part on the panel is \"way-<way>\".",
+            "type": "string",
+            "enum": ["clockwise", "anticlockwise", "still"]
+          }
+        },
+        "required": ["at", "way"],
         "unevaluatedProperties": false
       },
       "class": "solve"

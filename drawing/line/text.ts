@@ -37,6 +37,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-thing": "The line has no such thing.",
     untold: "That answer goes on no place.",
     "no-queue": "Suppose every hidden name once, one on each question mark.",
+    "no-ways": "Suppose a way for each gear.",
     "not-hidden": "That is no name hidden in Pip's box.",
     "not-a-change": "A name leaves, joins or passes the one just in front.",
     "not-in-queue": "That name is not in the line.",
@@ -59,6 +60,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-thing": "Такой вещи на линии нет.",
     untold: "Этот ответ не ставят на место.",
     "no-queue": "Каждое спрятанное имя — один раз, по одному на знак вопроса.",
+    "no-ways": "Догадка — направление для каждой шестерни.",
     "not-hidden": "Такого спрятанного имени в коробке Пипа нет.",
     "not-a-change": "Имя уходит, встаёт в конец или обгоняет того, кто прямо перед ним.",
     "not-in-queue": "Этого имени нет в очереди.",
@@ -158,6 +160,12 @@ const words = {
     marked: (way: string) => `marked ${way}`,
     apart: "does not touch the next",
     ways: "The ways a gear turns",
+    gearChosen: (gear: string) => `${gear}. Now tap the way it turns.`,
+    gearFirst: "Tap a gear first, then the way it turns.",
+    gearKeys:
+      "The arrows go on past the gears to the ways they turn. Enter on a gear chooses it, and on a way marks it.",
+    supposedWay: (way: string) => `supposed ${way}`,
+    breaksRule: "the ways supposed break the rule here",
   },
   ru: {
     undo: "Отменить",
@@ -223,6 +231,12 @@ const words = {
     marked: (way: string) => `отмечено: ${way}`,
     apart: "не касается следующей",
     ways: "Как крутится шестерня",
+    gearChosen: (gear: string) => `${gear}. Теперь нажмите, как она крутится.`,
+    gearFirst: "Сначала нажмите шестерню, потом — как она крутится.",
+    gearKeys:
+      "Стрелки ведут дальше шестерён к тому, как они крутятся. Enter на шестерне выбирает её, а на направлении отмечает его.",
+    supposedWay: (way: string) => `догадка: ${way}`,
+    breaksRule: "догадка здесь нарушает правило",
   },
 };
 
@@ -233,9 +247,24 @@ export function text(lang: Language): Words {
   return words[lang];
 }
 
-/** What the drawing says of a move the rules refused, by its short code. */
-export function refusal(reason: string, lang: Language): string {
-  return reasons[lang][reason] ?? words[lang].refused;
+// What a mark of a gear's way is refused for, where a code says otherwise on a line of things.
+const gearReasons: Record<Language, Record<string, string>> = {
+  en: {
+    "no-place": "There is no such gear.",
+    given: "The way this gear turns is given.",
+    "not-a-way": "A gear turns clockwise, anticlockwise or not at all.",
+  },
+  ru: {
+    "no-place": "Такой шестерни нет.",
+    given: "Как крутится эта шестерня, уже дано.",
+    "not-a-way": "Шестерня крутится по часовой стрелке, против неё или не крутится.",
+  },
+};
+
+/** What the drawing says of a move the rules refused, by its short code, on a line of gears or not. */
+export function refusal(reason: string, lang: Language, gears = false): string {
+  const own = gears ? gearReasons[lang][reason] : undefined;
+  return own ?? reasons[lang][reason] ?? words[lang].refused;
 }
 
 /** A counter's name, the code itself for a counter the words lack. */

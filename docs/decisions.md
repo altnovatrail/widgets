@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R106.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R107.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2303,3 +2303,23 @@
 - tiles on `line` — a tile has two halves and turns, and a third of the tasks compare tiles apart.
 
 — *Consequence:* `kinds/cards/scene.ts`; `kinds/cards/tiles.ts`; `kinds/cards/tiles.test.ts`; `kinds/cards/counts.ts`; `kinds/cards/goal.ts`; `kinds/cards/kind.ts`; `kinds/cards/parts.ts`; `kinds/cards/schema.ts`; `kinds/cards/cards.schema.json`; `kinds/cards/vectors/dominoes-*.json`; `kinds/cards/vectors/lesson-dominoes-*.json`; `drawing/cards/sample.ts`; `drawing/cards/showing.ts`; `drawing/cards/layout.test.ts`; `docs/architecture.md`.
+
+## Marks of gears by touch of `line`
+
+**R106. On a scene that allows `turn`, a tap on a gear chooses it on the marks' violet disc and a tap then on a way of the panel marks that way on it, the gear let go; the gear chosen tapped again is let go, another chosen in its stead, and a way tapped with none chosen is word to tap a gear first. The driver whose way is given is chosen as any gear and its mark refused by the rules, `given`, said in a gear's words. The keys are Pip's box's: the arrows along the gears, a row's Down and a column's Right to the panel, Up back, Enter or Space as a tap. A supposition of the ways lays each way on its gear's hub as a mark is drawn, in the ink at half opacity, where no way is marked, and rings the first gear that breaks the rule red, 3 px past its tips. The handles `turn {at, way}` and `suppose {ways}` are of the class `solve`.**
+- **One gear chosen.** The drawing keeps one place chosen, as for a fill and a change; the way's tap is the move, so a gear's mark is two taps, as the brief's step 4 has them, and the cursor and the disc show which gear the next way goes on.
+- **The rules judge.** The driver given is chosen as any other gear and its way's tap is made and refused, the bar saying why, as a tap in front of the first of a queue is: the child learns that the driver's way is told, where a tap that did nothing would teach nothing.
+- **A mark over a supposition.** A gear the learner marked keeps its mark on its hub while the ways are supposed, its label saying both; the lesson supposes on a position with no marks, so the two meet only where the tutor plays them together.
+- **The keys of a column.** Up and Down go along a column, so its Right goes down to the panel, as an upright line's goes to Pip's box; a row's Down goes there, as the brief says.
+
+— *Why:* spec's brief of the lesson of alternation asks a tap on a gear, on a disc of the marks' violet, the bar saying the gear and that a way comes next, then a tap on a way that marks it, the way with no gear chosen word to tap a gear first, the chosen gear tapped again let go, the driver given refused `given`, the keys as Pip's box, and for the fork each way faded on its gear and the first gear that breaks the rule ringed. Marks and refusals said by their codes keep the drawing from judging, as for every move of the kind. The faded way on the hub is where the mark goes, so the fork's option reads as the marks the child makes after it; two signs on one hub at a phone's pitch would not read, and the mark is the learner's. The handles come here, not with the lesson, since the handles' tests play every scene vector's moves, and a fork's supposition has no tap: without them the vectors of gears could not leave the list of what is not drawn.
+
+— *Rejected:*
+- a tap on the driver given doing nothing — the child learns nothing of why it takes no mark;
+- the gear kept chosen after its mark, for the next way — a second tap on a way would change the mark the child just made, and the brief's step 4 marks each gear once in turn;
+- the way first, then the gear — the brief names the gear first, and the disc shows where the mark goes;
+- the way supposed small beside the gear, as a part supposed stands at a thing's corner — the teeth fill the room round a gear, and the brief lays the way on the gear;
+- both the mark and the way supposed on one hub — two arrows in a hub 23 px across at a phone's pitch;
+- a column's Down to the panel — Up and Down go along a column, and its first gear is lowest.
+
+— *Consequence:* `drawing/line/turn.ts`; `drawing/line/turn.test.ts`; `drawing/line/gesture.ts`; `drawing/line/box.ts`; `drawing/line/gears.ts`; `drawing/line/picture.ts`; `drawing/line/suppose.ts`; `drawing/line/showing.ts`; `drawing/line/text.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/style.css`; `drawing/line/handles.ts`; `drawing/line/handles.test.ts`; `drawing/line/sample.ts`; `drawing/line/sample.test.ts`; `drawing/line/play.engines.ts`; `drawing/line/engines.test.ts`; `kinds/line/line.handles.json`; `docs/architecture.md`.

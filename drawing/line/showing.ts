@@ -5,6 +5,7 @@
 // the line. The drawing lays them; the shell decides who may ask.
 
 import { queueIn } from "../../kinds/line/change.js";
+import { type Way, wayPart, ways } from "../../kinds/line/gears.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { isPlace, type State } from "../../kinds/line/line.js";
 import type { PatternOptions } from "../../kinds/line/pattern.js";
@@ -89,7 +90,8 @@ export interface Told {
  * choice the thing; for a change, from the queue it is played from — the state laid, or the one
  * given —, the name's place and the place just in front of it for a pass, the name's place for a
  * leaving, and the first empty place behind the queue and the name's thing of the box for a
- * joining — so a move's mark goes where a tap or a key plays it.
+ * joining; for a mark of a gear's way the gear and the way of the panel — so a move's mark goes
+ * where a tap or a key plays it.
  */
 export function moveParts(
   shown: Picture,
@@ -106,11 +108,21 @@ export function moveParts(
   const inBox = (thing: unknown) =>
     typeof thing === "string" && shown.box.includes(thing) ? [boxPart(thing)] : [];
   if (Object.hasOwn(move, "choose")) return inBox(move.choose);
+  if (Object.hasOwn(move, "turn")) return turnParts(shown, move.turn);
   const inner = (move.post ?? move.cut ?? move.fill) as
     | { readonly at?: unknown; readonly thing?: unknown }
     | undefined;
   const place = isPlace(shown.line, inner?.at) ? [String(inner.at)] : [];
   return Object.hasOwn(move, "fill") ? [...place, ...inBox(inner?.thing)] : place;
+}
+
+/** The parts of a mark of a gear's way: the gear, where the line has it, and the way's cell. */
+function turnParts(shown: Picture, turn: unknown): readonly string[] {
+  const { at, way } = (turn ?? {}) as { readonly at?: unknown; readonly way?: unknown };
+  return [
+    ...(isPlace(shown.line, at) ? [String(at)] : []),
+    ...(ways.includes(way as Way) ? [wayPart(way as Way)] : []),
+  ];
 }
 
 /** The parts of a change of the queue, played from the queue laid or a state given. */

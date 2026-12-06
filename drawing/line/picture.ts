@@ -1,10 +1,11 @@
 // What the drawing of line shows, worked out from the scene and the state alone: the posts, the
 // gaps between neighbouring posts, the cuts, the jumper with its start, the stretch a goal asks
 // posts on, the counters with the values a goal asks of them, what each place holds where the
-// line has things — on a queue that changes, the queue the state keeps —, and the part or the
-// queue supposed with what it gives; and the parts the stage lays — each place, each gap and the
-// jumper —, their IDs, labels, looks and boxes, a line of things its gaps between neighbouring
-// places and Pip's box with each of its things too. Nothing here names the DOM.
+// line has things — on a queue that changes, the queue the state keeps —, the part, the queue or
+// the gears' ways supposed with what it gives; and the parts the stage lays — each place, each gap
+// and the jumper —, their IDs, labels, looks and boxes, a line of things its gaps between
+// neighbouring places and Pip's box with each of its things too, a line of gears its panel of ways
+// with each way. Nothing here names the DOM.
 
 import { chosenOf, filledOf, thingAt } from "../../kinds/line/box.js";
 import { queueIn } from "../../kinds/line/change.js";
@@ -26,6 +27,7 @@ import {
 } from "../../kinds/line/suppose.js";
 import type { Held } from "../../kinds/line/things.js";
 import { type GearsOptions, marksOf } from "../../kinds/line/turn.js";
+import { supposedWaysOf, type WaysSupposition, waysSupposition } from "../../kinds/line/ways.js";
 import { thingCentre } from "./box.js";
 import { PANEL, panelPart, WAYS } from "./gears.js";
 import {
@@ -89,26 +91,35 @@ export interface Picture {
   readonly queue: Queued | null;
   /** The line's gears with the ways marked on them, or null where the line has none. */
   readonly gears: GearsShown | null;
+  /** Whether the scene lets the learner mark the way a gear turns. */
+  readonly turn: boolean;
 }
 
-/** A line's gears as a state shows them: the ways marked, and the gear a goal asks the way of. */
+/**
+ * A line's gears as a state shows them: the ways marked, the gear a goal asks the way of, and the
+ * ways supposed with the first gear that breaks the rule.
+ */
 export interface GearsShown {
   readonly gears: Gears;
   readonly marks: ReadonlyMap<number, Way>;
   /** The place of the gear whose way the goal asks, its "?" on its hub; null where none is asked. */
   readonly asked: number | null;
+  /** The ways supposed last, or null where none are. */
+  readonly supposed: WaysSupposition | null;
 }
 
 /** The gears of a scene at a state, or null where its line has none. */
-function gearsShown(scene: Scene, state: State): GearsShown | null {
+function gearsShown(scene: Scene, state: State, supposing: boolean): GearsShown | null {
   const gears = scene.line.gears;
   if (gears === null) return null;
   const goal = scene.goal;
   const options = goal?.goal.name === "gears" ? (goal.options as GearsOptions) : undefined;
+  const ways = supposing ? supposedWaysOf(scene.line, state) : null;
   return {
     gears,
     marks: marksOf(scene.line, state),
     asked: options !== undefined && "way" in options ? options.way : null,
+    supposed: ways === null ? null : waysSupposition(scene.line, ways),
   };
 }
 
@@ -205,7 +216,8 @@ export function picture(scene: Scene, state: State): Picture {
     tried: queue === null ? null : queueSupposition(line, queue),
     queue:
       run === undefined || names === undefined ? null : { front: run.front, names, room: run.room },
-    gears: gearsShown(scene, state),
+    gears: gearsShown(scene, state, named.has("suppose")),
+    turn: named.has("turn"),
   };
 }
 
@@ -219,18 +231,33 @@ export const boxPart = (thing: string): string => `box-${thing}`;
 export const raised = (shown: Picture): boolean =>
   shown.post || shown.cut || shown.jumper !== undefined || shown.line.posts.length > 0;
 
-/** The part of an item of the keys' sequence: a place by its index, or past them a thing of the box. */
+/**
+ * How many items of the keys' sequence lie past the places: the ways of the panel under a line of
+ * gears where the scene lets the learner mark them, none under gears that take no mark, else the
+ * things of Pip's box.
+ */
+export const pastPlaces = (shown: Picture): number => {
+  if (shown.gears === null) return shown.box.length;
+  return shown.turn ? PANEL.length : 0;
+};
+
+/**
+ * The part of an item of the keys' sequence: a place by its index, or past them a thing of the box,
+ * or under gears a way of the panel.
+ */
 export function itemId(shown: Picture, index: number): string {
   const places = shown.line.places;
-  return index < places
-    ? String(shown.line.first + index)
-    : boxPart(shown.box[index - places] as string);
+  if (index < places) return String(shown.line.first + index);
+  return shown.gears === null
+    ? boxPart(shown.box[index - places] as string)
+    : panelPart(index - places);
 }
 
 /** The label of an item of the keys' sequence, as its part has it. */
 export function itemLabel(shown: Picture, index: number, lang: Language): string {
   const places = shown.line.places;
   if (index < places) return placeLabel(shown, shown.line.first + index, lang);
+  if (shown.gears !== null) return wayName(PANEL[index - places] as Way, lang, true);
   const thing = shown.box[index - places] as string;
   const name = heldName(thing, shown.line.things, lang, shown.line.untold);
   return text(lang).boxThing(name, shown.chosen === thing);
@@ -267,22 +294,30 @@ export function placeLabel(shown: Picture, place: number, lang: Language): strin
   return what.length === 0 ? said.place(place) : `${said.place(place)}: ${what.join(", ")}`;
 }
 
+/** A gear's name: "Gear" and its letter, or its place's number where the gears have no letters. */
+export const gearName = (shown: GearsShown, first: number, place: number, lang: Language): string =>
+  text(lang).gear(shown.gears.looks?.[place - first]?.letter ?? String(place));
+
 /**
  * A gear's label: its letter, or its place's number where the gears have no letters, its colour,
  * and what the gear does — the driver's way given, or that it turns the others; that its way is
- * asked; the way marked on it; that it does not touch the next.
+ * asked; the way marked on it; the way supposed and whether it breaks the rule there; that it does
+ * not touch the next.
  */
 export function gearLabel(shown: GearsShown, first: number, place: number, lang: Language): string {
   const said = text(lang);
-  const { gears, marks } = shown;
+  const { gears, marks, supposed } = shown;
   const look = gears.looks?.[place - first];
-  const name = said.gear(look?.letter ?? String(place));
+  const name = gearName(shown, first, place, lang);
+  const way = supposed?.laid[place - first]?.way;
   const what = [
     ...(gears.driver === place
       ? [gears.way === null ? said.drives : said.driven(wayName(gears.way, lang))]
       : []),
     ...(shown.asked === place ? [said.wayAsked] : []),
     ...(marks.has(place) ? [said.marked(wayName(marks.get(place) as Way, lang))] : []),
+    ...(way === undefined ? [] : [said.supposedWay(wayName(way, lang))]),
+    ...(supposed?.breaks === place ? [said.breaksRule] : []),
     ...(gears.apart.includes(place) ? [said.apart] : []),
   ];
   const named = look?.color === undefined ? name : `${name}, ${gearColour(look.color, lang)}`;
@@ -313,7 +348,11 @@ function supposedSaid(shown: Picture, place: number, lang: Language): string[] {
 
 /** What a place shows, as text: a part changed where it differs. */
 function placeLook(shown: Picture, place: number): string {
-  if (shown.gears !== null) return shown.gears.marks.get(place) ?? "";
+  const gears = shown.gears;
+  if (gears !== null) {
+    const shows = [gears.marks.get(place) ?? "", gears.supposed?.breaks === place ? "break" : ""];
+    return shows.filter((what) => what !== "").join(" ");
+  }
   const shows = [
     shown.posts.includes(place) ? "post" : "",
     shown.cuts.includes(place) ? "cut" : "",

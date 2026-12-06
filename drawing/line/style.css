@@ -464,6 +464,20 @@ body {
 .turn-mark-head {
   fill: var(--violet);
 }
+/* A way supposed, where no way is marked, faded in the ink on the gear's hub, as a queue tried is. */
+.turn-supposed {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.turn-supposed-head {
+  fill: var(--ink);
+}
+.turn-supposed,
+.turn-supposed-head {
+  opacity: 0.5;
+}
 /* A gear's colour is a thing's paint; a white gear keeps the ink edge every gear has. */
 .gear .p-red {
   fill: var(--thing-red);

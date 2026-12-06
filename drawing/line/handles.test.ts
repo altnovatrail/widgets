@@ -6,9 +6,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
+import { ways as gearWays } from "../../kinds/line/gears.ts";
 import type { Move, Scene } from "../../kinds/line/kind.ts";
 import file from "../../kinds/line/line.handles.json" with { type: "json" };
-import type { State } from "../../kinds/line/line.ts";
+import { maxPlaces, type State } from "../../kinds/line/line.ts";
 import { maxPart, type PatternOptions } from "../../kinds/line/pattern.ts";
 import { registry } from "../../kinds/line/registry.ts";
 import { changeForms } from "../../kinds/line/story.ts";
@@ -134,7 +135,7 @@ describe("the arguments of the handles of line", () => {
     const defs = kindSchema.$defs as { place: { minimum: number; maximum: number } };
     const argument = (handle: string, name: string) =>
       (specs.find((h) => h.name === handle)?.inputSchema.properties as Node | undefined)?.[name];
-    for (const name of ["post", "cut", "fill"]) {
+    for (const name of ["post", "cut", "fill", "turn"]) {
       expect(argument(name, "at"), name).toMatchObject({
         type: "integer",
         minimum: defs.place.minimum,
@@ -167,6 +168,13 @@ describe("the arguments of the handles of line", () => {
       uniqueItems: true,
     });
     expect(queue.items).toMatchObject({ pattern: id.pattern, maxLength: id.maxLength });
+    // A gear's way marked and the gears' ways supposed, by the ways the kind's gears turn, a way for
+    // each of at most the line's places.
+    const way = { type: "string", enum: [...gearWays] };
+    expect(argument("turn", "way")).toMatchObject(way);
+    const supposedWays = argument("suppose", "ways") as Node;
+    expect(supposedWays).toMatchObject({ type: "array", minItems: 1, maxItems: maxPlaces });
+    expect(supposedWays.items).toMatchObject(way);
     // A change names a name by its thing's ID, by each form of a change the kind's story takes.
     for (const form of changeForms) {
       expect(argument("change", form), form).toMatchObject({
@@ -212,6 +220,34 @@ describe("the arguments of the handles of line", () => {
     });
   });
 
+  test("takes the gears' ways supposed and a gear's way marked, the rules refusing their own", async () => {
+    const widget = await opened({ scene: sceneOf("alternation-fork"), mode: "grown_up" });
+    const ways: Json = {
+      ways: ["clockwise", "anticlockwise", "clockwise", "still", "still", "still"],
+    };
+    expect(await widget.call("suppose", ways, 0)).toMatchObject({ outcome: "done" });
+    expect(await widget.call("suppose", { ways: ["clockwise"] }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "no-ways",
+    });
+    expect(await widget.call("suppose", { ...ways, part: ["red"] }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await widget.call("turn", { at: 2, way: "anticlockwise" }, 1)).toMatchObject({
+      outcome: "done",
+      state: { posts: [], turns: { "2": "anticlockwise" }, supposed: ways },
+    });
+    expect(await widget.call("turn", { at: 1, way: "clockwise" }, 2)).toMatchObject({
+      outcome: "refused",
+      reason: "given",
+    });
+    expect(await widget.call("turn", { at: 2, way: "back" }, 2)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+  });
+
   test("has a handle for the moves of every operation of the registry", () => {
     const moved = new Set(
       vectors.flatMap(({ vector }) =>
@@ -248,6 +284,7 @@ describe("the handles of line through the shell", () => {
       choose: { thing: "red" },
       suppose: { part: ["red"] },
       change: { passes: "red" },
+      turn: { at: 2, way: "clockwise" },
       show_count: { of: "gaps" },
       show_step: { n: 1 },
     };

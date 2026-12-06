@@ -150,8 +150,11 @@ export function untoldLines(
   }));
 }
 
-/** The thing of the box whose cell holds a point on the stage, by its index; none where none does. */
-export function cellAt(laid: BoxLaid, p: Point): number | undefined {
+/**
+ * The cell of a row of cells — the things of the box, or the ways of the panel under gears — that
+ * holds a point on the stage, by its index; none where none does.
+ */
+export function cellAt(laid: { readonly cells: readonly Box[] }, p: Point): number | undefined {
   const index = laid.cells.findIndex(
     (c) => p.x >= c.x && p.x <= c.x + c.width && p.y >= c.y && p.y <= c.y + c.height,
   );
