@@ -29,7 +29,7 @@ const vectorsOf = (kind: string): string[] =>
 describe("the manifest", () => {
   test("package.json gives the entry points of the cores and of every kind, and no dependency", () => {
     expect(
-      manifestProblems(manifest, ["balance", "cards", "cells", "expr", "line", "solids"]),
+      manifestProblems(manifest, ["balance", "cards", "cells", "expr", "line", "logic", "solids"]),
     ).toEqual([]);
   });
 
@@ -51,7 +51,16 @@ describe("the manifest", () => {
 
   test("a kind's folder without its entry points is a problem", () => {
     expect(
-      manifestProblems(manifest, ["balance", "cards", "cells", "dial", "expr", "line", "solids"]),
+      manifestProblems(manifest, [
+        "balance",
+        "cards",
+        "cells",
+        "dial",
+        "expr",
+        "line",
+        "logic",
+        "solids",
+      ]),
     ).toEqual([
       'exports["./kinds/dial"] is undefined, not {"types":"./lib/kinds/dial/index.d.ts","default":"./lib/kinds/dial/index.js"}',
       'exports["./kinds/dial/dial.schema.json"] is undefined, not "./kinds/dial/dial.schema.json"',
@@ -214,6 +223,15 @@ describe("the form of a key", () => {
     }
   });
 
+  test("a part of the box or untold, as the kind logic declares it", () => {
+    const schema = tree.json("kinds/logic/logic.schema.json") as { $defs: { key: unknown } };
+    for (const key of [["box-remy"], "untold"])
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
+    for (const key of [2, "unreachable", ["box-remy", "box-kit"], ["remy"]]) {
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+  });
+
   test("a told answer or untold, as a kind on the core of constraints declares it", () => {
     const form = { oneOf: [searchKeySchema, { $ref: "#/$defs/part" }, untoldKeySchema] };
     for (const key of [2, "a1", "untold", "unreachable"])
@@ -262,6 +280,14 @@ describe("the consumer", () => {
       vectors: () => ["rules-machine-what-went-in.json", "rules-machine-lost-sticker.json"],
     };
     expect(await consumerProblems(["expr"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give logic, and prove its keys of a part and untold", async () => {
+    const two = {
+      ...tree,
+      vectors: () => ["who-has-what-pets-parrot.json", "who-has-what-treats-undecided.json"],
+    };
+    expect(await consumerProblems(["logic"], two)).toEqual([]);
   });
 
   test("an entry point that does not load, a kind without its limits, a schema without $id and a kind with no handle or no vector are problems", async () => {

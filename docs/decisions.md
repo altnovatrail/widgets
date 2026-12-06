@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R120.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R121.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2604,3 +2604,24 @@
 - the box's moves played in the engines by handles of this task — the handles of the rows come with the solver's showings, by the brief's handles, in one file.
 
 — *Consequence:* `drawing/balance/rows.ts`; `drawing/balance/rows.test.ts`; `drawing/balance/rowShowing.ts`; `drawing/balance/rowShowing.test.ts`; `drawing/balance/rowGesture.ts`; `drawing/balance/gesture.ts`; `drawing/balance/gesture.test.ts`; `drawing/balance/layout.ts`; `drawing/balance/layout.test.ts`; `drawing/balance/picture.ts`; `drawing/balance/picture.test.ts`; `drawing/balance/showing.ts`; `drawing/balance/text.ts`; `drawing/balance/style.css`; `drawing/balance/balanceDrawing.ts`; `drawing/balance/sample.ts`; `drawing/balance/sample.test.ts`; `drawing/balance/play.engines.ts`; `drawing/balance/engines.test.ts`; `drawing/balance/handles.test.ts`; `drawing/line/thing.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## The kind `logic`
+
+**R120. The kind `logic` is a scene of its own, read by `kinds/logic/scene.ts` with no registry and no solver: two groups of 2 to 4 members, `who`, names, and `what`, things by `line`'s looks, matched one to one; `given` pairs; 1 to 4 clues, `has` or `not` a thing; `table`; Pip's box of members of one group and the words of its options `untold` and `none` under `words`; `operations.fill {into}`; and the goal `match`, `whose` or `what`. `kinds/logic/match.ts` makes the match a problem of the core of constraints — a variable for each name, its values the things, `in` for a pair given and a clue `has`, `out` for `not`, `distinct` for each pair of names — and asks it with `tell`: the key is the answer's part of the box, its witness the steps, or `untold`, its witness two matches. The moves are `choose`, the item itself, which every scene plays, and `fill {at, thing}`, the slot by its member's ID and a member of the box, one to one; the state is `pairs`, by name, and `chosen`. A thing's picture is of the set of `cells` and the cupcake and the lollipop. The limits are `line`'s. The schema is 1.0.**
+
+- **A state meets the goal** where the item chosen is the answer, or, the answer told, where every name has its thing, given or filled, and every clue holds, unless "It cannot be told" is chosen: that option chosen is the learner's answer whatever else the state holds, as on `line`, and meets an untold answer alone; `none` never meets.
+- **What the reading refuses** beyond the schema: groups of two sizes, an ID in both groups, a pair given or a clue of a member the groups lack, a thing given twice, a clue's ID twice, a box of both groups or of a member the groups lack, a fill into the box's own group, and with a goal clues no match fits and a box that lacks the answer.
+
+— *Why:* spec's brief of the lesson who has what sets out the scene, the moves and the goal; a scene of its own, as `expr`'s, keeps the reading apart from the core, so that a module of show handles that reads it reaches no solver, as `line`'s queue does. A pair of names as one `distinct` makes a step read as the cross a child puts down a column once another name has the tick there, as `line`'s queue reads it. The key's part of the box and `untold` are the forms the core of constraints already gives `line`, so the vectors and the package's check read them as they are. The brief's choice is a tap on an item, as `line`'s and `expr`'s choice is the item itself; a slot named by the member it stands for keeps one form for a slot under a thing and one beside a name. Every scene of the topic offers its options in the box, so `choose` is no operation a scene allows; fill is, since only some scenes have a line of pairs. A pair the scene gives is no member of the state, so that the line of pairs a check compares holds the learner's pairs alone, as the brief's fourth step writes them. A picture outside a set would draw nothing, so it is checked; the two treats the topic draws beyond the set of `cells` wait for the drawing to put them into `line`'s set, as `expr`'s pictures do. `line`'s limits, measured on its rows, take a match of four filled beside a box of six, 1,463 states, with room; a match's graph is far smaller than the rows measured.
+
+— *Rejected:*
+- the topic's tasks of a table as scenes of `line` or `cards` — a match of two groups is no row of places and no group of cards, and the brief asks one kind for the topic;
+- one `distinct` of every name — a step that refuses by counting things, which no child writes in a table;
+- `choose {thing}` as an object — `line`'s and `expr`'s choice is the item itself;
+- the words as things of `what` or `who` — a member every match would have to pair;
+- the words of the box as objects in the box, `{"words": …}` — an item of two forms, where the box lists IDs;
+- the pairs given in the state — a state the check compares holding what the learner never put;
+- any picture name — a thing the drawing cannot draw, found only on the device;
+- `cells`' or `balance`'s limits — `line`'s are measured on rows larger than any match.
+
+— *Consequence:* `kinds/logic/scene.ts`; `kinds/logic/match.ts`; `kinds/logic/kind.ts`; `kinds/logic/schema.ts`; `kinds/logic/index.ts`; `kinds/logic/logic.schema.json`; `kinds/logic/logic.handles.json`; `kinds/logic/kind.test.ts`; `kinds/logic/vectors/*.json`; `kinds/vectors.test.ts`; `shell/shell.test.ts`; `package.json`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `docs/architecture.md`.

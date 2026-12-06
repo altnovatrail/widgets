@@ -120,6 +120,7 @@ describe("the page", () => {
       "@altnovatrail/widgets/kinds/cells": "/lib/kinds/cells/index.js",
       "@altnovatrail/widgets/kinds/expr": "/lib/kinds/expr/index.js",
       "@altnovatrail/widgets/kinds/line": "/lib/kinds/line/index.js",
+      "@altnovatrail/widgets/kinds/logic": "/lib/kinds/logic/index.js",
       "@altnovatrail/widgets/kinds/solids": "/lib/kinds/solids/index.js",
     });
   });

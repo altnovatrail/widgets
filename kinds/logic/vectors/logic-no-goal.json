@@ -1,0 +1,70 @@
+{
+  "description": "A scene with no goal, as a riddle the lesson asks nothing of: its moves play, nothing meets, and the proof has nothing to prove.",
+  "scene": {
+    "who": [
+      {
+        "id": "nia",
+        "name": "Nia"
+      },
+      {
+        "id": "otto",
+        "name": "Otto"
+      },
+      {
+        "id": "suri",
+        "name": "Suri"
+      }
+    ],
+    "what": [
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "frog",
+        "picture": "frog"
+      },
+      {
+        "id": "hen",
+        "picture": "hen"
+      }
+    ],
+    "clues": [
+      {
+        "id": "otto-frog",
+        "who": "otto",
+        "has": "frog"
+      },
+      {
+        "id": "nia-no-hen",
+        "who": "nia",
+        "not": "hen"
+      }
+    ],
+    "table": true,
+    "box": ["nia", "otto", "suri"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "suri"
+        },
+        "state": {
+          "chosen": "suri"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

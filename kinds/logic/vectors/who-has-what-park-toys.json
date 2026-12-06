@@ -1,0 +1,117 @@
+{
+  "description": "The task who-has-what-park-toys: Ezra, Bea and Chen bring a kite, a balloon and a yo-yo; Bea brings the yo-yo, Chen not the kite. The goal asks Chen's toy, the balloon, the box the task's options in their order with \"No toy\" its words of none. A tap on the kite meets nothing, on the balloon the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "ezra",
+        "name": "Ezra"
+      },
+      {
+        "id": "bea",
+        "name": "Bea"
+      },
+      {
+        "id": "chen",
+        "name": "Chen"
+      }
+    ],
+    "what": [
+      {
+        "id": "kite",
+        "picture": "kite"
+      },
+      {
+        "id": "balloon",
+        "picture": "balloon"
+      },
+      {
+        "id": "yo-yo",
+        "picture": "yo-yo"
+      }
+    ],
+    "clues": [
+      {
+        "id": "bea-yo-yo",
+        "who": "bea",
+        "has": "yo-yo"
+      },
+      {
+        "id": "chen-no-kite",
+        "who": "chen",
+        "not": "kite"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "No toy"
+    },
+    "box": ["kite", "yo-yo", "balloon", "untold", "none"],
+    "goal": {
+      "match": {
+        "what": "chen"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "kite"
+        },
+        "state": {
+          "chosen": "kite"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "balloon"
+        },
+        "state": {
+          "chosen": "balloon"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-balloon"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "bea",
+          "lost": ["kite", "balloon"],
+          "left": ["yo-yo"],
+          "by": ["bea-yo-yo"]
+        },
+        {
+          "name": "ezra",
+          "lost": ["yo-yo"],
+          "left": ["kite", "balloon"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "chen",
+          "lost": ["kite", "yo-yo"],
+          "left": ["balloon"],
+          "by": ["chen-no-kite", "one-each"]
+        },
+        {
+          "name": "ezra",
+          "lost": ["balloon"],
+          "left": ["kite"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

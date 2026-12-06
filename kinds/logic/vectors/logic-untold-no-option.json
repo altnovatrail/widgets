@@ -1,0 +1,62 @@
+{
+  "description": "A scene the kind refuses: the cupcake may be Rafe's or Cleo's, and Pip's box lacks \"It cannot be told\".",
+  "scene": {
+    "who": [
+      {
+        "id": "jada",
+        "name": "Jada"
+      },
+      {
+        "id": "rafe",
+        "name": "Rafe"
+      },
+      {
+        "id": "cleo",
+        "name": "Cleo"
+      }
+    ],
+    "what": [
+      {
+        "id": "cupcake",
+        "picture": "cupcake"
+      },
+      {
+        "id": "doughnut",
+        "picture": "doughnut"
+      },
+      {
+        "id": "lollipop",
+        "picture": "lollipop"
+      }
+    ],
+    "clues": [
+      {
+        "id": "rafe-no-doughnut",
+        "who": "rafe",
+        "not": "doughnut"
+      },
+      {
+        "id": "cleo-no-doughnut",
+        "who": "cleo",
+        "not": "doughnut"
+      }
+    ],
+    "box": ["rafe", "jada", "cleo"],
+    "goal": {
+      "match": {
+        "whose": "cupcake"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "Pip's box, holding \"untold\", the answer where two matches that fit the clues answer apart"
+      }
+    ]
+  }
+}

@@ -73,6 +73,13 @@
     "./kinds/line/line.schema.json": "./kinds/line/line.schema.json",
     "./kinds/line/line.handles.json": "./kinds/line/line.handles.json",
     "./kinds/line/vectors/*": "./kinds/line/vectors/*",
+    "./kinds/logic": {
+      "types": "./lib/kinds/logic/index.d.ts",
+      "default": "./lib/kinds/logic/index.js"
+    },
+    "./kinds/logic/logic.schema.json": "./kinds/logic/logic.schema.json",
+    "./kinds/logic/logic.handles.json": "./kinds/logic/logic.handles.json",
+    "./kinds/logic/vectors/*": "./kinds/logic/vectors/*",
     "./kinds/solids": {
       "types": "./lib/kinds/solids/index.d.ts",
       "default": "./lib/kinds/solids/index.js"

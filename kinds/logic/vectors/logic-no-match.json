@@ -1,0 +1,54 @@
+{
+  "description": "A scene the kind refuses: Kit takes the drum and does not take it, so no match fits the clues.",
+  "scene": {
+    "who": [
+      {
+        "id": "kit",
+        "name": "Kit"
+      },
+      {
+        "id": "remy",
+        "name": "Remy"
+      }
+    ],
+    "what": [
+      {
+        "id": "drum",
+        "picture": "drum"
+      },
+      {
+        "id": "kite",
+        "picture": "kite"
+      }
+    ],
+    "clues": [
+      {
+        "id": "kit-drum",
+        "who": "kit",
+        "has": "drum"
+      },
+      {
+        "id": "kit-no-drum",
+        "who": "kit",
+        "not": "drum"
+      }
+    ],
+    "box": ["kit", "remy"],
+    "goal": {
+      "match": {
+        "whose": "drum"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/clues",
+        "message": "clues that some match fits"
+      }
+    ]
+  }
+}

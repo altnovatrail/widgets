@@ -1,0 +1,942 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/logic/1.0/logic.schema.json",
+  "title": "A scene of the widget kind logic",
+  "description": "Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; Pip's box, with the words of its options \"It cannot be told\" and \"Nobody\" or \"Nothing\"; whether a learner fills the line of pairs; and at most one goal, whose a thing is or what a name has, its answer the core of constraints'. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "type": "object",
+  "properties": {
+    "who": {
+      "description": "The names, 2 to 4, in the order the table lays them down its left side.",
+      "type": "array",
+      "items": {
+        "description": "A name.",
+        "$ref": "#/$defs/name",
+        "unevaluatedProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 4
+    },
+    "what": {
+      "description": "The things, as many as the names, in the order the table lays them along its top.",
+      "type": "array",
+      "items": {
+        "description": "A thing.",
+        "$ref": "#/$defs/thing",
+        "unevaluatedProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 4
+    },
+    "given": {
+      "description": "The pairs the scene gives, each by the name's ID with the thing's, each thing once: laid, and no move changes them. None where left out.",
+      "type": "object",
+      "propertyNames": {
+        "description": "A name.",
+        "$ref": "#/$defs/member-id"
+      },
+      "additionalProperties": {
+        "description": "Its thing.",
+        "$ref": "#/$defs/member-id"
+      },
+      "maxProperties": 4
+    },
+    "clues": {
+      "description": "The clues of the statement, 1 to 4, in its order, each by an ID of its own: the name has the thing, or has it not.",
+      "type": "array",
+      "items": {
+        "description": "A clue.",
+        "oneOf": [
+          {
+            "description": "The name has the thing.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "who": {
+                "description": "The name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "has": {
+                "description": "The thing it has, by its ID.",
+                "$ref": "#/$defs/member-id"
+              }
+            },
+            "required": [
+              "id",
+              "who",
+              "has"
+            ]
+          },
+          {
+            "description": "The name has not the thing.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "who": {
+                "description": "The name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "not": {
+                "description": "The thing it has not, by its ID.",
+                "$ref": "#/$defs/member-id"
+              }
+            },
+            "required": [
+              "id",
+              "who",
+              "not"
+            ]
+          }
+        ],
+        "unevaluatedProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "table": {
+      "description": "Whether the panel draws the table of names and things, its cells empty for the pen; it changes no rule. False where left out.",
+      "type": "boolean"
+    },
+    "words": {
+      "description": "The words of the box's options, in the lesson's language, by their IDs: \"untold\", \"It cannot be told\", and \"none\", \"Nobody\" or \"Nothing\", which is never an answer. Pip's box holds each one named.",
+      "type": "object",
+      "properties": {
+        "untold": {
+          "description": "The words of \"untold\", 1 to 32 characters, not only spaces.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "\\S"
+        },
+        "none": {
+          "description": "The words of \"none\", 1 to 32 characters, not only spaces.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "\\S"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "box": {
+      "description": "Pip's box, in the order it shows its items, each once, each its part \"box-<id>\": members of one group, who or what, by their IDs, and the words the scene's words name. A tap on an item with no slot chosen chooses it; fill puts a member in a slot.",
+      "type": "array",
+      "items": {
+        "description": "An item.",
+        "$ref": "#/$defs/item"
+      },
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true
+    },
+    "operations": {
+      "description": "The moves the scene plays beyond choose, which every scene plays.",
+      "type": "object",
+      "properties": {
+        "fill": {
+          "description": "A tap on a slot of the line of pairs, then on a member of Pip's box, which goes in the slot: the slots are those of the group into, the other than the box's, each but the members of a pair the scene gives.",
+          "type": "object",
+          "properties": {
+            "into": {
+              "description": "The group whose members have the slots: what, a slot under each thing for a name, or who, a slot beside each name for a thing.",
+              "enum": [
+                "who",
+                "what"
+              ]
+            }
+          },
+          "required": [
+            "into"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "goal": {
+      "description": "The goal, a match asked by one member.",
+      "type": "object",
+      "properties": {
+        "match": {
+          "description": "A question of the match the clues decide, its answer read off the scene with no search by the core of constraints: \"whose\", the name that has a thing, or \"what\", the thing a name has, its part of Pip's box the key, which the box holds; \"untold\" where two matches that fit the clues answer apart, the box then holding \"untold\". A state meets it where the item chosen is the answer, or where every name has its thing and every clue holds, the answer told.",
+          "type": "object",
+          "properties": {
+            "whose": {
+              "description": "The thing whose name the goal asks, by its ID.",
+              "$ref": "#/$defs/member-id"
+            },
+            "what": {
+              "description": "The name whose thing the goal asks, by its ID.",
+              "$ref": "#/$defs/member-id"
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "match"
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+  "required": [
+    "who",
+    "what",
+    "clues",
+    "box"
+  ],
+  "allOf": [
+    {
+      "description": "Pip's box holds \"untold\" where the scene's words name it.",
+      "not": {
+        "description": "Words that name it beside a box without it.",
+        "properties": {
+          "words": {
+            "description": "Words that name it.",
+            "not": {
+              "description": "Words that do not name \"untold\".",
+              "propertyNames": {
+                "description": "Another ID.",
+                "not": {
+                  "const": "untold"
+                }
+              }
+            }
+          },
+          "box": {
+            "description": "A box without it.",
+            "not": {
+              "description": "Holding \"untold\".",
+              "contains": {
+                "description": "The word.",
+                "const": "untold"
+              }
+            }
+          }
+        },
+        "required": [
+          "words"
+        ]
+      }
+    },
+    {
+      "description": "Pip's box holds \"untold\" only where the scene's words name it.",
+      "not": {
+        "description": "A box that holds it beside words that do not name it.",
+        "properties": {
+          "box": {
+            "description": "Holding \"untold\".",
+            "contains": {
+              "description": "The word.",
+              "const": "untold"
+            }
+          },
+          "words": {
+            "description": "Words that do not name \"untold\".",
+            "propertyNames": {
+              "description": "Another ID.",
+              "not": {
+                "const": "untold"
+              }
+            }
+          }
+        },
+        "required": [
+          "box"
+        ]
+      }
+    },
+    {
+      "description": "Pip's box holds \"none\" where the scene's words name it.",
+      "not": {
+        "description": "Words that name it beside a box without it.",
+        "properties": {
+          "words": {
+            "description": "Words that name it.",
+            "not": {
+              "description": "Words that do not name \"none\".",
+              "propertyNames": {
+                "description": "Another ID.",
+                "not": {
+                  "const": "none"
+                }
+              }
+            }
+          },
+          "box": {
+            "description": "A box without it.",
+            "not": {
+              "description": "Holding \"none\".",
+              "contains": {
+                "description": "The word.",
+                "const": "none"
+              }
+            }
+          }
+        },
+        "required": [
+          "words"
+        ]
+      }
+    },
+    {
+      "description": "Pip's box holds \"none\" only where the scene's words name it.",
+      "not": {
+        "description": "A box that holds it beside words that do not name it.",
+        "properties": {
+          "box": {
+            "description": "Holding \"none\".",
+            "contains": {
+              "description": "The word.",
+              "const": "none"
+            }
+          },
+          "words": {
+            "description": "Words that do not name \"none\".",
+            "propertyNames": {
+              "description": "Another ID.",
+              "not": {
+                "const": "none"
+              }
+            }
+          }
+        },
+        "required": [
+          "box"
+        ]
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "member-id": {
+      "description": "The ID of a member of who or what: kebab-case, at most 12 characters, once in both groups, never \"untold\" or \"none\", which the words keep; its part in Pip's box is \"box-<id>\".",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 12,
+      "not": {
+        "description": "The words' IDs.",
+        "enum": [
+          "untold",
+          "none"
+        ]
+      }
+    },
+    "clue-id": {
+      "description": "The ID of a clue: kebab-case, at most 24 characters, never \"given\" or \"one-each\", which the kind keeps for its own.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 24,
+      "not": {
+        "description": "The kind's own clues.",
+        "enum": [
+          "given",
+          "one-each"
+        ]
+      }
+    },
+    "name": {
+      "description": "A name: its ID, the name in the lesson's language, which the table writes at the head of its row, and a picture or none.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The name's ID.",
+          "$ref": "#/$defs/member-id"
+        },
+        "name": {
+          "description": "The name, as \"Kit\", not only spaces.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "\\S"
+        },
+        "picture": {
+          "description": "A picture beside the name.",
+          "enum": [
+            "balloon",
+            "bell",
+            "bicycle",
+            "boat",
+            "bus",
+            "car",
+            "drum",
+            "flag",
+            "gift",
+            "helicopter",
+            "kite",
+            "robot",
+            "ship",
+            "teddy-bear",
+            "tractor",
+            "trophy",
+            "trumpet",
+            "dress",
+            "t-shirt",
+            "lemon",
+            "pear",
+            "maple-leaf",
+            "rock",
+            "shell",
+            "house",
+            "tent",
+            "juice-box",
+            "girl",
+            "boy",
+            "bear",
+            "camel",
+            "chick",
+            "cow",
+            "crab",
+            "duck",
+            "elephant",
+            "fox",
+            "frog",
+            "giraffe",
+            "goat",
+            "grasshopper",
+            "hedgehog",
+            "kangaroo",
+            "koala",
+            "monkey",
+            "owl",
+            "panda",
+            "pig",
+            "rabbit",
+            "sheep",
+            "tiger",
+            "zebra",
+            "egg",
+            "cake",
+            "pie",
+            "apple",
+            "banana",
+            "peach",
+            "strawberry",
+            "hat",
+            "boot",
+            "scarf",
+            "rocket",
+            "nesting-doll",
+            "guitar",
+            "basketball",
+            "brick",
+            "cat",
+            "mouse",
+            "alarm-clock",
+            "paperclip",
+            "key",
+            "pencil",
+            "crayon",
+            "ruler",
+            "carrot",
+            "pineapple",
+            "teapot",
+            "cup",
+            "spoon",
+            "basket",
+            "melon",
+            "potato",
+            "cucumber",
+            "onion",
+            "book",
+            "notebook",
+            "green-apple",
+            "kiwi",
+            "mango",
+            "watermelon",
+            "tomato",
+            "croissant",
+            "doughnut",
+            "rose",
+            "football",
+            "volleyball",
+            "tennis-ball",
+            "scooter",
+            "bee",
+            "bird",
+            "butterfly",
+            "fish",
+            "hen",
+            "horse",
+            "parrot",
+            "swan",
+            "blueberries",
+            "cherries",
+            "coconut",
+            "grapes",
+            "biscuit",
+            "bread",
+            "cheese",
+            "honey",
+            "milk",
+            "pizza",
+            "clover",
+            "cloud",
+            "fir-tree",
+            "rainbow",
+            "snowflake",
+            "sun",
+            "tulip",
+            "yo-yo",
+            "aubergine",
+            "broccoli",
+            "corn",
+            "garlic",
+            "mushroom",
+            "pepper",
+            "dog",
+            "dolphin",
+            "octopus",
+            "penguin",
+            "turtle",
+            "whale",
+            "cap",
+            "gloves",
+            "socks",
+            "lion",
+            "snail",
+            "bucket",
+            "candle",
+            "crown",
+            "lantern",
+            "umbrella",
+            "lorry",
+            "ladybird",
+            "sunflower",
+            "cactus",
+            "palm-tree",
+            "puzzle-piece",
+            "tree",
+            "castle",
+            "mountain",
+            "snowman",
+            "island",
+            "moon",
+            "cupcake",
+            "lollipop"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "thing": {
+      "description": "A thing: its ID, and how it looks — a bead, a shape, a card with a number or a picture —, as line's things look.",
+      "properties": {
+        "id": {
+          "description": "The thing's ID.",
+          "$ref": "#/$defs/member-id"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "oneOf": [
+        {
+          "description": "A bead of a colour.",
+          "type": "object",
+          "properties": {
+            "bead": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "bead"
+          ]
+        },
+        {
+          "description": "A shape of a colour.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "description": "The shape.",
+              "enum": [
+                "circle",
+                "square",
+                "triangle",
+                "diamond",
+                "star",
+                "moon",
+                "heart"
+              ]
+            },
+            "color": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "shape",
+            "color"
+          ]
+        },
+        {
+          "description": "A card with a number in figures.",
+          "type": "object",
+          "properties": {
+            "card": {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "dots": {
+              "description": "Not in dots; the same where left out.",
+              "const": false
+            }
+          },
+          "required": [
+            "card"
+          ]
+        },
+        {
+          "description": "A card with a number in dots, at most what a child counts at a glance.",
+          "type": "object",
+          "properties": {
+            "card": {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "dots": {
+              "description": "In dots.",
+              "const": true
+            }
+          },
+          "required": [
+            "card",
+            "dots"
+          ]
+        },
+        {
+          "description": "A picture of the set, with a name where it is a child or an animal of a queue.",
+          "type": "object",
+          "properties": {
+            "picture": {
+              "description": "The picture.",
+              "enum": [
+                "balloon",
+                "bell",
+                "bicycle",
+                "boat",
+                "bus",
+                "car",
+                "drum",
+                "flag",
+                "gift",
+                "helicopter",
+                "kite",
+                "robot",
+                "ship",
+                "teddy-bear",
+                "tractor",
+                "trophy",
+                "trumpet",
+                "dress",
+                "t-shirt",
+                "lemon",
+                "pear",
+                "maple-leaf",
+                "rock",
+                "shell",
+                "house",
+                "tent",
+                "juice-box",
+                "girl",
+                "boy",
+                "bear",
+                "camel",
+                "chick",
+                "cow",
+                "crab",
+                "duck",
+                "elephant",
+                "fox",
+                "frog",
+                "giraffe",
+                "goat",
+                "grasshopper",
+                "hedgehog",
+                "kangaroo",
+                "koala",
+                "monkey",
+                "owl",
+                "panda",
+                "pig",
+                "rabbit",
+                "sheep",
+                "tiger",
+                "zebra",
+                "egg",
+                "cake",
+                "pie",
+                "apple",
+                "banana",
+                "peach",
+                "strawberry",
+                "hat",
+                "boot",
+                "scarf",
+                "rocket",
+                "nesting-doll",
+                "guitar",
+                "basketball",
+                "brick",
+                "cat",
+                "mouse",
+                "alarm-clock",
+                "paperclip",
+                "key",
+                "pencil",
+                "crayon",
+                "ruler",
+                "carrot",
+                "pineapple",
+                "teapot",
+                "cup",
+                "spoon",
+                "basket",
+                "melon",
+                "potato",
+                "cucumber",
+                "onion",
+                "book",
+                "notebook",
+                "green-apple",
+                "kiwi",
+                "mango",
+                "watermelon",
+                "tomato",
+                "croissant",
+                "doughnut",
+                "rose",
+                "football",
+                "volleyball",
+                "tennis-ball",
+                "scooter",
+                "bee",
+                "bird",
+                "butterfly",
+                "fish",
+                "hen",
+                "horse",
+                "parrot",
+                "swan",
+                "blueberries",
+                "cherries",
+                "coconut",
+                "grapes",
+                "biscuit",
+                "bread",
+                "cheese",
+                "honey",
+                "milk",
+                "pizza",
+                "clover",
+                "cloud",
+                "fir-tree",
+                "rainbow",
+                "snowflake",
+                "sun",
+                "tulip",
+                "yo-yo",
+                "aubergine",
+                "broccoli",
+                "corn",
+                "garlic",
+                "mushroom",
+                "pepper",
+                "dog",
+                "dolphin",
+                "octopus",
+                "penguin",
+                "turtle",
+                "whale",
+                "cap",
+                "gloves",
+                "socks",
+                "lion",
+                "snail",
+                "bucket",
+                "candle",
+                "crown",
+                "lantern",
+                "umbrella",
+                "lorry",
+                "ladybird",
+                "sunflower",
+                "cactus",
+                "palm-tree",
+                "puzzle-piece",
+                "tree",
+                "castle",
+                "mountain",
+                "snowman",
+                "island",
+                "moon",
+                "cupcake",
+                "lollipop"
+              ]
+            },
+            "name": {
+              "description": "The name under the picture, in the module's language, as \"Eva\", not only spaces; none where left out.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "picture"
+          ]
+        }
+      ]
+    },
+    "item": {
+      "description": "An item of Pip's box: a member by its ID, or words by theirs.",
+      "anyOf": [
+        {
+          "description": "A member.",
+          "$ref": "#/$defs/member-id"
+        },
+        {
+          "description": "The words of the box.",
+          "enum": [
+            "untold",
+            "none"
+          ]
+        }
+      ]
+    },
+    "move": {
+      "description": "A member of Pip's box put in a slot, a tap on the slot and then on the member; or a tap on an item of the box with no slot chosen.",
+      "oneOf": [
+        {
+          "description": "A member of the box put in a slot, in place of the one there; the member leaves the slot it was in, so the pairs stay one to one.",
+          "type": "object",
+          "properties": {
+            "fill": {
+              "description": "The slot and the member.",
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The slot, by the ID of the member it stands for.",
+                  "$ref": "#/$defs/member-id"
+                },
+                "thing": {
+                  "description": "The member of the box.",
+                  "$ref": "#/$defs/member-id"
+                }
+              },
+              "required": [
+                "at",
+                "thing"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "fill"
+          ]
+        },
+        {
+          "description": "A tap on an item of the box with no slot chosen: the one chosen tapped again is let go.",
+          "type": "object",
+          "properties": {
+            "choose": {
+              "description": "The item.",
+              "$ref": "#/$defs/item"
+            }
+          },
+          "required": [
+            "choose"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "description": "The pairs fill made, where the scene plays fill, and the item of the box chosen.",
+      "type": "object",
+      "properties": {
+        "pairs": {
+          "description": "The pairs fill made, each by the name's ID with the thing's, the names sorted; none of a pair the scene gives.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A name.",
+            "$ref": "#/$defs/member-id"
+          },
+          "additionalProperties": {
+            "description": "Its thing.",
+            "$ref": "#/$defs/member-id"
+          },
+          "maxProperties": 4
+        },
+        "chosen": {
+          "description": "The item chosen, or null where none is.",
+          "anyOf": [
+            {
+              "description": "The item.",
+              "$ref": "#/$defs/item"
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "chosen"
+      ]
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof: the part of Pip's box that answers, read off the scene by the core of constraints, or untold, where two matches that fit the clues answer apart.",
+      "oneOf": [
+        {
+          "description": "The part of Pip's box that holds the answer, the one ID of the key.",
+          "type": "array",
+          "items": {
+            "description": "A part of the box, \"box-<id>\".",
+            "type": "string",
+            "pattern": "^box-[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        {
+          "description": "The scene's clues leave the answer open: two of their solutions answer apart.",
+          "const": "untold"
+        }
+      ]
+    }
+  }
+}

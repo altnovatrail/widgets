@@ -1,0 +1,152 @@
+{
+  "description": "The task who-has-what-pets-no-mouse: Kemi, Lars and Ayo have a rabbit, a mouse and a fish; Kemi has no mouse, nor has Ayo. The goal asks whose the mouse is, Lars, the box the task's options in their order with \"Nobody\" its words of none. The clues take the mouse from Kemi and Ayo; a try of the rabbit for Lars, then of the fish, each leaves Ayo no pet, so Lars keeps the mouse. A tap on Kemi or \"Nobody\" meets nothing, on Lars the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "kemi",
+        "name": "Kemi"
+      },
+      {
+        "id": "lars",
+        "name": "Lars"
+      },
+      {
+        "id": "ayo",
+        "name": "Ayo"
+      }
+    ],
+    "what": [
+      {
+        "id": "rabbit",
+        "picture": "rabbit"
+      },
+      {
+        "id": "mouse",
+        "picture": "mouse"
+      },
+      {
+        "id": "fish",
+        "picture": "fish"
+      }
+    ],
+    "clues": [
+      {
+        "id": "kemi-no-mouse",
+        "who": "kemi",
+        "not": "mouse"
+      },
+      {
+        "id": "ayo-no-mouse",
+        "who": "ayo",
+        "not": "mouse"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nobody"
+    },
+    "box": ["kemi", "lars", "ayo", "none", "untold"],
+    "goal": {
+      "match": {
+        "whose": "mouse"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "kemi"
+        },
+        "state": {
+          "chosen": "kemi"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "none"
+        },
+        "state": {
+          "chosen": "none"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "lars"
+        },
+        "state": {
+          "chosen": "lars"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-lars"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "kemi",
+          "lost": ["mouse"],
+          "left": ["rabbit", "fish"],
+          "by": ["kemi-no-mouse"]
+        },
+        {
+          "name": "ayo",
+          "lost": ["mouse"],
+          "left": ["rabbit", "fish"],
+          "by": ["ayo-no-mouse"]
+        },
+        {
+          "name": "lars",
+          "lost": ["rabbit"],
+          "left": ["mouse", "fish"],
+          "tried": [
+            {
+              "name": "kemi",
+              "lost": ["rabbit"],
+              "left": ["fish"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "ayo",
+              "lost": ["rabbit", "fish"],
+              "left": [],
+              "by": ["one-each"]
+            }
+          ]
+        },
+        {
+          "name": "lars",
+          "lost": ["fish"],
+          "left": ["mouse"],
+          "tried": [
+            {
+              "name": "kemi",
+              "lost": ["fish"],
+              "left": ["rabbit"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "ayo",
+              "lost": ["rabbit", "fish"],
+              "left": [],
+              "by": ["one-each"]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

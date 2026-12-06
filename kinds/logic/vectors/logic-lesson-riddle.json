@@ -1,0 +1,131 @@
+{
+  "description": "The riddle of the lesson who-has-what and its stage Шкатулка, by spec's brief: Nia, Otto and Suri have a cat, a frog and a hen; Otto has the frog, Nia no hen. The goal asks who has the hen, Suri, Pip's box the three names. A tap on Nia or Otto meets nothing, on Suri the goal; the scene plays no fill.",
+  "scene": {
+    "who": [
+      {
+        "id": "nia",
+        "name": "Nia"
+      },
+      {
+        "id": "otto",
+        "name": "Otto"
+      },
+      {
+        "id": "suri",
+        "name": "Suri"
+      }
+    ],
+    "what": [
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "frog",
+        "picture": "frog"
+      },
+      {
+        "id": "hen",
+        "picture": "hen"
+      }
+    ],
+    "clues": [
+      {
+        "id": "otto-frog",
+        "who": "otto",
+        "has": "frog"
+      },
+      {
+        "id": "nia-no-hen",
+        "who": "nia",
+        "not": "hen"
+      }
+    ],
+    "table": true,
+    "box": ["nia", "otto", "suri"],
+    "goal": {
+      "match": {
+        "whose": "hen"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "nia"
+        },
+        "state": {
+          "chosen": "nia"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "otto"
+        },
+        "state": {
+          "chosen": "otto"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "suri"
+        },
+        "state": {
+          "chosen": "suri"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "hen",
+            "thing": "suri"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-suri"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "nia",
+          "lost": ["hen"],
+          "left": ["cat", "frog"],
+          "by": ["nia-no-hen"]
+        },
+        {
+          "name": "otto",
+          "lost": ["cat", "hen"],
+          "left": ["frog"],
+          "by": ["otto-frog"]
+        },
+        {
+          "name": "nia",
+          "lost": ["frog"],
+          "left": ["cat"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "suri",
+          "lost": ["cat", "frog"],
+          "left": ["hen"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

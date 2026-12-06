@@ -1,0 +1,279 @@
+{
+  "description": "The key of the lesson who-has-what, by spec's brief: Kit, Remy and Zuri take a drum, a kite and a robot; Zuri takes the kite, Kit not the robot. The goal asks who takes the robot, Remy, with the derivation of the table's marks: the cross of Kit under the robot, Zuri's tick under the kite, then Kit's last cell, the drum, and Remy's, the robot. The fourth step fills the line of pairs, a name in the slot under each toy, to the state its check compares, which meets the goal; a name put in a second slot leaves the first, a toy is no slot of this line and goes in none, and the robot given to Kit meets nothing.",
+  "scene": {
+    "who": [
+      {
+        "id": "kit",
+        "name": "Kit"
+      },
+      {
+        "id": "remy",
+        "name": "Remy"
+      },
+      {
+        "id": "zuri",
+        "name": "Zuri"
+      }
+    ],
+    "what": [
+      {
+        "id": "drum",
+        "picture": "drum"
+      },
+      {
+        "id": "kite",
+        "picture": "kite"
+      },
+      {
+        "id": "robot",
+        "picture": "robot"
+      }
+    ],
+    "clues": [
+      {
+        "id": "zuri-kite",
+        "who": "zuri",
+        "has": "kite"
+      },
+      {
+        "id": "kit-no-robot",
+        "who": "kit",
+        "not": "robot"
+      }
+    ],
+    "table": true,
+    "box": ["kit", "remy", "zuri"],
+    "operations": {
+      "fill": {
+        "into": "what"
+      }
+    },
+    "goal": {
+      "match": {
+        "whose": "robot"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pairs": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "drum",
+            "thing": "kit"
+          }
+        },
+        "state": {
+          "pairs": {
+            "kit": "drum"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "kite",
+            "thing": "zuri"
+          }
+        },
+        "state": {
+          "pairs": {
+            "kit": "drum",
+            "zuri": "kite"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "robot",
+            "thing": "remy"
+          }
+        },
+        "state": {
+          "pairs": {
+            "kit": "drum",
+            "remy": "robot",
+            "zuri": "kite"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "robot",
+            "thing": "kit"
+          }
+        },
+        "state": {
+          "pairs": {
+            "kit": "robot"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "drum",
+            "thing": "kit"
+          }
+        },
+        "state": {
+          "pairs": {
+            "kit": "drum"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "drum",
+            "thing": "remy"
+          }
+        },
+        "state": {
+          "pairs": {
+            "remy": "drum"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "kite",
+            "thing": "zuri"
+          }
+        },
+        "state": {
+          "pairs": {
+            "remy": "drum",
+            "zuri": "kite"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "robot",
+            "thing": "kit"
+          }
+        },
+        "state": {
+          "pairs": {
+            "kit": "robot",
+            "remy": "drum",
+            "zuri": "kite"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "kit",
+            "thing": "drum"
+          }
+        },
+        "refused": "no-slot"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "drum",
+            "thing": "drum"
+          }
+        },
+        "refused": "not-in-box"
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "kit"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": "kit"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "remy"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": "remy"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "remy"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-remy"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "kit",
+          "lost": ["robot"],
+          "left": ["drum", "kite"],
+          "by": ["kit-no-robot"]
+        },
+        {
+          "name": "zuri",
+          "lost": ["drum", "robot"],
+          "left": ["kite"],
+          "by": ["zuri-kite"]
+        },
+        {
+          "name": "kit",
+          "lost": ["kite"],
+          "left": ["drum"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "remy",
+          "lost": ["drum", "kite"],
+          "left": ["robot"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

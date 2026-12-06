@@ -1,0 +1,329 @@
+// The JSON Schema 2020-12 of the kind logic: its root a scene, and under $defs a move, a state and
+// the form of a scene's key, with the parts they share. It follows the conventions of the module
+// format's schemas, so that a validator in Go reads it as one in JavaScript does; a scene that the
+// kind refuses for a reason a schema cannot say — groups of different sizes, an ID in both groups,
+// a pair given or a clue of a name or a thing the groups lack, a thing given twice, a clue's ID
+// twice, a box of members of both groups or of a member the groups lack, the slots of the box's own
+// group to fill, a goal of a member the groups lack, clues no match fits, and a box that lacks the
+// answer — may still match it.
+import { untoldKeySchema } from "../../cores/constraints.js";
+import type { Json } from "../../cores/kind.js";
+import { GIVEN, maxClueId, ONE_EACH } from "../line/clues.js";
+import { idPattern, lookForms, maxIdLength, maxName, maxWords } from "../line/things.js";
+import {
+  maxBox,
+  maxClues,
+  maxMembers,
+  minClues,
+  minMembers,
+  NONE,
+  pictures,
+  wordIds,
+} from "./scene.js";
+
+/** The version of the kind's schema: a new member a scene may give is its next minor version. */
+export const version = "1.0";
+
+/** The $id of the kind's schema at a version: a name, which need not resolve. */
+export function schemaId(at: string): string {
+  return `https://altnovatrail.github.io/widgets/kinds/logic/${at}/logic.schema.json`;
+}
+
+type Schema = { readonly [keyword: string]: Json };
+
+const ref = (description: string, name: string): Schema => ({
+  description,
+  $ref: `#/$defs/${name}`,
+});
+
+// The box holds the word where the scene's words name it, and only there.
+const wordInBox = (word: string): Schema[] => {
+  const naming: Schema = {
+    description: `Words that do not name "${word}".`,
+    propertyNames: { description: "Another ID.", not: { const: word } },
+  };
+  const holding: Schema = {
+    description: `Holding "${word}".`,
+    contains: { description: "The word.", const: word },
+  };
+  return [
+    {
+      description: `Pip's box holds "${word}" where the scene's words name it.`,
+      not: {
+        description: "Words that name it beside a box without it.",
+        properties: {
+          words: { description: "Words that name it.", not: naming },
+          box: { description: "A box without it.", not: holding },
+        },
+        required: ["words"],
+      },
+    },
+    {
+      description: `Pip's box holds "${word}" only where the scene's words name it.`,
+      not: {
+        description: "A box that holds it beside words that do not name it.",
+        properties: { box: holding, words: naming },
+        required: ["box"],
+      },
+    },
+  ];
+};
+
+const clue = (form: "has" | "not", description: string, thing: string): Schema => ({
+  description,
+  type: "object",
+  properties: {
+    id: ref(
+      "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+      "clue-id",
+    ),
+    who: ref("The name, by its ID.", "member-id"),
+    [form]: ref(thing, "member-id"),
+  },
+  required: ["id", "who", form],
+});
+
+/** The kind's scene schema. */
+export function logicSchema(): Schema {
+  return {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    $id: schemaId(version),
+    title: "A scene of the widget kind logic",
+    description:
+      'Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; Pip\'s box, with the words of its options "It cannot be told" and "Nobody" or "Nothing"; whether a learner fills the line of pairs; and at most one goal, whose a thing is or what a name has, its answer the core of constraints\'. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+    type: "object",
+    properties: {
+      who: {
+        description: `The names, ${minMembers} to ${maxMembers}, in the order the table lays them down its left side.`,
+        type: "array",
+        items: { description: "A name.", $ref: "#/$defs/name", unevaluatedProperties: false },
+        minItems: minMembers,
+        maxItems: maxMembers,
+      },
+      what: {
+        description: `The things, as many as the names, in the order the table lays them along its top.`,
+        type: "array",
+        items: {
+          description: "A thing.",
+          $ref: "#/$defs/thing",
+          unevaluatedProperties: false,
+        },
+        minItems: minMembers,
+        maxItems: maxMembers,
+      },
+      given: {
+        description:
+          "The pairs the scene gives, each by the name's ID with the thing's, each thing once: laid, and no move changes them. None where left out.",
+        type: "object",
+        propertyNames: ref("A name.", "member-id"),
+        additionalProperties: ref("Its thing.", "member-id"),
+        maxProperties: maxMembers,
+      },
+      clues: {
+        description: `The clues of the statement, ${minClues} to ${maxClues}, in its order, each by an ID of its own: the name has the thing, or has it not.`,
+        type: "array",
+        items: {
+          description: "A clue.",
+          oneOf: [
+            clue("has", "The name has the thing.", "The thing it has, by its ID."),
+            clue("not", "The name has not the thing.", "The thing it has not, by its ID."),
+          ],
+          unevaluatedProperties: false,
+        },
+        minItems: minClues,
+        maxItems: maxClues,
+      },
+      table: {
+        description:
+          "Whether the panel draws the table of names and things, its cells empty for the pen; it changes no rule. False where left out.",
+        type: "boolean",
+      },
+      words: {
+        description:
+          'The words of the box\'s options, in the lesson\'s language, by their IDs: "untold", "It cannot be told", and "none", "Nobody" or "Nothing", which is never an answer. Pip\'s box holds each one named.',
+        type: "object",
+        properties: Object.fromEntries(
+          wordIds.map((id) => [
+            id,
+            {
+              description: `The words of "${id}", 1 to ${maxWords} characters, not only spaces.`,
+              type: "string",
+              minLength: 1,
+              maxLength: maxWords,
+              pattern: "\\S",
+            },
+          ]),
+        ),
+        unevaluatedProperties: false,
+      },
+      box: {
+        description: `Pip's box, in the order it shows its items, each once, each its part "box-<id>": members of one group, who or what, by their IDs, and the words the scene's words name. A tap on an item with no slot chosen chooses it; fill puts a member in a slot.`,
+        type: "array",
+        items: ref("An item.", "item"),
+        minItems: 1,
+        maxItems: maxBox,
+        uniqueItems: true,
+      },
+      operations: {
+        description: "The moves the scene plays beyond choose, which every scene plays.",
+        type: "object",
+        properties: {
+          fill: {
+            description:
+              "A tap on a slot of the line of pairs, then on a member of Pip's box, which goes in the slot: the slots are those of the group into, the other than the box's, each but the members of a pair the scene gives.",
+            type: "object",
+            properties: {
+              into: {
+                description:
+                  "The group whose members have the slots: what, a slot under each thing for a name, or who, a slot beside each name for a thing.",
+                enum: ["who", "what"],
+              },
+            },
+            required: ["into"],
+            unevaluatedProperties: false,
+          },
+        },
+        unevaluatedProperties: false,
+      },
+      goal: {
+        description: "The goal, a match asked by one member.",
+        type: "object",
+        properties: {
+          match: {
+            description:
+              'A question of the match the clues decide, its answer read off the scene with no search by the core of constraints: "whose", the name that has a thing, or "what", the thing a name has, its part of Pip\'s box the key, which the box holds; "untold" where two matches that fit the clues answer apart, the box then holding "untold". A state meets it where the item chosen is the answer, or where every name has its thing and every clue holds, the answer told.',
+            type: "object",
+            properties: {
+              whose: ref("The thing whose name the goal asks, by its ID.", "member-id"),
+              what: ref("The name whose thing the goal asks, by its ID.", "member-id"),
+            },
+            minProperties: 1,
+            maxProperties: 1,
+            unevaluatedProperties: false,
+          },
+        },
+        required: ["match"],
+        unevaluatedProperties: false,
+      },
+    },
+    required: ["who", "what", "clues", "box"],
+    allOf: wordIds.flatMap(wordInBox),
+    unevaluatedProperties: false,
+    $defs: {
+      "member-id": {
+        description: `The ID of a member of who or what: kebab-case, at most ${maxIdLength} characters, once in both groups, never "untold" or "${NONE}", which the words keep; its part in Pip's box is "box-<id>".`,
+        type: "string",
+        pattern: idPattern.source,
+        maxLength: maxIdLength,
+        not: { description: "The words' IDs.", enum: [...wordIds] },
+      },
+      "clue-id": {
+        description: `The ID of a clue: kebab-case, at most ${maxClueId} characters, never "${GIVEN}" or "${ONE_EACH}", which the kind keeps for its own.`,
+        type: "string",
+        pattern: idPattern.source,
+        maxLength: maxClueId,
+        not: { description: "The kind's own clues.", enum: [GIVEN, ONE_EACH] },
+      },
+      name: {
+        description:
+          "A name: its ID, the name in the lesson's language, which the table writes at the head of its row, and a picture or none.",
+        type: "object",
+        properties: {
+          id: ref("The name's ID.", "member-id"),
+          name: {
+            description: 'The name, as "Kit", not only spaces.',
+            type: "string",
+            minLength: 1,
+            maxLength: maxName,
+            pattern: "\\S",
+          },
+          picture: { description: "A picture beside the name.", enum: [...pictures] },
+        },
+        required: ["id", "name"],
+      },
+      thing: {
+        description:
+          "A thing: its ID, and how it looks — a bead, a shape, a card with a number or a picture —, as line's things look.",
+        properties: { id: ref("The thing's ID.", "member-id") },
+        required: ["id"],
+        oneOf: lookForms(pictures),
+      },
+      item: {
+        description: "An item of Pip's box: a member by its ID, or words by theirs.",
+        anyOf: [
+          ref("A member.", "member-id"),
+          { description: "The words of the box.", enum: [...wordIds] },
+        ],
+      },
+      move: {
+        description:
+          "A member of Pip's box put in a slot, a tap on the slot and then on the member; or a tap on an item of the box with no slot chosen.",
+        oneOf: [
+          {
+            description:
+              "A member of the box put in a slot, in place of the one there; the member leaves the slot it was in, so the pairs stay one to one.",
+            type: "object",
+            properties: {
+              fill: {
+                description: "The slot and the member.",
+                type: "object",
+                properties: {
+                  at: ref("The slot, by the ID of the member it stands for.", "member-id"),
+                  thing: ref("The member of the box.", "member-id"),
+                },
+                required: ["at", "thing"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["fill"],
+          },
+          {
+            description:
+              "A tap on an item of the box with no slot chosen: the one chosen tapped again is let go.",
+            type: "object",
+            properties: { choose: ref("The item.", "item") },
+            required: ["choose"],
+          },
+        ],
+      },
+      state: {
+        description:
+          "The pairs fill made, where the scene plays fill, and the item of the box chosen.",
+        type: "object",
+        properties: {
+          pairs: {
+            description:
+              "The pairs fill made, each by the name's ID with the thing's, the names sorted; none of a pair the scene gives.",
+            type: "object",
+            propertyNames: ref("A name.", "member-id"),
+            additionalProperties: ref("Its thing.", "member-id"),
+            maxProperties: maxMembers,
+          },
+          chosen: {
+            description: "The item chosen, or null where none is.",
+            anyOf: [ref("The item.", "item"), { description: "None.", type: "null" }],
+          },
+        },
+        required: ["chosen"],
+      },
+      key: {
+        description:
+          "The key of a scene, the form of the kind solver's proof: the part of Pip's box that answers, read off the scene by the core of constraints, or untold, where two matches that fit the clues answer apart.",
+        oneOf: [
+          {
+            description: "The part of Pip's box that holds the answer, the one ID of the key.",
+            type: "array",
+            items: {
+              description: 'A part of the box, "box-<id>".',
+              type: "string",
+              pattern: `^box-${idPattern.source.slice(1)}`,
+            },
+            minItems: 1,
+            maxItems: 1,
+          },
+          untoldKeySchema,
+        ],
+      },
+    },
+  };
+}

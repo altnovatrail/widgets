@@ -1,0 +1,57 @@
+{
+  "description": "A scene against the schema: one name, a table that is no boolean, words of spaces alone and a member the scene does not name, each refused at its place.",
+  "scene": {
+    "who": [
+      {
+        "id": "kit",
+        "name": "Kit"
+      }
+    ],
+    "what": [
+      {
+        "id": "drum",
+        "picture": "drum"
+      },
+      {
+        "id": "kite",
+        "picture": "kite"
+      }
+    ],
+    "clues": [
+      {
+        "id": "kit-drum",
+        "who": "kit",
+        "has": "drum"
+      }
+    ],
+    "table": "yes",
+    "words": {
+      "untold": " "
+    },
+    "box": ["kit"],
+    "more": 1
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/more",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/who",
+        "message": "an array of 2 to 4 items"
+      },
+      {
+        "path": "/table",
+        "message": "true or false"
+      },
+      {
+        "path": "/words/untold",
+        "message": "words of 1 to 32 characters, not only spaces"
+      }
+    ]
+  }
+}

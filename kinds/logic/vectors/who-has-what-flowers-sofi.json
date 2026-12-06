@@ -1,0 +1,140 @@
+{
+  "description": "The task who-has-what-flowers-sofi: Sofi, Milo and Dina plant a rose, a tulip and a sunflower, one each; Dina plants no rose and no sunflower, Sofi plants no rose. The goal asks Sofi's flower: the sunflower, its part of Pip's box the key, the box the task's options in their order with \"It cannot be told\" and \"Nothing\". The derivation gives Dina the tulip, then Sofi the sunflower, as the task's solution does. A tap on the rose meets nothing, on the sunflower the goal, and \"Nothing\" never.",
+  "scene": {
+    "who": [
+      {
+        "id": "sofi",
+        "name": "Sofi"
+      },
+      {
+        "id": "milo",
+        "name": "Milo"
+      },
+      {
+        "id": "dina",
+        "name": "Dina"
+      }
+    ],
+    "what": [
+      {
+        "id": "rose",
+        "picture": "rose"
+      },
+      {
+        "id": "tulip",
+        "picture": "tulip"
+      },
+      {
+        "id": "sunflower",
+        "picture": "sunflower"
+      }
+    ],
+    "clues": [
+      {
+        "id": "dina-no-rose",
+        "who": "dina",
+        "not": "rose"
+      },
+      {
+        "id": "dina-no-sunflower",
+        "who": "dina",
+        "not": "sunflower"
+      },
+      {
+        "id": "sofi-no-rose",
+        "who": "sofi",
+        "not": "rose"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nothing"
+    },
+    "box": ["sunflower", "rose", "tulip", "untold", "none"],
+    "goal": {
+      "match": {
+        "what": "sofi"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "rose"
+        },
+        "state": {
+          "chosen": "rose"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "sunflower"
+        },
+        "state": {
+          "chosen": "sunflower"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "none"
+        },
+        "state": {
+          "chosen": "none"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "none"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-sunflower"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "sofi",
+          "lost": ["rose"],
+          "left": ["tulip", "sunflower"],
+          "by": ["sofi-no-rose"]
+        },
+        {
+          "name": "dina",
+          "lost": ["rose", "sunflower"],
+          "left": ["tulip"],
+          "by": ["dina-no-rose", "dina-no-sunflower"]
+        },
+        {
+          "name": "sofi",
+          "lost": ["tulip"],
+          "left": ["sunflower"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "milo",
+          "lost": ["tulip", "sunflower"],
+          "left": ["rose"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

@@ -16,6 +16,8 @@ import { expr } from "../kinds/expr/index.ts";
 import { version as exprVersion } from "../kinds/expr/schema.ts";
 import { line } from "../kinds/line/index.ts";
 import { registry as lineRegistry } from "../kinds/line/registry.ts";
+import { logic } from "../kinds/logic/index.ts";
+import { version as logicVersion } from "../kinds/logic/schema.ts";
 import { solids } from "../kinds/solids/index.ts";
 import { version as solidsVersion } from "../kinds/solids/schema.ts";
 import type { Port } from "./channel.ts";
@@ -1176,6 +1178,7 @@ const kinds: Readonly<Record<string, { rules: Kind<any, Json, Json>; version: st
   cells: { rules: cells, version: registry.version },
   expr: { rules: expr, version: exprVersion },
   line: { rules: line, version: lineRegistry.version },
+  logic: { rules: logic, version: logicVersion },
   solids: { rules: solids, version: solidsVersion },
 };
 

@@ -1,0 +1,62 @@
+{
+  "description": "A scene the kind refuses: the clues give the robot to Remy, and Pip's box lacks him.",
+  "scene": {
+    "who": [
+      {
+        "id": "kit",
+        "name": "Kit"
+      },
+      {
+        "id": "remy",
+        "name": "Remy"
+      },
+      {
+        "id": "zuri",
+        "name": "Zuri"
+      }
+    ],
+    "what": [
+      {
+        "id": "drum",
+        "picture": "drum"
+      },
+      {
+        "id": "kite",
+        "picture": "kite"
+      },
+      {
+        "id": "robot",
+        "picture": "robot"
+      }
+    ],
+    "clues": [
+      {
+        "id": "zuri-kite",
+        "who": "zuri",
+        "has": "kite"
+      },
+      {
+        "id": "kit-no-robot",
+        "who": "kit",
+        "not": "robot"
+      }
+    ],
+    "box": ["kit", "zuri"],
+    "goal": {
+      "match": {
+        "whose": "robot"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "Pip's box, holding the answer the clues give"
+      }
+    ]
+  }
+}
