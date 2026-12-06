@@ -32,7 +32,9 @@ export type Shape = (typeof shapes)[number];
  * balances of the topic balance weigh; and the fruit, the food, the flowers, the balls, the birds
  * and the animals of a pond and a farm that the cards of the topic of counting are; and the treats,
  * the clothes, the toys, the flowers, the turtle and the places of a row that the tables of the
- * topic who has what match: one set for every kind that draws a picture, as one drawing draws it.
+ * topic who has what match; and the vegetables of a bed, the bread, the plants, the penguin and the
+ * snail that the sheets of the lessons of positions and paths hold: one set for every kind that
+ * draws a picture, as one drawing draws it.
  */
 export const pictures = [
   ...["balloon", "bell", "bicycle", "boat", "bus", "car", "drum", "flag", "gift"],
@@ -51,6 +53,8 @@ export const pictures = [
   ...["hen", "horse", "parrot", "swan"],
   ...["cupcake", "lollipop", "umbrella", "cap", "yo-yo", "turtle", "tulip", "sunflower"],
   ...["castle", "island", "mountain"],
+  ...["aubergine", "broccoli", "corn", "garlic", "mushroom", "pepper", "bread", "clover"],
+  ...["cactus", "penguin", "snail"],
 ] as const;
 export type Picture = (typeof pictures)[number];
 

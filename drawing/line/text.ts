@@ -439,6 +439,17 @@ const pictureWords: Readonly<Record<Picture, readonly [en: string, ru: string]>>
   castle: ["castle", "замок"],
   island: ["island", "остров"],
   mountain: ["mountain", "гора"],
+  aubergine: ["aubergine", "баклажан"],
+  broccoli: ["broccoli", "брокколи"],
+  corn: ["corn", "кукуруза"],
+  garlic: ["garlic", "чеснок"],
+  mushroom: ["mushroom", "гриб"],
+  pepper: ["pepper", "перец"],
+  bread: ["bread", "хлеб"],
+  clover: ["clover", "клевер"],
+  cactus: ["cactus", "кактус"],
+  penguin: ["penguin", "пингвин"],
+  snail: ["snail", "улитка"],
 };
 
 // The Russian noun for dots after a number: 1 точка, 2–4 точки, 5–20 точек, 21 точка.

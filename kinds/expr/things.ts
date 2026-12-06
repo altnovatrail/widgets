@@ -15,13 +15,10 @@ import {
 
 /**
  * The pictures a thing may be: line's set, and the things the topic's rule cards and walks draw
- * that it lacks — a sun and a cloud, a log, a clover, a mushroom, a piece of cheese and a shoe —,
- * which the drawing adds to line's set as it draws them.
+ * that it lacks — a sun and a cloud, a log, a piece of cheese and a shoe —, which the drawing adds
+ * to line's set as it draws them.
  */
-export const pictures = [
-  ...linePictures,
-  ...["sun", "cloud", "log", "clover", "mushroom", "cheese", "shoe"],
-] as const;
+export const pictures = [...linePictures, ...["sun", "cloud", "log", "cheese", "shoe"]] as const;
 export type Picture = (typeof pictures)[number];
 
 /** A thing as a scene describes it. */

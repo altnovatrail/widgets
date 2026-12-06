@@ -1,0 +1,69 @@
+{
+  "description": "The drawing's gallery of pictures, the vegetables of a bed, the bread, the clover, the cactus, the penguin and the snail the sheets of the lessons of positions and paths hold. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 11,
+      "first": 1,
+      "things": {
+        "aubergine": {
+          "picture": "aubergine"
+        },
+        "broccoli": {
+          "picture": "broccoli"
+        },
+        "corn": {
+          "picture": "corn"
+        },
+        "garlic": {
+          "picture": "garlic"
+        },
+        "mushroom": {
+          "picture": "mushroom"
+        },
+        "pepper": {
+          "picture": "pepper"
+        },
+        "bread": {
+          "picture": "bread"
+        },
+        "clover": {
+          "picture": "clover"
+        },
+        "cactus": {
+          "picture": "cactus"
+        },
+        "penguin": {
+          "picture": "penguin"
+        },
+        "snail": {
+          "picture": "snail"
+        }
+      },
+      "holds": [
+        "aubergine",
+        "broccoli",
+        "corn",
+        "garlic",
+        "mushroom",
+        "pepper",
+        "bread",
+        "clover",
+        "cactus",
+        "penguin",
+        "snail"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

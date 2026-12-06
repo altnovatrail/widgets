@@ -2,9 +2,11 @@
 // fruit, the animals and the children of the rows of the topics of patterns, order and
 // alternation, the food, clothes, toys, animals and things of a desk that the balances of the topic
 // balance weigh, the fruit, flowers, balls, birds and animals the cards of the topic of counting
-// are, and the treats, clothes, toys, flowers and places of a row the tables of the topic who has
-// what match — each flat, the repository's own figures in a square of 100 by 100, painted by the
-// paints of the style: no font, no file and nothing fetched. Nothing here names the DOM.
+// are, the treats, clothes, toys, flowers and places of a row the tables of the topic who has what
+// match, and the vegetables, the bread, the plants, the penguin and the snail the sheets of the
+// lessons of positions and paths hold — each flat, the repository's own figures in a square of 100
+// by 100, painted by the paints of the style: no font, no file and nothing fetched. Nothing here
+// names the DOM.
 
 import type { Picture } from "../../kinds/line/things.js";
 import { bar as band, circle, type Drawn, ellipse, path, rect, ring } from "./shapes.js";
@@ -78,6 +80,12 @@ const tower = (x: number, top: number): Drawn[] => [
   r("grey", x, top + 8, 28, 84 - top),
   ...[0, 10, 20].map((dx) => r("grey", x + dx, top, 8, 9)),
 ];
+
+// A clover's leaf: a heart whose point is at a centre, its notch away from it at an angle.
+const heart = (cx: number, cy: number, turn: number): string => {
+  const p = (radius: number, degrees: number) => at(cx, cy, radius, turn + degrees).join(" ");
+  return `M${cx} ${cy} Q${p(24, -58)} ${p(30, -32)} Q${p(38, -16)} ${p(26, 0)} Q${p(38, 16)} ${p(30, 32)} Q${p(24, 58)} ${cx} ${cy} Z`;
+};
 
 /** Each picture of the set, its figures back to front. */
 export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
@@ -1172,5 +1180,126 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
     d("grey", "M2 90 L42 12 L82 90 Z"),
     d("white", "M42 12 L56 39 L49 35 L42 44 L35 35 L28 39 Z"),
     r("green", 2, 86, 96, 8, 4),
+  ],
+  // A long fruit that hangs from a cap of green points, as the pear has a stalk and a leaf.
+  aubergine: [
+    b("green", 58, 20, 68, 6, 6),
+    d("purple", "M56 24 Q80 34 82 62 Q82 94 52 94 Q22 94 22 66 Q22 44 44 32 Z"),
+    d("green", "M40 34 Q46 18 60 18 Q72 22 72 38 L64 32 L60 46 L54 32 L44 42 Z"),
+    e("shine", 38, 68, 5, 12),
+  ],
+  // Florets on a thick stalk that forks, the whole stalk paler than the florets by a shine laid
+  // over it once: no trunk of a tree.
+  broccoli: [
+    ...(["green", "shine"] as const).map((p) =>
+      d(p, "M42 94 L41 79 L22 60 L31 52 L50 71 L69 52 L78 60 L59 79 L58 94 Z"),
+    ),
+    c("green", 28, 46, 17),
+    c("green", 72, 46, 17),
+    c("green", 50, 30, 20),
+    c("green", 40, 52, 13),
+    c("green", 60, 52, 13),
+    e("shine", 44, 22, 7, 4),
+    e("shine", 22, 40, 5, 3),
+    e("shine", 68, 38, 5, 3),
+  ],
+  // An ear of corn upright in its husk, the grains in rows.
+  corn: [
+    e("yellow", 50, 42, 19, 37),
+    ...[16, 27, 38, 49, 60].flatMap((y) => [41, 50, 59].map((x) => c("orange", x, y, 3))),
+    d("green", "M50 96 Q16 88 20 40 Q36 62 50 96 Z"),
+    d("green", "M50 96 Q84 88 80 40 Q64 62 50 96 Z"),
+    r("green", 45, 86, 10, 11, 3),
+  ],
+  // A bulb of cloves under a narrow neck, as the onion is one smooth bulb with green shoots.
+  garlic: [
+    b("tan", 43, 88, 40, 96, 2),
+    b("tan", 50, 88, 50, 97, 2),
+    b("tan", 57, 88, 60, 96, 2),
+    d(
+      "white",
+      "M44 8 L56 8 Q54 26 64 34 Q90 48 88 68 Q86 88 66 90 Q58 92 50 88 Q42 92 34 90 Q14 88 12 68 Q10 48 36 34 Q46 26 44 8 Z",
+    ),
+    d("grey", "M49 30 Q32 56 41 89 L44 89 Q37 56 51 30 Z"),
+    d("grey", "M51 30 Q68 56 59 89 L56 89 Q63 56 49 30 Z"),
+    r("tan", 43, 5, 14, 5, 2),
+  ],
+  mushroom: [
+    d("skin", "M40 50 Q40 78 32 88 Q50 97 68 88 Q60 78 60 50 Z"),
+    d("brown", "M6 56 Q8 12 50 12 Q92 12 94 56 Q72 62 50 62 Q28 62 6 56 Z"),
+    e("tan", 32, 32, 8, 6),
+    e("tan", 58, 24, 6, 4),
+    e("tan", 72, 42, 7, 5),
+  ],
+  // A bell pepper: square shoulders, three lobes below and a bent stalk, as the tomato is round
+  // under a star of leaves.
+  pepper: [
+    d("green", "M45 28 Q44 12 58 6 L63 13 Q54 18 55 28 Z"),
+    d(
+      "red",
+      "M50 24 Q60 18 72 22 Q90 30 86 56 Q84 80 72 90 Q62 96 56 88 Q50 94 44 88 Q38 96 28 90 Q16 80 14 56 Q10 30 28 22 Q40 18 50 24 Z",
+    ),
+    d("orange", "M40 24 Q33 56 43 89 L46 89 Q38 56 43 24 Z"),
+    d("orange", "M60 24 Q67 56 57 89 L54 89 Q62 56 57 24 Z"),
+    e("shine", 26, 48, 4, 13),
+  ],
+  // A slice of a loaf, the crumb within its crust, as the croissant is a crescent.
+  bread: [
+    d(
+      "brown",
+      "M10 40 Q10 16 34 16 L66 16 Q90 16 90 40 Q90 52 82 56 L82 86 Q82 92 76 92 L24 92 Q18 92 18 86 L18 56 Q10 52 10 40 Z",
+    ),
+    d(
+      "skin",
+      "M18 40 Q18 24 34 24 L66 24 Q82 24 82 40 Q82 48 74 52 L74 84 L26 84 L26 52 Q18 48 18 40 Z",
+    ),
+    c("tan", 38, 42, 3.5),
+    c("tan", 60, 36, 2.5),
+    c("tan", 56, 58, 3.5),
+    c("tan", 40, 70, 2.5),
+  ],
+  // A clover of four leaves, as the topic's tasks name it, each a heart with a vein.
+  clover: [
+    d("green", "M48 44 Q56 70 44 95 L51 96 Q63 70 54 44 Z"),
+    ...[45, 135, 225, 315].map((a) => d("green", heart(50, 42, a))),
+    ...[45, 135, 225, 315].map((a) => b("shine", ...at(50, 42, 6, a), ...at(50, 42, 22, a), 2.5)),
+  ],
+  // A cactus of the desert, a trunk with two arms that turn up and a flower on its top.
+  cactus: [
+    r("green", 12, 30, 13, 34, 6.5),
+    r("green", 12, 52, 30, 13, 6.5),
+    r("green", 75, 40, 13, 34, 6.5),
+    r("green", 58, 62, 30, 13, 6.5),
+    r("green", 37, 14, 26, 82, 13),
+    b("shine", 50, 26, 50, 90, 3),
+    b("shine", 18.5, 36, 18.5, 54, 2.5),
+    b("shine", 81.5, 46, 81.5, 64, 2.5),
+    c("pink", 50, 13, 8),
+    c("yellow", 50, 13, 3),
+  ],
+  penguin: [
+    e("orange", 38, 92, 11, 4.5),
+    e("orange", 62, 92, 11, 4.5),
+    d(
+      "dark",
+      "M50 7 Q72 7 72 29 Q72 37 68 42 Q92 60 88 80 Q82 75 76 68 Q74 92 50 92 Q26 92 24 68 Q18 75 12 80 Q8 60 32 42 Q28 37 28 29 Q28 7 50 7 Z",
+    ),
+    e("white", 50, 64, 18, 26),
+    e("white", 42, 28, 8, 9),
+    e("white", 58, 28, 8, 9),
+    ...eyes(50, 28, 8, 2.5),
+    d("orange", "M43 35 L57 35 L50 45 Z"),
+  ],
+  // A snail: a coiled shell on a foot, the head up at the left with an eye on each horn.
+  snail: [
+    b("tan", 15, 50, 9, 31, 3.5),
+    b("tan", 24, 50, 27, 31, 3.5),
+    c("dark", 9, 29, 3.5),
+    c("dark", 27, 29, 3.5),
+    d("tan", "M10 86 Q4 58 16 46 Q30 44 31 60 L36 80 Z"),
+    d("tan", "M8 90 Q4 80 14 78 L82 76 Q94 78 97 90 Z"),
+    c("brown", 60, 52, 29),
+    o("orange", 60, 52, 24, 17),
+    o("orange", 60, 52, 11, 5),
   ],
 };

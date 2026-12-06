@@ -1,7 +1,7 @@
 // Things in cells, the tap that chooses a cell and the goal of a thing by where it lies, by the kind
 // as the registry assembles it: what the scene vectors hold case by case, here rule by rule, with
 // the errors of their reading and the schema held to it by Ajv.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
@@ -83,6 +83,35 @@ describe("the kind", () => {
     expect(new Set(pictures).size).toBe(pictures.length);
     expect(pictures).toEqual([...linePictures, ...morePictures]);
     for (const picture of morePictures) expect(picture).toMatch(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/);
+  });
+
+  test("names in the lessons of positions and paths only pictures of line's set, which are drawn", () => {
+    // The pictures beyond a line's have no figures yet: the scenes of the two lessons, each by its
+    // stage in its file's name, and the four tasks each gives a learner to do alone are held to
+    // those one drawing draws.
+    const folder = new URL("./vectors/", import.meta.url);
+    const stages = readdirSync(folder).filter((file) =>
+      /^(positions|paths)-(riddle|key|fork|box)(-[a-z0-9-]+)?\.json$/.test(file),
+    );
+    expect(stages.length).toBeGreaterThanOrEqual(6);
+    const tasks = [
+      ...["positions-toy-box-up-right", "positions-veg-bed-row-two"],
+      ...["positions-farm-third-right", "positions-birds-between-owl-hen"],
+      ...["paths-duck-bread-strip", "paths-bee-flower-strip", "paths-frog-toy-rooms"],
+      "paths-penguin-open-board",
+    ].map((name) => `${name}.json`);
+    const named = new Set(
+      [...stages, ...tasks].flatMap((file) =>
+        Array.from(
+          readFileSync(new URL(file, folder), "utf8").matchAll(/"picture": "([^"]*)"/g),
+          (found) => found[1] as string,
+        ),
+      ),
+    );
+    expect(named.size).toBeGreaterThan(50);
+    expect(
+      [...named].filter((name) => !(linePictures as readonly string[]).includes(name)),
+    ).toEqual([]);
   });
 });
 
