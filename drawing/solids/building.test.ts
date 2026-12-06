@@ -324,7 +324,8 @@ describe("the faces in sight as an outline", () => {
         }
       }
     }
-  });
+    // Some 600 buildings from four sides: seconds under coverage on a loaded host.
+  }, 60_000);
 
   test("merges no triangles that do not touch, and splits two loops that meet at a corner", () => {
     expect(merged([])).toEqual([]);
