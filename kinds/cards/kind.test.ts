@@ -640,6 +640,9 @@ test("the handles file opens with the shell's handles, as they are", () => {
 // unseen.
 const ahead: Readonly<Record<string, string | undefined>> = {
   count: undefined,
+  place: undefined,
+  turn: undefined,
+  try: undefined,
   show_answer:
     "Show the answer the solver reads off the scene: ring the cards that meet the goal, and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
 };

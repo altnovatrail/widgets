@@ -377,6 +377,22 @@ body {
   stroke: var(--violet);
   stroke-width: 2.5;
 }
+/* The answer of a goal of tiles the tutor shows, in the solver's green: the tile that fills the
+   gap on a face of its own with a green edge, and the dots of a hidden half on a ground that hides
+   its "?" or its cloud. */
+.answer-tile .answer-face,
+.answer-half .answer-ground {
+  fill: var(--tile);
+  stroke: var(--green);
+  stroke-width: 2;
+}
+.answer-tile .answer-split {
+  stroke: var(--green);
+  stroke-width: 1;
+}
+.answer-pip {
+  fill: var(--green);
+}
 .break {
   fill: none;
   stroke: var(--break);

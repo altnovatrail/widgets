@@ -114,8 +114,67 @@
       "class": "solve"
     },
     {
+      "name": "place",
+      "description": "Lay one of the box's tiles in a gap of the chain or the ring as it lies, by their IDs, as the learner's taps on the gap and the tile do: it takes the place of the tile laid there before, and leaves another gap it lay in; the tile stays in the box too, faded. Refused where the scene lays no tile, where the card is no gap, or where the tile is not the box's. The learner can undo it.",
+      "inputSchema": {
+        "description": "The gap and the tile to lay in it.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The ID of the gap, as the widget's parts give it.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,23}$"
+          },
+          "card": {
+            "description": "The ID of the box's tile, as the widget's parts give it.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,23}$"
+          }
+        },
+        "required": ["at", "card"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "turn",
+      "description": "Turn round the tile laid in a gap, by the gap's ID, as the learner's tap on the gap chosen does: its halves swap within the gap's box. Refused where the scene lays no tile, where the card is no gap, or where no tile lies in it. The learner can undo it.",
+      "inputSchema": {
+        "description": "The gap whose tile to turn.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The ID of the gap, as the widget's parts give it.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,23}$"
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "try",
+      "description": "Try in the gap a tile an option of the scene names, by the tile's ID, as the learner's tap on that option does: the tile lies faded over the gap, the way round its first half meets the half on the gap's left where one way does, and each joint whose halves then differ is ringed — a supposition, never an answer. A try of the tile tried takes it back; another tile's takes its place. Refused where no option of the scene tries the tile. The learner can undo it.",
+      "inputSchema": {
+        "description": "The tile to try.",
+        "type": "object",
+        "properties": {
+          "card": {
+            "description": "The ID of the tile, as the widget's parts give it.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,23}$"
+          }
+        },
+        "required": ["card"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene: ring the cards that meet the goal; on a goal of counts, write in green on each card it counts its number, in order, afresh in each group or kind the goal compares, and ring the option that names the answer in place of the cards; and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
+      "description": "Show the answer the solver reads off the scene: ring the cards that meet the goal; on a goal of counts, write in green on each card it counts its number, in order, afresh in each group or kind the goal compares, and ring the option that names the answer in place of the cards; on a goal of tiles, lay in green the tile that fills the gap the right way round, or write in green the dots of a hidden half or under each cloud, and ring the answer's tiles or the option of its number; and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses and lays nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

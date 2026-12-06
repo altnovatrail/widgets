@@ -24,6 +24,8 @@ import {
   pipTag,
   pipTagged,
   tapped,
+  tilesAnswer,
+  tilesAnswerLaid,
 } from "./showing.ts";
 import { language, refusal, text } from "./text.ts";
 
@@ -126,6 +128,28 @@ describe("the marks", () => {
     expect(markBox(box, "answer").width).toBeLessThan(box.width);
     expect(markBox(box, "ring")).toEqual({ x: 98.5, y: 48.5, width: 107, height: 119, r: 15.5 });
     expect(markBox(box, "ring").width).toBeLessThan(markBox(box, "cursor").width);
+    // On a tile the answer lies inside its edge, nearer it than on a card: its stroke of 2.5 clear
+    // of the dots, which come within a fifth of a half of the edge, at the least half of 24 too,
+    // and of the chosen ring's stroke of 3 outside, so the cursor, the neighbours 6 away and the
+    // ID under a tile never meet it. Other marks keep their distances.
+    for (const half of [24, 27, 28, 44]) {
+      const tile = { x: 0, y: 0, width: 2 * half, height: half };
+      const answer = markBox(tile, "answer", 5, true);
+      const inner = answer.x + 1.25;
+      const outer = answer.x - 1.25;
+      expect(inner, String(half)).toBeLessThan(0.19 * half);
+      expect(outer, String(half)).toBeGreaterThan(0);
+      expect(markBox(tile, "ring", 5).x + 1.5, String(half)).toBeLessThanOrEqual(0);
+    }
+    const tile = { x: 0, y: 0, width: 56, height: 28 };
+    expect(markBox(tile, "answer", 5, true)).toEqual({
+      x: 2.5,
+      y: 2.5,
+      width: 51,
+      height: 23,
+      r: 2.5,
+    });
+    expect(markBox(tile, "highlight", 5, true)).toEqual(markBox(tile, "highlight", 5));
   });
 
   test("tell a screen reader the part the keys' cursor reaches, and whether it is chosen", () => {
@@ -224,6 +248,76 @@ describe("the answer the tutor shows", () => {
     expect(balls?.parts).toHaveLength(1);
     expect(balls?.numbers.find((c) => c.id === "B-football-1")?.n).toBe(1);
     expect(balls?.numbers.find((c) => c.id === "A-football-4")?.n).toBe(4);
+  });
+
+  test("on a goal of tiles lays the tile that fills the gap the right way round and rings it among Pip's", () => {
+    // C 2|5 fills the gap between 5 and 2 turned round; B 3|4 the riddle's between 4 and 3.
+    const keyTiles = named("lesson-dominoes-key.json");
+    const shown = answerShown(keyTiles);
+    expect(shown).toEqual({
+      parts: ["C"],
+      numbers: [],
+      cells: [],
+      laid: { gap: "gap", card: "C", turned: true },
+    });
+    expect(answerShown(named("lesson-dominoes-solo.json"))?.laid).toEqual({
+      gap: "gap",
+      card: "D",
+      turned: false,
+    });
+    // Laid in the gap's own box, its halves turned: 5 on the left, 2 on the right.
+    const l = layout(keyTiles, PHONE_WIDTH);
+    const laid = tilesAnswerLaid(keyTiles, l, shown ?? undefined);
+    const gap = l.cards.find((c) => c.id === "gap")?.tile;
+    expect(laid.tile).toEqual({ box: gap?.box, halves: gap?.halves, shows: [5, 2] });
+    expect(laid.halves).toEqual([]);
+    expect(tilesAnswerLaid(keyTiles, l, undefined)).toEqual({ tile: null, halves: [] });
+  });
+
+  test("on a goal of a hidden half writes its dots on the half, every cloud alike, and rings the option of the number", () => {
+    const clouds = named("dominoes-two-clouds.json");
+    const shown = answerShown(clouds);
+    expect(shown).toEqual({
+      parts: [],
+      numbers: [],
+      cells: [],
+      dots: [
+        { half: "half:t1:2", dots: 3 },
+        { half: "half:t3:1", dots: 3 },
+      ],
+    });
+    const l = layout(clouds, PHONE_WIDTH);
+    const boxes = new Map(panelParts(clouds, { chosen: [] }, l, "en").map((p) => [p.id, p.box]));
+    expect(tilesAnswerLaid(clouds, l, shown ?? undefined)).toEqual({
+      tile: null,
+      halves: [
+        { box: boxes.get("half:t1:2"), dots: 3 },
+        { box: boxes.get("half:t3:1"), dots: 3 },
+      ],
+    });
+    expect(answerShown(named("dominoes-ring-closes.json"))?.dots).toEqual([
+      { half: "half:t4:2", dots: 2 },
+    ]);
+    // Where an option names the number, it is ringed in place of the tiles.
+    const witness = { half: "half:t2:1", touches: "half:t1:2", dots: 2, option: "n2" };
+    expect(tilesAnswer({ form: "half" }, { parts: [], value: 2, option: "n2", witness })).toEqual({
+      parts: ["n2"],
+      numbers: [],
+      cells: [],
+      dots: [{ half: "half:t2:1", dots: 2 }],
+    });
+    // A gap no tile fills lays nothing; the most dots ring their tile alone.
+    expect(
+      tilesAnswer(
+        { form: "fits" },
+        { parts: [], value: null, option: null, witness: { rows: [] } },
+      ),
+    ).toEqual({ parts: [], numbers: [], cells: [] });
+    expect(answerShown(named("dominoes-odd-total.json"))).toEqual({
+      parts: ["D"],
+      numbers: [],
+      cells: [],
+    });
   });
 
   test("writes its number over the state's as wide as the wider of the two, in the card's corner", () => {

@@ -8,7 +8,7 @@
 
 import { canonicalKey } from "../../cores/key.js";
 import type { Json } from "../../cores/kind.js";
-import { fits } from "../../kinds/cards/goal.js";
+import { type Answer, fits } from "../../kinds/cards/goal.js";
 import {
   counter,
   laid,
@@ -21,7 +21,8 @@ import {
   tried,
 } from "../../kinds/cards/kind.js";
 import { cellId, type Part, parts } from "../../kinds/cards/parts.js";
-import type { Counts, Half } from "../../kinds/cards/scene.js";
+import type { Counts, Domino, Half } from "../../kinds/cards/scene.js";
+import { turn } from "../../kinds/cards/tiles.js";
 import type { Answers, Lesson } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import { allMarks, barLines, type Mark } from "../solver.js";
@@ -269,18 +270,24 @@ export function panelMarks(
 
 /**
  * What the tutor's showing of the answer lays: the parts it rings, the numbers it writes on the
- * cards a count counts, each cell's sign.
+ * cards a count counts, each cell's sign, the tile it lays in a gap and the dots it writes on a
+ * hidden half.
  */
 export interface AnswerShown {
   /**
    * The parts ringed, by their IDs: the cards that meet the goal, as the scene's key gives them, or
-   * on a goal of counts the option that names its answer, none where no option does.
+   * on a goal of counts and of a hidden half's dots the option that names its answer, none where no
+   * option does.
    */
   readonly parts: readonly string[];
   /** The number written on each card a goal of counts counts, by the card's ID, in the scene's order. */
   readonly numbers: readonly { readonly id: string; readonly n: number }[];
   /** Each cell of the table, by its part's ID, and whether its card meets its column's condition. */
   readonly cells: readonly { readonly id: string; readonly fits: boolean }[];
+  /** The tile that fills the gap, laid there the right way round; none on any other goal. */
+  readonly laid?: { readonly gap: string; readonly card: string; readonly turned: boolean };
+  /** The dots written on each hidden half, by the half's part: a "?" or every cloud. */
+  readonly dots?: readonly { readonly half: string; readonly dots: number }[];
 }
 
 /** The kind's own showings, which its handles ask the panel for. */
@@ -305,12 +312,86 @@ export function answerShown(scene: Scene): AnswerShown | null {
     columns.map((column) => ({ id: cellId(card.id, column.id), fits: fits(card, column.literal) })),
   );
   const goal = scene.goal;
+  if (goal !== null && "domino" in goal) return { ...tilesAnswer(goal.domino, found), cells };
   if (goal === null || !("counts" in goal)) return { parts: found.parts, numbers: [], cells };
   return {
     parts: found.option === null ? [] : [found.option],
     numbers: countedNumbers(scene, goal.counts, found.witness),
     cells,
   };
+}
+
+/**
+ * The answer of a goal of tiles, read off its witness: the tiles that meet it ringed; for the gap,
+ * the first of them in the range's order laid there the way round it fills it; for a hidden half,
+ * the dots it hides written on it — on every cloud alike — and the option of the number ringed in
+ * place of the tiles, none where no option names it.
+ */
+export function tilesAnswer(domino: Domino, found: Answer): AnswerShown {
+  const w = found.witness;
+  if (domino.form === "fits") {
+    const rows = Array.isArray(w.rows) ? w.rows : [];
+    const row = rows.find(
+      (r): r is { readonly card: string; readonly fits: true; readonly turned?: boolean } =>
+        isObject(r) && r.fits === true && typeof r.card === "string",
+    );
+    const laid =
+      row === undefined || typeof w.gap !== "string"
+        ? {}
+        : { laid: { gap: w.gap, card: row.card, turned: row.turned === true } };
+    return { parts: found.parts, numbers: [], cells: [], ...laid };
+  }
+  if (domino.form === "half" || domino.form === "cloud") {
+    const n = typeof w.dots === "number" ? w.dots : 0;
+    const halves = domino.form === "half" ? [w.half] : Array.isArray(w.clouds) ? w.clouds : [];
+    return {
+      parts: found.option === null ? [] : [found.option],
+      numbers: [],
+      cells: [],
+      dots: halves.filter((h) => typeof h === "string").map((half) => ({ half, dots: n })),
+    };
+  }
+  return { parts: found.parts, numbers: [], cells: [] };
+}
+
+const isObject = (value: unknown): value is { readonly [member: string]: unknown } =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Where a showing of tiles lays its tile and its dots, in stage pixels. */
+export interface TilesAnswerLaid {
+  /** The tile in the gap's box, its halves as it lies there; none where the showing lays none. */
+  readonly tile: {
+    readonly box: Box;
+    readonly halves: readonly [Box, Box];
+    readonly shows: readonly [Half, Half];
+  } | null;
+  /** Each hidden half's square and the dots written on it. */
+  readonly halves: readonly { readonly box: Box; readonly dots: number }[];
+}
+
+/**
+ * Where the answer of a goal of tiles lies on the panel: the tile that fills the gap in the gap's
+ * own box, so no part moves, its halves turned where it fills the gap turned; the dots of a hidden
+ * half in that half's square.
+ */
+export function tilesAnswerLaid(
+  scene: Scene,
+  l: Layout,
+  shown: AnswerShown | undefined,
+): TilesAnswerLaid {
+  const at = shown?.laid;
+  const gap = l.cards.find((c) => c.id === at?.gap)?.tile ?? null;
+  const card = scene.groups.flatMap((g) => g.cards).find((c) => c.id === at?.card);
+  const tile =
+    at === undefined || gap === null || card?.tile == null
+      ? null
+      : { box: gap.box, halves: gap.halves, shows: turn(card.tile, at.turned) };
+  const boxes = partBoxes(l);
+  const halves = (shown?.dots ?? []).flatMap(({ half, dots }) => {
+    const box = boxes.get(half);
+    return box === undefined ? [] : [{ box, dots }];
+  });
+  return { tile, halves };
 }
 
 /**
@@ -430,11 +511,14 @@ export function chosenTag(
 
 /**
  * How far out from its part each kind of mark is drawn, so that every one shows at once: the
- * answer within its card, inside the ring of the card chosen, which hugs the card's face.
+ * answer within its card, inside the ring of the card chosen, which hugs the card's face; on a
+ * tile, whose dots come within a fifth of a half of its edge, nearer that edge, clear of the dots,
+ * so it stays off the cursor, the neighbours and the ID under a tile.
  */
 const OUT: Readonly<Record<string, number>> = {
   answer: -4,
   ring: 1.5,
+  "tile-answer": -2.5,
   cursor: 3,
   highlight: 6,
   lesson: 9,
@@ -443,10 +527,16 @@ const OUT: Readonly<Record<string, number>> = {
 
 /**
  * The rectangle a mark is drawn on, round its part's box, with its corners' radius: a card's or a
- * pill's, 14, or a thing's smaller one, grown by the distance.
+ * pill's, 14, or a thing's or a tile's smaller one, grown by the distance — the answer's on a
+ * tile, its half or its joint, a tile's own.
  */
-export function markBox(box: Box, kind: string, corner = 14): Box & { readonly r: number } {
-  const out = OUT[kind] ?? 6;
+export function markBox(
+  box: Box,
+  kind: string,
+  corner = 14,
+  tile = false,
+): Box & { readonly r: number } {
+  const out = OUT[tile && kind === "answer" ? "tile-answer" : kind] ?? 6;
   return {
     x: box.x - out,
     y: box.y - out,

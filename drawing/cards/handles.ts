@@ -1,6 +1,7 @@
 // The handles of cards beside the shell's, all of the class solve: a tap that chooses a card or an
-// option, as the learner makes it; a tap on an option that lays the count it names; and the answer
-// the solver reads off the scene, shown on the panel. The kind has no handle of the class show of
+// option, as the learner makes it; a tap on an option that lays the count it names; a tile laid in
+// a gap, turned there or tried, as the learner's taps make them; and the answer the solver reads
+// off the scene, shown on the panel. The kind has no handle of the class show of
 // its own: the shell's highlight shows a part.
 import file from "../../kinds/cards/cards.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
@@ -45,7 +46,8 @@ const count: CardsHandle = {
 
 /**
  * Rings the cards that meet the goal, or numbers the cards a goal of counts counts and rings the
- * option of its answer, and fills the table's cells, as a showing, not a state.
+ * option of its answer, or lays the tile that fills the gap or writes a hidden half's dots, and
+ * fills the table's cells, as a showing, not a state.
  */
 const showAnswer: CardsHandle = {
   ...spec("show_answer"),
@@ -62,5 +64,11 @@ export const cardsHandles: readonly CardsHandle[] = [
   // Its schema holds the argument to a string.
   moveHandle(spec("choose"), (args) => ({ choose: args.part as string })),
   count,
+  // Their schemas hold the arguments to strings; the rules refuse a gap, a tile or a try amiss.
+  moveHandle(spec("place"), (args) => ({
+    place: { at: args.at as string, card: args.card as string },
+  })),
+  moveHandle(spec("turn"), (args) => ({ turn: { at: args.at as string } })),
+  moveHandle(spec("try"), (args) => ({ try: { card: args.card as string } })),
   showAnswer,
 ];

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R128.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R129.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2775,3 +2775,26 @@
 - the condition kept in the scene for the drawing — the clues are the statement's words, which the panel does not draw.
 
 — *Consequence:* `kinds/logic/scene.ts`; `kinds/logic/schema.ts`; `kinds/logic/logic.schema.json`; `kinds/logic/creatures.test.ts`; `kinds/logic/kind.test.ts`; `kinds/logic/vectors/who-has-what-creature-*.json`; `kinds/logic/vectors/logic-cards-*.json`; `kinds/cards/scene.ts`; `kinds/cards/schema.ts`; `kinds/cards/counts.ts`; `docs/architecture.md`.
+
+## The handles and the lesson on dominoes of `cards`
+
+**R128. The tutor lays, turns and tries a tile on `cards` by the handles `place {at, card}`, `turn {at}` and `try {card}` of the class `solve`, each the move of tiles in its own form, played by the rules as the learner's taps make it. On a goal of tiles `show_answer` reads the witness: on `fits` it lays the first tile of the range that fills the gap in the gap's own box, the way round it fills it, in the solver's green over what the state lays there, and rings every tile that fits among Pip's; on `half` and `cloud` it writes the dots in green on the hidden half, on every cloud alike, over a ground that hides its "?" or cloud, and rings the option of the number where one names it; on the most, the fewest and the odd total it rings the tiles. While the answer's tile lies in the gap, a tile tried there and its broken joints are hidden under it. On a tile's parts the answer's ring lies 2.5 inside the part, nearer its edge than on a card. The kind's file takes the three handles before spec's example does, listed with `count` in the test of the example, and the row В37 asks spec for them. The test host plays the lesson on dominoes in `template/cards-dominoes.engines.test.ts`, its Узнай the scene vector `lesson-dominoes-recog`.**
+
+- **The move's own form.** The tutor sees the gap and Pip's tiles as parts by their IDs, so the gap, the tile and the tile tried are what it names, as the learner taps them; `try` names the tile, as the move does, not the option, since the tile is the part the brief's fork lays and the option only its button.
+- **Laid, not ringed.** The brief has the showing lay the tile that fits in the gap the right way round and write the dots of a "?" or a cloud; laid in the gap's box, it reads as step 4's notebook drawing, and nothing moves under the pen's marks. Green tells the solver's tile from the learner's, and the ground hides what lies beneath, as the green numbers of a count lie over the state's.
+- **One tile for one gap.** Where two tiles fill the gap, the showing lays the first in the range's order and rings both, since a gap holds one tile and the ring names every answer.
+- **The ring near a tile's edge.** A tile's dots come within a fifth of a half of its edge — 4.6 CSS px at the least half of 24 —, where a ring 4 inside, as on a card, would cross them; 2.5 inside, its stroke of 2.5 clears them and leaves the room outside the tile to the ring of the tile chosen and the keys' cursor, and to the neighbours 6 away and the ID under a tile.
+
+— *Why:* spec's brief of the lesson on dominoes gives the tutor the moves `place`, `turn` and `try`, which the lesson's tutor plays in a walkthrough, and has `show_answer` lay the tile that fits in the gap the right way round, or write the dots of a "?" or a cloud, and ring the answer's tile among Pip's, of the class `solve`; it asks a step that expects the state of the tile laid and turned, one JSON, and gives the hints as one part each. The witness of a goal of tiles already names the gap, each tile's fit and whether it turns, the hidden half and its dots, so the showing reads it with no search, on a scene for the pen as on one of taps.
+
+— *Rejected:*
+- `try {part}` by the option's ID, as `count` takes one — the option is only the fork's button, the tile is the part the tutor and the learner look at, and the move already names it;
+- the answer's tile laid faded, as a try is — a faded tile reads as a supposition, not the answer;
+- the dots of a hidden half as a green number — the brief writes them as dots, as the half shows them once known;
+- each tile's total written in green on a goal of the most, the fewest or the odd total — a pill in a tile's corner covers the dots the learner counts, and the brief asks only the tile ringed;
+- the answer's ring 4 inside a tile, as on a card — it crosses the dots of a phone's half;
+- the answer's ring outside a tile — under the keys' cursor and the ring of the tile chosen, into the 6 between two tiles ringed together and onto the ID under a tile;
+- the try and its broken joints left over the answer's tile — a red ring beside the answer would read as the answer's fault;
+- the kind's file held back until spec's example takes the moves of tiles — the lesson's tutor would have no tile to lay until a release of spec.
+
+— *Consequence:* `kinds/cards/cards.handles.json`; `kinds/cards/kind.test.ts`; `kinds/cards/vectors/lesson-dominoes-recog.json`; `drawing/cards/handles.ts`; `drawing/cards/handles.test.ts`; `drawing/cards/showing.ts`; `drawing/cards/showing.test.ts`; `drawing/cards/cardsDrawing.ts`; `drawing/cards/style.css`; `template/cards-dominoes.engines.test.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.

@@ -46,7 +46,9 @@ import {
   pipTag,
   pipTagged,
   type Showings,
+  type TilesAnswerLaid,
   type TilesShown,
+  tilesAnswerLaid,
   tilesShown,
 } from "./showing.js";
 import { type Language, language, refusal, text } from "./text.js";
@@ -514,6 +516,8 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
       );
       out.push(g);
     }
+    const answered = tilesAnswerLaid(scene, l, this.#answer);
+    out.push(...this.#tilesAnswer(answered, l));
     for (const option of l.options) {
       const g = this.#el(
         "g",
@@ -565,9 +569,9 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
       out.push(g);
     }
     // A joint a tried tile breaks, its two halves unequal, ringed in red: a supposition's break,
-    // never a verdict.
+    // never a verdict; none while the answer's tile hides the tried one.
     for (const joint of l.joints) {
-      if (tiles.tried?.rings.includes(joint.id) !== true) continue;
+      if (answered.tile !== null || tiles.tried?.rings.includes(joint.id) !== true) continue;
       const ring = markBox(joint.box, "ring", 4);
       out.push(this.#rect("break", ring, ring.r));
     }
@@ -582,10 +586,12 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
       ...l.cards.filter((c) => c.thing).map((c) => [c.id, corner] as const),
       ...tileParts.map((id) => [id, tileCorner(l.half)] as const),
     ]);
+    const tileSet = new Set(tileParts);
     for (const mark of marks) {
       const box = boxes.get(mark.id);
       if (box === undefined) continue;
-      const m = markBox(box, mark.kind, small.get(mark.id) ?? 14);
+      const tiled = tileSet.has(mark.id);
+      const m = markBox(box, mark.kind, small.get(mark.id) ?? 14, tiled);
       out.push(this.#rect(`mark ${mark.kind}`, m, m.r));
     }
     out.push(...tags);
@@ -660,6 +666,50 @@ export class CardsDrawing implements Drawing<Scene, State, Move>, Showings {
       g.append(this.#rect("pick-ring", ring, ring.r));
     }
     return g;
+  }
+
+  // The answer of a goal of tiles the tutor shows, in the solver's green over what the state lays
+  // there, until the next reply: the tile that fills the gap whole in the gap's box, and the dots
+  // of a hidden half on a ground that hides its "?" or its cloud.
+  #tilesAnswer(shown: TilesAnswerLaid, l: Layout): SVGElement[] {
+    const green = (half: Half, box: Box) =>
+      halfFigures(half, box).map((d) => this.#figure({ ...d, look: "answer-pip" }));
+    const out: SVGElement[] = [];
+    const tile = shown.tile;
+    if (tile !== null) {
+      const g = this.#el("g", "answer-tile", {});
+      const cut = split(tile.halves);
+      g.append(
+        this.#rect("answer-face", tile.box, tileCorner(l.half)),
+        this.#el("line", "answer-split", {
+          x1: String(cut.from.x),
+          y1: String(cut.from.y),
+          x2: String(cut.to.x),
+          y2: String(cut.to.y),
+        }),
+        ...tile.halves.flatMap((box, i) => green(tile.shows[i] as Half, box)),
+      );
+      out.push(g);
+    }
+    for (const { box, dots } of shown.halves) {
+      const g = this.#el("g", "answer-half", {});
+      const inset = 1.5;
+      g.append(
+        this.#rect(
+          "answer-ground",
+          {
+            x: box.x + inset,
+            y: box.y + inset,
+            width: box.width - 2 * inset,
+            height: box.height - 2 * inset,
+          },
+          tileCorner(l.half) / 2,
+        ),
+        ...green(dots, box),
+      );
+      out.push(g);
+    }
+    return out;
   }
 
   #tag(className: string, tag: { readonly box: Box; readonly text: Text }): SVGElement {
