@@ -4,15 +4,31 @@
 // kind refuses for a reason a schema cannot say — rows of unlike lengths, more cubes than the
 // kind's limit, an ID given twice, two things alike, a view given from a side that is not the
 // building's from it, a view or a side of the box the words give no caption, a view to look at or
-// a goal's view that is not one given from a side, a goal no thing of the box answers or two do —
-// may still match it.
+// a goal's view that is not one given from a side, a floor the ground does not tell, a building
+// that hides two cubes, a wall the row cannot become, a goal no thing of the box answers or two do
+// — may still match it.
 import type { Json } from "../../cores/kind.js";
+import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, maxIdLength, maxWords } from "../line/things.js";
-import { maxBox, maxPlaces, maxRoom, maxRows, maxTower, maxViews, viewIdEnd } from "./scene.js";
+import { maxWall } from "./count.js";
+import {
+  besideIdStart,
+  maxBeside,
+  maxBox,
+  maxCard,
+  maxPlaces,
+  maxRoom,
+  maxRows,
+  maxTower,
+  maxViews,
+  roomNames,
+  squarePattern,
+  viewIdEnd,
+} from "./scene.js";
 import { froms } from "./views.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.1";
+export const version = "1.2";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -75,22 +91,88 @@ const view = (
 
 const label = words("The view's caption.");
 
+// A goal that needs a member of the scene: no scene of that goal without it.
+const needs = (goal: string, member: string, description: string): Schema => ({
+  description,
+  not: {
+    description: `The goal ${goal} with no ${member}.`,
+    properties: {
+      goal: {
+        description: "The goal.",
+        $ref: `#/$defs/${goal}-goal`,
+        unevaluatedProperties: false,
+      },
+    },
+    required: ["goal"],
+    not: {
+      description: `The member ${member}.`,
+      properties: { [member]: named(`The member ${member}.`) },
+      required: [member],
+    },
+  },
+});
+
 export function solidsSchema(): Schema {
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: schemaId(version),
     title: "A scene of the widget kind solids",
     description:
-      "A building of cubes on a floor of squares, its towers in one or two rows with an arrow at the front; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; Pip's box, the things a tap chooses among, pictures of the building, sides and buildings; the scene's words for the arrow and the captions; the sides the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, or which building gives every view the scene lays, a scene that lays no building of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "A building of cubes on a floor of squares, its towers in one or two rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of Pip's cards; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; Pip's box, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, or how many cubes make the row a wall. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       building: {
         description:
-          "The building, with an arrow at its front; none where the goal asks which building it is.",
+          "The building, with an arrow at its front where the words give one; none where the goal asks which building it is.",
         type: "object",
-        properties: { rows: { description: "Its towers.", $ref: "#/$defs/rows" } },
+        properties: {
+          rows: { description: "Its towers.", $ref: "#/$defs/rows" },
+          label: words("Its caption in the lesson's language, as a task names whose it is."),
+        },
         required: ["rows"],
         unevaluatedProperties: false,
+      },
+      beside: {
+        description: `Buildings beside the building, at most ${maxBeside}, as a task lays two: the count counts their cubes too, and a wall may be made like one; each tower of one its part <id>-<row>-<place>.`,
+        type: "array",
+        items: {
+          description: "A building beside, by an ID of its own.",
+          type: "object",
+          properties: {
+            id: {
+              description:
+                "The building's ID, which begins with no view, box or plan, the other parts of the panel.",
+              $ref: "#/$defs/id",
+              not: { description: "Another part's start.", pattern: besideIdStart.source },
+            },
+            rows: { description: "Its towers.", $ref: "#/$defs/rows" },
+            label: words("Its caption in the lesson's language."),
+          },
+          required: ["id", "rows"],
+          unevaluatedProperties: false,
+        },
+        minItems: 1,
+        maxItems: maxBeside,
+      },
+      ground: {
+        description:
+          'The squares the statement names the building stands on, each holding a cube and no cube elsewhere: "row", every building one row of towers with a cube on each place, or the squares by their towers\' parts. The count and the plan rest on it, and with it a building may hide one cube at most, under a cube in sight.',
+        oneOf: [
+          { description: "One row of towers.", const: "row" },
+          {
+            description: "The squares named.",
+            type: "array",
+            items: { description: "A square, by its tower's part.", $ref: "#/$defs/tower" },
+            minItems: 1,
+            maxItems: maxRows * maxPlaces,
+            uniqueItems: true,
+          },
+        ],
+      },
+      plan: {
+        description:
+          "The plan is laid: the floor's squares seen from above, the ground framed, each square of it a learner writes a card's number on.",
+        const: true,
       },
       views: {
         description:
@@ -156,7 +238,8 @@ export function solidsSchema(): Schema {
           "Pip's box: the things a tap chooses among, in the order the box shows them and a task lays its options, no two alike; each its part box-<id>.",
         type: "array",
         items: {
-          description: "A picture of a building, a side or a building, by an ID of its own.",
+          description:
+            "A picture of a building, a side or a building, by an ID of its own, or a card of a number.",
           oneOf: [
             {
               description: "A view from a side.",
@@ -200,6 +283,20 @@ export function solidsSchema(): Schema {
               },
               required: ["id", "rows"],
             },
+            {
+              description:
+                "A card of a number, with no ID of its own: its ID is its number in figures, its part box-<number>.",
+              type: "object",
+              properties: {
+                number: {
+                  description: "The number.",
+                  type: "integer",
+                  minimum: 0,
+                  maximum: maxCard,
+                },
+              },
+              required: ["number"],
+            },
           ],
           unevaluatedProperties: false,
         },
@@ -208,7 +305,7 @@ export function solidsSchema(): Schema {
       },
       words: {
         description:
-          "The scene's words in the lesson's language, since the widget knows no language: the arrow's, and the caption of each side or above that a view with no label of its own is seen from.",
+          "The scene's words in the lesson's language, since the widget knows no language: the arrow's, where the building has an arrow at its front, and the caption of each side or above that a view with no label of its own is seen from.",
         type: "object",
         properties: {
           arrow: words("The word at the arrow, at the front."),
@@ -219,14 +316,13 @@ export function solidsSchema(): Schema {
             ]),
           ),
         },
-        required: ["arrow"],
         unevaluatedProperties: false,
       },
       room: {
         description:
-          "The sides and above whose grids the panel keeps room for, so that a view another scene lays there moves no part, each once.",
+          "The sides and above whose grids the panel keeps room for, and the plan, so that a view or a plan another scene lays there moves no part, each once.",
         type: "array",
-        items: from("A side, or above."),
+        items: { description: "A side, above, or the plan.", enum: [...roomNames] },
         minItems: 1,
         maxItems: maxRoom,
         uniqueItems: true,
@@ -238,17 +334,29 @@ export function solidsSchema(): Schema {
       },
       goal: {
         description:
-          "Which thing of Pip's box answers: the picture of a side, the side a view is seen from, or the building of the views. Its answer is read off the scene with no search, and a state meets the goal where that thing is chosen, or, for a picture, where a grid of that side is painted as the view shows.",
+          "Which thing of Pip's box answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, or the plan filled. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, and for a wall where the cubes added make it; the plan's key is the fewest moves to it.",
         oneOf: [
           { description: "The picture of a side.", $ref: "#/$defs/view-goal" },
           { description: "The side of a view.", $ref: "#/$defs/side-goal" },
           { description: "The building of the views.", $ref: "#/$defs/building-goal" },
+          { description: "How many cubes.", $ref: "#/$defs/count-goal" },
+          { description: "The plan filled.", $ref: "#/$defs/plan-goal" },
+          { description: "How many cubes make a wall.", $ref: "#/$defs/complete-goal" },
         ],
         unevaluatedProperties: false,
       },
     },
-    required: ["words"],
-    dependentRequired: { goal: ["box"], look: ["building"] },
+    dependentRequired: {
+      goal: ["box"],
+      look: ["building"],
+      beside: ["building"],
+      ground: ["building"],
+      plan: ["ground"],
+    },
+    allOf: [
+      needs("count", "ground", "The count rests on the ground the statement names."),
+      needs("plan", "plan", "The goal of the plan asks the plan laid."),
+    ],
     oneOf: [
       {
         description: "A building, and no goal of a building.",
@@ -341,6 +449,69 @@ export function solidsSchema(): Schema {
         properties: { building: { description: "The building asked.", const: true } },
         required: ["building"],
       },
+      "count-goal": {
+        description:
+          "How many cubes the building and the buildings beside it have, the hidden ones too: met where the card of that number is chosen.",
+        type: "object",
+        properties: { count: { description: "The count asked.", const: true } },
+        required: ["count"],
+      },
+      "plan-goal": {
+        description:
+          "The plan filled: met where each square of the ground holds its tower's height, the key the fewest moves to it. No card is chosen on its scene.",
+        type: "object",
+        properties: { plan: { description: "The plan asked.", const: true } },
+        required: ["plan"],
+      },
+      "complete-goal": {
+        description:
+          "How many cubes make the building's one row of towers a wall, at least as long as the row and as high as its tallest tower: met where the card of that number is chosen, or where the cubes added make the wall.",
+        type: "object",
+        properties: {
+          complete: {
+            description: "The wall: its length and height, or the wall of a building beside.",
+            oneOf: [
+              {
+                description: "A wall of a length and a height.",
+                type: "object",
+                properties: {
+                  length: {
+                    description: "How many towers long, a place past the row a tower of its own.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxPlaces,
+                  },
+                  height: {
+                    description: "How many cubes high.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxWall,
+                  },
+                },
+                required: ["length", "height"],
+              },
+              {
+                description: "The wall of a building beside, one row of towers as high each.",
+                type: "object",
+                properties: { to: id("The building beside, by its ID.") },
+                required: ["to"],
+              },
+            ],
+            unevaluatedProperties: false,
+          },
+        },
+        required: ["complete"],
+      },
+      tower: {
+        description: `A tower's part, a square of a building's floor: back or front, the front alone on a building of one row, and its place from the left, 1 to ${maxPlaces}.`,
+        type: "string",
+        pattern: squarePattern.source,
+      },
+      "card-id": {
+        description: "A card's ID: its number in figures.",
+        type: "string",
+        pattern: "^(0|[1-9][0-9]?)$",
+      },
       shows: {
         description:
           "A view from a side: how high each column is, from the left as the eye sees it.",
@@ -376,7 +547,7 @@ export function solidsSchema(): Schema {
       },
       move: {
         description:
-          "A tap on a square of a grid to paint, which paints it or empties it, or on a thing of Pip's box, which chooses it, the one chosen again let go; or the eye put at a side, on a scene that names a view to look at.",
+          "A tap on a square of a grid to paint, which paints it or empties it, or on a thing of Pip's box, which chooses it, the one chosen again let go; the eye put at a side, on a scene that names a view to look at; a card's number written on a square of the plan; or a cube put on a tower of a wall.",
         oneOf: [
           {
             description: "A tap on a square of a grid to paint.",
@@ -395,7 +566,12 @@ export function solidsSchema(): Schema {
           {
             description: "A tap on a thing of Pip's box.",
             type: "object",
-            properties: { choose: id("The thing, by its ID.") },
+            properties: {
+              choose: {
+                description: "The thing, by its ID.",
+                anyOf: [id("A thing's ID."), { description: "A card's.", $ref: "#/$defs/card-id" }],
+              },
+            },
             required: ["choose"],
             maxProperties: 1,
           },
@@ -406,11 +582,48 @@ export function solidsSchema(): Schema {
             required: ["look"],
             maxProperties: 1,
           },
+          {
+            description:
+              "A tap on a square of the plan and then on a card: its number written there, in place of the one before.",
+            type: "object",
+            properties: {
+              fill: {
+                description: "The square and the number.",
+                type: "object",
+                properties: {
+                  at: { description: "The square, by its tower's part.", $ref: "#/$defs/tower" },
+                  number: {
+                    description: "The card's number.",
+                    type: "integer",
+                    minimum: 0,
+                    maximum: maxCard,
+                  },
+                },
+                required: ["at", "number"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["fill"],
+            maxProperties: 1,
+          },
+          {
+            description: "A cube put on a tower of a wall, up to the wall's height.",
+            type: "object",
+            properties: {
+              add: {
+                description: "The tower, by its part, a place past the row's end too.",
+                type: "string",
+                pattern: `^front-[1-${maxPlaces}]$`,
+              },
+            },
+            required: ["add"],
+            maxProperties: 1,
+          },
         ],
       },
       state: {
         description:
-          "The squares painted on each grid to paint, the thing chosen and the side the building is looked at from.",
+          "The squares painted on each grid to paint, the thing chosen and the side the building is looked at from; on a scene that lays the plan, the numbers written on it, and on a scene whose goal is a wall, the cubes added.",
         type: "object",
         properties: {
           painted: {
@@ -429,27 +642,68 @@ export function solidsSchema(): Schema {
           },
           chosen: {
             description: "The thing of Pip's box chosen, or null where none is.",
-            anyOf: [id("The thing chosen."), { description: "None.", type: "null" }],
+            anyOf: [
+              id("The thing chosen."),
+              { description: "The card chosen.", $ref: "#/$defs/card-id" },
+              { description: "None.", type: "null" },
+            ],
           },
           eye: {
             description:
               "The side the building is looked at from, its view laid beside the scene's; null before any look, the building drawn from the front.",
             enum: [null, ...sides],
           },
+          filled: {
+            description:
+              "The number written on each square of the ground, by its tower's part, in the order of the floor — rows from the back, places from the left —, empty where none is.",
+            type: "object",
+            propertyNames: { description: "A square.", $ref: "#/$defs/tower" },
+            additionalProperties: {
+              description: "The number, as high as a tower may be.",
+              type: "integer",
+              minimum: 1,
+              maximum: maxTower,
+            },
+            maxProperties: maxRows * maxPlaces,
+          },
+          added: {
+            description:
+              "The cubes put on each tower of the wall, by its part, in the order of its places, empty where none is.",
+            type: "object",
+            propertyNames: {
+              description: "A tower of the wall.",
+              type: "string",
+              pattern: `^front-[1-${maxPlaces}]$`,
+            },
+            additionalProperties: {
+              description: "How many cubes.",
+              type: "integer",
+              minimum: 1,
+              maximum: maxWall,
+            },
+            maxProperties: maxPlaces,
+          },
         },
         required: ["painted", "chosen", "eye"],
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the part of the thing of Pip's box that answers the goal, the one ID of the key.",
-        type: "array",
-        items: {
-          description: 'A thing\'s part, "box-<id>".',
-          type: "string",
-          pattern: `^box-${idPattern.source.slice(1)}`,
-        },
-        minItems: 1,
-        maxItems: 1,
+          "The key of a scene, the form of the kind solver's proof: the part of the thing of Pip's box that answers the goal, the one ID of the key; how many cubes there are or make a wall, read off the scene, or the fewest moves to the plan filled; or unreachable, where no moves reach it.",
+        oneOf: [
+          // The search core's whole number and its unreachable.
+          ...(searchKeySchema as { readonly oneOf: readonly Json[] }).oneOf,
+          {
+            description: "The part of the thing that answers, the one ID of the key.",
+            type: "array",
+            items: {
+              description: 'A thing\'s part, "box-<id>".',
+              type: "string",
+              pattern: `^box-${idPattern.source.slice(1)}`,
+            },
+            minItems: 1,
+            maxItems: 1,
+          },
+        ],
       },
     },
   };

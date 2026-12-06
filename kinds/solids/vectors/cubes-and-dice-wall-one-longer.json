@@ -1,0 +1,113 @@
+{
+  "description": "The task cubes-and-dice-wall-one-longer: towers of 2, 1 and 2 cubes in one row made a wall four cubes long and two high, so the wall's fourth place is a tower of its own, front-4. The towers need 0, 1, 0 and 2 more: 3. A cube on a tower already as high as the wall is refused, full, and one past the wall's places, no-tower; the cubes on the middle tower and on the new one make the wall.",
+  "scene": {
+    "building": {
+      "rows": [[2, 1, 2]]
+    },
+    "box": [
+      {
+        "number": 1
+      },
+      {
+        "number": 3
+      },
+      {
+        "number": 4
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 8
+      }
+    ],
+    "goal": {
+      "complete": {
+        "length": 4,
+        "height": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "added": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": "front-1"
+        },
+        "refused": "full"
+      },
+      {
+        "move": {
+          "add": "front-5"
+        },
+        "refused": "no-tower"
+      },
+      {
+        "move": {
+          "add": "front-2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "added": {
+            "front-2": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": "front-4"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "added": {
+            "front-2": 1,
+            "front-4": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": "front-4"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "added": {
+            "front-2": 1,
+            "front-4": 2
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "adds": {
+        "front-1": 0,
+        "front-2": 1,
+        "front-3": 0,
+        "front-4": 2
+      }
+    }
+  }
+}

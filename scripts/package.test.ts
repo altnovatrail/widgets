@@ -194,11 +194,11 @@ describe("the form of a key", () => {
     }
   });
 
-  test("the part of a picture of Pip's box, as the kind solids declares it", () => {
+  test("the part of a picture of Pip's box, a count or the fewest moves, as the kind solids declares it", () => {
     const schema = tree.json("kinds/solids/solids.schema.json") as { $defs: { key: unknown } };
-    for (const key of [["box-a"], ["box-front-two"]])
+    for (const key of [["box-a"], ["box-front-two"], 6, "unreachable"])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [[], ["a"], ["box-a", "box-b"], ["box-A"], "unreachable", 1]) {
+    for (const key of [[], ["a"], ["box-a", "box-b"], ["box-A"], "untold", -1]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });

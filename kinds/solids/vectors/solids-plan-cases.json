@@ -1,0 +1,162 @@
+{
+  "description": "Every move and refusal of the plan on a scene with no goal: two rows, the back row 2, none and 1 cubes, the front row 1, 1 and 1, on the five squares that hold them; Pip's box 2, 3 and 9. A card's number written on a square of the ground, another in its place, the map kept in the floor's order; a square of no floor, no-square; the floor's empty square, not-ground; 9 no tower's height, not-a-height, and 5 no card, not-in-box; a fill of no number or of no object, not-a-move; an add with no wall, op-not-in-scene; a card chosen. Every way of writing 2 or 3 on five squares, with each card chosen or none, is 972 states; the scene has nothing to prove.",
+  "scene": {
+    "building": {
+      "rows": [[2, 0, 1], [1, 1, 1]]
+    },
+    "ground": ["back-1", "back-3", "front-1", "front-2", "front-3"],
+    "plan": true,
+    "box": [
+      {
+        "number": 2
+      },
+      {
+        "number": 3
+      },
+      {
+        "number": 9
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "front-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "filled": {
+            "front-2": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "back-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "filled": {
+            "back-1": 2,
+            "front-2": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "front-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "filled": {
+            "back-1": 2,
+            "front-2": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "front-4",
+            "number": 2
+          }
+        },
+        "refused": "no-square"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "back-2",
+            "number": 2
+          }
+        },
+        "refused": "not-ground"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "back-1",
+            "number": 9
+          }
+        },
+        "refused": "not-a-height"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "back-1",
+            "number": 5
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "back-1"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "fill": "back-1"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "add": "front-1"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "9",
+          "eye": null,
+          "filled": {
+            "back-1": 2,
+            "front-2": 2
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

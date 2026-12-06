@@ -4,6 +4,7 @@ import type { Json } from "../../cores/kind.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
+import { addsOf, floorOf, hiddenOf, towersOf } from "./count.ts";
 import { limit, solids } from "./index.ts";
 import { eyeView, type Move, type Scene, type State } from "./kind.ts";
 import { schemaId, solidsSchema, version } from "./schema.ts";
@@ -361,10 +362,10 @@ describe("the goal of a side", () => {
 
   test("refuses a goal of no member, of two, and of a building that is not true", () => {
     expect(errorsOf({ ...hana, goal: {} })).toEqual([
-      { path: "/goal", message: "one member: view, side or building" },
+      { path: "/goal", message: "one member: view, side, building, count, plan, complete" },
     ]);
     expect(errorsOf({ ...hana, goal: { side: "hana", view: "left" } })).toEqual([
-      { path: "/goal", message: "one member: view, side or building" },
+      { path: "/goal", message: "one member: view, side, building, count, plan, complete" },
     ]);
     expect(errorsOf({ ...without(hana, "building"), goal: { building: 1 } })).toContainEqual({
       path: "/goal/building",
@@ -460,6 +461,279 @@ describe("the goal of a building", () => {
       path: "/box/0/label",
       message: "words of 1 to 32 characters, not only spaces",
     });
+  });
+});
+
+// The riddle of the lesson of cubes and dice: two in front and two behind, the back left tower's
+// bottom cube hidden.
+const riddle = {
+  building: {
+    rows: [
+      [2, 2],
+      [1, 1],
+    ],
+  },
+  ground: ["back-1", "back-2", "front-1", "front-2"],
+  box: [{ number: 4 }, { number: 5 }, { number: 6 }],
+  goal: { count: true },
+};
+
+// The key of the lesson of cubes and dice, its fourth step: the plan of five squares to fill.
+const plan = {
+  building: {
+    rows: [
+      [2, 2, 1],
+      [0, 1, 1],
+    ],
+  },
+  ground: ["back-1", "back-2", "back-3", "front-2", "front-3"],
+  plan: true,
+  box: [1, 2, 3, 5, 6, 7].map((number) => ({ number })),
+  goal: { plan: true },
+};
+
+// The task cubes-and-dice-wall-of-four: towers of 2 and 1 made a wall two long and four high.
+const wall = {
+  building: { rows: [[2, 1]] },
+  box: [{ number: 3 }, { number: 5 }],
+  goal: { complete: { length: 2, height: 4 } },
+};
+
+describe("the count", () => {
+  test("hides a back cube with cubes in front of it, at its right and on top of it", () => {
+    expect(hiddenOf(riddle.building.rows)).toEqual(["back-1-1"]);
+    expect(
+      hiddenOf([
+        [2, 2, 1],
+        [0, 1, 1],
+      ]),
+    ).toEqual(["back-2-1"]);
+    expect(hiddenOf([[4, 4, 2]])).toEqual([]);
+    expect(
+      hiddenOf(
+        [
+          [3, 2],
+          [2, 1],
+        ],
+        "a-",
+      ),
+    ).toEqual(["a-back-1-1", "a-back-1-2"]);
+  });
+
+  test("counts every cube, the hidden one too, its witness each tower and the hidden cube", () => {
+    const scene = read(riddle);
+    expect(solids.asks?.(scene)).toEqual({
+      key: "value",
+      value: 6,
+      witness: {
+        towers: { "back-1": 2, "back-2": 2, "front-1": 1, "front-2": 1 },
+        hidden: ["back-1-1"],
+      },
+    });
+    const five = solids.play(scene, solids.start(scene), { choose: "5" }, at);
+    expect(five.ok && solids.meets(scene, five.state)).toBe(false);
+    const six = solids.play(scene, solids.start(scene), { choose: "6" }, at);
+    expect(six.ok && solids.meets(scene, six.state)).toBe(true);
+  });
+
+  test("lays the floor's squares, the ground's towers and the cubes a wall needs", () => {
+    expect(floorOf(plan.building.rows)).toEqual([
+      "back-1",
+      "back-2",
+      "back-3",
+      "front-1",
+      "front-2",
+      "front-3",
+    ]);
+    expect(towersOf([[1, 0, 2]], "leo-")).toEqual({ "leo-front-1": 1, "leo-front-3": 2 });
+    expect(addsOf([[2, 1]], { length: 3, height: 2 })).toEqual({
+      "front-1": 0,
+      "front-2": 1,
+      "front-3": 2,
+    });
+  });
+
+  test("refuses a count with no ground, a ground the floor does not tell, and no card of it", () => {
+    expect(errorsOf(without(riddle, "ground"))).toEqual([
+      { path: "", message: 'the member "ground" is missing: the count rests on it' },
+    ]);
+    expect(errorsOf({ ...riddle, ground: ["back-1", "back-1"] })).toEqual([
+      { path: "/ground/1", message: "this square is given twice" },
+    ]);
+    expect(errorsOf({ ...riddle, ground: ["back-1", "back-2", "front-1", "front-3"] })).toEqual([
+      { path: "/ground/3", message: "a square of the floor that holds a cube" },
+      { path: "/ground", message: "every square that holds a cube" },
+    ]);
+    expect(errorsOf({ ...riddle, box: [{ number: 5 }] })).toEqual([
+      { path: "/box", message: "a card of the count, 6" },
+    ]);
+    expect(errorsOf({ ...riddle, box: [{ number: 5 }, { number: 5 }] })).toEqual([
+      { path: "/box/1", message: "a thing unlike every other of the box" },
+    ]);
+  });
+
+  test("reads a building beside, refusing an ID that begins as another part does", () => {
+    const zara = {
+      building: { rows: [[2, 2, 2]], label: "Zara" },
+      beside: [{ id: "leo", rows: [[1, 3]], label: "Leo" }],
+      ground: "row",
+      box: [{ number: 10 }],
+      goal: { count: true },
+    };
+    expect(read(zara)).toMatchObject({ label: "Zara", beside: [{ id: "leo", label: "Leo" }] });
+    for (const id of ["view", "box-a", "plan"]) {
+      expect(errorsOf({ ...zara, beside: [{ id, rows: [[1, 3]] }] })).toEqual([
+        { path: "/beside/0/id", message: "an ID that begins with no view, box or plan" },
+      ]);
+    }
+    expect(read({ ...zara, beside: [{ id: "boxer", rows: [[1, 3]] }] }).beside).toHaveLength(1);
+    expect(errorsOf({ ...zara, ground: ["front-1", "front-2", "front-3"] })).toEqual([
+      { path: "/ground", message: '"row", where a building stands beside' },
+    ]);
+    expect(errorsOf({ ...zara, room: ["plan", "plan"] })).toEqual([
+      { path: "/room/1", message: "the plan is given twice" },
+    ]);
+    expect(errorsOf({ ...zara, plan: false, goal: { building: true } })).toEqual([
+      { path: "/building", message: "no building: the goal asks which building it is" },
+      { path: "/beside", message: "no building: the goal asks which building it is" },
+      { path: "/ground", message: "no building: the goal asks which building it is" },
+      { path: "/plan", message: "no building: the goal asks which building it is" },
+      { path: "/plan", message: "true" },
+      { path: "", message: 'the member "views" is missing: the building gives them' },
+    ]);
+  });
+});
+
+describe("the plan", () => {
+  test("writes a card's number on a square of the ground, in the floor's order", () => {
+    const scene = read(plan);
+    const start = solids.start(scene);
+    expect(start).toEqual({ painted: {}, chosen: null, eye: null, filled: {} });
+    const one = solids.play(scene, start, { fill: { at: "front-3", number: 1 } }, at);
+    const two = one.ok && solids.play(scene, one.state, { fill: { at: "back-1", number: 2 } }, at);
+    const filled = two !== false && two.ok ? two.state.filled : undefined;
+    expect(JSON.stringify(filled)).toBe('{"back-1":2,"front-3":1}');
+  });
+
+  test("meets the goal where each square holds its tower's height, the key the fewest moves", () => {
+    const scene = read(plan);
+    expect(solids.asks?.(scene)).toEqual({ key: "fewest" });
+    const filled = { "back-1": 2, "back-2": 2, "back-3": 1, "front-2": 1, "front-3": 1 };
+    expect(solids.meets(scene, { painted: {}, chosen: null, eye: null, filled })).toBe(true);
+    const off = { ...filled, "back-2": 1 };
+    expect(solids.meets(scene, { painted: {}, chosen: null, eye: null, filled: off })).toBe(false);
+    expect(proofJson(prove(solids, plan, "0"))).toMatchObject({ key: 5 });
+    const graph = stateGraph(solids, plan, "0");
+    expect(graph.ok && graph.graph.nodes.length).toBe(4 ** 5);
+  });
+
+  test("refuses what no fill is, and a state whose squares are out of order or off the plan", () => {
+    const scene = read(plan);
+    const start = solids.start(scene);
+    for (const move of [{ fill: { at: "back-1", number: 2, more: 1 } }, { fill: [] }]) {
+      expect(solids.play(scene, start, move as unknown as Move, at)).toEqual({
+        ok: false,
+        reason: "not-a-move",
+      });
+    }
+    const chosen = { painted: {}, chosen: "2", eye: null, filled: {} };
+    expect(solids.play(scene, chosen, { fill: { at: "back-1", number: 2 } }, at)).toEqual({
+      ok: false,
+      reason: "not-a-state",
+    });
+    for (const filled of [
+      { "front-3": 1, "back-1": 2 },
+      { "front-1": 1 },
+      { "back-1": 4 },
+      { "back-1": 1.5 },
+      [],
+    ]) {
+      const state = { painted: {}, chosen: null, eye: null, filled } as unknown as State;
+      expect(solids.play(scene, state, { add: "front-1" }, at)).toEqual({
+        ok: false,
+        reason: "not-a-state",
+      });
+    }
+    const noPlan = read(without(plan, "goal"));
+    expect(solids.play(noPlan, start, { choose: "2" }, at)).toMatchObject({ ok: true });
+    expect(
+      solids.play(
+        read(riddle),
+        solids.start(read(riddle)),
+        { fill: { at: "back-1", number: 2 } },
+        at,
+      ),
+    ).toEqual({ ok: false, reason: "op-not-in-scene" });
+  });
+
+  test("refuses a plan with no ground, a goal of the plan with none laid, and no card of a height", () => {
+    expect(errorsOf(without(plan, "ground"))).toEqual([
+      { path: "", message: 'the member "ground" is missing: the plan frames it' },
+    ]);
+    expect(errorsOf(without(plan, "plan"))).toEqual([
+      { path: "", message: 'the member "plan" is missing: the goal asks it filled' },
+    ]);
+    expect(errorsOf({ ...plan, box: [{ number: 1 }, { number: 3 }] })).toEqual([
+      { path: "/box", message: "a card of each tower's height, 2" },
+    ]);
+  });
+});
+
+describe("the wall", () => {
+  test("is the cubes each tower needs up to the wall, met by the card or by the cubes added", () => {
+    const scene = read(wall);
+    expect(scene.wall).toEqual({ length: 2, height: 4 });
+    expect(solids.asks?.(scene)).toEqual({
+      key: "value",
+      value: 5,
+      witness: { adds: { "front-1": 2, "front-2": 3 } },
+    });
+    const state = { painted: {}, chosen: null, eye: null, added: { "front-1": 2, "front-2": 3 } };
+    expect(solids.meets(scene, state)).toBe(true);
+    expect(solids.meets(scene, { ...state, added: { "front-1": 2 } })).toBe(false);
+    expect(solids.play(scene, state, { add: "front-2" }, at)).toEqual({
+      ok: false,
+      reason: "full",
+    });
+    expect(
+      solids.play(scene, { ...state, added: { "front-1": 3 } }, { add: "front-1" }, at),
+    ).toEqual({
+      ok: false,
+      reason: "not-a-state",
+    });
+  });
+
+  test("refuses a wall shorter than the row, lower than a tower, past ten cubes, or no wall beside", () => {
+    expect(errorsOf({ ...wall, goal: { complete: { length: 1, height: 4 } } })).toEqual([
+      {
+        path: "/goal/complete",
+        message: "a wall at least as long as the row and as high as its tallest tower",
+      },
+    ]);
+    expect(errorsOf({ ...wall, goal: { complete: { length: 2, height: 1 } } })).toHaveLength(1);
+    expect(errorsOf({ ...wall, goal: { complete: { length: 3, height: 4 } } })).toEqual([
+      { path: "/goal/complete", message: "a wall of 10 cubes at most" },
+    ]);
+    expect(errorsOf({ ...wall, box: [{ number: 4 }] })).toEqual([
+      { path: "/box", message: "a card of the cubes the wall needs, 5" },
+    ]);
+    const to = { ...wall, goal: { complete: { to: "eli" } } };
+    for (const rows of [[[2, 1, 2]], [[2], [2]]]) {
+      expect(errorsOf({ ...to, beside: [{ id: "eli", rows }] })).toEqual([
+        { path: "/goal/complete/to", message: "a building beside, one row of towers as high each" },
+      ]);
+    }
+    expect(errorsOf(to)).toHaveLength(1);
+    expect(read({ ...to, beside: [{ id: "eli", rows: [[4, 4]] }] }).wall).toEqual({
+      length: 2,
+      height: 4,
+    });
+    expect(errorsOf({ ...wall, goal: { complete: { to: "Eli" } } })).toHaveLength(1);
+    expect(errorsOf({ ...wall, goal: { complete: { length: 6, height: 0 } } })).toHaveLength(2);
+    expect(errorsOf({ ...wall, goal: { complete: {} } })).toHaveLength(2);
+    expect(errorsOf({ ...wall, goal: { count: false } })).toEqual([
+      { path: "/goal/count", message: "true" },
+    ]);
   });
 });
 
@@ -569,8 +843,8 @@ describe("the schema", () => {
     ],
     ["six places", { ...key, building: { rows: [[1, 1, 1, 1, 1, 1]] } }, false, false],
     ["a goal with no box", without(key, "box"), false, false],
-    ["no words", without(key, "words"), false, false],
-    ["words with no arrow", { ...key, words: { front: "From the front" } }, false, false],
+    ["no words, the building drawn with no arrow", without(key, "words"), true, false],
+    ["words with no arrow", { ...key, words: { front: "From the front" } }, true, true],
     [
       "words of a side of no name",
       { ...key, words: { ...key.words, under: "Under" } },
@@ -600,8 +874,8 @@ describe("the schema", () => {
     ["a picture of no column", { ...key, box: [{ id: "a", shows: [] }] }, false, false],
     ["a picture from above of a 2", { ...key, box: [{ id: "a", top: [[2]] }] }, false, false],
     [
-      "six pictures",
-      { ...key, box: [1, 2, 3, 4, 0, 1].map((n, i) => ({ id: `p${i}`, shows: [n] })) },
+      "seven pictures",
+      { ...key, box: [1, 2, 3, 4, 0, 1, 2].map((n, i) => ({ id: `p${i}`, shows: [n] })) },
       false,
       false,
     ],
@@ -720,6 +994,80 @@ describe("the schema", () => {
       false,
     ],
     ["no building and no goal", without(key, "building"), false, false],
+    ["the goal of the count", riddle, true, true],
+    ["the count with no ground", without(riddle, "ground"), false, false],
+    ["a ground of a row", { ...riddle, building: { rows: [[2, 4]] }, ground: "row" }, true, true],
+    ["a ground of no form", { ...riddle, ground: "rows" }, false, false],
+    ["a ground of no square", { ...riddle, ground: ["back-6"] }, false, false],
+    ["a ground with no building", { ...without(leila, "views"), ground: "row" }, false, false],
+    ["a card of 21", { ...riddle, box: [{ number: 21 }] }, false, false],
+    ["a card with an ID", { ...riddle, box: [{ id: "six", number: 6 }] }, false, false],
+    ["a card of no count", { ...riddle, box: [{ number: 7 }] }, true, false],
+    [
+      "two buildings counted",
+      {
+        ...riddle,
+        building: { rows: [[2, 4]] },
+        ground: "row",
+        beside: [{ id: "leo", rows: [[1]] }],
+        box: [{ number: 7 }],
+      },
+      true,
+      true,
+    ],
+    [
+      "two buildings beside",
+      { ...riddle, beside: [1, 2].map((n) => ({ id: `b${n}`, rows: [[n]] })) },
+      false,
+      false,
+    ],
+    [
+      "a building beside named as a view's part",
+      { ...riddle, beside: [{ id: "view-a", rows: [[1]] }] },
+      false,
+      false,
+    ],
+    ["a building beside of no ID", { ...riddle, beside: [{ rows: [[1]] }] }, false, false],
+    [
+      "two hidden cubes",
+      {
+        ...riddle,
+        building: {
+          rows: [
+            [3, 2],
+            [2, 1],
+          ],
+        },
+      },
+      true,
+      false,
+    ],
+    ["the goal of the plan", plan, true, true],
+    ["the goal of the plan with no plan", without(plan, "plan"), false, false],
+    ["a plan with no ground", without(without(plan, "ground"), "goal"), false, false],
+    ["a plan that is not", { ...plan, plan: false }, false, false],
+    ["room for the plan", { ...riddle, room: ["plan", "top"] }, true, true],
+    ["the goal of a wall", wall, true, true],
+    [
+      "a wall of a building beside",
+      { ...wall, beside: [{ id: "eli", rows: [[4, 4]] }], goal: { complete: { to: "eli" } } },
+      true,
+      true,
+    ],
+    ["a wall of six high", { ...wall, goal: { complete: { length: 2, height: 6 } } }, false, false],
+    ["a wall of no height", { ...wall, goal: { complete: { length: 2 } } }, false, false],
+    [
+      "a wall of a length and a building",
+      { ...wall, goal: { complete: { length: 2, height: 4, to: "eli" } } },
+      false,
+      false,
+    ],
+    [
+      "a wall past ten cubes",
+      { ...wall, goal: { complete: { length: 3, height: 4 } } },
+      true,
+      false,
+    ],
     [
       "two buildings alike",
       { ...leila, box: [leila.box[1], { ...leila.box[1], id: "e" }] },
@@ -746,10 +1094,26 @@ describe("the schema", () => {
       expect(stateValid(node.state), JSON.stringify(node.state)).toBe(true);
     }
     expect(graph.ok && graph.graph.nodes.length).toBe(2 ** 9 * 4);
+    for (const input of [plan, wall, riddle]) {
+      const counted = stateGraph(solids, input, "0");
+      for (const node of counted.ok ? counted.graph.nodes : []) {
+        expect(stateValid(node.state), JSON.stringify(node.state)).toBe(true);
+      }
+      const s = read(input);
+      for (const move of solids.moves(s, solids.start(s))) {
+        expect(moveValid(move), JSON.stringify(move)).toBe(true);
+      }
+    }
     for (const move of solids.moves(scene, solids.start(scene))) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
     for (const move of [
+      { fill: { at: "back-1" } },
+      { fill: { at: "back-6", number: 1 } },
+      { fill: { at: "back-1", number: 21 } },
+      { fill: { at: "back-1", number: 1, more: 1 } },
+      { add: "back-1" },
+      { choose: "06" },
       { paint: "view-front-6-1" },
       { paint: "front-1-1" },
       { choose: "A" },
@@ -765,11 +1129,16 @@ describe("the schema", () => {
       { painted: { front: ["1-5"] }, chosen: null, eye: "front" },
       { painted: { front: ["1-1", "1-1"] }, chosen: null, eye: "front" },
       { painted: {}, chosen: null, eye: "top" },
+      { painted: {}, chosen: null, eye: null, filled: { "back-1": 5 } },
+      { painted: {}, chosen: null, eye: null, filled: { "back-9": 1 } },
+      { painted: {}, chosen: null, eye: null, added: { "front-1": 0 } },
+      { painted: {}, chosen: null, eye: null, added: { "back-1": 1 } },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
     expect(keyValid(["box-a"])).toBe(true);
-    for (const k of [[], ["a"], ["box-a", "box-b"], ["box-A"], "untold", 1] as Json[]) {
+    for (const k of [6, 0, "unreachable"] as Json[]) expect(keyValid(k)).toBe(true);
+    for (const k of [[], ["a"], ["box-a", "box-b"], ["box-A"], "untold", -1] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(false);
     }
   });

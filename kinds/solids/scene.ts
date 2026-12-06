@@ -1,18 +1,31 @@
 // A scene of the kind solids: a building of cubes on a floor of squares, its towers in one or two
-// rows with an arrow at the front; the views of it the scene lays — a grid a learner paints, a
+// rows with an arrow at the front where the words give one, and a building beside it, as a task
+// lays two; the squares the statement names it stands on, and the plan, the floor seen from above,
+// that a learner fills with numbers; the views of it the scene lays — a grid a learner paints, a
 // view given, or a view asked, a dashed box with "?" —; Pip's box, the things a tap chooses among,
-// pictures of the building, sides and other buildings; the scene's words for the arrow and the
-// captions, since the widget knows no language; the views the panel keeps room for; the view the
-// eye's view is laid beside where the scene lets the building be looked at from a side; and at
-// most one goal: which picture shows the building from a side or from above, which side a view is
-// seen from, or which building gives every view the scene lays — a scene of that goal lays no
-// building, its views standing for it. The reading refuses what the schema cannot say — rows of
-// unlike lengths, more cubes than the kind's limit, an ID given twice, two things alike, a view
-// given from a side that is not the building's from it, a goal no thing of the box answers, or two
+// pictures of the building, sides, other buildings and number cards; the scene's words for the
+// arrow and the captions, since the widget knows no language; the views and the plan the panel
+// keeps room for; the view the eye's view is laid beside where the scene lets the building be
+// looked at from a side; and at most one goal: which picture shows the building from a side or
+// from above, which side a view is seen from, which building gives every view the scene lays — a
+// scene of that goal lays no building, its views standing for it —, how many cubes there are, the
+// plan filled, or how many cubes make the row a wall. The reading refuses what the schema cannot
+// say — rows of unlike lengths, more cubes than the kind's limit, an ID given twice, two things
+// alike, a view given from a side that is not the building's from it, a floor the statement's
+// ground does not tell, a wall the row cannot become, a goal no thing of the box answers, or two
 // do — and never takes what the schema refuses.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength, maxWords } from "../line/things.js";
+import {
+  type Counted,
+  countOf,
+  groundErrors,
+  maxWall,
+  planError,
+  type Wall,
+  wallOf,
+} from "./count.js";
 import { type From, froms, makersOf, type Rows, sideView, topView } from "./views.js";
 
 /** The most rows of a building, from the back, and the most places in a row. */
@@ -23,10 +36,27 @@ export const maxPlaces = 5;
 export const maxTower = 4;
 export const maxCubes = 10;
 
-/** The most views a scene lays, the most pictures of Pip's box and the most views kept room for. */
+/** The most views a scene lays, the most things of Pip's box and the most views kept room for. */
 export const maxViews = 4;
-export const maxBox = 5;
-export const maxRoom = froms.length;
+export const maxBox = 6;
+export const maxRoom = froms.length + 1;
+
+/** The most buildings beside the building, and the greatest number on a card: two buildings' cubes. */
+export const maxBeside = 1;
+export const maxCard = 2 * maxCubes;
+
+/** What a panel keeps room for: a view's grid from a side or from above, or the plan. */
+export const roomNames = [...froms, "plan"] as const;
+export type RoomName = (typeof roomNames)[number];
+
+/**
+ * The words a building beside's ID may not begin with, the other parts of the panel, so that no
+ * tower of it, "<id>-front-1", is the part of a view, a thing of the box or a square of the plan.
+ */
+export const besideIdStart = /^(view|box|plan)(-|$)/;
+
+/** A square of a building's floor, by its tower's part, as the statement names the ground. */
+export const squarePattern = new RegExp(`^(back|front)-[1-${maxPlaces}]$`);
 
 /** The words a scene gives: the arrow's, and a caption for each side and for above. */
 export const wordNames = ["arrow", ...froms] as const;
@@ -55,37 +85,76 @@ export const sides: readonly Side[] = froms.filter((from): from is Side => from 
 /**
  * A thing of Pip's box, by an ID of its own: a picture of a building; a side, in words, its label
  * or the scene's caption of the side; or a building, drawn with its front at the left where
- * `front` says so, as a task's pictures may lay their options.
+ * `front` says so, as a task's pictures may lay their options; or a card of a number, whose ID is
+ * its number in figures.
  */
 export type Thing =
   | (Picture & { readonly id: string })
   | { readonly id: string; readonly side: From; readonly label: string | null }
-  | { readonly id: string; readonly rows: Rows; readonly front: "left" | null };
+  | { readonly id: string; readonly rows: Rows; readonly front: "left" | null }
+  | { readonly id: string; readonly number: number };
 
-/** Which picture shows a side; which side a view given is seen from; which building it is. */
+/**
+ * Which picture shows a side; which side a view given is seen from; which building it is; how many
+ * cubes there are; the plan filled; how many cubes make the row a wall, given or a building beside.
+ */
 export type Goal =
   | { readonly view: From }
   | { readonly side: string }
-  | { readonly building: true };
+  | { readonly building: true }
+  | { readonly count: true }
+  | { readonly plan: true }
+  | { readonly complete: Wall | { readonly to: string } };
 
-/** What makes the answer's view, or each view of the answer's building, by the view's ID. */
+/**
+ * What makes the answer's view, or each view of the answer's building, by the view's ID; or what
+ * shows a number: each tower's cubes and the cubes hidden, or what each tower of a wall needs.
+ */
 export type Witness =
   | ReturnType<typeof makersOf>
-  | { readonly views: Readonly<Record<string, ReturnType<typeof makersOf>>> };
+  | { readonly views: Readonly<Record<string, ReturnType<typeof makersOf>>> }
+  | Counted["witness"];
+
+/** A building beside the building, by an ID of its own, with its caption. */
+export interface Building {
+  readonly id: string;
+  readonly rows: Rows;
+  readonly label: string | null;
+}
 
 export interface Scene {
   /** The building's towers; null where the goal asks which building it is. */
   readonly rows: Rows | null;
+  /** The building's caption, where the scene gives one. */
+  readonly label: string | null;
+  readonly beside: readonly Building[];
+  /** The squares the statement names the building stands on, "row" for one row, or null. */
+  readonly ground: "row" | readonly string[] | null;
+  /** Whether the panel lays the plan, the floor seen from above, for a learner to fill. */
+  readonly plan: boolean;
   readonly views: readonly View[];
   readonly box: readonly Thing[];
   readonly words: Readonly<Partial<Record<WordName, string>>>;
-  readonly room: readonly From[];
+  readonly room: readonly RoomName[];
   /** The view given from a side that the eye's view is laid beside; null where none is looked at. */
   readonly look: string | null;
   readonly goal: Goal | null;
-  /** The thing of the box that answers the goal, and what makes its view; null with no goal. */
-  readonly answer: { readonly thing: string; readonly witness: Witness } | null;
+  /** The wall the goal asks the row made into; null where it asks none. */
+  readonly wall: Wall | null;
+  /**
+   * The thing of the box that answers the goal, the number where the goal asks one, and what shows
+   * it; null with no goal, and with the goal of the plan, which no thing answers.
+   */
+  readonly answer: {
+    readonly thing: string;
+    readonly value: number | null;
+    readonly witness: Witness;
+  } | null;
 }
+
+/** The cards of Pip's box. */
+export const cardsOf = (box: readonly Thing[]) =>
+  box.flatMap((thing) => ("number" in thing ? [thing] : []));
 
 /** The part of a thing of Pip's box, "box-<id>". */
 export const boxPart = (id: string) => `box-${id}`;
@@ -145,9 +214,54 @@ function readTowers(value: unknown, path: string, errors: SceneError[]): Rows | 
   return rows;
 }
 
-function readRows(value: unknown, errors: SceneError[]): Rows | undefined {
-  const o = object(value, "/building", errors, ["rows"]);
-  return o === undefined ? undefined : readTowers(o.rows, "/building/rows", errors);
+/** A building, the scene's or one beside it: its towers and its caption, and beside it its ID. */
+function readBuilding(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  taken: Set<string> | null,
+): Building | undefined {
+  const o = object(value, path, errors, taken === null ? ["rows"] : ["id", "rows"], ["label"]);
+  if (o === undefined) return undefined;
+  const before = errors.length;
+  let id = "";
+  if (taken !== null) {
+    id = readId(o.id, pointer(path, "id"), errors, taken) ?? "";
+    if (besideIdStart.test(id)) {
+      errors.push({
+        path: pointer(path, "id"),
+        message: "an ID that begins with no view, box or plan",
+      });
+    }
+  }
+  const rows = readTowers(o.rows, pointer(path, "rows"), errors);
+  const label =
+    o.label === undefined ? null : (readWords(o.label, pointer(path, "label"), errors) ?? null);
+  return rows === undefined || errors.length > before ? undefined : { id, rows, label };
+}
+
+function readBeside(value: unknown, errors: SceneError[]): Building[] {
+  const taken = new Set<string>();
+  return (array(value, "/beside", errors, 1, maxBeside) ?? []).flatMap(
+    (item, i) => readBuilding(item, pointer("/beside", i), errors, taken) ?? [],
+  );
+}
+
+/** The ground the statement names: "row", or squares of the floor, each once. */
+function readGround(value: unknown, errors: SceneError[]): "row" | string[] | undefined {
+  if (value === "row") return value;
+  const items = array(value, "/ground", errors, 1, maxRows * maxPlaces);
+  if (items === undefined) return undefined;
+  const before = errors.length;
+  const squares: string[] = [];
+  items.forEach((item, i) => {
+    const square = string(item, pointer("/ground", i), errors, squarePattern, "a square, back-1");
+    if (square === undefined) return;
+    if (squares.includes(square)) {
+      errors.push({ path: pointer("/ground", i), message: "this square is given twice" });
+    } else squares.push(square);
+  });
+  return errors.length > before ? undefined : squares;
 }
 
 /** A picture's columns from a side, or its rows of squares from above, as the schema bounds them. */
@@ -192,6 +306,7 @@ export function shows(picture: Picture | Thing, rows: Rows, from: From): boolean
 function thingText(thing: Thing): string {
   if ("shows" in thing) return JSON.stringify({ shows: thing.shows });
   if ("top" in thing) return JSON.stringify({ top: thing.top });
+  if ("number" in thing) return JSON.stringify({ number: thing.number });
   return JSON.stringify("side" in thing ? { side: thing.side } : { rows: thing.rows });
 }
 
@@ -253,8 +368,8 @@ function readView(
 }
 
 /** The form of a thing of the box, by the member that says what it is. */
-function thingForm(item: unknown): "shows" | "top" | "side" | "rows" {
-  const forms = ["top", "side", "rows"] as const;
+function thingForm(item: unknown): "shows" | "top" | "side" | "rows" | "number" {
+  const forms = ["top", "side", "rows", "number"] as const;
   return forms.find((m) => isObject(item) && Object.hasOwn(item, m)) ?? "shows";
 }
 
@@ -265,6 +380,15 @@ function readThing(
   taken: Set<string>,
 ): Thing | undefined {
   const form = thingForm(item);
+  if (form === "number") {
+    // A card has no ID of its own: its number in figures is one, which no other ID can be.
+    const o = object(item, at, errors, ["number"]);
+    const n =
+      o === undefined ? undefined : integer(o.number, pointer(at, "number"), errors, 0, maxCard);
+    if (n === undefined) return undefined;
+    taken.add(String(n));
+    return { id: String(n), number: n };
+  }
   const optional = form === "side" ? ["label"] : form === "rows" ? ["front"] : [];
   const o = object(item, at, errors, ["id", form], optional);
   if (o === undefined) return undefined;
@@ -311,24 +435,26 @@ function readBox(value: unknown, errors: SceneError[], words: Scene["words"]): T
   return box;
 }
 
-function readSides(value: unknown, path: string, errors: SceneError[]): From[] {
-  const items = array(value, path, errors, 1, maxRoom);
+function readRoom(value: unknown, errors: SceneError[]): RoomName[] {
+  const items = array(value, "/room", errors, 1, maxRoom);
   if (items === undefined) return [];
-  const sides: From[] = [];
+  const room: RoomName[] = [];
   items.forEach((item, i) => {
-    const side = string(item, pointer(path, i), errors, froms, "a side or above");
-    if (side === undefined) return;
-    if (sides.includes(side as From)) {
-      errors.push({ path: pointer(path, i), message: "this side is given twice" });
+    const at = pointer("/room", i);
+    const name = string(item, at, errors, roomNames, "a side, above or the plan");
+    if (name === undefined) return;
+    if (room.includes(name as RoomName)) {
+      const what = name === "plan" ? "the plan" : "this side";
+      errors.push({ path: at, message: `${what} is given twice` });
       return;
     }
-    sides.push(side as From);
+    room.push(name as RoomName);
   });
-  return sides;
+  return room;
 }
 
 function readAllWords(value: unknown, errors: SceneError[]): Scene["words"] {
-  const o = object(value, "/words", errors, ["arrow"], froms);
+  const o = object(value, "/words", errors, [], wordNames);
   if (o === undefined) return {};
   const words: Partial<Record<WordName, string>> = {};
   for (const name of wordNames) {
@@ -348,10 +474,12 @@ function readName(value: unknown, path: string, errors: SceneError[]): string | 
 }
 
 function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
-  const g = object(value, "/goal", errors, [], ["view", "side", "building"]);
+  const names = ["view", "side", "building", "count", "plan", "complete"] as const;
+  const g = object(value, "/goal", errors, [], names);
   if (g === undefined) return undefined;
+  const [name] = Object.keys(g);
   if (Object.keys(g).length !== 1) {
-    errors.push({ path: "/goal", message: "one member: view, side or building" });
+    errors.push({ path: "/goal", message: `one member: ${names.join(", ")}` });
     return undefined;
   }
   if (g.view !== undefined) {
@@ -362,11 +490,29 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
     const id = readName(g.side, "/goal/side", errors);
     return id === undefined ? undefined : { side: id };
   }
-  if (g.building !== true) {
-    errors.push({ path: "/goal/building", message: "true" });
+  if (g.complete !== undefined) return readComplete(g.complete, errors);
+  if (g[name as string] !== true) {
+    errors.push({ path: pointer("/goal", name as string), message: "true" });
     return undefined;
   }
-  return { building: true };
+  return { [name as "building" | "count" | "plan"]: true } as Goal;
+}
+
+/** A wall the goal asks, of a length and a height, or a building beside's by its ID. */
+function readComplete(value: unknown, errors: SceneError[]): Goal | undefined {
+  const path = "/goal/complete";
+  if (isObject(value) && Object.hasOwn(value, "to")) {
+    const o = object(value, path, errors, ["to"]);
+    const to = o === undefined ? undefined : readName(o.to, pointer(path, "to"), errors);
+    return to === undefined ? undefined : { complete: { to } };
+  }
+  const o = object(value, path, errors, ["length", "height"]);
+  if (o === undefined) return undefined;
+  const length = integer(o.length, pointer(path, "length"), errors, 1, maxPlaces);
+  const height = integer(o.height, pointer(path, "height"), errors, 1, maxWall);
+  return length === undefined || height === undefined
+    ? undefined
+    : { complete: { length, height } };
 }
 
 /** The side or above a view given is seen from; null where the scene does not name it. */
@@ -418,10 +564,31 @@ function answerOf(
   }
   if ("rows" in thing) {
     const made = views.map((v) => [v.id, makersOf(thing.rows, fromOf(v) as From)] as const);
-    return { thing: thing.id, witness: { views: Object.fromEntries(made) } };
+    return { thing: thing.id, value: null, witness: { views: Object.fromEntries(made) } };
   }
   const from = "side" in thing ? thing.side : "view" in goal ? goal.view : "top";
-  return { thing: thing.id, witness: makersOf(rows as Rows, from) };
+  return { thing: thing.id, value: null, witness: makersOf(rows as Rows, from) };
+}
+
+/**
+ * What answers a goal of the count: the card of how many cubes there are, or of how many make the
+ * row a wall, with the wall; nothing for the plan, whose box needs a card of each tower's height.
+ * The error names what cannot be.
+ */
+function countedOf(
+  goal: Goal,
+  rows: Rows,
+  beside: readonly Building[],
+  box: readonly Thing[],
+): { readonly answer: Scene["answer"]; readonly wall: Wall | null } | SceneError {
+  const cards = cardsOf(box);
+  if ("plan" in goal) return planError(rows, cards) ?? { answer: null, wall: null };
+  if ("count" in goal) {
+    const counted = countOf(rows, beside, cards);
+    return "path" in counted ? counted : { answer: counted, wall: null };
+  }
+  const made = wallOf((goal as { complete: Wall }).complete, rows, beside, cards, maxCubes);
+  return "path" in made ? made : { answer: made.counted, wall: made.wall };
 }
 
 /**
@@ -429,23 +596,39 @@ function answerOf(
  * own takes its caption from the scene's words, which must give it; a goal needs Pip's box, and
  * exactly one of its things that answers it. The goal of a building lays no building: its views,
  * each given from a side named or from above, stand for it. The view the eye's view is laid beside
- * is a view given from a side of the building the scene lays.
+ * is a view given from a side of the building the scene lays. The count and the plan rest on the
+ * ground the statement names, the plan on a scene that lays it, and every number a goal asks on a
+ * card of the box.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
-  const members = ["building", "views", "box", "room", "look", "goal"];
-  const o = object(input, "", errors, ["words"], members);
+  const members = ["building", "beside", "ground", "plan", "views", "box", "words", "room"];
+  const o = object(input, "", errors, [], [...members, "look", "goal"]);
   if (o === undefined) return { ok: false, errors };
   const ofBuilding = isObject(o.goal) && o.goal.building === true;
   let rows: Rows | null | undefined = null;
-  if (ofBuilding && o.building !== undefined) {
-    errors.push({ path: "/building", message: "no building: the goal asks which building it is" });
-  } else if (!ofBuilding) {
-    rows = o.building === undefined ? undefined : readRows(o.building, errors);
+  let label: string | null = null;
+  if (ofBuilding) {
+    for (const member of ["building", "beside", "ground", "plan"].filter((m) => m in o)) {
+      errors.push({
+        path: `/${member}`,
+        message: "no building: the goal asks which building it is",
+      });
+    }
+  } else {
+    const building =
+      o.building === undefined ? undefined : readBuilding(o.building, "/building", errors, null);
+    rows = building?.rows;
+    label = building?.label ?? null;
     if (o.building === undefined) {
       errors.push({ path: "", message: 'the member "building" is missing' });
     }
   }
+  const beside = o.beside === undefined || ofBuilding ? [] : readBeside(o.beside, errors);
+  const ground =
+    o.ground === undefined || ofBuilding ? null : (readGround(o.ground, errors) ?? null);
+  if (o.plan !== undefined && o.plan !== true) errors.push({ path: "/plan", message: "true" });
+  const plan = o.plan === true && !ofBuilding;
   const views: View[] = [];
   const captions: [View, string][] = [];
   if (o.views !== undefined) {
@@ -457,9 +640,9 @@ export function readScene(input: unknown): Read<Scene> {
       captions.push([view, pointer("/views", i)]);
     });
   }
-  const words = readAllWords(o.words, errors);
+  const words = o.words === undefined ? {} : readAllWords(o.words, errors);
   const box = o.box === undefined ? [] : readBox(o.box, errors, words);
-  const room = o.room === undefined ? [] : readSides(o.room, "/room", errors);
+  const room = o.room === undefined ? [] : readRoom(o.room, errors);
   for (const [view, path] of captions) {
     const from = fromOf(view);
     if (view.label === null && from !== null && words[from] === undefined) {
@@ -501,12 +684,28 @@ export function readScene(input: unknown): Read<Scene> {
       message: 'the member "box" is missing: a goal\'s answer is a thing of it',
     });
   }
+  const missing = (member: string, why: string) =>
+    errors.push({ path: "", message: `the member "${member}" is missing: ${why}` });
+  if (plan && o.ground === undefined) missing("ground", "the plan frames it");
+  if (goal !== null && "count" in goal && o.ground === undefined) {
+    missing("ground", "the count rests on it");
+  }
+  if (goal !== null && "plan" in goal && !plan) missing("plan", "the goal asks it filled");
+  if (rows !== null && rows !== undefined && ground !== null) {
+    errors.push(...groundErrors(ground, rows, beside));
+  }
   if (errors.length > 0 || rows === undefined) return { ok: false, errors };
   let answer: Scene["answer"] = null;
-  if (goal !== null) {
+  let wall: Wall | null = null;
+  if (goal !== null && rows !== null && ("count" in goal || "plan" in goal || "complete" in goal)) {
+    const found = countedOf(goal, rows, beside, box);
+    if ("path" in found) return { ok: false, errors: [found] };
+    ({ answer, wall } = found);
+  } else if (goal !== null) {
     const found = answerOf(goal, rows, views, box);
     if ("error" in found) return { ok: false, errors: [{ path: "/box", message: found.error }] };
     answer = found;
   }
-  return { ok: true, scene: { rows, views, box, words, room, look, goal, answer } };
+  const scene = { rows, label, beside, ground, plan, views, box, words, room, look, goal, wall };
+  return { ok: true, scene: { ...scene, answer } };
 }

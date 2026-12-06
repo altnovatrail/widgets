@@ -1,5 +1,5 @@
 {
-  "description": "A scene against the schema in each part: a tower of five cubes, a view of no form and one from no side, a picture of no column, a box of six, words of nothing but spaces and a member the words do not name, a side of no name to keep room for, a goal of no side, and a member the scene does not name.",
+  "description": "A scene against the schema in each part: a tower of five cubes, a view of no form and one from no side, a picture of no column, a box of seven, words of nothing but spaces and a member the words do not name, a side of no name to keep room for, a goal of no side, and a member the scene does not name.",
   "scene": {
     "building": {
       "rows": [[1, 5]]
@@ -38,6 +38,10 @@
       {
         "id": "f",
         "shows": [0]
+      },
+      {
+        "id": "g",
+        "shows": [1, 1]
       }
     ],
     "words": {
@@ -81,11 +85,11 @@
       },
       {
         "path": "/box",
-        "message": "an array of 1 to 5 items"
+        "message": "an array of 1 to 6 items"
       },
       {
         "path": "/room/0",
-        "message": "a side or above"
+        "message": "a side, above or the plan"
       },
       {
         "path": "/goal/view",

@@ -1,0 +1,38 @@
+{
+  "description": "What the schema allows and the kind refuses of the ground \"row\": the building's row with an empty place, and the building beside of two rows.",
+  "scene": {
+    "building": {
+      "rows": [[1, 0, 2]]
+    },
+    "beside": [
+      {
+        "id": "leo",
+        "rows": [[1], [1]]
+      }
+    ],
+    "ground": "row",
+    "box": [
+      {
+        "number": 5
+      }
+    ],
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/building/rows",
+        "message": "one row of towers, a cube on each place"
+      },
+      {
+        "path": "/beside/0/rows",
+        "message": "one row of towers, a cube on each place"
+      }
+    ]
+  }
+}

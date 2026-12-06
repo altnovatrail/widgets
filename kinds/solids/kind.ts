@@ -1,21 +1,30 @@
 // The kind solids: a building of cubes and its views. A learner paints the squares of a view's grid
 // the scene gives to paint, a tap a square at a time, and chooses a thing of Pip's box by a tap;
 // where the scene names a view to lay the eye's view beside, the move look turns the building to a
-// side. A goal asks which picture shows the building from a side or from above, which side a view
-// is seen from, or which building gives every view, read off the scene with no search; a state
-// meets it where that thing is chosen, or, for a picture, where a grid of that side is painted as
-// the view shows. The state graph is every way of painting the grids, with the thing chosen and,
+// side; where it lays the plan, a learner writes a card's number on a square of the ground, and
+// where its goal is a wall, puts a cube on a tower of the row. A goal asks which picture shows the
+// building from a side or from above, which side a view is seen from, which building gives every
+// view, how many cubes there are or how many make the row a wall, read off the scene with no
+// search, or the plan filled; a state meets it where the thing that answers is chosen, or, for a
+// picture, where a grid of that side is painted as the view shows, for a wall where the cubes
+// added make it, and for the plan where each square holds its tower's height. The state graph is
+// every way of painting the grids, filling the plan and adding cubes, with the thing chosen and,
 // where the scene names a view to look at, the eye — five times the states, which is why a scene
 // looks only where it names one —, which the search core still lays and holds within the kind's
 // limits, so that a hint leads to the answer from wherever the learner is.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
-import { boxPart, readScene, type Scene, type Side, sides } from "./scene.js";
+import { addsOf, floorOf, towersOf } from "./count.js";
+import { boxPart, cardsOf, maxTower, readScene, type Scene, type Side, sides } from "./scene.js";
 import { bySquare, gridOf, ringOf, sideView, squareName, squaresOf } from "./views.js";
 
 export type { Scene } from "./scene.js";
 
-/** The squares painted on each grid to paint, by its view's ID; the thing chosen; the eye. */
+/**
+ * The squares painted on each grid to paint, by its view's ID; the thing chosen; the eye; on a
+ * scene that lays the plan, the number written on each square of the ground; on a scene whose goal
+ * is a wall, the cubes added to each tower.
+ */
 export type State = {
   readonly painted: { readonly [view: string]: readonly string[] };
   readonly chosen: string | null;
@@ -24,16 +33,23 @@ export type State = {
    * look, the building drawn from the front and no view laid.
    */
   readonly eye: Side | null;
+  /** The squares written on, by their towers' parts, in the order of the floor. */
+  readonly filled?: { readonly [square: string]: number };
+  /** The towers a cube was put on, by their parts, in the order of the wall's places. */
+  readonly added?: { readonly [tower: string]: number };
 };
 
 /**
- * A tap on a square of a grid to paint, by the square's part, or on a thing of Pip's box; or the
- * eye put at a side, which no tap of a learner makes.
+ * A tap on a square of a grid to paint, by the square's part, or on a thing of Pip's box; the eye
+ * put at a side, which no tap of a learner makes; a card's number written on a square of the plan,
+ * a tap on the square and then on the card; or a cube put on a tower of a wall.
  */
 export type Move =
   | { readonly paint: string }
   | { readonly choose: string }
-  | { readonly look: Side };
+  | { readonly look: Side }
+  | { readonly fill: { readonly at: string; readonly number: number } }
+  | { readonly add: string };
 
 /**
  * The eye's view laid beside the view the scene names to look at: its columns from the side, and
@@ -76,16 +92,68 @@ function grids(scene: Scene): { readonly id: string; readonly squares: readonly 
 /** The square's part, "view-<id>-<column>-<level>", read into its view and its square. */
 const squarePart = /^view-(.+)-([1-9])-([1-9])$/;
 
+/** Each square of the ground and its tower's height, in the order of the floor; none with no plan. */
+const heightsOf = (scene: Scene) => (scene.plan && scene.rows !== null ? towersOf(scene.rows) : {});
+
+/**
+ * The numbers a square of the plan takes: the cards' of the box that a tower may be high, so that
+ * a plan of five squares beside six cards keeps within the kind's limit of states.
+ */
+const heightCards = (scene: Scene) =>
+  cardsOf(scene.box)
+    .map((card) => card.number)
+    .filter((n) => n >= 1 && n <= maxTower);
+
+/** How many cubes each tower of the wall needs, in the order of its places; none with no wall. */
+const needsOf = (scene: Scene) =>
+  scene.wall === null || scene.rows === null ? {} : addsOf(scene.rows, scene.wall);
+
+/** A map of whole numbers, its members in the order of a list, each within its bounds. */
+function isMap(
+  value: unknown,
+  order: readonly string[],
+  takes: (member: string, n: number) => boolean,
+): boolean {
+  if (!isObject(value)) return false;
+  const members = Object.keys(value);
+  return (
+    JSON.stringify(members) === JSON.stringify(order.filter((m) => members.includes(m))) &&
+    members.every((m) => Number.isSafeInteger(value[m]) && takes(m, value[m] as number))
+  );
+}
+
+/** A map put in the order of a list, a member of 0 or none left out. */
+function ordered(map: { readonly [m: string]: number | undefined }, order: readonly string[]) {
+  return Object.fromEntries(
+    order.flatMap((m) => ((map[m] ?? 0) > 0 ? [[m, map[m] as number]] : [])),
+  );
+}
+
 /**
  * Whether a state is one of the scene's: a list for each grid to paint and no other, each of its
- * grid's squares, once each and in order; a thing of the box or none; and no eye, or a side on a
- * scene that names a view to look at.
+ * grid's squares, once each and in order; a thing of the box or none, none where the goal is the
+ * plan; no eye, or a side on a scene
+ * that names a view to look at; and where the scene lays the plan or a wall, the squares written on
+ * and the cubes added, each in order and within what the plan's cards and the wall take.
  */
 function isState(scene: Scene, state: unknown): state is State {
-  if (!isObject(state) || Object.keys(state).length !== 3) return false;
+  const more = (scene.plan ? 1 : 0) + (scene.wall === null ? 0 : 1);
+  if (!isObject(state) || Object.keys(state).length !== 3 + more) return false;
   const { painted, chosen, eye } = state;
   if (eye !== null && (scene.look === null || !sides.includes(eye as Side))) return false;
   if (chosen !== null && !scene.box.some((thing) => thing.id === chosen)) return false;
+  if (chosen !== null && scene.goal !== null && "plan" in scene.goal) return false;
+  const ground = Object.keys(heightsOf(scene));
+  if (scene.plan && !isMap(state.filled, ground, (_, n) => heightCards(scene).includes(n))) {
+    return false;
+  }
+  const needs = needsOf(scene);
+  if (
+    scene.wall !== null &&
+    !isMap(state.added, Object.keys(needs), (m, n) => n >= 1 && n <= (needs[m] ?? 0))
+  ) {
+    return false;
+  }
   if (!isObject(painted)) return false;
   const all = grids(scene);
   if (Object.keys(painted).length !== all.length) return false;
@@ -103,6 +171,48 @@ function isState(scene: Scene, state: unknown): state is State {
   });
 }
 
+/** Whether a move's value is a card's number on a square: {at, number}, and nothing more. */
+const isFill = (value: unknown): value is { at: string; number: number } =>
+  isObject(value) &&
+  Object.keys(value).length === 2 &&
+  typeof value.at === "string" &&
+  Number.isSafeInteger(value.number);
+
+/**
+ * A card's number written on a square of the ground, in place of the one there. It refuses a scene
+ * that lays no plan, op-not-in-scene; a square of no floor, no-square, or off the ground, not-ground;
+ * a number of no card of the box, not-in-box, or that no tower may be high, not-a-height.
+ */
+function fill(scene: Scene, state: State, at: string, number: number): Played<State> {
+  if (!scene.plan || scene.rows === null) return refuse("op-not-in-scene");
+  const ground = Object.keys(heightsOf(scene));
+  if (!floorOf(scene.rows).includes(at)) return refuse("no-square");
+  if (!ground.includes(at)) return refuse("not-ground");
+  if (!cardsOf(scene.box).some((card) => card.number === number)) return refuse("not-in-box");
+  if (!heightCards(scene).includes(number)) return refuse("not-a-height");
+  return {
+    ok: true,
+    state: { ...state, filled: ordered({ ...state.filled, [at]: number }, ground) },
+  };
+}
+
+/**
+ * A cube put on a tower of the wall. It refuses a scene whose goal is no wall, op-not-in-scene; a
+ * tower past the wall's places, no-tower; and one as high as the wall, full.
+ */
+function add(scene: Scene, state: State, tower: string): Played<State> {
+  if (scene.wall === null) return refuse("op-not-in-scene");
+  const needs = needsOf(scene);
+  const need = needs[tower];
+  if (need === undefined) return refuse("no-tower");
+  const now = state.added?.[tower] ?? 0;
+  if (now >= need) return refuse("full");
+  const added = ordered({ ...state.added, [tower]: now + 1 }, Object.keys(needs));
+  return { ok: true, state: { ...state, added } };
+}
+
+const moveNames = ["paint", "choose", "look", "fill", "add"];
+
 /** The kind solids with its limits of states and of work. */
 export function solidsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -115,36 +225,43 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       painted: Object.fromEntries(grids(scene).map(({ id }) => [id, []])),
       chosen: null,
       eye: null,
+      ...(scene.plan ? { filled: {} } : {}),
+      ...(scene.wall === null ? {} : { added: {} }),
     }),
 
     /**
      * A tap on a square of a grid to paint paints it, and on a painted one empties it; a tap on a
      * thing of the box chooses it, another in its place, and the one chosen again lets it go; a
-     * look puts the eye at a side, the same side again leaving it. It refuses what is no move,
-     * not-a-move; a state that is none of the scene's, not-a-state; a square of no view or past its
-     * grid, no-part; a square of a view not given to paint, not-to-paint; a thing the box lacks,
-     * not-in-box; a look on a scene that names no view to look at, op-not-in-scene, and from no
-     * side, no-side. The kind draws nothing at random.
+     * look puts the eye at a side, the same side again leaving it; a fill writes a card's number
+     * on a square of the plan, and an add puts a cube on a tower of the wall. It refuses what is
+     * no move, not-a-move; a state that is none of the scene's, not-a-state; a square of no view or
+     * past its grid, no-part; a square of a view not given to paint, not-to-paint; a thing the box
+     * lacks, not-in-box; a choice where the goal is the plan, which no thing answers, and a look on
+     * a scene that names no view to look at, op-not-in-scene, and from no side, no-side. The kind
+     * draws nothing at random.
      */
     play(scene: Scene, state: State, move: Move): Played<State> {
       const m: unknown = move;
       if (!isObject(m) || Object.keys(m).length !== 1) return refuse("not-a-move");
-      const [name] = Object.keys(m);
-      const value = m[name as string];
-      if (!["paint", "choose", "look"].includes(name as string) || typeof value !== "string") {
-        return refuse("not-a-move");
-      }
+      const [name = ""] = Object.keys(m);
+      const value = m[name];
+      if (!moveNames.includes(name)) return refuse("not-a-move");
+      if (name === "fill" ? !isFill(value) : typeof value !== "string") return refuse("not-a-move");
       if (!isState(scene, state)) return refuse("not-a-state");
+      if (isFill(value)) return fill(scene, state, value.at, value.number);
+      if (name === "add") return add(scene, state, value as string);
       if (name === "look") {
         if (scene.look === null) return refuse("op-not-in-scene");
         if (!sides.includes(value as Side)) return refuse("no-side");
         return { ok: true, state: { ...state, eye: value as Side } };
       }
       if (name === "choose") {
+        if (scene.goal !== null && "plan" in scene.goal) return refuse("op-not-in-scene");
         if (!scene.box.some((thing) => thing.id === value)) return refuse("not-in-box");
-        return { ok: true, state: { ...state, chosen: state.chosen === value ? null : value } };
+        const chosen = state.chosen === value ? null : (value as string);
+        return { ok: true, state: { ...state, chosen } };
       }
-      const [, id, column, level] = squarePart.exec(value) ?? [];
+      const [, id, column, level] = squarePart.exec(value as string) ?? [];
       const view = scene.views.find((v) => v.id === id);
       if (view === undefined) return refuse("no-part");
       if (!("paint" in view)) return refuse("not-to-paint");
@@ -162,7 +279,13 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       ...grids(scene).flatMap(({ id, squares }) =>
         squares.map((square) => ({ paint: `view-${id}-${square}` })),
       ),
-      ...scene.box.map((thing) => ({ choose: thing.id })),
+      ...Object.keys(heightsOf(scene)).flatMap((at) =>
+        heightCards(scene).map((number) => ({ fill: { at, number } })),
+      ),
+      ...Object.keys(needsOf(scene)).map((tower) => ({ add: tower })),
+      ...(scene.goal !== null && "plan" in scene.goal
+        ? []
+        : scene.box.map((thing) => ({ choose: thing.id }))),
       ...(scene.look === null ? [] : sides.map((side) => ({ look: side }))),
     ],
 
@@ -170,8 +293,14 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
 
     meets(scene: Scene, state: State): boolean {
       const { answer, goal } = scene;
-      if (answer === null || goal === null || !isState(scene, state)) return false;
+      if (goal === null || !isState(scene, state)) return false;
+      if ("plan" in goal) return JSON.stringify(state.filled) === JSON.stringify(heightsOf(scene));
+      if (answer === null) return false;
       if (state.chosen === answer.thing) return true;
+      if ("complete" in goal) {
+        const needs = needsOf(scene);
+        return JSON.stringify(state.added) === JSON.stringify(ordered(needs, Object.keys(needs)));
+      }
       if (!("view" in goal) || scene.rows === null) return false;
       const shown = JSON.stringify(squaresOf(scene.rows, goal.view));
       return scene.views.some(
@@ -185,6 +314,9 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
     asks(scene: Scene): Ask<State> {
       const { answer } = scene;
       if (answer === null) return { key: "fewest" };
+      if (answer.value !== null) {
+        return { key: "value", value: answer.value, witness: answer.witness };
+      }
       return { key: "parts", parts: [boxPart(answer.thing)], witness: answer.witness };
     },
   };
