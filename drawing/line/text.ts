@@ -553,15 +553,22 @@ export function heldName(
   return thing === undefined ? ASKED : thingName(thing, lang);
 }
 
+/**
+ * The words of a step that are a kind's own, where its names stand on no places of a queue: the
+ * pair given, one to each, and the name a try leaves with nothing.
+ */
+export interface StepWords {
+  readonly given: string;
+  readonly oneEach: string;
+  readonly stuck: (n: number, name: string) => string;
+}
+
 /** The words of why a step of a queue's derivation takes places from a name. */
 const reasonWords: Record<
   Language,
-  {
+  StepWords & {
     readonly clues: (numbers: readonly number[]) => string;
-    readonly given: string;
-    readonly oneEach: string;
     readonly step: (n: number, why: string) => string;
-    readonly stuck: (n: number, name: string) => string;
   }
 > = {
   en: {
@@ -589,10 +596,11 @@ const reasonWords: Record<
 /**
  * What the bar says of a step of a queue's derivation: its number and why — the clues by their
  * places in the statement's order, never their words, the name given, one name to a place —, or of
- * a try the name it leaves with no place.
+ * a try the name it leaves with no place. Another kind on the core of constraints says the same
+ * line with its own words of the three that speak of a queue.
  */
-export function stepLine(step: NonNullable<Told["step"]>, lang: Language): string {
-  const said = reasonWords[lang];
+export function stepLine(step: NonNullable<Told["step"]>, lang: Language, own?: StepWords): string {
+  const said = { ...reasonWords[lang], ...own };
   if ("stuck" in step) return said.stuck(step.n, step.stuck);
   const numbers = step.by.filter((reason): reason is number => typeof reason === "number");
   const why = [

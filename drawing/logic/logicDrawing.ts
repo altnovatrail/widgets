@@ -2,32 +2,48 @@
 // pairs and Pip's box with its caption, the scene's own words each kept to its room; what the state
 // lays over them — a member a fill put in a slot, a supposition's pairs and what follows from them
 // faded, the bar's line —; the parts a supposition breaks, the item chosen and the slot chosen,
-// marked over the panel; the learner's taps and keys as moves; and the marks of a lesson's step,
-// the tutor's highlights and the keys' cursor. What lies where and what a touch means is worked out
-// in layout.ts, picture.ts, gesture.ts and showing.ts; the document, its touch, keys and camera are
-// the panel's every kind shares, panelDrawing.ts; this module lays what is the kind's own. No
-// state moves a part, so no tap changes a box or the height.
+// marked over the panel; the learner's taps and keys as moves; the marks of a lesson's step, the
+// tutor's highlights and the keys' cursor; and the solver's showings — a step of the derivation
+// with its line under the panel, and the answer. What lies where and what a touch means is worked
+// out in layout.ts, picture.ts, gesture.ts, showing.ts and told.ts; the document, its touch, keys
+// and camera are the panel's every kind shares, panelDrawing.ts; this module lays what is the
+// kind's own. No state and no showing moves a part: a step's line stands under Pip's box, and the
+// panel asks its height while it stands.
 import type { Move, Scene, State } from "../../kinds/logic/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
 import { words } from "../line/shapes.js";
 import { inPanel, type StagePart } from "../panel.js";
-import { type Laid, PanelDrawing } from "../panelDrawing.js";
+import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { hit, type Tap, tap, tapOn, targets } from "./gesture.js";
 import { captionOf, type Layout, layout, slotPart, type Written } from "./layout.js";
 import { heldOf, markBox, panelMarks, shownParts, stateLaid } from "./showing.js";
 import { said, tapSaid } from "./text.js";
+import { latest, type Showing, type Showings, toldLaid } from "./told.js";
 
 type Seen = View<Scene, State, Move>;
 
-export class LogicDrawing extends PanelDrawing<Scene, State, Move, Layout> {
+export class LogicDrawing
+  extends ShowingPanelDrawing<Scene, State, Move, Layout, Showing>
+  implements Showings
+{
   /** The slot chosen, by the member it stands for, until a new state or a tap lets it go. */
   #slot: string | null = null;
   /** The lesson's step, with the fork's option it played, that the view last shown laid. */
   #step = "";
+  /** The line of a step the tutor shows, said under the panel. */
+  readonly #line: HTMLElement;
 
   constructor(doc: Document, surface: Surface<Move>) {
-    super(doc, surface, "logic");
+    super(doc, surface, "logic", latest);
+    this.#line = doc.createElement("p");
+    this.#line.className = "solver";
+    this.#line.hidden = true;
+  }
+
+  // The step's line lies under Pip's box, so it moves no part.
+  protected override below(): readonly HTMLElement[] {
+    return [this.#line];
   }
 
   protected laidOut(scene: Scene, width: number): Layout {
@@ -43,12 +59,14 @@ export class LogicDrawing extends PanelDrawing<Scene, State, Move, Layout> {
   }
 
   // A new scene, every new state — the tap that filled the slot, an undo, the tutor's move — and a
-  // lesson's step, which may lay the state that stood with no new version, let the slot chosen go.
-  protected turned(_scene: boolean, state: boolean): void {
+  // lesson's step, which may lay the state that stood with no new version, let the slot chosen go;
+  // a new scene takes the tutor's showings away, whatever its version.
+  protected turned(scene: boolean, state: boolean): void {
     const lesson = this.view?.lesson;
     const step = lesson === undefined ? "" : `${lesson.step}:${lesson.option ?? ""}`;
     if (state || step !== this.#step) this.#slot = null;
     this.#step = step;
+    if (scene) this.unshown();
   }
 
   // The labels, the caption and the bar's line are the interface's; the boxes stay where they were.
@@ -96,8 +114,14 @@ export class LogicDrawing extends PanelDrawing<Scene, State, Move, Layout> {
     const w = said(this.lang);
     const scene = view.scene;
     const held = heldOf(scene, view.state);
-    const over = stateLaid(scene, held, l, this.lang);
-    const marks = panelMarks(scene, held, l, this.#slot, view.lesson, this.highlights, cursor);
+    const told = toldLaid(scene, held, l, this.showing(view), this.lang);
+    const over = stateLaid(scene, held, l, this.lang, told.covered);
+    const marks = [
+      ...told.marks,
+      ...panelMarks(scene, held, l, this.#slot, view.lesson, this.highlights, cursor),
+    ];
+    this.#line.textContent = told.line ?? "";
+    this.#line.hidden = told.line === null;
     return {
       label: w.panel,
       keys: targets(scene, l).some((t) => "slot" in t) ? w.fillKeys : w.keys,
@@ -109,6 +133,9 @@ export class LogicDrawing extends PanelDrawing<Scene, State, Move, Layout> {
         ...over.figures.map((drawn) => this.figure(drawn)),
         ...over.stamps.map((stamp) => this.stamp(stamp)),
         ...over.written.map((written) => this.#written(written)),
+        ...told.stamps.map((stamp) => this.stamp(stamp)),
+        ...told.written.map((written) => this.#written(written)),
+        ...told.figures.map((drawn) => this.figure(drawn)),
         ...this.marked(marks, this.boxes(view, l), (mark, box) =>
           inPanel(markBox(mark.id, box, mark.kind), l),
         ),

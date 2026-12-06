@@ -427,7 +427,8 @@ describe("the marks", () => {
     expect(
       outOf("slot:drum", slot, ["picked", "break", "cursor", "highlight", "lesson", "hint"]),
     ).toEqual([0, 0, -3, 2, 2, 2]);
-    expect(outOf("slot:drum", slot, ["other"])).toEqual([2]);
+    // A pair of the other match is ringed as a supposition's is; any other mark points.
+    expect(outOf("slot:drum", slot, ["other", "any"])).toEqual([0, 2]);
   });
 
   test("lie within a part that touches its neighbours: an item's ring in its cell, a place's and a cell's ring apart from the next", () => {
@@ -437,6 +438,8 @@ describe("the marks", () => {
     expect(outOf("box-kit", item, ["chosen", "cursor", "highlight", "lesson", "hint"])).toEqual([
       -3, 0, 2, 2, 2,
     ]);
+    // The answer's frame is the chosen ring's rectangle, so the two lie on one line.
+    expect(markBox("box-kit", item, "answer")).toEqual(markBox("box-kit", item, "chosen"));
     const fork = named("logic-lesson-fork");
     const row = layout(fork, PANEL);
     const [third, fourth] = ["3", "4"].map((id) => markBox(id, boxOf(fork, row, id), "break"));
@@ -444,6 +447,9 @@ describe("the marks", () => {
     expect((third as Box).x + (third as Box).width).toBeLessThan((fourth as Box).x);
     const cell = boxOf(key, l, "cell:zuri:kite");
     expect(within(markBox("cell:zuri:kite", cell, "break"), cell)).toBe(true);
+    expect(markBox("cell:zuri:kite", cell, "other")).toEqual(
+      markBox("cell:zuri:kite", cell, "break"),
+    );
     // What points at a part runs just round it, 2 CSS px out, the box whole too.
     for (const id of ["row:zuri", "col:kite", "head:kit", "head:drum", "box"]) {
       const part = boxOf(key, l, id);

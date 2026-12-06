@@ -2,12 +2,14 @@
 // calls — a place of the row by its number, a name and a thing at the head of its row or column, a
 // row, a column and a cell of the table, a slot by the member it stands for, Pip's box and its
 // items —, what a part shows of the state, the bar's line of a supposition that leaves a name
-// with nothing, and what the panel says to a screen reader of its keys, of a slot chosen and of a
-// tap that puts nothing. The scene's own words — a name, a card's name, the words of an option —
-// are said as the scene gives them. A language it lacks falls back to English.
+// with nothing, the line of a step of the derivation, and what the panel says to a screen reader
+// of its keys, of a slot chosen and of a tap that puts nothing. The scene's own words — a name, a
+// card's name, the words of an option — are said as the scene gives them. A language it lacks
+// falls back to English.
 
 import type { Scene, Thing, WordId } from "../../kinds/logic/scene.js";
-import { type Language, thingName } from "../line/text.js";
+import type { Told } from "../line/showing.js";
+import { type Language, type StepWords, stepLine, thingName } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
 
@@ -140,6 +142,33 @@ export const itemLabel = (item: string, lang: Language): string => `${words[lang
 export function strandedSaid(scene: Pick<Scene, "row">, name: string, lang: Language): string {
   const w = words[lang];
   return `${scene.row === null ? w.nothing : w.noPlace} ${name}.`;
+}
+
+/** A step of the derivation as the panel says it: its number, and why or the name a try strands. */
+export type StepSaid = NonNullable<Told["step"]>;
+
+/** The words of a step on a table, where a name has a thing and stands on no place. */
+const tableSteps: Readonly<Record<Language, StepWords>> = {
+  en: {
+    given: "the pair given",
+    oneEach: "one thing to a name",
+    stuck: (n, name) => `Step ${n}: a try, which leaves ${name} nothing.`,
+  },
+  ru: {
+    given: "паре, что дана",
+    oneEach: "правилу «каждому одно»",
+    stuck: (n, name) => `Шаг ${n}: проба — тогда для ${name} ничего не остаётся.`,
+  },
+};
+
+/**
+ * What the panel says of a step of the derivation, under itself: its number and why — the clues by
+ * their places in the statement's order, never their words, the pair given, one to each —, or of a
+ * try the name it leaves with nothing. On a row of places the words are a queue's of line, which
+ * speak of names on places; on a table, the kind's own.
+ */
+export function stepSaid(scene: Pick<Scene, "row">, step: StepSaid, lang: Language): string {
+  return stepLine(step, lang, scene.row === null ? tableSteps[lang] : undefined);
 }
 
 /**

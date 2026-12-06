@@ -6,7 +6,7 @@
 // and the option "It cannot be told" framed —; and a step of the derivation the key's witness
 // holds — the name framed in the box, crossed faded on each place it lost, its places left ringed,
 // and what the bar says of why.
-import { constraintsLimit, derive, type Step } from "../../cores/constraints.js";
+import { constraintsLimit, derive, type Problem, type Step } from "../../cores/constraints.js";
 import { GIVEN, ONE_EACH } from "../../kinds/line/clues.js";
 import type { Scene } from "../../kinds/line/kind.js";
 import type { Line } from "../../kinds/line/line.js";
@@ -88,11 +88,7 @@ export function queueAnswer(line: Line, goal: OrderOptions): Told {
       rings: [],
     };
   }
-  // The derivation goes on past the step that fixes the answer, as far as the clues decide; it
-  // tells apart a name the clues place from one two queues that fit place apart. Past the limit of
-  // work, the places the witness's steps leave each name stand for it.
-  const derived = derive(queue.problem, constraintsLimit);
-  const domains = "undecided" in derived ? leftBy(queue, answer.steps) : derived.domains;
+  const domains = decidedBy(queue.problem, answer.steps);
   return {
     laid: queue.names
       .flatMap((name, i) => {
@@ -107,29 +103,48 @@ export function queueAnswer(line: Line, goal: OrderOptions): Told {
   };
 }
 
-/** Each name's places left once a derivation's steps are taken, a try's own steps aside. */
-function leftBy(queue: Queue, steps: readonly Step[]): readonly (readonly number[])[] {
-  const domains: (readonly number[])[] = [...queue.problem.domains];
+/**
+ * The values the clues leave each variable of a problem whose answer is told, its witness the
+ * steps: the derivation goes on past the step that fixes the answer, as far as the clues decide,
+ * so it tells apart a variable the clues give one value from one two solutions give apart. Past
+ * the limit of work, the values the witness's steps leave each variable stand for it, a try's own
+ * steps aside.
+ */
+export function decidedBy(
+  problem: Problem,
+  steps: readonly Step[],
+  workLimit = constraintsLimit,
+): readonly (readonly number[])[] {
+  const derived = derive(problem, workLimit);
+  if (!("undecided" in derived)) return derived.domains;
+  const domains: (readonly number[])[] = [...problem.domains];
   for (const step of steps) domains[step.variable] = step.left;
   return domains;
 }
 
-/** The name a try leaves with no place: its last step that leaves a name none. */
-function stuckOf(queue: Queue, steps: readonly Step[]): string | undefined {
+/** The variable a try leaves with no value: that of its last step that leaves one none. */
+export function strandedBy(steps: readonly Step[]): number | undefined {
   for (const step of [...steps].reverse()) {
     if ("tried" in step) {
-      const inner = stuckOf(queue, step.tried);
+      const inner = strandedBy(step.tried);
       if (inner !== undefined) return inner;
-    } else if (step.left.length === 0) return queue.names[step.variable];
+    } else if (step.left.length === 0) return step.variable;
   }
   return undefined;
 }
 
-/** Why a step takes places, each once in the order it names them: a clue by its place, from 1. */
-function reasonsOf(line: Line, queue: Queue, by: readonly number[]): readonly Reason[] {
-  const ids = [...new Set(by.map((index) => queue.clues[index] as string))];
+/**
+ * Why a step takes values, each once in the order it names them: a clue of the statement by its
+ * place among them, from 1, the constraints given by the clue each stands for.
+ */
+export function reasonsOf(
+  by: readonly number[],
+  constraints: readonly string[],
+  clues: readonly { readonly id: string }[],
+): readonly Reason[] {
+  const ids = [...new Set(by.map((index) => constraints[index] as string))];
   return ids.map((id) =>
-    id === GIVEN || id === ONE_EACH ? id : line.clues.findIndex((clue) => clue.id === id) + 1,
+    id === GIVEN || id === ONE_EACH ? id : clues.findIndex((clue) => clue.id === id) + 1,
   );
 }
 
@@ -151,14 +166,15 @@ export function queueStep(
   const step = answer.steps[n - 1];
   if (step === undefined) return "no-step";
   const name = queue.names[step.variable] as string;
-  const stuck = "tried" in step ? stuckOf(queue, step.tried) : undefined;
+  const stranded = "tried" in step ? strandedBy(step.tried) : undefined;
+  const stuck = stranded === undefined ? undefined : queue.names[stranded];
   return {
     laid: step.lost.map((place) => ({ place, name, crossed: true })),
     box: line.box.includes(name) ? [name] : [],
     rings: [...step.left],
     step:
       "by" in step
-        ? { n, by: reasonsOf(line, queue, step.by) }
+        ? { n, by: reasonsOf(step.by, queue.clues, line.clues) }
         : { n, stuck: nameOf(line.things.get(stuck ?? name)) ?? stuck ?? name },
   };
 }

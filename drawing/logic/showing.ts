@@ -7,7 +7,8 @@
 // box chosen —, with the marks on parts beside them — the slot chosen, a lesson's parts and its
 // next tap, the tutor's highlights and the keys' cursor —, each on its part's frame, within it or
 // just round it, by what it says, so that it cuts through nothing beside the part. The layout reads
-// no state, so all of it lies over the panel and no part moves.
+// no state, so all of it lies over the panel and no part moves. What the solver's showings lay
+// beside it is told.ts.
 import { isObject } from "../../cores/json.js";
 import { cellId } from "../../kinds/cards/parts.js";
 import { chosenOf, type Move, pairsIn, type Scene, type State } from "../../kinds/logic/kind.js";
@@ -115,15 +116,21 @@ export interface StateLaid {
  * What a state lays: in each slot the member a fill put there, or a supposition's, faded; in the
  * table a faded tick in the cell of each pair supposed or derived; and the bar's line, in the
  * interface language, where the supposition leaves a name with nothing. A pair the scene gives is
- * the layout's.
+ * the layout's. A slot the tutor's showing writes in, by its member, is left to the showing.
  */
-export function stateLaid(scene: Scene, held: Held, l: Layout, lang: Language): StateLaid {
+export function stateLaid(
+  scene: Scene,
+  held: Held,
+  l: Layout,
+  lang: Language,
+  covered: ReadonlySet<string> = new Set(),
+): StateLaid {
   const figures: Drawn[] = [];
   const stamps: Stamp[] = [];
   const written: Written[] = [];
   for (const slot of l.slots) {
     const holds = slotHolds(scene, held, slot);
-    if (holds === undefined || holds.how === "given") continue;
+    if (holds === undefined || holds.how === "given" || covered.has(slot.of)) continue;
     const laid = inSlot(scene, l.device, slot.box, holds.member, LOOKS[holds.how]);
     stamps.push(...laid.stamps);
     written.push(...laid.written);
@@ -147,21 +154,28 @@ export function stateLaid(scene: Scene, held: Held, l: Layout, lang: Language): 
 }
 
 /**
- * The parts the first clue a supposition breaks rings, each once: the place on a row, the cell in
- * a table, and the slot where the panel lays neither.
+ * The parts a ring round a pair of a name with a member of what lies on: the place on a row, the
+ * cell in a table, and the pair's slot where the panel lays neither.
  */
+export function pairParts(
+  scene: Scene,
+  l: Layout,
+  [name, member]: readonly [name: string, member: string],
+): readonly string[] {
+  if (scene.row !== null || l.table !== null) {
+    return [
+      ...(scene.row === null ? [] : [member]),
+      ...(l.table === null ? [] : [cellId(name, member)]),
+    ];
+  }
+  const of = scene.fill === "what" ? member : name;
+  return l.slots.some((slot) => slot.of === of) ? [slotPart(of)] : [];
+}
+
+/** The parts the first clue a supposition breaks rings, each once. */
 export function ringed(scene: Scene, held: Held, l: Layout): readonly string[] {
-  const parts = (held.supposed?.breaks?.rings ?? []).flatMap(([name, member]) => {
-    if (scene.row !== null || l.table !== null) {
-      return [
-        ...(scene.row === null ? [] : [member]),
-        ...(l.table === null ? [] : [cellId(name, member)]),
-      ];
-    }
-    const of = scene.fill === "what" ? member : name;
-    return l.slots.some((slot) => slot.of === of) ? [slotPart(of)] : [];
-  });
-  return [...new Set(parts)];
+  const rings = held.supposed?.breaks?.rings ?? [];
+  return [...new Set(rings.flatMap((pair) => pairParts(scene, l, pair)))];
 }
 
 /**
@@ -253,8 +267,9 @@ export function panelMarks(
 }
 
 /**
- * How far out of its part's box a mark is drawn, by what it says: what the part holds of the state
- * or of the learner's choice — the item chosen, the slot chosen, a supposition's ring —, the keys'
+ * How far out of its part's box a mark is drawn, by what it says: what the part holds of the state,
+ * of the learner's choice or of the solver's answer — the item chosen, the slot chosen, a
+ * supposition's ring, the answer's item framed, a pair of the other match ringed —, the keys'
  * cursor, and what points at the part — a lesson's mark, its next tap, the tutor's highlight.
  */
 interface Distances {
@@ -274,7 +289,7 @@ const SLOT: Distances = { held: 0, cursor: -3, pointed: 2 };
 const ITEM: Distances = { held: -3, cursor: 0, pointed: 2 };
 const OTHER: Distances = { held: -2, cursor: 0, pointed: 2 };
 
-const HELD: ReadonlySet<string> = new Set(["chosen", "picked", "break"]);
+const HELD: ReadonlySet<string> = new Set(["chosen", "picked", "break", "answer", "other"]);
 
 function distance(id: string, kind: string): number {
   const of = id.startsWith(slotPart("")) ? SLOT : id.startsWith(boxPart("")) ? ITEM : OTHER;

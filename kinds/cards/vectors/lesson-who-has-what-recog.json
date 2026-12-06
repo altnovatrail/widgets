@@ -1,0 +1,60 @@
+{
+  "description": "Узнай of the lesson who has what: three cards of tasks, each its statement's text and its topic, and a tap chooses one; th0, the three fruits, is of today's class: two groups matched one to one by clues.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          { "id": "who-has-what", "label": "Who has what" },
+          { "id": "ordering", "label": "Putting in order" },
+          { "id": "creatures", "label": "Creatures by their signs" }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "Ida, Jo and Kai each bring one fruit: an apple, a pear and a plum. Jo brings the pear. Ida brings no plum. What does Kai bring?",
+            "signs": { "class": "who-has-what" }
+          },
+          {
+            "id": "th1",
+            "text": "Leo is taller than Max. Max is taller than Sam. Who is the tallest?",
+            "signs": { "class": "ordering" }
+          },
+          {
+            "id": "th2",
+            "text": "Which creature has horns but no hat?",
+            "signs": { "class": "creatures" }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": { "signs": { "sign": "class", "is": "who-has-what" } }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": [] }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": "th1" }, "state": { "chosen": ["th1"] }, "goal": false },
+      { "move": { "choose": "th0" }, "state": { "chosen": ["th0"] }, "goal": true }
+    ]
+  ],
+  "proof": {
+    "key": ["th0"],
+    "asks": "parts",
+    "witness": {
+      "rule": { "sign": "class", "is": "who-has-what" },
+      "rows": [
+        { "card": "th0", "fits": [true] },
+        { "card": "th1", "fits": [false] },
+        { "card": "th2", "fits": [false] }
+      ]
+    }
+  }
+}

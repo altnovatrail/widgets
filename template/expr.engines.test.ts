@@ -10,7 +10,15 @@ import { describe, expect, test } from "vitest";
 import { expr } from "../kinds/expr/index.ts";
 import type { Move, Scene, State } from "../kinds/expr/kind.ts";
 import { engines, parts, played } from "./harness.ts";
-import { at, scenarios, sceneOf, slow, vectorScene } from "./scenarios.engines.ts";
+import {
+  at,
+  type Reported as Report,
+  reports as reportsOf,
+  scenarios,
+  sceneOf,
+  slow,
+  vectorScene,
+} from "./scenarios.engines.ts";
 
 // The lesson's scenes, as its brief lays them: the riddle, played again as Шкатулка; the key's
 // machine for its steps 1 to 3, and turned round for its step 4; the fork; the task of Сам.
@@ -29,26 +37,16 @@ const choose = (card: number): Move => ({ choose: card });
 // The fork's options: 3, which "-4" cannot take 4 from; 15, which comes out at 17; 11, which fits.
 const options: readonly Move[] = [3, 15, 11].map((number) => ({ suppose: { number } }));
 
-/** What the widget reported of each change, as a scenario holds it. */
-type Reported = { version: number; state: State; event: unknown };
+type Reported = Report<State>;
 
-/**
- * What the widget must report as moves are played in turn by the kind's rules in Node, each event
- * the mover's: the versions run on from the one the first move is played at.
- */
-function reports(
+/** What the widget must report as moves are played in turn by the kind's rules in Node. */
+const reports = (
   scene: Scene,
   from: State,
   version: number,
   moves: readonly Move[],
-  by: "learner" | "tutor" = "learner",
-): Reported[] {
-  let state = from;
-  return moves.map((move, i) => {
-    state = played(expr, scene, state, move, at(version + i));
-    return { version: version + i + 1, state, event: { by, move } };
-  });
-}
+  by?: "learner" | "tutor",
+): Reported[] => reportsOf(expr, scene, from, version, moves, by);
 
 describe.each(engines())("the lesson of rules on expr in %s", (engine) => {
   const { tab, open, reply, states, undo, view, mode, hint, drawn, tapOn } = scenarios(

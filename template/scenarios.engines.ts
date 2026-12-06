@@ -64,6 +64,28 @@ export function statesOf<Scene, State extends Json, Move extends Json>(
   });
 }
 
+/** What the widget reports of a change, as a scenario holds it. */
+export type Reported<State> = { version: number; state: State; event: unknown };
+
+/**
+ * What the widget must report as moves are played in turn by a kind's rules in Node, each event the
+ * mover's: the versions run on from the one the first move is played at.
+ */
+export function reports<Scene, State extends Json, Move extends Json>(
+  rules: Kind<Scene, State, Move>,
+  scene: Scene,
+  from: State,
+  version: number,
+  moves: readonly Move[],
+  by: "learner" | "tutor" = "learner",
+): Reported<State>[] {
+  let state = from;
+  return moves.map((move, i) => {
+    state = played(rules, scene, state, move, at(version + i));
+    return { version: version + i + 1, state, event: { by, move } };
+  });
+}
+
 /**
  * A browser of an engine opened on a kind's bundle through the test host, for the tests of the
  * block it is called in: launched before them, closed after them, and every message the widget

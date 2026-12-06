@@ -7,6 +7,7 @@
 import { isObject } from "../../cores/json.js";
 import { logic } from "../../kinds/logic/index.js";
 import type { Scene } from "../../kinds/logic/kind.js";
+import { pairsSupposed, supposition } from "../../kinds/logic/suppose.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -18,6 +19,7 @@ export interface Sampled {
 /** The vectors of the sample, by their files in `kinds/logic/vectors/`. */
 export const SAMPLE: readonly string[] = [
   "logic-cases.json",
+  "logic-lesson-fork.json",
   "logic-lesson-key.json",
   "logic-row-cases.json",
   "who-has-what-castles-ravi.json",
@@ -28,22 +30,19 @@ export const SAMPLE: readonly string[] = [
 export const PLAYED_AT = 640;
 
 /**
- * The moves no tap makes — a fork's supposition, which a lesson plays by its option and the tutor by
- * its handle — while the kind has no handle for them: until it has, the engines and the sample
- * leave out every vector that plays one to a state. The list is empty once it has.
+ * How a supposition played to a state ends, which the panel lays each its own way: the pairs break
+ * a clue, whose places or cells it rings; they leave a name with nothing, which the bar says; or
+ * every clue holds, and what follows is laid faded.
  */
-export const UNTAPPED: readonly string[] = ["suppose"];
-
-/** Whether the engines play the vector's moves: a tap makes each that leads to a state. */
-export const isPlayed = (vector: Pick<Sampled, "sequences">): boolean =>
-  vector.sequences.every((sequence) =>
-    sequence.every(
-      (step) =>
-        step.state === undefined ||
-        !isObject(step.move) ||
-        Object.keys(step.move).every((op) => !UNTAPPED.includes(op)),
-    ),
-  );
+function supposed(scene: Scene, move: unknown): string | undefined {
+  const pairs = pairsSupposed(scene, move);
+  if (typeof pairs === "string") return undefined;
+  const { breaks } = supposition(scene, pairs);
+  if (breaks === null) return "a supposition that holds";
+  return breaks.stranded === null
+    ? "a supposition that breaks a clue"
+    : "a supposition that leaves a name with nothing";
+}
 
 /** What the group what is: the places of a row, cards of creatures, or things. */
 const whatOf = (scene: Scene): string => {
@@ -69,13 +68,14 @@ function slotsUnder(scene: Scene): string {
  * count of its columns, three or fewer and four, which the sizes go by, and what stands at their
  * heads; a name with a picture; a pair the scene gives; the line of pairs, under the table's
  * columns, under names or under things; Pip's box by what it holds, and each of its options in
- * words; the form of the goal; and each tap it plays to a state — a member put in a slot by the
- * slot's group, one in place of another, a choice, a choice in place of another and one let go. A
- * vector the kind does not take, with no start, or that plays a move no tap makes draws nothing.
+ * words; the form of the goal; each tap it plays to a state — a member put in a slot by the
+ * slot's group, one in place of another, a choice, a choice in place of another and one let go —;
+ * and each supposition it plays to a state, which the engines make by its handle, by how it ends.
+ * A vector the kind does not take or with no start draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined || !isPlayed(vector)) return found;
+  if (vector.start === undefined) return found;
   const read = logic.read(vector.scene);
   if (!read.ok) return found;
   const scene = read.scene;
@@ -98,6 +98,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if ("choose" in move) {
         if (step.state.chosen === null) found.add("a choice let go");
         else found.add(chosen === null ? "choose" : "choose in place of another");
+      }
+      if ("suppose" in move) {
+        const end = supposed(scene, move.suppose);
+        if (end !== undefined) found.add(end);
       }
       if (isObject(move.fill)) {
         found.add(`fill a slot of ${scene.fill === "who" ? "a name" : "a thing or a place"}`);

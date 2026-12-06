@@ -1,8 +1,8 @@
 // How a member of logic is drawn, worked out from the scene alone: a thing by its picture as a line
 // draws it; a card of a creature by the picture of cards, its shapes as figures in the same square
 // of 100 by 100, with the words of the values the picture does not show; a name's picture; a card
-// of a number of Pip's box; and the tick of a pair in its cell of the table. Nothing here names
-// the DOM: the drawing lays each in a group scaled to its box.
+// of a number of Pip's box; the tick of a pair in its cell of the table, and the cross of a pair a
+// name has lost. Nothing here names the DOM: the drawing lays each in a group scaled to its box.
 
 import type { Name, Scene, Thing } from "../../kinds/logic/scene.js";
 import { creature, type Shape } from "../cards/picture.js";
@@ -72,5 +72,19 @@ export function tick(look: string, box: Box): Drawn {
   return path(
     look,
     `M${r(cx - 0.24 * s)} ${r(cy + 0.02 * s)} L${r(cx - 0.07 * s)} ${r(cy + 0.18 * s)} L${r(cx + 0.25 * s)} ${r(cy - 0.18 * s)}`,
+  );
+}
+
+/**
+ * The cross of a pair a name has lost, in a box — a cell of the table, or a slot over the name
+ * crossed there —: two strokes through its middle, as wide as the tick.
+ */
+export function cross(look: string, box: Box): Drawn {
+  const d = 0.2 * Math.min(box.width, box.height);
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  return path(
+    look,
+    `M${r(cx - d)} ${r(cy - d)} L${r(cx + d)} ${r(cy + d)} M${r(cx - d)} ${r(cy + d)} L${r(cx + d)} ${r(cy - d)}`,
   );
 }

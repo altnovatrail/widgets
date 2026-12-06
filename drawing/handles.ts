@@ -6,6 +6,24 @@ import type { Json } from "../cores/kind.js";
 import type { Answer, Answers, Arguments, Handle, HandleSpec } from "../shell/widget.js";
 import type { Shown } from "./solver.js";
 
+/**
+ * The handle of a name as a kind's file of handles lists it: the file is JSON by the schema of
+ * handles, which the kind's test holds, and TypeScript reads it as a union of its handles.
+ */
+export function specIn(
+  kind: string,
+  file: { readonly handles: readonly unknown[] },
+): (name: string) => HandleSpec {
+  const listed = file.handles as readonly HandleSpec[];
+  return (name) => {
+    const found = listed.find((handle) => handle.name === name);
+    if (found === undefined) {
+      throw new Error(`the file of handles of ${kind} has no handle ${name}`);
+    }
+    return found;
+  };
+}
+
 /** A drawing that shows the solver's answers for a handle. */
 export interface SolverShowing<State extends Json, Move extends Json> {
   /**

@@ -1,8 +1,9 @@
 // How a member of logic is drawn: a thing by a line's figures, a card of a creature by the picture
 // of cards with the words of what it does not show, a name's picture, a card of a number, the tick
-// of a pair within its cell; the words of the panel in both languages; and the look — its tokens
-// in both themes, those the shared looks it imports read of it, and a rule for every class the
-// panel names on every scene vector and state.
+// of a pair and the cross of a pair lost within their cell; the words of the panel in both
+// languages; and the look — its tokens in both themes, those the shared looks it imports read of
+// it, and a rule for every class the panel names on every scene vector and state, and under every
+// showing of the solver.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { Thing } from "../../kinds/logic/scene.ts";
@@ -10,7 +11,7 @@ import { PAGE_WIDTH } from "../../template/host.ts";
 import { bounds } from "../line/shapes.ts";
 import { thingFigures } from "../line/thing.ts";
 import { layout } from "./layout.ts";
-import { cardPictured, namePictured, thingPictured, tick } from "./picture.ts";
+import { cardPictured, cross, namePictured, thingPictured, tick } from "./picture.ts";
 import { heldOf, stateLaid, stateMarks } from "./showing.ts";
 import {
   creatureWords,
@@ -22,6 +23,7 @@ import {
   strandedSaid,
   thingWords,
 } from "./text.ts";
+import { answerShown, stepShown, toldLaid } from "./told.ts";
 import { jsonOf, named, PANEL, sceneOf, vectors } from "./vectors.fixture.ts";
 
 const thingOf = (file: string, id: string): Thing => {
@@ -122,6 +124,15 @@ describe("a name, a card and a tick", () => {
     expect(b.x1 - b.x0).toBeCloseTo(0.49 * 40, 1);
     expect((b.x0 + b.x1) / 2).toBeCloseTo(136, 0);
     expect((b.y0 + b.y1) / 2).toBeCloseTo(60, 0);
+  });
+
+  test("a cross is two strokes through the middle of its box, two fifths of its shorter side wide", () => {
+    const drawn = cross("cross shown", { x: 100, y: 40, width: 72, height: 40 });
+    expect(drawn).toEqual({
+      el: "path",
+      look: "cross shown",
+      d: "M128 52 L144 68 M128 68 L144 52",
+    });
   });
 });
 
@@ -235,6 +246,16 @@ describe("the look", () => {
           }
           return stateLaid(scene, held, l, "en");
         });
+        // What the solver's showings lay over the start: the answer and the first steps.
+        const start = heldOf(scene, states[0] as (typeof states)[number]);
+        for (const showing of [answerShown(scene), stepShown(scene, 1), stepShown(scene, 5)]) {
+          if (typeof showing === "string") continue;
+          const told = toldLaid(scene, start, l, showing, "en");
+          for (const mark of told.marks) {
+            expect(ruled(css, `.mark.${mark.kind}`), `${file}: ${mark.kind}`).toBe(true);
+          }
+          laid.push(told);
+        }
         const flat = [
           ...l.figures,
           ...l.written,
@@ -275,10 +296,19 @@ describe("the look", () => {
     for (const name of ["caption", "mark.break", "mark.chosen"]) {
       expect(ruled(css, `.${name}`), name).toBe(true);
     }
+    for (const name of ["cross", "shown", "tried"]) expect(seen, name).toContain(name);
+    for (const name of ["thing.shown", "creature.shown", "mark.answer", "mark.other"]) {
+      expect(ruled(css, `.${name}`), name).toBe(true);
+    }
+    expect(ruled(css, ".logic .solver")).toBe(true);
   }, 20000);
 
   test("fades a supposition and what follows from it, and dashes a slot a tap fills", () => {
     expect(css).toMatch(/\.supposed \{\s*opacity: 0\.45;/);
+    // A picture one of two matches lays fades as far, past the look of a picture shown.
+    expect(css).toMatch(
+      /\.tried,\s*\.thing\.shown\.tried,\s*\.creature\.shown\.tried \{\s*opacity: 0\.45;/,
+    );
     expect(css).toMatch(/\.slot\.place \{\s*stroke-dasharray:/);
   });
 

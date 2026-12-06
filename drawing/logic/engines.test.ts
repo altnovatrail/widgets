@@ -3,16 +3,16 @@
 // run —, played by touch on the parts the widget reports: every target a finger's size and every
 // word within its room, step 4 of the lesson's key filled by taps to the brief's state, an item
 // that goes in no slot, the parts that take no tap, a touch that is no tap, the slot let go at a
-// lesson's step, the fork's suppositions with the parts they ring and the bar's line on a widget
-// resumed at them, the keys, the tutor's camera and highlights, the settings, and the brief's
-// sizes at a phone's width. The scene vectors themselves are played
+// lesson's step, the fork's suppositions with the parts they ring and the bar's line, the solver's
+// showings — a step with its line under the panel, the answer, the two matches of an answer that
+// cannot be told — and what takes them away, the keys, the tutor's camera and highlights, the
+// settings, and the brief's sizes at a phone's width. The scene vectors themselves are played
 // by the files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them.
 // Every message the widget sends is held to the protocol by the test host. The engines are those
 // the environment's ENGINES names, all three without it.
 
 import { beforeAll, expect, test } from "vitest";
 import { logic } from "../../kinds/logic/index.ts";
-import fork from "../../kinds/logic/vectors/logic-lesson-fork.json" with { type: "json" };
 import {
   type Box,
   quiet,
@@ -22,6 +22,7 @@ import {
 } from "../../template/harness.ts";
 import {
   bundleInEngines,
+  byHandle,
   click,
   focusOutline,
   laysSettings,
@@ -235,17 +236,18 @@ bundleInEngines("logic", (on) => {
   );
 
   test(
-    "lays a supposition faded with what follows from it, rings the places of the clue it breaks and names the name left with none, on a widget resumed at it",
+    "lays a supposition faded with what follows from it, rings the places of the clue it breaks and names the name left with none, as the tutor's handle supposes",
     slow,
     async () => {
-      // No tap supposes, and the kind has no handle for it yet; a widget resumed lays it.
-      const resumed = async (pairs: Record<string, string>) => {
-        await open(fork.scene, {
-          resume: { state: { pairs: {}, chosen: null, supposed: { pairs } }, version: 1 },
-        });
-        return widgetFrame(tab);
+      // No tap supposes: a lesson's fork does by its option, the tutor by its handle.
+      await open(named("logic-lesson-fork.json").scene);
+      const frame = await widgetFrame(tab);
+      const supposed = async (house: string, version: number) => {
+        await byHandle(tab, "suppose", { pairs: { mae: house } });
+        await stateAt(version);
+        await quiet(tab);
       };
-      const ringedAt = async (frame: Awaited<ReturnType<typeof widgetFrame>>) => {
+      const ringedAt = async () => {
         const marks = await frame.locator("rect.mark.break").all();
         const boxes = await Promise.all(marks.map((mark) => mark.boundingBox()));
         return boxes.map((box) => (box?.x ?? 0) + (box?.width ?? 0) / 2);
@@ -257,23 +259,23 @@ bundleInEngines("logic", (on) => {
           return box.x + box.width / 2;
         });
       };
-      let frame = await resumed({ mae: "3" });
+      await supposed("3", 1);
       expect(await frame.locator("text.held.supposed").allTextContents()).toEqual(["Mae"]);
       expect(await frame.locator("text.bar-said").count()).toBe(0);
-      const broken = await ringedAt(frame);
+      const broken = await ringedAt();
       const houses = await centres(["3", "4"]);
       expect(broken).toHaveLength(2);
       broken.forEach((x, i) => {
         expect(x).toBeCloseTo(houses[i] as number, 0);
       });
-      frame = await resumed({ mae: "2" });
+      await supposed("2", 2);
       expect(await frame.locator("text.bar-said").allTextContents()).toEqual([
         "No place is left for Teo.",
       ]);
       expect(await frame.locator("rect.mark.break").count()).toBe(2);
       for (const w of await roomed())
         expect(w.width, w.text ?? "").toBeLessThanOrEqual(w.room + 0.5);
-      frame = await resumed({ mae: "1" });
+      await supposed("1", 3);
       expect(await frame.locator("text.held.supposed").allTextContents()).toEqual([
         "Mae",
         "Lio",
@@ -281,6 +283,91 @@ bundleInEngines("logic", (on) => {
       ]);
       expect(await frame.locator("rect.mark.break").count()).toBe(0);
       expect(await frame.locator("text.bar-said").count()).toBe(0);
+    },
+  );
+
+  test(
+    "says a step's line under the panel, which asks its height while the line stands and moves no part, and lets the showing go at the next state and at clear",
+    slow,
+    async () => {
+      await open(named("logic-lesson-key.json").scene);
+      const frame = await widgetFrame(tab);
+      const high = async () => ((await tab.locator("#widget iframe").boundingBox()) as Box).height;
+      const before = await parts();
+      const bare = await high();
+      expect(await call("show_step", { n: 2 }, 0, 1)).toMatchObject({
+        result: { outcome: "done", version: 0 },
+      });
+      const said = frame.locator("p.solver");
+      await expect.poll(() => said.textContent()).toBe("Step 2: by clue 1.");
+      expect(await frame.locator("path.cross.shown").count()).toBe(2);
+      expect(await frame.locator("path.tick.shown").count()).toBe(1);
+      await settled(tab);
+      expect(await parts()).toEqual(before);
+      const line = (await said.boundingBox()) as Box;
+      const panel = (await frame.locator("main.logic > svg").boundingBox()) as Box;
+      expect(line.y).toBeGreaterThanOrEqual(panel.y + panel.height - 0.5);
+      await expect.poll(high).toBeGreaterThanOrEqual(bare + line.height - 1);
+      // The learner's tap makes a new state: the showing goes, and the panel is its own height.
+      await tapOn("box-kit");
+      expect(await stateAt(1)).toEqual({ pairs: {}, chosen: "kit" });
+      await frame.locator("path.shown").first().waitFor({ state: "detached" });
+      expect(await said.isHidden()).toBe(true);
+      await expect.poll(high).toBeCloseTo(bare, 0);
+      // The answer stands until clear: Remy framed beside the learner's ring round Kit.
+      expect(await call("show_answer", {}, 1, 2)).toMatchObject({ result: { outcome: "done" } });
+      await frame.locator("rect.mark.answer").waitFor();
+      expect(await frame.locator("rect.mark.chosen").count()).toBe(1);
+      expect(await frame.locator("text.held.shown").allTextContents()).toEqual([
+        "Kit",
+        "Remy",
+        "Zuri",
+      ]);
+      expect(await call("clear", {}, 1, 3)).toMatchObject({ result: { outcome: "done" } });
+      await frame.locator("rect.mark.answer").waitFor({ state: "detached" });
+      expect(await frame.locator("path.shown").count()).toBe(0);
+      expect(await parts()).toEqual(before);
+    },
+  );
+
+  test(
+    "lays one of two matches faded and rings the other where the answer cannot be told, and refuses its steps",
+    slow,
+    async () => {
+      await open(named("who-has-what-treats-undecided.json").scene);
+      const frame = await widgetFrame(tab);
+      expect(await call("show_step", { n: 1 }, 0, 1)).toMatchObject({
+        result: { outcome: "refused", reason: "no-steps" },
+      });
+      expect(await call("show_answer", {}, 0, 2)).toMatchObject({ result: { outcome: "done" } });
+      await frame.locator("rect.mark.answer").waitFor();
+      expect(await frame.locator("path.tick.shown.tried").count()).toBe(3);
+      expect(await frame.locator("rect.mark.other").count()).toBe(2);
+      expect(await frame.locator("p.solver").isHidden()).toBe(true);
+    },
+  );
+
+  test(
+    "takes a showing away at a lesson's step of another scene, though its state and version stand",
+    slow,
+    async () => {
+      // The riddle and the task both start with nothing chosen, so the view lays no new version.
+      await openSegment(tab, {
+        scenes: {
+          riddle: named("logic-lesson-riddle.json").scene,
+          own: named("who-has-what-park-toys.json").scene,
+        },
+        steps: [
+          { scene: "riddle", moves: [] },
+          { scene: "own", moves: [] },
+        ],
+      });
+      const frame = await widgetFrame(tab);
+      expect(await call("show_answer", {}, 0, 1)).toMatchObject({ result: { outcome: "done" } });
+      await frame.locator("rect.mark.answer").waitFor();
+      await viewStep(tab, 1);
+      await frame.locator("rect.mark.answer").waitFor({ state: "detached" });
+      expect(await frame.locator("path.shown").count()).toBe(0);
     },
   );
 

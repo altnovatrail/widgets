@@ -4,7 +4,7 @@
 // sample that grows past what it needs.
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
-import { isPlayed, PLAYED_AT, SAMPLE, type Sampled, things, UNTAPPED } from "./sample.ts";
+import { PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
 import { jsonOf } from "./vectors.fixture.ts";
 
 sampleOfEngines<Sampled>(
@@ -114,20 +114,25 @@ describe("what a vector draws", () => {
     );
   });
 
-  test("is nothing for a vector the kind does not take, with no start, or that plays a move no tap makes", () => {
+  test("names each supposition played to a state by how it ends, as its handle plays it", () => {
+    const fork = jsonOf("logic-lesson-fork");
+    const supposing = (house: string) => ({
+      move: { suppose: { pairs: { mae: house } } },
+      state: { pairs: {}, chosen: null, supposed: { pairs: { mae: house } } },
+    });
+    expect(drawn(fork, [[supposing("3")]])).toContain("a supposition that breaks a clue");
+    expect(drawn(fork, [[supposing("2")]])).toContain(
+      "a supposition that leaves a name with nothing",
+    );
+    expect(drawn(fork, [[supposing("1")]])).toContain("a supposition that holds");
+    // One the rules refuse plays nothing, and neither does one that names no pairs.
+    const refused = [{ move: supposing("3").move }, { move: { suppose: {} }, state: state({}) }];
+    expect(drawn(fork, [refused]).filter((thing) => thing.startsWith("a supposition"))).toEqual([]);
+  });
+
+  test("is nothing for a vector the kind does not take or with no start", () => {
     const key = jsonOf("logic-lesson-key");
     expect(things({ scene: key, sequences: [] }).size).toBe(0);
     expect(things({ scene: {}, start: {}, sequences: [] }).size).toBe(0);
-    expect(UNTAPPED).toEqual(["suppose"]);
-    const supposed = {
-      move: { suppose: { pairs: { mae: "1" } } },
-      state: { pairs: {}, chosen: null, supposed: { pairs: { mae: "1" } } },
-    };
-    const fork = jsonOf("logic-lesson-fork");
-    expect(isPlayed({ sequences: [[supposed]] })).toBe(false);
-    expect(things({ scene: fork, start: {}, sequences: [[supposed]] }).size).toBe(0);
-    // A supposition the rules refuse plays nothing, and what is no move is no move of the list.
-    expect(isPlayed({ sequences: [[{ move: supposed.move }, { move: 3, state: {} }]] })).toBe(true);
-    expect(drawn(fork, [[{ move: supposed.move }]])).toContain("slots under places");
   });
 });

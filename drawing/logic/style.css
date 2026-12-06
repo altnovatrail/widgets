@@ -2,10 +2,13 @@
    hairlines and the ground of its heads, the slots, a slot a tap fills dashed, the names and the
    words of the scene, the hairlines and caption of Pip's box; a pair the scene gives in the ink,
    one a fill made in the ink too, a supposition's and what follows from it faded; the bar's line;
-   the marks over them — the places or cells of the clue a supposition breaks, the item chosen, the
-   slot chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —;
-   and the skeleton the document shows before its first frame. A thing is painted by the shared look of a thing, a creature by the shared look of a
-   creature, in the light theme and the dark one, which init and settings choose by data-theme on
+   the solver's showings in its green — a tick, a cross, a name or a picture in a slot, a try's own
+   steps faded, the line of a step under the panel —; the marks over them — the answer's item of
+   Pip's box and a pair of another match, the places or cells of the clue a supposition breaks,
+   the item chosen, the slot chosen, a lesson's parts and its next tap, the tutor's highlights and
+   the keys' cursor —; and the skeleton the document shows before its first frame. A thing is
+   painted by the shared look of a thing, a creature by the shared look of a creature, in the
+   light theme and the dark one, which init and settings choose by data-theme on
    the root; the look of a thing reads the surface, the track and the violet here beside the ink.
    No font is fetched: the system's own faces serve. */
 @import "../things.css";
@@ -28,6 +31,7 @@
   --red: #d23f2a;
   --amber: #d9881a;
   --green: #1d7a52;
+  --green-band: rgba(29, 122, 82, 0.14);
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
@@ -50,6 +54,7 @@
   --red: #ff7a5f;
   --amber: #ffb04a;
   --green: #3fae7a;
+  --green-band: rgba(63, 174, 122, 0.2);
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -144,6 +149,31 @@ body {
 .supposed {
   opacity: 0.45;
 }
+/* What the tutor shows of the solver, in its green: a tick where a name has a thing and a cross
+   where it has lost one, in a cell of the table or over the name crossed in a slot; the name or
+   the picture a showing lays in a slot, a picture faded since it keeps its own colours; and a
+   try's own steps, or one match of two, faded as a supposition is. */
+.cross {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+.tick.shown {
+  stroke: var(--green);
+}
+.held.shown {
+  fill: var(--green);
+}
+.thing.shown,
+.creature.shown {
+  opacity: 0.6;
+}
+.tried,
+.thing.shown.tried,
+.creature.shown.tried {
+  opacity: 0.45;
+}
 .bar-said {
   fill: var(--red);
   font-weight: 600;
@@ -155,14 +185,22 @@ body {
   fill: var(--muted);
   font-weight: 600;
 }
-/* The marks on a part: the places or the cells of the clue a supposition breaks in red, the item of
-   Pip's box chosen ringed in blue, the slot chosen in violet on a tint; the keys' cursor; and what
+/* The marks on a part: the answer's item of Pip's box framed on a tint of the solver's green, and
+   a pair of the other match that fits ringed in it, both under the others; the places or the cells
+   of the clue a supposition breaks in red, the item of Pip's box chosen ringed in blue, the slot chosen in violet on a tint; the keys' cursor; and what
    points at the part — a lesson's mark, its next tap, the tutor's highlight —, which share one line
    just round it and are told apart by their dashes, the highlight's shifted into the gaps of the
    lesson's. */
 .mark {
   fill: none;
   stroke-width: 2.5;
+}
+.mark.answer {
+  fill: var(--green-band);
+  stroke: var(--green);
+}
+.mark.other {
+  stroke: var(--green);
 }
 .mark.break {
   stroke: var(--red);
@@ -193,6 +231,15 @@ body {
 .mark.cursor {
   stroke: var(--ink);
   stroke-width: 2;
+}
+/* The line of a step the tutor shows, under Pip's box. */
+.logic .solver {
+  margin: 0;
+  padding: 2px 12px 8px;
+  color: var(--green);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
 }
 /* What the panel says to a screen reader alone. */
 .status {
