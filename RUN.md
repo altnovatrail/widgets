@@ -133,7 +133,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [ ] | T177 | `expr`: рисунок и панель цепочки, касание, телефон, бандл, движки | Claude | да | T176, T180 |
 | [ ] | T178 | `expr`: ручки, показы и урок `rules` на тестовом хосте | Claude | да | T177 |
 | [x] | T181 | `logic` в слое: таблица — кто что имеет, `choose`, `fill`, слова коробки, цель `match` — урок `who-has-what` | Claude | да | T121, T140 |
-| [ ] | T182 | `logic` в слое: ряд мест — улики соседей общим кодом с `line`, цели `at` и `place-of` | Claude | да | T181 |
+| [x] | T182 | `logic` в слое: ряд мест — улики соседей общим кодом с `line`, цели `at` и `place-of` | Claude | да | T181 |
 | [ ] | T183 | `logic` в слое: ход `suppose {pairs}` — выведенное и кольца первой улики — Развилка | Claude | да | T182 |
 | [ ] | T184 | `logic` в слое: существа `cards` по признакам, улика `sign`; таблицы `logic` | Claude | да | T181 |
 | [ ] | T185 | `logic`: картинки вещей темы в модуле картинок `line`; хвост, четыре ноги и красный цвет существ `cards` | Claude | да | T181, T184 |
@@ -292,16 +292,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Как проверить:** `just ci`; `docs-check-repo`; сценарии урока в трёх движках; снимки показов.
 - **Мой шаг:** пройти урок `rules` на странице автора.
 - **Разделы:** бриф `rules`; docs/architecture.md 3.7; R53, R54, R61, R62, R104; `.claude/rules/template.md`.
-
-#### T182. `logic` в слое: ряд мест — улики соседей общим кодом с `line`, цели `at` и `place-of`
-
-- **Цель:** `logic` ставит имена на места ряда по уликам и доказывает ключи 9 задач ряда темы `who-has-what`.
-- **Сделать:** по брифу, «The scene», «The goal», пункт 5: `what` — ряд мест, `{"row": {…}}`, `given` на местах; улики `at`, `not-at`, `next-to`, `not-next-to` — ядру `in`, `out`, `adjacent`, `apart`, одним чтением с `line`; цели `{"at"}` — часть коробки, `{"place-of"}` — число, вариант — карточка числа, как `order {where}`; схема — малая версия; векторы — задачи (ссылка T181) `who-has-what-camp-tents`, `-castles-ravi`, `-four-houses-chain`, `-four-houses`, `-four-islands-bisi`, `-houses-one-to-four`, `-houses-right-end`, `-mountains-left-end`, `-tents-tariq-second`, отказы; новый раздел в конце docs/architecture.md; запись R.
-- **Решить при планировании:** общее чтение — `kinds/line/clues.ts`, который `logic` импортирует, как `cells` — картинки `line` (рекомендация), или общий модуль; одна форма улик у двух видов или две записи одного чтения; соседи у `line` — нет, пока его задача не просит (рекомендация), или сразу.
-- **Как проверить:** `just ci`; `docs-check-repo`; ключи задач модуля; вывод `tents-tariq-second` — с попыткой Asha в 3, как в решении задачи.
-- **Разделы:** бриф `who-has-what`; раздел T181; docs/architecture.md 3.22, 3.23; R73–R75; `.claude/rules/layer.md`.
-- **Выяснилось при планировании (решено исполнителем; запись R123):** общее чтение — в `kinds/line/clues.ts` и `kinds/line/queue.ts`, которые `logic` импортирует: `Clue` с двумя формами соседей, `clueConstraint`, `cluesProblem`, `clueHeld`, `readClueId`, `clueIdSchema`; JSON улики у каждого вида свой — у `line` `name` и места числами, у `logic` `who` и места строками `"1"`…, как в `given`, слоте и состоянии; соседей у `line` нет, пока его задача не просит; ряд — `what: {"row": {picture, count}}`; у ряда только улики мест и соседей и цели `at`, `place-of`, у таблицы — `has`, `not`, `whose`, `what`, схема говорит это `oneOf` по `what`; коробка у ряда — имена или карточки чисел `"1"`…`"9"`, карточка — не место ряда (вариант «4» трёх замков), с карточками `fill` нет; схема 1.1.
-- **Сделано (2026-12-06):** ряд мест `logic` — `what {row}`, улики `at`, `not-at`, `next-to`, `not-next-to` общим кодом с `line`, цели `at` и `place-of`, карточки чисел в коробке, схема 1.1, 9 задач ряда темы векторами (вывод `tents-tariq-second` — с попыткой Asha в 3), раздел 3.55, R123; ветка `e6`; `just ci`, `docs-check-repo`, code-review high.
 
 #### T183. `logic` в слое: ход `suppose {pairs}` — выведенное и кольца первой улики — Развилка
 
