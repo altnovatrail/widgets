@@ -1,5 +1,6 @@
 // The operations and goals of the kind cells. A new operation or goal is a module of its own,
 // listed here, with the next minor version: nothing else of the kind changes for it.
+import { partsAlike, partsAlikeCells, partsAlikeWays } from "./alike.js";
 import { bishop, bishopOn, bishopReach } from "./bishop.js";
 import { card, cardAs } from "./card.js";
 import { choose } from "./choose.js";
@@ -11,6 +12,7 @@ import { fold } from "./fold.js";
 import { paperHoles } from "./holes.js";
 import { knight, knightOn } from "./knight.js";
 import { numberAt } from "./number.js";
+import { oddShape } from "./odd.js";
 import type { Registry } from "./operation.js";
 import { paint } from "./paint.js";
 import { allPainted, cellsPainted } from "./painted.js";
@@ -37,7 +39,7 @@ import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 import { tangram, tangramFill } from "./tangram.js";
 
 export const registry: Registry = {
-  version: "3.15",
+  version: "3.16",
   operations: [
     fold,
     paint,
@@ -83,6 +85,9 @@ export const registry: Registry = {
     largestPart,
     partsBeside,
     cutWays,
+    partsAlike,
+    partsAlikeWays,
+    partsAlikeCells,
     cellsApart,
     nodes,
     sides,
@@ -93,6 +98,7 @@ export const registry: Registry = {
     polyominoPlacings,
     polyominoShapes,
     polyominoFill,
+    oddShape,
     thingAt,
     thingCount,
     stripEnd,

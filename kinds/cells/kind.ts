@@ -282,7 +282,12 @@ export function cellsKind(
     if (goalValue === undefined) return { goal: null, options: { ids } };
     const named = isObject(goalValue) ? Object.keys(goalValue) : [];
     const found = named.length === 1 ? goals.get(named[0] as string) : undefined;
-    if (found !== undefined && found.fits === undefined && found.fitsSheet === undefined) {
+    if (
+      found !== undefined &&
+      found.fits === undefined &&
+      found.fitsSheet === undefined &&
+      found.fitsAmong === undefined
+    ) {
       errors.push({
         path: pointer("/goal", found.name),
         message:
@@ -346,13 +351,24 @@ export function cellsKind(
         }
       }
     }
-    const told = each.flatMap(({ id, at, goal, shown }) => {
+    // A goal that tells the options together is asked once, where every option reads.
+    const readings = each.map((option) => option.goal);
+    const among =
+      sheet === undefined || !everyOne || readings.some((goal) => goal === null)
+        ? undefined
+        : found?.fitsAmong?.(
+            sheet,
+            readings.map((goal) => goal?.options),
+          );
+    const told = each.flatMap(({ id, at, goal, shown }, i) => {
       const fits =
         sheet === undefined || goal === null
           ? undefined
-          : shown === undefined
-            ? goal.goal.fits?.(sheet, goal.options)
-            : goal.goal.fitsSheet?.(sheet, goal.options, shown);
+          : among !== undefined
+            ? among[i]
+            : shown === undefined
+              ? goal.goal.fits?.(sheet, goal.options)
+              : goal.goal.fitsSheet?.(sheet, goal.options, shown);
       if (fits !== undefined && "refused" in fits) {
         errors.push({ path: pointer(at, "sheet"), message: fits.refused });
         return [];
@@ -411,6 +427,13 @@ export function cellsKind(
       let options: Options | undefined;
       if (o.options === undefined) {
         goal = readGoalWith(own.allows, errors);
+        if (goal?.goal.fitsAmong !== undefined) {
+          errors.push({
+            path: pointer("/goal", goal.goal.name),
+            message:
+              "the goal tells a task's options apart, one against the others, and the scene gives none",
+          });
+        }
       } else {
         const read = readOptions(o.options, sheet, own, errors);
         if (read !== undefined) {

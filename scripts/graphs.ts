@@ -34,11 +34,11 @@ export interface Measured {
 
 /**
  * A scene's graph: its count of states and its work, or the kind's limit it passes, states or
- * work, and its median time.
+ * work, or the tries its reading passes, as it parts the cells every way, and its median time.
  */
 export interface Timing {
   readonly name: string;
-  readonly states: number | "states" | "work";
+  readonly states: number | "states" | "work" | "tries";
   readonly work?: number;
   readonly ms: number;
 }
@@ -321,17 +321,26 @@ function rocket(pieces?: number): unknown {
   };
 }
 
+/** A bare sheet whose goal counts the ways to part it into parts of one shape, with no cut. */
+const alike = (rows: number, cols: number, parts: number): unknown => ({
+  sheet: { rows, cols },
+  operations: {},
+  goal: { parts_alike_ways: { parts } },
+});
+
 /**
  * The scenes measured: the course's largest of folds, of paint, of one figure, of a rectangle and of
  * tangram pieces; sheets of folds, of paper, of paths, of cuts, of dominoes, of a rectangle, of
- * tangram pieces two at once and of the table of numbers about the kind's limit of states, folds of
+ * tangram pieces two at once and of the table of numbers about the kind's limit of states, the
+ * course's parts of one shape and sheets of them within the tries of their reading, folds of
  * 7 × 7 and paper of 6 × 6 past its limit of work; past the limit of states, the course's sheet of
  * stamps and sheets of folds, of paint, of paths, of cuts, of dominoes, of a rectangle and of
  * tangram pieces all at once, on the rocket and on 26 × 26; past the limit of work, paper of 8 × 8,
  * the largest sheet whose states carry a mark on every cell, the largest paper, whose states carry
  * where every cell lies, the largest sheets of figures of six cells and of a rectangle, whose first
  * states have the most moves to try, and paint on the largest sheet with a number in every cell and
- * 11 cells left to paint, as few states as the course's paint, each of 676 marks.
+ * 11 cells left to paint, as few states as the course's paint, each of 676 marks; past the tries of
+ * their reading, the ways into two parts of one shape of 5 × 6 and of 26 × 26.
  */
 export function scenes(kind: Measurable = "cells"): Measured[] {
   if (kind === "line") {
@@ -398,6 +407,16 @@ export function scenes(kind: Measurable = "cells"): Measured[] {
     { name: "tangram pieces, 4 × 4 — the task `pieces-rocket-nose`", scene: rocket(1) },
     { name: "tangram pieces, two at once, the rocket 4 × 4", scene: rocket(2) },
     {
+      name: "ways into two parts alike, 10 cells — the task `cutting-ways-zigzag-shape`",
+      scene: vectorScene("cutting-ways-zigzag-shape.json"),
+    },
+    {
+      name: "cells of three parts alike, 12 cells — the task `cutting-paper-three-parts`",
+      scene: vectorScene("cutting-paper-three-parts.json"),
+    },
+    { name: "ways into two parts alike, 4 × 4", scene: alike(4, 4, 2) },
+    { name: "ways into four parts alike, 6 × 6", scene: alike(6, 6, 4) },
+    {
       name: "counter by ±1 and ±26, 26 × 26",
       scene: {
         sheet: { rows: 26, cols: 26, numbers: { first: 1 } },
@@ -438,6 +457,8 @@ export function scenes(kind: Measurable = "cells"): Measured[] {
       scene: { sheet: { rows: 10, cols: 10 }, operations: { rectangle: {} } },
     },
     { name: "tangram pieces, every one at once, the rocket 4 × 4", scene: rocket() },
+    { name: "ways into two parts alike, 5 × 6", scene: alike(5, 6, 2) },
+    { name: "ways into two parts alike, 26 × 26", scene: alike(26, 26, 2) },
     {
       name: "tangram pieces, every one at once, 26 × 26",
       scene: {
@@ -493,7 +514,12 @@ export async function measure({
       seed: string,
     ) =>
       | { ok: true; graph: { nodes: readonly unknown[]; work: number } }
-      | { ok: false; undecided: string; passes?: "states" | "work" };
+      | {
+          ok: false;
+          undecided: string;
+          passes?: "states" | "work";
+          errors?: readonly { readonly message: string }[];
+        };
   };
   const timings: Timing[] = [];
   for (const { name: scene, scene: input } of measured) {
@@ -509,6 +535,8 @@ export async function measure({
         work = result.graph.work;
       } else if (result.undecided === "limit" && result.passes !== undefined) {
         states = result.passes;
+      } else if (result.errors?.some((e) => e.message.includes(" tries, past what a scene is"))) {
+        states = "tries";
       } else {
         throw new Error(`the scene ${scene} does not decide: ${result.undecided}`);
       }
@@ -577,7 +605,9 @@ export function table(
     const states =
       typeof first.states === "number"
         ? first.states.toLocaleString("en-US")
-        : `past the limit of ${first.states}`;
+        : first.states === "tries"
+          ? "past the tries of its reading"
+          : `past the limit of ${first.states}`;
     const work = first.work === undefined ? "—" : first.work.toLocaleString("en-US");
     const times = measured.map((timings) => (timings[index]?.ms ?? Number.NaN).toFixed(1));
     rows.push(`| ${first.name} | ${states} | ${work} | ${times.join(" | ")} |`);

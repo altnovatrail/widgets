@@ -1,0 +1,29 @@
+{
+  "description": "The goal of the odd figure on a scene with no options: it tells a task's options apart, one against the others, so the kind refuses the scene at the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "A2", "A3", "B2"]],
+        "flip": false
+      }
+    },
+    "goal": {
+      "odd_shape": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/odd_shape",
+        "message": "the goal tells a task's options apart, one against the others, and the scene gives none"
+      }
+    ]
+  }
+}

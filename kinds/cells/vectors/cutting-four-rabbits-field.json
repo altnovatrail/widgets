@@ -1,0 +1,220 @@
+{
+  "description": "The task cutting-four-rabbits-field: a field of 4 by 4 shared by four rabbits, four parts of one shape, turned but not turned over. A gives two squares and two corners, D two rows and two squares, B and E parts of three and five; C gives four Ts, a row of three with one square under its middle, each turned another way, the task's key.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v1:D",
+              "v2:A",
+              "v2:B",
+              "v3:C",
+              "h2:1",
+              "h2:2",
+              "h2:3",
+              "h2:4",
+              "h3:2",
+              "h3:3"
+            ]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v1:B",
+              "v2:B",
+              "v2:C",
+              "v2:D",
+              "v3:A",
+              "v3:C",
+              "h1:1",
+              "h1:3",
+              "h2:2",
+              "h2:3",
+              "h3:4"
+            ]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v1:B",
+              "v1:D",
+              "v2:B",
+              "v2:C",
+              "v3:A",
+              "v3:C",
+              "h1:1",
+              "h1:3",
+              "h2:2",
+              "h2:3",
+              "h3:2",
+              "h3:4"
+            ]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v2:B",
+              "v2:C",
+              "h1:1",
+              "h1:2",
+              "h1:3",
+              "h1:4",
+              "h3:1",
+              "h3:2",
+              "h3:3",
+              "h3:4"
+            ]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v2:B",
+              "v2:C",
+              "v2:D",
+              "v3:A",
+              "v3:C",
+              "h1:3",
+              "h2:1",
+              "h2:2",
+              "h2:3",
+              "h3:4"
+            ]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "parts_alike": {
+        "parts": 4,
+        "flip": false
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "option": "c"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-c"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "parts": [
+            ["A1", "A2", "B1", "B2"],
+            ["A3", "A4", "B3", "B4"],
+            ["C1", "C2", "C3", "D1"],
+            ["C4", "D2", "D3", "D4"]
+          ],
+          "unlike": "shape"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "parts": [
+            ["A1", "A2", "A3", "B2"],
+            ["A4", "B3", "B4", "C4"],
+            ["B1", "C1", "C2", "D1", "D2"],
+            ["C3", "D3", "D4"]
+          ],
+          "unlike": "cells"
+        },
+        {
+          "option": "c",
+          "fits": true,
+          "parts": [
+            ["A1", "A2", "A3", "B2"],
+            ["A4", "B3", "B4", "C4"],
+            ["B1", "C1", "C2", "D1"],
+            ["C3", "D2", "D3", "D4"]
+          ]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "parts": [
+            ["A1", "A2", "A3", "A4"],
+            ["B1", "B2", "C1", "C2"],
+            ["B3", "B4", "C3", "C4"],
+            ["D1", "D2", "D3", "D4"]
+          ],
+          "unlike": "shape"
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "parts": [
+            ["A1", "A2", "A3", "B1", "B2"],
+            ["A4", "B3", "B4", "C4"],
+            ["C1", "C2", "D1", "D2"],
+            ["C3", "D3", "D4"]
+          ],
+          "unlike": "cells"
+        }
+      ]
+    }
+  }
+}

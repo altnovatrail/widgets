@@ -1,0 +1,138 @@
+{
+  "description": "The task cutting-play-mat-split: a mat of ten squares, 3 by 4 with C2 and C4 cut out, split into two parts of one shape, turned but not turned over. B and C give five and five of two shapes, D four and six, E six and four; A gives two blocks of four with a leg below, the task's key.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "holes": ["C2", "C4"]
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": ["v2:A", "v2:B"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": ["v3:B", "h1:1", "h1:2", "h1:3"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": ["v1:B", "v3:A", "h1:2", "h1:3"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": ["h1:1", "h1:2", "h1:3", "h1:4"]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "cut": {
+            "sides": ["v2:B", "v3:A", "h1:3"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "parts_alike": {
+        "parts": 2,
+        "flip": false
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "option": "b"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": "a"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-a"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": true,
+          "parts": [["A1", "A2", "B1", "B2", "C1"], ["A3", "A4", "B3", "B4", "C3"]]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "parts": [["A1", "A2", "A3", "A4", "B4"], ["B1", "B2", "B3", "C1", "C3"]],
+          "unlike": "shape"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "parts": [["A1", "A2", "A3", "B1", "C1"], ["A4", "B2", "B3", "B4", "C3"]],
+          "unlike": "shape"
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "parts": [["A1", "A2", "A3", "A4"], ["B1", "B2", "B3", "B4", "C1", "C3"]],
+          "unlike": "cells"
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "parts": [["A1", "A2", "A3", "B1", "B2", "C1"], ["A4", "B3", "B4", "C3"]],
+          "unlike": "cells"
+        }
+      ]
+    }
+  }
+}

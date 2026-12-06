@@ -1,0 +1,138 @@
+{
+  "description": "The task cutting-arch-biscuit-share: a biscuit of six squares, an arch of 2 by 4 with B2 and B3 cut out, broken along the lines into two parts of one shape, turned but not turned over. A leaves one square, B two and four, C five and one, D four and two; E gives two corners of three squares, one turned, the task's key.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 4,
+      "holes": ["B2", "B3"]
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": ["h1:1"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": ["v1:A"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": ["h1:4"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": ["v3:A"]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "cut": {
+            "sides": ["v2:A"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "parts_alike": {
+        "parts": 2,
+        "flip": false
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "option": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "e"
+        },
+        "state": {
+          "marks": {},
+          "option": "e"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "e"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-e"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "parts": [["A1", "A2", "A3", "A4", "B4"], ["B1"]],
+          "unlike": "cells"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "parts": [["A1", "B1"], ["A2", "A3", "A4", "B4"]],
+          "unlike": "cells"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "parts": [["A1", "A2", "A3", "A4", "B1"], ["B4"]],
+          "unlike": "cells"
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "parts": [["A1", "A2", "A3", "B1"], ["A4", "B4"]],
+          "unlike": "cells"
+        },
+        {
+          "option": "e",
+          "fits": true,
+          "parts": [["A1", "A2", "B1"], ["A3", "A4", "B4"]]
+        }
+      ]
+    }
+  }
+}

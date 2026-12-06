@@ -1,0 +1,27 @@
+{
+  "description": "A T of four cells, 2 by 3 with B1 and B3 cut out, which no cut parts into two parts of one shape: no two of its cells beside each other leave the other two beside each other. The goal of the cells of a part has no answer, so the kind refuses the scene.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "holes": ["B1", "B3"]
+    },
+    "operations": {},
+    "goal": {
+      "parts_alike_cells": {
+        "parts": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/parts_alike_cells",
+        "message": "no way parts the cells into 2 parts of one shape, so the goal has no answer"
+      }
+    ]
+  }
+}

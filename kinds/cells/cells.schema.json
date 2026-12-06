@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.15/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.16/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -485,6 +485,90 @@
           ],
           "unevaluatedProperties": false
         },
+        "parts_alike": {
+          "description": "Met where the parts, the cells joined across sides that no cut, wall or hole parts, are as many as named, no side is cut inside one, and each lies as the first does, turned and turned over as allowed, each holding as many of every thing where asked. Beside a task's options, the option whose cut, the sides its operation cut gives, makes such parts is the key; else the key is the fewest cuts.",
+          "type": "object",
+          "properties": {
+            "parts": {
+              "description": "How many parts, at least 2; the cells that are no hole divide by it.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 676
+            },
+            "turn": {
+              "description": "Whether a part may be turned by a quarter, a half or three quarters to lie as another; true where left out.",
+              "type": "boolean"
+            },
+            "flip": {
+              "description": "Whether a part may be turned over, its left and right changed, to lie as another; true where left out.",
+              "type": "boolean"
+            },
+            "things": {
+              "description": "Whether each part holds as many of every thing of the sheet's things as every other part, as a strawberry on each part of a cake; false where left out. The sheet holds things where it is true.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "parts"
+          ],
+          "unevaluatedProperties": false
+        },
+        "parts_alike_ways": {
+          "description": "Met where the parts, the cells joined across sides that no cut, wall or hole parts, are as many as named, no side is cut inside one, and each lies as the first does, turned and turned over as allowed, each holding as many of every thing where asked, as a cut parts the sheet one way; the key is how many ways there are, two one where they part the same cells, read off the scene, so the scene need allow no cut.",
+          "type": "object",
+          "properties": {
+            "parts": {
+              "description": "How many parts, at least 2; the cells that are no hole divide by it.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 676
+            },
+            "turn": {
+              "description": "Whether a part may be turned by a quarter, a half or three quarters to lie as another; true where left out.",
+              "type": "boolean"
+            },
+            "flip": {
+              "description": "Whether a part may be turned over, its left and right changed, to lie as another; true where left out.",
+              "type": "boolean"
+            },
+            "things": {
+              "description": "Whether each part holds as many of every thing of the sheet's things as every other part, as a strawberry on each part of a cake; false where left out. The sheet holds things where it is true.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "parts"
+          ],
+          "unevaluatedProperties": false
+        },
+        "parts_alike_cells": {
+          "description": "Met where the parts, the cells joined across sides that no cut, wall or hole parts, are as many as named, no side is cut inside one, and each lies as the first does, turned and turned over as allowed, each holding as many of every thing where asked; the key is how many cells each part has, read off the scene with a way that parts them so, which there is, so the scene need allow no cut.",
+          "type": "object",
+          "properties": {
+            "parts": {
+              "description": "How many parts, at least 2; the cells that are no hole divide by it.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 676
+            },
+            "turn": {
+              "description": "Whether a part may be turned by a quarter, a half or three quarters to lie as another; true where left out.",
+              "type": "boolean"
+            },
+            "flip": {
+              "description": "Whether a part may be turned over, its left and right changed, to lie as another; true where left out.",
+              "type": "boolean"
+            },
+            "things": {
+              "description": "Whether each part holds as many of every thing of the sheet's things as every other part, as a strawberry on each part of a cake; false where left out. The sheet holds things where it is true.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "parts"
+          ],
+          "unevaluatedProperties": false
+        },
         "cells_apart": {
           "description": "Every cell that is no hole is a part of its own; the key is the fewest cuts. The scene allows the operation cut.",
           "type": "object",
@@ -544,6 +628,11 @@
         },
         "polyomino_fill": {
           "description": "The figures laid cover the cells to fill, each that is no hole and carries no colour, nor has a quarter coloured or cut out, and no other cell; the key is the parts of the figures, figure-<id>, read off the scene. The scene allows the operation polyomino alone, with a set, and exactly one choice of its figures, each once and no more than its pieces, covers those cells.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "odd_shape": {
+          "description": "Beside a task's options, each of which gives the operation polyomino one shape, its figure: the option that leads to the goal is the one whose figure is of a shape no other option's is, every other option's figure of one shape, two others at least. Two figures are of one shape where they may lie in the same ways, turned and turned over as each one's polyomino allows. The scene gives options.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -1012,6 +1101,16 @@
                 "part",
                 "line"
               ]
+            },
+            "sides": {
+              "description": "The sides cut before the first move, each once, each between two cells with no hole beside it and no wall on it: the cut a task's option draws, as its thick lines. None where left out.",
+              "type": "array",
+              "items": {
+                "description": "A side cut.",
+                "$ref": "#/$defs/side"
+              },
+              "minItems": 1,
+              "uniqueItems": true
             }
           },
           "unevaluatedProperties": false

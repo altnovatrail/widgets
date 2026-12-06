@@ -325,6 +325,23 @@ The limit of work of 6 000 000:
 - Every piece at once passes the limit of states on the rocket, in 0.13 s on the stand-in, and on 26 × 26 in 0.11 s, both stopped by their count of states, not of work.
 - The other scenes of the same run took what 2.5 gives within twice its times on the stand-in, the slowest past the limits paper of 6 × 6, 0.53 s, and fold of 7 × 7, 0.38 s.
 
+### 2.8. Parts of one shape of `cells`
+
+**The measurement.** `just graphs 5 cells`, the scenes of 2.7 and six of parts of one shape, on 2026-12-06, on the same laptop in the devcontainer, with no other agent or run on the machine, by the versions of 2.5 — Node 24.21.0, Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone —; the median of five runs in a row, at the limits of `kinds/cells/index.ts`, 3 000 states and work of 6 000 000, and its count of tries of the ways, 50 000; the load average 0.7 as the run began and 1.2 at the end. The scenes: the vectors of the tasks `cutting-ways-zigzag-shape`, ten cells cut into two parts, the graph of its cut beside the reading of its ways, and `cutting-paper-three-parts`, twelve cells, read off with no moves; the ways into two parts of a bare 4 × 4 and into four of 6 × 6; and, past the tries, into two of 5 × 6 and of 26 × 26. A reading's time is the graph's of one state. The rows of the other scenes are not recorded here.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| ways into two parts alike, 10 cells — the task `cutting-ways-zigzag-shape` | 1,024 | 591,370 | 9.2 | 7.0 | 16.0 | 8.0 | 40.7 |
+| cells of three parts alike, 12 cells — the task `cutting-paper-three-parts` | 1 | 0 | 0.1 | 0.2 | 0.0 | 0.0 | 0.9 |
+| ways into two parts alike, 4 × 4 | 1 | 0 | 1.7 | 1.5 | 2.0 | 2.0 | 8.5 |
+| ways into four parts alike, 6 × 6 | 1 | 0 | 30.5 | 29.5 | 46.0 | 24.0 | 188.6 |
+| ways into two parts alike, 5 × 6 | past the tries of its reading | — | 60.9 | 59.3 | 67.0 | 53.0 | 360.7 |
+| ways into two parts alike, 26 × 26 | past the tries of its reading | — | 136.6 | 89.0 | 304.0 | 107.0 | 543.7 |
+
+- The tasks' scenes end in 41 ms on the stand-in, the zigzag's cut within the limits, the paper's reading under a millisecond.
+- A reading past its tries stops in 0.36 s on the stand-in on 5 × 6 and in 0.54 s on 26 × 26, where each try grows a part across more cells: below the slowest scene past the limits of the same run, paper of 6 × 6, 0.60 s.
+- The other scenes of the same run took what 2.7 gives within its times on the stand-in, the slowest past the limits paper of 6 × 6, 0.60 s, and fold of 8 × 8, 0.47 s.
+
 ## 3. The canvas of `cells` against the prototype
 
 ### 3.1. A fold of the sheet of 4 × 4 on the table, frame by frame

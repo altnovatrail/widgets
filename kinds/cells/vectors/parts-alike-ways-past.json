@@ -1,0 +1,26 @@
+{
+  "description": "A bare sheet of 5 by 6 into two parts of one shape: the ways to part it pass the tries the reading of a scene makes, alikeTries, so the kind refuses it as a graph past the limit of work does not decide.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 6
+    },
+    "operations": {},
+    "goal": {
+      "parts_alike_ways": {
+        "parts": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/parts_alike_ways",
+        "message": "the ways to part the cells take more than 50000 tries, past what a scene is read in"
+      }
+    ]
+  }
+}

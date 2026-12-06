@@ -111,6 +111,17 @@ export interface Goal<Options = unknown> {
     options: Options,
     shown: Sheet,
   ): { readonly fits: boolean; readonly witness: Witness } | { readonly refused: string };
+  /**
+   * Whether each option leads to the goal, told of the options together, as which figure is not
+   * like the others, and what shows it: each option's parameters as the goal reads them with the
+   * option's operations, in the scene's order, and one answer for each. A goal that gives it, in
+   * place of fits, stands beside options alone, and the kind refuses it on a scene with none. Only
+   * a scene whose every option reads is asked.
+   */
+  fitsAmong?(
+    sheet: Sheet,
+    each: readonly Options[],
+  ): readonly { readonly fits: boolean; readonly witness: Witness }[];
 }
 
 /** What shows a key read off the scene, in the kind's own form. */

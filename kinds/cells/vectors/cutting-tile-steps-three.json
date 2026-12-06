@@ -1,0 +1,138 @@
+{
+  "description": "The task cutting-tile-steps-three: nine tiles in steps, 4 by 3 with A2, A3 and B3 cut out, shared into three parts of one shape, turned but not turned over. A gives a corner and two rows, C a corner and two straight parts, B and E parts of other sizes; D gives three corners of three tiles, the task's key.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 3,
+      "holes": ["A2", "A3", "B3"]
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": ["h2:1", "h2:2", "h3:1", "h3:2", "h3:3"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": ["v1:C", "h2:2", "h3:1", "h3:2", "h3:3"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": ["v1:B", "v1:C", "h3:1", "h3:2", "h3:3"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": ["v1:C", "v2:D", "h2:1", "h2:2", "h3:2"]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "cut": {
+            "sides": ["v1:C", "v1:D", "h2:1", "h2:2"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "parts_alike": {
+        "parts": 3,
+        "flip": false
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {},
+          "option": "d"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-d"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "parts": [["A1", "B1", "B2"], ["C1", "C2", "C3"], ["D1", "D2", "D3"]],
+          "unlike": "shape"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "parts": [["A1", "B1", "B2", "C1"], ["C2", "C3"], ["D1", "D2", "D3"]],
+          "unlike": "cells"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "parts": [["A1", "B1", "C1"], ["B2", "C2", "C3"], ["D1", "D2", "D3"]],
+          "unlike": "shape"
+        },
+        {
+          "option": "d",
+          "fits": true,
+          "parts": [["A1", "B1", "B2"], ["C1", "D1", "D2"], ["C2", "C3", "D3"]]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "parts": [["A1", "B1", "B2"], ["C1", "D1"], ["C2", "C3", "D2", "D3"]],
+          "unlike": "cells"
+        }
+      ]
+    }
+  }
+}

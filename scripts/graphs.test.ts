@@ -52,6 +52,22 @@ describe("the measuring", () => {
     },
   );
 
+  test(
+    "counts the scenes of parts of one shape, or the tries their reading passes",
+    graphs,
+    async () => {
+      const measured = scenes().filter((s) =>
+        /parts alike, (10 cells|12 cells|5 × 6)/.test(s.name),
+      );
+      const timings = await measure({ measured, runs: 1, kind: "cells" });
+      expect(timings.map((t) => [t.name, t.states])).toEqual([
+        ["ways into two parts alike, 10 cells — the task `cutting-ways-zigzag-shape`", 1024],
+        ["cells of three parts alike, 12 cells — the task `cutting-paper-three-parts`", 1],
+        ["ways into two parts alike, 5 × 6", "tries"],
+      ]);
+    },
+  );
+
   test("measures the line's scenes by the kind line", graphs, async () => {
     const timings = await measure({ measured: scenes("line"), runs: 1, kind: "line" });
     expect(timings.map((t) => [t.name, t.states])).toEqual([
@@ -151,11 +167,13 @@ describe("the table", () => {
       { name: "a", states: 7569, work: 4_371_178, ms: 681.04 },
       { name: "b", states: "states" as const, ms: 2 },
       { name: "c", states: "work" as const, ms: 3 },
+      { name: "d", states: "tries" as const, ms: 5 },
     ];
     const browser = [
       { name: "a", states: 7569, work: 4_371_178, ms: 488.26 },
       { name: "b", states: "states" as const, ms: 1 },
       { name: "c", states: "work" as const, ms: 4 },
+      { name: "d", states: "tries" as const, ms: 6 },
     ];
     expect(table(["Node", "Chromium"], [node, browser])).toBe(
       [
@@ -164,6 +182,7 @@ describe("the table", () => {
         "| a | 7,569 | 4,371,178 | 681.0 | 488.3 |",
         "| b | past the limit of states | — | 2.0 | 1.0 |",
         "| c | past the limit of work | — | 3.0 | 4.0 |",
+        "| d | past the tries of its reading | — | 5.0 | 6.0 |",
       ].join("\n"),
     );
   });

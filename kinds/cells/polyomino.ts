@@ -38,6 +38,11 @@ export interface PolyominoOptions {
    * shapes or a count of cells. No two share a form, so a figure's cells tell which it is.
    */
   readonly set?: readonly SetFigure[];
+  /**
+   * How many shapes the scene gives, those that turn and turn over into one another one; none
+   * where it gives a count of cells or a set.
+   */
+  readonly shapes?: number;
 }
 
 /** Every place of the scene's figures, made the first time a state needs them. */
@@ -61,7 +66,7 @@ function square(name: string): Square {
 }
 
 /** The squares moved to the grid's corner and in reading order, so that one shape has one form. */
-function normal(squares: readonly Square[]): Square[] {
+export function normal(squares: readonly Square[]): Square[] {
   const top = Math.min(...squares.map(([r]) => r));
   const left = Math.min(...squares.map(([, c]) => c));
   return squares
@@ -69,7 +74,8 @@ function normal(squares: readonly Square[]): Square[] {
     .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }
 
-const formKey = (squares: readonly Square[]): string => squares.map((s) => s.join(":")).join(",");
+export const formKey = (squares: readonly Square[]): string =>
+  squares.map((s) => s.join(":")).join(",");
 
 /** Whether the squares are joined by their sides into one figure. */
 function joined(squares: readonly Square[]): boolean {
@@ -97,7 +103,7 @@ function joined(squares: readonly Square[]): boolean {
  * The forms of a shape as it may lie: as given; turned by each quarter where it may turn; turned
  * over, its left and right changed, where it may be turned over, and turned so too where both.
  */
-function forms(shape: readonly Square[], turn: boolean, flip: boolean): Square[][] {
+export function forms(shape: readonly Square[], turn: boolean, flip: boolean): Square[][] {
   const turns = (s: readonly Square[]): Square[][] => {
     const all = [normal(s)];
     for (let i = 1; turn && i < 4; i++) {
@@ -107,6 +113,18 @@ function forms(shape: readonly Square[], turn: boolean, flip: boolean): Square[]
   };
   const all = [...turns(shape), ...(flip ? turns(shape.map(([r, c]): Square => [r, -c])) : [])];
   return [...new Map(all.map((form) => [formKey(form), form])).values()];
+}
+
+/** How many shapes the squares given are, one where they turn and turn over into one another. */
+function shapesApart(shapes: readonly (readonly Square[])[], turn: boolean, flip: boolean): number {
+  return new Set(
+    shapes.map((shape) =>
+      forms(shape, turn, flip)
+        .map(formKey)
+        .sort((a, b) => Number(a > b) - Number(a < b))
+        .join("|"),
+    ),
+  ).size;
 }
 
 /** Every shape of n squares joined by their sides, in each of the ways it may lie, each once. */
@@ -607,7 +625,13 @@ export const polyomino: Operation<PolyominoOptions> = {
       errors.push({ path, message: "no figure fits on the sheet off its holes" });
       return undefined;
     }
-    return { pieces, forms: once, fits, ...(set === undefined ? {} : { set }) };
+    return {
+      pieces,
+      forms: once,
+      fits,
+      ...(set === undefined ? {} : { set }),
+      ...(o.shapes === undefined ? {} : { shapes: shapesApart(shapes, flags.turn, flags.flip) }),
+    };
   },
 
   start: (): Json => [],

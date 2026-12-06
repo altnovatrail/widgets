@@ -1,0 +1,62 @@
+{
+  "description": "The task cutting-ways-zigzag-shape: a zigzag of ten squares, 4 by 4 with A3, A4, B1, C4, D1 and D2 cut out, split along the lines into two parts of one shape, turned but not turned over. The goal counts the ways, read off the scene: 2, the task's key — two Cs, and the top two rows and the bottom two. The sequence cuts the second way, the top rows from the bottom ones, and the parts meet the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "holes": ["A3", "A4", "B1", "C4", "D1", "D2"]
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "parts_alike_ways": {
+        "parts": 2,
+        "flip": false
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "h2:2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["h2:2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["h2:2", "h2:3"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "ways": [["v2:B", "v2:C"], ["h2:2", "h2:3"]]
+    }
+  }
+}

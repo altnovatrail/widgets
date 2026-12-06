@@ -2,10 +2,11 @@
 // that no cut, no wall and no hole parts, so a wall bounds a part as a cut does, and a cut a
 // statement draws is a wall of the scene's sheet. A cut runs as the scene has it: along one side;
 // along the side's line through the part it lies in, from edge to edge of the part, as a sheet of
-// stamps is torn; or along the side's whole line across the sheet, as a cake is cut. The state
+// stamps is torn; or along the side's whole line across the sheet, as a cake is cut. A scene may
+// give sides cut before the first move, as a task's option draws its cut with thick lines. The state
 // keeps the sides cut, so a goal reads the parts; and the goals that count the nodes and sides of
 // the grid read the cuts as edges.
-import { integer, object, pointer, string } from "../../cores/json.js";
+import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import type { Goal, Operation, Schema } from "./operation.js";
 import { type Sheet, type State, wallKey } from "./sheet.js";
@@ -25,6 +26,8 @@ export type Along = (typeof alongs)[number];
 export interface CutOptions {
   /** How far a cut runs from the side a move names. */
   readonly along: Along;
+  /** The sides cut before the first move, by their index among the sheet's sides between cells. */
+  readonly sides?: readonly number[];
 }
 
 /**
@@ -157,6 +160,59 @@ export function partsOf(sheet: Sheet, cuts: ReadonlySet<number>): Parts {
 }
 
 /**
+ * Whether every side cut lies between two parts, none inside one: so the cuts are the parts' own,
+ * and two sets of cuts that part the same cells are one way.
+ */
+export function cutBetweenParts(
+  sheet: Sheet,
+  cuts: ReadonlySet<number>,
+  of: readonly number[],
+): boolean {
+  const cells = innerOf(sheet).cells;
+  return [...cuts].every((i) => {
+    const [a, b] = cells[i] as readonly [number, number];
+    return of[a] !== of[b];
+  });
+}
+
+/** The names of the sides between two parts that a cut may part, each cell's part by index. */
+export function cutOfParts(sheet: Sheet, of: readonly number[]): string[] {
+  const inner = innerOf(sheet);
+  return inner.names.filter((_, i) => {
+    const [a, b] = inner.cells[i] as readonly [number, number];
+    return inner.open[i] && of[a] !== of[b];
+  });
+}
+
+/** The sides a scene's cut has cut before the first move, by their index. */
+export const givenCuts = (options: CutOptions | undefined): ReadonlySet<number> =>
+  new Set(options?.sides ?? []);
+
+/** The sides named, each between two cells that a cut may part, once; or undefined. */
+function readSides(
+  sheet: Sheet,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): number[] | undefined {
+  const before = errors.length;
+  const inner = innerOf(sheet);
+  const read: number[] = [];
+  array(value, path, errors, 1)?.forEach((name, i) => {
+    const at = pointer(path, i);
+    const side = typeof name === "string" ? inner.index.get(name) : undefined;
+    if (side === undefined) {
+      errors.push({ path: at, message: "a side between two cells of the sheet, as v2:B" });
+    } else if (!inner.open[side]) {
+      errors.push({ path: at, message: "a side beside a hole or on a wall, which no cut parts" });
+    } else if (read.includes(side)) {
+      errors.push({ path: at, message: "a side named twice" });
+    } else read.push(side);
+  });
+  return errors.length > before ? undefined : read.sort((a, b) => a - b);
+}
+
+/**
  * The sides a cut from side i parts, as the scene runs it: the side alone; the sides along its
  * line next to it, both ways, while both their cells lie in its part; or its whole line.
  */
@@ -200,6 +256,14 @@ export const cut: Operation<CutOptions> = {
             "How far a cut runs from the side a move names: side, that side alone; part, along its line through the part it lies in, from edge to edge of the part, as a sheet of stamps is torn; line, along its whole line across the sheet. side where left out.",
           enum: [...alongs],
         },
+        sides: {
+          description:
+            "The sides cut before the first move, each once, each between two cells with no hole beside it and no wall on it: the cut a task's option draws, as its thick lines. None where left out.",
+          type: "array",
+          items: { description: "A side cut.", $ref: "#/$defs/side" },
+          minItems: 1,
+          uniqueItems: true,
+        },
       },
       unevaluatedProperties: false,
     },
@@ -224,19 +288,26 @@ export const cut: Operation<CutOptions> = {
     },
   },
 
-  read(value, _sheet, path, errors) {
+  read(value, sheet, path, errors) {
     const before = errors.length;
-    const o = object(value, path, errors, [], ["along"]);
+    const o = object(value, path, errors, [], ["along", "sides"]);
     const along =
       o?.along === undefined
         ? "side"
         : (string(o.along, pointer(path, "along"), errors, alongs, `one of ${alongs.join(", ")}`) as
             | Along
             | undefined);
-    return errors.length > before || along === undefined ? undefined : { along };
+    const sides =
+      o?.sides === undefined
+        ? undefined
+        : readSides(sheet, o.sides, pointer(path, "sides"), errors);
+    return errors.length > before || along === undefined
+      ? undefined
+      : { along, ...(sides === undefined ? {} : { sides }) };
   },
 
-  start: (): Json => [],
+  start: (sheet, options): Json =>
+    (options.sides ?? []).map((side) => innerOf(sheet).names[side] as string),
 
   play(sheet, options, state, move) {
     const errors: SceneError[] = [];
@@ -404,14 +475,10 @@ export const cutWays: Goal<Ways> = {
       return false;
     }
     const { of, sizes } = partsOf(sheet, cuts);
-    const cells = innerOf(sheet).cells;
     return (
       sizes.length === goal.parts &&
       sizes.every((size) => size === sizes[0]) &&
-      [...cuts].every((i) => {
-        const [a, b] = cells[i] as readonly [number, number];
-        return of[a] !== of[b];
-      })
+      cutBetweenParts(sheet, cuts, of)
     );
   },
   asks: () => ({ key: "count" }),

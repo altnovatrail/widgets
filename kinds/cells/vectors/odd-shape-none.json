@@ -1,0 +1,71 @@
+{
+  "description": "A task's options of five figures of four cells with no odd one: A, B and C a T each turned another way, D a square, E a line. Two figures are not like the others, so no option fits and the kind refuses the scene at the options.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "A3", "B2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A2", "B1", "B2", "C2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A2", "B1", "B2", "B3"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "B1", "B2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "A3", "A4"]],
+            "flip": false
+          }
+        }
+      }
+    ],
+    "goal": {
+      "odd_shape": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options",
+        "message": "no option leads to the goal, so the key would be none"
+      }
+    ]
+  }
+}
