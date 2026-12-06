@@ -1,0 +1,41 @@
+{
+  "description": "A goal that reads a clock on a scene with clocks to choose: clock R shows 3 o'clock, and of Pip's three clocks q shows it too. The key is no longer the time but the clock that shows it, q, and a state meets the goal where q is chosen.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "R", "time": "3:00", "label": "R" },
+        { "id": "p", "time": "12:00" },
+        { "id": "q", "time": "3:00" },
+        { "id": "s", "time": "3:30" }
+      ],
+      "rows": [["R"], ["p", "q", "s"]]
+    },
+    "operations": { "choose": { "among": ["p", "q", "s"] } },
+    "goal": { "read": { "clock": "R" } }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": "s" }, "state": { "chosen": "s" }, "goal": false },
+      { "move": { "choose": "q" }, "state": { "chosen": "q" }, "goal": true },
+      { "move": { "choose": "R" }, "refused": "not-choosable" }
+    ]
+  ],
+  "proof": {
+    "key": ["q"],
+    "asks": "parts",
+    "witness": {
+      "clock": "R",
+      "time": [3, 0],
+      "long": 12,
+      "short": [3],
+      "clocks": [
+        { "id": "p", "shows": [12, 0] },
+        { "id": "q", "shows": [3, 0] },
+        { "id": "s", "shows": [3, 30] }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Two clocks of one ID, which the schema cannot say: refused at the second, whose part would be the first's.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [{ "id": "A", "time": "9:30" }, { "id": "A", "time": "2:30" }],
+      "rows": [["A"]]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/dial/clocks/1/id", "message": "an ID of one clock alone" }]
+  }
+}

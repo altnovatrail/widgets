@@ -110,11 +110,15 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
  *   its kind counts on a graph of its own, and the witness that shows it, of the kind's own form;
  *   its states meet the goal where they hold that answer. The kind's schema bounds it under
  *   $defs/key, from 0 where no goal of the kind asks a sign;
+ * - values — whole numbers read off the scene so, at least one, in the order the goal gives them,
+ *   as the hour and the minutes of the time a clock shows, and the witness that shows them, of the
+ *   kind's own form: an answer that is no one number and that no state need hold. The kind's
+ *   schema bounds each under $defs/key;
  * - untold — the scene's clues leave the answer open, as "It cannot be told": two of their
  *   solutions answer apart, read off the scene with no search, and the witness that shows it, of
  *   the kind's own form; its states meet the goal where they hold that answer.
- * Where no state meets the goal, the key is "unreachable", whatever the goal asks but parts, value
- * and untold, whose key is read off the scene whatever states the moves reach.
+ * Where no state meets the goal, the key is "unreachable", whatever the goal asks but parts, value,
+ * values and untold, whose key is read off the scene whatever states the moves reach.
  */
 export type Ask<State> =
   | { readonly key: "fewest" }
@@ -130,6 +134,11 @@ export type Ask<State> =
   | {
       readonly key: "value";
       readonly value: number;
+      readonly witness: { readonly [member: string]: Json };
+    }
+  | {
+      readonly key: "values";
+      readonly values: readonly number[];
       readonly witness: { readonly [member: string]: Json };
     }
   | { readonly key: "untold"; readonly witness: { readonly [member: string]: Json } };
@@ -153,8 +162,8 @@ export type Undecided =
  * each class where the scene gives symmetries — in the graph's order; paths, the first of the
  * ways counted; max or min, the path to the first state of that measure; measures, the path to the
  * first state that meets the goal, whose measures the key is; parts, the sorted IDs of the parts
- * that meet the goal, and value, a whole number read off the scene, each with the kind's own
- * witness and no ends. The ends are the states
+ * that meet the goal, value, a whole number read off the scene, and values, whole numbers read off
+ * it in the goal's order, each with the kind's own witness and no ends. The ends are the states
  * the witness ends in, each meeting the goal. The member witness names its form, so that a core
  * whose witness is no path adds its own.
  */
@@ -190,6 +199,11 @@ export type ProofJson =
   | {
       readonly key: number;
       readonly asks: "value";
+      readonly witness: { readonly [member: string]: Json };
+    }
+  | {
+      readonly key: readonly number[];
+      readonly asks: "values";
       readonly witness: { readonly [member: string]: Json };
     }
   | {

@@ -1,0 +1,24 @@
+{
+  "description": "Rows that do not hold each clock once: a clock the dial lacks, a clock a row above has named, and a clock no row names — each refused at its place, the last at the clock.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "A", "time": "9:30" },
+        { "id": "x", "time": "2:30" },
+        { "id": "y", "time": "1:30" }
+      ],
+      "rows": [["A", "w"], ["x", "A"]]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/dial/rows/0/1", "message": "a clock of the dial" },
+      { "path": "/dial/rows/1/1", "message": "a clock the rows name once" },
+      { "path": "/dial/clocks/2", "message": "a clock a row names" }
+    ]
+  }
+}

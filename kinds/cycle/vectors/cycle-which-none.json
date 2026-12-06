@@ -1,0 +1,27 @@
+{
+  "description": "Clocks to choose of which none shows the time the goal asks: half past 6 is asked, and the one clock with its long hand at 6 and its short hand past 6 has its hands swapped. No tap could hold the answer, so the scene is refused at the clocks to choose.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "A", "time": "7:30" },
+        { "id": "B", "time": "6:00" },
+        { "id": "C", "time": "6:30", "swapped": true }
+      ],
+      "rows": [["A", "B", "C"]]
+    },
+    "operations": { "choose": { "among": ["A", "B", "C"] } },
+    "goal": { "which": { "time": "6:30" } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/choose/among",
+        "message": "one clock, and no more, that shows the time the goal asks"
+      }
+    ]
+  }
+}

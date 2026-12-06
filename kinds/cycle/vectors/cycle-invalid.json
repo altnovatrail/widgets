@@ -1,0 +1,31 @@
+{
+  "description": "A scene the schema refuses, with every error at its place: a face of no kind, an ID with a hyphen, an hour of 13, minutes of one digit, an empty label, a row of no clock, a choice among one clock and a goal of two.",
+  "scene": {
+    "dial": {
+      "face": "roman",
+      "clocks": [
+        { "id": "a-1", "time": "9:30" },
+        { "id": "B", "time": "13:00" },
+        { "id": "C", "time": "9:5", "label": "" }
+      ],
+      "rows": [[]]
+    },
+    "operations": { "choose": { "among": ["B"] } },
+    "goal": { "read": { "clock": "B" }, "which": { "time": "9:30" } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/dial/face", "message": "one of numbers, quarters, ticks" },
+      { "path": "/dial/clocks/0/id", "message": "an ID of 1 to 12 letters and digits" },
+      { "path": "/dial/clocks/1/time", "message": "a time, as \"9:30\", or \"?\"" },
+      { "path": "/dial/clocks/2/time", "message": "a time, as \"9:30\", or \"?\"" },
+      { "path": "/dial/clocks/2/label", "message": "a text of 1 to 24 characters" },
+      { "path": "/dial/rows/0", "message": "an array of 1 to 5 items" },
+      { "path": "/operations/choose/among", "message": "an array of 2 to 8 items" },
+      { "path": "/goal", "message": "one goal, of read, which" }
+    ]
+  }
+}

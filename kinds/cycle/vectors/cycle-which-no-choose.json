@@ -1,0 +1,22 @@
+{
+  "description": "The goal which on a scene that plays no choice: it asks the clock to choose, and there is none to choose among. Refused at the goal, by the schema too.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [{ "id": "A", "time": "6:30" }, { "id": "B", "time": "6:00" }],
+      "rows": [["A", "B"]]
+    },
+    "goal": { "which": { "time": "6:30" } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/which",
+        "message": "the operation choose, whose clocks the goal asks among"
+      }
+    ]
+  }
+}

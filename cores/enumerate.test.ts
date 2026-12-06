@@ -350,6 +350,7 @@ describe("the schema of vectors", () => {
       { key: ["b", "c"], asks: "parts", witness: { rule: "c" } },
       { key: 6, asks: "value", witness: { row: [1, 2] } },
       { key: -3, asks: "value", witness: { ops: [8, -3] } },
+      { key: [8, 30], asks: "values", witness: { long: 6 } },
       {
         key: "untold",
         witness: {
@@ -376,6 +377,12 @@ describe("the schema of vectors", () => {
       { key: 1.5, asks: "value", witness: {} },
       { key: ["b"], asks: "value", witness: {} },
       { key: 6, asks: "value" },
+      { key: 8, asks: "values", witness: {} },
+      { key: [], asks: "values", witness: {} },
+      { key: [8, 1.5], asks: "values", witness: {} },
+      { key: ["b"], asks: "values", witness: {} },
+      { key: [8, 30], asks: "values" },
+      { key: [8, 30], asks: "values", witness: {}, ends: [] },
       { key: "untold" },
       { key: "untold", asks: "value", witness: {} },
       { key: "untold", witness: {}, ends: [] },

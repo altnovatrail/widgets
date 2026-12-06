@@ -392,6 +392,33 @@ describe("prove", () => {
     }
   });
 
+  test("gives whole numbers a kind reads off its scene as the key, in the kind's order, whatever states its graph reaches", () => {
+    // The jugs' capacities as the scene gives them, largest first here: no state need hold them.
+    const kind: Kind<Scene, State, Move> = {
+      ...jugs(),
+      asks: (scene) => ({
+        key: "values",
+        values: [...scene.capacities].reverse(),
+        witness: { capacities: [...scene.capacities] },
+      }),
+    };
+    const proof = prove(kind, { capacities: [2, 4], goal: 9 }, seed);
+    expect(proofJson(proof)).toEqual({
+      key: [4, 2],
+      asks: "values",
+      witness: { capacities: [2, 4] },
+    });
+    expect("graph" in proof && proof.graph.asks).toBe("values");
+    expect(proofJson(prove(kind, { capacities: [2, 4] }, seed))).toEqual({ undecided: "no-goal" });
+    for (const values of [[], [8, 1.5], [Number.NaN], [2 ** 53, 0]]) {
+      const wrong: Kind<Scene, State, Move> = {
+        ...kind,
+        asks: () => ({ key: "values", values, witness: {} }),
+      };
+      expect(() => prove(wrong, { capacities: [2, 4], goal: 3 }, seed)).toThrow(RangeError);
+    }
+  });
+
   test("gives untold where a kind reads its scene's clues as leaving the answer open", () => {
     const kind: Kind<Scene, State, Move> = {
       ...jugs(),

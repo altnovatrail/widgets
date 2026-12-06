@@ -1,0 +1,24 @@
+{
+  "description": "A choice among a clock the dial lacks, and a goal that reads one it lacks too: each refused at its place.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [{ "id": "A", "time": "9:00" }, { "id": "x", "time": "9:00" }],
+      "rows": [["A"], ["x"]]
+    },
+    "operations": { "choose": { "among": ["x", "y"] } },
+    "goal": { "read": { "clock": "R" } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/operations/choose/among/1", "message": "a clock of the dial" },
+      {
+        "path": "/goal/read/clock",
+        "message": "a clock of the dial that shows a time on the hour or at half past"
+      }
+    ]
+  }
+}

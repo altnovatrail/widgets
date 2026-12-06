@@ -12,6 +12,8 @@ import { cards } from "../kinds/cards/index.ts";
 import { version as cardsVersion } from "../kinds/cards/schema.ts";
 import { cells } from "../kinds/cells/index.ts";
 import { registry } from "../kinds/cells/registry.ts";
+import { cycle } from "../kinds/cycle/index.ts";
+import { version as cycleVersion } from "../kinds/cycle/schema.ts";
 import { dots } from "../kinds/dots/index.ts";
 import { version as dotsVersion } from "../kinds/dots/schema.ts";
 import { expr } from "../kinds/expr/index.ts";
@@ -1178,6 +1180,7 @@ const kinds: Readonly<Record<string, { rules: Kind<any, Json, Json>; version: st
   balance: { rules: balance, version: balanceVersion },
   cards: { rules: cards, version: cardsVersion },
   cells: { rules: cells, version: registry.version },
+  cycle: { rules: cycle, version: cycleVersion },
   dots: { rules: dots, version: dotsVersion },
   expr: { rules: expr, version: exprVersion },
   line: { rules: line, version: lineRegistry.version },

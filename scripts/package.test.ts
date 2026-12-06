@@ -33,6 +33,7 @@ describe("the manifest", () => {
         "balance",
         "cards",
         "cells",
+        "cycle",
         "dots",
         "expr",
         "line",
@@ -64,6 +65,7 @@ describe("the manifest", () => {
         "balance",
         "cards",
         "cells",
+        "cycle",
         "dial",
         "dots",
         "expr",
@@ -251,6 +253,31 @@ describe("the form of a key", () => {
     }
   });
 
+  test("a time, its hour and its minutes each at its place, or the clock that shows it, as the kind cycle declares it", () => {
+    const schema = tree.json("kinds/cycle/cycle.schema.json") as { $defs: { key: unknown } };
+    for (const key of [[8, 0], [12, 30], [1, 30], ["D"], ["x"]])
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
+    for (const key of [
+      [0, 30],
+      [13, 0],
+      [30, 8],
+      [8, 15],
+      [8],
+      [8, 0, 0],
+      ["A", "B"],
+      ["A-9"],
+      8,
+    ]) {
+      expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
+    }
+    // The items past those prefixItems places are held to items, and a short list to its places.
+    const form = { prefixItems: [{ type: "string" }], items: { type: "integer" } };
+    expect(fits(form, ["a", 1, 2], schema)).toBe(true);
+    expect(fits(form, [], schema)).toBe(true);
+    expect(fits(form, ["a", "b"], schema)).toBe(false);
+    expect(fits(form, [1], schema)).toBe(false);
+  });
+
   test("a told answer or untold, as a kind on the core of constraints declares it", () => {
     const form = { oneOf: [searchKeySchema, { $ref: "#/$defs/part" }, untoldKeySchema] };
     for (const key of [2, "a1", "untold", "unreachable"])
@@ -264,6 +291,9 @@ describe("the form of a key", () => {
     expect(() => fits({ multipleOf: 2 }, 4, kindSchema)).toThrow("uses multipleOf");
     expect(() => fits({ type: "set" }, 4, kindSchema)).toThrow('no type "set"');
     expect(() => fits({ $ref: "#/$defs/none" }, 4, kindSchema)).toThrow("refers to #/$defs/none");
+    expect(() => fits({ prefixItems: { type: "integer" } }, [4], kindSchema)).toThrow(
+      "prefixItems that is no list",
+    );
     expect(() => fits(true, 4, kindSchema)).toThrow("no schema");
   });
 });
@@ -315,6 +345,14 @@ describe("the consumer", () => {
       vectors: () => ["figure-counting-two-lines-cross.json", "dots-lesson-key.json"],
     };
     expect(await consumerProblems(["dots"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give cycle, and prove its keys of a time and of a clock", async () => {
+    const two = {
+      ...tree,
+      vectors: () => ["clocks-fish-half-past-two.json", "clocks-train-half-past-six.json"],
+    };
+    expect(await consumerProblems(["cycle"], two)).toEqual([]);
   });
 
   test("an entry point that does not load, a kind without its limits, a schema without $id and a kind with no handle or no vector are problems", async () => {

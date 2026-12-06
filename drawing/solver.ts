@@ -128,8 +128,8 @@ export interface SolverWords {
   counted(n: number): string;
   readonly noneCounted: string;
   /**
-   * Where the key is read off the scene — a part, a value, or that the clues leave the answer
-   * open, "It cannot be told" — and no move leads to a state that
+   * Where the key is read off the scene — a part, a value, values, or that the clues leave the
+   * answer open, "It cannot be told" — and no move leads to a state that
    * meets the goal: the answer stands, though no move shows it.
    */
   readonly readOff: string;
@@ -154,7 +154,8 @@ export function distanceLine<State extends Json, Move extends Json>(
 ): string {
   const { asks, distance, nearest } = answers;
   if (asks === "count") return distance === null ? said.noneCounted : said.counted(distance);
-  if ((asks === "parts" || asks === "value" || asks === "untold") && distance === null) {
+  const read = asks === "parts" || asks === "value" || asks === "values" || asks === "untold";
+  if (read && distance === null) {
     return said.readOff;
   }
   if (asks === "max" || asks === "min") {

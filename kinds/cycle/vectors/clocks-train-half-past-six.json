@@ -1,0 +1,48 @@
+{
+  "description": "The task clocks-train-half-past-six: Juno's train leaves at half past 6, and five clocks, A to E, stand in a row to choose from — 7:30, 6:00, 12:30, 6:30 and 5:30. The key is the clock that shows the time, D; a tap on a trap meets nothing, a tap on D meets the goal, and a second tap on it lets it go.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "A", "time": "7:30", "label": "A" },
+        { "id": "B", "time": "6:00", "label": "B" },
+        { "id": "C", "time": "12:30", "label": "C" },
+        { "id": "D", "time": "6:30", "label": "D" },
+        { "id": "E", "time": "5:30", "label": "E" }
+      ],
+      "rows": [["A", "B", "C", "D", "E"]]
+    },
+    "operations": { "choose": { "among": ["A", "B", "C", "D", "E"] } },
+    "goal": { "which": { "time": "6:30" } }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": "A" }, "state": { "chosen": "A" }, "goal": false },
+      { "move": { "choose": "B" }, "state": { "chosen": "B" }, "goal": false },
+      { "move": { "choose": "D" }, "state": { "chosen": "D" }, "goal": true },
+      { "move": { "choose": "D" }, "state": { "chosen": null }, "goal": false }
+    ],
+    [
+      { "move": { "choose": "C" }, "state": { "chosen": "C" }, "goal": false },
+      { "move": { "choose": "E" }, "state": { "chosen": "E" }, "goal": false }
+    ]
+  ],
+  "proof": {
+    "key": ["D"],
+    "asks": "parts",
+    "witness": {
+      "time": [6, 30],
+      "long": 6,
+      "short": [6, 7],
+      "clocks": [
+        { "id": "A", "shows": [7, 30] },
+        { "id": "B", "shows": [6, 0] },
+        { "id": "C", "shows": [12, 30] },
+        { "id": "D", "shows": [6, 30] },
+        { "id": "E", "shows": [5, 30] }
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/cores/1.6/vector.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/cores/1.7/vector.schema.json",
   "title": "A scene vector of a widget kind",
   "description": "A scene of a kind, the seed of the widget, sequences of moves from the scene with the state each move leads to and whether it meets the scene's goal, and the proof the kind's solver gives. Written by hand in kinds/<kind>/vectors/, and passed by the kind's rules and solver on every change.",
   "type": "object",
@@ -237,6 +237,35 @@
               "maximum": 9007199254740991
             },
             "asks": { "description": "The key is a number read off the scene.", "const": "value" },
+            "witness": {
+              "description": "What shows the key, in the form the kind gives it.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "A member of the witness, as the kind names it."
+              }
+            }
+          },
+          "required": ["key", "asks", "witness"]
+        },
+        {
+          "description": "Whole numbers read off the scene with no search, in the order the goal gives them, as the hour and the minutes of the time a clock shows, and the witness that shows them, in the kind's own form.",
+          "type": "object",
+          "properties": {
+            "key": {
+              "description": "The numbers the goal asks, in its order.",
+              "type": "array",
+              "items": {
+                "description": "A number.",
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "minItems": 1
+            },
+            "asks": {
+              "description": "The key is numbers read off the scene.",
+              "const": "values"
+            },
             "witness": {
               "description": "What shows the key, in the form the kind gives it.",
               "type": "object",

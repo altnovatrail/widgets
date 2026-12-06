@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cycle/1.0/cycle.schema.json",
+  "title": "A scene of the widget kind cycle",
+  "description": "A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operation the scene plays and at most one goal — the time a clock shows, or the clock to choose that shows a time. A clock is the part of its ID, \"A\"; an hour of it \"A-9\"; the gap from an hour to the next \"A-9-10\", round past 12 \"A-12-1\"; its hands \"A-short\" and \"A-long\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "type": "object",
+  "properties": {
+    "dial": {
+      "description": "The dial: its face, its clocks and the rows they stand in.",
+      "type": "object",
+      "properties": {
+        "face": {
+          "description": "How every face writes its twelve hours: numbers, each of them; quarters, only 12, 3, 6 and 9; ticks, marks alone.",
+          "enum": [
+            "numbers",
+            "quarters",
+            "ticks"
+          ]
+        },
+        "clocks": {
+          "description": "The clocks, each with an ID of its own.",
+          "type": "array",
+          "items": {
+            "description": "A clock.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clock's ID, which is its part.",
+                "$ref": "#/$defs/clock"
+              },
+              "time": {
+                "description": "The time the clock shows, or \"?\": a face with no hands and a \"?\" at its hub, the asked clock of a row. A clock a goal reads is on the hour or at half past; a clock only to look at or to choose may show any minute.",
+                "oneOf": [
+                  {
+                    "description": "A time.",
+                    "$ref": "#/$defs/time"
+                  },
+                  {
+                    "description": "The clock asked.",
+                    "const": "?"
+                  }
+                ]
+              },
+              "label": {
+                "description": "The words under the clock, in the lesson's language; none where left out.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              },
+              "swapped": {
+                "description": "Whether the hands are drawn swapped, the short one where the minutes point and the long one where the hour does: a wrong option of a task, which shows no time. Not at 12:00, where both hands point one way.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "time"
+            ],
+            "not": {
+              "description": "A clock with a \"?\" and its hands swapped: it has no hands.",
+              "properties": {
+                "time": {
+                  "description": "The clock asked.",
+                  "const": "?"
+                },
+                "swapped": {
+                  "description": "Swapped.",
+                  "const": true
+                }
+              },
+              "required": [
+                "time",
+                "swapped"
+              ]
+            },
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "rows": {
+          "description": "The rows the clocks stand in, from the top, each clock of the dial in one row, once.",
+          "type": "array",
+          "items": {
+            "description": "A row: its clocks from the left.",
+            "type": "array",
+            "items": {
+              "description": "A clock of the row.",
+              "$ref": "#/$defs/clock"
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true
+          },
+          "minItems": 1,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "face",
+        "clocks",
+        "rows"
+      ],
+      "unevaluatedProperties": false
+    },
+    "operations": {
+      "description": "The operations the scene plays, by their names; none where it plays none.",
+      "type": "object",
+      "properties": {
+        "choose": {
+          "description": "A tap on a clock chooses it, another moving the choice, and on the one chosen lets it go.",
+          "type": "object",
+          "properties": {
+            "among": {
+              "description": "The clocks a tap chooses among, in the order the solver tries them. With a goal, one of them, and no more, shows the time the goal asks.",
+              "type": "array",
+              "items": {
+                "description": "A clock to choose.",
+                "$ref": "#/$defs/clock"
+              },
+              "minItems": 2,
+              "maxItems": 8,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "among"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "goal": {
+      "description": "The goal, one: a time asked. Its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock chosen shows the time.",
+      "type": "object",
+      "properties": {
+        "read": {
+          "description": "The time a clock shows.",
+          "type": "object",
+          "properties": {
+            "clock": {
+              "description": "The clock: one with a time on the hour or at half past, its hands not swapped.",
+              "$ref": "#/$defs/clock"
+            }
+          },
+          "required": [
+            "clock"
+          ],
+          "unevaluatedProperties": false
+        },
+        "which": {
+          "description": "The clock to choose that shows a time; the scene plays choose.",
+          "type": "object",
+          "properties": {
+            "time": {
+              "description": "The time, on the hour or at half past.",
+              "type": "string",
+              "pattern": "^(1[0-2]|[1-9]):(00|30)$"
+            }
+          },
+          "required": [
+            "time"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1,
+      "unevaluatedProperties": false
+    }
+  },
+  "required": [
+    "dial"
+  ],
+  "allOf": [
+    {
+      "description": "The goal which needs the operation choose, whose clocks it asks among.",
+      "not": {
+        "description": "The goal which with no operation choose.",
+        "properties": {
+          "goal": {
+            "description": "The goal, which.",
+            "properties": {
+              "read": {
+                "description": "The goal read."
+              },
+              "which": {
+                "description": "The goal which."
+              }
+            },
+            "required": [
+              "which"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The operation choose.",
+          "properties": {
+            "operations": {
+              "description": "The operations, choose among them.",
+              "properties": {
+                "choose": {
+                  "description": "The operation choose."
+                }
+              },
+              "required": [
+                "choose"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "operations"
+          ]
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "clock": {
+      "description": "A clock's ID: 1 to 12 letters and digits.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]{1,12}$"
+    },
+    "time": {
+      "description": "A time, \"H:MM\": the hour from 1 to 12, the minutes in two digits.",
+      "type": "string",
+      "pattern": "^(1[0-2]|[1-9]):[0-5][0-9]$"
+    },
+    "move": {
+      "description": "A tap on a clock.",
+      "oneOf": [
+        {
+          "description": "A tap on a clock to choose: it is chosen, and the one chosen let go.",
+          "type": "object",
+          "properties": {
+            "choose": {
+              "description": "The clock.",
+              "$ref": "#/$defs/clock"
+            }
+          },
+          "required": [
+            "choose"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "description": "A member for the operation the scene plays.",
+      "type": "object",
+      "properties": {
+        "chosen": {
+          "description": "On a scene that plays choose, the clock chosen, or null where none is.",
+          "anyOf": [
+            {
+              "description": "The clock.",
+              "$ref": "#/$defs/clock"
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof: the time the goal asks, or, on a scene that plays choose, the clock that shows it.",
+      "oneOf": [
+        {
+          "description": "A time: its hour, then its minutes.",
+          "type": "array",
+          "prefixItems": [
+            {
+              "description": "The hour.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            {
+              "description": "The minutes: on the hour or at half past.",
+              "enum": [
+                0,
+                30
+              ]
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        {
+          "description": "The clock to choose that shows the time asked, by its part.",
+          "type": "array",
+          "items": {
+            "description": "The clock.",
+            "$ref": "#/$defs/clock"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      ]
+    }
+  }
+}

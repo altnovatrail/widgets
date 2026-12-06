@@ -11,6 +11,7 @@ import { conventions } from "../scripts/schema-conventions.ts";
 import { balance } from "./balance/index.ts";
 import { cards } from "./cards/index.ts";
 import { cells } from "./cells/index.ts";
+import { cycle } from "./cycle/index.ts";
 import { dots } from "./dots/index.ts";
 import { expr } from "./expr/index.ts";
 import { line } from "./line/index.ts";
@@ -22,6 +23,7 @@ const kinds: Readonly<Record<string, Kind<any, Json, Json>>> = {
   balance,
   cards,
   cells,
+  cycle,
   dots,
   expr,
   line,

@@ -67,8 +67,8 @@ export type GraphResult<State, Move> =
 /**
  * A scene's proof with its whole state graph: the key the goal asks with its witness — the path to
  * the state it ends in, or for a count a path to each state counted — and those states; or the parts
- * or the whole number a kind reads off its scene, or that its clues leave the answer open, with its
- * own witness.
+ * or the whole number or numbers a kind reads off its scene, or that its clues leave the answer
+ * open, with its own witness.
  */
 export type Proof<State, Move> =
   | {
@@ -101,6 +101,12 @@ export type Proof<State, Move> =
   | {
       readonly key: number;
       readonly asks: "value";
+      readonly witness: { readonly [member: string]: Json };
+      readonly graph: StateGraph<State, Move>;
+    }
+  | {
+      readonly key: readonly number[];
+      readonly asks: "values";
       readonly witness: { readonly [member: string]: Json };
       readonly graph: StateGraph<State, Move>;
     }
@@ -371,9 +377,10 @@ function pathTo<State, Move>(graph: StateGraph<State, Move>, end: StateNode<Stat
  * gives symmetries; how many ways of the fewest moves reach it, with the first; or the greatest or
  * least measure of a state that meets it, with the path to the first state of it; the measures of
  * the states that meet it, which are the same on each, with the path to the first; or the parts or
- * the whole number the kind reads off its scene, or "untold" where its clues leave the answer open,
- * with its own witness, whatever states the graph reaches, a number that is no whole number, or a
- * measure no whole number from 0, thrown on as a fault of the kind. Where no state
+ * the whole number or numbers the kind reads off its scene, or "untold" where its clues leave the
+ * answer open, with its own witness, whatever states the graph reaches, a number that is no whole
+ * number, no number where the kind gives several, or a measure no whole number from 0, thrown on as
+ * a fault of the kind. Where no state
  * of the graph meets any other goal, the key is "unreachable", the whole graph its witness. The
  * order of the graph follows the kind's order of moves, so the same scene gives the same proof on
  * every run, and a key of parts gives each ID once, sorted by UTF-16 code units. A scene with no
@@ -409,6 +416,14 @@ export function prove<Scene, State extends Json, Move extends Json>(
       throw new RangeError(`a value read off a scene is a whole number: ${ask.value}`);
     }
     return { key: ask.value, asks: "value", witness: ask.witness, graph };
+  }
+  if (ask.key === "values") {
+    if (ask.values.length === 0 || ask.values.some((n) => !Number.isSafeInteger(n))) {
+      throw new RangeError(
+        `values read off a scene are whole numbers, at least one: ${ask.values.join(", ")}`,
+      );
+    }
+    return { key: [...ask.values], asks: "values", witness: ask.witness, graph };
   }
   if (ask.key === "untold") {
     return { key: "untold", witness: ask.witness, graph };
@@ -533,6 +548,9 @@ export function proofJson<State extends Json, Move extends Json>(
   }
   if (proof.asks === "value") {
     return { key: proof.key, asks: "value", witness: proof.witness };
+  }
+  if (proof.asks === "values") {
+    return { key: proof.key, asks: "values", witness: proof.witness };
   }
   if (proof.asks === "count") {
     return { key: proof.key, asks: "count", witness: { paths: proof.paths }, ends: proof.ends };
