@@ -65,6 +65,9 @@ export function panelParts(
         return columns.get(part.column) ?? part.column;
       case "cell":
         return said.cell(part.card, columns.get(part.column) ?? part.column);
+      case "half":
+      case "join":
+        return part.id;
     }
   };
   return parts(scene).flatMap((part) => {

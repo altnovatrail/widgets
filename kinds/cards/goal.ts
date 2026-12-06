@@ -1,7 +1,7 @@
 // The solver of the kind cards: which cards of a scene meet its goal, read off the cards' signs
 // with no search, and the witness a hint and a walkthrough read — the rule the goal reads, a group's
 // shared values where it learns from a group, and for each card of the range how it fares by it;
-// a goal of counts is answered by counts.ts.
+// a goal of counts is answered by counts.ts, a goal of tiles by tiles.ts.
 import type { Json } from "../../cores/kind.js";
 import { conditionJson, holds, tally } from "./counts.js";
 import {
@@ -12,6 +12,7 @@ import {
   type Scene,
   shared,
 } from "./scene.js";
+import { dominoes } from "./tiles.js";
 
 /** The cards a goal ranges over, in the scene's order. */
 export function range(scene: Scene, among: readonly string[]): Card[] {
@@ -62,6 +63,7 @@ export function answer(scene: Scene): Answer | { readonly refused: string } | nu
   const goal = scene.goal;
   if (goal === null) return null;
   if ("counts" in goal) return tally(scene, goal.counts, goal.among);
+  if ("domino" in goal) return dominoes(scene, goal.domino, goal.among);
   const cards = range(scene, goal.among);
   if ("differs" in goal) {
     const rows = cards.map((card): Json => {

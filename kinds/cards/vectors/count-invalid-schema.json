@@ -45,7 +45,7 @@
       },
       {
         "path": "/groups/0/cards/0",
-        "message": "one of the members \"text\" and \"picture\""
+        "message": "at most one of the members \"text\", \"picture\" and \"tile\""
       }
     ]
   }

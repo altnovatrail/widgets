@@ -1,0 +1,96 @@
+{
+  "description": "dominoes-fill-the-gap: the chain 3|6, ?|?, 2|5, 5|1; the gap needs 6 and 2: B 6|2.",
+  "scene": {
+    "groups": [
+      {
+        "id": "chain",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [3, 6]
+          },
+          {
+            "id": "gap",
+            "tile": ["?", "?"]
+          },
+          {
+            "id": "t3",
+            "tile": [2, 5]
+          },
+          {
+            "id": "t4",
+            "tile": [5, 1]
+          }
+        ]
+      },
+      {
+        "id": "options",
+        "cards": [
+          {
+            "id": "A",
+            "tile": [6, 4]
+          },
+          {
+            "id": "B",
+            "tile": [6, 2]
+          },
+          {
+            "id": "C",
+            "tile": [3, 2]
+          },
+          {
+            "id": "D",
+            "tile": [1, 2]
+          },
+          {
+            "id": "E",
+            "tile": [6, 5]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "fits"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["B"],
+    "asks": "parts",
+    "witness": {
+      "gap": "gap",
+      "left": 6,
+      "right": 2,
+      "rows": [
+        {
+          "card": "A",
+          "fits": false
+        },
+        {
+          "card": "B",
+          "fits": true
+        },
+        {
+          "card": "C",
+          "fits": false
+        },
+        {
+          "card": "D",
+          "fits": false
+        },
+        {
+          "card": "E",
+          "fits": false
+        }
+      ]
+    }
+  }
+}

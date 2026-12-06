@@ -1,0 +1,71 @@
+{
+  "description": "dominoes-odd-total: A 2|4, B 6|0, C 3|3, D 1|3, E 5|1; every tile has 6 dots but D, 4.",
+  "scene": {
+    "groups": [
+      {
+        "id": "options",
+        "cards": [
+          {
+            "id": "A",
+            "tile": [2, 4]
+          },
+          {
+            "id": "B",
+            "tile": [6, 0]
+          },
+          {
+            "id": "C",
+            "tile": [3, 3]
+          },
+          {
+            "id": "D",
+            "tile": [1, 3]
+          },
+          {
+            "id": "E",
+            "tile": [5, 1]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "odd-total"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["D"],
+    "asks": "parts",
+    "witness": {
+      "totals": [
+        {
+          "card": "A",
+          "dots": 6
+        },
+        {
+          "card": "B",
+          "dots": 6
+        },
+        {
+          "card": "C",
+          "dots": 6
+        },
+        {
+          "card": "D",
+          "dots": 4
+        },
+        {
+          "card": "E",
+          "dots": 6
+        }
+      ]
+    }
+  }
+}

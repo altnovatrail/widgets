@@ -1,0 +1,34 @@
+{
+  "description": "A goal of the most dots over a tile that hides a half.",
+  "scene": {
+    "groups": [
+      {
+        "id": "tiles",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [1, 2]
+          },
+          {
+            "id": "t2",
+            "tile": ["cloud", 3]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "most"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "a range of tiles that show their dots"
+      }
+    ]
+  }
+}

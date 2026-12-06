@@ -1,0 +1,38 @@
+{
+  "description": "dominoes-one-cloud-five: the tile cloud|2, 5 dots in all; the cloud hides 3.",
+  "scene": {
+    "groups": [
+      {
+        "id": "tiles",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": ["cloud", 2]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "cloud",
+      "total": 5
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "seen": 2,
+      "total": 5,
+      "clouds": ["half:t1:1"],
+      "dots": 3
+    }
+  }
+}

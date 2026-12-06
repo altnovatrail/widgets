@@ -1,8 +1,10 @@
 // A scene of the kind cards, read from its JSON by hand as cards.schema.json has it: the signs the
 // scene names with their values, the cards in groups, each giving a value to every sign, the
 // options to choose among, how a tap chooses, the table of signs and at most one goal; a card may
-// be a thing of the shared set of pictures, a group may stand in a holder, an option may name what
-// it answers or lay a count, and a goal may count the cards. The reading refuses what the schema
+// be a thing of the shared set of pictures or a domino tile, a group may stand in a holder or lay
+// its tiles in a row, a chain or a ring, an option may name what it answers, lay a count or try a
+// tile in the gap, a tap may lay a tile in a gap, and a goal may count the cards or read the tiles'
+// dots. The reading refuses what the schema
 // cannot say — an ID given twice, a sign or a value the scene does not name, a card that leaves a
 // sign out — and never takes what the schema refuses.
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
@@ -29,6 +31,21 @@ export const maxEach = 10;
 /** The greatest number an option names or a goal of a group holds. */
 export const maxNumber = 9_999;
 
+/** The most dots a half of a tile shows, as a die lays them. */
+export const maxDots = 6;
+/** The most tiles a chain or a ring lays, as the topic's longest chain fits a phone's sheet. */
+export const maxChain = 6;
+/** The fewest tiles a ring lays, the fewest that close round a rectangle. */
+export const minRing = 3;
+
+/** How a group lays its tiles: apart in a row, end to end in a chain, or end to end round a ring. */
+export const layouts = ["row", "chain", "ring"] as const;
+export type Layout = (typeof layouts)[number];
+
+/** A half of a tile: its dots, 0 for a blank one, or hidden, as a "?" or under a cloud. */
+export type Half = number | "?" | "cloud";
+export const hidden = ["?", "cloud"] as const;
+
 /** What a group of things stands in, drawn behind them; none where the group names none. */
 export const holders = ["basket", "box", "bush", "jar", "plate", "pond", "tree"] as const;
 export type Holder = (typeof holders)[number];
@@ -50,6 +67,8 @@ export interface Card {
   readonly text: string | null;
   /** A thing: the name of its picture in the shared set, drawn small with no ID; null for none. */
   readonly picture: string | null;
+  /** A domino tile: its two halves, left and right, or top and bottom where it stands; null for none. */
+  readonly tile: readonly [Half, Half] | null;
   /** The value the card gives each sign of the scene, by the sign's ID. */
   readonly signs: ReadonlyMap<string, string>;
 }
@@ -58,6 +77,10 @@ export interface Group {
   readonly id: string;
   readonly label: string | null;
   readonly holder: Holder | null;
+  /** How the group lays its tiles, a row where it names none; null for a group of no tiles. */
+  readonly layout: Layout | null;
+  /** Whether a row of tiles stands them up, each half over the other. */
+  readonly upright: boolean;
   readonly cards: readonly Card[];
 }
 
@@ -92,6 +115,8 @@ export interface Option {
   readonly names: Names | null;
   /** The count a tap on the option lays; null where a tap chooses it, if any does. */
   readonly count: Count | null;
+  /** The tile a tap on the option tries in the gap, by its card's ID; null for none. */
+  readonly try: string | null;
 }
 
 export interface Column {
@@ -141,7 +166,19 @@ export const countForms = [
   "group-fewest",
   "group-holds",
 ] as const;
-const goalForms = ["signs", "like", "differs", ...countForms] as const;
+const goalForms = ["signs", "like", "differs", ...countForms, "domino"] as const;
+
+/** What a goal of tiles reads off them, by its member domino. */
+export const dominoForms = ["most", "fewest", "odd-total", "half", "fits", "cloud"] as const;
+
+/**
+ * A goal of tiles: the tiles with the most or the fewest dots; the tiles whose total no other
+ * shares; the dots of the one hidden half of a chain or a ring, by the half it touches; the tiles
+ * that fill the gap either way round; or the dots under one cloud, by the total of every tile.
+ */
+export type Domino =
+  | { readonly form: "most" | "fewest" | "odd-total" | "half" | "fits" }
+  | { readonly form: "cloud"; readonly total: number; readonly same: boolean };
 
 /**
  * What a state is to hold: the cards of the groups it ranges over that meet a condition of signs;
@@ -152,7 +189,13 @@ export type Goal =
   | { readonly signs: Condition; readonly among: readonly string[] }
   | { readonly like: string; readonly among: readonly string[] }
   | { readonly differs: readonly string[]; readonly among: readonly string[] }
-  | { readonly counts: Counts; readonly among: readonly string[] };
+  | { readonly counts: Counts; readonly among: readonly string[] }
+  | { readonly domino: Domino; readonly among: readonly string[] };
+
+/** Where a tap lays a tile in a gap: the tiles of the group it takes them from, Pip's box. */
+export interface Place {
+  readonly box: string;
+}
 
 export interface Scene {
   readonly signs: readonly Sign[];
@@ -161,6 +204,7 @@ export interface Scene {
   readonly choose: Choose | null;
   readonly table: Table | null;
   readonly goal: Goal | null;
+  readonly place: Place | null;
 }
 
 // A text's length is in characters, as the schema's maxLength counts them, not UTF-16 code units.
@@ -285,7 +329,7 @@ function readCard(
   signs: readonly Sign[] | undefined,
   taken: Set<string>,
 ): Card | undefined {
-  const o = object(value, path, errors, ["id", "signs"], ["text", "picture"]);
+  const o = object(value, path, errors, ["id"], ["signs", "text", "picture", "tile"]);
   if (o === undefined) return undefined;
   const id = fresh(o.id, pointer(path, "id"), errors, partId, "a card's ID", taken);
   const text = o.text === undefined ? null : label(o.text, pointer(path, "text"), errors, maxText);
@@ -293,11 +337,13 @@ function readCard(
     o.picture === undefined
       ? null
       : string(o.picture, pointer(path, "picture"), errors, nameId, "a picture's name");
-  if (o.text !== undefined && o.picture !== undefined) {
-    errors.push({ path, message: 'one of the members "text" and "picture"' });
+  const tile = o.tile === undefined ? null : readTile(o.tile, pointer(path, "tile"), errors);
+  if ([o.text, o.picture, o.tile].filter((m) => m !== undefined).length > 1) {
+    errors.push({ path, message: 'at most one of the members "text", "picture" and "tile"' });
   }
   const at = pointer(path, "signs");
-  const given = map(o.signs, at, errors);
+  // A card of a scene with no signs may leave its own out.
+  const given = o.signs === undefined ? {} : map(o.signs, at, errors);
   const values = new Map<string, string>();
   if (given !== undefined && signs !== undefined) {
     for (const name of Object.keys(given)) {
@@ -314,11 +360,49 @@ function readCard(
       if (v !== undefined) values.set(sign.id, v);
     }
   }
-  if (id === undefined || text === undefined || picture === undefined || given === undefined) {
+  if (
+    id === undefined ||
+    text === undefined ||
+    picture === undefined ||
+    tile === undefined ||
+    given === undefined
+  ) {
     return undefined;
   }
-  return { id, text, picture, signs: values };
+  return { id, text, picture, tile, signs: values };
 }
+
+/** A tile's two halves, each its dots from 0 to maxDots, or hidden as "?" or "cloud". */
+function readTile(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): readonly [Half, Half] | undefined {
+  const items = array(value, path, errors, 2, 2);
+  if (items === undefined) return undefined;
+  const halves = items.map((item, i): Half | undefined => {
+    if (typeof item === "string" && (hidden as readonly string[]).includes(item)) {
+      return item as Half;
+    }
+    if (typeof item === "number" && Number.isInteger(item) && item >= 0 && item <= maxDots) {
+      return item;
+    }
+    errors.push({ path: pointer(path, i), message: `0 to ${maxDots} dots, "?" or "cloud"` });
+    return undefined;
+  });
+  const [first, second] = halves;
+  return first === undefined || second === undefined ? undefined : [first, second];
+}
+
+/** Whether a tile's half is hidden, a "?" or a cloud. */
+export const isHidden = (half: Half): half is "?" | "cloud" => typeof half === "string";
+
+/** Whether a card is a tile both of whose halves show their dots. */
+export const isKnown = (card: Card): boolean =>
+  card.tile !== null && !isHidden(card.tile[0]) && !isHidden(card.tile[1]);
+
+/** Whether a card is a gap: a tile both of whose halves are "?". */
+export const isGap = (card: Card): boolean => card.tile?.[0] === "?" && card.tile[1] === "?";
 
 function readGroups(
   value: unknown,
@@ -331,7 +415,7 @@ function readGroups(
   const groups: Group[] = [];
   items.forEach((item, i) => {
     const at = pointer("/groups", i);
-    const o = object(item, at, errors, ["id", "cards"], ["label", "holder"]);
+    const o = object(item, at, errors, ["id", "cards"], ["label", "holder", "layout", "upright"]);
     if (o === undefined) return;
     const id = fresh(o.id, pointer(at, "id"), errors, partId, "a group's ID", taken);
     const named = o.label === undefined ? null : label(o.label, pointer(at, "label"), errors);
@@ -345,11 +429,69 @@ function readGroups(
     const cards = (listed ?? []).map((card, j) =>
       readCard(card, pointer(pointer(at, "cards"), j), errors, signs, taken),
     );
-    if (id !== undefined && named !== undefined && holder !== undefined && listed !== undefined) {
-      groups.push({ id, label: named, holder, cards: cards.filter((card) => card !== undefined) });
+    const read = cards.filter((card) => card !== undefined);
+    // A group a card of which did not read is not laid, its error named already.
+    const whole = listed !== undefined && read.length === listed.length;
+    const laid = readLayout(o, at, errors, whole ? read : undefined);
+    if (
+      id !== undefined &&
+      named !== undefined &&
+      holder !== undefined &&
+      listed !== undefined &&
+      laid !== undefined
+    ) {
+      groups.push({ id, label: named, holder, ...laid, cards: read });
     }
   });
   return groups;
+}
+
+/**
+ * How a group lays its cards: a group of tiles, every card a tile, in a row where it names no
+ * layout, a chain of 2 tiles to maxChain or a ring of minRing to maxChain, and upright only in a
+ * row; a group of no tiles names neither. Its cards are those read, undefined where the list did not.
+ */
+function readLayout(
+  o: Readonly<Record<string, unknown>>,
+  path: string,
+  errors: SceneError[],
+  cards: readonly Card[] | undefined,
+): { readonly layout: Layout | null; readonly upright: boolean } | undefined {
+  const layout =
+    o.layout === undefined
+      ? "row"
+      : (string(o.layout, pointer(path, "layout"), errors, layouts, "row, chain or ring") as
+          | Layout
+          | undefined);
+  if (o.upright !== undefined && typeof o.upright !== "boolean") {
+    errors.push({ path: pointer(path, "upright"), message: "true or false" });
+    return undefined;
+  }
+  const upright = o.upright === true;
+  if (layout === undefined || cards === undefined) return undefined;
+  const tiles = cards.filter((card) => card.tile !== null).length;
+  if (tiles === 0) {
+    if (o.layout === undefined && o.upright === undefined) return { layout: null, upright };
+    errors.push({ path, message: "a layout of tiles only in a group of tiles" });
+    return undefined;
+  }
+  if (tiles < cards.length) {
+    errors.push({ path: pointer(path, "cards"), message: "every card a tile, or none" });
+    return undefined;
+  }
+  if (upright && layout !== "row") {
+    errors.push({ path: pointer(path, "upright"), message: "tiles upright only in a row" });
+    return undefined;
+  }
+  const least = layout === "ring" ? minRing : 2;
+  if (layout !== "row" && (cards.length < least || cards.length > maxChain)) {
+    errors.push({
+      path: pointer(path, "cards"),
+      message: `a ${layout} of ${least} to ${maxChain} tiles`,
+    });
+    return undefined;
+  }
+  return { layout, upright };
 }
 
 /** A count an option lays: by things or by the kinds of a sign, of the cards a condition takes. */
@@ -451,7 +593,7 @@ function readOptions(
       at,
       errors,
       ["id", "label"],
-      ["number", "groups", "sign", "values", "count"],
+      ["number", "groups", "sign", "values", "count", "try"],
     );
     if (o === undefined) return;
     const id = fresh(o.id, pointer(at, "id"), errors, partId, "an option's ID", taken);
@@ -460,8 +602,21 @@ function readOptions(
     const names = readNames(o, at, errors, signs, groups);
     const count =
       o.count === undefined ? null : readCount(o.count, pointer(at, "count"), errors, signs);
-    if (id !== undefined && named !== undefined && names !== undefined && count !== undefined) {
-      options.push({ id, label: named, names, count });
+    const tried =
+      o.try === undefined ? null : string(o.try, pointer(at, "try"), errors, partId, "a card's ID");
+    const beside = ["number", "groups", "sign", "values", "count"].some((m) => Object.hasOwn(o, m));
+    if (o.try !== undefined && beside) {
+      errors.push({ path: at, message: 'nothing beside the member "try"' });
+      return;
+    }
+    if (
+      id !== undefined &&
+      named !== undefined &&
+      names !== undefined &&
+      count !== undefined &&
+      tried !== undefined
+    ) {
+      options.push({ id, label: named, names, count, try: tried });
     }
   });
   return options;
@@ -650,6 +805,7 @@ function readGoal(
     return undefined;
   }
   const form = forms[0] as (typeof goalForms)[number];
+  if (form === "domino") return readDomino(value, errors, groups);
   const extra = form in countMembers ? countMembers[form as (typeof countForms)[number]] : [];
   const o = object(
     value,
@@ -697,6 +853,51 @@ function readGoal(
   return counts === undefined || among === undefined ? undefined : { counts, among };
 }
 
+/**
+ * A goal of tiles, over the groups among names: for fits, every row of tiles where it names none,
+ * the tiles to choose from; for the others every group. A cloud's goal names the total of every
+ * tile of its range and, where more than one cloud hides dots, that each hides as many.
+ */
+function readDomino(
+  value: Readonly<Record<string, unknown>>,
+  errors: SceneError[],
+  groups: readonly Group[],
+): Goal | undefined {
+  const cloud = value.domino === "cloud";
+  const o = object(value, "/goal", errors, cloud ? ["domino", "total"] : ["domino"], [
+    "among",
+    ...(cloud ? ["same"] : []),
+  ]);
+  if (o === undefined) return undefined;
+  const form = string(o.domino, "/goal/domino", errors, dominoForms, "a goal of tiles") as
+    | (typeof dominoForms)[number]
+    | undefined;
+  const total = cloud ? integer(o.total, "/goal/total", errors, 0, maxNumber) : 0;
+  if (o.same !== undefined && typeof o.same !== "boolean") {
+    errors.push({ path: "/goal/same", message: "true or false" });
+    return undefined;
+  }
+  const rows = groups.filter((g) => g.layout === "row").map((g) => g.id);
+  const known = new Set(form === "fits" && rows.length > 0 ? rows : groups.map((g) => g.id));
+  const among =
+    o.among === undefined
+      ? [...known]
+      : ids(
+          o.among,
+          "/goal/among",
+          errors,
+          new Set(groups.map((g) => g.id)),
+          "a group of the scene",
+          maxGroups,
+        );
+  if (form === undefined || total === undefined || among === undefined) return undefined;
+  const domino: Domino =
+    form === "cloud"
+      ? { form, total, same: o.same === true }
+      : { form: form as Exclude<typeof form, "cloud"> };
+  return { domino, among };
+}
+
 /** The groups a goal ranges over: those named, or every group but the one it learns from. */
 function readAmong(
   value: unknown,
@@ -737,9 +938,16 @@ export function shared(group: Group, signs: readonly Sign[]): Literal[] {
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
-  const o = object(input, "", errors, ["signs", "groups"], ["options", "choose", "table", "goal"]);
+  const o = object(
+    input,
+    "",
+    errors,
+    ["groups"],
+    ["signs", "options", "choose", "table", "goal", "place"],
+  );
   if (o === undefined) return { ok: false, errors };
-  const signs = readSigns(o.signs, errors);
+  // A scene of tiles names no sign.
+  const signs = o.signs === undefined ? [] : readSigns(o.signs, errors);
   const taken = new Set<string>();
   const groups = readGroups(o.groups, errors, signs, taken);
   const known = new Set((groups ?? []).map((group) => group.id));
@@ -757,7 +965,14 @@ export function readScene(input: unknown): Read<Scene> {
   const choose = readChoose(o.choose, errors, known);
   const table = readTable(o.table, errors, signs, known);
   const goal = readGoal(o.goal, errors, signs, groups);
-  if (errors.length > 0 || choose === undefined || table === undefined || goal === undefined) {
+  const place = readPlace(o.place, errors, groups);
+  if (
+    errors.length > 0 ||
+    choose === undefined ||
+    table === undefined ||
+    goal === undefined ||
+    place === undefined
+  ) {
     return { ok: false, errors };
   }
   if (choose?.number === true && options.some((option) => option.count !== null)) {
@@ -767,5 +982,65 @@ export function readScene(input: unknown): Read<Scene> {
     });
     return { ok: false, errors };
   }
-  return { ok: true, scene: { signs, groups, options, choose, table, goal } };
+  readTries(options, errors, groups, place);
+  if (errors.length > 0) return { ok: false, errors };
+  return { ok: true, scene: { signs, groups, options, choose, table, goal, place } };
+}
+
+/** The gaps of the scene's chains and rings, in the scene's order. */
+export function gapsOf(groups: readonly Group[]): Card[] {
+  return groups
+    .filter((group) => group.layout === "chain" || group.layout === "ring")
+    .flatMap((group) => group.cards.filter(isGap));
+}
+
+/** Whether a group is a row of tiles each of whose halves shows its dots: tiles to lay or to try. */
+const isBox = (group: Group | undefined): boolean =>
+  group !== undefined && group.layout === "row" && group.cards.every(isKnown);
+
+/** Where a tap lays a tile: a box of tiles to take them from, in a scene with a gap at least. */
+function readPlace(
+  value: unknown,
+  errors: SceneError[],
+  groups: readonly Group[],
+): Place | null | undefined {
+  if (value === undefined) return null;
+  const o = object(value, "/place", errors, ["box"]);
+  if (o === undefined) return undefined;
+  const box = groups.find((group) => group.id === o.box);
+  if (!isBox(box)) {
+    errors.push({ path: "/place/box", message: "a row of tiles that show their dots" });
+    return undefined;
+  }
+  if (gapsOf(groups).length === 0) {
+    errors.push({ path: "/place", message: "a gap in a chain or a ring" });
+    return undefined;
+  }
+  return { box: (box as Group).id };
+}
+
+/**
+ * The tiles the options try: each a tile of a box that shows its dots, tried in the one gap of the
+ * scene, in a scene that lays no tile by a tap, which would lay a second tile in the same gap.
+ */
+function readTries(
+  options: readonly Option[],
+  errors: SceneError[],
+  groups: readonly Group[],
+  place: Place | null,
+): void {
+  options.forEach((option, i) => {
+    if (option.try === null) return;
+    const at = pointer(pointer("/options", i), "try");
+    const box = groups.find((group) => group.cards.some((card) => card.id === option.try));
+    if (!isBox(box)) {
+      errors.push({ path: at, message: "a tile of a row of tiles that show their dots" });
+    } else if (gapsOf(groups).length !== 1) {
+      errors.push({ path: at, message: "one gap in a chain or a ring to try it in" });
+    } else if (place !== null) {
+      errors.push({ path: at, message: "no tile tried where a tap lays one" });
+    } else if (options.slice(0, i).some((other) => other.try === option.try)) {
+      errors.push({ path: at, message: "a tile one option tries" });
+    }
+  });
 }

@@ -1,0 +1,35 @@
+{
+  "description": "A goal of a hidden half where two halves are hidden.",
+  "scene": {
+    "groups": [
+      {
+        "id": "chain",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [1, "?"]
+          },
+          {
+            "id": "t2",
+            "tile": ["?", 3]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "half"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "one hidden half in the range, a \"?\" or a cloud"
+      }
+    ]
+  }
+}

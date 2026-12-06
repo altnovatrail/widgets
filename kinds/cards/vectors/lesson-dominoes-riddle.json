@@ -1,0 +1,116 @@
+{
+  "description": "The riddle of the lesson on dominoes: the snake 1|4, ?|?, 3|6 and Pip's tiles A 4|1, B 3|4, C 6|3; B fits only turned round, A on the left alone. A tap chooses one of Pip's tiles or Not sure yet.",
+  "scene": {
+    "groups": [
+      {
+        "id": "snake",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [1, 4]
+          },
+          {
+            "id": "gap",
+            "tile": ["?", "?"]
+          },
+          {
+            "id": "t3",
+            "tile": [3, 6]
+          }
+        ]
+      },
+      {
+        "id": "pip",
+        "cards": [
+          {
+            "id": "A",
+            "tile": [4, 1]
+          },
+          {
+            "id": "B",
+            "tile": [3, 4]
+          },
+          {
+            "id": "C",
+            "tile": [6, 3]
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "unsure",
+        "label": "Not sure yet"
+      }
+    ],
+    "choose": {
+      "from": ["pip"]
+    },
+    "goal": {
+      "domino": "fits"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "A"
+        },
+        "state": {
+          "chosen": ["A"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "B"
+        },
+        "state": {
+          "chosen": ["B"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "unsure"
+        },
+        "state": {
+          "chosen": ["unsure"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["B"],
+    "asks": "parts",
+    "witness": {
+      "gap": "gap",
+      "left": 4,
+      "right": 3,
+      "rows": [
+        {
+          "card": "A",
+          "fits": false
+        },
+        {
+          "card": "B",
+          "fits": true,
+          "turned": true
+        },
+        {
+          "card": "C",
+          "fits": false
+        }
+      ]
+    }
+  }
+}

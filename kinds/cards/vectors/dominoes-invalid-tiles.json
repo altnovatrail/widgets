@@ -1,0 +1,159 @@
+{
+  "description": "Tiles the kind refuses: a half of 7 dots, a tile of three halves, a tile with a text, a chain of one tile, a ring of two, a chain upright, a group of a tile and a creature, a layout of no tiles.",
+  "scene": {
+    "signs": [
+      {
+        "id": "colour",
+        "label": "colour",
+        "values": [
+          {
+            "id": "blue",
+            "label": "blue"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "a",
+        "cards": [
+          {
+            "id": "a1",
+            "tile": [7, 1],
+            "signs": {
+              "colour": "blue"
+            }
+          },
+          {
+            "id": "a2",
+            "tile": [1, 2, 3],
+            "signs": {
+              "colour": "blue"
+            }
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "cards": [
+          {
+            "id": "b1",
+            "tile": [1, 2],
+            "text": "A tile",
+            "signs": {
+              "colour": "blue"
+            }
+          }
+        ]
+      },
+      {
+        "id": "c",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "c1",
+            "tile": [1, 2],
+            "signs": {
+              "colour": "blue"
+            }
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "layout": "ring",
+        "cards": [
+          {
+            "id": "d1",
+            "tile": [1, 2],
+            "signs": {
+              "colour": "blue"
+            }
+          },
+          {
+            "id": "d2",
+            "tile": [2, 1],
+            "signs": {
+              "colour": "blue"
+            }
+          }
+        ]
+      },
+      {
+        "id": "e",
+        "layout": "chain",
+        "upright": true,
+        "cards": [
+          {
+            "id": "e1",
+            "tile": [1, 2],
+            "signs": {
+              "colour": "blue"
+            }
+          },
+          {
+            "id": "e2",
+            "tile": [2, 1],
+            "signs": {
+              "colour": "blue"
+            }
+          }
+        ]
+      },
+      {
+        "id": "f",
+        "layout": "row",
+        "cards": [
+          {
+            "id": "f1",
+            "tile": [1, 2],
+            "signs": {
+              "colour": "blue"
+            }
+          },
+          {
+            "id": "f2",
+            "signs": {
+              "colour": "blue"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/groups/0/cards/0/tile/0",
+        "message": "0 to 6 dots, \"?\" or \"cloud\""
+      },
+      {
+        "path": "/groups/0/cards/1/tile",
+        "message": "an array of exactly 2 items"
+      },
+      {
+        "path": "/groups/1/cards/0",
+        "message": "at most one of the members \"text\", \"picture\" and \"tile\""
+      },
+      {
+        "path": "/groups/2/cards",
+        "message": "a chain of 2 to 6 tiles"
+      },
+      {
+        "path": "/groups/3/cards",
+        "message": "a ring of 3 to 6 tiles"
+      },
+      {
+        "path": "/groups/4/upright",
+        "message": "tiles upright only in a row"
+      },
+      {
+        "path": "/groups/5/cards",
+        "message": "every card a tile, or none"
+      }
+    ]
+  }
+}

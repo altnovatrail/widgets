@@ -1,0 +1,48 @@
+{
+  "description": "A tap lays tiles where no chain or ring has a gap.",
+  "scene": {
+    "groups": [
+      {
+        "id": "chain",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [1, 2]
+          },
+          {
+            "id": "t2",
+            "tile": [2, 3]
+          }
+        ]
+      },
+      {
+        "id": "options",
+        "cards": [
+          {
+            "id": "A",
+            "tile": [2, 3]
+          },
+          {
+            "id": "B",
+            "tile": [1, 1]
+          }
+        ]
+      }
+    ],
+    "place": {
+      "box": "options"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/place",
+        "message": "a gap in a chain or a ring"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "description": "dominoes-two-tiles-thirteen: the tiles 3|4, cloud|2, 13 dots in all; 9 in sight, so the cloud hides 4.",
+  "scene": {
+    "groups": [
+      {
+        "id": "tiles",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [3, 4]
+          },
+          {
+            "id": "t2",
+            "tile": ["cloud", 2]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "cloud",
+      "total": 13
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "seen": 9,
+      "total": 13,
+      "clouds": ["half:t2:1"],
+      "dots": 4
+    }
+  }
+}

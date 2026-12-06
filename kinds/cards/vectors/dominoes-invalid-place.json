@@ -1,0 +1,52 @@
+{
+  "description": "A box that is no row of tiles showing their dots: a tap lays no tile from a chain.",
+  "scene": {
+    "groups": [
+      {
+        "id": "chain",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [1, 2]
+          },
+          {
+            "id": "gap",
+            "tile": ["?", "?"]
+          },
+          {
+            "id": "t3",
+            "tile": [3, 4]
+          }
+        ]
+      },
+      {
+        "id": "options",
+        "cards": [
+          {
+            "id": "A",
+            "tile": [2, 3]
+          },
+          {
+            "id": "B",
+            "tile": [1, 1]
+          }
+        ]
+      }
+    ],
+    "place": {
+      "box": "chain"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/place/box",
+        "message": "a row of tiles that show their dots"
+      }
+    ]
+  }
+}

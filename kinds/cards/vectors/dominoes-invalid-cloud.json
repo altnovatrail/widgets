@@ -1,0 +1,36 @@
+{
+  "description": "A goal of a cloud whose total the clouds cannot make up: 9 dots left under two clouds that hide as many.",
+  "scene": {
+    "groups": [
+      {
+        "id": "tiles",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": ["cloud", 2]
+          },
+          {
+            "id": "t2",
+            "tile": [3, "cloud"]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "cloud",
+      "total": 14,
+      "same": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "a total the clouds make up, 0 to 6 dots under each"
+      }
+    ]
+  }
+}

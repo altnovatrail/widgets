@@ -1,0 +1,151 @@
+{
+  "description": "A task on one's own in the lesson on dominoes, dominoes-gap-of-three, where a tap may lay a tile in the gap: D 3|2 laid as it lies fills it.",
+  "scene": {
+    "groups": [
+      {
+        "id": "chain",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [5, 3]
+          },
+          {
+            "id": "gap",
+            "tile": ["?", "?"]
+          },
+          {
+            "id": "t3",
+            "tile": [2, 4]
+          }
+        ]
+      },
+      {
+        "id": "options",
+        "cards": [
+          {
+            "id": "A",
+            "tile": [5, 2]
+          },
+          {
+            "id": "B",
+            "tile": [3, 4]
+          },
+          {
+            "id": "C",
+            "tile": [3, 6]
+          },
+          {
+            "id": "D",
+            "tile": [3, 2]
+          },
+          {
+            "id": "E",
+            "tile": [1, 2]
+          }
+        ]
+      }
+    ],
+    "place": {
+      "box": "options"
+    },
+    "goal": {
+      "domino": "fits"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "place": {
+            "at": "gap",
+            "card": "A"
+          }
+        },
+        "state": {
+          "chosen": [],
+          "laid": {
+            "gap": {
+              "card": "A",
+              "turned": false
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "place": {
+            "at": "gap",
+            "card": "D"
+          }
+        },
+        "state": {
+          "chosen": [],
+          "laid": {
+            "gap": {
+              "card": "D",
+              "turned": false
+            }
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "turn": {
+            "at": "gap"
+          }
+        },
+        "state": {
+          "chosen": [],
+          "laid": {
+            "gap": {
+              "card": "D",
+              "turned": true
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["D"],
+    "asks": "parts",
+    "witness": {
+      "gap": "gap",
+      "left": 3,
+      "right": 2,
+      "rows": [
+        {
+          "card": "A",
+          "fits": false
+        },
+        {
+          "card": "B",
+          "fits": false
+        },
+        {
+          "card": "C",
+          "fits": false
+        },
+        {
+          "card": "D",
+          "fits": true
+        },
+        {
+          "card": "E",
+          "fits": false
+        }
+      ]
+    }
+  }
+}

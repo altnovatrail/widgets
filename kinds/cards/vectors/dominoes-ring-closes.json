@@ -1,0 +1,49 @@
+{
+  "description": "dominoes-ring-closes: the ring 2|5, 5|3, 3|6, 6|?, clockwise from the top-left corner; the ring closes, so the ? touches the 2 of the first tile: 2.",
+  "scene": {
+    "groups": [
+      {
+        "id": "ring",
+        "layout": "ring",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [2, 5]
+          },
+          {
+            "id": "t2",
+            "tile": [5, 3]
+          },
+          {
+            "id": "t3",
+            "tile": [3, 6]
+          },
+          {
+            "id": "t4",
+            "tile": [6, "?"]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "half"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "half": "half:t4:2",
+      "touches": "half:t1:1",
+      "dots": 2
+    }
+  }
+}

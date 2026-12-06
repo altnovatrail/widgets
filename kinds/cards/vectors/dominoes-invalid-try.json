@@ -1,0 +1,70 @@
+{
+  "description": "Options that try what the kind refuses: a tile of the chain, a tile tried twice, and a tile tried where a tap lays one.",
+  "scene": {
+    "groups": [
+      {
+        "id": "chain",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [1, 2]
+          },
+          {
+            "id": "gap",
+            "tile": ["?", "?"]
+          },
+          {
+            "id": "t3",
+            "tile": [3, 4]
+          }
+        ]
+      },
+      {
+        "id": "options",
+        "cards": [
+          {
+            "id": "A",
+            "tile": [2, 3]
+          },
+          {
+            "id": "B",
+            "tile": [1, 1]
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "x",
+        "label": "x",
+        "try": "t1"
+      },
+      {
+        "id": "y",
+        "label": "y",
+        "try": "A"
+      },
+      {
+        "id": "z",
+        "label": "z",
+        "try": "A"
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options/0/try",
+        "message": "a tile of a row of tiles that show their dots"
+      },
+      {
+        "path": "/options/2/try",
+        "message": "a tile one option tries"
+      }
+    ]
+  }
+}

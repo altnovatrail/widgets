@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R105.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R106.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2285,3 +2285,21 @@
 - the handles of moves on the balances now — their panel and taps come with the rows of shapes and numbers.
 
 — *Consequence:* `kinds/balance/balance.handles.json`; `kinds/balance/kind.test.ts`; `drawing/balance/handles.ts`; `drawing/balance/handles.test.ts`; `drawing/balance/answer.ts`; `drawing/balance/answer.test.ts`; `drawing/balance/showing.ts`; `drawing/balance/widget.ts`; `drawing/balance/widget.test.ts`; `drawing/balance/balanceDrawing.ts`; `drawing/balance/style.css`; `template/balance.engines.test.ts`; `docs/architecture.md`.
+## Tiles of `cards`
+
+**R105. A card of `cards` may be a domino tile, `"tile": [2, 5]`, each half 0 to 6 dots, `"?"` or `"cloud"`, its halves the parts `half:<card>:1` and `:2`; a group of tiles lays them in a `row`, upright or flat, a `chain` of 2 to 6 or a `ring` of 3 to 6, each pair of neighbours a joint, `join:<a>:<b>`, a ring's last tile joined to its first; a tile of two halves of "?" in a chain or a ring is a gap. A ring's tiles go round it in the scene's order, clockwise from the top-left corner, each tile's first half the one met first, so a ring is a chain with one joint more and the drawing alone lays its sides. A scene's `place {box}` lets a tap lay a tile of that row in a gap as it lies, `place {at, card}`, and turn it, `turn {at}`, the state's `laid`; an option may try a tile, `try {card}`, the state's `tried`, laid faded the way round it meets the gap's left and ringing each joint that breaks, never an answer. The goals of tiles, `{"domino": …}`, are read off the scene with no search: `most`, `fewest`, `odd-total` and `fits`, whose key is the tiles' IDs, `half` and `cloud`, whose key is a whole number. The schema is 1.2.**
+
+- **Clouds.** A cloud's goal names the total of every tile of its range; where two clouds or more hide dots, on one tile or on several, it says `"same": true`, and the dots under one are the total less the dots in sight, shared among the clouds; a scene whose clouds no whole number from 0 to 6 makes up is refused, and a "?" beside the clouds.
+- **The gap's answer by taps.** `fits` is met by its one tile laid in the gap the right way round, so the lesson's step 4 meets it by the state it expects; where no tile lies in the gap, by that tile chosen, and never by a choice beside a wrong tile in the gap; a scene of taps whose answer neither can hold is refused.
+
+— *Why:* spec's brief of the lesson on dominoes asks the tile as a card, its halves and joints as parts, the layouts row, chain and ring, `place`, `turn` and `try` and the goals of tiles, and the topic's 20 tasks ask each: a ring that closes, two clouds on two tiles, a gap of a ring. The tasks' pictures go round a ring clockwise from its top-left corner, each tile's second half touching the next one's first, so the scene's order is the ring's and its closing joint the only thing a chain lacks. A tried tile is a supposition, as `line`'s is, so the protocol's view and the format's step stay as they are; a try an option names keeps the graph bounded, as a count does. Six tiles at halves of 24 CSS px fill a phone's sheet.
+
+— *Rejected:*
+- a ring by its sides, as the tasks' words list them — the corners' halves twice, and a half the drawing would have to tell from its twin;
+- one cloud to a goal — two tasks hide two halves;
+- a try of any tile — a state the scene lays no option for, and a graph without a bound;
+- `try` beside `place` — two tiles in one gap;
+- the joints a tile tried rings as a verdict — a supposition breaks, a child is never judged by it;
+- tiles on `line` — a tile has two halves and turns, and a third of the tasks compare tiles apart.
+
+— *Consequence:* `kinds/cards/scene.ts`; `kinds/cards/tiles.ts`; `kinds/cards/tiles.test.ts`; `kinds/cards/counts.ts`; `kinds/cards/goal.ts`; `kinds/cards/kind.ts`; `kinds/cards/parts.ts`; `kinds/cards/schema.ts`; `kinds/cards/cards.schema.json`; `kinds/cards/vectors/dominoes-*.json`; `kinds/cards/vectors/lesson-dominoes-*.json`; `drawing/cards/sample.ts`; `drawing/cards/showing.ts`; `drawing/cards/layout.test.ts`; `docs/architecture.md`.

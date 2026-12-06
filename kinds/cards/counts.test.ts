@@ -100,7 +100,10 @@ describe("things and counts", () => {
     ).toEqual([
       { path: "/groups/0/holder", message: "a holder of the kind" },
       { path: "/groups/0/cards/0/picture", message: "a picture's name" },
-      { path: "/groups/0/cards/0", message: 'one of the members "text" and "picture"' },
+      {
+        path: "/groups/0/cards/0",
+        message: 'at most one of the members "text", "picture" and "tile"',
+      },
     ]);
     expect(
       errorsOf({

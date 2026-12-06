@@ -1,0 +1,77 @@
+{
+  "description": "The box of the lesson on dominoes: the riddle's snake and Pip's tiles again, for the pen; B, turned round.",
+  "scene": {
+    "groups": [
+      {
+        "id": "snake",
+        "layout": "chain",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [1, 4]
+          },
+          {
+            "id": "gap",
+            "tile": ["?", "?"]
+          },
+          {
+            "id": "t3",
+            "tile": [3, 6]
+          }
+        ]
+      },
+      {
+        "id": "pip",
+        "cards": [
+          {
+            "id": "A",
+            "tile": [4, 1]
+          },
+          {
+            "id": "B",
+            "tile": [3, 4]
+          },
+          {
+            "id": "C",
+            "tile": [6, 3]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "fits"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["B"],
+    "asks": "parts",
+    "witness": {
+      "gap": "gap",
+      "left": 4,
+      "right": 3,
+      "rows": [
+        {
+          "card": "A",
+          "fits": false
+        },
+        {
+          "card": "B",
+          "fits": true,
+          "turned": true
+        },
+        {
+          "card": "C",
+          "fits": false
+        }
+      ]
+    }
+  }
+}

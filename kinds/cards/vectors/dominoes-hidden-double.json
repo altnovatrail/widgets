@@ -1,0 +1,47 @@
+{
+  "description": "dominoes-hidden-double: the tiles 3|5, 2|6, cloud|cloud, 20 dots in all, each cloud as many; 16 in sight, so each cloud hides 2.",
+  "scene": {
+    "groups": [
+      {
+        "id": "tiles",
+        "cards": [
+          {
+            "id": "t1",
+            "tile": [3, 5]
+          },
+          {
+            "id": "t2",
+            "tile": [2, 6]
+          },
+          {
+            "id": "t3",
+            "tile": ["cloud", "cloud"]
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "domino": "cloud",
+      "total": 20,
+      "same": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "seen": 16,
+      "total": 20,
+      "clouds": ["half:t3:1", "half:t3:2"],
+      "dots": 2
+    }
+  }
+}

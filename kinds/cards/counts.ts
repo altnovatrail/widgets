@@ -97,8 +97,21 @@ function named(
   };
 }
 
+/**
+ * The option that names a whole number answer, where options name numbers, as Pip's numbers for
+ * the pen: one of them must; none where no option names a number.
+ */
+export function numberOption(
+  scene: Scene,
+  value: number,
+): { readonly option: string | null } | { readonly refused: string } {
+  const numbers = scene.options.filter((o) => o.names !== null && "number" in o.names);
+  if (numbers.length === 0) return { option: null };
+  return named(numbers, (o) => o.names !== null && "number" in o.names && o.names.number === value);
+}
+
 /** The ones whose count is the greatest, or the least, of those counted. */
-function extremes<T>(counted: readonly (readonly [T, number])[], most: boolean): T[] {
+export function extremes<T>(counted: readonly (readonly [T, number])[], most: boolean): T[] {
   const counts = counted.map(([, n]) => n);
   const best = most ? Math.max(...counts) : Math.min(...counts);
   return counted.filter(([, n]) => n === best).map(([id]) => id);
@@ -133,17 +146,10 @@ export function tally(scene: Scene, counts: Counts, among: readonly string[]): T
       value = counted.length;
       witness = { cards: ids(counted) };
     }
-    const numbers = scene.options.filter((o) => o.names !== null && "number" in o.names);
-    if (numbers.length > 0) {
-      const found = named(
-        numbers,
-        (o) => o.names !== null && "number" in o.names && o.names.number === value,
-      );
-      if ("refused" in found) return found;
-      witness = { ...witness, option: found.option };
-    }
-    const option = typeof witness.option === "string" ? witness.option : null;
-    return { parts: ids(counted).sort(byCodeUnits), value, option, witness };
+    const found = numberOption(scene, value);
+    if ("refused" in found) return found;
+    if (found.option !== null) witness = { ...witness, option: found.option };
+    return { parts: ids(counted).sort(byCodeUnits), value, option: found.option, witness };
   }
 
   if (counts.form === "most" || counts.form === "fewest") {

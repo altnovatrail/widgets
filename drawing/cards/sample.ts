@@ -38,16 +38,16 @@ const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
  * The members of a scene's parts that the panel does not draw or play yet, by the part that gives
  * them: until it does, the engines, the sample and the handles' tests leave out every vector whose
  * scene gives one; `just look` and the author's page still lay such a vector, as the panel draws
- * the rest. Every list is empty once the panel draws things, holders and counts.
+ * the rest. Every list is empty once the panel draws things, holders, counts and tiles.
  */
 export const UNDRAWN: Readonly<
   Record<"card" | "group" | "option" | "choose" | "goal", readonly string[]>
 > = {
-  card: ["picture"],
-  group: ["holder"],
-  option: ["number", "groups", "sign", "values", "count"],
+  card: ["picture", "tile"],
+  group: ["holder", "layout", "upright"],
+  option: ["number", "groups", "sign", "values", "count", "try"],
   choose: ["number", "options"],
-  goal: [...countForms],
+  goal: [...countForms, "domino"],
 };
 
 /** Whether the panel draws every member the vector's scene gives. */
