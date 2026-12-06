@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/logic/1.2/logic.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/logic/1.3/logic.schema.json",
   "title": "A scene of the widget kind logic",
-  "description": "Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; Pip's box, with the words of its options \"It cannot be told\" and \"Nobody\" or \"Nothing\"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name's place, its answer the core of constraints'. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; Pip's box, with the words of its options \"It cannot be told\" and \"Nobody\" or \"Nothing\"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name's place, its answer the core of constraints'. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "who": {
@@ -17,7 +17,7 @@
       "maxItems": 4
     },
     "what": {
-      "description": "The things, as many as the names, in the order the table lays them along its top; or a row of places, as many as the names, where next to and an end mean something.",
+      "description": "The things, as many as the names, in the order the table lays them along its top; cards of creatures by their signs; or a row of places, as many as the names, where next to and an end mean something.",
       "oneOf": [
         {
           "description": "The things.",
@@ -221,6 +221,38 @@
           "required": [
             "row"
           ]
+        },
+        {
+          "description": "Cards of creatures, the cards of the kind cards labelled by names, each giving a value to every sign the scene names: the clues on them are \"has\", \"not\" and \"signs\", a condition of signs its card meets, and its goal \"whose\" or \"what\".",
+          "type": "object",
+          "properties": {
+            "signs": {
+              "description": "The signs the cards give values to, each with its values, as the kind cards names them: a colour, a pattern, eyes, horns, a hat, legs, a tail.",
+              "type": "array",
+              "items": {
+                "description": "A sign.",
+                "$ref": "#/$defs/sign",
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 10
+            },
+            "cards": {
+              "description": "The cards, as many as the names, 2 to 4, in the order the table lays them along its top.",
+              "type": "array",
+              "items": {
+                "description": "A card.",
+                "$ref": "#/$defs/creature",
+                "unevaluatedProperties": false
+              },
+              "minItems": 2,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "signs",
+            "cards"
+          ]
         }
       ],
       "unevaluatedProperties": false
@@ -239,7 +271,7 @@
       "maxProperties": 4
     },
     "clues": {
-      "description": "The clues of the statement, 1 to 4, in its order, each by an ID of its own: on a table, the name has the thing, or has it not; on a row, the name lives at one of the places or at none, next to another name or not.",
+      "description": "The clues of the statement, 1 to 4, in its order, each by an ID of its own: on a table, the name has the thing, or has it not; on cards, also a card whose signs meet a condition; on a row, the name lives at one of the places or at none, next to another name or not.",
       "type": "array",
       "items": {
         "description": "A clue.",
@@ -394,6 +426,30 @@
               "id",
               "who",
               "not-next-to"
+            ]
+          },
+          {
+            "description": "On cards of creatures: the name's card meets a condition of its signs.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The clue's ID, which a step of the derivation, the bar and a hint name it by.",
+                "$ref": "#/$defs/clue-id"
+              },
+              "who": {
+                "description": "The name, by its ID.",
+                "$ref": "#/$defs/member-id"
+              },
+              "signs": {
+                "description": "The condition, as the kind cards gives one: a literal, {\"sign\": \"horns\", \"is\": \"no\"}, or literals joined, \"stripes but no tail\" an all of two.",
+                "$ref": "#/$defs/condition",
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "who",
+              "signs"
             ]
           }
         ],
@@ -631,7 +687,7 @@
       }
     },
     {
-      "description": "On a row, its clues and its goal; on a table, its clues, its goal and a box with no card of a number.",
+      "description": "On a row, its clues and its goal; on a table of things or of cards, its clues, its goal and a box with no card of a number.",
       "oneOf": [
         {
           "description": "A row of places, with the clues and the goal of a row.",
@@ -639,16 +695,37 @@
             "what": {
               "description": "A row.",
               "not": {
-                "description": "Things.",
-                "type": "array"
+                "description": "Things or cards.",
+                "anyOf": [
+                  {
+                    "description": "Things.",
+                    "type": "array"
+                  },
+                  {
+                    "description": "Cards.",
+                    "anyOf": [
+                      {
+                        "description": "\"cards\".",
+                        "properties": {
+                          "cards": {
+                            "description": "The member cards."
+                          }
+                        },
+                        "required": [
+                          "cards"
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             },
             "clues": {
-              "description": "No clue of a table.",
+              "description": "No clue of a table or of cards.",
               "items": {
                 "description": "A clue.",
                 "not": {
-                  "description": "A clue of a table.",
+                  "description": "A clue of a table or of cards.",
                   "anyOf": [
                     {
                       "description": "\"has\".",
@@ -670,6 +747,17 @@
                       },
                       "required": [
                         "not"
+                      ]
+                    },
+                    {
+                      "description": "\"signs\".",
+                      "properties": {
+                        "signs": {
+                          "description": "The member signs."
+                        }
+                      },
+                      "required": [
+                        "signs"
                       ]
                     }
                   ]
@@ -725,11 +813,152 @@
               "type": "array"
             },
             "clues": {
-              "description": "No clue of a row.",
+              "description": "No clue of other forms.",
               "items": {
                 "description": "A clue.",
                 "not": {
-                  "description": "A clue of a row.",
+                  "description": "A clue of another form.",
+                  "anyOf": [
+                    {
+                      "description": "\"at\".",
+                      "properties": {
+                        "at": {
+                          "description": "The member at."
+                        }
+                      },
+                      "required": [
+                        "at"
+                      ]
+                    },
+                    {
+                      "description": "\"not-at\".",
+                      "properties": {
+                        "not-at": {
+                          "description": "The member not-at."
+                        }
+                      },
+                      "required": [
+                        "not-at"
+                      ]
+                    },
+                    {
+                      "description": "\"next-to\".",
+                      "properties": {
+                        "next-to": {
+                          "description": "The member next-to."
+                        }
+                      },
+                      "required": [
+                        "next-to"
+                      ]
+                    },
+                    {
+                      "description": "\"not-next-to\".",
+                      "properties": {
+                        "not-next-to": {
+                          "description": "The member not-next-to."
+                        }
+                      },
+                      "required": [
+                        "not-next-to"
+                      ]
+                    },
+                    {
+                      "description": "\"signs\".",
+                      "properties": {
+                        "signs": {
+                          "description": "The member signs."
+                        }
+                      },
+                      "required": [
+                        "signs"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "goal": {
+              "description": "No goal of a row.",
+              "properties": {
+                "match": {
+                  "description": "A question of a table.",
+                  "not": {
+                    "description": "A question of a row.",
+                    "anyOf": [
+                      {
+                        "description": "\"at\".",
+                        "properties": {
+                          "at": {
+                            "description": "The member at."
+                          }
+                        },
+                        "required": [
+                          "at"
+                        ]
+                      },
+                      {
+                        "description": "\"place-of\".",
+                        "properties": {
+                          "place-of": {
+                            "description": "The member place-of."
+                          }
+                        },
+                        "required": [
+                          "place-of"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              "unevaluatedProperties": false
+            },
+            "box": {
+              "description": "No card of a number.",
+              "items": {
+                "description": "An item.",
+                "not": {
+                  "description": "A card.",
+                  "type": "string",
+                  "pattern": "^[1-9]$"
+                }
+              }
+            }
+          },
+          "required": [
+            "what"
+          ]
+        },
+        {
+          "description": "Cards of creatures, with the clues of a table and of signs, the goal and the box of a table.",
+          "properties": {
+            "what": {
+              "description": "Cards of creatures.",
+              "anyOf": [
+                {
+                  "description": "\"cards\".",
+                  "properties": {
+                    "cards": {
+                      "description": "The member cards."
+                    }
+                  },
+                  "required": [
+                    "cards"
+                  ]
+                }
+              ],
+              "not": {
+                "description": "Things.",
+                "type": "array"
+              }
+            },
+            "clues": {
+              "description": "No clue of other forms.",
+              "items": {
+                "description": "A clue.",
+                "not": {
+                  "description": "A clue of another form.",
                   "anyOf": [
                     {
                       "description": "\"at\".",
@@ -1091,6 +1320,171 @@
       "required": [
         "id",
         "name"
+      ]
+    },
+    "creature": {
+      "description": "A card of a creature: its ID, the name it is labelled by, and the value it gives each sign of the scene, every one.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The card's ID.",
+          "$ref": "#/$defs/member-id"
+        },
+        "name": {
+          "description": "The name the card is labelled by, as \"A\" or \"Zog\", not only spaces.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "\\S"
+        },
+        "signs": {
+          "description": "The value the card gives each sign of the scene, by the sign's ID.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A sign's ID.",
+            "$ref": "#/$defs/sign-id"
+          },
+          "additionalProperties": {
+            "description": "The value's ID.",
+            "$ref": "#/$defs/sign-id"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "signs"
+      ]
+    },
+    "sign-id": {
+      "description": "The ID of a sign, a value or a column, in kebab-case.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,23}$"
+    },
+    "sign": {
+      "description": "A sign, its label and its values.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The sign's ID, each once in the scene.",
+          "$ref": "#/$defs/sign-id"
+        },
+        "label": {
+          "description": "The sign's name, as colour.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "values": {
+          "description": "The values a card may give the sign.",
+          "type": "array",
+          "items": {
+            "description": "A value.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The value's ID, each once in its sign.",
+                "$ref": "#/$defs/sign-id"
+              },
+              "label": {
+                "description": "The value's words, as blue or two eyes.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "values"
+      ]
+    },
+    "condition": {
+      "description": "A condition of signs: a sign has a value, or any other; or conditions joined, all of them or any.",
+      "type": "object",
+      "oneOf": [
+        {
+          "description": "A literal that holds where a card gives the sign this value.",
+          "properties": {
+            "sign": {
+              "description": "The sign, by its ID.",
+              "$ref": "#/$defs/sign-id"
+            },
+            "is": {
+              "description": "The value, by its ID.",
+              "$ref": "#/$defs/sign-id"
+            }
+          },
+          "required": [
+            "sign",
+            "is"
+          ]
+        },
+        {
+          "description": "A literal that holds where a card gives the sign any value but this one.",
+          "properties": {
+            "sign": {
+              "description": "The sign, by its ID.",
+              "$ref": "#/$defs/sign-id"
+            },
+            "not": {
+              "description": "The value, by its ID.",
+              "$ref": "#/$defs/sign-id"
+            }
+          },
+          "required": [
+            "sign",
+            "not"
+          ]
+        },
+        {
+          "description": "Every condition holds.",
+          "properties": {
+            "all": {
+              "description": "The conditions joined.",
+              "type": "array",
+              "items": {
+                "description": "A condition.",
+                "$ref": "#/$defs/condition",
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "all"
+          ]
+        },
+        {
+          "description": "At least one condition holds.",
+          "properties": {
+            "any": {
+              "description": "The conditions joined.",
+              "type": "array",
+              "items": {
+                "description": "A condition.",
+                "$ref": "#/$defs/condition",
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "any"
+          ]
+        }
       ]
     },
     "thing": {

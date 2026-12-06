@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R127.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R128.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2756,3 +2756,22 @@
 - the test of spec's example loosened to the handles both have — a handle changed in either would drift unseen.
 
 — *Consequence:* `kinds/cards/cards.handles.json`; `kinds/cards/kind.test.ts`; `kinds/cards/vectors/lesson-count-recog.json`; `drawing/cards/handles.ts`; `drawing/cards/handles.test.ts`; `drawing/cards/showing.ts`; `drawing/cards/showing.test.ts`; `drawing/cards/cardsDrawing.ts`; `drawing/cards/style.css`; `drawing/handles.fixture.ts`; `template/cards-count-objects.engines.test.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## Cards of creatures of `logic`
+
+**R127. `what` of `logic` may be cards of creatures, `{"signs": […], "cards": […]}`: the signs as `cards` names them, read by its `readSigns`, and each card an ID by `logic`'s rule, the name it is labelled by and a value for every sign, read by `cards`' `readSignValues`. Beside `has` and `not` a card, a clue may be `signs`, a condition of `cards` — a literal, or literals joined by `all` or `any` —, read by `cards`' `readCondition` and made `line`'s clue `at` over the cards that meet it, by `cards`' `holds`, so the core's `in`; a condition no card meets is refused. A row's clues stand on no cards, and a clue of signs on no things and no row. The goal, the box, the moves, the state and the supposition are a table's. The schema is 1.3, the definitions of a sign's ID, a sign and a condition `cards`' own, `signIdSchema`, `signSchema` and `conditionSchema` of `kinds/cards/schema.ts`, under `logic`'s names.**
+
+- **A clue of two signs.** "Ugo's creature has stripes but no tail" is one clue, an `all` of two literals, so the derivation takes Mip and Fen from Ugo in one step that names it, as the task's solution reads it; a scene may still write two clues.
+- **A card's name.** A card is labelled by a name, "A" or "Zog", which its ID, kebab-case as every member's, does not give: the name is a member of the card, as a name of `who` has one.
+
+— *Why:* spec's brief of the lesson who has what asks the topic's creatures as cards of `cards` with their signs, reused, and a clue of a sign as the core's `in` over the cards that meet it. Reading them by `cards`' own code and schema keeps one meaning of a sign, a value and a condition, so a creature drawn on `cards` and on `logic` is one card. A clue's form names one member beside `id` and `who`, so the condition stands under one member, `signs`, as `cards`' goal of a condition does; a literal set out in the clue would take `not`, which on a table is the clue "has no thing". As `in` the clue is `line`'s `at` over places, so the problem, the meeting of a filled state, the derivation and the supposition read it with no code of their own. A condition no card meets would leave its name no card, so the scene is refused at the clue rather than as clues no match fits.
+
+— *Rejected:*
+- a clue only a literal, "stripes but no tail" two clues — the derivation would take Ugo's cards in two steps where the task's solution takes them in one;
+- the literal set out in the clue, `{"who": "ugo", "sign": "tail", "is": "no"}` — the member `not` of a literal would be the clue "has no thing" on a table;
+- the member named `sign` holding a condition — `{"sign": {"sign": "hat", …}}` reads one word for two things;
+- the creatures as things of `line`'s looks with signs of their own — a second meaning of a sign beside `cards`' and a second drawing of a creature;
+- a card of `cards` as it is, with its ID of a part, "A" — a member's ID of `logic` is kebab-case and lower case, and its parts are built from it;
+- the condition kept in the scene for the drawing — the clues are the statement's words, which the panel does not draw.
+
+— *Consequence:* `kinds/logic/scene.ts`; `kinds/logic/schema.ts`; `kinds/logic/logic.schema.json`; `kinds/logic/creatures.test.ts`; `kinds/logic/kind.test.ts`; `kinds/logic/vectors/who-has-what-creature-*.json`; `kinds/logic/vectors/logic-cards-*.json`; `kinds/cards/scene.ts`; `kinds/cards/schema.ts`; `kinds/cards/counts.ts`; `docs/architecture.md`.

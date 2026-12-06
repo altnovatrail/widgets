@@ -159,7 +159,7 @@ describe("the reading", () => {
     );
     expect(errorsOf(null)).toEqual([{ path: "", message: "an object" }]);
     expect(errorsOf({ ...key, what: "drum" })).toEqual([
-      { path: "/what", message: "an array of things, or a row of places" },
+      { path: "/what", message: "an array of things, a row of places, or cards of creatures" },
     ]);
   });
 

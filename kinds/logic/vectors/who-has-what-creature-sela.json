@@ -1,0 +1,364 @@
+{
+  "description": "The task who-has-what-creature-sela: Sela, Ugo and Hoa each drew one of three purple creatures labelled by their names, Mip with three eyes, stripes and a tail, Rok with one eye, stripes and no tail, Fen with one eye, spots and a tail; Ugo's has stripes but no tail, one clue of two signs, Hoa's one eye. The goal asks which Sela drew, Mip, the box the task's options in their order with \"None of them\" its words of none; the line of pairs a slot beside each name. A tap on Rok meets nothing, on Mip the goal; each name's card put in its slot meets it too, every clue held, a card no clue allows in Ugo's slot leaves it unmet, and the words of none go in no slot.",
+  "scene": {
+    "who": [
+      {
+        "id": "sela",
+        "name": "Sela"
+      },
+      {
+        "id": "ugo",
+        "name": "Ugo"
+      },
+      {
+        "id": "hoa",
+        "name": "Hoa"
+      }
+    ],
+    "what": {
+      "signs": [
+        {
+          "id": "colour",
+          "label": "colour",
+          "values": [
+            {
+              "id": "purple",
+              "label": "purple"
+            }
+          ]
+        },
+        {
+          "id": "pattern",
+          "label": "pattern",
+          "values": [
+            {
+              "id": "plain",
+              "label": "plain"
+            },
+            {
+              "id": "stripes",
+              "label": "stripes"
+            },
+            {
+              "id": "spots",
+              "label": "spots"
+            }
+          ]
+        },
+        {
+          "id": "eyes",
+          "label": "eyes",
+          "values": [
+            {
+              "id": "1",
+              "label": "one eye"
+            },
+            {
+              "id": "2",
+              "label": "two eyes"
+            },
+            {
+              "id": "3",
+              "label": "three eyes"
+            }
+          ]
+        },
+        {
+          "id": "horns",
+          "label": "horns",
+          "values": [
+            {
+              "id": "no",
+              "label": "no horns"
+            },
+            {
+              "id": "yes",
+              "label": "horns"
+            }
+          ]
+        },
+        {
+          "id": "hat",
+          "label": "hat",
+          "values": [
+            {
+              "id": "no",
+              "label": "no hat"
+            },
+            {
+              "id": "yes",
+              "label": "a hat"
+            }
+          ]
+        },
+        {
+          "id": "legs",
+          "label": "legs",
+          "values": [
+            {
+              "id": "2",
+              "label": "two legs"
+            },
+            {
+              "id": "4",
+              "label": "four legs"
+            }
+          ]
+        },
+        {
+          "id": "tail",
+          "label": "tail",
+          "values": [
+            {
+              "id": "no",
+              "label": "no tail"
+            },
+            {
+              "id": "yes",
+              "label": "a tail"
+            }
+          ]
+        }
+      ],
+      "cards": [
+        {
+          "id": "mip",
+          "name": "Mip",
+          "signs": {
+            "colour": "purple",
+            "pattern": "stripes",
+            "eyes": "3",
+            "horns": "no",
+            "hat": "no",
+            "legs": "2",
+            "tail": "yes"
+          }
+        },
+        {
+          "id": "rok",
+          "name": "Rok",
+          "signs": {
+            "colour": "purple",
+            "pattern": "stripes",
+            "eyes": "1",
+            "horns": "no",
+            "hat": "no",
+            "legs": "2",
+            "tail": "no"
+          }
+        },
+        {
+          "id": "fen",
+          "name": "Fen",
+          "signs": {
+            "colour": "purple",
+            "pattern": "spots",
+            "eyes": "1",
+            "horns": "no",
+            "hat": "no",
+            "legs": "2",
+            "tail": "yes"
+          }
+        }
+      ]
+    },
+    "clues": [
+      {
+        "id": "ugo-stripes-no-tail",
+        "who": "ugo",
+        "signs": {
+          "all": [
+            {
+              "sign": "pattern",
+              "is": "stripes"
+            },
+            {
+              "sign": "tail",
+              "is": "no"
+            }
+          ]
+        }
+      },
+      {
+        "id": "hoa-one-eye",
+        "who": "hoa",
+        "signs": {
+          "sign": "eyes",
+          "is": "1"
+        }
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "None of them"
+    },
+    "box": ["fen", "rok", "none", "mip", "untold"],
+    "operations": {
+      "fill": {
+        "into": "who"
+      }
+    },
+    "goal": {
+      "match": {
+        "what": "sela"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pairs": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "rok"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": "rok"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "mip"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": "mip"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "ugo",
+            "thing": "fen"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ugo": "fen"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "sela",
+            "thing": "mip"
+          }
+        },
+        "state": {
+          "pairs": {
+            "sela": "mip",
+            "ugo": "fen"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "hoa",
+            "thing": "rok"
+          }
+        },
+        "state": {
+          "pairs": {
+            "hoa": "rok",
+            "sela": "mip",
+            "ugo": "fen"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "ugo",
+            "thing": "rok"
+          }
+        },
+        "state": {
+          "pairs": {
+            "sela": "mip",
+            "ugo": "rok"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "hoa",
+            "thing": "fen"
+          }
+        },
+        "state": {
+          "pairs": {
+            "hoa": "fen",
+            "sela": "mip",
+            "ugo": "rok"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "hoa",
+            "thing": "none"
+          }
+        },
+        "refused": "untold"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-mip"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "ugo",
+          "lost": ["mip", "fen"],
+          "left": ["rok"],
+          "by": ["ugo-stripes-no-tail"]
+        },
+        {
+          "name": "sela",
+          "lost": ["rok"],
+          "left": ["mip", "fen"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "hoa",
+          "lost": ["mip", "rok"],
+          "left": ["fen"],
+          "by": ["hoa-one-eye", "one-each"]
+        },
+        {
+          "name": "sela",
+          "lost": ["fen"],
+          "left": ["mip"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

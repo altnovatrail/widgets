@@ -54,29 +54,43 @@ const groupIds = (description: string): Schema => ({
   uniqueItems: true,
 });
 
-const sign = (description: string): Schema => ({ description, $ref: "#/$defs/name" });
+/**
+ * The names under $defs of a sign's and a value's ID and of a condition, so that a kind whose
+ * scene holds cards of signs, as logic's, takes the definitions under names of its own.
+ */
+export interface SignDefs {
+  readonly name: string;
+  readonly condition: string;
+}
+
+const cardsDefs: SignDefs = { name: "name", condition: "condition" };
+
+const sign = (description: string, defs = cardsDefs): Schema => ({
+  description,
+  $ref: `#/$defs/${defs.name}`,
+});
 
 /** A sign and one of its values, as a literal of a condition and a column of the table give them. */
-const literal = (what: string): Schema[] => [
+const literal = (what: string, defs = cardsDefs): Schema[] => [
   {
     description: `${what} where a card gives the sign this value.`,
     properties: {
-      sign: sign("The sign, by its ID."),
-      is: { description: "The value, by its ID.", $ref: "#/$defs/name" },
+      sign: sign("The sign, by its ID.", defs),
+      is: sign("The value, by its ID.", defs),
     },
     required: ["sign", "is"],
   },
   {
     description: `${what} where a card gives the sign any value but this one.`,
     properties: {
-      sign: sign("The sign, by its ID."),
-      not: { description: "The value, by its ID.", $ref: "#/$defs/name" },
+      sign: sign("The sign, by its ID.", defs),
+      not: sign("The value, by its ID.", defs),
     },
     required: ["sign", "not"],
   },
 ];
 
-const joined = (join: "all" | "any", description: string): Schema => ({
+const joined = (join: "all" | "any", description: string, defs: SignDefs): Schema => ({
   description,
   properties: {
     [join]: {
@@ -84,7 +98,7 @@ const joined = (join: "all" | "any", description: string): Schema => ({
       type: "array",
       items: {
         description: "A condition.",
-        $ref: "#/$defs/condition",
+        $ref: `#/$defs/${defs.condition}`,
         unevaluatedProperties: false,
       },
       minItems: 1,
@@ -92,6 +106,52 @@ const joined = (join: "all" | "any", description: string): Schema => ({
     },
   },
   required: [join],
+});
+
+/** The definition of a sign ID, of a value's too: kebab-case, with no colon. */
+export const signIdSchema: Schema = {
+  description: "The ID of a sign, a value or a column, in kebab-case.",
+  type: "string",
+  pattern: nameId.source,
+};
+
+/** The definition of a sign, its label and its values. */
+export const signSchema = (defs = cardsDefs): Schema => ({
+  description: "A sign, its label and its values.",
+  type: "object",
+  properties: {
+    id: sign("The sign's ID, each once in the scene.", defs),
+    label: label("The sign's name, as colour."),
+    values: {
+      description: "The values a card may give the sign.",
+      type: "array",
+      items: {
+        description: "A value.",
+        type: "object",
+        properties: {
+          id: sign("The value's ID, each once in its sign.", defs),
+          label: label("The value's words, as blue or two eyes."),
+        },
+        required: ["id", "label"],
+        unevaluatedProperties: false,
+      },
+      minItems: 1,
+      maxItems: maxValues,
+    },
+  },
+  required: ["id", "label", "values"],
+});
+
+/** The definition of a condition of signs, literals joined by all or any. */
+export const conditionSchema = (defs = cardsDefs): Schema => ({
+  description:
+    "A condition of signs: a sign has a value, or any other; or conditions joined, all of them or any.",
+  type: "object",
+  oneOf: [
+    ...literal("A literal that holds", defs),
+    joined("all", "Every condition holds.", defs),
+    joined("any", "At least one condition holds.", defs),
+  ],
 });
 
 /** A member present, named under properties beside required, as a strict validator asks. */
@@ -442,36 +502,8 @@ export function cardsSchema(): Schema {
         type: "string",
         pattern: partId.source,
       },
-      name: {
-        description: "The ID of a sign, a value or a column, in kebab-case.",
-        type: "string",
-        pattern: nameId.source,
-      },
-      sign: {
-        description: "A sign, its label and its values.",
-        type: "object",
-        properties: {
-          id: { description: "The sign's ID, each once in the scene.", $ref: "#/$defs/name" },
-          label: label("The sign's name, as colour."),
-          values: {
-            description: "The values a card may give the sign.",
-            type: "array",
-            items: {
-              description: "A value.",
-              type: "object",
-              properties: {
-                id: { description: "The value's ID, each once in its sign.", $ref: "#/$defs/name" },
-                label: label("The value's words, as blue or two eyes."),
-              },
-              required: ["id", "label"],
-              unevaluatedProperties: false,
-            },
-            minItems: 1,
-            maxItems: maxValues,
-          },
-        },
-        required: ["id", "label", "values"],
-      },
+      name: signIdSchema,
+      sign: signSchema(),
       half: {
         description:
           "A half of a tile: its dots, 0 for a blank half, or hidden, as ? or under a cloud.",
@@ -607,16 +639,7 @@ export function cardsSchema(): Schema {
           ),
         ],
       },
-      condition: {
-        description:
-          "A condition of signs: a sign has a value, or any other; or conditions joined, all of them or any.",
-        type: "object",
-        oneOf: [
-          ...literal("A literal that holds"),
-          joined("all", "Every condition holds."),
-          joined("any", "At least one condition holds."),
-        ],
-      },
+      condition: conditionSchema(),
       count: {
         description:
           "A count laid on the cards of every group: running numbers on each card that meets the condition of, every card where left out; or, by kinds, on the first card of each value of the sign among them, the others of that value faded.",

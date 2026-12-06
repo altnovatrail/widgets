@@ -1,0 +1,125 @@
+{
+  "description": "Cards of creatures the schema takes and the kind refuses: a sign named twice, a card that leaves a sign out and one that gives a sign the scene lacks; the clues are not read while the cards are refused.",
+  "scene": {
+    "who": [
+      {
+        "id": "ana",
+        "name": "Ana"
+      },
+      {
+        "id": "ben",
+        "name": "Ben"
+      }
+    ],
+    "what": {
+      "signs": [
+        {
+          "id": "horns",
+          "label": "horns",
+          "values": [
+            {
+              "id": "no",
+              "label": "no horns"
+            },
+            {
+              "id": "yes",
+              "label": "horns"
+            }
+          ]
+        },
+        {
+          "id": "horns",
+          "label": "horns",
+          "values": [
+            {
+              "id": "no",
+              "label": "no horns"
+            },
+            {
+              "id": "yes",
+              "label": "horns"
+            }
+          ]
+        },
+        {
+          "id": "hat",
+          "label": "hat",
+          "values": [
+            {
+              "id": "no",
+              "label": "no hat"
+            },
+            {
+              "id": "yes",
+              "label": "a hat"
+            }
+          ]
+        }
+      ],
+      "cards": [
+        {
+          "id": "a",
+          "name": "A",
+          "signs": {
+            "horns": "yes"
+          }
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "signs": {
+            "horns": "no",
+            "hat": "no",
+            "wings": "yes"
+          }
+        }
+      ]
+    },
+    "clues": [
+      {
+        "id": "ana-tail",
+        "who": "ana",
+        "signs": {
+          "sign": "tail",
+          "is": "yes"
+        }
+      },
+      {
+        "id": "ben-hat",
+        "who": "ben",
+        "signs": {
+          "all": [
+            {
+              "sign": "hat",
+              "is": "yes"
+            },
+            {
+              "sign": "horns",
+              "is": "maybe"
+            }
+          ]
+        }
+      }
+    ],
+    "box": ["ana", "ben"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/what/signs/1/id",
+        "message": "this ID is given twice"
+      },
+      {
+        "path": "/what/cards/0/signs",
+        "message": "the sign \"hat\" is missing"
+      },
+      {
+        "path": "/what/cards/1/signs/wings",
+        "message": "no sign of the scene has this ID"
+      }
+    ]
+  }
+}

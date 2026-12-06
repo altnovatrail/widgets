@@ -265,13 +265,18 @@ function ids(
   return ok ? read : undefined;
 }
 
-function readSigns(value: unknown, errors: SceneError[]): Sign[] | undefined {
-  const items = array(value, "/signs", errors, 1, maxSigns);
+/** The signs a scene names, each with its values, at the path given; or undefined with their errors. */
+export function readSigns(
+  value: unknown,
+  errors: SceneError[],
+  path = "/signs",
+): Sign[] | undefined {
+  const items = array(value, path, errors, 1, maxSigns);
   if (items === undefined) return undefined;
   const taken = new Set<string>();
   const signs: Sign[] = [];
   items.forEach((item, i) => {
-    const at = pointer("/signs", i);
+    const at = pointer(path, i);
     const o = object(item, at, errors, ["id", "label", "values"]);
     if (o === undefined) return;
     const id = fresh(o.id, pointer(at, "id"), errors, nameId, "a sign's ID", taken);
@@ -341,35 +346,50 @@ function readCard(
   if ([o.text, o.picture, o.tile].filter((m) => m !== undefined).length > 1) {
     errors.push({ path, message: 'at most one of the members "text", "picture" and "tile"' });
   }
-  const at = pointer(path, "signs");
   // A card of a scene with no signs may leave its own out.
-  const given = o.signs === undefined ? {} : map(o.signs, at, errors);
-  const values = new Map<string, string>();
-  if (given !== undefined && signs !== undefined) {
-    for (const name of Object.keys(given)) {
-      if (!signs.some((sign) => sign.id === name)) {
-        errors.push({ path: pointer(at, name), message: "no sign of the scene has this ID" });
-      }
-    }
-    for (const sign of signs) {
-      if (!Object.hasOwn(given, sign.id)) {
-        errors.push({ path: at, message: `the sign "${sign.id}" is missing` });
-        continue;
-      }
-      const v = signValue(given[sign.id], sign, pointer(at, sign.id), errors);
-      if (v !== undefined) values.set(sign.id, v);
-    }
-  }
+  const given = o.signs === undefined ? {} : o.signs;
+  const values = readSignValues(given, pointer(path, "signs"), errors, signs);
   if (
     id === undefined ||
     text === undefined ||
     picture === undefined ||
     tile === undefined ||
-    given === undefined
+    values === undefined
   ) {
     return undefined;
   }
   return { id, text, picture, tile, signs: values };
+}
+
+/**
+ * The value a card gives each sign of the scene, every one and no other, by the sign's ID; or
+ * undefined where they are no object. A sign left out, one the scene lacks or a value its sign
+ * lacks adds its error, and the map leaves it out.
+ */
+export function readSignValues(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  signs: readonly Sign[] | undefined,
+): Map<string, string> | undefined {
+  const given = map(value, path, errors);
+  if (given === undefined) return undefined;
+  const values = new Map<string, string>();
+  if (signs === undefined) return values;
+  for (const name of Object.keys(given)) {
+    if (!signs.some((sign) => sign.id === name)) {
+      errors.push({ path: pointer(path, name), message: "no sign of the scene has this ID" });
+    }
+  }
+  for (const sign of signs) {
+    if (!Object.hasOwn(given, sign.id)) {
+      errors.push({ path, message: `the sign "${sign.id}" is missing` });
+      continue;
+    }
+    const v = signValue(given[sign.id], sign, pointer(path, sign.id), errors);
+    if (v !== undefined) values.set(sign.id, v);
+  }
+  return values;
 }
 
 /** A tile's two halves, each its dots from 0 to maxDots, or hidden as "?" or "cloud". */
@@ -641,7 +661,12 @@ function readLiteral(
   return has ? { sign: sign.id, is: v } : { sign: sign.id, not: v };
 }
 
-function readCondition(
+/**
+ * A condition of the scene's signs — a literal, or conditions joined by all or any, nested at most
+ * maxDepth deep, the condition given at the depth given, 1 for one of its own —, or undefined with
+ * its errors added.
+ */
+export function readCondition(
   value: unknown,
   path: string,
   errors: SceneError[],

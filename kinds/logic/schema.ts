@@ -6,9 +6,12 @@
 // twice, a clue of a table's form on a row or of a row's on a table, a place past the row, a box of
 // members of both groups or of a member the groups lack, the slots of the box's own group to fill,
 // a goal of a member the groups lack or of the other's form, clues no match fits, and a box that
-// lacks the answer — may still match it.
+// lacks the answer — may still match it. Cards of creatures take the definitions of a sign and of a
+// condition of the kind cards, under names of this schema's own.
 import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
+import { maxSigns } from "../cards/scene.js";
+import { conditionSchema, type SignDefs, signIdSchema, signSchema } from "../cards/schema.js";
 import { clueIdSchema } from "../line/clues.js";
 import { idPattern, lookForms, maxIdLength, maxName, maxWords } from "../line/things.js";
 import {
@@ -20,11 +23,12 @@ import {
   minMembers,
   NONE,
   pictures,
+  rowForms,
   wordIds,
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.2";
+export const version = "1.3";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -36,6 +40,14 @@ type Schema = { readonly [keyword: string]: Json };
 const ref = (description: string, name: string): Schema => ({
   description,
   $ref: `#/$defs/${name}`,
+});
+
+const nameText = (description: string): Schema => ({
+  description,
+  type: "string",
+  minLength: 1,
+  maxLength: maxName,
+  pattern: "\\S",
 });
 
 // The box holds the word where the scene's words name it, and only there.
@@ -104,18 +116,69 @@ const present = (description: string, members: readonly string[]): Schema => ({
   })),
 });
 
-/** The clues and the goal of the form of a row, or of a table, and the cards a table's box lacks. */
+/** The names under $defs of a sign's and a value's ID and of a condition of signs. */
+const signDefs: SignDefs = { name: "sign-id", condition: "condition" };
+
+/** Cards of creatures as what, whose members are its cards. */
+const cardsWhat = (description: string): Schema => ({
+  ...present(description, ["cards"]),
+  not: { description: "Things.", type: "array" },
+});
+
+/** On things or on cards, the table's goal and a box with no card of a number, and no clue of other forms. */
+const tableOf = (description: string, what: Schema, others: readonly string[]): Schema => ({
+  description,
+  properties: {
+    what,
+    clues: {
+      description: "No clue of other forms.",
+      items: { description: "A clue.", not: present("A clue of another form.", others) },
+    },
+    goal: {
+      description: "No goal of a row.",
+      properties: {
+        match: {
+          description: "A question of a table.",
+          not: present("A question of a row.", ["at", "place-of"]),
+        },
+      },
+      unevaluatedProperties: false,
+    },
+    box: {
+      description: "No card of a number.",
+      items: {
+        description: "An item.",
+        not: { description: "A card.", type: "string", pattern: cardPattern.source },
+      },
+    },
+  },
+  required: ["what"],
+});
+
+/**
+ * The clues and the goal of the form of a row, of a table of things or of cards of creatures, and
+ * the cards of numbers a table's box lacks.
+ */
 const rowOrTable: Schema = {
   description:
-    "On a row, its clues and its goal; on a table, its clues, its goal and a box with no card of a number.",
+    "On a row, its clues and its goal; on a table of things or of cards, its clues, its goal and a box with no card of a number.",
   oneOf: [
     {
       description: "A row of places, with the clues and the goal of a row.",
       properties: {
-        what: { description: "A row.", not: { description: "Things.", type: "array" } },
+        what: {
+          description: "A row.",
+          not: {
+            description: "Things or cards.",
+            anyOf: [{ description: "Things.", type: "array" }, present("Cards.", ["cards"])],
+          },
+        },
         clues: {
-          description: "No clue of a table.",
-          items: { description: "A clue.", not: present("A clue of a table.", ["has", "not"]) },
+          description: "No clue of a table or of cards.",
+          items: {
+            description: "A clue.",
+            not: present("A clue of a table or of cards.", ["has", "not", "signs"]),
+          },
         },
         goal: {
           description: "No goal of a table.",
@@ -130,37 +193,16 @@ const rowOrTable: Schema = {
       },
       required: ["what"],
     },
-    {
-      description: "Things, with the clues, the goal and the box of a table.",
-      properties: {
-        what: { description: "Things.", type: "array" },
-        clues: {
-          description: "No clue of a row.",
-          items: {
-            description: "A clue.",
-            not: present("A clue of a row.", ["at", "not-at", "next-to", "not-next-to"]),
-          },
-        },
-        goal: {
-          description: "No goal of a row.",
-          properties: {
-            match: {
-              description: "A question of a table.",
-              not: present("A question of a row.", ["at", "place-of"]),
-            },
-          },
-          unevaluatedProperties: false,
-        },
-        box: {
-          description: "No card of a number.",
-          items: {
-            description: "An item.",
-            not: { description: "A card.", type: "string", pattern: cardPattern.source },
-          },
-        },
-      },
-      required: ["what"],
-    },
+    tableOf(
+      "Things, with the clues, the goal and the box of a table.",
+      { description: "Things.", type: "array" },
+      [...rowForms, "signs"],
+    ),
+    tableOf(
+      "Cards of creatures, with the clues of a table and of signs, the goal and the box of a table.",
+      cardsWhat("Cards of creatures."),
+      rowForms,
+    ),
   ],
 };
 
@@ -196,7 +238,7 @@ export function logicSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind logic",
     description:
-      'Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; Pip\'s box, with the words of its options "It cannot be told" and "Nobody" or "Nothing"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name\'s place, its answer the core of constraints\'. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; Pip\'s box, with the words of its options "It cannot be told" and "Nobody" or "Nothing"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name\'s place, its answer the core of constraints\'. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       who: {
@@ -208,7 +250,7 @@ export function logicSchema(): Schema {
       },
       what: {
         description:
-          "The things, as many as the names, in the order the table lays them along its top; or a row of places, as many as the names, where next to and an end mean something.",
+          "The things, as many as the names, in the order the table lays them along its top; cards of creatures by their signs; or a row of places, as many as the names, where next to and an end mean something.",
         oneOf: [
           {
             description: "The things.",
@@ -244,6 +286,37 @@ export function logicSchema(): Schema {
             },
             required: ["row"],
           },
+          {
+            description:
+              'Cards of creatures, the cards of the kind cards labelled by names, each giving a value to every sign the scene names: the clues on them are "has", "not" and "signs", a condition of signs its card meets, and its goal "whose" or "what".',
+            type: "object",
+            properties: {
+              signs: {
+                description:
+                  "The signs the cards give values to, each with its values, as the kind cards names them: a colour, a pattern, eyes, horns, a hat, legs, a tail.",
+                type: "array",
+                items: {
+                  description: "A sign.",
+                  $ref: "#/$defs/sign",
+                  unevaluatedProperties: false,
+                },
+                minItems: 1,
+                maxItems: maxSigns,
+              },
+              cards: {
+                description: `The cards, as many as the names, ${minMembers} to ${maxMembers}, in the order the table lays them along its top.`,
+                type: "array",
+                items: {
+                  description: "A card.",
+                  $ref: "#/$defs/creature",
+                  unevaluatedProperties: false,
+                },
+                minItems: minMembers,
+                maxItems: maxMembers,
+              },
+            },
+            required: ["signs", "cards"],
+          },
         ],
         unevaluatedProperties: false,
       },
@@ -256,7 +329,7 @@ export function logicSchema(): Schema {
         maxProperties: maxMembers,
       },
       clues: {
-        description: `The clues of the statement, ${minClues} to ${maxClues}, in its order, each by an ID of its own: on a table, the name has the thing, or has it not; on a row, the name lives at one of the places or at none, next to another name or not.`,
+        description: `The clues of the statement, ${minClues} to ${maxClues}, in its order, each by an ID of its own: on a table, the name has the thing, or has it not; on cards, also a card whose signs meet a condition; on a row, the name lives at one of the places or at none, next to another name or not.`,
         type: "array",
         items: {
           description: "A clue.",
@@ -290,6 +363,16 @@ export function logicSchema(): Schema {
               "not-next-to",
               "On a row: the name does not live next to the other.",
               ref("The other name, by its ID.", "member-id"),
+            ),
+            clue(
+              "signs",
+              "On cards of creatures: the name's card meets a condition of its signs.",
+              {
+                description:
+                  'The condition, as the kind cards gives one: a literal, {"sign": "horns", "is": "no"}, or literals joined, "stripes but no tail" an all of two.',
+                $ref: "#/$defs/condition",
+                unevaluatedProperties: false,
+              },
             ),
           ],
           unevaluatedProperties: false,
@@ -405,17 +488,30 @@ export function logicSchema(): Schema {
         type: "object",
         properties: {
           id: ref("The name's ID.", "member-id"),
-          name: {
-            description: 'The name, as "Kit", not only spaces.',
-            type: "string",
-            minLength: 1,
-            maxLength: maxName,
-            pattern: "\\S",
-          },
+          name: nameText('The name, as "Kit", not only spaces.'),
           picture: { description: "A picture beside the name.", enum: [...pictures] },
         },
         required: ["id", "name"],
       },
+      creature: {
+        description:
+          "A card of a creature: its ID, the name it is labelled by, and the value it gives each sign of the scene, every one.",
+        type: "object",
+        properties: {
+          id: ref("The card's ID.", "member-id"),
+          name: nameText('The name the card is labelled by, as "A" or "Zog", not only spaces.'),
+          signs: {
+            description: "The value the card gives each sign of the scene, by the sign's ID.",
+            type: "object",
+            propertyNames: ref("A sign's ID.", "sign-id"),
+            additionalProperties: ref("The value's ID.", "sign-id"),
+          },
+        },
+        required: ["id", "name", "signs"],
+      },
+      "sign-id": signIdSchema,
+      sign: signSchema(signDefs),
+      condition: conditionSchema(signDefs),
       thing: {
         description:
           "A thing: its ID, and how it looks — a bead, a shape, a card with a number or a picture —, as line's things look.",

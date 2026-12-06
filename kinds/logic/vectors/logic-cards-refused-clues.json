@@ -1,0 +1,120 @@
+{
+  "description": "Clues of signs the schema takes and the kind refuses: one of a sign the scene lacks, one of a value its sign lacks, and one whose condition no card meets, Ben's creature with a hat where neither wears one.",
+  "scene": {
+    "who": [
+      {
+        "id": "ana",
+        "name": "Ana"
+      },
+      {
+        "id": "ben",
+        "name": "Ben"
+      }
+    ],
+    "what": {
+      "signs": [
+        {
+          "id": "horns",
+          "label": "horns",
+          "values": [
+            {
+              "id": "no",
+              "label": "no horns"
+            },
+            {
+              "id": "yes",
+              "label": "horns"
+            }
+          ]
+        },
+        {
+          "id": "hat",
+          "label": "hat",
+          "values": [
+            {
+              "id": "no",
+              "label": "no hat"
+            },
+            {
+              "id": "yes",
+              "label": "a hat"
+            }
+          ]
+        }
+      ],
+      "cards": [
+        {
+          "id": "a",
+          "name": "A",
+          "signs": {
+            "horns": "yes",
+            "hat": "no"
+          }
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "signs": {
+            "horns": "no",
+            "hat": "no"
+          }
+        }
+      ]
+    },
+    "clues": [
+      {
+        "id": "ana-tail",
+        "who": "ana",
+        "signs": {
+          "sign": "tail",
+          "is": "yes"
+        }
+      },
+      {
+        "id": "ana-horns",
+        "who": "ana",
+        "signs": {
+          "any": [
+            {
+              "sign": "horns",
+              "is": "maybe"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ben-hat",
+        "who": "ben",
+        "signs": {
+          "sign": "hat",
+          "is": "yes"
+        }
+      }
+    ],
+    "box": ["ana", "ben"],
+    "goal": {
+      "match": {
+        "whose": "b"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/clues/0/signs/sign",
+        "message": "a sign of the scene"
+      },
+      {
+        "path": "/clues/1/signs/any/0/is",
+        "message": "a value of the sign \"horns\""
+      },
+      {
+        "path": "/clues/2/signs",
+        "message": "a condition some card of what meets"
+      }
+    ]
+  }
+}

@@ -8,7 +8,7 @@ import type { Json } from "../../cores/kind.js";
 import type { Card, Condition, Count, Counts, Option, Scene } from "./scene.js";
 
 /** Whether a card meets a condition, every card where there is none. */
-export function holds(card: Card, condition: Condition | null): boolean {
+export function holds(card: Pick<Card, "signs">, condition: Condition | null): boolean {
   if (condition === null) return true;
   if ("all" in condition) return condition.all.every((c) => holds(card, c));
   if ("any" in condition) return condition.any.some((c) => holds(card, c));
