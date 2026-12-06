@@ -4,9 +4,11 @@
    asked as a dashed box with "?", the ring where the eye's view differs or a supposition breaks;
    the plan's squares, the ground framed and the rest dotted, the one chosen and the numbers
    written; a die white in either theme with dark dots, its flat faces with "?" or dots, faded where
-   supposed; Pip's box with its hairlines, a side's words and a card with its number, in the light
-   theme and the dark one, which init and settings choose by data-theme on the root. A figure drawn
-   small in the box has thinner edges. No font is fetched: the system's own faces serve. */
+   supposed; Pip's box with its hairlines, a side's words and a card with its number; the marks over
+   them — the thing chosen, a lesson's parts and its next tap, the tutor's highlights and the keys'
+   cursor —, in the light theme and the dark one, which init and settings choose by data-theme on
+   the root. A figure drawn small in the box has thinner edges. No font is fetched: the system's own
+   faces serve. */
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -36,6 +38,12 @@
   --die-right: #dfe4eb;
   --die-edge: #5b6577;
   --dot: #1d2433;
+  --violet: #6844d4;
+  --blue: #0071e3;
+  --amber: #d9881a;
+  --green: #1d7a52;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -67,7 +75,36 @@
   --die-right: #b8c1ce;
   --die-edge: #141824;
   --dot: #141824;
+  --violet: #a98cff;
+  --blue: #4f9bff;
+  --amber: #ffb04a;
+  --green: #3fae7a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms. */
+.solids {
+  display: block;
+}
+.solids svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.solids svg:focus-visible {
+  outline: none;
 }
 .floor {
   fill: var(--floor);
@@ -205,4 +242,88 @@
 }
 .small.square.filled {
   stroke-width: 1.25px;
+}
+/* The marks round a part, each kind at its own distance: the thing chosen ringed in blue; a
+   lesson's part, its next tap, the tutor's highlight and the keys' cursor. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+}
+.mark.chosen {
+  stroke: var(--blue);
+  stroke-width: 3;
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+/* What the panel says to a screen reader alone. */
+.status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* What the document shows before the first frame is laid; before init the theme is unknown, so the
+   host's page shows through and the shapes suit either. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+.skeleton {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  row-gap: 12px;
+  padding: 12px;
+  height: 100vh;
+}
+.skeleton .bar-shape,
+.skeleton .sheet-shape {
+  background: var(--skeleton);
+  border-radius: 12px;
+}
+.skeleton .bar-shape {
+  width: 35%;
+}
+.skeleton .sheet-shape {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
 }

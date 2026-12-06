@@ -178,6 +178,78 @@ function triangleCorners([i, j, half]: Triangle, s: number, ox: number, oy: numb
     : [p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)];
 }
 
+/** The corners of a small triangle in half edges, all turning the same way round. */
+const triangleGrid = ([i, j, half]: Triangle): [number, number][] =>
+  half === 0
+    ? [
+        [i, j],
+        [i + 1, j],
+        [i, j + 1],
+      ]
+    : [
+        [i + 1, j],
+        [i + 1, j + 1],
+        [i, j + 1],
+      ];
+
+/**
+ * Small triangles merged into the polygons round them, in half edges: a side two of them share
+ * falls away, the sides left are walked into loops — at a corner where two loops touch, the turn
+ * that keeps to the loop's own inside —, and a corner on a straight side is dropped. However a face
+ * is covered, a part's outline is then a few polygons, within the protocol's count, where each
+ * triangle would be one of its own. The corners are whole numbers, so shared sides match exactly.
+ */
+export function merged(list: readonly Triangle[]): [number, number][][] {
+  const key = (a: readonly number[], b: readonly number[]) => `${a.join(",")}>${b.join(",")}`;
+  const sides = new Map<string, [[number, number], [number, number]]>();
+  for (const tri of list) {
+    const c = triangleGrid(tri);
+    for (const [k, a] of c.entries()) {
+      const b = c[(k + 1) % 3] as [number, number];
+      if (sides.has(key(b, a))) sides.delete(key(b, a));
+      else sides.set(key(a, b), [a, b]);
+    }
+  }
+  const from = new Map<string, [number, number][]>();
+  for (const [a, b] of sides.values()) {
+    const ends = from.get(a.join(",")) ?? [];
+    ends.push(b);
+    from.set(a.join(","), ends);
+  }
+  const loops: [number, number][][] = [];
+  for (const [first, next] of sides.values()) {
+    if (!(from.get(first.join(",")) ?? []).some((b) => b.join(",") === next.join(","))) continue;
+    const loop: [number, number][] = [];
+    let a = first;
+    let b = next;
+    for (;;) {
+      loop.push(a);
+      const ends = from.get(a.join(",")) as [number, number][];
+      ends.splice(
+        ends.findIndex((e) => e.join(",") === b.join(",")),
+        1,
+      );
+      if (b[0] === first[0] && b[1] === first[1]) break;
+      const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+      const at = b;
+      // The sharpest turn the way the triangles turn keeps to this loop where two touch.
+      const turn = ([x, y]: [number, number]) =>
+        Math.atan2(dx * (y - at[1]) - dy * (x - at[0]), dx * (x - at[0]) + dy * (y - at[1]));
+      const out = from.get(b.join(",")) as [number, number][];
+      a = b;
+      b = out.reduce((best, e) => (turn(e) > turn(best) ? e : best));
+    }
+    loops.push(
+      loop.filter((p, k) => {
+        const q = loop[(k + loop.length - 1) % loop.length] as [number, number];
+        const n = loop[(k + 1) % loop.length] as [number, number];
+        return (p[0] - q[0]) * (n[1] - p[1]) !== (p[1] - q[1]) * (n[0] - p[0]);
+      }),
+    );
+  }
+  return loops;
+}
+
 /** The middle of a small triangle, in half edges from the origin. */
 const triangleMiddle = ([i, j, half]: Triangle): Point =>
   half === 0 ? { x: i + 1 / 3, y: j + 1 / 3 } : { x: i + 2 / 3, y: j + 2 / 3 };
@@ -205,6 +277,11 @@ export interface LaidCube {
   readonly middle: Point | null;
   /** Its six corners as drawn whole, as a showing lays it. */
   readonly outline: readonly Point[];
+  /**
+   * Its faces in sight merged into the polygons round them, the part's outline the host reads a
+   * mark against: a cube wholly in sight is its six corners; none for a cube wholly hidden.
+   */
+  readonly faces: readonly (readonly Point[])[];
   /** Whether it stands above its tower as the scene lays it: a cube a learner put on. */
   readonly added: boolean;
 }
@@ -219,6 +296,8 @@ export interface LaidTower {
   /** Round its cubes' faces in sight; null for a tower wholly hidden. */
   readonly box: Box | null;
   readonly middle: Point | null;
+  /** Its cubes' faces in sight merged into the polygons round them. */
+  readonly faces: readonly (readonly Point[])[];
 }
 
 export interface LaidBuilding {
@@ -323,9 +402,14 @@ function drawn(rows: Rows, o: BuildingOptions, eye: Side, ox: number, oy: number
   const owned = cubes.map(() => ({ top: 0, front: 0, right: 0 }) as Record<Face, number>);
   const tris = cubes.map((): Triangle[] => []);
   for (const [key, { face, cube }] of seen) {
+    const tri = key.split(",").map(Number) as unknown as Triangle;
     (owned[cube] as Record<Face, number>)[face] += 1;
-    (tris[cube] as Triangle[]).push(key.split(",").map(Number) as unknown as Triangle);
+    (tris[cube] as Triangle[]).push(tri);
   }
+  const inPixels = (list: readonly Triangle[]): Point[][] =>
+    merged(list).map((loop) =>
+      loop.map(([a, b]) => ({ x: ox + a * DEPTH * s, y: oy + b * DEPTH * s })),
+    );
   const order = cubes
     .map((_, i) => i)
     .sort((a, b) => depth(cubes[a] as Cube) - depth(cubes[b] as Cube));
@@ -382,6 +466,7 @@ function drawn(rows: Rows, o: BuildingOptions, eye: Side, ox: number, oy: number
           box: boxOfTris(list),
           middle: middleOf(list),
           outline: hexagon(cubes[i] as Cube, at),
+          faces: inPixels(list),
           added: isAdded(cubes[i] as Cube),
         });
       }
@@ -392,6 +477,7 @@ function drawn(rows: Rows, o: BuildingOptions, eye: Side, ox: number, oy: number
         cubes: laidCubes,
         box: boxOfTris(all),
         middle: middleOf(all),
+        faces: inPixels(all),
       });
     });
   });

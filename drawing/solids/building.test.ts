@@ -7,11 +7,14 @@ import { describe, expect, test } from "vitest";
 import { hiddenOf } from "../../kinds/solids/count.ts";
 import { sides } from "../../kinds/solids/scene.ts";
 import { type Rows, sideView } from "../../kinds/solids/views.ts";
+import { outlineProblems } from "../../template/outline.ts";
+import type { Point } from "../frame.ts";
 import { bounds } from "../line/shapes.ts";
 import {
   type BuildingOptions,
   cubesDrawn,
   layBuilding,
+  merged,
   sight,
   triangles,
   turned,
@@ -252,3 +255,118 @@ describe("the drawing", () => {
     expect(none.arrow).toBeNull();
   });
 });
+
+describe("the faces in sight as an outline", () => {
+  const area = (p: readonly Point[]) =>
+    Math.abs(
+      p.reduce((sum, a, i) => {
+        const b = p[(i + 1) % p.length] as Point;
+        return sum + a.x * b.y - b.x * a.y;
+      }, 0),
+    ) / 2;
+
+  test("merges a cube wholly in sight into its six corners, and a face partly covered into what shows", () => {
+    const laid = layBuilding(
+      [
+        [1, 1, 0],
+        [3, 0, 1],
+      ],
+      options(),
+      origin,
+    );
+    const alone = laid.towers.find((t) => t.id === "front-3");
+    expect(alone?.faces).toHaveLength(1);
+    expect(alone?.faces[0]).toHaveLength(6);
+    // A front of s by s, a top and a right side of half of it each.
+    expect(area(alone?.faces[0] ?? [])).toBeCloseTo(2 * phone.cube * phone.cube);
+    // The low tower at the back left shows the corner of its top alone.
+    const low = laid.towers.find((t) => t.id === "back-1");
+    expect(low?.faces).toHaveLength(1);
+    expect(area(low?.faces[0] ?? [])).toBeLessThan((phone.cube * phone.cube) / 2);
+  });
+
+  test("keeps within the protocol's count of polygons and corners, however its towers cover one another", () => {
+    // Every building of one or two rows of up to four places, each tower of 0, 1, 2 or 4 cubes, a
+    // few at a time, from every side: the ones that cut a face into most pieces among them.
+    const heights = [0, 1, 2, 4];
+    const buildings: Rows[] = [
+      [
+        [0, 4, 0],
+        [0, 0, 4],
+      ],
+      [
+        [0, 0, 0],
+        [4, 0, 4],
+      ],
+    ];
+    for (let n = 0; n < 4 ** 6; n += 7) {
+      const of = (k: number) => heights[Math.floor(n / 4 ** k) % 4] as number;
+      buildings.push([
+        [of(0), of(1), of(2)],
+        [of(3), of(4), of(5)],
+      ]);
+    }
+    for (const rows of buildings) {
+      if (rows.flat().every((h) => h === 0)) continue;
+      for (const eye of sides) {
+        for (const t of layBuilding(rows, options({ eye }), origin).towers) {
+          for (const part of [t, ...t.cubes]) {
+            const at = `${JSON.stringify(rows)} ${eye} ${part.id}`;
+            if (part.box === null) continue;
+            expect(part.faces.length, at).toBeGreaterThan(0);
+            expect(part.faces.length, at).toBeLessThanOrEqual(16);
+            for (const polygon of part.faces) {
+              expect(polygon.length, at).toBeGreaterThanOrEqual(3);
+              expect(polygon.length, at).toBeLessThanOrEqual(32);
+            }
+            expect(outlineProblems(part.id, part.box, part.faces), at).toEqual([]);
+          }
+        }
+      }
+    }
+  });
+
+  test("merges no triangles that do not touch, and splits two loops that meet at a corner", () => {
+    expect(merged([])).toEqual([]);
+    // Two squares of two triangles each, meeting at the corner (1, 1).
+    const loops = merged([
+      [0, 0, 0],
+      [0, 0, 1],
+      [1, 1, 0],
+      [1, 1, 1],
+    ]);
+    expect(loops).toHaveLength(2);
+    for (const loop of loops) expect(loop).toHaveLength(4);
+  });
+
+  test("lies within its part's box, a tower's the sum of its cubes', on every scene vector", () => {
+    for (const { file, scene } of vectors) {
+      if (scene.rows === null) continue;
+      for (const eye of sides) {
+        const laid = layBuilding(scene.rows, options({ eye }), origin);
+        for (const t of laid.towers) {
+          for (const part of [t, ...t.cubes]) {
+            if (part.box === null) {
+              expect(part.faces, `${file} ${part.id}`).toEqual([]);
+              continue;
+            }
+            for (const polygon of part.faces) {
+              expect(within(boxOf(polygon), part.box, 1e-6), `${file} ${part.id}`).toBe(true);
+              expect(area(polygon)).toBeGreaterThan(0);
+            }
+          }
+          const sum = t.cubes.reduce((n, c) => n + c.faces.reduce((m, f) => m + area(f), 0), 0);
+          expect(t.faces.reduce((m, f) => m + area(f), 0)).toBeCloseTo(sum);
+        }
+      }
+    }
+  });
+});
+
+function boxOf(points: readonly Point[]) {
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+}

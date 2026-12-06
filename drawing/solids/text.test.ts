@@ -14,6 +14,7 @@ import {
   arrowLabel,
   boxLabel,
   cubeLabel,
+  cubesWords,
   dieLabel,
   faceLabel,
   flatFaceLabel,
@@ -21,6 +22,9 @@ import {
   planLabel,
   planSquareLabel,
   rowOf,
+  said,
+  supposedWords,
+  tapSaid,
   topLabel,
   towerLabel,
 } from "./text.ts";
@@ -77,6 +81,24 @@ describe("the panel's words", () => {
     expect(faceLabel("top", 1, "ru")).toBe("Верхняя грань, 1 точка");
     expect(faceLabel("top", 5, "ru")).toBe("Верхняя грань, 5 точек");
     expect(flatFaceLabel("снизу", null, 4, "ru")).toBe("снизу: ?, предположение 4 точки");
+  });
+
+  test("say what a tap did, a supposition's dots and how many cubes", () => {
+    expect(tapSaid({ said: "picked" }, "Back row, place 2: none", null, "en")).toBe(
+      "Back row, place 2: none: tap a card of Pip's box to write its number there.",
+    );
+    expect(tapSaid({ said: "height" }, "", null, "ru")).toBe(
+      "Такой высокой башни нет: коснитесь карточки от 1 до 4.",
+    );
+    expect(tapSaid({ said: "first" }, "", null, "en")).toBe(
+      "Tap a square of the plan first, then a card.",
+    );
+    expect(tapSaid({}, "", "full", "en")).toBe("That tower is as high as the wall already.");
+    expect(tapSaid({}, "", "not-a-move", "ru")).toBe("Так коснуться нельзя.");
+    expect(tapSaid({}, "", null, "en")).toBe("");
+    expect(supposedWords(1, "ru")).toBe("предположение 1 точка");
+    expect(cubesWords(2, "ru")).toBe("2 кубика");
+    expect(said("ru").panel).toBe("Постройка из кубиков.");
   });
 
   test("fall back to English for a language they lack", () => {

@@ -1,0 +1,336 @@
+// Where the panel of solids lays each figure, in CSS pixels, from the scene and the width alone: the
+// building in depth, a building beside it, and right of them a column of the views, the eye's room
+// beside the view a look is laid beside, the room the scene keeps for a grid another step lays, and
+// the plan or its room; or the dice and their flat faces in centred lines; under them, past a
+// hairline, Pip's box. The figures stand in lines, each centred in the panel, a line broken before a
+// figure that would pass it, the figures of a line standing on one middle. The state changes no
+// place here: a grid painted, a plan written on, a cube put on or a look lays its figures where the
+// scene does, so no part moves under a mark; what a state paints is showing.ts's. Nothing here
+// names the DOM.
+
+import type { Scene, View } from "../../kinds/solids/scene.js";
+import { sides } from "../../kinds/solids/scene.js";
+import { type From, gridOf, type Rows } from "../../kinds/solids/views.js";
+import { LEADING } from "../cards/picture.js";
+import type { Box, Point } from "../frame.js";
+import { type LaidBox, layBox } from "./box.js";
+import { type BuildingOptions, type LaidBuilding, layBuilding } from "./building.js";
+import { layDice } from "./die.js";
+import { captionUnder, type LaidView, layView } from "./grid.js";
+import { type LaidPlan, layPlan } from "./plan.js";
+import { type Device, device, SIZES, type Sizes } from "./sizes.js";
+import type { Language } from "./text.js";
+import { type LaidWall, layWall } from "./wall.js";
+
+/** The panel's room above, beside and below its figures, between figures in a line and between lines. */
+export interface PanelSizes {
+  readonly top: number;
+  readonly side: number;
+  readonly bottom: number;
+  /** Between two figures of a line, and between the lines. */
+  readonly gap: number;
+  /** Between the figures of the column, and above the hairline of Pip's box. */
+  readonly row: number;
+}
+
+/** On a phone, whose panel is 298 wide, 4 CSS px at each side; on an iPad 16. */
+export const PANEL: Readonly<Record<Device, PanelSizes>> = {
+  phone: { top: 8, side: 4, bottom: 8, gap: 16, row: 12 },
+  ipad: { top: 16, side: 16, bottom: 14, gap: 24, row: 18 },
+};
+
+/** A building's place: where it is laid from, how, and the box it takes with its caption. */
+export interface BuildingFrame {
+  readonly rows: Rows;
+  readonly at: Point;
+  readonly options: BuildingOptions;
+  readonly caption: string | null;
+  /** The building as the scene lays it, from the front, nothing put on: its room and its parts. */
+  readonly laid: LaidBuilding;
+}
+
+/** A view of the scene in the column: where it is laid from, at how many levels, and as laid empty. */
+export interface ViewFrame {
+  readonly view: View;
+  readonly caption: string;
+  readonly at: Point;
+  readonly levels: number;
+  readonly laid: LaidView;
+}
+
+/** The eye's room beside the view a look is laid beside: its top left corner and its levels. */
+export interface EyeFrame {
+  readonly at: Point;
+  readonly levels: number;
+  readonly box: Box;
+}
+
+export interface Layout {
+  readonly device: Device;
+  readonly width: number;
+  readonly height: number;
+  readonly sizes: Sizes;
+  readonly building: BuildingFrame | null;
+  /** The building's row made into a wall, where the goal asks one, in place of the building. */
+  readonly wall: (BuildingFrame & { readonly laid: LaidWall }) | null;
+  readonly beside: readonly BuildingFrame[];
+  readonly views: readonly ViewFrame[];
+  readonly eye: EyeFrame | null;
+  /** The plan, as laid with nothing written, where the scene lays it. */
+  readonly plan: LaidPlan | null;
+  /** The top of the dice's lines, where the scene lays dice. */
+  readonly dice: number | null;
+  readonly box: LaidBox | null;
+}
+
+/** A figure of a line: its box from its top left corner at the origin, and where it is laid. */
+interface Figure {
+  readonly width: number;
+  readonly height: number;
+  readonly place: (at: Point) => void;
+}
+
+/** A view's caption: its label, else the scene's words for its side, a picture from above's too. */
+export function captionOf(scene: Scene, view: View): string {
+  const from = view.from ?? ("top" in view ? "top" : null);
+  return view.label ?? (from === null ? "" : (scene.words[from] ?? from));
+}
+
+/**
+ * The width a figure of the column takes for a grid: the grid with its ground, or the least a
+ * caption takes, whichever is wider, so that its captions never move what lies round it.
+ */
+const slotWidth = (columns: number, top: boolean, s: Sizes): number =>
+  Math.max(columns * s.square + (top ? 0 : 2 * s.groundOver), s.captionLeast);
+
+/** The height a room keeps for a grid: the grid, its ground and one line of caption. */
+const roomHeight = (levels: number, top: boolean, s: Sizes): number =>
+  levels * s.square + (top ? 0 : s.ground / 2) + s.captionGap + s.caption * LEADING;
+
+/** How many columns a view's grid has: a picture's own, else the building's from its side. */
+function columnsOf(view: View, rows: Rows | null): number {
+  if ("shows" in view) return view.shows.length;
+  if ("top" in view) return view.top[0]?.length ?? 0;
+  return rows === null ? 0 : gridOf(rows, view.from as From).columns;
+}
+
+/** The sides the eye's view may be laid from beside a view, and the most columns any of them has. */
+const eyeColumns = (rows: Rows): number =>
+  Math.max(...sides.map((side) => gridOf(rows, side).columns));
+
+/**
+ * The column right of the building: each view in the scene's order, the eye's room beside the view
+ * a look is laid beside, then a room for each grid the scene keeps room for that no view lays, then
+ * the plan or its room; each figure centred in the column's width, one under another.
+ */
+function column(
+  scene: Scene,
+  s: Sizes,
+  p: PanelSizes,
+  lang: Language,
+  out: { views: ViewFrame[]; eye: EyeFrame | null; plan: LaidPlan | null },
+): Figure | null {
+  const rows = scene.rows;
+  type Slot = { width: number; height: number; place: (at: Point) => void };
+  const slots: Slot[] = [];
+  const tallest = rows === null ? 0 : Math.max(0, ...rows.flat());
+  for (const view of scene.views) {
+    const caption = captionOf(scene, view);
+    const looked = scene.look === view.id && rows !== null;
+    // A view a look is laid beside stands at the building's tallest, so the eye's view from any
+    // side stands on one ground with it and neither grid grows when the eye moves.
+    const levels = looked ? Math.max(1, tallest, ...("shows" in view ? view.shows : [])) : 0;
+    const top = view.from === "top" || "top" in view;
+    const columns = columnsOf(view, rows);
+    const empty = (at: Point) => layView(view, rows, caption, [], s, at, lang, levels);
+    const own = empty({ x: 0, y: 0 });
+    const width = slotWidth(columns, top || "ask" in view, s);
+    const eyeWidth = looked && rows !== null ? eyeColumns(rows) * s.square + 2 * s.groundOver : 0;
+    const eyeHeight = looked ? levels * s.square + s.ground / 2 : 0;
+    slots.push({
+      width: width + (looked ? p.gap / 2 + eyeWidth : 0),
+      height: Math.max(own.box.height, eyeHeight),
+      place: (at) => {
+        const viewAt = { x: at.x + (width - own.box.width) / 2, y: at.y };
+        out.views.push({ view, caption, at: viewAt, levels, laid: empty(viewAt) });
+        if (looked) {
+          const eyeAt = { x: at.x + width + p.gap / 2, y: at.y };
+          out.eye = {
+            at: eyeAt,
+            levels,
+            box: { ...eyeAt, width: eyeWidth, height: eyeHeight },
+          };
+        }
+      },
+    });
+  }
+  if (rows !== null && scene.look === null) {
+    const laidFrom = new Set(scene.views.flatMap((v) => (v.from === null ? [] : [v.from])));
+    for (const name of scene.room) {
+      if (name === "plan" || laidFrom.has(name)) continue;
+      const grid = gridOf(rows, name);
+      const top = name === "top";
+      slots.push({
+        width: slotWidth(grid.columns, top, s),
+        height: roomHeight(grid.levels, top, s),
+        place: () => undefined,
+      });
+    }
+  }
+  if (rows !== null && (scene.plan || scene.room.includes("plan"))) {
+    const places = rows[0]?.length ?? 0;
+    slots.push({
+      width: places * s.planSquare,
+      height: rows.length * s.planSquare,
+      place: (at) => {
+        if (scene.plan) out.plan = layPlan(rows, scene.ground, {}, null, s, at, lang);
+      },
+    });
+  }
+  if (slots.length === 0) return null;
+  const width = Math.max(...slots.map((slot) => slot.width));
+  const height = slots.reduce((sum, slot) => sum + slot.height, 0) + (slots.length - 1) * p.row;
+  return {
+    width,
+    height,
+    place: (at) => {
+      let y = at.y;
+      for (const slot of slots) {
+        slot.place({ x: at.x + (width - slot.width) / 2, y });
+        y += slot.height + p.row;
+      }
+    },
+  };
+}
+
+/** A building as a figure of a line, with its caption under it. */
+function buildingFigure(
+  rows: Rows,
+  options: BuildingOptions,
+  caption: string | null,
+  s: Sizes,
+  lay: (rows: Rows, options: BuildingOptions, at: Point) => LaidBuilding,
+  done: (frame: BuildingFrame) => void,
+): Figure {
+  const room = lay(rows, options, { x: 0, y: 0 }).box;
+  const captioned = captionUnder(room, caption, s).box;
+  return {
+    width: captioned.width,
+    height: captioned.height,
+    place: (at) => {
+      const buildingAt = { x: at.x + (captioned.width - room.width) / 2, y: at.y };
+      done({ rows, at: buildingAt, options, caption, laid: lay(rows, options, buildingAt) });
+    },
+  };
+}
+
+/**
+ * The figures in lines from a top, centred in the width less the panel's sides: a line broken
+ * before a figure that would pass it, the figures of a line on one middle. Gives where they end.
+ */
+function inLines(figures: readonly Figure[], width: number, top: number, p: PanelSizes): number {
+  const room = width - 2 * p.side;
+  const lines: Figure[][] = [];
+  let used = 0;
+  for (const figure of figures) {
+    const line = lines.at(-1);
+    if (line === undefined || used + p.gap + figure.width > room) {
+      lines.push([figure]);
+      used = figure.width;
+    } else {
+      line.push(figure);
+      used += p.gap + figure.width;
+    }
+  }
+  let y = top;
+  for (const line of lines) {
+    const lineWidth = line.reduce((sum, f) => sum + f.width, 0) + (line.length - 1) * p.gap;
+    const height = Math.max(...line.map((f) => f.height));
+    let x = (width - lineWidth) / 2;
+    for (const figure of line) {
+      figure.place({ x, y: y + (height - figure.height) / 2 });
+      x += figure.width + p.gap;
+    }
+    y += height + p.gap;
+  }
+  return lines.length === 0 ? top : y - p.gap;
+}
+
+/** The panel laid for the scene at a width, its words in the interface language. */
+export function layout(scene: Scene, width: number, lang: Language): Layout {
+  const on = device(width);
+  const s = SIZES[on];
+  const p = PANEL[on];
+  const out = {
+    building: null as BuildingFrame | null,
+    wall: null as (BuildingFrame & { laid: LaidWall }) | null,
+    beside: [] as BuildingFrame[],
+    views: [] as ViewFrame[],
+    eye: null as EyeFrame | null,
+    plan: null as LaidPlan | null,
+  };
+  const arrow =
+    scene.words.arrow === undefined ? null : { sizes: s.arrow, word: scene.words.arrow };
+  const figures: Figure[] = [];
+  const rows = scene.rows;
+  if (rows !== null && scene.wall !== null) {
+    const wall = scene.wall;
+    const options = { cube: s.cube, eye: "front" as const, arrow };
+    figures.push(
+      buildingFigure(
+        rows,
+        options,
+        scene.label,
+        s,
+        (r, _o, at) => layWall(r, wall, {}, { cube: s.cube, arrow }, at),
+        (frame) => {
+          out.wall = { ...frame, laid: frame.laid as LaidWall };
+        },
+      ),
+    );
+  } else if (rows !== null) {
+    const options: BuildingOptions = {
+      cube: s.cube,
+      eye: "front",
+      arrow,
+      ...(scene.look === null ? {} : { room: sides }),
+    };
+    figures.push(
+      buildingFigure(rows, options, scene.label, s, layBuilding, (frame) => {
+        out.building = frame;
+      }),
+    );
+  }
+  for (const other of scene.beside) {
+    const options = { cube: s.cube, eye: "front" as const, arrow, prefix: `${other.id}-` };
+    figures.push(
+      buildingFigure(other.rows, options, other.label, s, layBuilding, (frame) => {
+        out.beside.push(frame);
+      }),
+    );
+  }
+  const col = column(scene, s, p, lang, out);
+  if (col !== null) figures.push(col);
+  let bottom = inLines(figures, width, p.top, p);
+  let dice: number | null = null;
+  if (scene.dice.length > 0) {
+    dice = p.top;
+    const laid = layDice(scene, { painted: {}, chosen: null, eye: null }, s, width, dice, lang);
+    bottom = laid.box.y + laid.box.height;
+  }
+  const box = layBox(scene, width, bottom + p.row, s, lang);
+  return {
+    device: on,
+    width,
+    height: box === null ? bottom + p.bottom : box.bottom,
+    sizes: s,
+    building: out.building,
+    wall: out.wall,
+    beside: out.beside,
+    views: out.views,
+    eye: out.eye,
+    plan: out.plan,
+    dice,
+    box,
+  };
+}

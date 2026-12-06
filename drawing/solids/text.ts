@@ -45,6 +45,15 @@ const words = {
     face: { top: "top face", front: "front face", right: "right face" },
     dots: (n: number) => (n === 1 ? "1 dot" : `${n} dots`),
     supposed: "supposed",
+    chosen: "chosen",
+    breaks: "breaks the supposition",
+    panel: "A building of cubes.",
+    keys: "Arrows move among the squares, the places and the things of Pip's box; Enter or Space taps there, Escape lets a square of the plan go.",
+    picked: "tap a card of Pip's box to write its number there.",
+    height: "No tower is that high: tap a card of 1 to 4.",
+    first: "Tap a square of the plan first, then a card.",
+    full: "That tower is as high as the wall already.",
+    refused: "That tap is not allowed.",
   },
   ru: {
     row: { back: "задний ряд", front: "передний ряд" },
@@ -72,6 +81,15 @@ const words = {
     face: { top: "верхняя грань", front: "передняя грань", right: "правая грань" },
     dots: (n: number) => `${n} ${russian(n, ["точка", "точки", "точек"])}`,
     supposed: "предположение",
+    chosen: "выбрано",
+    breaks: "опровергает предположение",
+    panel: "Постройка из кубиков.",
+    keys: "Стрелки ведут по клеткам, местам и вещам коробки Пипа; Enter или пробел касается там, Escape снимает выбор клетки плана.",
+    picked: "коснитесь карточки в коробке Пипа, чтобы написать её число здесь.",
+    height: "Такой высокой башни нет: коснитесь карточки от 1 до 4.",
+    first: "Сначала коснитесь клетки плана, потом карточки.",
+    full: "Эта башня уже высотой со стену.",
+    refused: "Так коснуться нельзя.",
   },
 } as const;
 
@@ -93,6 +111,34 @@ function listed(numbers: readonly (number | string)[], lang: Language): string {
   const all = numbers.map(String);
   if (all.length < 2) return all.join("");
   return `${all.slice(0, -1).join(", ")} ${words[lang].and} ${all.at(-1)}`;
+}
+
+/** The panel's words that are no part's label, in a language. */
+export const said = (lang: Language) => words[lang];
+
+/** How many cubes, in words: "2 cubes". */
+export const cubesWords = (n: number, lang: Language): string => words[lang].cube(n);
+
+/** The dots supposed on a flat face, in words: "supposed 3 dots". */
+export const supposedWords = (dots: number, lang: Language): string =>
+  `${words[lang].supposed} ${words[lang].dots(dots)}`;
+
+/**
+ * What the panel says after a tap: the square of the plan it chose and that a card tapped writes
+ * there, that no tower is as high as the card, that a square comes first, that the tower is as high
+ * as the wall, that the rules refused its move, or nothing.
+ */
+export function tapSaid(
+  tap: { readonly said?: "picked" | "height" | "first" },
+  label: string,
+  refused: string | null,
+  lang: Language,
+): string {
+  const w = words[lang];
+  if (refused !== null) return refused === "full" ? w.full : w.refused;
+  if (tap.said === "picked") return `${label}: ${w.picked}`;
+  if (tap.said === "height" || tap.said === "first") return w[tap.said];
+  return "";
 }
 
 /** The row of a tower's part, "back-2" → back. */

@@ -14,6 +14,7 @@ import {
   cases,
   ENGINES,
   engines,
+  pointIn,
   reply,
   spokenIn,
   TEST_KIND,
@@ -252,6 +253,46 @@ describe("the engines of a run", () => {
     expect(engines({ ENGINES: "chromium" })).toEqual(["chromium"]);
     expect(engines({ ENGINES: "firefox, webkit" })).toEqual(["webkit", "firefox"]);
     expect(() => engines({ ENGINES: "chromium,safari" })).toThrow(/safari/);
+  });
+});
+
+describe("a touch on a part", () => {
+  test("lands on the centre of its box, or within the largest polygon of its outline", () => {
+    const box = { x: 10, y: 20, width: 40, height: 30 };
+    expect(pointIn(box)).toEqual({ x: 30, y: 35 });
+    const top = [
+      { x: 10, y: 20 },
+      { x: 30, y: 20 },
+      { x: 20, y: 30 },
+    ];
+    const front = [
+      { x: 10, y: 30 },
+      { x: 40, y: 30 },
+      { x: 40, y: 50 },
+      { x: 10, y: 50 },
+    ];
+    const at = pointIn({ ...box, outline: [top, front] });
+    expect(at.x).toBeCloseTo(25);
+    expect(at.y).toBeCloseTo(40);
+    expect(pointIn({ ...box, outline: [] })).toEqual({ x: 30, y: 35 });
+    expect(() => pointIn(undefined)).toThrow("the widget reports no such part");
+  });
+
+  test("lands within a polygon not convex, whose centroid lies outside it", () => {
+    // A C open to the right: its centroid lies in the opening, left of which its back stands.
+    const c = [
+      { x: 0, y: 0 },
+      { x: 30, y: 0 },
+      { x: 30, y: 10 },
+      { x: 10, y: 10 },
+      { x: 10, y: 20 },
+      { x: 30, y: 20 },
+      { x: 30, y: 30 },
+      { x: 0, y: 30 },
+    ];
+    const at = pointIn({ x: 0, y: 0, width: 30, height: 30, outline: [c] });
+    expect(at.y).toBeCloseTo(15);
+    expect(at.x).toBeCloseTo(5);
   });
 });
 

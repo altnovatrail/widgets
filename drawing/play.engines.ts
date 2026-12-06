@@ -19,7 +19,9 @@ import {
   type Engine,
   engines,
   launch,
+  type Placed,
   parts as partsOf,
+  pointIn,
   quiet,
   messages as sentBy,
   type TestHost,
@@ -73,9 +75,12 @@ export const centre = (box: Box | undefined) => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
 
-/** Clicks the centre of a box. */
-export async function click(page: Tab, box: Box | undefined): Promise<void> {
-  const { x, y } = centre(box);
+/**
+ * Clicks a part where a touch lands on it: the centre of its box, or within its outline where it
+ * reports one, as `pointIn` of the harness gives.
+ */
+export async function click(page: Tab, part: Placed | undefined): Promise<void> {
+  const { x, y } = pointIn(part);
   await page.mouse.click(x, y);
 }
 
@@ -190,7 +195,7 @@ export interface OnHost {
   /** Opens a scene with reduced motion, as `open` does, and gives the widget's answer. */
   open(scene: unknown, options?: Record<string, unknown>): Promise<Message>;
   /** The boxes of the parts the widget last reported. */
-  parts(): Promise<Map<string, Box>>;
+  parts(): Promise<Map<string, Placed>>;
   /** The widget's state at a version, as `stateAt` waits for it. */
   stateAt(version: number, made?: string): Promise<Json>;
   /** What the widget's line of status says. */

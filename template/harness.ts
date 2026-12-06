@@ -191,8 +191,22 @@ export async function settled(tab: import("playwright").Page): Promise<void> {
   });
 }
 
+/** A point in CSS pixels. */
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+/**
+ * A part where it lies on the host's page: its box, and its outline where it reports one — the
+ * faces in sight of a part drawn in depth, whose box takes in its neighbours'.
+ */
+export interface Placed extends Box {
+  readonly outline?: readonly (readonly Point[])[];
+}
+
 /** The parts the widget last reported, where they lie on the host's page. */
-export async function parts(tab: import("playwright").Page): Promise<Map<string, Box>> {
+export async function parts(tab: import("playwright").Page): Promise<Map<string, Placed>> {
   const frame = (await tab.locator("#widget iframe").boundingBox()) as Box;
   const sent = await messages(tab);
   const last = [...sent]
@@ -201,19 +215,80 @@ export async function parts(tab: import("playwright").Page): Promise<Map<string,
   const list = (last?.params?.parts ?? last?.result?.parts ?? []) as readonly {
     readonly id: string;
     readonly box: Box;
+    readonly outline?: readonly (readonly Point[])[];
   }[];
+  const on = (p: Point) => ({ x: frame.x + p.x, y: frame.y + p.y });
   return new Map(
     list.map((p) => [
       p.id,
-      { x: frame.x + p.box.x, y: frame.y + p.box.y, width: p.box.width, height: p.box.height },
+      {
+        x: frame.x + p.box.x,
+        y: frame.y + p.box.y,
+        width: p.box.width,
+        height: p.box.height,
+        ...(p.outline === undefined ? {} : { outline: p.outline.map((poly) => poly.map(on)) }),
+      },
     ]),
   );
 }
 
-/** Taps the centre of a box. */
-export async function tap(tab: import("playwright").Page, box: Box | undefined): Promise<void> {
-  if (box === undefined) throw new Error("the widget reports no such part");
-  await tab.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+/** The area and the centroid of a polygon, by the shoelace formula. */
+function centroid(polygon: readonly Point[]): { readonly area: number } & Point {
+  let twice = 0;
+  let x = 0;
+  let y = 0;
+  for (const [i, a] of polygon.entries()) {
+    const b = polygon[(i + 1) % polygon.length] as Point;
+    const cross = a.x * b.y - b.x * a.y;
+    twice += cross;
+    x += (a.x + b.x) * cross;
+    y += (a.y + b.y) * cross;
+  }
+  return { area: Math.abs(twice) / 2, x: x / (3 * twice), y: y / (3 * twice) };
+}
+
+/**
+ * The middle of the widest stretch of the level line through a point that lies within a polygon,
+ * by the even-odd rule: within it, where the polygon is not convex and the point is not.
+ */
+function across(polygon: readonly Point[], { y }: Point): Point {
+  const xs = polygon
+    .map((a, i) => [a, polygon[(i + 1) % polygon.length] as Point] as const)
+    .filter(([a, b]) => a.y < y !== b.y < y)
+    .map(([a, b]) => a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x))
+    .sort((p, q) => p - q);
+  let best = { x: Number.NaN, width: -1 };
+  for (let i = 0; i + 1 < xs.length; i += 2) {
+    const [from, to] = [xs[i] as number, xs[i + 1] as number];
+    if (to - from > best.width) best = { x: (from + to) / 2, width: to - from };
+  }
+  return { x: best.x, y };
+}
+
+/**
+ * Where a touch lands on a part: on the largest polygon of its outline, which lies on the part
+ * alone — on the level line through its centroid, in the middle of the widest stretch of it within
+ * the polygon, so a polygon not convex is touched within it too —, or the centre of its box where
+ * it reports none. A part drawn in depth has its box over its neighbours', so the centre of its box
+ * may lie on another part.
+ */
+export function pointIn(part: Placed | undefined): Point {
+  if (part === undefined) throw new Error("the widget reports no such part");
+  const largest = (part.outline ?? [])
+    .filter((polygon) => polygon.length >= 3)
+    .map((polygon) => ({ polygon, ...centroid(polygon) }))
+    .reduce<({ readonly polygon: readonly Point[]; readonly area: number } & Point) | undefined>(
+      (best, c) => (best === undefined || c.area > best.area ? c : best),
+      undefined,
+    );
+  if (largest !== undefined && largest.area > 0) return across(largest.polygon, largest);
+  return { x: part.x + part.width / 2, y: part.y + part.height / 2 };
+}
+
+/** Taps a part where a touch lands on it, as `pointIn` gives. */
+export async function tap(tab: import("playwright").Page, part: Placed | undefined): Promise<void> {
+  const { x, y } = pointIn(part);
+  await tab.mouse.click(x, y);
 }
 
 /**
