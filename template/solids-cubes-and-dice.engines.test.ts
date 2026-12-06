@@ -37,6 +37,9 @@ const call = (move: Move) => {
   return { handle, arguments: value as Record<string, unknown> };
 };
 
+// The lesson's longest walk: half a minute alone, past a minute beside the other files' browsers.
+const longest = { timeout: 180_000 };
+
 describe.each(engines())("the lesson of cubes and dice on solids in %s", (engine) => {
   const { tab, open, reply, states, undo, view, mode, hint, drawn, tapOn } = scenarios(
     "solids",
@@ -46,7 +49,7 @@ describe.each(engines())("the lesson of cubes and dice on solids in %s", (engine
 
   test(
     "lays the lesson's stages by view, its hints as highlights, the solver's showings, and the state of step 4 as the lesson writes it",
-    slow,
+    longest,
     async () => {
       // The plan written out of the floor's order, each a tap on the square and then on the card.
       const fills = [
