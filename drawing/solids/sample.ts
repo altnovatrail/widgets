@@ -31,8 +31,8 @@ export const SAMPLE: readonly string[] = [
   "solids-cases.json",
   "solids-cubes-key.json",
   "solids-cubes-plan.json",
+  "solids-lesson-fork.json",
   "solids-lesson-key-from-above.json",
-  "solids-lesson-key.json",
   "views-building-from-two-sides.json",
   "views-felipe-draws-nells-towers.json",
   "views-front-and-above-cubes.json",
@@ -42,11 +42,11 @@ export const SAMPLE: readonly string[] = [
 export const PLAYED_AT = 640;
 
 /**
- * The moves no tap makes — a look and a supposition, which a lesson's fork plays by its option and
- * the tutor by its handle — while the kind has no handle for them: until it has, the engines and
- * the sample leave out every vector that plays one to a state.
+ * The moves no tap makes — a supposition, which a lesson's fork plays by its option and the tutor
+ * by its handle — while the kind has no handle for them: until it has, the engines and the sample
+ * leave out every vector that plays one to a state. A look the engines play by its handle.
  */
-export const UNTAPPED: readonly string[] = ["look", "suppose"];
+export const UNTAPPED: readonly string[] = ["suppose"];
 
 /** Whether the engines play the vector's moves: a tap makes each it plays to a state. */
 export const isPlayed = (vector: Sampled | { readonly scene: unknown }): boolean =>
@@ -65,7 +65,7 @@ export const isPlayed = (vector: Sampled | { readonly scene: unknown }): boolean
  * each sort of view and each sort of thing of Pip's box; a die in view or from above and a flat
  * face of "?" or of dots; the goal; and each tap it plays to a state — a square painted or emptied,
  * a choice, a choice in place of another and one let go, a number written and another in its
- * place, a cube put on. A vector the kind does not take, with no start, or that the panel does not
+ * place, a cube put on; and a look, which the tutor's handle plays. A vector the kind does not take, with no start, or that the panel does not
  * play draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
@@ -137,6 +137,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
         found.add(filled[String(move.fill.at)] === undefined ? "fill" : "fill in place of another");
       }
       if ("add" in move) found.add("a cube put on");
+      if ("look" in move) found.add("a look");
       chosen = step.state.chosen;
       filled = isObject(step.state.filled) ? step.state.filled : {};
       painted = isObject(step.state.painted) ? step.state.painted : {};

@@ -76,6 +76,89 @@
         "unevaluatedProperties": false
       },
       "class": "rewind"
+    },
+    {
+      "name": "paint",
+      "description": "Paint a square of a grid the scene gives to paint, or empty a painted one, as the learner would by a tap on it. A grid draws a view of the building from a side, one column for each place or row as the eye meets them from the left and as high as the tallest tower, or from above, one row of squares for each row of the building, row 1 the front. Refused on a square of no grid to paint, past its grid, or of a view given or asked with \"?\". The learner can undo it.",
+      "inputSchema": {
+        "description": "The square.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The square's part, \"view-<id>-<column>-<level>\": its view's ID, its column from the left and its level from the floor, from above its row, 1 the front.",
+            "type": "string",
+            "pattern": "^view-[a-z][a-z0-9]*(-[a-z0-9]+)*-[1-5]-[1-4]$",
+            "maxLength": 21
+          }
+        },
+        "required": ["at"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "choose",
+      "description": "Choose a thing of Pip's box, as the learner would by a tap on it: a picture of the building, a side, a building or a card of a number; it takes the place of the one chosen before, and the one chosen again is let go. Refused on a thing the box lacks. The learner can undo it.",
+      "inputSchema": {
+        "description": "The thing.",
+        "type": "object",
+        "properties": {
+          "thing": {
+            "description": "A thing of Pip's box, by its ID: its part is \"box-<id>\"; a card's ID is its number in figures.",
+            "type": "string",
+            "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*|0|[1-9][0-9]?)$",
+            "maxLength": 12
+          }
+        },
+        "required": ["thing"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "look",
+      "description": "Put the eye at a side of the building, as a lesson's fork does by its option: the building is drawn turned so that side faces the reader, the view from there is laid beside the view the scene names to look at, and the column where the two differ is ringed — the place of a column one of them lacks, else the first whose height differs —, none where they are alike. The same side again leaves it. Only where the scene names a view to look at; refused elsewhere. The learner can undo it.",
+      "inputSchema": {
+        "description": "The side.",
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "The side the eye looks from.",
+            "type": "string",
+            "enum": ["front", "back", "left", "right"]
+          }
+        },
+        "required": ["from"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer of the scene's question, read off the scene: the thing of Pip's box that answers ringed — a picture, a side, a building or a card of a number —, and where the question asks the view from a side or from above, that view painted faded in the solver's colour in each grid of that side the scene gives to paint or asks with \"?\". It chooses and paints nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no question, and where no thing of the box answers it, as the plan filled.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_makers",
+      "description": "Show what makes a view of the building, read off its towers: in each column of the view from a side, the tower that makes it — the tallest of its line, and of those the nearest to the eye — outlined in the solver's colour, and the towers the view does not show faded; from above, every tower outlined, as each makes its square. With no side named, the side the question asks the view from, or the side of the thing that answers it. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn in depth — dice, a wall, or a question of which building it is —, and with no side named where the question names none.",
+      "inputSchema": {
+        "description": "The side of the view, or none.",
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "The side the view is seen from, or above it.",
+            "type": "string",
+            "enum": ["front", "back", "left", "right", "top"]
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
     }
   ]
 }

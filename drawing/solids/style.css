@@ -4,7 +4,8 @@
    asked as a dashed box with "?", the ring where the eye's view differs or a supposition breaks;
    the plan's squares, the ground framed and the rest dotted, the one chosen and the numbers
    written; a die white in either theme with dark dots, its flat faces with "?" or dots, faded where
-   supposed; Pip's box with its hairlines, a side's words and a card with its number; the marks over
+   supposed; Pip's box with its hairlines, a side's words and a card with its number; the solver's
+   showings in green, an answer's squares, the towers that make a view and those faded; the marks over
    them — the thing chosen, a lesson's parts and its next tap, the tutor's highlights and the keys'
    cursor —, in the light theme and the dark one, which init and settings choose by data-theme on
    the root. A figure drawn small in the box has thinner edges. No font is fetched: the system's own
@@ -242,6 +243,31 @@ body {
 }
 .small.square.filled {
   stroke-width: 1.25px;
+}
+/* The solver's showings the tutor asks for, in the solver's green: the squares of an answer
+   painted faded over their grid, the towers that make a view outlined along their faces in sight,
+   the towers it does not show faded, and the thing of Pip's box that answers ringed within the
+   ring of the thing chosen. */
+.answer-square {
+  fill: var(--green);
+  fill-opacity: 0.45;
+  stroke: var(--green);
+  stroke-width: 1.5px;
+}
+.maker {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.faded.cube-top,
+.faded.cube-front,
+.faded.cube-right {
+  opacity: 0.3;
+}
+.mark.answer {
+  stroke: var(--green);
+  stroke-width: 2.5;
 }
 /* The marks round a part, each kind at its own distance: the thing chosen ringed in blue; a
    lesson's part, its next tap, the tutor's highlight and the keys' cursor. */

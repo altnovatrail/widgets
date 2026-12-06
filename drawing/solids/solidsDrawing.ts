@@ -2,8 +2,9 @@
 // and the plan beside them, and Pip's box; what the state paints — the eye, the squares painted, the
 // cubes put on, the numbers written, a supposition's dots and rings —; the thing chosen and the
 // marks of a lesson's step, the tutor's highlights and the keys' cursor over the panel; the
-// learner's taps and keys as moves. Where each figure lies, what the state paints and what a touch
-// means is worked out in layout.ts, showing.ts and gesture.ts; this module lays it and listens.
+// solver's showings the tutor asks for, until another version is laid; the learner's taps and
+// keys as moves. Where each figure lies, what the state paints and what a touch means is worked
+// out in layout.ts, showing.ts, answer.ts and gesture.ts; this module lays it and listens.
 // Nothing moves: a tap lays the panel anew at once.
 import type { Move, Scene, State } from "../../kinds/solids/kind.js";
 import type { Size } from "../../shell/messages.js";
@@ -20,17 +21,10 @@ import {
 } from "../frame.js";
 import { keyLetter } from "../keys.js";
 import { attributes, type Drawn } from "../line/shapes.js";
+import { joined, markBox, type Showing, type Showings, showingMarks } from "./answer.js";
 import { cursorStep, hit, type Tap, type Target, tap, tapOn, targets } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
-import {
-  cursorSaid,
-  inPanel,
-  markBox,
-  panelMarks,
-  type Shown,
-  type ShownPart,
-  shown,
-} from "./showing.js";
+import { cursorSaid, inPanel, panelMarks, type Shown, type ShownPart, shown } from "./showing.js";
 import { type Language, language, said, tapSaid } from "./text.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -38,7 +32,7 @@ const SVG = "http://www.w3.org/2000/svg";
 /** The panel's width before the widget has one: the test host's. */
 const NOMINAL = 640;
 
-export class SolidsDrawing implements Drawing<Scene, State, Move> {
+export class SolidsDrawing implements Drawing<Scene, State, Move>, Showings {
   readonly #doc: Document;
   readonly #surface: Surface<Move>;
   #view?: View<Scene, State, Move>;
@@ -48,6 +42,8 @@ export class SolidsDrawing implements Drawing<Scene, State, Move> {
   #svg?: SVGSVGElement;
   #status?: HTMLElement;
   #highlights: readonly string[] = [];
+  /** The solver's showing the tutor asked for, with the version it was made at. */
+  #showing?: { readonly shown: Showing; readonly version: number };
   #framed?: Box;
   /** The parts the camera frames, so a new width frames them again on its layout. */
   #cameraParts: readonly string[] = [];
@@ -120,9 +116,12 @@ export class SolidsDrawing implements Drawing<Scene, State, Move> {
 
   show(view: View<Scene, State, Move>, _change: Change<Move>): void {
     // A new scene, and every new state — the tap that wrote on the square, an undo, the tutor's
-    // move —, lets the square chosen go.
+    // move —, lets the square chosen go, and the solver's showing, which lies over the state.
     const scene = view.scene !== this.#view?.scene;
-    if (scene || view.version !== this.#view?.version) this.#square = null;
+    if (scene || view.version !== this.#view?.version) {
+      this.#square = null;
+      this.#showing = undefined;
+    }
     this.#view = view;
     if (scene) {
       this.#focus = 0;
@@ -182,9 +181,19 @@ export class SolidsDrawing implements Drawing<Scene, State, Move> {
   }
 
   clear(): void {
+    this.#showing = undefined;
     if (this.#framed !== undefined) this.#owed = true;
     this.#framed = undefined;
     this.#cameraParts = [];
+    this.#lay();
+  }
+
+  shows(showing: Showing, version: number): void {
+    const before = this.#showing;
+    this.#showing = {
+      shown: before?.version === version ? joined(before.shown, showing) : showing,
+      version,
+    };
     this.#lay();
   }
 
@@ -196,12 +205,18 @@ export class SolidsDrawing implements Drawing<Scene, State, Move> {
     this.#lay();
   }
 
-  // What the panel lays for the state now, the square chosen with it.
+  // What the panel lays for the state now, the square chosen and the solver's showing with it.
   #shown(): Shown | undefined {
     const view = this.#view;
     const l = this.#layout;
     if (view === undefined || l === undefined) return undefined;
-    return shown(view.scene, view.state, l, this.#lang, this.#square);
+    return shown(view.scene, view.state, l, this.#lang, this.#square, this.#showingNow());
+  }
+
+  // A showing made for another version than the one laid shows nothing of the state on screen.
+  #showingNow(): Showing | undefined {
+    const showing = this.#showing;
+    return showing?.version === this.#view?.version ? showing?.shown : undefined;
   }
 
   // Lays the panel anew for the scene and the width, the camera framing its parts again on it.
@@ -316,7 +331,11 @@ export class SolidsDrawing implements Drawing<Scene, State, Move> {
     const all = this.#targets();
     const taps = all.length > 0;
     const cursor = this.#doc.activeElement === svg && taps ? all[this.#focus]?.id : undefined;
-    const marks = panelMarks(view.state, view.lesson, this.#highlights, cursor);
+    const showing = this.#showingNow();
+    const marks = [
+      ...(showing === undefined ? [] : showingMarks(showing)),
+      ...panelMarks(view.state, view.lesson, this.#highlights, cursor),
+    ];
     svg.setAttribute("role", taps ? "application" : "img");
     svg.setAttribute("aria-label", taps ? `${w.panel} ${w.keys}` : w.panel);
     svg.setAttribute("width", String(l.width));

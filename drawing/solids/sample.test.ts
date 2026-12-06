@@ -74,11 +74,17 @@ describe("what a vector draws", () => {
     expect(things({ scene: {}, start: {}, sequences: [] }).size).toBe(0);
   });
 
-  test("is nothing where it plays a look or a supposition to a state, which no tap makes", () => {
-    const look = { move: { look: "back" }, state: {} };
-    expect(isPlayed({ scene, sequences: [[look]] })).toBe(false);
-    expect(isPlayed({ scene, sequences: [[{ move: look.move }]] })).toBe(true);
+  test("is nothing where it plays a supposition to a state, which no tap or handle makes yet", () => {
+    const suppose = { move: { suppose: { face: "bottom", dots: 3 } }, state: {} };
+    expect(isPlayed({ scene, sequences: [[suppose]] })).toBe(false);
+    expect(isPlayed({ scene, sequences: [[{ move: suppose.move }]] })).toBe(true);
     expect(isPlayed({ scene })).toBe(true);
-    expect(things({ scene, start: {}, sequences: [[look]] }).size).toBe(0);
+    expect(things({ scene, start: {}, sequences: [[suppose]] }).size).toBe(0);
+  });
+
+  test("names a look played to a state, which the tutor's handle plays", () => {
+    const look = { move: { look: "back" }, state: state({}, null) };
+    expect(isPlayed({ scene, sequences: [[look]] })).toBe(true);
+    expect(things({ scene, start: {}, sequences: [[look]] }).has("a look")).toBe(true);
   });
 });

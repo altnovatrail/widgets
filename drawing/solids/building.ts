@@ -257,7 +257,8 @@ const triangleMiddle = ([i, j, half]: Triangle): Point =>
 // A tenth of a pixel is finer than the screen shows, and keeps a path short.
 const r = (value: number): number => Math.round(value * 10) / 10;
 
-const polygon = (look: string, points: readonly Point[]): Drawn =>
+/** A closed polygon through the points, in the look named. */
+export const polygon = (look: string, points: readonly Point[]): Drawn =>
   path(look, `M${points.map((p) => `${r(p.x)} ${r(p.y)}`).join(" L")} Z`);
 
 function boxOf(points: readonly Point[]): Box {
@@ -338,6 +339,8 @@ export interface BuildingOptions {
    * stands where theirs would, so that a cube put on moves nothing round the building.
    */
   readonly most?: Rows;
+  /** The towers drawn faded, by their parts, as a showing lays the towers a view does not show. */
+  readonly faded?: ReadonlySet<string>;
 }
 
 /** The arrow's shaft and head pointing at the middle of the front edge from outside it, and its word. */
@@ -389,6 +392,12 @@ function drawn(rows: Rows, o: BuildingOptions, eye: Side, ox: number, oy: number
     const w = t.at(c.y, c.x);
     return c.z >= (base[w.row]?.[w.place] ?? 0);
   };
+  const faded = o.faded;
+  const isFaded = (c: Cube): boolean => {
+    if (faded === undefined || faded.size === 0) return false;
+    const w = t.at(c.y, c.x);
+    return faded.has((o.prefix ?? "") + towerPart(rows, w.row, w.place));
+  };
   const figures: Drawn[] = [];
   const points: Point[] = [];
   for (let y = 0; y < R; y++)
@@ -415,7 +424,7 @@ function drawn(rows: Rows, o: BuildingOptions, eye: Side, ox: number, oy: number
     .sort((a, b) => depth(cubes[a] as Cube) - depth(cubes[b] as Cube));
   for (const i of order) {
     const c = cubes[i] as Cube;
-    const look = isAdded(c) ? `${more} added` : more;
+    const look = `${more}${isAdded(c) ? " added" : ""}${isFaded(c) ? " faded" : ""}`;
     points.push(...hexagon(c, at));
     for (const face of FACES) {
       if ((owned[i] as Record<Face, number>)[face] > 0) {

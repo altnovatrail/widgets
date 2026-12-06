@@ -11,9 +11,10 @@ import { boxPart, type Scene } from "../../kinds/solids/scene.js";
 import type { Rows } from "../../kinds/solids/views.js";
 import type { Lesson } from "../../shell/widget.js";
 import type { Box, Point } from "../frame.js";
-import type { Drawn } from "../line/shapes.js";
+import { type Drawn, rect } from "../line/shapes.js";
 import { allMarks, type Mark } from "../solver.js";
-import { type LaidBuilding, type LaidTower, layBuilding } from "./building.js";
+import type { Showing } from "./answer.js";
+import { type LaidBuilding, type LaidTower, layBuilding, polygon } from "./building.js";
 import { layDice } from "./die.js";
 import { captionUnder, layEye, layView, rings } from "./grid.js";
 import type { Layout } from "./layout.js";
@@ -101,7 +102,9 @@ const arrowPart = (scene: Scene, laid: LaidBuilding, lang: Language): ShownPart[
  * the figures where the layout lays them, and every part in order — the building's towers each
  * with its cubes in sight, its arrow, a building beside; each view and its squares, the eye's view;
  * the plan and its squares; each die and its faces in sight, the flat faces; Pip's box and its
- * things.
+ * things. A showing of the solver's, where one is laid, fades the towers a view does not show,
+ * outlines the towers that make it over the building, and paints the squares of an answer faded
+ * over their grid.
  */
 export function shown(
   scene: Scene,
@@ -109,6 +112,7 @@ export function shown(
   l: Layout,
   lang: Language,
   square: string | null,
+  showing?: Showing,
 ): Shown {
   const s = l.sizes;
   const w = said(lang);
@@ -116,8 +120,10 @@ export function shown(
   const parts: ShownPart[] = [];
   const b = l.building;
   if (b !== null) {
-    const laid = layBuilding(b.rows, { ...b.options, eye: state.eye ?? "front" }, b.at);
+    const faded = new Set(showing?.faded ?? []);
+    const laid = layBuilding(b.rows, { ...b.options, eye: state.eye ?? "front", faded }, b.at);
     figures.push(...laid.figures);
+    figures.push(...makersOutlined(laid, showing?.makers ?? []));
     for (const list of towerParts(b.rows, laid, lang).values()) parts.push(...list);
     parts.push(...arrowPart(scene, laid, lang));
   }
@@ -161,6 +167,7 @@ export function shown(
       v.levels,
     );
     figures.push(...laid.figures);
+    figures.push(...answerSquares(laid.grid, showing?.squares[v.view.id] ?? [], s.square));
     parts.push({ id: laid.id, label: laid.label, box: laid.box, look: "" });
     for (const q of laid.squares) {
       parts.push({ id: q.id, label: q.label, box: q.box, look: q.filled ? w.filled : "" });
@@ -245,6 +252,26 @@ export function shown(
     }
   }
   return { figures, parts };
+}
+
+/** The outline of each tower that makes a view, along its faces in sight, where any is in sight. */
+const makersOutlined = (laid: LaidBuilding, makers: readonly string[]): Drawn[] =>
+  laid.towers
+    .filter((t) => makers.includes(t.id))
+    .flatMap((t) => t.faces.map((face) => polygon("maker", face)));
+
+/**
+ * The squares of an answer painted faded over a grid, each "<column>-<level>" at its place: the
+ * grid's columns from its left, its levels from its foot.
+ */
+function answerSquares(grid: Box, squares: readonly string[], side: number): Drawn[] {
+  const levels = Math.round(grid.height / side);
+  return squares.map((name) => {
+    const [column = 1, level = 1] = name.split("-").map(Number);
+    const x = grid.x + (column - 1) * side;
+    const y = grid.y + (levels - level) * side;
+    return rect("answer-square", x, y, side, side);
+  });
 }
 
 /**
