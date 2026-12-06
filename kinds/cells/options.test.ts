@@ -178,6 +178,27 @@ describe("stones", () => {
       reason: "no-piece",
     });
   });
+
+  test("are no end of a path, no cell it passes and no thing a strip lands on", () => {
+    const path = { path: { from: "A1" } };
+    for (const goal of ["path_to", "path_count"]) {
+      expect(
+        errors({ sheet: row, operations: path, goal: { [goal]: { cell: "A2", through: ["A2"] } } }),
+      ).toEqual([
+        { path: `/goal/${goal}/cell`, message: "a stone: no path ends on it" },
+        { path: `/goal/${goal}/through/0`, message: "a stone: no path passes it" },
+      ]);
+    }
+    expect(
+      errors({
+        sheet: row,
+        operations: strip("A3", ["right"]),
+        goal: { strip_to: { thing: "rock" } },
+      }),
+    ).toEqual([{ path: "/goal/strip_to/thing", message: "a stone: no figure lands on it" }]);
+    // A cell beside the stone stays an end like any other.
+    expect(errors({ sheet: row, operations: path, goal: { path_to: { cell: "A3" } } })).toEqual([]);
+  });
 });
 
 describe("the thing a step reaches", () => {

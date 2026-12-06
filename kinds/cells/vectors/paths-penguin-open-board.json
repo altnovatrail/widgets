@@ -1,5 +1,5 @@
 {
-  "description": "The task paths-penguin-open-board: a board of 3 by 3 with nothing in the way, the penguin a step on C1, the fish on A3. Up, up, right, right: 4 steps, the fewest, the task's key; a step on a slant is refused.",
+  "description": "The task paths-penguin-open-board, which the lesson of paths lays in its practice, seen flat: a board of 3 by 3 with nothing in the way, the penguin a step on C1, drawn as its picture, the fish on A3. Up, up, right, right: 4 steps, the fewest, the task's key; a step on a slant is refused.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -13,9 +13,13 @@
         "A3": "fish"
       }
     },
+    "view": "flat",
     "operations": {
       "step": {
-        "cell": "C1"
+        "cell": "C1",
+        "figure": {
+          "picture": "penguin"
+        }
       }
     },
     "goal": {

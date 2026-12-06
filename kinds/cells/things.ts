@@ -114,6 +114,34 @@ export function readCellThing(
 }
 
 /**
+ * How a figure that walks the sheet looks, a strip's or a step's, as a scene describes it, or
+ * undefined with its errors added: a look of a thing in a cell that faces no way, since the figure
+ * goes where an arrow or a step takes it and no goal reads a side of its own.
+ */
+export function readFigure(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): CellThing | undefined {
+  if (isObject(value) && Object.hasOwn(value, "faces")) {
+    errors.push({
+      path: pointer(path, "faces"),
+      message: "no member of this name is allowed here",
+    });
+    const { faces: _, ...look } = value;
+    return readCellThing(look, path, errors);
+  }
+  return readCellThing(value, path, errors);
+}
+
+/** The part of the kind's schema that is a figure's look, with what the figure is in words. */
+export const figureSchema = (description: string): Schema => ({
+  description,
+  $ref: "#/$defs/thing",
+  unevaluatedProperties: false,
+});
+
+/**
  * The things of a sheet and the cells that hold them, or undefined with their errors added: each
  * ID kebab-case and short, a thing of the scene in each cell that holds one, never a hole. `cellOf`
  * reads a cell of the sheet by its name, as the sheet does.

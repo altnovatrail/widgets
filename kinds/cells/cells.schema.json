@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.20/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.21/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -418,11 +418,11 @@
           "type": "object",
           "properties": {
             "cell": {
-              "description": "The cell the path ends on, not a hole.",
+              "description": "The cell the path ends on, neither a hole nor a stone.",
               "$ref": "#/$defs/cell"
             },
             "through": {
-              "description": "The cells the path passes on its way, none of them a hole, none named twice.",
+              "description": "The cells the path passes on its way, none of them a hole or a stone, none named twice.",
               "type": "array",
               "items": {
                 "description": "A cell the path passes.",
@@ -442,11 +442,11 @@
           "type": "object",
           "properties": {
             "cell": {
-              "description": "The cell the path ends on, not a hole.",
+              "description": "The cell the path ends on, neither a hole nor a stone.",
               "$ref": "#/$defs/cell"
             },
             "through": {
-              "description": "The cells the path passes on its way, none of them a hole, none named twice.",
+              "description": "The cells the path passes on its way, none of them a hole or a stone, none named twice.",
               "type": "array",
               "items": {
                 "description": "A cell the path passes.",
@@ -852,7 +852,7 @@
           "type": "object",
           "properties": {
             "thing": {
-              "description": "The thing to land on, by its ID, which a cell of the sheet holds.",
+              "description": "The thing to land on, by its ID, which a cell of the sheet holds; never a stone.",
               "$ref": "#/$defs/thing-id"
             }
           },
@@ -1058,6 +1058,7 @@
         "propertyNames": {
           "description": "An operation the flat panel lays.",
           "enum": [
+            "step",
             "choose",
             "strip",
             "fill",
@@ -1078,6 +1079,7 @@
                   "propertyNames": {
                     "description": "An operation the flat panel lays.",
                     "enum": [
+                      "step",
                       "choose",
                       "strip",
                       "fill",
@@ -1144,6 +1146,11 @@
             "cell": {
               "description": "The cell the piece stands on at the scene's start, neither a hole nor a stone.",
               "$ref": "#/$defs/cell"
+            },
+            "figure": {
+              "description": "How the piece looks, a thing's look that faces no way; where left out, a disc with the piece's glyph.",
+              "$ref": "#/$defs/thing",
+              "unevaluatedProperties": false
             },
             "parity": {
               "description": "Whether the state keeps, as step_parity, whether the piece has made an even or an odd count of moves; false where left out.",

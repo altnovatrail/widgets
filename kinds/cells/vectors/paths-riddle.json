@@ -1,0 +1,165 @@
+{
+  "description": "The riddle of the lesson of paths, by spec's brief draft/lesson-paths/: a sheet of 3 by 4 seen flat, Pip's robot on C1, the gift on A4 and rocks on B2 and C3, and three strips, a task's options, each the robot's. A, up, up, right, right, right, lands on the gift, the key. B, right, up, up, right, right, would end on the gift, but its second arrow leads onto the rock on B2, so the robot stops on C2: the trap of a way judged by its end. C, up, up, right, right, stops on A3, one square short. A tap on a trap meets nothing, a tap on A meets the goal, the same again lets it go, and an ID no option has is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "things": {
+        "gift": {
+          "picture": "gift"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "A4": "gift",
+        "B2": "rock",
+        "C3": "rock"
+      }
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "C1",
+            "figure": {
+              "picture": "robot"
+            },
+            "arrows": ["up", "up", "right", "right", "right"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "C1",
+            "figure": {
+              "picture": "robot"
+            },
+            "arrows": ["right", "up", "up", "right", "right"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "strip": {
+            "from": "C1",
+            "figure": {
+              "picture": "robot"
+            },
+            "arrows": ["up", "up", "right", "right"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "gift"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "option": "b"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "option": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": "a"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "option": "d"
+        },
+        "refused": "not-an-option"
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": "a"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-a"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": true,
+          "at": "A4",
+          "way": ["C1", "B1", "A1", "A2", "A3"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "at": "C2",
+          "way": ["C1"],
+          "stops": "stone"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "at": "A3",
+          "way": ["C1", "B1", "A1", "A2"]
+        }
+      ]
+    }
+  }
+}

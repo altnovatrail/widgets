@@ -1,5 +1,5 @@
 {
-  "description": "The task paths-frog-toy-rooms: a board of 3 by 3 of rooms, the frog a step on A1, with doors between A1 and A2, A2 and B2, B2 and C2, C1 and C2, A3 and B3, B3 and C3, and a wall on every other side. The frog reaches the football alone, on C1, the task's key; the kite beside it is behind a wall, the drum, the balloon and the teddy bear in rooms its way never enters. A step through the wall to B1 is refused; the way through the doors meets the goal.",
+  "description": "The task paths-frog-toy-rooms, which the lesson of paths lays in its practice, seen flat: a board of 3 by 3 of rooms, the frog a step on A1, drawn as its picture, with doors between A1 and A2, A2 and B2, B2 and C2, C1 and C2, A3 and B3, B3 and C3, and a wall on every other side. The frog reaches the football alone, on C1, the task's key; the kite beside it is behind a wall, the drum, the balloon and the teddy bear in rooms its way never enters. A step through the wall to B1 is refused; the way through the doors meets the goal.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -30,9 +30,13 @@
         "C3": "teddy-bear"
       }
     },
+    "view": "flat",
     "operations": {
       "step": {
-        "cell": "A1"
+        "cell": "A1",
+        "figure": {
+          "picture": "frog"
+        }
       }
     },
     "goal": {

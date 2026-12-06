@@ -1,5 +1,5 @@
 {
-  "description": "The task paths-bee-flower-strip: a board of 4 by 4, the bee on D1 and a strip of five arrows, up, up, right, right, down. The bee passes C1, B1, the mushroom on B2 and the tulip on B3, and lands on the sunflower, C3, the task's key. Four arrows done, the trap of stopping early, meet nothing; the fifth meets the goal, and a sixth is refused, as the strip is done.",
+  "description": "The task paths-bee-flower-strip, which the lesson of paths lays in its practice, seen flat: a board of 4 by 4, the bee on D1 and a strip of five arrows, up, up, right, right, down. The bee passes C1, B1, the mushroom on B2 and the tulip on B3, and lands on the sunflower, C3, the task's key. Four arrows done, the trap of stopping early, meet nothing; the fifth meets the goal, and a sixth is refused, as the strip is done.",
   "scene": {
     "sheet": {
       "rows": 4,
@@ -29,6 +29,7 @@
         "B2": "mushroom"
       }
     },
+    "view": "flat",
     "operations": {
       "strip": {
         "from": "D1",

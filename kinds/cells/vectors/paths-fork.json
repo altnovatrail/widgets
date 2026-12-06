@@ -1,0 +1,174 @@
+{
+  "description": "The fork of the lesson of paths, by spec's brief draft/lesson-paths/: a sheet of 3 by 3 seen flat, the hedgehog a step on B1, drawn as its picture, the apple on B3 and rocks on B2 and C2. The goal asks the fewest steps to the apple: up, right, right, down, 4, the key. Each option of the fork is a step of the hedgehog. Down, to C1, is the trap of the first way found: the rock on C2 is refused, and the only way on is back up, five steps more. Up, to A1, leaves three, which the second sequence walks to the apple. A step onto the rock beside the hedgehog is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "apple": {
+          "picture": "apple"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "B3": "apple",
+        "B2": "rock",
+        "C2": "rock"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "step": {
+        "cell": "B1",
+        "figure": {
+          "picture": "hedgehog"
+        }
+      }
+    },
+    "goal": {
+      "step_on": {
+        "cell": "B3"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "B1"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "C1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C2"
+          }
+        },
+        "refused": "stone"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B1"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "step": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B3"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "step": {
+            "to": "B2"
+          }
+        },
+        "refused": "stone"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "step": {
+            "to": "A1"
+          }
+        },
+        {
+          "step": {
+            "to": "A2"
+          }
+        },
+        {
+          "step": {
+            "to": "A3"
+          }
+        },
+        {
+          "step": {
+            "to": "B3"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "step_at": "B3"
+      }
+    ]
+  }
+}

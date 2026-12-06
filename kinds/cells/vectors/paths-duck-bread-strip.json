@@ -1,5 +1,5 @@
 {
-  "description": "The task paths-duck-bread-strip: a board of 3 by 4, the duck on A4, the bread on C2 and rocks on B3 and C4. A steps onto the rock on B3, B ends on B2 above the bread, C steps onto the rock on C4, D ends on C1 left of it; E, left, left, down, down, lands on the bread, the task's key.",
+  "description": "The task paths-duck-bread-strip, which the lesson of paths lays in its practice, seen flat: a board of 3 by 4, the duck on A4, the bread on C2 and rocks on B3 and C4. A steps onto the rock on B3, B ends on B2 above the bread, C steps onto the rock on C4, D ends on C1 left of it; E, left, left, down, down, lands on the bread, the task's key.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -19,6 +19,7 @@
         "C4": "rock"
       }
     },
+    "view": "flat",
     "operations": {},
     "options": [
       {

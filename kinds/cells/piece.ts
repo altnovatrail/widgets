@@ -13,7 +13,7 @@ import type { Json, Played, SceneError } from "../../cores/kind.js";
 import type { Goal, Operation } from "./operation.js";
 import { thingKey } from "./position.js";
 import { cellAt, cellName, isStone, maxSide, readCell, type Sheet, type State } from "./sheet.js";
-import { thingIn, thingPart } from "./things.js";
+import { type CellThing, figureSchema, readFigure, thingIn, thingPart } from "./things.js";
 
 export interface Piece {
   /** The operation's name, and the prefix of its members of the state and of its goals. */
@@ -26,6 +26,14 @@ export interface Piece {
    * piece stands on: the piece's own rules are only its way of moving.
    */
   refusal(sheet: Sheet, from: number, to: number): string | undefined;
+  /**
+   * Whether the piece's parameters take how it looks, "figure": the walker of a task, a hedgehog
+   * or a penguin, drawn as its picture where another piece is a disc with its glyph, which says
+   * how it moves.
+   */
+  readonly pictured?: true;
+  /** Whether a scene seen flat may allow the piece, as an operation says of itself. */
+  readonly flat?: true;
 }
 
 /** Whether a piece has made an even or an odd count of moves. */
@@ -33,10 +41,14 @@ export type Parity = "even" | "odd";
 
 const parities: readonly Parity[] = ["even", "odd"];
 
-/** A piece's parameters: the cell it starts on, and whether the state keeps its moves' parity. */
+/**
+ * A piece's parameters: the cell it starts on, whether the state keeps its moves' parity, and how
+ * it looks where the scene says. No rule reads the look: it is the drawing's.
+ */
 export interface Start {
   readonly cell: number;
   readonly parity: boolean;
+  readonly figure?: CellThing;
 }
 
 /** A goal of standing on a cell, by its index, after a count of moves of a parity where it names one. */
@@ -126,6 +138,7 @@ const cellProperty = (description: string) => ({ description, $ref: "#/$defs/cel
 export function piece(kind: Piece): PieceParts {
   const member = `${kind.name}_at`;
   const parityMember = `${kind.name}_parity`;
+  const optional = kind.pictured === true ? ["parity", "figure"] : ["parity"];
 
   const operation: Operation<Start> = {
     name: kind.name,
@@ -137,6 +150,13 @@ export function piece(kind: Piece): PieceParts {
           cell: cellProperty(
             "The cell the piece stands on at the scene's start, neither a hole nor a stone.",
           ),
+          ...(kind.pictured === true
+            ? {
+                figure: figureSchema(
+                  "How the piece looks, a thing's look that faces no way; where left out, a disc with the piece's glyph.",
+                ),
+              }
+            : {}),
           parity: {
             description: `Whether the state keeps, as ${parityMember}, whether the piece has made an even or an odd count of moves; false where left out.`,
             type: "boolean",
@@ -166,19 +186,25 @@ export function piece(kind: Piece): PieceParts {
       },
     },
 
+    ...(kind.flat === true ? { flat: true as const } : {}),
+
     read(value, sheet, path, errors) {
       const before = errors.length;
-      const o = object(value, path, errors, ["cell"], ["parity"]);
+      const o = object(value, path, errors, ["cell"], optional);
       if (o === undefined) {
         return undefined;
       }
       const cell = readPlace(o, sheet, path, errors);
+      const figure =
+        kind.pictured === true && Object.hasOwn(o, "figure")
+          ? readFigure(o.figure, pointer(path, "figure"), errors)
+          : undefined;
       if (o.parity !== undefined && typeof o.parity !== "boolean") {
         errors.push({ path: pointer(path, "parity"), message: "true or false" });
       }
       return errors.length > before || cell === undefined
         ? undefined
-        : { cell, parity: o.parity === true };
+        : { cell, parity: o.parity === true, ...(figure === undefined ? {} : { figure }) };
     },
 
     start: (sheet: Sheet, options: Start): Json => cellName(sheet, options.cell),

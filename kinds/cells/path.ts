@@ -234,9 +234,13 @@ const endSchema = (description: string): Schema => ({
   description,
   type: "object",
   properties: {
-    cell: { description: "The cell the path ends on, not a hole.", $ref: "#/$defs/cell" },
+    cell: {
+      description: "The cell the path ends on, neither a hole nor a stone.",
+      $ref: "#/$defs/cell",
+    },
     through: {
-      description: "The cells the path passes on its way, none of them a hole, none named twice.",
+      description:
+        "The cells the path passes on its way, none of them a hole or a stone, none named twice.",
       type: "array",
       items: { description: "A cell the path passes.", $ref: "#/$defs/cell" },
       minItems: 1,
@@ -272,6 +276,8 @@ function readEnd(
   const cell = o === undefined ? undefined : readCell(sheet, o.cell, at, errors);
   if (cell !== undefined && sheet.holes.has(cell)) {
     errors.push({ path: at, message: "a hole: no path ends on it" });
+  } else if (cell !== undefined && isStone(sheet, cell)) {
+    errors.push({ path: at, message: "a stone: no path ends on it" });
   }
   const through: number[] = [];
   const listed = pointer(path, "through");
@@ -281,6 +287,8 @@ function readEnd(
       errors.push({ path: pointer(listed, i), message: "a cell named twice" });
     } else if (passed !== undefined && sheet.holes.has(passed)) {
       errors.push({ path: pointer(listed, i), message: "a hole: no path passes it" });
+    } else if (passed !== undefined && isStone(sheet, passed)) {
+      errors.push({ path: pointer(listed, i), message: "a stone: no path passes it" });
     }
     if (passed !== undefined) through.push(passed);
   });

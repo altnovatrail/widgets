@@ -16,7 +16,7 @@ import type { Goal, Operation, Schema } from "./operation.js";
 import { type Direction, directions, stepTo } from "./path.js";
 import { thingKey } from "./position.js";
 import { cellName, isStone, readCell, type Sheet, type State, wallKey } from "./sheet.js";
-import { type CellThing, cellsOf, readCellThing, thingIn, thingPart } from "./things.js";
+import { type CellThing, cellsOf, figureSchema, readFigure, thingIn, thingPart } from "./things.js";
 
 /** The most items of a strip, each an arrow or a frame, as a statement draws them in one row. */
 export const maxItems = 12;
@@ -221,12 +221,9 @@ export const strip: Operation<StripOptions> = {
           description: "The cell the figure starts on, neither a hole nor a stone.",
           $ref: "#/$defs/cell",
         },
-        figure: {
-          description:
-            "How the figure looks, a thing's look that faces no way; where left out, the mark of a finger.",
-          $ref: "#/$defs/thing",
-          unevaluatedProperties: false,
-        },
+        figure: figureSchema(
+          "How the figure looks, a thing's look that faces no way; where left out, the mark of a finger.",
+        ),
         arrows: {
           description: `The strip in the order it is done, 1 to ${maxItems} items, each an arrow, a frame or an empty arrow.`,
           type: "array",
@@ -362,20 +359,9 @@ export const strip: Operation<StripOptions> = {
     } else if (from !== undefined && isStone(sheet, from)) {
       errors.push({ path: pointer(path, "from"), message: "a cell that is not a stone" });
     }
-    let figure: CellThing | undefined;
-    if (Object.hasOwn(o, "figure")) {
-      const at = pointer(path, "figure");
-      let look = o.figure;
-      if (isObject(look) && Object.hasOwn(look, "faces")) {
-        errors.push({
-          path: pointer(at, "faces"),
-          message: "no member of this name is allowed here",
-        });
-        const { faces: _, ...rest } = look;
-        look = rest;
-      }
-      figure = readCellThing(look, at, errors);
-    }
+    const figure = Object.hasOwn(o, "figure")
+      ? readFigure(o.figure, pointer(path, "figure"), errors)
+      : undefined;
     const arrowsPath = pointer(path, "arrows");
     const listed = array(o.arrows, arrowsPath, errors, 1, maxItems);
     const items = (listed ?? []).map((item, i) => readItem(item, pointer(arrowsPath, i), errors));
@@ -570,7 +556,8 @@ export const stripTo: Goal<StripToOptions> = {
     type: "object",
     properties: {
       thing: {
-        description: "The thing to land on, by its ID, which a cell of the sheet holds.",
+        description:
+          "The thing to land on, by its ID, which a cell of the sheet holds; never a stone.",
         $ref: "#/$defs/thing-id",
       },
     },
@@ -587,6 +574,8 @@ export const stripTo: Goal<StripToOptions> = {
       errors.push({ path: at, message: "the ID of a thing of the sheet's things" });
     } else if (id !== undefined && cellsOf(sheet, id).length === 0) {
       errors.push({ path: at, message: "a thing no cell holds, so no figure lands on it" });
+    } else if (id !== undefined && cellsOf(sheet, id).some((cell) => isStone(sheet, cell))) {
+      errors.push({ path: at, message: "a stone: no figure lands on it" });
     }
     if (!operations.has("strip")) {
       errors.push({ path, message: "the scene allows no operation strip, so no figure moves" });

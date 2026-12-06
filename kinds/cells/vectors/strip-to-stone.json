@@ -1,0 +1,40 @@
+{
+  "description": "The goal strip_to on a stone: a strip from A1 on a row of three, right, right, to land on the rock on A3. No figure steps on a stone, so no strip could lead there: the kind refuses the thing the goal names.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 3,
+      "things": {
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "A3": "rock"
+      }
+    },
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "arrows": ["right", "right"]
+      }
+    },
+    "goal": {
+      "strip_to": {
+        "thing": "rock"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strip_to/thing",
+        "message": "a stone: no figure lands on it"
+      }
+    ]
+  }
+}
