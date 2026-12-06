@@ -1,0 +1,83 @@
+{
+  "description": "The task figure-counting-dot-paper-triangles, \"Mateo drew these shapes on dot paper. How many of them are triangles?\" Dots 10 across and 7 down, the lattice in the look of dot paper: the red, the blue, upside down, the green and the yellow, on its side, have three corners, the purple four. Its answer slot's key and traps laid as Pip's box, on a scene that plays the choice alone: a trap chosen, then the key, which meets the goal. The key is 4.",
+  "scene": {
+    "lattice": {
+      "across": 10,
+      "down": 7,
+      "look": "dots"
+    },
+    "bands": [
+      {
+        "id": "red",
+        "color": "red",
+        "corners": [[0, 0], [2, 0], [0, 2]]
+      },
+      {
+        "id": "blue",
+        "color": "blue",
+        "corners": [[3, 0], [7, 0], [5, 2]]
+      },
+      {
+        "id": "green",
+        "color": "green",
+        "corners": [[8, 0], [9, 3], [7, 3]]
+      },
+      {
+        "id": "yellow",
+        "color": "yellow",
+        "corners": [[0, 5], [3, 3], [3, 6]]
+      },
+      {
+        "id": "purple",
+        "color": "purple",
+        "corners": [[6, 4], [7, 4], [9, 6], [4, 6]]
+      }
+    ],
+    "box": [1, 2, 3, 4, 5],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "triangle",
+        "in": "bands"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "chosen": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "bands": ["red", "blue", "green", "yellow"]
+    }
+  }
+}

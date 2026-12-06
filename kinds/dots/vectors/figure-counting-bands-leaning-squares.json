@@ -1,0 +1,97 @@
+{
+  "description": "The task figure-counting-bands-leaning-squares, \"Kai put five bands on a peg board. A square may lean or stand on a corner. How many squares did Kai make?\" Pegs 11 across and 7 down: the red and the blue bands lean, each of four equal sides and square corners; the green has four equal sides, tall and thin, and no square corner; the orange and the purple stand upright. Its answer slot's key and traps laid as Pip's box: the green band checked, the trap of five chosen, then the key. The key is 4, the green band alone no square.",
+  "scene": {
+    "lattice": {
+      "across": 11,
+      "down": 7,
+      "look": "pegs"
+    },
+    "bands": [
+      {
+        "id": "red",
+        "color": "red",
+        "corners": [[1, 0], [3, 1], [2, 3], [0, 2]]
+      },
+      {
+        "id": "blue",
+        "color": "blue",
+        "corners": [[6, 0], [7, 2], [5, 3], [4, 1]]
+      },
+      {
+        "id": "green",
+        "color": "green",
+        "corners": [[9, 0], [10, 2], [9, 4], [8, 2]]
+      },
+      {
+        "id": "orange",
+        "color": "orange",
+        "corners": [[0, 4], [2, 4], [2, 6], [0, 6]]
+      },
+      {
+        "id": "purple",
+        "color": "purple",
+        "corners": [[5, 5], [6, 5], [6, 6], [5, 6]]
+      }
+    ],
+    "box": [1, 2, 3, 4, 5],
+    "operations": {
+      "check": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "square",
+        "in": "bands"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "checked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "check": ["green"]
+        },
+        "state": {
+          "checked": ["green"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "checked": ["green"],
+          "chosen": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "checked": ["green"],
+          "chosen": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "bands": ["red", "blue", "orange", "purple"]
+    }
+  }
+}

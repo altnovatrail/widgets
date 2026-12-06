@@ -70,10 +70,11 @@ export interface Drawing {
   readonly pieces: readonly Piece[];
 }
 
-type Place = { readonly x: number; readonly y: number };
+/** A place of the drawing: x to the right and y down. */
+export type Place = { readonly x: number; readonly y: number };
 
 /** Twice the area of the triangle o, a, b, above 0 where they turn clockwise as the drawing shows them. */
-const turn = (o: Place, a: Place, b: Place): number =>
+export const turn = (o: Place, a: Place, b: Place): number =>
   (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
 
 /** Whether p lies on the straight stretch from a to b, strictly between them. */
@@ -81,7 +82,7 @@ const between = (p: Place, a: Place, b: Place): boolean =>
   turn(a, b, p) === 0 && (p.x - a.x) * (b.x - p.x) + (p.y - a.y) * (b.y - p.y) > 0;
 
 /** Whether two stretches that share no end cross, an end of neither on the other. */
-const crosses = (a: Place, b: Place, c: Place, d: Place): boolean =>
+export const crosses = (a: Place, b: Place, c: Place, d: Place): boolean =>
   turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0;
 
 /**
@@ -95,7 +96,7 @@ function byAngle(o: Place, a: Place, b: Place): number {
 }
 
 /** Twice the area a walk round a region bounds, above 0 clockwise as the drawing shows it. */
-const twiceArea = (walk: readonly Place[]): number =>
+export const twiceArea = (walk: readonly Place[]): number =>
   walk.reduce((sum, p, i) => {
     const q = walk[(i + 1) % walk.length] as Place;
     return sum + p.x * q.y - q.x * p.y;
@@ -116,7 +117,7 @@ function middleOf(walk: readonly Place[]): readonly [Fraction, Fraction] {
 }
 
 /** Whether a point lies inside the region a walk bounds; it lies on no side of it. */
-function inside(p: Place, walk: readonly Place[]): boolean {
+export function inside(p: Place, walk: readonly Place[]): boolean {
   let within = false;
   walk.forEach((a, i) => {
     const b = walk[(i + 1) % walk.length] as Place;
@@ -499,11 +500,11 @@ export function cornersOf(outline: readonly Point[]): Point[] {
 }
 
 /** The figure its corners make: a triangle, a square — four equal sides and a square corner —, or none. */
-export function shapeOf(corners: readonly Point[]): Shape | null {
+export function shapeOf(corners: readonly Place[]): Shape | null {
   if (corners.length === 3) return "triangle";
   if (corners.length !== 4) return null;
-  const [a, b, c, d] = corners as [Point, Point, Point, Point];
-  const square = (p: Point, q: Point) => (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y);
+  const [a, b, c, d] = corners as [Place, Place, Place, Place];
+  const square = (p: Place, q: Place) => (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y);
   const side = square(a, b);
   const equal = square(b, c) === side && square(c, d) === side && square(d, a) === side;
   return equal && (b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y) === 0 ? "square" : null;

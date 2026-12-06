@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.1/dots.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.2/dots.schema.json",
   "title": "A scene of the widget kind dots",
-  "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, Pip's box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it; Pip's box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, or how many of the bands are one. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "points": {
@@ -85,6 +85,90 @@
       ],
       "unevaluatedProperties": false
     },
+    "lattice": {
+      "description": "A lattice of pegs, or of the dots of dot paper, in place of the points and the lines, with the bands on it. A peg is [x, y], from 0 at the left and at the top.",
+      "type": "object",
+      "properties": {
+        "across": {
+          "description": "How many pegs the lattice is across.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 13
+        },
+        "down": {
+          "description": "How many pegs the lattice is down.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 13
+        },
+        "look": {
+          "description": "How it looks: pegs with rubber bands round them, or dot paper with shapes drawn on it.",
+          "enum": [
+            "pegs",
+            "dots"
+          ]
+        }
+      },
+      "required": [
+        "across",
+        "down",
+        "look"
+      ],
+      "unevaluatedProperties": false
+    },
+    "bands": {
+      "description": "The bands on the lattice, in the order the scene shows them, each of an ID and a colour of its own. No band touches or crosses itself or another, and none lies inside another.",
+      "type": "array",
+      "items": {
+        "description": "A band: a closed line round the pegs it turns at.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The band's ID: its part is \"band-<id>\", a side of it \"band-<id>:<n>\".",
+            "$ref": "#/$defs/band"
+          },
+          "color": {
+            "description": "The band's colour, by its name.",
+            "enum": [
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "blue",
+              "purple",
+              "pink"
+            ]
+          },
+          "corners": {
+            "description": "The pegs the band turns at, in order round it, each a peg of the lattice; a peg on a straight side is no corner. A side is numbered from 1, the first from the first corner to the second.",
+            "type": "array",
+            "items": {
+              "description": "A peg: how many from the left, then from the top, from 0.",
+              "type": "array",
+              "items": {
+                "description": "A count of pegs.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3,
+            "maxItems": 8,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "color",
+          "corners"
+        ],
+        "unevaluatedProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
     "box": {
       "description": "Pip's box: the numbers a learner chooses among, in the order the box shows them, each once. With a goal, it holds the count.",
       "type": "array",
@@ -110,6 +194,11 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "check": {
+          "description": "A move lays the sides and the square corners of the bands it names, in place of any laid before, and lets go the very bands laid; the scene has bands, and no goal of triangles; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
         "choose": {
           "description": "A tap on a number of Pip's box chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
           "type": "object",
@@ -119,7 +208,7 @@
       "unevaluatedProperties": false
     },
     "goal": {
-      "description": "The goal: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too. A state meets it where the number chosen is the count, or where the copies kept are every figure of the shape and nothing else.",
+      "description": "The goal: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too; or, on a scene of bands, how many of the bands are the shape. A state meets it where the number chosen is the count, or where the copies kept are every figure of the shape and nothing else.",
       "type": "object",
       "properties": {
         "count": {
@@ -132,6 +221,10 @@
                 "triangle",
                 "square"
               ]
+            },
+            "in": {
+              "description": "Where they are counted, on a scene of bands, which names it: among the bands, each a figure by its corners.",
+              "const": "bands"
             }
           },
           "required": [
@@ -151,6 +244,12 @@
     ],
     "lines": [
       "points"
+    ],
+    "lattice": [
+      "bands"
+    ],
+    "bands": [
+      "lattice"
     ]
   },
   "oneOf": [
@@ -175,9 +274,56 @@
       "required": [
         "paper"
       ]
+    },
+    {
+      "description": "Bands on a lattice.",
+      "properties": {
+        "lattice": {
+          "description": "The member lattice."
+        }
+      },
+      "required": [
+        "lattice"
+      ]
     }
   ],
   "allOf": [
+    {
+      "description": "The operation pick needs the pieces of a drawing or of a sheet: a scene of bands has none.",
+      "not": {
+        "description": "The operation pick on a scene of bands.",
+        "properties": {
+          "lattice": {
+            "description": "The member lattice."
+          },
+          "operations": {
+            "description": "The operations, pick among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "pick"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "lattice",
+          "operations"
+        ]
+      }
+    },
     {
       "description": "The operation keep needs the operation pick, whose pieces shaded it keeps.",
       "not": {
@@ -191,6 +337,9 @@
               },
               "keep": {
                 "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
               },
               "choose": {
                 "description": "The operation choose."
@@ -219,6 +368,197 @@
       }
     },
     {
+      "description": "The operation check needs the bands, whose sides and corners it lays.",
+      "not": {
+        "description": "The operation check without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, check among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "check"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member lattice.",
+          "properties": {
+            "lattice": {
+              "description": "The member lattice."
+            }
+          },
+          "required": [
+            "lattice"
+          ]
+        }
+      }
+    },
+    {
+      "description": "A check lays what makes a band a square: it stands beside no count of triangles.",
+      "not": {
+        "description": "The operation check beside a count of triangles.",
+        "properties": {
+          "operations": {
+            "description": "The operations, check among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "check"
+            ],
+            "unevaluatedProperties": false
+          },
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count of triangles.",
+                "properties": {
+                  "of": {
+                    "description": "Triangles.",
+                    "const": "triangle"
+                  },
+                  "in": {
+                    "description": "The member in."
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "On a scene of bands the goal counts them, and says so.",
+      "not": {
+        "description": "A count on a scene of bands that names no bands.",
+        "properties": {
+          "lattice": {
+            "description": "The member lattice."
+          },
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count that names nothing to count in.",
+                "properties": {
+                  "of": {
+                    "description": "The member of."
+                  },
+                  "in": {
+                    "description": "The member in."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "not": {
+                  "description": "The member in.",
+                  "properties": {
+                    "in": {
+                      "description": "The member in."
+                    }
+                  },
+                  "required": [
+                    "in"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "lattice",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "A goal counts in bands on a scene of bands alone.",
+      "not": {
+        "description": "A count in bands on a scene with no lattice.",
+        "properties": {
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count in bands.",
+                "properties": {
+                  "of": {
+                    "description": "The member of."
+                  },
+                  "in": {
+                    "description": "The member in."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "required": [
+                  "in"
+                ]
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member lattice.",
+          "properties": {
+            "lattice": {
+              "description": "The member lattice."
+            }
+          },
+          "required": [
+            "lattice"
+          ]
+        }
+      }
+    },
+    {
       "description": "The operation choose needs the box, whose numbers it takes.",
       "not": {
         "description": "The operation choose without it.",
@@ -231,6 +571,9 @@
               },
               "keep": {
                 "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
               },
               "choose": {
                 "description": "The operation choose."
@@ -278,6 +621,12 @@
       "minimum": 1,
       "maximum": 24
     },
+    "band": {
+      "description": "A band's ID: kebab-case, at most 12 characters.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 12
+    },
     "copy": {
       "description": "A copy: its pieces, by their numbers, ascending.",
       "type": "array",
@@ -290,7 +639,7 @@
       "uniqueItems": true
     },
     "move": {
-      "description": "A tap on a piece, on the empty copy, on a copy kept, or on a number of the box.",
+      "description": "A tap on a piece, on the empty copy, on a copy kept, or on a number of the box; or bands checked.",
       "oneOf": [
         {
           "description": "A tap on a piece: it is shaded, and a shaded one let go.",
@@ -333,6 +682,26 @@
           ]
         },
         {
+          "description": "Bands checked: their sides and square corners are laid, in place of any laid before, and the very bands laid are let go.",
+          "type": "object",
+          "properties": {
+            "check": {
+              "description": "The bands, by their IDs, each once.",
+              "type": "array",
+              "items": {
+                "description": "A band of the scene.",
+                "$ref": "#/$defs/band"
+              },
+              "minItems": 1,
+              "maxItems": 6,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "check"
+          ]
+        },
+        {
           "description": "A tap on a number of the box: it is chosen, and the one chosen let go.",
           "type": "object",
           "properties": {
@@ -368,6 +737,16 @@
             "description": "A copy kept.",
             "$ref": "#/$defs/copy"
           },
+          "uniqueItems": true
+        },
+        "checked": {
+          "description": "On a scene that plays check, the bands checked, by their IDs in the scene's order; empty where none is.",
+          "type": "array",
+          "items": {
+            "description": "A band checked.",
+            "$ref": "#/$defs/band"
+          },
+          "maxItems": 6,
           "uniqueItems": true
         },
         "chosen": {

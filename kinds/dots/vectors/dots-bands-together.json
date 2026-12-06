@@ -1,0 +1,61 @@
+{
+  "description": "Bands that do not stand apart, each refused at the later of the two: one whose corner is a peg of another's side, one that crosses another, and one whose corner touches another's side from within.",
+  "scene": {
+    "lattice": {
+      "across": 12,
+      "down": 6,
+      "look": "pegs"
+    },
+    "bands": [
+      {
+        "id": "a",
+        "color": "red",
+        "corners": [[0, 0], [2, 0], [2, 2], [0, 2]]
+      },
+      {
+        "id": "b",
+        "color": "blue",
+        "corners": [[2, 1], [4, 0], [4, 2]]
+      },
+      {
+        "id": "c",
+        "color": "green",
+        "corners": [[5, 0], [7, 0], [7, 2], [5, 2]]
+      },
+      {
+        "id": "d",
+        "color": "orange",
+        "corners": [[6, 1], [8, 1], [8, 3], [6, 3]]
+      },
+      {
+        "id": "e",
+        "color": "purple",
+        "corners": [[0, 3], [4, 3], [4, 5], [0, 5]]
+      },
+      {
+        "id": "f",
+        "color": "pink",
+        "corners": [[1, 4], [3, 4], [2, 3]]
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bands/1",
+        "message": "a band apart from \"a\": the two touch or cross"
+      },
+      {
+        "path": "/bands/3",
+        "message": "a band apart from \"c\": the two touch or cross"
+      },
+      {
+        "path": "/bands/5",
+        "message": "a band apart from \"e\": the two touch or cross"
+      }
+    ]
+  }
+}

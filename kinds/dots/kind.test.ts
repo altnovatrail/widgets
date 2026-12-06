@@ -9,7 +9,16 @@ import { byPieces, copiesPart, copyPart, maxKeptPieces, newCopyPart } from "./co
 import { figuresOf } from "./count.ts";
 import handles from "./dots.handles.json" with { type: "json" };
 import { dots, limit, workLimit } from "./index.ts";
-import { chosenOf, keptOf, type Move, pickedOf, type Scene, type State } from "./kind.ts";
+import {
+  checkedOf,
+  checks,
+  chosenOf,
+  keptOf,
+  type Move,
+  pickedOf,
+  type Scene,
+  type State,
+} from "./kind.ts";
 import { boxPart, piecePart } from "./scene.ts";
 import { dotsSchema, schemaId, version } from "./schema.ts";
 
@@ -75,6 +84,59 @@ const notebook = { ...key, operations: { pick: {}, keep: {}, choose: {} } };
 
 // The task green-strip: three cells of squared paper in a row.
 const greenStrip = { paper: { across: 3, down: 1 }, goal: { count: { of: "square" } } };
+
+// The fork of the lesson: four rubber bands on pegs, A upright, B long, C on its corner and D
+// leaning with no square corner.
+const fork = {
+  lattice: { across: 10, down: 5, look: "pegs" },
+  bands: [
+    {
+      id: "a",
+      color: "red",
+      corners: [
+        [0, 0],
+        [2, 0],
+        [2, 2],
+        [0, 2],
+      ],
+    },
+    {
+      id: "b",
+      color: "blue",
+      corners: [
+        [3, 0],
+        [6, 0],
+        [6, 1],
+        [3, 1],
+      ],
+    },
+    {
+      id: "c",
+      color: "green",
+      corners: [
+        [8, 0],
+        [9, 1],
+        [8, 2],
+        [7, 1],
+      ],
+    },
+    {
+      id: "d",
+      color: "orange",
+      corners: [
+        [1, 3],
+        [3, 3],
+        [4, 4],
+        [2, 4],
+      ],
+    },
+  ],
+  operations: { check: {} },
+  goal: { count: { of: "square", in: "bands" } },
+};
+
+// The fork with Pip's box under it, as a task of bands lays its key and traps.
+const boxed = { ...fork, box: [1, 2, 3], operations: { check: {}, choose: {} } };
 
 // The moves that keep a copy of the pieces, from a state with nothing shaded.
 const copy = (...pieces: number[]): Move[] => [...pieces.map((pick) => ({ pick })), { keep: {} }];
@@ -215,8 +277,80 @@ describe("the reading", () => {
     expect(errorsOf({ ...key, goal: { count: {} } })).toEqual([
       { path: "/goal/count", message: 'the member "of" is missing' },
     ]);
+    expect(errorsOf({ ...key, goal: { count: { of: "triangle", into: "bands" } } })).toEqual([
+      { path: "/goal/count/into", message: "no member of this name is allowed here" },
+    ]);
+  });
+
+  test("reads a lattice and its bands in place of every other way to draw", () => {
+    const scene = read(fork);
+    expect(scene.lattice).toEqual(fork.lattice);
+    expect(scene.bands.map((band) => band.id)).toEqual(["a", "b", "c", "d"]);
+    expect(scene.drawing).toMatchObject({ points: [], lines: [], stretches: [], pieces: [] });
+    expect([...scene.plays]).toEqual(["check"]);
+    expect(scene).toMatchObject({ goal: { of: "square" }, figures: null, counted: ["a", "c"] });
+    expect(read(without(fork, "goal"))).toMatchObject({ goal: null, figures: null, counted: null });
+    // A drawing has no lattice, no band and nothing counted among bands.
+    expect(read(key)).toMatchObject({ lattice: null, bands: [], counted: null });
+    const beside = "no member beside a lattice and its bands";
+    expect(errorsOf({ ...fork, points: key.points, lines: key.lines, paper: {} })).toEqual([
+      { path: "/points", message: beside },
+      { path: "/lines", message: beside },
+      { path: "/paper", message: beside },
+    ]);
+    expect(errorsOf(without(fork, "bands"))).toEqual([
+      { path: "", message: 'the member "bands" is missing' },
+    ]);
+    expect(errorsOf({ ...without(fork, "lattice"), paper: greenStrip.paper })).toEqual([
+      { path: "/paper", message: beside },
+      { path: "", message: 'the member "lattice" is missing' },
+    ]);
+  });
+
+  test("holds the operations and the goal of a scene to what it draws", () => {
+    const pieces = "the pieces of a drawing or of a sheet of paper: a scene of bands has none";
+    expect(errorsOf({ ...fork, operations: { pick: {}, keep: {}, check: {} } })).toEqual([
+      { path: "/operations/pick", message: pieces },
+      { path: "/operations/keep", message: pieces },
+    ]);
+    // Copies alone are told the same, not to shade pieces a scene of bands has none of.
+    expect(errorsOf({ ...fork, operations: { keep: {} } })).toEqual([
+      { path: "/operations/keep", message: pieces },
+    ]);
+    // A check lays what makes a square, so it stands beside a count of squares or no goal.
+    const triangles = { count: { of: "triangle", in: "bands" } };
+    expect(errorsOf({ ...fork, goal: triangles })).toEqual([
+      {
+        path: "/operations/check",
+        message: "a goal of squares, or none: a check lays what makes a band a square",
+      },
+    ]);
+    expect(read({ ...without(fork, "operations"), goal: triangles }).counted).toEqual([]);
+    expect([...read(without(fork, "goal")).plays]).toEqual(["check"]);
+    expect(errorsOf({ ...key, operations: { check: {} } })).toEqual([
+      {
+        path: "/operations/check",
+        message: "the scene's bands, whose sides and corners the operation lays",
+      },
+    ]);
+    expect(errorsOf({ ...fork, goal: { count: { of: "square" } } })).toEqual([
+      { path: "/goal/count", message: 'the member "in", "bands": a scene of bands counts them' },
+    ]);
     expect(errorsOf({ ...key, goal: { count: { of: "triangle", in: "bands" } } })).toEqual([
-      { path: "/goal/count/in", message: "no member of this name is allowed here" },
+      { path: "/goal/count/in", message: "the scene's bands, which a lattice holds" },
+    ]);
+    for (const scene of [key, fork]) {
+      expect(errorsOf({ ...scene, goal: { count: { of: "square", in: "pieces" } } })).toEqual([
+        { path: "/goal/count/in", message: '"bands", where the bands are counted' },
+      ]);
+    }
+    // A scene of bands whose bands are refused is still a scene of bands to its goal.
+    expect(errorsOf({ ...fork, bands: [], goal: { count: { of: "square" } } })).toEqual([
+      { path: "/bands", message: "an array of 1 to 6 items" },
+      { path: "/goal/count", message: 'the member "in", "bands": a scene of bands counts them' },
+    ]);
+    expect(errorsOf({ ...boxed, box: [1, 3] })).toEqual([
+      { path: "/box", message: "a box that holds the count" },
     ]);
   });
 
@@ -613,6 +747,122 @@ describe("the goal", () => {
   });
 });
 
+describe("the bands", () => {
+  const scene = read(boxed);
+  const start = dots.start(scene);
+
+  test("start with none checked, a member for each operation played", () => {
+    expect(start).toEqual({ checked: [], chosen: null });
+    expect(dots.start(read(fork))).toEqual({ checked: [] });
+    expect(dots.start(read(without(fork, "operations")))).toEqual({});
+  });
+
+  test("are checked in the scene's order, in place of any checked before, and change nothing else", () => {
+    const two = play(scene, start, { choose: 3 }, { check: ["c", "a"] });
+    expect(two).toEqual({ checked: ["a", "c"], chosen: 3 });
+    expect(play(scene, two, { check: ["b"] })).toEqual({ checked: ["b"], chosen: 3 });
+    expect(play(scene, two, { choose: 3 })).toEqual({ checked: ["a", "c"], chosen: null });
+  });
+
+  test("are let go where the very bands checked are checked again, in any order", () => {
+    const two = play(scene, start, { check: ["a", "c"] });
+    expect(play(scene, two, { check: ["c", "a"] })).toEqual({ checked: [], chosen: null });
+    expect(play(scene, two, { check: ["a"] })).toEqual({ checked: ["a"], chosen: null });
+    expect(play(scene, two, { check: ["a", "b", "c"] }).checked).toEqual(["a", "b", "c"]);
+  });
+
+  test("are refused with the kind's codes", () => {
+    for (const value of ["a", null, {}, [], ["a", "a"], [1, 1]]) {
+      expect(refusal(scene, start, { check: value }), JSON.stringify(value)).toBe("not-a-move");
+    }
+    for (const value of [["e"], ["a", "e"], [1], [null], [["a"]]]) {
+      expect(refusal(scene, start, { check: value }), JSON.stringify(value)).toBe("no-band");
+    }
+    expect(refusal(scene, start, { pick: 1 })).toBe("op-not-in-scene");
+    const drawing = read(key);
+    expect(refusal(drawing, dots.start(drawing), { check: ["a"] })).toBe("op-not-in-scene");
+    const unplayed = read(without(fork, "operations"));
+    expect(refusal(unplayed, {}, { check: ["a"] })).toBe("op-not-in-scene");
+  });
+
+  test("read a state from outside the kind: what is no band counts as none, a band twice once", () => {
+    const loose = { checked: ["c", "e", 1, "a", "c", null] } as unknown as State;
+    expect(checkedOf(scene, loose)).toEqual(["a", "c"]);
+    expect(checkedOf(scene, { checked: "a" } as unknown as State)).toEqual([]);
+    expect(checkedOf(scene, null as unknown as State)).toEqual([]);
+    expect(checkedOf(read(key), { checked: ["a"] })).toEqual([]);
+    expect(play(scene, loose, { choose: 2 })).toEqual({ checked: ["a", "c"], chosen: 2 });
+  });
+
+  test("lay what the panel draws of each band checked, in the scene's order", () => {
+    expect(checks(scene, start)).toEqual([]);
+    // The fork's first two options: A and C, squares both.
+    expect(checks(scene, play(scene, start, { check: ["c", "a"] }))).toEqual([
+      {
+        band: "a",
+        sides: [
+          { across: 2, down: 0 },
+          { across: 0, down: 2 },
+          { across: 2, down: 0 },
+          { across: 0, down: 2 },
+        ],
+        square: [1, 2, 3, 4],
+        breaks: null,
+      },
+      {
+        band: "c",
+        sides: Array(4).fill({ across: 1, down: 1 }),
+        square: [1, 2, 3, 4],
+        breaks: null,
+      },
+    ]);
+    // Its third: B, whose sides are 3 and 1, the short one the first that breaks a square.
+    expect(checks(scene, play(scene, start, { check: ["b"] }))).toMatchObject([
+      { band: "b", square: [1, 2, 3, 4], breaks: { side: 2 } },
+    ]);
+    expect(checks(read(key), dots.start(read(key)))).toEqual([]);
+  });
+
+  test("are not checked by the solver: the graph holds the choice alone", () => {
+    expect(dots.moves(scene, start)).toEqual([{ choose: 1 }, { choose: 2 }, { choose: 3 }]);
+    expect(dots.moves(read(fork), dots.start(read(fork)))).toEqual([]);
+    const graph = stateGraph(dots, boxed, "0");
+    // Nothing chosen, and each number of the box.
+    expect(graph.ok && graph.graph.nodes.length).toBe(4);
+  });
+
+  test("meet the goal where the number chosen is how many are the shape, whatever is checked", () => {
+    expect(dots.meets(scene, start)).toBe(false);
+    expect(dots.meets(scene, play(scene, start, { check: ["a", "c"] }))).toBe(false);
+    expect(dots.meets(scene, play(scene, start, { choose: 3 }))).toBe(false);
+    expect(dots.meets(scene, play(scene, start, { check: ["b"] }, { choose: 2 }))).toBe(true);
+    const none = read(without(boxed, "goal"));
+    expect(dots.meets(none, play(none, dots.start(none), { choose: 2 }))).toBe(false);
+  });
+
+  test("give the count as the key, read off the corners, with the bands counted as its witness", () => {
+    expect(proofJson(prove(dots, boxed, "0"))).toEqual({
+      key: 2,
+      asks: "value",
+      witness: { bands: ["a", "c"] },
+    });
+    // The same key whatever the scene plays; with no choice no state meets it.
+    expect(proofJson(prove(dots, fork, "0"))).toMatchObject({ key: 2, asks: "value" });
+    const triangles = {
+      ...boxed,
+      box: [0, 1],
+      operations: { choose: {} },
+      goal: { count: { of: "triangle", in: "bands" } },
+    };
+    expect(proofJson(prove(dots, triangles, "0"))).toEqual({
+      key: 0,
+      asks: "value",
+      witness: { bands: [] },
+    });
+    expect(proofJson(prove(dots, without(fork, "goal"), "0"))).toEqual({ undecided: "no-goal" });
+  });
+});
+
 describe("the limits", () => {
   test("hold the topic's most cut drawing, nine pieces beside a box of five", () => {
     const file = new URL("./vectors/figure-counting-squares-inside-squares.json", import.meta.url);
@@ -693,6 +943,146 @@ describe("the schema", () => {
     ["a sheet of squared paper", greenStrip, true, true],
     ["a sheet with a place left out", { paper: { across: 2, down: 2, out: [[1, 1]] } }, true, true],
     ["a sheet with none left out", { paper: { across: 2, down: 2, out: [] } }, true, true],
+    ["the fork of the lesson", fork, true, true],
+    ["bands beside a box", boxed, true, true],
+    ["bands alone", without(without(fork, "operations"), "goal"), true, true],
+    ["bands on dot paper", { ...fork, lattice: { ...fork.lattice, look: "dots" } }, true, true],
+    ["bands with no lattice", without(fork, "lattice"), false, false],
+    ["a lattice with no bands", without(fork, "bands"), false, false],
+    ["a lattice of no band", { ...fork, bands: [] }, false, false],
+    ["bands beside points and lines", { ...key, ...fork }, false, false],
+    ["bands beside a sheet", { ...greenStrip, ...fork }, false, false],
+    ["a lattice of one peg", { ...fork, lattice: { ...fork.lattice, down: 1 } }, false, false],
+    ["a lattice of 14 pegs", { ...fork, lattice: { ...fork.lattice, across: 14 } }, false, false],
+    [
+      "a lattice of another look",
+      { ...fork, lattice: { ...fork.lattice, look: "x" } },
+      false,
+      false,
+    ],
+    ["a lattice with no look", { ...fork, lattice: { across: 10, down: 5 } }, false, false],
+    ["a band's member more", { ...fork, bands: [{ ...fork.bands[0], more: 1 }] }, false, false],
+    ["a band's ID in capitals", { ...fork, bands: [{ ...fork.bands[0], id: "A" }] }, false, false],
+    ["a white band", { ...fork, bands: [{ ...fork.bands[0], color: "white" }] }, false, false],
+    [
+      "a band of two corners",
+      {
+        ...fork,
+        bands: [
+          {
+            ...fork.bands[0],
+            corners: [
+              [0, 0],
+              [2, 0],
+            ],
+          },
+        ],
+      },
+      false,
+      false,
+    ],
+    [
+      "a corner twice",
+      {
+        ...fork,
+        bands: [
+          {
+            ...fork.bands[0],
+            corners: [
+              [0, 0],
+              [2, 0],
+              [0, 0],
+              [0, 2],
+            ],
+          },
+        ],
+      },
+      false,
+      false,
+    ],
+    ["pieces shaded on bands", { ...fork, operations: { pick: {} } }, false, false],
+    ["copies alone on bands", { ...fork, operations: { keep: {} } }, false, false],
+    [
+      "a check beside a count of triangles",
+      { ...fork, goal: { count: { of: "triangle", in: "bands" } } },
+      false,
+      false,
+    ],
+    [
+      "a choice beside a count of triangles",
+      {
+        ...boxed,
+        box: [0, 1],
+        operations: { choose: {} },
+        goal: { count: { of: "triangle", in: "bands" } },
+      },
+      true,
+      true,
+    ],
+    ["bands checked on a drawing", { ...key, operations: { check: {} } }, false, false],
+    ["bands checked on a sheet", { ...greenStrip, operations: { check: {} } }, false, false],
+    ["bands counted with no word of it", { ...fork, goal: key.goal }, false, false],
+    ["a drawing counted in bands", { ...key, goal: fork.goal }, false, false],
+    ["a sheet counted in bands", { ...greenStrip, goal: fork.goal }, false, false],
+    [
+      "a count in pieces",
+      { ...fork, goal: { count: { of: "square", in: "pieces" } } },
+      false,
+      false,
+    ],
+    [
+      "a corner the lattice lacks",
+      { ...fork, lattice: { ...fork.lattice, across: 9 } },
+      true,
+      false,
+    ],
+    [
+      "a peg on a straight side as a corner",
+      {
+        ...fork,
+        bands: [
+          {
+            ...fork.bands[0],
+            corners: [
+              [0, 0],
+              [1, 0],
+              [2, 0],
+              [2, 2],
+              [0, 2],
+            ],
+          },
+        ],
+      },
+      true,
+      false,
+    ],
+    [
+      "a band inside another",
+      {
+        ...fork,
+        bands: [
+          {
+            ...fork.bands[0],
+            corners: [
+              [0, 0],
+              [9, 0],
+              [9, 4],
+              [0, 4],
+            ],
+          },
+          fork.bands[3],
+        ],
+      },
+      true,
+      false,
+    ],
+    [
+      "two bands of one ID",
+      { ...fork, bands: [fork.bands[0], { ...fork.bands[1], id: "a" }] },
+      true,
+      false,
+    ],
+    ["a box that lacks the bands' count", { ...boxed, box: [1, 3] }, true, false],
     ["copies with no pick", { ...key, operations: { keep: {}, choose: {} } }, false, false],
     ["a sheet beside points and lines", { ...key, paper: greenStrip.paper }, false, false],
     ["a sheet beside points", { points: key.points, ...greenStrip }, false, false],
@@ -772,6 +1162,8 @@ describe("the schema", () => {
       { keep: {} },
       { drop: [1] },
       { drop: [1, 2, 24] },
+      { check: ["a"] },
+      { check: ["a", "top-left", "b2"] },
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
@@ -790,6 +1182,13 @@ describe("the schema", () => {
       { drop: [0] },
       { drop: [1, 1] },
       { drop: 1 },
+      { check: [] },
+      { check: "a" },
+      { check: ["a", "a"] },
+      { check: ["A"] },
+      { check: [1] },
+      { check: ["a", "b", "c", "d", "e", "f", "g"] },
+      { check: ["a"], choose: 2 },
       { shade: 1 },
       {},
     ]) {
@@ -803,6 +1202,8 @@ describe("the schema", () => {
       { picked: [], chosen: 0 },
       { picked: [], kept: [] },
       { picked: [2], kept: [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]], chosen: null },
+      { checked: [] },
+      { checked: ["a", "c"], chosen: 2 },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
@@ -816,6 +1217,10 @@ describe("the schema", () => {
       { kept: [[]] },
       { kept: [[0]] },
       { kept: [[1], [1]] },
+      { checked: "a" },
+      { checked: ["a", "a"] },
+      { checked: [1] },
+      { checked: ["A"] },
       { picked: [], chosen: null, more: 1 },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);

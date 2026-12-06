@@ -7,10 +7,14 @@
 // inside a piece of another, a piece whose outline passes a point twice, more pieces than a drawing
 // may cut or than the count reads within the kind's limits, a place left out that a sheet of
 // paper lacks or a sheet with every place left out, copies kept on a drawing of more pieces than
-// a copy's part names, a box that lacks the count or stands beside a count past its greatest
-// number — may still match it.
+// a copy's part names, a corner of a band that its lattice lacks or that lies on a straight side, a
+// band that touches or crosses itself or another or lies inside one, an ID or a colour of two
+// bands, a box that lacks the count or stands beside a count past its greatest number — may still
+// match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
+import { idPattern, maxIdLength } from "../line/things.js";
+import { bandColors, looks, maxBands, maxCorners, maxPegs, minCorners, minPegs } from "./bands.js";
 import { maxOut, maxSide } from "./paper.js";
 import {
   maxCoordinate,
@@ -25,7 +29,7 @@ import {
 import { maxBox, maxNumber, minBox, minNumber, operationNames } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.1";
+export const version = "1.2";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -42,6 +46,8 @@ const ref = (description: string, name: string): Schema => ({
 const operations: Readonly<Record<(typeof operationNames)[number], string>> = {
   pick: "A tap on a piece shades it, and on a shaded one lets it go; no parameters.",
   keep: "A tap on the empty copy keeps the pieces shaded as a copy and lets them go, and a tap on a copy lets it go; the scene plays pick; no parameters.",
+  check:
+    "A move lays the sides and the square corners of the bands it names, in place of any laid before, and lets go the very bands laid; the scene has bands, and no goal of triangles; no parameters.",
   choose:
     "A tap on a number of Pip's box chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
 };
@@ -63,6 +69,48 @@ const lacks = (what: "member" | "operation", member: string): Schema => ({
 });
 
 /**
+ * What a scene may not say together, which the schema says by a not: each member named in the
+ * form given, with the scene lacking what is given beside them.
+ */
+const never = (
+  description: string,
+  what: string,
+  members: Schema,
+  lacking: Schema = {},
+): Schema => ({
+  description,
+  not: { description: what, properties: members, required: Object.keys(members), ...lacking },
+});
+
+/** The operations as a member named in a condition: the operation among them, in the form given. */
+const playing = (operation: string, form: Schema = {}): Schema => ({
+  operations: {
+    description: `The operations, ${operation} among them.`,
+    properties: named("operation", ...operationNames),
+    required: [operation],
+    unevaluatedProperties: false,
+    ...form,
+  },
+});
+
+/** The goal as a member named in a condition: a count in the form given. */
+const counting = (description: string, form: Schema): Schema => ({
+  goal: {
+    description: "The goal, a count.",
+    properties: {
+      count: {
+        description,
+        properties: named("member", "of", "in"),
+        unevaluatedProperties: false,
+        ...form,
+      },
+    },
+    required: ["count"],
+    unevaluatedProperties: false,
+  },
+});
+
+/**
  * What an operation needs, which the schema says by a not: the operation among the scene's, with
  * the operations or the scene lacking what it needs.
  */
@@ -70,23 +118,81 @@ const needs = (
   operation: string,
   description: string,
   lacking: { readonly operations?: Schema; readonly scene?: Schema },
-): Schema => ({
+): Schema =>
+  never(
+    description,
+    `The operation ${operation} without it.`,
+    playing(operation, lacking.operations),
+    lacking.scene,
+  );
+
+/** A count of pegs along a lattice, within the largest. */
+const peg = (description: string): Schema => ({
   description,
-  not: {
-    description: `The operation ${operation} without it.`,
+  type: "integer",
+  minimum: 0,
+  maximum: maxPegs - 1,
+});
+
+/** How many pegs a lattice is one way. */
+const pegs = (description: string): Schema => ({
+  description,
+  type: "integer",
+  minimum: minPegs,
+  maximum: maxPegs,
+});
+
+/** The lattice of a scene of bands, and the bands on it. */
+const banded: Schema = {
+  lattice: {
+    description:
+      "A lattice of pegs, or of the dots of dot paper, in place of the points and the lines, with the bands on it. A peg is [x, y], from 0 at the left and at the top.",
+    type: "object",
     properties: {
-      operations: {
-        description: `The operations, ${operation} among them.`,
-        properties: named("operation", ...operationNames),
-        required: [operation],
-        unevaluatedProperties: false,
-        ...lacking.operations,
+      across: pegs("How many pegs the lattice is across."),
+      down: pegs("How many pegs the lattice is down."),
+      look: {
+        description:
+          "How it looks: pegs with rubber bands round them, or dot paper with shapes drawn on it.",
+        enum: [...looks],
       },
     },
-    required: ["operations"],
-    ...lacking.scene,
+    required: ["across", "down", "look"],
+    unevaluatedProperties: false,
   },
-});
+  bands: {
+    description:
+      "The bands on the lattice, in the order the scene shows them, each of an ID and a colour of its own. No band touches or crosses itself or another, and none lies inside another.",
+    type: "array",
+    items: {
+      description: "A band: a closed line round the pegs it turns at.",
+      type: "object",
+      properties: {
+        id: ref('The band\'s ID: its part is "band-<id>", a side of it "band-<id>:<n>".', "band"),
+        color: { description: "The band's colour, by its name.", enum: [...bandColors] },
+        corners: {
+          description:
+            "The pegs the band turns at, in order round it, each a peg of the lattice; a peg on a straight side is no corner. A side is numbered from 1, the first from the first corner to the second.",
+          type: "array",
+          items: {
+            description: "A peg: how many from the left, then from the top, from 0.",
+            type: "array",
+            items: peg("A count of pegs."),
+            minItems: 2,
+            maxItems: 2,
+          },
+          minItems: minCorners,
+          maxItems: maxCorners,
+          uniqueItems: true,
+        },
+      },
+      required: ["id", "color", "corners"],
+      unevaluatedProperties: false,
+    },
+    minItems: 1,
+    maxItems: maxBands,
+  },
+};
 
 /** The kind's scene schema, assembled from its parts. */
 export function dotsSchema(): Schema {
@@ -95,7 +201,7 @@ export function dotsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind dots",
     description:
-      'A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, Pip\'s box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part "piece-<n>", a number of the box "box-<n>", a copy kept "copy:<n>.<n>" by its pieces. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it; Pip\'s box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, or how many of the bands are one. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part "piece-<n>", a number of the box "box-<n>", a copy kept "copy:<n>.<n>" by its pieces, a band "band-<id>" and its side "band-<id>:<n>". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       points: {
@@ -174,6 +280,7 @@ export function dotsSchema(): Schema {
         required: ["across", "down"],
         unevaluatedProperties: false,
       },
+      ...banded,
       box: {
         description:
           "Pip's box: the numbers a learner chooses among, in the order the box shows them, each once. With a goal, it holds the count.",
@@ -196,7 +303,7 @@ export function dotsSchema(): Schema {
       },
       goal: {
         description:
-          "The goal: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too. A state meets it where the number chosen is the count, or where the copies kept are every figure of the shape and nothing else.",
+          "The goal: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too; or, on a scene of bands, how many of the bands are the shape. A state meets it where the number chosen is the count, or where the copies kept are every figure of the shape and nothing else.",
         type: "object",
         properties: {
           count: {
@@ -204,6 +311,11 @@ export function dotsSchema(): Schema {
             type: "object",
             properties: {
               of: { description: "Their shape.", enum: [...shapes] },
+              in: {
+                description:
+                  "Where they are counted, on a scene of bands, which names it: among the bands, each a figure by its corners.",
+                const: "bands",
+              },
             },
             required: ["of"],
             unevaluatedProperties: false,
@@ -214,7 +326,12 @@ export function dotsSchema(): Schema {
         unevaluatedProperties: false,
       },
     },
-    dependentRequired: { points: ["lines"], lines: ["points"] },
+    dependentRequired: {
+      points: ["lines"],
+      lines: ["points"],
+      lattice: ["bands"],
+      bands: ["lattice"],
+    },
     oneOf: [
       {
         description: "A drawing by its points and lines.",
@@ -226,11 +343,51 @@ export function dotsSchema(): Schema {
         properties: named("member", "paper"),
         required: ["paper"],
       },
+      {
+        description: "Bands on a lattice.",
+        properties: named("member", "lattice"),
+        required: ["lattice"],
+      },
     ],
     allOf: [
+      never(
+        "The operation pick needs the pieces of a drawing or of a sheet: a scene of bands has none.",
+        "The operation pick on a scene of bands.",
+        { ...named("member", "lattice"), ...playing("pick") },
+      ),
       needs("keep", "The operation keep needs the operation pick, whose pieces shaded it keeps.", {
         operations: lacks("operation", "pick"),
       }),
+      needs("check", "The operation check needs the bands, whose sides and corners it lays.", {
+        scene: lacks("member", "lattice"),
+      }),
+      never(
+        "A check lays what makes a band a square: it stands beside no count of triangles.",
+        "The operation check beside a count of triangles.",
+        {
+          ...playing("check"),
+          ...counting("A count of triangles.", {
+            properties: {
+              of: { description: "Triangles.", const: "triangle" },
+              ...named("member", "in"),
+            },
+          }),
+        },
+      ),
+      never(
+        "On a scene of bands the goal counts them, and says so.",
+        "A count on a scene of bands that names no bands.",
+        {
+          ...named("member", "lattice"),
+          ...counting("A count that names nothing to count in.", lacks("member", "in")),
+        },
+      ),
+      never(
+        "A goal counts in bands on a scene of bands alone.",
+        "A count in bands on a scene with no lattice.",
+        counting("A count in bands.", { required: ["in"] }),
+        lacks("member", "lattice"),
+      ),
       needs("choose", "The operation choose needs the box, whose numbers it takes.", {
         scene: lacks("member", "box"),
       }),
@@ -254,6 +411,12 @@ export function dotsSchema(): Schema {
         minimum: 1,
         maximum: maxPieces,
       },
+      band: {
+        description: `A band's ID: kebab-case, at most ${maxIdLength} characters.`,
+        type: "string",
+        pattern: idPattern.source,
+        maxLength: maxIdLength,
+      },
       copy: {
         description: "A copy: its pieces, by their numbers, ascending.",
         type: "array",
@@ -264,7 +427,7 @@ export function dotsSchema(): Schema {
       },
       move: {
         description:
-          "A tap on a piece, on the empty copy, on a copy kept, or on a number of the box.",
+          "A tap on a piece, on the empty copy, on a copy kept, or on a number of the box; or bands checked.",
         oneOf: [
           {
             description: "A tap on a piece: it is shaded, and a shaded one let go.",
@@ -292,6 +455,22 @@ export function dotsSchema(): Schema {
             required: ["drop"],
           },
           {
+            description:
+              "Bands checked: their sides and square corners are laid, in place of any laid before, and the very bands laid are let go.",
+            type: "object",
+            properties: {
+              check: {
+                description: "The bands, by their IDs, each once.",
+                type: "array",
+                items: ref("A band of the scene.", "band"),
+                minItems: 1,
+                maxItems: maxBands,
+                uniqueItems: true,
+              },
+            },
+            required: ["check"],
+          },
+          {
             description: "A tap on a number of the box: it is chosen, and the one chosen let go.",
             type: "object",
             properties: { choose: ref("The number.", "number") },
@@ -316,6 +495,14 @@ export function dotsSchema(): Schema {
               "On a scene that plays keep, the copies kept, each once, by their pieces from the first, of two that begin alike the shorter first; empty where none is.",
             type: "array",
             items: ref("A copy kept.", "copy"),
+            uniqueItems: true,
+          },
+          checked: {
+            description:
+              "On a scene that plays check, the bands checked, by their IDs in the scene's order; empty where none is.",
+            type: "array",
+            items: ref("A band checked.", "band"),
+            maxItems: maxBands,
             uniqueItems: true,
           },
           chosen: {

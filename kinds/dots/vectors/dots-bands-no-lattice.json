@@ -1,0 +1,23 @@
+{
+  "description": "Bands with no lattice to stretch them on: refused at the scene, by the schema too.",
+  "scene": {
+    "bands": [
+      {
+        "id": "a",
+        "color": "red",
+        "corners": [[0, 0], [1, 0], [0, 1]]
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "",
+        "message": "the member \"lattice\" is missing"
+      }
+    ]
+  }
+}
