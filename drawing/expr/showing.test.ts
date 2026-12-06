@@ -1,7 +1,7 @@
 // What the panel of expr shows of the state: the cards on places, the card chosen and a fork's
 // supposition, read off the state; each part's look; the words a state writes on the places — a
-// card put there, a supposition's numbers faded, the "?" asked while nothing covers it —; the
-// parts a move acts on; the marks in their order and where each is drawn; and what a screen reader
+// card put there, a supposition's numbers faded, the "?" asked while nothing covers it, and what
+// a showing of the solver writes in their stead —; the parts a move acts on; the marks in their order and where each is drawn; and what a screen reader
 // is told at the cursor.
 import { describe, expect, test } from "vitest";
 import { expr } from "../../kinds/expr/index.ts";
@@ -69,6 +69,42 @@ describe("what a state shows", () => {
     expect(texts(f, { filled: {}, chosen: null, supposed: 3 })).toEqual(["supposed 3"]);
     expect(heldOf(f, { filled: {}, chosen: null, supposed: 3 }).supposed?.ring).toBe("op-1");
     expect(texts(f, { filled: {}, chosen: null, supposed: null })).toEqual(["asked ?"]);
+  });
+
+  test("writes what a showing of the solver lays in place of a wrong card, the ? and a supposition's number, a place that holds it left as it is", () => {
+    const shown = new Map([
+      ["tile-1", { card: 10, look: "answer" }],
+      ["tile-2", { card: 15, look: "run" }],
+    ] as const);
+    const laid = (scene: Scene, state: State, on: typeof shown | ReadonlyMap<string, never>) =>
+      written(scene, heldOf(scene, state), layout(scene, 298), on).map((d) =>
+        d.el === "text" ? `${d.look} ${d.text}` : d.look,
+      );
+    expect(laid(k, { filled: {}, chosen: null }, shown)).toEqual([
+      "shown answer 10",
+      "shown run 15",
+    ]);
+    // A wrong 9 on the middle tile is covered; the right 15 there stays the learner's.
+    expect(laid(k, { filled: { "tile-2": 9 }, chosen: null }, shown)).toEqual([
+      "shown answer 10",
+      "shown run 15",
+    ]);
+    expect(laid(k, { filled: { "tile-2": 15 }, chosen: null }, shown)).toEqual([
+      "shown answer 10",
+      "filled 15",
+    ]);
+    expect(laid(f, { filled: {}, chosen: null, supposed: 15 }, shown)).toEqual([
+      "shown answer 10",
+      "shown run 15",
+    ]);
+    const t = read(turned.scene);
+    const ops = new Map([["turn-op-2", { card: "+3", look: "turned" }]] as const);
+    expect(
+      written(t, heldOf(t, { filled: { "turn-op-1": "-5" }, chosen: null }), layout(t, 298), ops)
+        .map((d) => (d.el === "text" ? `${d.look} ${d.text}` : d.look))
+        .slice(1),
+    ).toEqual(["filled −5", "shown turned +3"]);
+    expect(laid(k, { filled: {}, chosen: null }, new Map())).toEqual(["asked ?"]);
   });
 
   test("gives each part its look: what a place holds, a supposition's number and break, the card chosen", () => {
@@ -150,6 +186,8 @@ describe("the marks", () => {
       r: 4,
     });
     expect(markBox("tile-1", box, "other").x).toBe(4);
+    // The card that answers lies on its tint where the ring of the card chosen is drawn.
+    expect(markBox("box-15", box, "answer")).toEqual(markBox("box-15", box, "chosen"));
   });
 
   test("stay within the panel, so a ring round the first tile on a phone shows every side", () => {

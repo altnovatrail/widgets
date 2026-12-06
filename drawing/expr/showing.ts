@@ -2,10 +2,11 @@
 // cards put on places, the card chosen, and a fork's supposition run through the chain with the
 // part it breaks at; every part with its label and what it shows of the state; the words a state
 // writes on the places — a card put there, the "?" of a place asked while nothing covers it, a
-// supposition's numbers faded —; and the marks on parts — the part a supposition breaks at, the card
-// chosen, the place chosen, a lesson's parts and its next tap, the tutor's highlights and the keys'
-// cursor —, each round its part at a distance of its own, so that all show at once. The layout reads
-// no state, so a mark lies over the panel and no part moves.
+// supposition's numbers faded, and over them what a showing of the solver writes there —; and the
+// marks on parts — the part a supposition breaks at, the card chosen, the place chosen, a lesson's
+// parts and its next tap, the tutor's highlights and the keys' cursor —, each round its part at a
+// distance of its own, so that all show at once. The layout reads no state, so a mark lies over the
+// panel and no part moves.
 import { ASKED, type Card, cardPart, opPart, type Run, tilePart } from "../../kinds/expr/chain.js";
 import { chosenOf, filledOf, type Move, type State, supposition } from "../../kinds/expr/kind.js";
 import type { Scene } from "../../kinds/expr/scene.js";
@@ -81,11 +82,31 @@ export function cursorSaid(part: ShownPart | undefined): string {
 }
 
 /**
+ * What a showing of the solver writes on a place to fill: a card, and whether it is the run's, the
+ * turned machine's or the answer's.
+ */
+export interface Laid {
+  readonly card: Card;
+  readonly look: "run" | "turned" | "answer";
+}
+
+/** A card as the panel writes it: a number's digits, an operation with a true minus. */
+const cardWritten = (card: Card): string =>
+  typeof card === "number" ? String(card) : opWritten(Number(card));
+
+/**
  * The words a state writes on the places, each centred on its place: a card put there in the ink;
  * a supposition's number on a tile it reaches, faded; the "?" of a place asked, in the marks'
- * violet, where neither covers it. A given number or operation is the layout's.
+ * violet, where neither covers it. A given number or operation is the layout's. What a showing of
+ * the solver lays on a place is written in their stead, in the solver's green, the run's fainter:
+ * it covers a wrong card, and a place that holds the showing's card already is left as it is.
  */
-export function written(scene: Scene, held: Held, l: Layout): readonly Drawn[] {
+export function written(
+  scene: Scene,
+  held: Held,
+  l: Layout,
+  shown: ReadonlyMap<string, Laid> = new Map(),
+): readonly Drawn[] {
   const c = l.chain;
   if (scene.mode !== "chain" || c === null) return [];
   const supposed = supposedTiles(scene, held);
@@ -100,10 +121,13 @@ export function written(scene: Scene, held: Held, l: Layout): readonly Drawn[] {
   const out: Drawn[] = [];
   for (const place of [...l.tiles, ...l.ops, ...l.turned]) {
     const card = held.filled.get(place.id);
+    const laid = shown.get(place.id);
+    if (laid !== undefined && laid.card !== card) {
+      out.push(on(place, `shown ${laid.look}`, cardWritten(laid.card)));
+      continue;
+    }
     if (card !== undefined) {
-      out.push(
-        on(place, "filled", typeof card === "number" ? String(card) : opWritten(Number(card))),
-      );
+      out.push(on(place, "filled", cardWritten(card)));
       continue;
     }
     const n = supposed.get(place.id);
@@ -158,10 +182,12 @@ export function panelMarks(
 
 /**
  * How far out from its part each kind of mark is drawn, each past the stroke of the one inside it,
- * so that every one shows at once: the card chosen and the place chosen hug their part, the ring of
- * a supposition and the keys' cursor outside them, the tutor's and the lesson's farther out.
+ * so that every one shows at once: the card chosen and the place chosen hug their part, as the tint
+ * of the card that answers does under the ring of the card chosen, the ring of a supposition and
+ * the keys' cursor outside them, the tutor's and the lesson's farther out.
  */
 const OUT: Readonly<Record<string, number>> = {
+  answer: 2,
   chosen: 2,
   picked: 2,
   break: 4,

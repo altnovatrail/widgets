@@ -7,7 +7,7 @@
 import file from "../../kinds/balance/balance.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
 import type { Handle, HandleSpec } from "../../shell/widget.js";
-import { moveHandle } from "../handles.js";
+import { moveHandle, sceneHandle } from "../handles.js";
 import { answerShown, type Showing, type Showings, stepsShown, valuesShown } from "./answer.js";
 
 /** A handle of balance, which acts with a panel that lays the solver's showings. */
@@ -24,15 +24,8 @@ export function spec(name: string): HandleSpec {
 }
 
 /** A showing's handle: what it lays, read off the scene, or why it is refused. */
-const showing = (name: string, of: (scene: Scene) => Showing | string): BalanceHandle => ({
-  ...spec(name),
-  run(_args, hand) {
-    const shown = of(hand.scene);
-    if (typeof shown === "string") return { ok: false, reason: shown };
-    hand.drawing.shows(shown, hand.version);
-    return { ok: true };
-  },
-});
+const showing = (name: string, of: (scene: Scene) => Showing | string): BalanceHandle =>
+  sceneHandle(spec(name), of);
 
 /** The handles of balance beside the shell's, in the order of their file. */
 export const balanceHandles: readonly BalanceHandle[] = [

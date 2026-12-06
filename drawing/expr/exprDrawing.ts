@@ -1,10 +1,11 @@
 // The panel of expr as SVG in the widget's document: the chain with its tiles, boxes and arrows, the
 // turned row, and Pip's box with its caption and cards; what the state writes on the places — a card
 // put there, a supposition's numbers faded, the "?" asked —; the part a supposition breaks at, the
-// card chosen and the place chosen, marked over the panel; the learner's taps and keys as moves; and
-// the marks of a lesson's step, the tutor's highlights and the keys' cursor. What lies where and
-// what a touch means is worked out in layout.ts, gesture.ts and showing.ts; this module lays it and
-// listens. Nothing moves: a tap lays the panel anew at once.
+// card chosen and the place chosen, marked over the panel; the learner's taps and keys as moves; the
+// marks of a lesson's step, the tutor's highlights and the keys' cursor; and the solver's showings
+// — the run, the machine turned round and the answer. What lies where and what a touch means is
+// worked out in layout.ts, gesture.ts, showing.ts and answer.ts; this module lays it and listens.
+// Nothing moves: a tap lays the panel anew at once.
 import type { Move, Scene, State } from "../../kinds/expr/kind.js";
 import type { Size } from "../../shell/messages.js";
 import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../../shell/widget.js";
@@ -21,6 +22,14 @@ import {
 import { keyLetter } from "../keys.js";
 import { LABEL } from "../line/layout.js";
 import { attributes, type Drawn } from "../line/shapes.js";
+import {
+  joined,
+  laidTurned,
+  type Showing,
+  type Showings,
+  showingMarks,
+  shownOn,
+} from "./answer.js";
 import { cursorStep, hit, type Tap, type Target, tap, tapOn, targets } from "./gesture.js";
 import { captionOf, type Layout, layout } from "./layout.js";
 import {
@@ -40,7 +49,7 @@ const SVG = "http://www.w3.org/2000/svg";
 /** The panel's width before the widget has one: the test host's. */
 const NOMINAL = 640;
 
-export class ExprDrawing implements Drawing<Scene, State, Move> {
+export class ExprDrawing implements Drawing<Scene, State, Move>, Showings {
   readonly #doc: Document;
   readonly #surface: Surface<Move>;
   #view?: View<Scene, State, Move>;
@@ -50,6 +59,8 @@ export class ExprDrawing implements Drawing<Scene, State, Move> {
   #svg?: SVGSVGElement;
   #status?: HTMLElement;
   #highlights: readonly string[] = [];
+  /** The solver's showings, made at the state of a version, until another is laid or clear. */
+  #showing?: { readonly shown: Showing; readonly version: number };
   #framed?: Box;
   /** The parts the camera frames, so a new width frames them again on its layout. */
   #cameraParts: readonly string[] = [];
@@ -127,6 +138,7 @@ export class ExprDrawing implements Drawing<Scene, State, Move> {
     if (scene || view.version !== this.#view?.version) this.#place = null;
     this.#view = view;
     if (scene) {
+      this.#showing = undefined;
       this.#focus = 0;
       this.#framed = undefined;
       this.#cameraParts = [];
@@ -182,9 +194,19 @@ export class ExprDrawing implements Drawing<Scene, State, Move> {
   }
 
   clear(): void {
+    this.#showing = undefined;
     if (this.#framed !== undefined) this.#owed = true;
     this.#framed = undefined;
     this.#cameraParts = [];
+    this.#lay();
+  }
+
+  shows(showing: Showing, version: number): void {
+    const before = this.#showing;
+    this.#showing = {
+      shown: before?.version === version ? joined(before.shown, showing) : showing,
+      version,
+    };
     this.#lay();
   }
 
@@ -315,7 +337,12 @@ export class ExprDrawing implements Drawing<Scene, State, Move> {
     const taps = all.length > 0;
     const cursor = this.#doc.activeElement === svg && taps ? all[this.#focus]?.id : undefined;
     const held = heldOf(scene, view.state);
-    const marks = panelMarks(held, this.#place, view.lesson, this.#highlights, cursor);
+    // A showing made for another version than the one laid shows nothing of the state on screen.
+    const showing = this.#showing?.version === view.version ? this.#showing.shown : undefined;
+    const marks = [
+      ...showingMarks(scene, showing, held.filled, this.#place),
+      ...panelMarks(held, this.#place, view.lesson, this.#highlights, cursor),
+    ];
     svg.setAttribute("role", taps ? "application" : "img");
     svg.setAttribute("aria-label", taps ? `${w.panel} ${w.keys}` : w.panel);
     svg.setAttribute("width", String(l.width));
@@ -336,7 +363,12 @@ export class ExprDrawing implements Drawing<Scene, State, Move> {
       text.textContent = w.pip;
       out.push(text);
     }
-    out.push(...written(scene, held, l).map((drawn) => this.#figure(drawn)));
+    out.push(
+      ...[
+        ...laidTurned(scene, l, showing),
+        ...written(scene, held, l, shownOn(scene, showing)),
+      ].map((drawn) => this.#figure(drawn)),
+    );
     for (const mark of marks) {
       const box = boxes.get(mark.id);
       if (box === undefined) continue;

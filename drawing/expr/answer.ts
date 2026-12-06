@@ -1,0 +1,163 @@
+// What the solver's showings of expr lay, read off the chain with no search, worked out with no
+// DOM: the run, the number of every tile the scene leaves empty; the machine turned round, the
+// opposite of each box; and the answer, the number of the tile asked or the operation of the box
+// asked, with its card of Pip's box while a tap on it answers. A showing is the scene's, so it
+// shows on a chain past the kind's limits; it covers what the learner put on a place, so the panel
+// lets it go once it lays another version. The turned machine is written in the turned row where
+// the scene lays one, and laid whole in the row's room, kept under every chain, where it lays none.
+import {
+  ASKED,
+  type Card,
+  cardPart,
+  opPart,
+  opText,
+  tilePart,
+  turnedPart,
+} from "../../kinds/expr/chain.js";
+import { answerOf, type Scene } from "../../kinds/expr/scene.js";
+import type { SceneShowings } from "../handles.js";
+import { type Drawn, words } from "../line/shapes.js";
+import type { Mark } from "../solver.js";
+import { type Layout, turnedBox } from "./layout.js";
+import type { Laid } from "./showing.js";
+import { opWritten } from "./text.js";
+
+/**
+ * What a showing lays: the run's numbers, by their tiles' parts; what each box of the machine
+ * turned round does, from the left, or null where it is not shown; and the place asked, by its
+ * part, with the card that answers it, or null.
+ */
+export interface Showing {
+  readonly run: ReadonlyMap<string, number>;
+  readonly turned: readonly number[] | null;
+  readonly answer: { readonly part: string; readonly card: Card } | null;
+}
+
+/** A panel that lays the solver's showings. */
+export type Showings = SceneShowings<Showing>;
+
+const NOTHING: Showing = { run: new Map(), turned: null, answer: null };
+
+/**
+ * The machine's run: the number of every tile the scene leaves empty, as the chain tells it —
+ * forward from the tile in, or back from the tile out where the tile in is asked. The tile asked
+ * is the answer's. Refused on a scene of rule cards or of a walk, and where no tile is empty.
+ */
+export function runShown(scene: Scene): Showing | "no-chain" | "no-run" {
+  if (scene.mode !== "chain") return "no-chain";
+  const run = new Map(
+    scene.tiles.flatMap((tile, i) =>
+      tile === null ? [[tilePart(i + 1), scene.told.tiles[i] as number] as const] : [],
+    ),
+  );
+  return run.size === 0 ? "no-run" : { ...NOTHING, run };
+}
+
+/**
+ * The machine turned round: the opposite of each box, from the left. Refused on a scene of rule
+ * cards or of a walk; where a box is asked, since its opposite would say what it does and the way
+ * back goes through boxes one knows; and where the scene gives every turned box.
+ */
+export function turnedShown(scene: Scene): Showing | "no-chain" | "no-turned" {
+  if (scene.mode !== "chain") return "no-chain";
+  const given = scene.turned?.every((box) => box !== null) === true;
+  if (scene.ops.includes(null) || given) return "no-turned";
+  return { ...NOTHING, turned: scene.told.ops.map((op) => -op) };
+}
+
+/**
+ * The answer: the number of the tile asked, or the operation of the box asked, whatever the goal,
+ * so it shows on a fork, whose scene has none. Refused on a scene of rule cards or of a walk, and
+ * where the chain asks no tile and no box.
+ */
+export function answerShown(scene: Scene): Showing | "no-chain" | "no-asked" {
+  if (scene.mode !== "chain") return "no-chain";
+  const tile = scene.tiles.indexOf(ASKED);
+  if (tile >= 0) {
+    return {
+      ...NOTHING,
+      answer: { part: tilePart(tile + 1), card: scene.told.tiles[tile] as number },
+    };
+  }
+  const op = scene.ops.indexOf(null);
+  if (op < 0) return "no-asked";
+  return {
+    ...NOTHING,
+    answer: { part: opPart(op + 1), card: opText(scene.told.ops[op] as number) },
+  };
+}
+
+/** Two showings of one version as one: the runs of both, the turned machine and the answer of either. */
+export function joined(a: Showing, b: Showing): Showing {
+  return {
+    run: new Map([...a.run, ...b.run]),
+    turned: b.turned ?? a.turned,
+    answer: b.answer ?? a.answer,
+  };
+}
+
+/**
+ * What a showing writes on the places to fill, by their parts, in place of what the state holds
+ * there: the run's number on each empty tile, the answer on the place asked, and the opposite of
+ * its box on each turned box the scene leaves empty.
+ */
+export function shownOn(scene: Scene, showing: Showing | undefined): ReadonlyMap<string, Laid> {
+  const laid = new Map<string, Laid>();
+  if (showing === undefined || scene.mode !== "chain") return laid;
+  for (const [part, n] of showing.run) laid.set(part, { card: n, look: "run" });
+  (scene.turned ?? []).forEach((box, i) => {
+    const op = showing.turned?.[i];
+    if (box === null && op !== undefined) {
+      laid.set(turnedPart(i + 1), { card: opText(op), look: "turned" });
+    }
+  });
+  if (showing.answer !== null) {
+    laid.set(showing.answer.part, { card: showing.answer.card, look: "answer" });
+  }
+  return laid;
+}
+
+/**
+ * The turned machine a showing lays whole, where the scene lays no turned row: in the row's room, a
+ * frame under each box with the opposite of the box written in it, and the arrows pointing left
+ * beside it. They are no parts: the scene turns no machine, and no tap fills them.
+ */
+export function laidTurned(
+  scene: Scene,
+  l: Layout,
+  showing: Showing | undefined,
+): readonly Drawn[] {
+  const turned = showing?.turned ?? null;
+  const c = l.chain;
+  if (turned === null || c === null || scene.mode !== "chain" || scene.turned !== null) return [];
+  return l.room.flatMap((place, i) => {
+    const op = turned[i];
+    if (op === undefined) return [];
+    const { box } = place;
+    return [
+      ...turnedBox(l, box, "op laid", "arrow laid"),
+      words("shown turned", box.x + box.width / 2, box.y + box.height / 2, c.font, opWritten(op)),
+    ];
+  });
+}
+
+/**
+ * The marks a showing lays: the answer's card of Pip's box, where the goal asks that tile or box,
+ * while a tap on the card gives the answer or the answer stands. With no place chosen the tap is the
+ * choice of the card, which a wrong card on the place asked outweighs; with a place chosen it puts
+ * the card there, the answer only on the place asked. So it takes the cards on places and the place
+ * chosen, by its part, or none.
+ */
+export function showingMarks(
+  scene: Scene,
+  showing: Showing | undefined,
+  filled: ReadonlyMap<string, Card>,
+  place: string | null,
+): readonly Mark[] {
+  const answer = showing?.answer ?? null;
+  if (answer === null || scene.mode !== "chain" || answerOf(scene) !== answer.card) return [];
+  const there = filled.get(answer.part);
+  const answers =
+    place === null ? there === undefined || there === answer.card : place === answer.part;
+  return answers ? [{ id: cardPart(answer.card), kind: "answer" }] : [];
+}

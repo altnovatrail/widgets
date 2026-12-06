@@ -1,11 +1,12 @@
 /* The panel of expr: the chain's tiles and boxes, a given one framed whole and a place to fill
    dashed, their numbers and operations, the arrows between them and under them in the turned row,
    the hairlines and caption of Pip's box and its cards; what a state writes on the places — a card
-   put there in the ink, a supposition's number faded, the "?" asked in the marks' violet —; the
-   marks over them — the part a supposition breaks at, the card chosen, the place chosen, a lesson's
-   parts and its next tap, the tutor's highlights and the keys' cursor —, in the light theme and the
-   dark one, which init and settings choose by data-theme on the root. No font is fetched: the
-   system's own faces serve. */
+   put there in the ink, a supposition's number faded, the "?" asked in the marks' violet —; what
+   the solver's showings lay in its green — a number or an operation on a place, the turned machine
+   in its room, the card that answers on a tint —; the marks over them — the part a supposition
+   breaks at, the card chosen, the place chosen, a lesson's parts and its next tap, the tutor's
+   highlights and the keys' cursor —, in the light theme and the dark one, which init and settings
+   choose by data-theme on the root. No font is fetched: the system's own faces serve. */
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -21,6 +22,7 @@
   --red: #d23f2a;
   --amber: #d9881a;
   --green: #1d7a52;
+  --green-band: rgba(29, 122, 82, 0.14);
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
@@ -40,6 +42,7 @@
   --red: #ff7a5f;
   --amber: #ffb04a;
   --green: #3fae7a;
+  --green-band: rgba(63, 174, 122, 0.2);
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -97,8 +100,28 @@ body {
   fill: var(--violet);
   font-weight: 700;
 }
+/* What a showing of the solver writes on a place, in its green: the answer and the turned machine
+   whole, the run's numbers faded, as the way to the answer. */
+.shown {
+  fill: var(--green);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.shown.run {
+  opacity: 0.6;
+}
 .arrow {
   fill: var(--muted);
+}
+/* The turned machine a showing lays where the scene lays none: its frames dashed, as places are,
+   and its arrows, in the solver's green. */
+.op.laid {
+  fill: none;
+  stroke: var(--green);
+  stroke-dasharray: 4 3;
+}
+.arrow.laid {
+  fill: var(--green);
 }
 .hair {
   fill: var(--hair);
@@ -107,12 +130,18 @@ body {
   fill: var(--muted);
   font-weight: 600;
 }
-/* The marks round a part, each kind at its own distance: the part a supposition breaks at in red,
-   the card chosen ringed in blue, the place chosen in violet on a tint; a lesson's part, its next
-   tap, the tutor's highlight and the keys' cursor. */
+/* The marks round a part, each kind at its own distance: the card that answers on the solver's
+   green tint, under the ring of the card chosen; the part a supposition breaks at in red, the card
+   chosen ringed in blue, the place chosen in violet on a tint; a lesson's part, its next tap, the
+   tutor's highlight and the keys' cursor. */
 .mark {
   fill: none;
   stroke-width: 2.5;
+}
+.mark.answer {
+  fill: var(--green-band);
+  stroke: var(--green);
+  stroke-width: 2;
 }
 .mark.chosen {
   stroke: var(--blue);

@@ -98,6 +98,11 @@ export interface Layout {
   readonly ops: readonly LaidPlace[];
   /** The turned boxes, where the scene turns the machine; none else, its room kept all the same. */
   readonly turned: readonly LaidPlace[];
+  /**
+   * The room of the turned row: where a turned box lies under each box, whether the scene turns the
+   * machine or not, so a showing of the solver lays the turned machine there on any chain.
+   */
+  readonly room: readonly LaidPlace[];
   /** Pip's box laid as line's is, and its cards; none where the scene has no box. */
   readonly box: BoxLaid | null;
   readonly cards: readonly LaidCard[];
@@ -123,15 +128,43 @@ const r = (value: number): number => Math.round(value * 10) / 10;
  * An arrow across a gap, its tip at the side it points to, a pixel in from the gap's ends: a shaft
  * and a head of half the gap at most.
  */
-function arrow(from: number, to: number, y: number, s: Sizes, tile: number): Drawn[] {
+function arrow(
+  from: number,
+  to: number,
+  y: number,
+  s: Sizes,
+  tile: number,
+  look = "arrow",
+): Drawn[] {
   const dir = Math.sign(to - from);
   const [a, b] = [from + dir, to - dir];
   const head = Math.min(Math.abs(b - a) / 2, tile / 5);
   const half = head * 0.7;
   const neck = b - dir * head;
   return [
-    bar("arrow", a, y, neck + dir * 0.5, y, s.shaft),
-    path("arrow", `M${r(b)} ${r(y)} L${r(neck)} ${r(y - half)} L${r(neck)} ${r(y + half)} Z`),
+    bar(look, a, y, neck + dir * 0.5, y, s.shaft),
+    path(look, `M${r(b)} ${r(y)} L${r(neck)} ${r(y - half)} L${r(neck)} ${r(y + half)} Z`),
+  ];
+}
+
+/**
+ * A turned box's frame and the arrows pointing left in the gaps beside it, by the looks given: the
+ * layout's where the scene turns the machine, a showing's where the solver lays it.
+ */
+export function turnedBox(
+  l: Pick<Layout, "device" | "chain">,
+  box: Box,
+  frame: string,
+  arrows = "arrow",
+): Drawn[] {
+  const c = l.chain;
+  if (c === null) return [];
+  const s = SIZES[l.device];
+  const mid = box.y + box.height / 2;
+  return [
+    rect(frame, box.x, box.y, box.width, box.height, c.tile / 6),
+    ...arrow(box.x, box.x - c.arrow, mid, s, c.tile, arrows),
+    ...arrow(box.x + box.width + c.arrow, box.x + box.width, mid, s, c.tile, arrows),
   ];
 }
 
@@ -146,6 +179,7 @@ function emptyLayout(on: Device, width: number): Layout {
     tiles: [],
     ops: [],
     turned: [],
+    room: [],
     box: null,
     cards: [],
     figures: [],
@@ -208,21 +242,17 @@ export function layout(scene: Scene, width: number): Layout {
   // The turned row's room is kept under every chain, so a scene that turns the machine lays every
   // other part where the same scene without it does, as a lesson's steps change scene.
   const turnTop = top + c.tile + s.turnGap;
-  const turned: LaidPlace[] = [];
-  if (scene.turned !== null) {
-    const turnMid = turnTop + c.tile / 2;
-    scene.turned.forEach((op, i) => {
-      const above = (ops[i] as LaidPlace).box;
-      const box = { ...above, y: turnTop };
-      turned.push({ id: turnedPart(i + 1), n: i + 1, box });
-      frame(op === null ? "op place" : "op", box);
-      if (op !== null) given(box, opWritten(op));
-      figures.push(
-        ...arrow(box.x, box.x - c.arrow, turnMid, s, c.tile),
-        ...arrow(box.x + box.width + c.arrow, box.x + box.width, turnMid, s, c.tile),
-      );
-    });
-  }
+  const room: LaidPlace[] = ops.map((op) => ({
+    id: turnedPart(op.n),
+    n: op.n,
+    box: { ...op.box, y: turnTop },
+  }));
+  const turned = scene.turned === null ? [] : room;
+  scene.turned?.forEach((op, i) => {
+    const { box } = room[i] as LaidPlace;
+    figures.push(...turnedBox({ device: on, chain: c }, box, op === null ? "op place" : "op"));
+    if (op !== null) given(box, opWritten(op));
+  });
   let bottom = turnTop + c.tile;
   let box: BoxLaid | null = null;
   const cards: LaidCard[] = [];
@@ -243,7 +273,19 @@ export function layout(scene: Scene, width: number): Layout {
   } else {
     bottom += s.bottom;
   }
-  return { device: on, width, height: bottom, chain: c, tiles, ops, turned, box, cards, figures };
+  return {
+    device: on,
+    width,
+    height: bottom,
+    chain: c,
+    tiles,
+    ops,
+    turned,
+    room,
+    box,
+    cards,
+    figures,
+  };
 }
 
 /** Where the caption of Pip's box stands, and whether its words end there or start there. */

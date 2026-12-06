@@ -6,6 +6,7 @@
 // change.
 import { isObject } from "../../cores/json.js";
 import { expr } from "../../kinds/expr/index.js";
+import { type State, supposition } from "../../kinds/expr/kind.js";
 import { goalNames } from "../../kinds/expr/scene.js";
 
 /** A scene vector as far as the sample reads it. */
@@ -18,6 +19,7 @@ export interface Sampled {
 /** The vectors of the sample, by their files in `kinds/expr/vectors/`. */
 export const SAMPLE: readonly string[] = [
   "expr-cases.json",
+  "expr-lesson-fork.json",
   "expr-lesson-riddle.json",
   "expr-turned-given.json",
   "rules-machine-hidden-box.json",
@@ -33,29 +35,10 @@ export const PLAYED_AT = 640;
  */
 export const UNDRAWN_SCENE: readonly string[] = ["rules", "walk"];
 
-/**
- * The moves no tap makes — a fork's supposition, which a lesson plays by its option and the tutor by
- * its handle — while the kind has no handle for them: until it has, the engines and the sample
- * leave out every vector that plays one to a state.
- */
-export const UNTAPPED: readonly string[] = ["suppose"];
-
 /** Whether the panel draws every member the vector's scene names. */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
   Object.keys(isObject(vector.scene) ? vector.scene : {}).every(
     (name) => !UNDRAWN_SCENE.includes(name),
-  );
-
-/** Whether the engines play the vector's moves: the panel draws its scene, and a tap makes each. */
-export const isPlayed = (vector: Sampled | { readonly scene: unknown }): boolean =>
-  isDrawn(vector) &&
-  ("sequences" in vector ? vector.sequences : []).every((sequence) =>
-    sequence.every(
-      (step) =>
-        step.state === undefined ||
-        !isObject(step.move) ||
-        Object.keys(step.move).every((op) => !UNTAPPED.includes(op)),
-    ),
   );
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
@@ -65,12 +48,13 @@ const plural = (n: number, one: string, many: string): string => `${n} ${n === 1
  * asked, a box asked and an empty tile; the turned row and a turned box given; Pip's box of numbers,
  * operations or both; the goal; and each tap it plays to a state — a card put on a tile, on a box
  * asked or on a turned box, a card in place of another, a choice, a choice in place of another and
- * one let go. A vector the kind does not take, with no start, or that the panel does not play draws
- * nothing.
+ * one let go; and a fork's supposition, which the tutor's handle plays — one that fits, one a box
+ * breaks and one a given tile breaks. A vector the kind does not take, with no start, or whose
+ * scene the panel does not draw draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined || !isPlayed(vector)) return found;
+  if (vector.start === undefined || !isDrawn(vector)) return found;
   const read = expr.read(vector.scene);
   if (!read.ok || read.scene.mode !== "chain") return found;
   const scene = read.scene;
@@ -110,6 +94,13 @@ export function things(vector: Sampled): ReadonlySet<string> {
               : "fill a tile",
         );
         if (filled[at] !== undefined) found.add("fill in place of another");
+      }
+      if ("suppose" in move) {
+        const ring = supposition(scene, step.state as State)?.ring ?? null;
+        const broken = ring?.startsWith("op-") ? "box" : "tile";
+        found.add(
+          ring === null ? "a supposition that fits" : `a supposition broken at a ${broken}`,
+        );
       }
       chosen = step.state.chosen;
       filled = isObject(step.state.filled) ? step.state.filled : {};

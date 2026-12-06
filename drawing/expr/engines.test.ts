@@ -3,8 +3,9 @@
 // run —, played by touch on the parts the widget reports: every target a finger's size, step 4 of
 // the lesson's key filled by taps to the brief's state, a card a place does not take, a given tile
 // or box that takes no tap, the fork's suppositions and the parts they break at on a widget resumed
-// at them, the keys, the tutor's camera and highlights, the settings, the brief's sizes at a phone's
-// width, and a scene of rule cards that lays no part. The scene vectors themselves are played by
+// at them, the solver's showings — the run, the machine turned round in the row's room and the
+// answer —, the keys, the tutor's camera and highlights, the settings, the brief's sizes at a
+// phone's width, and a scene of rule cards that lays no part. The scene vectors themselves are played by
 // the files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every
 // message the widget sends is held to the protocol by the test host. The engines are those the
 // environment's ENGINES names, all three without it.
@@ -125,7 +126,7 @@ bundleInEngines("expr", (on) => {
     "lays a supposition faded through the chain and rings the part it breaks at, on a widget resumed at it",
     slow,
     async () => {
-      // The fork's suppositions are no tap, so the shares leave its vector out.
+      // The shares play the fork's suppositions by their handle; a widget resumed lays them too.
       const resumed = async (supposed: number) => {
         await open(fork.scene, {
           resume: { state: { filled: {}, chosen: null, supposed }, version: 1 },
@@ -141,6 +142,61 @@ bundleInEngines("expr", (on) => {
       frame = await resumed(11);
       expect(await frame.locator("text.supposed").allTextContents()).toEqual(["11", "7"]);
       expect(await frame.locator("rect.mark.break").count()).toBe(0);
+    },
+  );
+
+  test(
+    "lays the solver's showings in its green — the run, the machine turned round under its boxes, the answer and its card — until the next tap",
+    slow,
+    async () => {
+      await open(named("expr-lesson-key.json").scene);
+      const frame = await widgetFrame(tab);
+      const before = await parts();
+      // One reply, one batch: a call of another batch takes away what the last one showed.
+      for (const handle of ["show_run", "show_turned", "show_answer"]) {
+        expect(await call(handle, {}, 0, 1), handle).toMatchObject({
+          result: { outcome: "done", version: 0 },
+        });
+      }
+      await settled(tab);
+      expect(await frame.locator("text.shown.run").allTextContents()).toEqual(["15"]);
+      expect(await frame.locator("text.shown.answer").allTextContents()).toEqual(["10"]);
+      expect(await frame.locator("text.shown.turned").allTextContents()).toEqual(["−5", "+3"]);
+      expect(await frame.locator("text.asked").count()).toBe(0);
+      expect(await frame.locator("rect.mark.answer").count()).toBe(1);
+      // The turned machine lies in the room under the chain, each frame under its box and above
+      // Pip's box, and no part has moved for it.
+      const laid = frame.locator("rect.op.laid");
+      expect(await laid.count()).toBe(2);
+      for (const n of [1, 2]) {
+        const above = before.get(`op-${n}`) as Box;
+        const under = (await laid.nth(n - 1).boundingBox()) as Box;
+        expect(under.x + under.width / 2).toBeCloseTo(above.x + above.width / 2, 0);
+        expect(under.y).toBeGreaterThan(above.y + above.height);
+        expect(under.y + under.height).toBeLessThan((before.get("box") as Box).y);
+      }
+      expect(await parts()).toEqual(before);
+      // The learner's tap lays another version, and the showings go.
+      await tapOn("box-10");
+      expect(await stateAt(1)).toEqual({ filled: {}, chosen: 10 });
+      await frame.locator("rect.mark.chosen").waitFor();
+      expect(await frame.locator("text.shown").count()).toBe(0);
+      expect(await frame.locator("rect.op.laid").count()).toBe(0);
+      expect(await frame.locator("rect.mark.answer").count()).toBe(0);
+      expect(await frame.locator("text.asked").count()).toBe(1);
+      // Over a wrong card on the tile asked the answer is written, and its card is marked only once
+      // that tile is chosen: with no place chosen a tap on the card is a choice, which answers
+      // nothing there.
+      await tapOn("tile-1");
+      await tapOn("box-9");
+      expect(await stateAt(2)).toEqual({ filled: { "tile-1": 9 }, chosen: 10 });
+      expect(await call("show_answer", {}, 2, 2)).toMatchObject({ result: { outcome: "done" } });
+      await settled(tab);
+      expect(await frame.locator("text.shown.answer").allTextContents()).toEqual(["10"]);
+      expect(await frame.locator("rect.mark.answer").count()).toBe(0);
+      await tapOn("tile-1");
+      await frame.locator("rect.mark.answer").waitFor();
+      expect(await frame.locator("text.shown.answer").allTextContents()).toEqual(["10"]);
     },
   );
 

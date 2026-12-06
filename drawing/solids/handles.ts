@@ -11,7 +11,7 @@ import type { Side } from "../../kinds/solids/scene.js";
 import file from "../../kinds/solids/solids.handles.json" with { type: "json" };
 import type { From } from "../../kinds/solids/views.js";
 import type { Arguments, Handle, HandleSpec } from "../../shell/widget.js";
-import { moveHandle } from "../handles.js";
+import { moveHandle, sceneHandle } from "../handles.js";
 import { answerShown, makersShown, type Showing, type Showings } from "./answer.js";
 import { countShown, hiddenShown } from "./counting.js";
 
@@ -35,15 +35,8 @@ export function spec(name: string): HandleSpec {
 const showing = (
   name: string,
   of: (scene: Scene, args: Arguments, eye: Side) => Showing | string,
-): SolidsHandle => ({
-  ...spec(name),
-  run(args, hand) {
-    const shown = of(hand.scene, args, hand.state.eye ?? "front");
-    if (typeof shown === "string") return { ok: false, reason: shown };
-    hand.drawing.shows(shown, hand.version);
-    return { ok: true };
-  },
-});
+): SolidsHandle =>
+  sceneHandle(spec(name), (scene, args, state) => of(scene, args, state.eye ?? "front"));
 
 /** The handles of solids beside the shell's, in the order of their file. */
 export const solidsHandles: readonly SolidsHandle[] = [

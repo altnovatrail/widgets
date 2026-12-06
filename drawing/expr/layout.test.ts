@@ -1,6 +1,7 @@
 // Where the panel of expr lays each part: the chain at the brief's sizes on a phone's panel and an
 // iPad, shrunk only where the width needs; the room of the turned row kept under every chain, so the
-// key's steps 1 to 3 and its step 4 lay every part alike; the turned boxes under their boxes; Pip's
+// key's steps 1 to 3 and its step 4 lay every part alike, and the room's places under the boxes
+// of a chain that turns no machine; the turned boxes under their boxes; Pip's
 // box as line's; the arrows; the parts' IDs and labels; a scene of rule cards or a walk laid as its
 // room alone; and every part within the panel, apart, on every scene vector the kind reads at a
 // phone's panel and the test host's width.
@@ -12,7 +13,15 @@ import { PAGE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
 import { bounds } from "../line/shapes.ts";
 import { targets } from "./gesture.ts";
-import { CHAIN_SIZES, captionOf, type Layout, layout, panelParts, SIZES } from "./layout.ts";
+import {
+  CHAIN_SIZES,
+  captionOf,
+  type Layout,
+  layout,
+  panelParts,
+  SIZES,
+  turnedBox,
+} from "./layout.ts";
 
 /** The panel of the brief's phone of 390 CSS px: the sheet of 306 less its sides. */
 const PANEL = 298;
@@ -121,7 +130,33 @@ describe("the turned row", () => {
       expect(boxOf(after, b, "box").y).toBe(boxOf(before, a, "box").y);
       expect(captionOf(b)?.y).toBe(captionOf(a)?.y);
       expect(a.turned).toEqual([]);
+      // The room's places are the turned boxes' own, whether the scene turns the machine or not.
+      expect(a.room).toEqual(b.turned);
+      expect(b.room).toBe(b.turned);
     }
+  });
+
+  test("frames a turned box with an arrow pointing left in the gap at each side, by the looks given", () => {
+    const l = layout(named("expr-lesson-key"), PANEL);
+    const box = l.room[1]?.box as Box;
+    const drawn = turnedBox(l, box, "op laid", "arrow laid");
+    expect(drawn.map((d) => d.look)).toEqual([
+      "op laid",
+      "arrow laid",
+      "arrow laid",
+      "arrow laid",
+      "arrow laid",
+    ]);
+    expect(bounds(drawn[0] as (typeof drawn)[number])).toMatchObject({ x0: box.x, y0: box.y });
+    // Each arrow is a shaft, then a head whose tip is at its left end: left of the box, and into it.
+    const tips = drawn.flatMap((d) =>
+      d.el === "path" ? [Number(d.d.slice(1).split(" ")[0])] : [],
+    );
+    expect(tips.filter((_, i) => i % 2 === 1)).toEqual([box.x - 16 + 1, box.x + box.width + 1]);
+    expect(turnedBox(l, box, "op").at(-1)?.look).toBe("arrow");
+    const none = layout(named("rules-two-cards-two-steps"), PANEL);
+    expect(none.room).toEqual([]);
+    expect(turnedBox(none, box, "op")).toEqual([]);
   });
 
   test("lays each turned box under its box, as large, with arrows pointing left", () => {

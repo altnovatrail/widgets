@@ -4,7 +4,7 @@
 // sample that grows past what it needs.
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
-import { isDrawn, isPlayed, PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
+import { isDrawn, PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
 
 sampleOfEngines<Sampled>(
   new URL("../../kinds/expr/vectors/", import.meta.url),
@@ -85,12 +85,21 @@ describe("what a vector draws", () => {
     expect(things({ scene: rules, start: {}, sequences: [] }).size).toBe(0);
   });
 
-  test("is nothing where it plays a supposition to a state, which no tap makes", () => {
+  test("names a supposition played to a state, which the tutor's handle plays: one that fits, one a box breaks and one a given tile breaks", () => {
     const fork = { chain: { ops: ["-4", "+6"], tiles: ["?", null, 13] }, suppose: true };
-    const suppose = { move: { suppose: { number: 3 } }, state: {} };
-    expect(isPlayed({ scene: fork, sequences: [[suppose]] })).toBe(false);
-    expect(isPlayed({ scene: fork, sequences: [[{ move: suppose.move }]] })).toBe(true);
-    expect(isPlayed({ scene: fork })).toBe(true);
-    expect(things({ scene: fork, start: {}, sequences: [[suppose]] }).size).toBe(0);
+    const supposed = (number: number) => ({
+      move: { suppose: { number } },
+      state: { filled: {}, chosen: null, supposed: number },
+    });
+    const played = (number: number) =>
+      [...things({ scene: fork, start: {}, sequences: [[supposed(number)]] })].filter((thing) =>
+        thing.startsWith("a supposition"),
+      );
+    expect(played(11)).toEqual(["a supposition that fits"]);
+    expect(played(3)).toEqual(["a supposition broken at a box"]);
+    expect(played(15)).toEqual(["a supposition broken at a tile"]);
+    // A supposition the rules refuse lays nothing.
+    const refused = things({ scene: fork, start: {}, sequences: [[{ move: supposed(21).move }]] });
+    expect([...refused].some((thing) => thing.startsWith("a supposition"))).toBe(false);
   });
 });
