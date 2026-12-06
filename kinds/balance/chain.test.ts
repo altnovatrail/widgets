@@ -70,10 +70,14 @@ describe("the members beside the options", () => {
   test("refuse words, a row or a supposition with no options, and words of an option not laid", () => {
     const scene = { things: fork.things, balances: fork.balances };
     expect(errorsOf({ ...scene, words, order: { places: 2 }, suppose: false })).toEqual([
-      ...["words", "order", "suppose"].map((member) => ({
+      ...["words", "order"].map((member) => ({
         path: `/${member}`,
         message: 'the member "options": it stands beside the options a tap chooses among',
       })),
+      {
+        path: "/suppose",
+        message: 'the member "options" or "box": a supposition stands beside them',
+      },
       { path: "/words/same", message: "words only of an option the scene lays" },
       { path: "/words/untold", message: "words only of an option the scene lays" },
     ]);

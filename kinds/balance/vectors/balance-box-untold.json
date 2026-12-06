@@ -1,0 +1,69 @@
+{
+  "description": "Row 1, a circle + a square = 10; row 2, two circles + the square = 14; the \"?\" the circle, with Pip's box 4 and 6. The rows give the circle 4 and the square 6, but no row has one shape unknown, so they tell neither one row at a time, as a solution and a showing write them, and the scene is refused at the goal.",
+  "scene": {
+    "things": {
+      "circle": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "square": {
+        "shape": "square",
+        "color": "blue"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "circle"
+          },
+          {
+            "thing": "square"
+          }
+        ],
+        "right": [
+          {
+            "number": 10
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "circle",
+            "count": 2
+          },
+          {
+            "thing": "square"
+          }
+        ],
+        "right": [
+          {
+            "number": 14
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [4, 6],
+    "goal": {
+      "weight": [
+        {
+          "thing": "circle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "rows that tell the things asked, one row at a time"
+      }
+    ]
+  }
+}

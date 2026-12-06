@@ -4,7 +4,8 @@
 // that the kind refuses for a reason a schema cannot say — a thing the scene does not name, a thing
 // twice on a pan, a pan's numbers past their sum, balances no weights fit, balls weighed unlike
 // balls, things asked whose number the balances leave open, an answer the options lack, a chain the
-// steps leave open, words of an option the scene lacks, places past its things — may still match it.
+// steps leave open, words of an option the scene lacks, places past its things, rows that tell no
+// shape one at a time, an answer the box lacks — may still match it.
 import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
@@ -12,12 +13,14 @@ import { idPattern, lookForms, maxIdLength, maxWords, pictures } from "../line/t
 import {
   extremes,
   maxBalances,
+  maxBox,
   maxCount,
   maxItems,
   maxNumber,
   maxOptions,
   maxPlaces,
   maxThings,
+  minBox,
   minPlaces,
   minThings,
   minThingsChosen,
@@ -29,7 +32,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.4";
+export const version = "1.5";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -48,6 +51,13 @@ const wordsOf = (example: string): Schema => ({
 
 const option = (description: string): Schema => ({ description, $ref: "#/$defs/option" });
 
+const boxNumber = (description: string): Schema => ({
+  description,
+  type: "integer",
+  minimum: 1,
+  maximum: maxNumber,
+});
+
 const number = (description: string): Schema => ({
   description,
   type: "integer",
@@ -55,19 +65,39 @@ const number = (description: string): Schema => ({
   maximum: maxBalances,
 });
 
-// A scene whose goal is a count or a number, which moves reach, as a condition on the root.
-const measuredGoal = (description: string): Schema => ({
+// A scene whose goal is of the forms named, as a condition on the root.
+const goalOf = (description: string, ...forms: readonly string[]): Schema => ({
   properties: {
     goal: {
       description,
-      anyOf: [
-        { description: "A count.", $ref: "#/$defs/count-goal" },
-        { description: "A number.", $ref: "#/$defs/weight-goal" },
-      ],
+      anyOf: forms.map((form) => ({ description: `A goal ${form}.`, $ref: `#/$defs/${form}` })),
       unevaluatedProperties: false,
     },
   },
   required: ["goal"],
+});
+
+// A scene that gives a member, or does not, as a condition on the root.
+const has = (member: string, description: string): Schema => ({
+  description,
+  properties: { [member]: { description } },
+  required: [member],
+});
+const lacks = (member: string, description: string): Schema => ({
+  description,
+  not: { properties: { [member]: { description } }, required: [member] },
+});
+
+// Two members a scene never gives together.
+const apart = (a: string, b: string, description: string): Schema => ({
+  description,
+  not: {
+    properties: {
+      [a]: { description: `The member ${a}.` },
+      [b]: { description: `The member ${b}.` },
+    },
+    required: [a, b],
+  },
 });
 
 const pan = (description: string): Schema => ({
@@ -107,7 +137,7 @@ export function balanceSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind balance",
     description:
-      "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, or the moves a learner makes on the balances; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, or which number some things stand for, where the pans of a scene of moves, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or Pip's box of numbers beside rows of shapes, each a level balance, with a supposition; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or the shapes' numbers written, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       things: {
@@ -152,6 +182,14 @@ export function balanceSchema(): Schema {
         maxItems: weighings.length,
         uniqueItems: true,
       },
+      box: {
+        description: `Pip's box of numbers, in place of options and moves, in the order shown, each once: ${minBox} to ${maxBox} numbers, each the part "number-<n>". A tap on one answers which number some shapes stand for, or writes it in a shape chosen.`,
+        type: "array",
+        items: { description: "A number.", type: "integer", minimum: 1, maximum: maxNumber },
+        minItems: minBox,
+        maxItems: maxBox,
+        uniqueItems: true,
+      },
       words: {
         description:
           "The words of the options that are no thing, in the lesson's language, which the panel draws as the option: one for each such option the scene lays, and none for an option it does not.",
@@ -179,18 +217,18 @@ export function balanceSchema(): Schema {
       },
       suppose: {
         description:
-          "Whether a tap on a thing's option supposes it the heaviest, or the lightest, by the goal, as a fork plays it, where each balance whose step puts another thing over it, or under it, breaks the supposition. It changes the state alone; false where left out.",
+          "Whether a tap on a thing's option supposes it the heaviest, or the lightest, by the goal, as a fork plays it, where each balance whose step puts another thing over it, or under it, breaks the supposition; beside a box, whether a fork's option supposes a shape or a number taken off one side of a row, which tips it. It changes the state alone; false where left out.",
         type: "boolean",
       },
       goal: {
         description:
-          "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, or which number some things stand for.",
+          "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or the shapes' numbers written.",
         $ref: "#/$defs/goal",
         unevaluatedProperties: false,
       },
     },
     required: ["things", "balances"],
-    dependentRequired: { words: ["options"], order: ["options"], suppose: ["options"] },
+    dependentRequired: { words: ["options"], order: ["options"] },
     allOf: [
       {
         description: "A goal of the chain needs the row.",
@@ -216,7 +254,15 @@ export function balanceSchema(): Schema {
         ],
       },
       {
-        description: "A supposition needs the goal of the heaviest or the lightest.",
+        description: "A supposition stands beside options or a box.",
+        anyOf: [
+          lacks("suppose", "No supposition."),
+          has("options", "The options."),
+          has("box", "The box."),
+        ],
+      },
+      {
+        description: "A supposition beside options needs the goal of the heaviest or the lightest.",
         anyOf: [
           {
             description: "No supposition.",
@@ -225,6 +271,7 @@ export function balanceSchema(): Schema {
               required: ["suppose"],
             },
           },
+          has("box", "A box, beside which a supposition takes off a shape or a number."),
           {
             description: "The goal of the heaviest or the lightest.",
             properties: {
@@ -238,28 +285,61 @@ export function balanceSchema(): Schema {
           },
         ],
       },
+      apart(
+        "options",
+        "moves",
+        "Options or moves, not both: a tap chooses the answer, or the learner changes the balances.",
+      ),
+      apart("box", "options", "A box or options, not both."),
+      apart("box", "moves", "A box or moves, not both."),
       {
-        description:
-          "Options or moves, not both: a tap chooses the answer, or the learner changes the balances.",
-        not: {
-          properties: {
-            options: { description: "The options." },
-            moves: { description: "The moves." },
-          },
-          required: ["options", "moves"],
-        },
+        description: "A goal of a count needs moves.",
+        anyOf: [
+          { description: "No goal of a count.", not: goalOf("A goal of a count.", "count-goal") },
+          has("moves", "The moves that reach the count."),
+        ],
       },
       {
-        description: "A goal of a count or a number needs moves.",
+        description: "A goal of a number needs moves or a box.",
         anyOf: [
           {
-            description: "No goal of a count or a number.",
-            not: measuredGoal("A goal of a count or a number."),
+            description: "No goal of a number.",
+            not: goalOf("A goal of a number.", "weight-goal"),
           },
+          has("moves", "The moves that reach the number."),
+          has("box", "The box whose number answers it."),
+        ],
+      },
+      {
+        description: "A goal of the shapes' numbers needs a box.",
+        anyOf: [
           {
-            description: "Moves.",
-            properties: { moves: { description: "The moves that reach the count or the number." } },
-            required: ["moves"],
+            description: "No goal of the shapes' numbers.",
+            not: goalOf("A goal of the shapes' numbers.", "values-goal"),
+          },
+          has("box", "The box whose numbers are written in the shapes."),
+        ],
+      },
+      {
+        description: "The rows beside a box are level.",
+        anyOf: [
+          lacks("box", "No box."),
+          {
+            description: "Level rows.",
+            properties: {
+              balances: {
+                description: "The rows.",
+                items: {
+                  description: "A level row.",
+                  properties: {
+                    left: { description: "Its left side." },
+                    right: { description: "Its right side." },
+                    tilt: { description: "Level.", const: "level" },
+                  },
+                  unevaluatedProperties: false,
+                },
+              },
+            },
           },
         ],
       },
@@ -282,13 +362,10 @@ export function balanceSchema(): Schema {
         ],
       },
       {
-        description: "Numbers on the pans need moves.",
+        description: "Numbers on the pans need moves or a box.",
         anyOf: [
-          {
-            description: "Moves.",
-            properties: { moves: { description: "The moves on the balances." } },
-            required: ["moves"],
-          },
+          has("moves", "The moves on the balances."),
+          has("box", "The box of numbers."),
           {
             description: "Balances of things alone.",
             properties: {
@@ -316,8 +393,13 @@ export function balanceSchema(): Schema {
             not: { properties: { goal: { description: "A goal." } }, required: ["goal"] },
           },
           {
-            description: "A goal of a count or a number.",
-            ...measuredGoal("A goal of a count or a number."),
+            ...goalOf(
+              "A goal of a count, a number or the shapes' numbers.",
+              "count-goal",
+              "weight-goal",
+              "values-goal",
+            ),
+            description: "A goal of a count, a number or the shapes' numbers.",
           },
           {
             description: "Options.",
@@ -354,7 +436,7 @@ export function balanceSchema(): Schema {
         required: ["thing"],
       },
       number: {
-        description: `A number on a pan, a weight of its own, as many on a pan as the scene lays: a pan's numbers weigh as their sum, at most ${maxNumber}. Only a scene of moves lays them.`,
+        description: `A number on a pan, a weight of its own, as many on a pan as the scene lays: a pan's numbers weigh as their sum, at most ${maxNumber}. Only a scene of moves or of a box lays them.`,
         type: "object",
         properties: {
           number: {
@@ -428,7 +510,7 @@ export function balanceSchema(): Schema {
       },
       "weight-goal": {
         description:
-          'Which number some things stand for together, with the numbers beside them, as a row of shapes and numbers asks it of a shape or of "a star + 5", the things on a pan of their own against a "?". A state meets it where a level balance holds that pan on one side and only a number on the other, or the pan of the "?" holds only a number; the key is that number, the same on every such state.',
+          'Which number some things stand for together, with the numbers beside them, as a row of shapes and numbers asks it of a shape or of "a star + 5", the things on a pan of their own against a "?". With moves, a state meets it where a level balance holds that pan on one side and only a number on the other, or the pan of the "?" holds only a number; the key is that number, the same on every such state. With a box, the number is read off the rows, each shape told by the first row with one shape unknown, and a state meets it where that number of the box is chosen.',
         type: "object",
         properties: {
           weight: {
@@ -440,14 +522,24 @@ export function balanceSchema(): Schema {
         },
         required: ["weight"],
       },
+      "values-goal": {
+        description:
+          'The shapes\' numbers written from the box, beside a "?" of the things on a pan of their own. A state meets it where one shape at least holds a number and each holds the number the rows tell, each shape told by the first row with one shape unknown; the key is the fewest moves to it.',
+        type: "object",
+        properties: {
+          values: pan('The things on the pan of the "?".'),
+        },
+        required: ["values"],
+      },
       goal: {
-        description: "A goal, one of five.",
+        description: "A goal, one of six.",
         oneOf: [
           { description: "The heaviest or the lightest thing.", $ref: "#/$defs/which-goal" },
           { description: "The chain, heaviest first.", $ref: "#/$defs/order-goal" },
           { description: "The ball apart.", $ref: "#/$defs/odd-goal" },
           { description: "A count.", $ref: "#/$defs/count-goal" },
           { description: "A number.", $ref: "#/$defs/weight-goal" },
+          { description: "The shapes' numbers.", $ref: "#/$defs/values-goal" },
         ],
       },
       held: {
@@ -481,13 +573,53 @@ export function balanceSchema(): Schema {
       },
       move: {
         description:
-          "A tap on an option, by its ID: the option chosen tapped again is let go; or a move on the balances.",
+          "A tap on an option, by its ID, or on a number of the box: the one chosen tapped again is let go; a move on the balances; or a move of the box.",
         oneOf: [
           {
-            description: "A tap on an option.",
+            description: "A tap on an option, or on a number of the box.",
             type: "object",
-            properties: { choose: option("The option.") },
+            properties: {
+              choose: {
+                description: "The option, or the number.",
+                anyOf: [option("The option."), boxNumber("The number.")],
+              },
+            },
             required: ["choose"],
+          },
+          {
+            description:
+              "A number of the box written in a shape, in every copy of it, in place of one written before.",
+            type: "object",
+            properties: {
+              swap: {
+                description: "The shape and the number.",
+                type: "object",
+                properties: {
+                  shape: { description: "The shape, by its ID.", $ref: "#/$defs/thing-id" },
+                  number: boxNumber("The number."),
+                },
+                required: ["shape", "number"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["swap"],
+          },
+          {
+            description: "One of a thing taken off both sides of a row beside the box, struck.",
+            type: "object",
+            properties: {
+              take: {
+                description: "The thing and the row.",
+                type: "object",
+                properties: {
+                  thing: { description: "The thing, by its ID.", $ref: "#/$defs/thing-id" },
+                  row: number("The row, counted from 1."),
+                },
+                required: ["thing", "row"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["take"],
           },
           {
             description:
@@ -513,16 +645,23 @@ export function balanceSchema(): Schema {
             required: ["order"],
           },
           {
-            description: "A thing supposed the heaviest, or the lightest, by the goal.",
+            description:
+              "A thing supposed the heaviest, or the lightest, by the goal; or beside a box, a thing or a number supposed taken off one side of a row.",
             type: "object",
             properties: {
               suppose: {
-                description: "The thing.",
-                type: "object",
-                properties: {
-                  thing: { description: "The thing, by its ID.", $ref: "#/$defs/thing-id" },
-                },
-                required: ["thing"],
+                description: "The thing, or what is taken off.",
+                oneOf: [
+                  {
+                    description: "The thing.",
+                    type: "object",
+                    properties: {
+                      thing: { description: "The thing, by its ID.", $ref: "#/$defs/thing-id" },
+                    },
+                    required: ["thing"],
+                  },
+                  { description: "What is taken off.", $ref: "#/$defs/supposition" },
+                ],
                 unevaluatedProperties: false,
               },
             },
@@ -580,12 +719,47 @@ export function balanceSchema(): Schema {
         oneOf: [
           {
             description:
-              "The option chosen, and where the scene lays them, the row of the chain and the thing supposed.",
+              "The option or the number of the box chosen, and where the scene lays them, the row of the chain, the numbers written, what is taken off and the supposition.",
             type: "object",
             properties: {
               chosen: {
-                description: "The option chosen, or null for none.",
-                anyOf: [option("The option."), { description: "None.", type: "null" }],
+                description: "The option, or the number of the box, chosen, or null for none.",
+                anyOf: [
+                  option("The option."),
+                  boxNumber("The number."),
+                  { description: "None.", type: "null" },
+                ],
+              },
+              values: {
+                description:
+                  "The number written in each shape, by its ID, in the scene's order of things.",
+                type: "object",
+                propertyNames: { description: "A shape.", $ref: "#/$defs/thing-id" },
+                additionalProperties: boxNumber("The number written in it."),
+                maxProperties: maxThings,
+              },
+              taken: {
+                description:
+                  'How many of each thing are taken off both sides, by row, "1" first, each thing in the scene\'s order; a row of none left out.',
+                type: "object",
+                propertyNames: {
+                  description: "A row, counted from 1.",
+                  pattern: `^(${Array.from({ length: maxBalances }, (_, i) => i + 1).join("|")})$`,
+                },
+                additionalProperties: {
+                  description: "The things taken off the row.",
+                  type: "object",
+                  propertyNames: { description: "A thing.", $ref: "#/$defs/thing-id" },
+                  additionalProperties: {
+                    description: "How many of it.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxCount,
+                  },
+                  minProperties: 1,
+                  maxProperties: maxItems,
+                },
+                maxProperties: maxBalances,
               },
               order: {
                 description:
@@ -602,11 +776,14 @@ export function balanceSchema(): Schema {
                 maxProperties: maxPlaces,
               },
               supposed: {
-                description: "The thing supposed, by its ID, or null for none.",
+                description:
+                  "The thing supposed, by its ID, or beside a box what is supposed taken off, or null for none.",
                 anyOf: [
                   { description: "The thing.", $ref: "#/$defs/thing-id" },
+                  { description: "What is taken off.", $ref: "#/$defs/supposition" },
                   { description: "None.", type: "null" },
                 ],
+                unevaluatedProperties: false,
               },
             },
             required: ["chosen"],
@@ -638,11 +815,29 @@ export function balanceSchema(): Schema {
           },
         ],
       },
+      supposition: {
+        description:
+          "A shape, by its ID, or a number, supposed taken off one side of a row beside the box, which tips the row, its other side lower.",
+        type: "object",
+        properties: {
+          take: {
+            description: "The shape, or the number.",
+            anyOf: [
+              { description: "A shape.", $ref: "#/$defs/thing-id" },
+              { description: "A number.", type: "integer", minimum: 1, maximum: maxNumber },
+            ],
+          },
+          from: { description: "The side.", enum: ["left", "right"] },
+          row: number("The row, counted from 1."),
+        },
+        required: ["take", "from", "row"],
+      },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; or unreachable, where no moves reach it.",
+          "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain, or to the shapes' numbers written; the number of the box the rows tell; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; or unreachable, where no moves reach it.",
         oneOf: [
-          // The search core's whole number, the fewest moves to the chain, and its unreachable.
+          // The search core's whole number — the fewest moves, or a number read off the rows — and
+          // its unreachable.
           ...(searchKeySchema as { readonly oneOf: readonly Json[] }).oneOf,
           {
             description:

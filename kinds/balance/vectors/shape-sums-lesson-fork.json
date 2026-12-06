@@ -1,0 +1,220 @@
+{
+  "description": "Развилка of the lesson shape-sums: row 1, a green square + a square + 3 = a square + 9; the \"?\" the square; Pip's box 3, 6, 9 and 12. The fork's three options, each from the start: a square off the left side alone, a supposition, which tips the row down on the right; a square off each side, a take, the row still level, square + 3 = 9; the 9 off the right side alone, a supposition, which tips it down on the left. After the take, 6 chosen meets the goal, the key 6, the square by row 1; 12 meets nothing. A second square off each side, where the right holds none, is not-level; a 3 off the right side, which holds none, no-thing; a side that is none, not-a-move; a row the scene lacks, no-row.",
+  "scene": {
+    "things": {
+      "square": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "square",
+            "count": 2
+          },
+          {
+            "number": 3
+          }
+        ],
+        "right": [
+          {
+            "thing": "square"
+          },
+          {
+            "number": 9
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [3, 6, 9, 12],
+    "suppose": true,
+    "goal": {
+      "weight": [
+        {
+          "thing": "square"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {},
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "take": "square",
+            "from": "left",
+            "row": 1
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {},
+          "supposed": {
+            "take": "square",
+            "from": "left",
+            "row": 1
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": {
+            "thing": "square",
+            "row": 1
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {
+            "1": {
+              "square": 1
+            }
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "chosen": 6,
+          "values": {},
+          "taken": {
+            "1": {
+              "square": 1
+            }
+          },
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "take": 9,
+            "from": "right",
+            "row": 1
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {},
+          "supposed": {
+            "take": 9,
+            "from": "right",
+            "row": 1
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 12
+        },
+        "state": {
+          "chosen": 12,
+          "values": {},
+          "taken": {},
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "thing": "square",
+            "row": 1
+          }
+        },
+        "state": {
+          "chosen": 12,
+          "values": {},
+          "taken": {
+            "1": {
+              "square": 1
+            }
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "thing": "square",
+            "row": 1
+          }
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "suppose": {
+            "take": 3,
+            "from": "right",
+            "row": 1
+          }
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "suppose": {
+            "take": 3,
+            "from": "top",
+            "row": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "take": 3,
+            "from": "left",
+            "row": 2
+          }
+        },
+        "refused": "no-row"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "row": 1,
+          "thing": "square",
+          "number": 6
+        }
+      ]
+    }
+  }
+}

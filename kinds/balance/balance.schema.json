@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.4/balance.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.5/balance.schema.json",
   "title": "A scene of the widget kind balance",
-  "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, or the moves a learner makes on the balances; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, or which number some things stand for, where the pans of a scene of moves, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or Pip's box of numbers beside rows of shapes, each a level balance, with a supposition; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or the shapes' numbers written, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "things": {
@@ -64,6 +64,19 @@
       "maxItems": 3,
       "uniqueItems": true
     },
+    "box": {
+      "description": "Pip's box of numbers, in place of options and moves, in the order shown, each once: 2 to 6 numbers, each the part \"number-<n>\". A tap on one answers which number some shapes stand for, or writes it in a shape chosen.",
+      "type": "array",
+      "items": {
+        "description": "A number.",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 99
+      },
+      "minItems": 2,
+      "maxItems": 6,
+      "uniqueItems": true
+    },
     "words": {
       "description": "The words of the options that are no thing, in the lesson's language, which the panel draws as the option: one for each such option the scene lays, and none for an option it does not.",
       "type": "object",
@@ -103,11 +116,11 @@
       "unevaluatedProperties": false
     },
     "suppose": {
-      "description": "Whether a tap on a thing's option supposes it the heaviest, or the lightest, by the goal, as a fork plays it, where each balance whose step puts another thing over it, or under it, breaks the supposition. It changes the state alone; false where left out.",
+      "description": "Whether a tap on a thing's option supposes it the heaviest, or the lightest, by the goal, as a fork plays it, where each balance whose step puts another thing over it, or under it, breaks the supposition; beside a box, whether a fork's option supposes a shape or a number taken off one side of a row, which tips it. It changes the state alone; false where left out.",
       "type": "boolean"
     },
     "goal": {
-      "description": "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, or which number some things stand for.",
+      "description": "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or the shapes' numbers written.",
       "$ref": "#/$defs/goal",
       "unevaluatedProperties": false
     }
@@ -121,9 +134,6 @@
       "options"
     ],
     "order": [
-      "options"
-    ],
-    "suppose": [
       "options"
     ]
   },
@@ -160,7 +170,47 @@
       ]
     },
     {
-      "description": "A supposition needs the goal of the heaviest or the lightest.",
+      "description": "A supposition stands beside options or a box.",
+      "anyOf": [
+        {
+          "description": "No supposition.",
+          "not": {
+            "properties": {
+              "suppose": {
+                "description": "No supposition."
+              }
+            },
+            "required": [
+              "suppose"
+            ]
+          }
+        },
+        {
+          "description": "The options.",
+          "properties": {
+            "options": {
+              "description": "The options."
+            }
+          },
+          "required": [
+            "options"
+          ]
+        },
+        {
+          "description": "The box.",
+          "properties": {
+            "box": {
+              "description": "The box."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "A supposition beside options needs the goal of the heaviest or the lightest.",
       "anyOf": [
         {
           "description": "No supposition.",
@@ -175,6 +225,17 @@
               "suppose"
             ]
           }
+        },
+        {
+          "description": "A box, beside which a supposition takes off a shape or a number.",
+          "properties": {
+            "box": {
+              "description": "A box, beside which a supposition takes off a shape or a number."
+            }
+          },
+          "required": [
+            "box"
+          ]
         },
         {
           "description": "The goal of the heaviest or the lightest.",
@@ -196,10 +257,10 @@
       "not": {
         "properties": {
           "options": {
-            "description": "The options."
+            "description": "The member options."
           },
           "moves": {
-            "description": "The moves."
+            "description": "The member moves."
           }
         },
         "required": [
@@ -209,21 +270,87 @@
       }
     },
     {
-      "description": "A goal of a count or a number needs moves.",
+      "description": "A box or options, not both.",
+      "not": {
+        "properties": {
+          "box": {
+            "description": "The member box."
+          },
+          "options": {
+            "description": "The member options."
+          }
+        },
+        "required": [
+          "box",
+          "options"
+        ]
+      }
+    },
+    {
+      "description": "A box or moves, not both.",
+      "not": {
+        "properties": {
+          "box": {
+            "description": "The member box."
+          },
+          "moves": {
+            "description": "The member moves."
+          }
+        },
+        "required": [
+          "box",
+          "moves"
+        ]
+      }
+    },
+    {
+      "description": "A goal of a count needs moves.",
       "anyOf": [
         {
-          "description": "No goal of a count or a number.",
+          "description": "No goal of a count.",
           "not": {
             "properties": {
               "goal": {
-                "description": "A goal of a count or a number.",
+                "description": "A goal of a count.",
                 "anyOf": [
                   {
-                    "description": "A count.",
+                    "description": "A goal count-goal.",
                     "$ref": "#/$defs/count-goal"
-                  },
+                  }
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          }
+        },
+        {
+          "description": "The moves that reach the count.",
+          "properties": {
+            "moves": {
+              "description": "The moves that reach the count."
+            }
+          },
+          "required": [
+            "moves"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "A goal of a number needs moves or a box.",
+      "anyOf": [
+        {
+          "description": "No goal of a number.",
+          "not": {
+            "properties": {
+              "goal": {
+                "description": "A goal of a number.",
+                "anyOf": [
                   {
-                    "description": "A number.",
+                    "description": "A goal weight-goal.",
                     "$ref": "#/$defs/weight-goal"
                   }
                 ],
@@ -236,15 +363,104 @@
           }
         },
         {
-          "description": "Moves.",
+          "description": "The moves that reach the number.",
           "properties": {
             "moves": {
-              "description": "The moves that reach the count or the number."
+              "description": "The moves that reach the number."
             }
           },
           "required": [
             "moves"
           ]
+        },
+        {
+          "description": "The box whose number answers it.",
+          "properties": {
+            "box": {
+              "description": "The box whose number answers it."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "A goal of the shapes' numbers needs a box.",
+      "anyOf": [
+        {
+          "description": "No goal of the shapes' numbers.",
+          "not": {
+            "properties": {
+              "goal": {
+                "description": "A goal of the shapes' numbers.",
+                "anyOf": [
+                  {
+                    "description": "A goal values-goal.",
+                    "$ref": "#/$defs/values-goal"
+                  }
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          }
+        },
+        {
+          "description": "The box whose numbers are written in the shapes.",
+          "properties": {
+            "box": {
+              "description": "The box whose numbers are written in the shapes."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "The rows beside a box are level.",
+      "anyOf": [
+        {
+          "description": "No box.",
+          "not": {
+            "properties": {
+              "box": {
+                "description": "No box."
+              }
+            },
+            "required": [
+              "box"
+            ]
+          }
+        },
+        {
+          "description": "Level rows.",
+          "properties": {
+            "balances": {
+              "description": "The rows.",
+              "items": {
+                "description": "A level row.",
+                "properties": {
+                  "left": {
+                    "description": "Its left side."
+                  },
+                  "right": {
+                    "description": "Its right side."
+                  },
+                  "tilt": {
+                    "description": "Level.",
+                    "const": "level"
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          }
         }
       ]
     },
@@ -276,10 +492,10 @@
       ]
     },
     {
-      "description": "Numbers on the pans need moves.",
+      "description": "Numbers on the pans need moves or a box.",
       "anyOf": [
         {
-          "description": "Moves.",
+          "description": "The moves on the balances.",
           "properties": {
             "moves": {
               "description": "The moves on the balances."
@@ -287,6 +503,17 @@
           },
           "required": [
             "moves"
+          ]
+        },
+        {
+          "description": "The box of numbers.",
+          "properties": {
+            "box": {
+              "description": "The box of numbers."
+            }
+          },
+          "required": [
+            "box"
           ]
         },
         {
@@ -341,18 +568,21 @@
           }
         },
         {
-          "description": "A goal of a count or a number.",
           "properties": {
             "goal": {
-              "description": "A goal of a count or a number.",
+              "description": "A goal of a count, a number or the shapes' numbers.",
               "anyOf": [
                 {
-                  "description": "A count.",
+                  "description": "A goal count-goal.",
                   "$ref": "#/$defs/count-goal"
                 },
                 {
-                  "description": "A number.",
+                  "description": "A goal weight-goal.",
                   "$ref": "#/$defs/weight-goal"
+                },
+                {
+                  "description": "A goal values-goal.",
+                  "$ref": "#/$defs/values-goal"
                 }
               ],
               "unevaluatedProperties": false
@@ -360,7 +590,8 @@
           },
           "required": [
             "goal"
-          ]
+          ],
+          "description": "A goal of a count, a number or the shapes' numbers."
         },
         {
           "description": "Options.",
@@ -613,7 +844,7 @@
       ]
     },
     "number": {
-      "description": "A number on a pan, a weight of its own, as many on a pan as the scene lays: a pan's numbers weigh as their sum, at most 99. Only a scene of moves lays them.",
+      "description": "A number on a pan, a weight of its own, as many on a pan as the scene lays: a pan's numbers weigh as their sum, at most 99. Only a scene of moves or of a box lays them.",
       "type": "object",
       "properties": {
         "number": {
@@ -775,7 +1006,7 @@
       ]
     },
     "weight-goal": {
-      "description": "Which number some things stand for together, with the numbers beside them, as a row of shapes and numbers asks it of a shape or of \"a star + 5\", the things on a pan of their own against a \"?\". A state meets it where a level balance holds that pan on one side and only a number on the other, or the pan of the \"?\" holds only a number; the key is that number, the same on every such state.",
+      "description": "Which number some things stand for together, with the numbers beside them, as a row of shapes and numbers asks it of a shape or of \"a star + 5\", the things on a pan of their own against a \"?\". With moves, a state meets it where a level balance holds that pan on one side and only a number on the other, or the pan of the \"?\" holds only a number; the key is that number, the same on every such state. With a box, the number is read off the rows, each shape told by the first row with one shape unknown, and a state meets it where that number of the box is chosen.",
       "type": "object",
       "properties": {
         "weight": {
@@ -808,8 +1039,28 @@
         "weight"
       ]
     },
+    "values-goal": {
+      "description": "The shapes' numbers written from the box, beside a \"?\" of the things on a pan of their own. A state meets it where one shape at least holds a number and each holds the number the rows tell, each shape told by the first row with one shape unknown; the key is the fewest moves to it.",
+      "type": "object",
+      "properties": {
+        "values": {
+          "description": "The things on the pan of the \"?\".",
+          "type": "array",
+          "items": {
+            "description": "A thing on the pan.",
+            "$ref": "#/$defs/item",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "values"
+      ]
+    },
     "goal": {
-      "description": "A goal, one of five.",
+      "description": "A goal, one of six.",
       "oneOf": [
         {
           "description": "The heaviest or the lightest thing.",
@@ -830,6 +1081,10 @@
         {
           "description": "A number.",
           "$ref": "#/$defs/weight-goal"
+        },
+        {
+          "description": "The shapes' numbers.",
+          "$ref": "#/$defs/values-goal"
         }
       ]
     },
@@ -874,19 +1129,90 @@
       "maxItems": 5
     },
     "move": {
-      "description": "A tap on an option, by its ID: the option chosen tapped again is let go; or a move on the balances.",
+      "description": "A tap on an option, by its ID, or on a number of the box: the one chosen tapped again is let go; a move on the balances; or a move of the box.",
       "oneOf": [
         {
-          "description": "A tap on an option.",
+          "description": "A tap on an option, or on a number of the box.",
           "type": "object",
           "properties": {
             "choose": {
-              "description": "The option.",
-              "$ref": "#/$defs/option"
+              "description": "The option, or the number.",
+              "anyOf": [
+                {
+                  "description": "The option.",
+                  "$ref": "#/$defs/option"
+                },
+                {
+                  "description": "The number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99
+                }
+              ]
             }
           },
           "required": [
             "choose"
+          ]
+        },
+        {
+          "description": "A number of the box written in a shape, in every copy of it, in place of one written before.",
+          "type": "object",
+          "properties": {
+            "swap": {
+              "description": "The shape and the number.",
+              "type": "object",
+              "properties": {
+                "shape": {
+                  "description": "The shape, by its ID.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                "number": {
+                  "description": "The number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99
+                }
+              },
+              "required": [
+                "shape",
+                "number"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "swap"
+          ]
+        },
+        {
+          "description": "One of a thing taken off both sides of a row beside the box, struck.",
+          "type": "object",
+          "properties": {
+            "take": {
+              "description": "The thing and the row.",
+              "type": "object",
+              "properties": {
+                "thing": {
+                  "description": "The thing, by its ID.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                "row": {
+                  "description": "The row, counted from 1.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                }
+              },
+              "required": [
+                "thing",
+                "row"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "take"
           ]
         },
         {
@@ -920,20 +1246,29 @@
           ]
         },
         {
-          "description": "A thing supposed the heaviest, or the lightest, by the goal.",
+          "description": "A thing supposed the heaviest, or the lightest, by the goal; or beside a box, a thing or a number supposed taken off one side of a row.",
           "type": "object",
           "properties": {
             "suppose": {
-              "description": "The thing.",
-              "type": "object",
-              "properties": {
-                "thing": {
-                  "description": "The thing, by its ID.",
-                  "$ref": "#/$defs/thing-id"
+              "description": "The thing, or what is taken off.",
+              "oneOf": [
+                {
+                  "description": "The thing.",
+                  "type": "object",
+                  "properties": {
+                    "thing": {
+                      "description": "The thing, by its ID.",
+                      "$ref": "#/$defs/thing-id"
+                    }
+                  },
+                  "required": [
+                    "thing"
+                  ]
+                },
+                {
+                  "description": "What is taken off.",
+                  "$ref": "#/$defs/supposition"
                 }
-              },
-              "required": [
-                "thing"
               ],
               "unevaluatedProperties": false
             }
@@ -1037,21 +1372,67 @@
       "description": "The option chosen, or the balances as the learner's moves leave them.",
       "oneOf": [
         {
-          "description": "The option chosen, and where the scene lays them, the row of the chain and the thing supposed.",
+          "description": "The option or the number of the box chosen, and where the scene lays them, the row of the chain, the numbers written, what is taken off and the supposition.",
           "type": "object",
           "properties": {
             "chosen": {
-              "description": "The option chosen, or null for none.",
+              "description": "The option, or the number of the box, chosen, or null for none.",
               "anyOf": [
                 {
                   "description": "The option.",
                   "$ref": "#/$defs/option"
                 },
                 {
+                  "description": "The number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99
+                },
+                {
                   "description": "None.",
                   "type": "null"
                 }
               ]
+            },
+            "values": {
+              "description": "The number written in each shape, by its ID, in the scene's order of things.",
+              "type": "object",
+              "propertyNames": {
+                "description": "A shape.",
+                "$ref": "#/$defs/thing-id"
+              },
+              "additionalProperties": {
+                "description": "The number written in it.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              "maxProperties": 8
+            },
+            "taken": {
+              "description": "How many of each thing are taken off both sides, by row, \"1\" first, each thing in the scene's order; a row of none left out.",
+              "type": "object",
+              "propertyNames": {
+                "description": "A row, counted from 1.",
+                "pattern": "^(1|2|3|4|5|6)$"
+              },
+              "additionalProperties": {
+                "description": "The things taken off the row.",
+                "type": "object",
+                "propertyNames": {
+                  "description": "A thing.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                "additionalProperties": {
+                  "description": "How many of it.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9
+                },
+                "minProperties": 1,
+                "maxProperties": 4
+              },
+              "maxProperties": 6
             },
             "order": {
               "description": "What the row holds, by place, \"1\" first: a thing by its ID; a place left out is empty.",
@@ -1067,17 +1448,22 @@
               "maxProperties": 3
             },
             "supposed": {
-              "description": "The thing supposed, by its ID, or null for none.",
+              "description": "The thing supposed, by its ID, or beside a box what is supposed taken off, or null for none.",
               "anyOf": [
                 {
                   "description": "The thing.",
                   "$ref": "#/$defs/thing-id"
                 },
                 {
+                  "description": "What is taken off.",
+                  "$ref": "#/$defs/supposition"
+                },
+                {
                   "description": "None.",
                   "type": "null"
                 }
-              ]
+              ],
+              "unevaluatedProperties": false
             }
           },
           "required": [
@@ -1124,8 +1510,47 @@
         }
       ]
     },
+    "supposition": {
+      "description": "A shape, by its ID, or a number, supposed taken off one side of a row beside the box, which tips the row, its other side lower.",
+      "type": "object",
+      "properties": {
+        "take": {
+          "description": "The shape, or the number.",
+          "anyOf": [
+            {
+              "description": "A shape.",
+              "$ref": "#/$defs/thing-id"
+            },
+            {
+              "description": "A number.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            }
+          ]
+        },
+        "from": {
+          "description": "The side.",
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "row": {
+          "description": "The row, counted from 1.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        }
+      },
+      "required": [
+        "take",
+        "from",
+        "row"
+      ]
+    },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; or unreachable, where no moves reach it.",
+      "description": "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain, or to the shapes' numbers written; the number of the box the rows tell; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; or unreachable, where no moves reach it.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",

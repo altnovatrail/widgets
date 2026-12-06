@@ -54,12 +54,24 @@ describe("numbers on the pans", () => {
     expect(
       errorsOf({ ...tap, options: ["circle", "square"], goal: { which: "heaviest" } }),
     ).toEqual([
-      { path: "/balances/0/left/1", message: "a thing: a number lies only on a balance of moves" },
-      { path: "/balances/0/right/0", message: "a thing: a number lies only on a balance of moves" },
+      {
+        path: "/balances/0/left/1",
+        message: "a thing: a number lies only on a balance of moves or beside a box",
+      },
+      {
+        path: "/balances/0/right/0",
+        message: "a thing: a number lies only on a balance of moves or beside a box",
+      },
     ]);
     expect(errorsOf(tap)).toEqual([
-      { path: "/balances/0/left/1", message: "a thing: a number lies only on a balance of moves" },
-      { path: "/balances/0/right/0", message: "a thing: a number lies only on a balance of moves" },
+      {
+        path: "/balances/0/left/1",
+        message: "a thing: a number lies only on a balance of moves or beside a box",
+      },
+      {
+        path: "/balances/0/right/0",
+        message: "a thing: a number lies only on a balance of moves or beside a box",
+      },
       { path: "", message: 'the member "moves" is missing: they reach a count or a number' },
     ]);
     const asked = { ...rows(level([one("circle"), n(2)], [n(9)])), goal: { weight: [n(2)] } };

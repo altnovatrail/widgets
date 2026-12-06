@@ -29,11 +29,12 @@ export const PLAYED_AT = 640;
 
 /**
  * The members of the scene the panel does not play yet: until it does, the engines and the sample
- * leave out every vector whose scene names one, as the moves on level balances and the rows of
- * shapes and numbers, which no tap of the panel makes; `just look` and the author's page still lay
+ * leave out every vector whose scene names one, as the moves on level balances, the rows of shapes
+ * and numbers and Pip's box beside them, which no tap of the panel makes; `just look` and the
+ * author's page still lay
  * such a vector, its balances drawn for the pen. The list is empty once the panel plays them.
  */
-export const UNDRAWN_SCENE: readonly string[] = ["moves"];
+export const UNDRAWN_SCENE: readonly string[] = ["moves", "box"];
 
 /** Whether the panel plays every member the vector's scene names. */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean =>

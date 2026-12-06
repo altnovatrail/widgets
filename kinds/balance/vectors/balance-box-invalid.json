@@ -1,0 +1,58 @@
+{
+  "description": "A box where the scene cannot take it: a number twice, a number past 99, the box beside options, and a row that tips. Each is refused where it stands.",
+  "scene": {
+    "things": {
+      "circle": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "star": {
+        "shape": "star",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "circle"
+          },
+          {
+            "number": 2
+          }
+        ],
+        "right": [
+          {
+            "thing": "star"
+          }
+        ],
+        "tilt": "right"
+      }
+    ],
+    "options": ["circle", "star"],
+    "box": [4, 4, 100]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box/1",
+        "message": "a number once in the box"
+      },
+      {
+        "path": "/box/2",
+        "message": "a whole number from 1 to 99"
+      },
+      {
+        "path": "/box",
+        "message": "a box beside no options nor moves: a tap on its numbers answers the rows"
+      },
+      {
+        "path": "/balances/0/tilt",
+        "message": "level: a row of the box"
+      }
+    ]
+  }
+}

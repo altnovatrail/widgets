@@ -28,7 +28,8 @@ export interface Held {
 
 /** What a state of a scene of options holds; nothing for a scene of moves. */
 export function heldOf(scene: Scene, state: State): Held {
-  const given = "chosen" in state ? state.chosen : null;
+  // A number of the box chosen is no option: the panel draws no box yet.
+  const given = "chosen" in state && typeof state.chosen === "string" ? state.chosen : null;
   const chosen = given !== null && scene.options.includes(given) ? given : null;
   const row = new Map(
     Object.entries(rowOf(scene, state)).map(([at, thing]) => [Number(at), thing]),
