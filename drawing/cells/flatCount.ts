@@ -1,0 +1,50 @@
+// The numbers of a count from an end on the flat panel of cells, worked out with no DOM: the number
+// each thing counted carries, 1 the first from the end, and where it is written — on a pill in its
+// cell's top right corner, inside the cell, so that no line of numbers is kept beside the sheet and
+// nothing moves when the count is laid or turned to the other end.
+import { countedCells } from "../../kinds/cells/counted.js";
+import type { Sheet, State } from "../../kinds/cells/sheet.js";
+import type { Box } from "../frame.js";
+import { type Drawn, rect, words } from "../line/shapes.js";
+
+/** How far a number's pill keeps from its cell's sides, in CSS px. */
+export const COUNT_INSET = 2;
+
+/** A digit's width as a share of its type, and the room a pill leaves round its digits. */
+const DIGIT = 0.62;
+const PAD = 6;
+
+/** The number of each cell a state counts, by the cell's index; none where it counts from no end. */
+export function countedAt(sheet: Sheet, state: State): ReadonlyMap<number, number> {
+  return new Map(countedCells(sheet, state).map((cell, i) => [cell, i + 1] as const));
+}
+
+/**
+ * The pill of a number of a type's size in a cell's top right corner: as high as the type, as wide
+ * as its digits, and never past its cell's sides, so that the pills of a long row's small cells
+ * keep apart.
+ */
+export function countPill(cell: Box, n: number, size: number): Box {
+  const height = Math.round(size * 1.25);
+  const digits = Math.max(height, Math.ceil(String(n).length * size * DIGIT + PAD));
+  const width = Math.min(cell.width, digits);
+  const x = Math.max(cell.x, cell.x + cell.width - COUNT_INSET - width);
+  return { x, y: cell.y + COUNT_INSET, width, height };
+}
+
+/** The numbers of a count as figures, a pill and its number for each cell counted. */
+export function countFigures(
+  counted: ReadonlyMap<number, number>,
+  cells: readonly Box[],
+  size: number,
+): readonly Drawn[] {
+  return [...counted].flatMap(([cell, n]) => {
+    const box = cells[cell];
+    if (box === undefined) return [];
+    const pill = countPill(box, n, size);
+    return [
+      rect("count-pill", pill.x, pill.y, pill.width, pill.height, pill.height / 2),
+      words("count-number", pill.x + pill.width / 2, pill.y + pill.height / 2, size, String(n)),
+    ];
+  });
+}

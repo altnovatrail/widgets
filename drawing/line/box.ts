@@ -3,6 +3,7 @@
 // cell a thing's target — the option "It cannot be told" in a cell as wide as its words, and a name
 // under its picture in a taller cell. Nothing here names the DOM.
 import type { Box, Point } from "../frame.js";
+import { type Drawn, rect } from "./shapes.js";
 import { BOX_THING } from "./thing.js";
 import { NAME, NAME_AFTER, NAME_GAP, UNTOLD, untoldCell } from "./words.js";
 
@@ -159,4 +160,20 @@ export function cellAt(laid: { readonly cells: readonly Box[] }, p: Point): numb
     (c) => p.x >= c.x && p.x <= c.x + c.width && p.y >= c.y && p.y <= c.y + c.height,
   );
   return index < 0 ? undefined : index;
+}
+
+/**
+ * The hairlines of the box as rectangles a pixel wide, of the look given: the rule above it, and
+ * one before each cell that follows another on its line.
+ */
+export function boxHairs(laid: BoxLaid, look: string): Drawn[] {
+  const { rule } = laid;
+  return [
+    rect(look, rule.from, rule.y - 0.5, rule.to - rule.from, 1),
+    ...laid.cells.flatMap((cell, i) =>
+      laid.cells[i - 1]?.y === cell.y
+        ? [rect(look, cell.x - 0.5, cell.y + 4, 1, cell.height - 8)]
+        : [],
+    ),
+  ];
 }

@@ -1,0 +1,331 @@
+// The flat panel of cells: a cell's side by the sheet and the width, at the briefs' sizes on a
+// phone's panel and at the test host's width; the sheet at the panel's top, where a strip under it
+// moves nothing; a square for each cell but a hole; what a state lays — a count's numbers, the ring
+// of the cell chosen, the strip's own —; every part with its box and its label in English and
+// Russian; no box and no height changed by a state; and every scene vector seen flat laid within
+// its panel.
+import { describe, expect, test } from "vitest";
+import { cells as kind } from "../../kinds/cells/index.ts";
+import type { Scene } from "../../kinds/cells/kind.ts";
+import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
+import { flat, flatVectors, PANEL, read, stateAfter, within, written } from "./flat.fixture.ts";
+import { cellSide, FLAT_SIZES, flatLayout, flatParts, flatShown, RING, STEP } from "./flat.ts";
+import { arrowLabel, flatThingName, flatWords } from "./text.ts";
+
+/** A bare sheet of a size seen flat. */
+const bare = (rows: number, cols: number): Scene =>
+  read({ sheet: { rows, cols }, view: "flat", operations: {} });
+
+describe("a cell's side", () => {
+  test.each([
+    ["the row of six", "positions-riddle", 240, 40],
+    ["the cupboard", "positions-key", 160, 120],
+    ["the tower", "positions-fork", 40, 200],
+    ["the row of seven", "positions-farm-third-right", 280, 40],
+    ["the box of 4 by 4", "positions-toy-box-up-right", 160, 160],
+    ["a board of 3 by 3", "paths-fork", 120, 120],
+  ])("is 40 on a phone's panel: %s", (_, file, width, height) => {
+    const l = flatLayout(flat(file), PANEL);
+    expect(l.side).toBe(40);
+    expect(l.thing).toBe(32);
+    expect(l.sheet.width).toBe(width);
+    expect(l.sheet.height).toBe(height);
+  });
+
+  test("is 64 at the test host's width, things 48", () => {
+    for (const file of ["positions-riddle", "positions-key", "positions-farm-third-right"]) {
+      const l = flatLayout(flat(file), PAGE_WIDTH);
+      expect(l.side).toBe(64);
+      expect(l.thing).toBe(48);
+    }
+  });
+
+  test("is as large as the panel gives on a square to fill: 72 and 64 on a phone, 96 at 640", () => {
+    expect(cellSide(flat("rows-and-columns-key"), PANEL)).toBe(72);
+    expect(cellSide(flat("rows-and-columns-fork"), PANEL)).toBe(64);
+    expect(cellSide(flat("rows-and-columns-key"), PAGE_WIDTH)).toBe(96);
+    expect(cellSide(flat("rows-and-columns-fork"), PAGE_WIDTH)).toBe(96);
+    expect(flatLayout(flat("rows-and-columns-key"), PANEL).thing).toBe(48);
+  });
+
+  test("is a multiple of the step that keeps the sheet between the panel's edges", () => {
+    for (const width of [PANEL, PHONE_WIDTH, PAGE_WIDTH]) {
+      for (let cols = 1; cols <= 26; cols += 1) {
+        const l = flatLayout(bare(1, cols), width);
+        const edge = FLAT_SIZES[l.device].edge;
+        expect(l.side % STEP).toBe(0);
+        expect(l.sheet.x).toBeGreaterThanOrEqual(edge);
+        expect(l.sheet.x + l.sheet.width).toBeLessThanOrEqual(width - edge);
+      }
+    }
+  });
+
+  test("keeps a pointer's target of 24 on a phone's panel up to eleven columns", () => {
+    expect(cellSide(bare(1, 8), PANEL)).toBe(32);
+    expect(cellSide(bare(1, 11), PANEL)).toBe(24);
+    expect(cellSide(bare(1, 12), PANEL)).toBe(16);
+  });
+
+  test("is whatever whole pixels are left on a panel too narrow for a step", () => {
+    expect(cellSide(bare(1, 26), 200)).toBe(7);
+    expect(cellSide(bare(1, 26), 20)).toBe(1);
+  });
+});
+
+describe("the sheet", () => {
+  test("lies at the panel's top, centred, a square for each cell", () => {
+    const l = flatLayout(flat("positions-key"), PANEL);
+    expect(l.sheet).toEqual({ x: 69, y: FLAT_SIZES.phone.top, width: 160, height: 120 });
+    expect(l.cells).toHaveLength(12);
+    expect(l.cells[0]).toEqual({ x: 69, y: 6, width: 40, height: 40 });
+    expect(l.cells[5]).toEqual({ x: 109, y: 46, width: 40, height: 40 });
+    const ground = l.figures.filter((f) => f.look === "flat-cell");
+    expect(ground).toHaveLength(12);
+    expect(ground[5]).toMatchObject({ el: "rect", x: 109, y: 46, width: 40, height: 40 });
+  });
+
+  test("does not move when the strip appears under it", () => {
+    const key = flat("positions-key");
+    const alone = read({ sheet: written("positions-key").sheet, view: "flat", operations: {} });
+    for (const width of [PANEL, PAGE_WIDTH]) {
+      const [with_, without] = [flatLayout(key, width), flatLayout(alone, width)];
+      expect(with_.cells).toEqual(without.cells);
+      expect(with_.stamps.slice(0, 12)).toEqual(without.stamps);
+      expect(with_.height).toBeGreaterThan(without.height);
+      expect(without.strip).toBeNull();
+      expect(without.height).toBe(
+        without.sheet.y + without.sheet.height + FLAT_SIZES[with_.device].bottom,
+      );
+    }
+  });
+
+  test("draws no square for a hole, and names it one", () => {
+    const scene = flat("things-cells-cases");
+    const l = flatLayout(scene, PANEL);
+    expect(l.cells).toHaveLength(5);
+    expect(l.figures.filter((f) => f.look === "flat-cell")).toHaveLength(4);
+    const parts = flatParts(scene, stateAfter(scene), l, "en");
+    expect(parts.slice(0, 5).map((p) => [p.id, p.label])).toEqual([
+      ["A1", "A"],
+      ["B1", "empty"],
+      ["C1", "hole"],
+      ["D1", "Lena"],
+      ["E1", "red"],
+    ]);
+  });
+
+  test("ends the panel under a strip with no box, and under Pip's box", () => {
+    const paths = flatLayout(flat("paths-key"), PANEL);
+    expect(paths.height).toBe((paths.strip?.bottom ?? 0) + FLAT_SIZES.phone.bottom);
+    const key = flatLayout(flat("positions-key"), PANEL);
+    expect(key.height).toBe(key.strip?.box?.bottom);
+  });
+
+  test("stamps the things, then the arrows the scene gives", () => {
+    const l = flatLayout(flat("positions-key"), PANEL);
+    expect(l.stamps.map((s) => s.look)).toEqual([
+      ...Array.from({ length: 12 }, () => "thing"),
+      ...Array.from({ length: 4 }, () => "strip-arrow boxed"),
+    ]);
+    expect(l.figures.map((f) => f.look).slice(12)).toEqual([
+      "strip-cell empty",
+      "strip-cell empty",
+      ...Array.from({ length: 4 }, () => "flat-hair"),
+    ]);
+  });
+});
+
+describe("what a state lays over the panel", () => {
+  test("is nothing on a sheet at its start", () => {
+    const riddle = flat("positions-riddle");
+    expect(flatShown(riddle, stateAfter(riddle), flatLayout(riddle, PANEL))).toEqual({
+      stamps: [],
+      figures: [],
+    });
+  });
+
+  test("is the ring of the cell chosen, inside the cell", () => {
+    const riddle = flat("positions-riddle");
+    const l = flatLayout(riddle, PANEL);
+    const shown = flatShown(riddle, stateAfter(riddle, { choose: { cell: "A3" } }), l);
+    const owl = l.cells[2];
+    expect(shown.figures).toEqual([
+      {
+        el: "rect",
+        look: "flat-chosen",
+        x: (owl?.x ?? 0) + RING.inset,
+        y: (owl?.y ?? 0) + RING.inset,
+        width: 40 - 2 * RING.inset,
+        height: 40 - 2 * RING.inset,
+        rx: RING.r,
+      },
+    ]);
+    const again = stateAfter(riddle, { choose: { cell: "A3" } }, { choose: { cell: "A3" } });
+    expect(flatShown(riddle, again, l).figures).toEqual([]);
+  });
+
+  test("is a count's numbers, a pill and a number for each thing", () => {
+    const fork = flat("positions-fork");
+    const l = flatLayout(fork, PANEL);
+    const shown = flatShown(fork, stateAfter(fork, { count_from: { end: "bottom" } }), l);
+    expect(shown.figures.map((f) => f.look)).toEqual(
+      Array.from({ length: 5 }, () => ["count-pill", "count-number"]).flat(),
+    );
+    expect(shown.figures[1]).toMatchObject({ text: "1", size: FLAT_SIZES.phone.number });
+    expect(shown.stamps).toEqual([]);
+  });
+
+  test("is the strip's: the arrows put, ▶ and the figure", () => {
+    const key = flat("positions-key");
+    const l = flatLayout(key, PANEL);
+    const state = stateAfter(key, { strip: { fill: { at: 1, arrow: "down" } } });
+    expect(flatShown(key, state, l).stamps.map((s) => s.look)).toEqual([
+      "strip-arrow put",
+      "strip-play off",
+      "flat-figure",
+    ]);
+  });
+});
+
+describe("the parts of the panel", () => {
+  const key = flat("positions-key");
+  const l = flatLayout(key, PANEL);
+
+  test("are the cells by their names, the things by their keys' parts, then the strip's", () => {
+    const parts = flatParts(key, stateAfter(key), l, "en");
+    expect(parts.map((p) => p.id)).toEqual([
+      ...["A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"],
+      ...["thing-football", "thing-kite", "thing-drum", "thing-robot", "thing-car"],
+      ...["thing-teddy-bear", "thing-boat", "thing-bell", "thing-yo-yo", "thing-nesting-doll"],
+      ...["thing-rocket", "thing-trumpet"],
+      ...["arrow-1", "arrow-2", "strip-play", "box", "box-up", "box-down", "box-left"],
+      ...["box-right", "figure"],
+    ]);
+    expect(new Set(parts.map((p) => p.id)).size).toBe(parts.length);
+  });
+
+  test("give a cell and the thing in it one box and one label", () => {
+    const parts = flatParts(key, stateAfter(key), l, "en");
+    const cell = parts.find((p) => p.id === "B2");
+    const thing = parts.find((p) => p.id === "thing-teddy-bear");
+    expect(cell?.box).toEqual(l.cells[5]);
+    expect(thing?.box).toEqual(cell?.box);
+    expect(cell?.label).toBe("teddy bear");
+    expect(thing?.label).toBe("teddy bear");
+    expect(flatParts(key, stateAfter(key), l, "ru").find((p) => p.id === "A3")?.label).toBe(
+      "барабан",
+    );
+  });
+
+  test("say that a cell is chosen and its number in a count", () => {
+    const riddle = flat("positions-riddle");
+    const laid = flatLayout(riddle, PANEL);
+    const chosen = flatParts(riddle, stateAfter(riddle, { choose: { cell: "A3" } }), laid, "en");
+    expect(chosen.find((p) => p.id === "A3")?.look).toBe("chosen");
+    expect(chosen.find((p) => p.id === "A4")?.look).toBe("");
+    expect(
+      flatParts(riddle, stateAfter(riddle, { choose: { cell: "A3" } }), laid, "ru")[2]?.look,
+    ).toBe("выбрано");
+    const fork = flat("positions-fork");
+    const counted = flatParts(
+      fork,
+      stateAfter(fork, { count_from: { end: "bottom" } }),
+      flatLayout(fork, PANEL),
+      "en",
+    );
+    expect(counted.slice(0, 5).map((p) => p.look)).toEqual(["5", "4", "3", "2", "1"]);
+  });
+
+  test("give a thing on several cells its outline", () => {
+    const twice = read({
+      sheet: {
+        rows: 1,
+        cols: 3,
+        things: { star: { shape: "star", color: "yellow" } },
+        holds: { A1: "star", A3: "star" },
+      },
+      view: "flat",
+      operations: { choose: {} },
+    });
+    const laid = flatLayout(twice, PANEL);
+    const parts = flatParts(twice, stateAfter(twice, { choose: { cell: "A1" } }), laid, "en");
+    expect(parts.map((p) => p.id)).toEqual(["A1", "A2", "A3", "thing-star"]);
+    expect(parts[0]?.look).toBe("chosen");
+    expect(parts[3]?.box).toEqual(laid.sheet);
+    expect(parts[3]?.outline).toHaveLength(2);
+    expect(parts[0]).not.toHaveProperty("outline");
+  });
+
+  test("keep their boxes and the panel its height whatever the state", () => {
+    for (const { file, scene } of flatVectors) {
+      for (const width of [PANEL, PAGE_WIDTH]) {
+        const laid = flatLayout(scene, width);
+        const start = flatParts(scene, kind.start(scene), laid, "en");
+        let state = kind.start(scene);
+        for (const move of kind.moves(scene, state).slice(0, 3)) {
+          const played = kind.play(scene, state, move, { version: 0, seed: "0" });
+          if (!played.ok) continue;
+          state = played.state;
+          const now = flatParts(scene, state, laid, "en");
+          const still = (id: string) => id !== "figure";
+          expect(
+            now.filter((p) => still(p.id)).map((p) => [p.id, p.box]),
+            file,
+          ).toEqual(start.filter((p) => still(p.id)).map((p) => [p.id, p.box]));
+        }
+      }
+    }
+  });
+});
+
+describe("every scene vector seen flat", () => {
+  test("is laid within its panel at a phone's panel and the test host's width", () => {
+    expect(flatVectors.length).toBeGreaterThanOrEqual(13);
+    for (const { file, scene } of flatVectors) {
+      for (const width of [PANEL, PHONE_WIDTH, PAGE_WIDTH]) {
+        const l = flatLayout(scene, width);
+        const panel = { x: 0, y: 0, width, height: l.height };
+        const state = kind.start(scene);
+        const shown = flatShown(scene, state, l);
+        for (const part of flatParts(scene, state, l, "en")) {
+          expect(within(part.box, panel), `${file} ${part.id} at ${width}`).toBe(true);
+          expect(part.label, `${file} ${part.id}`).not.toBe("");
+        }
+        for (const stamp of [...l.stamps, ...shown.stamps]) {
+          expect(within(stamp.box, panel), `${file} at ${width}`).toBe(true);
+          expect(stamp.figures.length).toBeGreaterThan(0);
+        }
+        expect(l.side, file).toBeGreaterThanOrEqual(40);
+      }
+    }
+  });
+});
+
+describe("the words of the flat panel", () => {
+  test("name a thing as a line does, a letter as it is, a named picture by its name", () => {
+    expect(flatThingName({ picture: "drum" }, "en")).toBe("drum");
+    expect(flatThingName({ picture: "drum" }, "ru")).toBe("барабан");
+    expect(flatThingName({ letter: "C" }, "ru")).toBe("C");
+    expect(flatThingName({ picture: "girl", name: "Lena" }, "ru")).toBe("Lena");
+    expect(flatThingName({ shape: "star", color: "yellow" }, "en")).toBe("yellow star");
+  });
+
+  test("name a picture a line's set lacks by the scene's name, or by its own in English", () => {
+    expect(flatThingName({ picture: "palm-tree" }, "en")).toBe("palm tree");
+    expect(flatThingName({ picture: "palm-tree" }, "ru")).toBe("palm tree");
+    expect(flatThingName({ picture: "penguin", name: "Pingu" }, "en")).toBe("Pingu");
+  });
+
+  test("label an arrow of the strip by its place and what it holds", () => {
+    expect(arrowLabel(1, "up", "en")).toBe("arrow 1, up");
+    expect(arrowLabel(2, null, "en")).toBe("arrow 2");
+    expect(arrowLabel(3, { repeat: 3, arrows: ["up", "right"] }, "en")).toBe(
+      "arrow 3, 3 times: up, right",
+    );
+    expect(arrowLabel(3, { repeat: 3, arrows: ["up", "right"] }, "ru")).toBe(
+      "стрелка 3, 3 раза: вверх, вправо",
+    );
+    expect(arrowLabel(4, { repeat: 5, arrows: ["down"] }, "ru")).toBe("стрелка 4, 5 раз: вниз");
+    expect(flatWords("ru").box).toBe("Коробка Пипа");
+  });
+});

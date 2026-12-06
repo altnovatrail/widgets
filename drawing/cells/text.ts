@@ -1,6 +1,10 @@
 // The drawing's words in the interface language: the parts' labels for a screen reader and the
-// log of calls, its buttons, what it says of a move the rules refused, and what a lesson's step
-// shows of the solver. A language it lacks falls back to English.
+// log of calls, its buttons, what it says of a move the rules refused, what a lesson's step shows
+// of the solver, and the words of the flat panel. A language it lacks falls back to English.
+import type { Item } from "../../kinds/cells/strip.js";
+import type { CellThing } from "../../kinds/cells/things.js";
+import { thingName } from "../line/text.js";
+import { asLineThing } from "./flatThings.js";
 import type { Picture, Place } from "./picture.js";
 
 export type Language = "en" | "ru";
@@ -347,4 +351,62 @@ export function room(operations: ReadonlySet<string>, lang: Language): readonly 
 /** A row's letter, counted from 0. */
 export function rowLetter(row: number): string {
   return letters[row] as string;
+}
+
+const flat = {
+  en: {
+    empty: "empty",
+    chosen: "chosen",
+    arrows: { up: "up", left: "left", right: "right", down: "down" },
+    arrow: (n: number) => `arrow ${n}`,
+    times: (n: number, arrows: string) => `${n} times: ${arrows}`,
+    box: "Pip's box",
+    play: "Next arrow",
+    idle: "no arrow to play",
+    finger: "Pip's finger",
+  },
+  ru: {
+    empty: "пусто",
+    chosen: "выбрано",
+    arrows: { up: "вверх", left: "влево", right: "вправо", down: "вниз" },
+    arrow: (n: number) => `стрелка ${n}`,
+    // A frame repeats its arrows 2 to 9 times: 2–4 раза, 5–9 раз.
+    times: (n: number, arrows: string) => `${n} ${n < 5 ? "раза" : "раз"}: ${arrows}`,
+    box: "Коробка Пипа",
+    play: "Следующая стрелка",
+    idle: "нет стрелки",
+    finger: "Палец Пипа",
+  },
+} as const;
+
+/** The words of the flat panel in a language. */
+export function flatWords(lang: Language): (typeof flat)[Language] {
+  return flat[lang];
+}
+
+/**
+ * What a thing in a cell is, in words: a line's name of its look, a letter as it is, and a picture
+ * a line's set does not name by the name the scene gives it, or by its own in English.
+ */
+export function flatThingName(thing: CellThing, lang: Language): string {
+  if ("letter" in thing) return thing.letter;
+  const known = asLineThing(thing);
+  if (known !== undefined) return thingName(known, lang);
+  const unnamed = thing as { readonly picture: string; readonly name?: string };
+  return unnamed.name ?? unnamed.picture.replaceAll("-", " ");
+}
+
+/**
+ * The label of an arrow of the strip, by its item's place from 1: the place and what the scene
+ * gives there — an arrow, a frame's count and arrows —, the place alone where the arrow is the
+ * learner's to write, which the part's look says of the state.
+ */
+export function arrowLabel(at: number, item: Item, lang: Language): string {
+  const said = flat[lang];
+  if (item === null) return said.arrow(at);
+  const given =
+    typeof item === "string"
+      ? said.arrows[item]
+      : said.times(item.repeat, item.arrows.map((arrow) => said.arrows[arrow]).join(", "));
+  return `${said.arrow(at)}, ${given}`;
 }

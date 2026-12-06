@@ -9,6 +9,7 @@ import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
 import {
   BOX_EDGE,
   type BoxLaid,
+  boxHairs,
   boxLayout,
   CELL,
   cellAt,
@@ -78,6 +79,32 @@ describe("Pip's box", () => {
     const second = laid.cells[1] as { x: number; y: number; width: number; height: number };
     expect(cellAt(laid, { x: second.x + 1, y: second.y + 1 })).toBe(1);
     expect(cellAt(laid, { x: laid.box.x - 1, y: second.y + 1 })).toBeUndefined();
+  });
+
+  test("draws its hairlines a pixel wide: the rule above it, one before each cell that follows another", () => {
+    const three = boxLayout(3, PHONE_SHEET, 100);
+    const [rule, ...between] = boxHairs(three, "hair");
+    expect(rule).toMatchObject({
+      el: "rect",
+      look: "hair",
+      x: three.rule.from,
+      y: three.rule.y - 0.5,
+      width: three.rule.to - three.rule.from,
+      height: 1,
+    });
+    expect(between).toHaveLength(2);
+    const second = three.cells[1] as { x: number; y: number; height: number };
+    expect(between[0]).toMatchObject({
+      x: second.x - 0.5,
+      y: second.y + 4,
+      width: 1,
+      height: second.height - 8,
+    });
+    // A line's first cell follows none: ten cells in two lines leave eight hairlines between them.
+    const ten = boxLayout(10, PHONE_SHEET, 100);
+    const lines = new Set(ten.cells.map((c) => c.y)).size;
+    expect(boxHairs(ten, "hair")).toHaveLength(1 + 10 - lines);
+    expect(boxHairs(boxLayout(0, PHONE_SHEET, 0), "hair")).toHaveLength(1);
   });
 
   test("stands under the line, its things parts of their own, the one chosen so", () => {

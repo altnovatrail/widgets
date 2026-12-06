@@ -1,7 +1,9 @@
 /* The widget's look: the prototype's paper on its stage, its paint and its violet marks, in the
    light theme and the dark one, which init and settings choose by data-theme on the root. Where the
    prototype has a value, the look takes it. No font is fetched: the system's own faces serve, the
-   prototype's display face where the system has it. */
+   prototype's display face where the system has it. The things in the cells of the flat panel are
+   painted by the shared look of a thing. */
+@import "../things.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -35,6 +37,13 @@
   --on-green: #ffffff;
   --on-yellow: #1b2320;
   --table-shadow: rgba(25, 30, 28, 0.18);
+  /* The flat panel: a cell's ground and the hairline of its grid, the frame of an arrow's cell and
+     of a thing's card, the ring of the cell chosen and the edge of Pip's finger. */
+  --flat-cell: #ffffff;
+  --flat-hair: #c3cad6;
+  --track: #8a948e;
+  --chosen: #0071e3;
+  --finger-edge: #6b4a2f;
   /* The flap turning over a line on the canvas: its lines, its shade turned from the light and how
      much the paper under it darkens. On the light stage the prototype's flap greys to the tone of
      the paper it shades and of the table's shadow it left, and its lines fade: here it keeps nearer
@@ -80,6 +89,11 @@
   --on-green: #ffffff;
   --on-yellow: #1b2320;
   --table-shadow: rgba(25, 30, 28, 0.18);
+  --flat-cell: #232b27;
+  --flat-hair: #46514b;
+  --track: #7d8882;
+  --chosen: #4f9bff;
+  --finger-edge: #4a3320;
   --flap-line: #a9b2c3;
   --flap-dim: 0.82;
   --flap-under: 0.16;
@@ -178,6 +192,87 @@ body {
   border-radius: 50%;
   background: transparent;
   pointer-events: none;
+}
+/* The flat panel, one SVG: each cell a square of its ground on a hairline grid, with no names and
+   no shadow; a thing in its cell, a letter in the ink and a picture with no figure yet a blank
+   tile; under the sheet the strip — the frame of an arrow's cell, dashed where the learner writes
+   the arrow, the arrows, ▶, faded while it plays nothing —, the hairlines and the caption of Pip's
+   box; Pip's finger; a count's numbers on pills; the ring of the cell chosen. */
+.flat-cell {
+  fill: var(--flat-cell);
+  stroke: var(--flat-hair);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+.thing .letter {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.thing .undrawn {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1px;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+.strip-cell {
+  fill: var(--flat-cell);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.strip-cell.empty {
+  stroke-dasharray: 4 3;
+}
+.strip-arrow,
+.strip-play,
+.flat-figure {
+  pointer-events: none;
+}
+.strip-arrow .sign {
+  fill: var(--ink);
+}
+.strip-play .button {
+  fill: var(--ink);
+}
+.strip-play .sign {
+  fill: var(--stage);
+}
+.strip-play.off {
+  opacity: 0.35;
+}
+.flat-hair {
+  fill: var(--line);
+}
+.flat-caption {
+  fill: var(--muted);
+  font-weight: 600;
+}
+.flat-figure .finger {
+  fill: var(--thing-skin);
+  stroke: var(--finger-edge);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.flat-figure .finger-line {
+  fill: none;
+  stroke: var(--finger-edge);
+  stroke-width: 1px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.count-pill {
+  fill: var(--badge);
+}
+.count-number {
+  fill: var(--badge-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.flat-chosen {
+  fill: none;
+  stroke: var(--chosen);
+  stroke-width: 3px;
 }
 :focus-visible {
   outline: 3px solid var(--violet);

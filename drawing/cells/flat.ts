@@ -1,0 +1,246 @@
+// The flat panel of cells, as a lesson lays a sheet under the learner's marks, worked out with no
+// DOM from the scene and the width alone: the sheet from straight above at the panel's top, its
+// cells square on a hairline grid with no names of rows or columns, a thing in each cell that
+// holds one; under it the strip of arrows with ▶ and Pip's box, where the scene plays a strip. A
+// cell's side follows the sheet and the width; no state moves a part, so a mark keeps its place and
+// the panel its height. What a state lays over it — the arrows put, the figure, a count's numbers,
+// the ring of the cell chosen — and every part with its box and label are worked out here too; the
+// strip's own in flatStrip.ts, a count's in flatCount.ts, a thing's in flatThings.ts.
+import { chosenOf } from "../../kinds/cells/choose.js";
+import type { Scene } from "../../kinds/cells/kind.js";
+import { cellName, type State } from "../../kinds/cells/sheet.js";
+import { type Device, device } from "../cards/picture.js";
+import type { Box } from "../frame.js";
+import { type Drawn, rect } from "../line/shapes.js";
+import type { StagePart } from "../panel.js";
+import { countedAt, countFigures } from "./flatCount.js";
+import {
+  type StripLaid,
+  stripAt,
+  stripFigures,
+  stripLayout,
+  stripOf,
+  stripParts,
+  stripShown,
+  stripStamps,
+} from "./flatStrip.js";
+import { laidThings, type Stamp, thingSide, thingStamps } from "./flatThings.js";
+import { flatThingName, flatWords, type Language, text } from "./text.js";
+
+/** The sizes of the flat panel in CSS px, on one device. */
+export interface FlatSizes {
+  /** The most a cell's side is. */
+  readonly cell: number;
+  /** The most it is on a square to fill, whose cells hold candidates too. */
+  readonly fill: number;
+  /** The side of an arrow's cell of the strip, and of ▶. */
+  readonly arrow: number;
+  /** The room above the sheet, at each side of the panel, under the sheet and under the panel. */
+  readonly top: number;
+  readonly edge: number;
+  readonly gap: number;
+  readonly bottom: number;
+  /** The type of a count's number. */
+  readonly number: number;
+}
+
+/**
+ * The briefs' sizes: on a phone, whose panel is 298 wide, cells of 40, so a row of seven is 280
+ * wide, and a square to fill of 3 by 3 in cells of 72 and of 4 by 4 in cells of 64, the strip's
+ * arrows and ▶ 40 by 40; on an iPad, at the test host's 640, cells of 64, a square to fill in cells
+ * of 96 and arrows of 48.
+ */
+export const FLAT_SIZES: Readonly<Record<Device, FlatSizes>> = {
+  phone: { cell: 40, fill: 72, arrow: 40, top: 6, edge: 9, gap: 10, bottom: 8, number: 11 },
+  ipad: { cell: 64, fill: 96, arrow: 48, top: 12, edge: 16, gap: 14, bottom: 14, number: 13 },
+};
+
+/** A cell's side is a multiple of this, in CSS px, so its half and its quarter fall on whole pixels. */
+export const STEP = 8;
+
+/** How far the ring of the cell chosen stands in from the cell's sides, and its corners' radius. */
+export const RING = { inset: 2, r: 6 } as const;
+
+/** Whether a scene is a square to fill: its cells take candidates beside their things. */
+const toFill = (scene: Scene): boolean => scene.operations.some(({ op }) => op.name === "fill");
+
+/**
+ * The side of a cell of a scene's sheet on a panel of a width: as large as the columns leave
+ * between the panel's edges, a multiple of the step, at most the device's — a square to fill its
+ * larger one; on a sheet too wide for a cell of one step, whatever whole pixels are left.
+ */
+export function cellSide(scene: Scene, width: number): number {
+  const s = FLAT_SIZES[device(width)];
+  const fits = (width - 2 * s.edge) / scene.sheet.cols;
+  const side = Math.min(toFill(scene) ? s.fill : s.cell, Math.floor(fits / STEP) * STEP);
+  return side >= STEP ? side : Math.max(1, Math.floor(fits));
+}
+
+export interface FlatLayout {
+  readonly device: Device;
+  readonly width: number;
+  readonly height: number;
+  /** A cell's side, and the side a thing is drawn at in it. */
+  readonly side: number;
+  readonly thing: number;
+  /** The sheet, at the panel's top. */
+  readonly sheet: Box;
+  /** Each cell's square, by the cell's index, a hole's too. */
+  readonly cells: readonly Box[];
+  /** The strip under the sheet, where the scene plays one. */
+  readonly strip: StripLaid | null;
+  /**
+   * What the panel draws that no state changes, back to front: each cell's square but a hole's, the
+   * frames of the strip's arrows and the hairlines of Pip's box.
+   */
+  readonly figures: readonly Drawn[];
+  /** The things in their cells and the arrows the scene gives, over the figures. */
+  readonly stamps: readonly Stamp[];
+}
+
+/** The panel laid for a scene at a width. */
+export function flatLayout(scene: Scene, width: number): FlatLayout {
+  const on = device(width);
+  const s = FLAT_SIZES[on];
+  const { rows, cols, holes } = scene.sheet;
+  const side = cellSide(scene, width);
+  const thing = thingSide(side);
+  const sheet: Box = {
+    x: Math.floor((width - cols * side) / 2),
+    y: s.top,
+    width: cols * side,
+    height: rows * side,
+  };
+  const cells = Array.from(
+    { length: rows * cols },
+    (_, i): Box => ({
+      x: sheet.x + (i % cols) * side,
+      y: sheet.y + Math.floor(i / cols) * side,
+      width: side,
+      height: side,
+    }),
+  );
+  const ground = cells.flatMap((c, i) =>
+    holes.has(i) ? [] : [rect("flat-cell", c.x, c.y, side, side)],
+  );
+  const under = sheet.y + sheet.height;
+  const options = stripOf(scene);
+  const strip =
+    options === undefined ? null : stripLayout(options, width, under + s.gap, s.arrow, s.edge);
+  const played = options === undefined || strip === null ? undefined : { options, strip };
+  // Pip's box keeps its own room under it; the sheet and a strip with no box take the panel's.
+  const height = strip?.box?.bottom ?? (strip?.bottom ?? under) + s.bottom;
+  return {
+    device: on,
+    width,
+    height,
+    side,
+    thing,
+    sheet,
+    cells,
+    strip,
+    figures: [
+      ...ground,
+      ...(played === undefined ? [] : stripFigures(played.options, played.strip)),
+    ],
+    stamps: [
+      ...thingStamps(scene.sheet, cells, thing),
+      ...(played === undefined ? [] : stripStamps(played.options, played.strip)),
+    ],
+  };
+}
+
+/** The strip a scene plays with where the panel lays it and where a state stands on it. */
+function stripOn(scene: Scene, state: State, l: FlatLayout) {
+  const options = stripOf(scene);
+  return options === undefined || l.strip === null
+    ? undefined
+    : { options, laid: l.strip, at: stripAt(scene.sheet, options, state) };
+}
+
+/** What a state lays over the panel: stamps over the layout's, then figures over them all. */
+export interface FlatShown {
+  /** The arrows put on the strip, ▶ and the figure. */
+  readonly stamps: readonly Stamp[];
+  /** A count's numbers and the ring of the cell chosen. */
+  readonly figures: readonly Drawn[];
+}
+
+/** What a state of a scene lays over its panel. */
+export function flatShown(scene: Scene, state: State, l: FlatLayout): FlatShown {
+  const { sheet } = scene;
+  const strip = stripOn(scene, state, l);
+  const chosen = l.cells[chosenOf(sheet, state) ?? -1];
+  return {
+    stamps:
+      strip === undefined
+        ? []
+        : stripShown(sheet, strip.options, strip.at, strip.laid, l.cells, l.thing),
+    figures: [
+      ...countFigures(countedAt(sheet, state), l.cells, FLAT_SIZES[l.device].number),
+      ...(chosen === undefined
+        ? []
+        : [
+            rect(
+              "flat-chosen",
+              chosen.x + RING.inset,
+              chosen.y + RING.inset,
+              chosen.width - 2 * RING.inset,
+              chosen.height - 2 * RING.inset,
+              RING.r,
+            ),
+          ]),
+    ],
+  };
+}
+
+/**
+ * Every part of the panel in its order, with its box, its label in the interface language and what
+ * it shows of the state: each cell by its name, its label what it holds — a thing's name, "empty",
+ * "hole" —, its look that it is chosen and its number in a count; each thing by the part a key
+ * names, its box its cell's; then the strip's parts.
+ */
+export function flatParts(
+  scene: Scene,
+  state: State,
+  l: FlatLayout,
+  lang: Language,
+): readonly StagePart[] {
+  const { sheet } = scene;
+  const w = flatWords(lang);
+  const counted = countedAt(sheet, state);
+  const chosen = chosenOf(sheet, state);
+  const holds = (cell: number): string => {
+    if (sheet.holes.has(cell)) return text(lang).hole;
+    const thing = sheet.things?.get(sheet.holds?.get(cell) ?? "");
+    return thing === undefined ? w.empty : flatThingName(thing, lang);
+  };
+  const cells = l.cells.map((box, i): StagePart => {
+    const n = counted.get(i);
+    return {
+      id: cellName(sheet, i),
+      label: holds(i),
+      look: [...(i === chosen ? [w.chosen] : []), ...(n === undefined ? [] : [String(n)])].join(
+        ", ",
+      ),
+      box,
+    };
+  });
+  const things = laidThings(sheet, l.cells).map(
+    (t): StagePart => ({
+      id: t.part,
+      label: flatThingName(t.thing, lang),
+      look: "",
+      box: t.box,
+      ...(t.outline === undefined ? {} : { outline: t.outline }),
+    }),
+  );
+  const strip = stripOn(scene, state, l);
+  return [
+    ...cells,
+    ...things,
+    ...(strip === undefined
+      ? []
+      : stripParts(sheet, strip.options, strip.at, strip.laid, l.cells, l.thing, lang)),
+  ];
+}

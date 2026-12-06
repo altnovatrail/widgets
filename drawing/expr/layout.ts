@@ -18,7 +18,7 @@ import {
 import type { ChainScene, Scene } from "../../kinds/expr/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
-import { type BoxLaid, boxLayout } from "../line/box.js";
+import { type BoxLaid, boxHairs, boxLayout } from "../line/box.js";
 import { bar, type Drawn, path, rect, words } from "../line/shapes.js";
 import {
   boxLabel,
@@ -258,13 +258,10 @@ export function layout(scene: Scene, width: number): Layout {
   const cards: LaidCard[] = [];
   if (scene.box.length > 0) {
     box = boxLayout(scene.box.length, width, bottom);
-    figures.push(rect("hair", box.rule.from, box.rule.y - 0.5, box.rule.to - box.rule.from, 1));
+    figures.push(...boxHairs(box, "hair"));
     const laid = box;
     scene.box.forEach((card, i) => {
       const cell = laid.cells[i] as Box;
-      if (laid.cells[i - 1]?.y === cell.y) {
-        figures.push(rect("hair", cell.x - 0.5, cell.y + 4, 1, cell.height - 8));
-      }
       cards.push({ id: cardPart(card), card, box: cell });
       const text = typeof card === "number" ? String(card) : opWritten(Number(card));
       figures.push(words("card", cell.x + cell.width / 2, cell.y + cell.height / 2, s.card, text));
