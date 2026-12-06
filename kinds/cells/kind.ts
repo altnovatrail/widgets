@@ -14,7 +14,7 @@ import {
   takeName,
 } from "../../cores/registry.js";
 import { maxIdLength } from "../line/things.js";
-import type { Goal, Operation, Registry } from "./operation.js";
+import type { Beside, Goal, Operation, Registry } from "./operation.js";
 import {
   chosenOption,
   isOptionId,
@@ -65,6 +65,8 @@ interface ReadOption {
   readonly id: string;
   readonly at: string;
   readonly allows: ReadonlyMap<string, unknown>;
+  /** The operations the option itself sets, those that read, with their parameters. */
+  readonly own: ReadonlyMap<string, unknown>;
   /** Whether the option sets operations, read or not. */
   readonly sets: boolean;
   /** Whether the option gives a sheet, read or not. */
@@ -268,7 +270,15 @@ export function cellsKind(
       const before = errors.length;
       const o = object(item, at, errors, ["id"], ["operations", "sheet"]);
       if (o === undefined) {
-        read.push({ id: "", at, allows: own.allows, sets: false, shows: false, ok: false });
+        read.push({
+          id: "",
+          at,
+          allows: own.allows,
+          own: new Map(),
+          sets: false,
+          shows: false,
+          ok: false,
+        });
         return;
       }
       if (o.operations === undefined && o.sheet === undefined) {
@@ -287,12 +297,23 @@ export function cellsKind(
         o.operations === undefined
           ? undefined
           : readOperations(o.operations, pointer(at, "operations"), sheet, errors, flat, besides);
+      // An operation that reads the whole scene is a move of the scene: an option's are shown,
+      // never played, so one among them could never be played.
+      for (const named of ops?.named ?? []) {
+        if (operations.get(named)?.bind !== undefined) {
+          errors.push({
+            path: pointer(pointer(at, "operations"), named),
+            message: `the operation ${named} is the scene's own to allow, never an option's: an option's operations are never played`,
+          });
+        }
+      }
       const allows = new Map([...own.allows, ...(ops?.allows ?? [])]);
       const shown = o.sheet === undefined ? undefined : readShown(o.sheet, at, sheet, errors);
       read.push({
         id: id ?? "",
         at,
         allows,
+        own: ops?.chosen ?? new Map(),
         sets: o.operations !== undefined,
         shows: o.sheet !== undefined,
         ...(shown === undefined ? {} : { sheet: shown }),
@@ -476,6 +497,7 @@ export function cellsKind(
 
       let goal: Scene["goal"] = null;
       let options: Options | undefined;
+      let told: ReadOption[] | undefined;
       if (o.options === undefined) {
         goal = readGoalWith(own.allows, errors);
         if (goal?.goal.fitsAmong !== undefined) {
@@ -490,9 +512,27 @@ export function cellsKind(
           errors.push({ path: pointer("/goal", goal.goal.name), message: alone });
         }
       } else {
-        const read = readOptions(o.options, sheet, own, errors, flat);
-        if (read !== undefined) {
-          ({ goal, options } = answer(o.goal, read, readGoalWith, sheet, errors));
+        told = readOptions(o.options, sheet, own, errors, flat);
+        if (told !== undefined) {
+          ({ goal, options } = answer(o.goal, told, readGoalWith, sheet, errors));
+        }
+      }
+
+      // An operation that reads more of the scene than its own parameters is bound by a scene that
+      // has read whole, so its errors never stand beside those of what it reads.
+      const chosen = new Map(own.chosen);
+      if (errors.length === 0 && sheet !== undefined) {
+        const beside: Beside = {
+          sheet,
+          operations: own.chosen,
+          ...(told === undefined
+            ? {}
+            : { options: told.map(({ id, own: sets }) => ({ id, operations: sets })) }),
+        };
+        for (const [named, read] of own.chosen) {
+          const at = pointer("/operations", named);
+          const bound = operations.get(named)?.bind?.(read, beside, at, errors);
+          if (bound !== undefined) chosen.set(named, bound);
         }
       }
 
@@ -504,7 +544,7 @@ export function cellsKind(
         scene: {
           sheet,
           ...(view === undefined ? {} : { view }),
-          operations: inRegistryOrder(registry.operations, own.chosen),
+          operations: inRegistryOrder(registry.operations, chosen),
           goal,
           ...(options === undefined ? {} : { options }),
         },

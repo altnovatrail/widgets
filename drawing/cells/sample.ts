@@ -43,8 +43,8 @@ export const SAMPLE: readonly string[] = [
   "path-enum-12-d3-5.json",
   "path-maze.json",
   "perimeter-grid-56-d2-1.json",
-  "pieces-box-lid-pair.json",
   "pieces-hole.json",
+  "pieces-robot-pair.json",
   "polyomino-grid-56-d3-4.json",
   "polyomino-grid-56-d4-1.json",
   "polyomino-grid-56-d5-3.json",
@@ -72,7 +72,7 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  */
 export const UNDRAWN: readonly string[] = [
   ...["choose", "strip", "tangram", "card", "overlay", "pile"],
-  ...["fill", "candidates", "count_from"],
+  ...["fill", "candidates", "count_from", "lay_on"],
 ];
 export const UNDRAWN_MEMBERS: readonly string[] = [
   "things",

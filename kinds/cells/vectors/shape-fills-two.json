@@ -1,0 +1,73 @@
+{
+  "description": "The piece that fills the hole where two do: Pip's mat with two options that are one corner of three drawn two ways, which turn into one another. Both lead to the goal, so the scene is refused at its options: the key is one option.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "marks": {
+        "A1": {
+          "color": "blue"
+        },
+        "A2": {
+          "color": "blue"
+        },
+        "A3": {
+          "color": "blue"
+        },
+        "B1": {
+          "color": "blue"
+        },
+        "C1": {
+          "color": "blue"
+        },
+        "C2": {
+          "color": "blue"
+        }
+      }
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "B1", "B2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "B2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2"]],
+            "flip": false
+          }
+        }
+      }
+    ],
+    "goal": {
+      "shape_fills": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options",
+        "message": "the options a, b lead to the goal: the key is one option"
+      }
+    ]
+  }
+}

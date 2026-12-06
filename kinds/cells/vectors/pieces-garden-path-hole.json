@@ -1,5 +1,5 @@
 {
-  "description": "The task pieces-garden-path-hole: a path of 3 by 5 green tiles with B2, B3 and B4 missing, and five pieces, A an L of three, B a domino, C a line of three standing up, D a line of four, E a square of four, each laid once, turned but never turned over, one at a time. The cells to fill are those with no tile; the key is the piece C, the task's key. An L laid over B2, B3 and the tile on C3 leaves B4 bare; a second piece is refused while one lies; the L lifted, C laid down along the hole fills it.",
+  "description": "The task pieces-garden-path-hole, which the lesson of pieces lays in its practice, seen flat: a path of 3 by 5 green tiles with B2, B3 and B4 missing, and five pieces, A an L of three, B a domino, C a line of three standing up, D a line of four, E a square of four, each laid once, turned but never turned over, one at a time. The paint is tiles, so no piece lies on one; the cells to fill are those with no tile, and the key is the piece C, the task's key. An L laid over B2, B3 and the tile on C3 is refused, as the line of four over the tile B1; the domino on B2 and B3 lies and leaves B4 bare; a second piece is refused while one lies; the domino lifted, C laid down along the hole fills it.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -43,6 +43,7 @@
         }
       }
     },
+    "view": "flat",
     "operations": {
       "polyomino": {
         "set": [
@@ -68,7 +69,8 @@
           }
         ],
         "flip": false,
-        "pieces": 1
+        "pieces": 1,
+        "tiles": true
       }
     },
     "goal": {
@@ -130,6 +132,26 @@
             }
           }
         },
+        "refused": "tile"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "B2", "B3", "B4"]
+            }
+          }
+        },
+        "refused": "tile"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B2", "B3"]
+            }
+          }
+        },
         "state": {
           "marks": {
             "A1": {
@@ -169,7 +191,7 @@
               "color": "green"
             }
           },
-          "polyomino": [["B2", "B3", "C3"]]
+          "polyomino": [["B2", "B3"]]
         },
         "goal": false
       },
@@ -187,7 +209,7 @@
         "move": {
           "polyomino": {
             "lift": {
-              "cell": "C3"
+              "cell": "B2"
             }
           }
         },
@@ -238,7 +260,7 @@
         "move": {
           "polyomino": {
             "lay": {
-              "cells": ["B4", "B2", "B3"]
+              "cells": ["B2", "B3", "B4"]
             }
           }
         },

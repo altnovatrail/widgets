@@ -35,6 +35,9 @@ const line3 = { id: "t", cells: ["A1", "A2", "A3"] };
 
 const blue = { color: "blue" };
 
+/** A move played from the scene's start. */
+const fromStart = (scene: Scene, move: Move) => cells.play(scene, cells.start(scene), move, at);
+
 /** A sheet of 2 by 3 whose blue tiles leave a hole of A3 and B3, and a set of three. */
 const hole = {
   sheet: { rows: 2, cols: 3, marks: { A1: blue, A2: blue, B1: blue, B2: blue } },
@@ -117,6 +120,92 @@ describe("a set of figures", () => {
         message: "the shapes, a count of cells or a set, one of them",
       },
       { path: "/operations/polyomino/set/1", message: "an object" },
+    ]);
+  });
+});
+
+describe("a floor of tiles", () => {
+  const tiled = (more: object = {}) => ({
+    ...hole,
+    operations: { polyomino: { ...hole.operations.polyomino, tiles: true, ...more } },
+  });
+  const dominoes = (sheet: unknown, more: object = {}) => ({
+    sheet,
+    operations: { polyomino: { shapes: [["A1", "A2"]], tiles: true, ...more } },
+  });
+
+  test("refuses a figure over a tile, and tries no place over one", () => {
+    const scene = read(tiled());
+    const start = cells.start(scene);
+    expect(cells.play(scene, start, lay("A2", "A3"), at)).toEqual({ ok: false, reason: "tile" });
+    expect(cells.play(scene, start, lay("A1", "A2", "B1", "B2"), at)).toEqual({
+      ok: false,
+      reason: "tile",
+    });
+    // Of the three figures' places one lies off the tiles.
+    expect(cells.moves(scene, start)).toEqual([lay("A3", "B3")]);
+    expect(cells.leastMoves?.(scene, start)).toBe(1);
+    expect(proof(tiled()).key).toEqual(["figure-d"]);
+    // Where the scene does not say its paint is tiles, a figure lies over it.
+    for (const painted of [read(hole), read(tiled({ tiles: false }))]) {
+      expect(cells.play(painted, cells.start(painted), lay("A2", "A3"), at).ok).toBe(true);
+      expect(painted.operations[0]?.options).not.toHaveProperty("tiles");
+    }
+  });
+
+  test("reads no state whose figure lies on a tile", () => {
+    const scene = read(tiled());
+    const options = scene.operations[0]?.options as PolyominoOptions;
+    const on = (...named: string[]) =>
+      laidOf(scene.sheet, options, { marks: {}, polyomino: [named] });
+    expect(on("A2", "A3")).toBeUndefined();
+    expect(on("A3", "B3")?.figures).toHaveLength(1);
+  });
+
+  test("takes a cell with a quarter coloured or cut out for a tile, and a hole for a hole", () => {
+    const scene = read(
+      dominoes({
+        rows: 1,
+        cols: 7,
+        holes: ["A5"],
+        quarter_holes: ["A1:top"],
+        quarter_colors: { "A2:top": "red" },
+      }),
+    );
+    const reason = (...named: string[]) => {
+      const played = fromStart(scene, lay(...named));
+      return played.ok ? undefined : played.reason;
+    };
+    expect(reason("A1", "A2")).toBe("tile");
+    expect(reason("A2", "A3")).toBe("tile");
+    expect(reason("A4", "A5")).toBe("hole");
+    expect(reason("A3", "A4")).toBeUndefined();
+    expect(cells.leastMoves?.(scene, cells.start(scene))).toBe(2);
+  });
+
+  test("leaves the tiles out of the cells the goals of figures count", () => {
+    // A floor of 2 by 3 with tiles on A1 and B3: two dominoes cover it, one way.
+    const sheet = { rows: 2, cols: 3, marks: { A1: blue, B3: blue } };
+    const key = (goal: string, more: object = {}) =>
+      proof({ ...dominoes(sheet, more), goal: { [goal]: {} } }).key;
+    expect(key("polyomino_cover")).toBe(2);
+    expect(key("polyomino_tilings")).toBe(1);
+    expect(key("polyomino_empty")).toBe(0);
+    expect(key("polyomino_most")).toBe(2);
+    expect(key("polyomino_placings", { pieces: 1 })).toBe(3);
+    // The places of one shape are those off the tiles, as the graph's states are.
+    expect(key("polyomino_shapes", { pieces: 1 })).toBe(1);
+  });
+
+  test("names tiles that are no true or false, and tiles that leave no figure a place", () => {
+    expect(errors(tiled({ tiles: "yes" }))).toEqual([
+      { path: "/operations/polyomino/tiles", message: "true or false" },
+    ]);
+    expect(errors(dominoes({ rows: 2, cols: 2, marks: { A1: blue, B2: blue } }))).toEqual([
+      {
+        path: "/operations/polyomino",
+        message: "no figure fits on the sheet off its holes and its tiles",
+      },
     ]);
   });
 });
@@ -246,6 +335,8 @@ describe("the schema of the kind", () => {
     expect(sceneValid(with_({ set: [domino, ell], turn: false, flip: false, pieces: 2 }))).toBe(
       true,
     );
+    expect(sceneValid(with_({ set: [domino, ell], tiles: true }))).toBe(true);
+    expect(sceneValid(with_({ set: [domino, ell], tiles: "yes" }))).toBe(false);
     expect(sceneValid(with_({ set: [domino] }))).toBe(false);
     expect(sceneValid(with_({ set: [domino, ell], cells: 3 }))).toBe(false);
     expect(sceneValid(with_({ turn: false }))).toBe(false);

@@ -11,6 +11,22 @@ import type { Sheet, State } from "./sheet.js";
  */
 export type Schema = { readonly [keyword: string]: Json };
 
+/** What an operation that reads more of the scene than its own parameters is bound by. */
+export interface Beside {
+  readonly sheet: Sheet;
+  /** The scene's own operations, each by its name with its parameters as read. */
+  readonly operations: ReadonlyMap<string, unknown>;
+  /**
+   * The scene's options in its order, each by its ID with the operations the option itself sets,
+   * never the scene's it stands beside, their parameters as read; none where the scene gives no
+   * options.
+   */
+  readonly options?: readonly {
+    readonly id: string;
+    readonly operations: ReadonlyMap<string, unknown>;
+  }[];
+}
+
 export interface Operation<Options = unknown> {
   /** The operation's name: its member in a scene's "operations" and in a move. */
   readonly name: string;
@@ -53,6 +69,15 @@ export interface Operation<Options = unknown> {
    * they cannot be read, with their errors added, so the parameters themselves are never undefined.
    */
   read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]): Options | undefined;
+  /**
+   * The parameters the rules take, where the operation reads more of the scene than its own
+   * parameters and the sheet — the scene's other operations, its options' —, as the pieces laid
+   * over one another are a set's figures or the options' own: given the parameters as read once
+   * the whole scene has read with no error, or undefined with its errors added. Such an operation
+   * is the scene's own: an option's are never played, so the kind refuses it among them, and its
+   * schema says the same.
+   */
+  bind?(options: Options, scene: Beside, path: string, errors: SceneError[]): Options | undefined;
   /** The value of the operation's own member of the state at the scene's start. */
   start?(sheet: Sheet, options: Options): Json;
   /** The value of the second member at the scene's start, or undefined where the state holds none. */

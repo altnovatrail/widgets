@@ -8,9 +8,16 @@
 import { object } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { idPattern } from "../line/things.js";
+import { LAY_ON } from "./lay.js";
 import type { Goal, Schema } from "./operation.js";
-import { laidOf, maxSet, type PolyominoOptions, type SetFigure, type Square } from "./polyomino.js";
-import { isQuarterHole, quarterColor } from "./quarter.js";
+import {
+  bareCells,
+  laidOf,
+  maxSet,
+  type PolyominoOptions,
+  type SetFigure,
+  type Square,
+} from "./polyomino.js";
 import { cellName, type Sheet, type State } from "./sheet.js";
 
 /** The part of a figure of the set on the widget, which the key names. */
@@ -138,6 +145,12 @@ export interface Filling<Options, Form> {
   readonly fillable: string;
   /** Why no unit is to fill, in words. */
   readonly nothing: string;
+  /**
+   * An operation the scene may allow beside the figures', where there is one: a showing, which lays
+   * nothing on the sheet and is no move the search tries, so the figures laid and the key are as
+   * without it.
+   */
+  readonly beside?: string;
   /** The set of the operation's parameters; none where they give no set. */
   set(options: Options): readonly Member<Form>[] | undefined;
   pieces(options: Options): number;
@@ -160,7 +173,7 @@ export function fillGoal<Options, Form>(filling: Filling<Options, Form>): Goal<F
   return {
     name: filling.goal,
     schema: {
-      description: `The figures laid cover the ${unit[1]} to fill, each that ${filling.fillable}, and no other ${unit[0]}; the key is the parts of the figures, figure-<id>, read off the scene. The scene allows the operation ${operation} alone, with a set, and exactly one choice of its figures, each once and no more than its pieces, covers those ${unit[1]}.`,
+      description: `The figures laid cover the ${unit[1]} to fill, each that ${filling.fillable}, and no other ${unit[0]}; the key is the parts of the figures, figure-<id>, read off the scene. The scene allows the operation ${operation} alone${filling.beside === undefined ? "" : `, but for ${filling.beside} beside it`}, with a set, and exactly one choice of its figures, each once and no more than its pieces, covers those ${unit[1]}.`,
       type: "object",
       unevaluatedProperties: false,
     },
@@ -226,7 +239,8 @@ function operationErrors<Options, Form>(
     });
   }
   const others = [...operations]
-    .filter(([named, options]) => named !== operation && options !== undefined)
+    .filter(([named]) => named !== operation && named !== filling.beside)
+    .filter(([, read]) => read !== undefined)
     .map(([named]) => named);
   const options = operations.get(operation) as Options | undefined;
   if (options !== undefined && others.length > 0) {
@@ -294,19 +308,10 @@ export const polyominoFill = fillGoal<PolyominoOptions, readonly Square[]>({
   unit: ["cell", "cells"],
   fillable: "is no hole and carries no colour, nor has a quarter coloured or cut out",
   nothing: "every cell is a hole or carries a colour, so there is no cell to fill",
+  beside: LAY_ON,
   set: (options) => options.set as readonly SetFigure[] | undefined,
   pieces: (options) => options.pieces,
-  units(sheet) {
-    const cells = new Set<number>();
-    for (let cell = 0; cell < sheet.rows * sheet.cols; cell++) {
-      const quarters = [0, 1, 2, 3].map((side) => cell * 4 + side);
-      const whole = quarters.every(
-        (q) => quarterColor(sheet, q) === undefined && !isQuarterHole(sheet, q),
-      );
-      if (!sheet.holes.has(cell) && whole) cells.add(cell);
-    }
-    return cells;
-  },
+  units: bareCells,
   size: (form) => form.length,
   place: placeCells,
   covered: (sheet, options, state) => laidOf(sheet, options, state)?.covered,

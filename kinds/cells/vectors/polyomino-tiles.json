@@ -1,0 +1,141 @@
+{
+  "description": "Dominoes on a floor whose paint is tiles: a sheet of 2 by 3 with green tiles on A1 and B3, and the goal to cover every cell that is no hole and no tile. A domino over the tile A1 is refused, as one over B3; the two that lie on A2 and A3 and on B1 and B2 cover the floor, the key 2. No place over a tile is a move to try.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "marks": {
+        "A1": {
+          "color": "green"
+        },
+        "B3": {
+          "color": "green"
+        }
+      }
+    },
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "A2"]],
+        "tiles": true
+      }
+    },
+    "goal": {
+      "polyomino_cover": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "green"
+        },
+        "B3": {
+          "color": "green"
+        }
+      },
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2"]
+            }
+          }
+        },
+        "refused": "tile"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "A3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "green"
+            },
+            "B3": {
+              "color": "green"
+            }
+          },
+          "polyomino": [["A2", "A3"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B2", "B3"]
+            }
+          }
+        },
+        "refused": "tile"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "B2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "green"
+            },
+            "B3": {
+              "color": "green"
+            }
+          },
+          "polyomino": [["A2", "A3"], ["B1", "B2"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "A3"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["B1", "B2"]
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {
+          "A1": {
+            "color": "green"
+          },
+          "B3": {
+            "color": "green"
+          }
+        },
+        "polyomino": [["A2", "A3"], ["B1", "B2"]]
+      }
+    ]
+  }
+}

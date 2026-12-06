@@ -1,0 +1,143 @@
+{
+  "description": "A piece laid over on a board with no cell to fill: a sheet of 2 by 2, every cell a tile, two options that each give the polyomino one shape, and no goal. A piece laid with no piece named to lie over has no hole to lie on and is refused; the domino laid over the corner of three lies, and the corner over the domino in its place.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "green"
+        },
+        "A2": {
+          "color": "green"
+        },
+        "B1": {
+          "color": "green"
+        },
+        "B2": {
+          "color": "green"
+        }
+      }
+    },
+    "operations": {
+      "lay_on": {}
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "B1", "B2"]],
+            "flip": false
+          }
+        }
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "green"
+        },
+        "A2": {
+          "color": "green"
+        },
+        "B1": {
+          "color": "green"
+        },
+        "B2": {
+          "color": "green"
+        }
+      },
+      "laid_on": null,
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay_on": {
+            "piece": "a"
+          }
+        },
+        "refused": "no-hole"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "a",
+            "on": "b"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "green"
+            },
+            "A2": {
+              "color": "green"
+            },
+            "B1": {
+              "color": "green"
+            },
+            "B2": {
+              "color": "green"
+            }
+          },
+          "laid_on": {
+            "piece": "a",
+            "on": "b"
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "b",
+            "on": "a"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "green"
+            },
+            "A2": {
+              "color": "green"
+            },
+            "B1": {
+              "color": "green"
+            },
+            "B2": {
+              "color": "green"
+            }
+          },
+          "laid_on": {
+            "piece": "b",
+            "on": "a"
+          },
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

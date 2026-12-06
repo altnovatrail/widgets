@@ -1,11 +1,12 @@
 {
-  "description": "The task pieces-corner-tiles-rug: a rug of 9 squares on 3 by 4, A3, A4 and C1 cut out, covered by corners of three squares. The goal is every cell covered; the fewest figures laid is 3, the task's key. One corner fills the top left, two more turned the right part.",
+  "description": "The task pieces-corner-tiles-rug, which the lesson of pieces lays in its practice, seen flat: a rug of 9 squares on 3 by 4, A3, A4 and C1 cut out, covered by corners of three squares. The goal is every cell covered; the fewest figures laid is 3, the task's key. One corner fills the top left, two more turned the right part.",
   "scene": {
     "sheet": {
       "rows": 3,
       "cols": 4,
       "holes": ["A3", "A4", "C1"]
     },
+    "view": "flat",
     "operations": {
       "polyomino": {
         "shapes": [["A1", "B1", "B2"]]

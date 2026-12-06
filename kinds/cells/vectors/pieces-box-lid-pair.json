@@ -1,10 +1,11 @@
 {
-  "description": "The task pieces-box-lid-pair: a lid of 2 by 3 squares and five pieces, A a line of three, B an L of three, C a square of four, D a line of four, E a domino, each laid once, turned but never turned over, two at a time. The key is the pieces C and E, the task's key. A along the top and E under it leave B3 bare, and a third piece is refused; A lifted, C is refused over E, then laid once E is lifted; C again is refused as laid, and E standing up on the right covers the lid.",
+  "description": "The task pieces-box-lid-pair, which the lesson of pieces lays in its practice, seen flat: a lid of 2 by 3 squares and five pieces, A a line of three, B an L of three, C a square of four, D a line of four, E a domino, each laid once, turned but never turned over, two at a time. The key is the pieces C and E, the task's key. A along the top and E under it leave B3 bare, and a third piece is refused; A lifted, C is refused over E, then laid once E is lifted; C again is refused as laid, and E standing up on the right covers the lid.",
   "scene": {
     "sheet": {
       "rows": 2,
       "cols": 3
     },
+    "view": "flat",
     "operations": {
       "polyomino": {
         "set": [

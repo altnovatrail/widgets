@@ -109,6 +109,26 @@ export function cellsSchema(registry: Registry): Schema {
           description,
           propertyNames: { description: "An operation the flat panel lays.", enum: flat },
         };
+  // The operations that read the whole scene, which are the scene's own to allow: the kind refuses
+  // one among an option's, which are never played.
+  const whole = registry.operations.filter((op) => op.bind !== undefined).map((op) => op.name);
+  const option: Schema =
+    whole.length === 0
+      ? optionsSchema.def
+      : {
+          ...optionsSchema.def,
+          properties: {
+            ...optionsSchema.def.properties,
+            operations: {
+              ...optionsSchema.def.properties.operations,
+              propertyNames: {
+                description:
+                  "No operation that reads the whole scene: it is the scene's own to allow, and an option's operations are never played.",
+                not: { description: "An operation of the scene's own.", enum: whole },
+              },
+            },
+          },
+        };
   const goals: Record<string, Json> = {};
   for (const goal of registry.goals) {
     goals[goal.name] = goal.schema;
@@ -190,7 +210,7 @@ export function cellsSchema(registry: Registry): Schema {
         properties: options,
         ...(apart.length === 0 ? {} : { allOf: apart }),
       },
-      option: optionsSchema.def,
+      option,
       cell: {
         description:
           "A cell by its name: its row by a letter from the top, A to Z, and its column by a number from the left, 1 to 26.",

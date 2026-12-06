@@ -718,14 +718,16 @@ describe("a scene seen flat", () => {
     });
   });
 
-  test("lays the step, the tap, the strip, the count from an end, the fill and the candidates of the kind", () => {
+  test("lays the step, the figures, the tap, the strip, the fill, the candidates, the count from an end and a piece laid over of the kind", () => {
     expect(registry.operations.filter((op) => op.flat === true).map((op) => op.name)).toEqual([
       "step",
+      "polyomino",
       "choose",
       "strip",
       "fill",
       "candidates",
       "count_from",
+      "lay_on",
     ]);
     const valid = new Ajv2020({ strict: true, strictTypes: false })
       .addSchema(cellsSchema(registry))

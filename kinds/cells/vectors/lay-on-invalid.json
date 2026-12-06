@@ -1,0 +1,26 @@
+{
+  "description": "A scene that allows lay_on and gives no piece to lay is refused at the operation: its polyomino gives a shape and no set, and it has no options.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "operations": {
+      "polyomino": {
+        "shapes": [["A1", "A2"]]
+      },
+      "lay_on": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/lay_on",
+        "message": "the scene gives no piece to lay: a set of its operation polyomino, or options that each give the polyomino one shape"
+      }
+    ]
+  }
+}

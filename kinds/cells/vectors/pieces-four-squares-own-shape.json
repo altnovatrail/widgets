@@ -1,10 +1,11 @@
 {
-  "description": "The task pieces-four-squares-own-shape: five pieces of four squares, A to D a T, three in a line with one more by the middle one, each turned another way; E, a zigzag, is the task's key. Each option lays its piece as the operation polyomino's one shape, turned but not turned over, on a sheet of 4 by 4 that each fits; a tap on a trap meets nothing.",
+  "description": "The task pieces-four-squares-own-shape, which the lesson of pieces lays in its practice, seen flat: five pieces of four squares, A to D a T, three in a line with one more by the middle one, each turned another way; E, a zigzag, is the task's key. Each option lays its piece as the operation polyomino's one shape, turned but not turned over, on a sheet of 4 by 4 that each fits; a tap on a trap meets nothing.",
   "scene": {
     "sheet": {
       "rows": 4,
       "cols": 4
     },
+    "view": "flat",
     "operations": {},
     "options": [
       {

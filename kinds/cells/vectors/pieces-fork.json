@@ -1,0 +1,223 @@
+{
+  "description": "The fork of the lesson of pieces, by spec's brief draft/lesson-pieces/: four pieces of four squares, each an option that gives the polyomino one shape, turned but never turned over, on a sheet of 3 by 3 seen flat that each fits — A a long arm of three with one more at the bottom right, B the same piece turned a quarter, C turned half round, D a T. The goal asks the piece that is not like the others, D, the key. Each option of the fork is the move lay_on, which keeps the piece and the piece it is laid over and changes nothing else: B over A, then C over A in its place, each covering A when turned; then D over A, which no turn makes cover it; the same again is the state itself. No lay meets the goal; the tap on D does, the piece laid staying. A piece the scene lacks, laid or laid over, a move of another shape and one that names no piece are refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "view": "flat",
+    "operations": {
+      "lay_on": {}
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "B1", "C1", "C2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "A3", "B1"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "B2", "C2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "A3", "B2"]],
+            "flip": false
+          }
+        }
+      }
+    ],
+    "goal": {
+      "odd_shape": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "laid_on": null,
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay_on": {
+            "piece": "b",
+            "on": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "piece": "b",
+            "on": "a"
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "c",
+            "on": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "piece": "c",
+            "on": "a"
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "d",
+            "on": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "piece": "d",
+            "on": "a"
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "d",
+            "on": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "piece": "d",
+            "on": "a"
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "piece": "d",
+            "on": "a"
+          },
+          "option": "d"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay_on": {
+            "piece": "e",
+            "on": "a"
+          }
+        },
+        "refused": "not-a-piece"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "b",
+            "on": "e"
+          }
+        },
+        "refused": "not-a-piece"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "b",
+            "over": "a"
+          }
+        },
+        "refused": "not-a-piece"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "on": "a"
+          }
+        },
+        "refused": "not-a-piece"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "b",
+            "on": null
+          }
+        },
+        "refused": "not-a-piece"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-d"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "alike": 2
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "alike": 2
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "alike": 2
+        },
+        {
+          "option": "d",
+          "fits": true,
+          "alike": 0
+        }
+      ]
+    }
+  }
+}

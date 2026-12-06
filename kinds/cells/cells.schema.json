@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.21/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.22/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -618,12 +618,12 @@
           "unevaluatedProperties": false
         },
         "polyomino_cover": {
-          "description": "The figures cover every cell that is no hole; the key is the fewest figures laid. The scene allows the operation polyomino.",
+          "description": "The figures cover every cell that is no hole and, where the polyomino's paint is tiles, no tile; the key is the fewest figures laid. The scene allows the operation polyomino.",
           "type": "object",
           "unevaluatedProperties": false
         },
         "polyomino_tilings": {
-          "description": "The figures cover every cell that is no hole; the key counts the ways, two ways one where their figures cover the same cells. The scene allows the operation polyomino alone, so that its states are the figures.",
+          "description": "The figures cover every cell that is no hole and, where the polyomino's paint is tiles, no tile; the key counts the ways, two ways one where their figures cover the same cells. The scene allows the operation polyomino alone, so that its states are the figures.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -633,7 +633,7 @@
           "unevaluatedProperties": false
         },
         "polyomino_empty": {
-          "description": "Met by every state; the key is the fewest cells that are no hole and no figure covers. The scene allows the operation polyomino.",
+          "description": "Met by every state; the key is the fewest cells that are no hole, nor a tile where the polyomino's paint is tiles, and no figure covers. The scene allows the operation polyomino.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -648,7 +648,12 @@
           "unevaluatedProperties": false
         },
         "polyomino_fill": {
-          "description": "The figures laid cover the cells to fill, each that is no hole and carries no colour, nor has a quarter coloured or cut out, and no other cell; the key is the parts of the figures, figure-<id>, read off the scene. The scene allows the operation polyomino alone, with a set, and exactly one choice of its figures, each once and no more than its pieces, covers those cells.",
+          "description": "The figures laid cover the cells to fill, each that is no hole and carries no colour, nor has a quarter coloured or cut out, and no other cell; the key is the parts of the figures, figure-<id>, read off the scene. The scene allows the operation polyomino alone, but for lay_on beside it, with a set, and exactly one choice of its figures, each once and no more than its pieces, covers those cells.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "shape_fills": {
+          "description": "Beside a task's options, each of which gives the operation polyomino one shape, its figure: the option that leads to the goal is the one whose figure, turned and turned over as its polyomino allows, covers the cells to fill — each that is no hole and carries no colour, nor has a quarter coloured or cut out — and no other. The scene gives options, and its sheet a cell to fill.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -1059,11 +1064,13 @@
           "description": "An operation the flat panel lays.",
           "enum": [
             "step",
+            "polyomino",
             "choose",
             "strip",
             "fill",
             "candidates",
-            "count_from"
+            "count_from",
+            "lay_on"
           ]
         }
       },
@@ -1080,11 +1087,13 @@
                     "description": "An operation the flat panel lays.",
                     "enum": [
                       "step",
+                      "polyomino",
                       "choose",
                       "strip",
                       "fill",
                       "candidates",
-                      "count_from"
+                      "count_from",
+                      "lay_on"
                     ]
                   }
                 }
@@ -1329,7 +1338,7 @@
           "unevaluatedProperties": false
         },
         "polyomino": {
-          "description": "Figures of cells joined by their sides laid on the sheet and lifted off it: the shapes given, every shape of a count of cells, or a task's set of figures, one of them, the count with no turn and no flip. A figure covers whole cells, never a hole or another figure; it lies over a wall and over paint.",
+          "description": "Figures of cells joined by their sides laid on the sheet and lifted off it: the shapes given, every shape of a count of cells, or a task's set of figures, one of them, the count with no turn and no flip. A figure covers whole cells, never a hole or another figure; it lies over a wall and over paint, but for tiles.",
           "type": "object",
           "properties": {
             "set": {
@@ -1399,6 +1408,10 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 676
+            },
+            "tiles": {
+              "description": "Whether the sheet's paint is tiles, a floor round a hole: no figure lies on a cell that carries a colour or has a quarter coloured or cut out; false where left out, and a figure lies over paint.",
+              "type": "boolean"
             }
           },
           "oneOf": [
@@ -1831,6 +1844,11 @@
           "description": "Count the things of a sheet of one row or one column from an end: the move of a fork's option, which writes 1, 2, … beside the things from that end, empty cells not counted, and changes nothing else; the sheet holds things; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
+        },
+        "lay_on": {
+          "description": "Lay a piece over another piece, or over the cells to fill, the board's hole, in the way that covers the most, turned and turned over only as its polyomino lets it: the move of a fork's option, which shows the squares left over and left bare and changes nothing else. The pieces are the figures of the set of the scene's operation polyomino, or, where it gives none, the figures of the scene's options, each of which gives the polyomino one shape; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
         }
       },
       "allOf": [
@@ -2243,6 +2261,23 @@
           }
         },
         {
+          "description": "Not card and lay_on together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "lay_on": {
+                "description": "The operation lay_on."
+              }
+            },
+            "required": [
+              "card",
+              "lay_on"
+            ]
+          }
+        },
+        {
           "description": "Not overlay and fold together: it colours the sheet, card 1, while the cards are seen as the scene gives them.",
           "not": {
             "properties": {
@@ -2291,7 +2326,16 @@
         "operations": {
           "description": "The operations the option sets, each by its name with its parameters, in place of the scene's of the same name.",
           "$ref": "#/$defs/operations",
-          "unevaluatedProperties": false
+          "unevaluatedProperties": false,
+          "propertyNames": {
+            "description": "No operation that reads the whole scene: it is the scene's own to allow, and an option's operations are never played.",
+            "not": {
+              "description": "An operation of the scene's own.",
+              "enum": [
+                "lay_on"
+              ]
+            }
+          }
         },
         "sheet": {
           "description": "The picture the option shows, a sheet of the scene's rows and columns, which a goal that reads pictures compares with what the scene's operations lead to.",
@@ -3496,6 +3540,28 @@
           ],
           "unevaluatedProperties": false
         },
+        "lay_on": {
+          "description": "Lay the piece, in place of the piece laid before.",
+          "type": "object",
+          "properties": {
+            "piece": {
+              "description": "The piece laid, by its ID: a figure of the set, or an option.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            "on": {
+              "description": "The piece it is laid over, by its ID; where left out, the cells to fill, the board's hole.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            }
+          },
+          "required": [
+            "piece"
+          ],
+          "unevaluatedProperties": false
+        },
         "option": {
           "description": "A tap on an option, by its ID: the option chosen tapped again is let go.",
           "type": "string",
@@ -3788,6 +3854,37 @@
               "type": "null"
             }
           ]
+        },
+        "laid_on": {
+          "description": "The piece laid and what it is laid over, or null where none is laid.",
+          "oneOf": [
+            {
+              "description": "The piece laid, and the piece it lies over or, with none, the hole.",
+              "type": "object",
+              "properties": {
+                "piece": {
+                  "description": "The piece laid, by its ID: a figure of the set, or an option.",
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "maxLength": 12
+                },
+                "on": {
+                  "description": "The piece it is laid over, by its ID; where left out, the cells to fill, the board's hole.",
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "maxLength": 12
+                }
+              },
+              "required": [
+                "piece"
+              ]
+            },
+            {
+              "description": "No piece laid.",
+              "type": "null"
+            }
+          ],
+          "unevaluatedProperties": false
         },
         "option": {
           "description": "The option chosen, or null where none is; only where the scene has options.",

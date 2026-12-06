@@ -1,0 +1,311 @@
+{
+  "description": "The key of the lesson of pieces, by spec's brief draft/lesson-pieces/: the floor of Pip's toy house, a sheet of 3 by 4 seen flat, yellow tiles round the hole B2, C2, C3 and C4, and Pip's set, each piece laid once, turned but never turned over, one at a time — A three in a line, B a T, C a long arm of three with one more at the bottom left, D five squares. The paint is tiles, so no piece lies on one. The fourth step lays C, turned a quarter the way clock hands go, on the hole: the state the step compares, the tiles and the one figure, which meets the goal. The T laid with its foot on the tile B3, and C as it is drawn, over the tiles A2 and C1, are refused; A along the bottom of the hole lies and leaves B2 bare; a second piece is refused while one lies; A lifted, three cells that are no piece of the set are refused, and C laid by its cells in any order fills the hole.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "marks": {
+        "A1": {
+          "color": "yellow"
+        },
+        "A2": {
+          "color": "yellow"
+        },
+        "A3": {
+          "color": "yellow"
+        },
+        "A4": {
+          "color": "yellow"
+        },
+        "B1": {
+          "color": "yellow"
+        },
+        "B3": {
+          "color": "yellow"
+        },
+        "B4": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "yellow"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A2", "A3"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "A2", "A3", "B2"]
+          },
+          {
+            "id": "c",
+            "cells": ["A2", "B2", "C1", "C2"]
+          },
+          {
+            "id": "d",
+            "cells": ["A1", "A2", "B1", "B2", "C1"]
+          }
+        ],
+        "flip": false,
+        "pieces": 1,
+        "tiles": true
+      }
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "yellow"
+        },
+        "A2": {
+          "color": "yellow"
+        },
+        "A3": {
+          "color": "yellow"
+        },
+        "A4": {
+          "color": "yellow"
+        },
+        "B1": {
+          "color": "yellow"
+        },
+        "B3": {
+          "color": "yellow"
+        },
+        "B4": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "yellow"
+        }
+      },
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B2", "C2", "C3", "C4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "A2": {
+              "color": "yellow"
+            },
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "yellow"
+            },
+            "B1": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            }
+          },
+          "polyomino": [["B2", "C2", "C3", "C4"]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B3", "C2", "C3", "C4"]
+            }
+          }
+        },
+        "refused": "tile"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "B2", "C1", "C2"]
+            }
+          }
+        },
+        "refused": "tile"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C2", "C3", "C4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "A2": {
+              "color": "yellow"
+            },
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "yellow"
+            },
+            "B1": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            }
+          },
+          "polyomino": [["C2", "C3", "C4"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B2", "C2", "C3", "C4"]
+            }
+          }
+        },
+        "refused": "all-laid"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "C2"
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "A2": {
+              "color": "yellow"
+            },
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "yellow"
+            },
+            "B1": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            }
+          },
+          "polyomino": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B2", "C2", "C3"]
+            }
+          }
+        },
+        "refused": "not-a-shape"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C4", "C3", "C2", "B2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "yellow"
+            },
+            "A2": {
+              "color": "yellow"
+            },
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "yellow"
+            },
+            "B1": {
+              "color": "yellow"
+            },
+            "B3": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            }
+          },
+          "polyomino": [["B2", "C2", "C3", "C4"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["figure-c"],
+    "asks": "parts",
+    "witness": {
+      "laid": [
+        {
+          "figure": "c",
+          "cells": ["B2", "C2", "C3", "C4"]
+        }
+      ]
+    }
+  }
+}
