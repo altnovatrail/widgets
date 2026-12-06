@@ -2,13 +2,30 @@
 // every token in either theme, every figure the drawing lays painted.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { floorOf } from "../../kinds/solids/count.ts";
 import { sides } from "../../kinds/solids/scene.ts";
 import { layBox } from "./box.ts";
 import { layBuilding } from "./building.ts";
+import { layDice } from "./die.ts";
 import { layEye, layView, rings } from "./grid.ts";
+import { layPlan } from "./plan.ts";
 import { SIZES } from "./sizes.ts";
-import { arrowLabel, boxLabel, cubeLabel, language, rowOf, topLabel, towerLabel } from "./text.ts";
+import {
+  arrowLabel,
+  boxLabel,
+  cubeLabel,
+  dieLabel,
+  faceLabel,
+  flatFaceLabel,
+  language,
+  planLabel,
+  planSquareLabel,
+  rowOf,
+  topLabel,
+  towerLabel,
+} from "./text.ts";
 import { SHEET, vectors } from "./vectors.fixture.ts";
+import { layWall } from "./wall.ts";
 
 describe("the panel's words", () => {
   test("say a tower by its row, its place and its cubes, as the module's alt does", () => {
@@ -42,6 +59,26 @@ describe("the panel's words", () => {
     ).toBe("Сверху: задний ряд место 3; передний ряд пусто");
   });
 
+  test("say a cube put on, the plan's squares, a die, its faces and a flat face", () => {
+    expect(cubeLabel("front", 4, 2, "en", true)).toBe(
+      "Front row, place 4, cube 2 from the table, put on",
+    );
+    expect(cubeLabel("front", 4, 2, "ru", true)).toBe(
+      "Передний ряд, место 4, кубик 2 от стола, поставлен",
+    );
+    expect(planLabel("ru")).toBe("План");
+    expect(planSquareLabel("back", 2, 2, true, "en")).toBe("Back row, place 2: 2");
+    expect(planSquareLabel("back", 2, null, true, "en")).toBe("Back row, place 2: none");
+    expect(planSquareLabel("front", 1, null, false, "ru")).toBe(
+      "Передний ряд, место 1: не под постройкой",
+    );
+    expect(dieLabel("A", "ru")).toBe("Кубик A");
+    expect(faceLabel("front", 1, "en")).toBe("Front face, 1 dot");
+    expect(faceLabel("top", 1, "ru")).toBe("Верхняя грань, 1 точка");
+    expect(faceLabel("top", 5, "ru")).toBe("Верхняя грань, 5 точек");
+    expect(flatFaceLabel("снизу", null, 4, "ru")).toBe("снизу: ?, предположение 4 точки");
+  });
+
   test("fall back to English for a language they lack", () => {
     expect(language("ru-RU")).toBe("ru");
     expect(language("de")).toBe("en");
@@ -61,6 +98,7 @@ describe("the look", () => {
   });
 
   test("paints every figure the drawing lays, of every scene vector at either size", () => {
+    const origin = { x: 0, y: 0 };
     const looks = new Set<string>();
     for (const { scene } of vectors)
       for (const [width, s] of [
@@ -83,6 +121,30 @@ describe("the look", () => {
         for (const t of layBox(scene, width, 0, s, "en")?.things ?? [])
           for (const f of t.figures) looks.add(f.look);
         for (const f of layBox(scene, width, 0, s, "en")?.figures ?? []) looks.add(f.look);
+        if (scene.plan && scene.rows !== null) {
+          const filled = { [floorOf(scene.rows)[0] as string]: 1 };
+          const chosen = floorOf(scene.rows)[0] as string;
+          for (const f of layPlan(scene.rows, scene.ground, filled, chosen, s, origin, "en")
+            .figures)
+            looks.add(f.look);
+        }
+        if (scene.wall !== null && scene.rows !== null)
+          for (const f of layWall(
+            scene.rows,
+            scene.wall,
+            { "front-1": 1 },
+            { cube: s.cube, arrow: null },
+            origin,
+          ).figures)
+            looks.add(f.look);
+        const supposed = scene.faces[0] === undefined ? null : { face: scene.faces[0].id, dots: 3 };
+        const state = { painted: {}, chosen: null, eye: null, supposed };
+        const dice = layDice(scene, state, s, width, 0, "en");
+        for (const f of [
+          ...dice.figures,
+          ...[...dice.dice, ...dice.flats].flatMap((d) => d.figures),
+        ])
+          looks.add(f.look);
       }
     const eye = layEye([1, 2], 2, SIZES.phone, { x: 0, y: 0 }, "en");
     for (const f of eye.figures) looks.add(f.look);
@@ -90,7 +152,7 @@ describe("the look", () => {
     for (const f of rings([1, 2], [1, 3], 2, { eye: box, given: box }, SIZES.phone))
       looks.add(f.look);
     const classes = new Set([...looks].flatMap((look) => look.split(" ")));
-    expect(classes.size).toBeGreaterThan(15);
+    expect(classes.size).toBeGreaterThan(25);
     for (const name of classes) expect(css, name).toMatch(new RegExp(`\\.${name}\\b`));
   });
 });

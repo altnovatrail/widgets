@@ -1,5 +1,5 @@
-// The sizes of the panel of solids on a phone and on an iPad, in CSS px, as spec's brief of the
-// lesson of views lays them: a phone's up to 480 CSS px wide, its sheet of 306 beside the tool bar.
+// The sizes of the panel of solids on a phone and on an iPad, in CSS px, as spec's briefs of the
+// lessons of views and of cubes and dice lay them: a phone's up to 480 CSS px wide, its sheet of 306 beside the tool bar.
 // Nothing here names the DOM.
 
 import type { Device } from "../cards/picture.js";
@@ -48,13 +48,21 @@ export interface Sizes {
   readonly cardNumber: number;
   /** The room above the box's cells under its hairline, and below them. */
   readonly boxGap: number;
+  /** A square of the plan, and the type of the number written on it. */
+  readonly planSquare: number;
+  readonly planNumber: number;
+  /** How far a die in view reaches across, a flat face's side, and the room between them in a line. */
+  readonly die: number;
+  readonly flatFace: number;
+  readonly diceGap: number;
 }
 
 /**
  * The brief's phone: cubes of 26, squares of 26, so a grid of three columns by three squares is 78
  * wide; Pip's box of three things in cells of 64 by 64, its views at squares of 12, five things in
- * cells of 56 by 56, six number cards in cells of 46 by 40, their numbers 20 px. An iPad: cubes of
- * 44, squares of 36, cells of 96 by 88, the rest grown alike.
+ * cells of 56 by 56, six number cards in cells of 46 by 40, their numbers 20 px; the plan's squares
+ * 36 by 36, a die 90 across and its flat face 44. An iPad: cubes of 44, squares of 36, cells of 96
+ * by 88, the plan's squares 56, a die 140 across, the rest grown alike.
  */
 export const SIZES: Readonly<Record<Device, Sizes>> = {
   phone: {
@@ -75,6 +83,11 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     sideWords: 12,
     cardNumber: 20,
     boxGap: 6,
+    planSquare: 36,
+    planNumber: 20,
+    die: 90,
+    flatFace: 44,
+    diceGap: 16,
   },
   ipad: {
     cube: 44,
@@ -94,5 +107,10 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     sideWords: 15,
     cardNumber: 30,
     boxGap: 10,
+    planSquare: 56,
+    planNumber: 30,
+    die: 140,
+    flatFace: 68,
+    diceGap: 24,
   },
 };

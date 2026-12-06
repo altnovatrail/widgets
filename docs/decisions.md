@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R117.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R118.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2533,3 +2533,28 @@
 - an overlap as a corner of one polygon inside the other — two thin bars crossing have none, and two polygons alike have every corner on the other's side.
 
 — *Consequence:* `widget-protocol/`; `shell/messages.ts`; `shell/widget.ts`; `shell/shell.ts`; `shell/shell.test.ts`; `shell/messages.check.ts`; `template/outline.ts`; `template/outline.test.ts`; `template/conform.ts`; `template/host.test.ts`; `docs/architecture.md`.
+
+## The drawing of the plan, the wall and the dice of `solids`
+
+**R117. The plan, the wall, the dice and their flat faces of `solids` are drawn flat in SVG with no DOM, beside the building, by `drawing/solids/plan.ts`, `drawing/solids/wall.ts` and `drawing/solids/die.ts`. The plan is a grid of its own, the floor from above with the ground framed, the others dotted and the numbers of `filled` on the ground; the square a tap chose before a card is the panel's, which the drawing marks. A row made into a wall is drawn on a floor as long as the wall with the cubes put on in blue, in the room of the whole wall, and each place of the wall is a target at the wall's height. A die in view is a cube of the building's oblique drawing, each face's dots a card's dots taken onto the face, a die from above its top square; a flat face a square with "?" or its dots, a supposition's dots faded on it, ringed with the faces that break it only where any does. The dice and their flat faces stand in lines centred in the width.**
+
+- **One drawing in depth.** A die drawn as the building's cubes are reads as the cube it is, and the fronts as squares keep its front face's dots upright, while its top and right take their dots skewed, as a die seen so shows them.
+- **The plan is not a view.** A view's squares are columns and levels filled grey; the plan's squares are the building's towers, written on with numbers and framed where the statement names them, so it lays them in the floor's order with their towers' parts, as the move `fill` names them.
+- **The square chosen is the panel's.** The kind's state keeps the numbers written, not the square a first tap chose, since a fill is one move of a square and a card; the drawing takes the square chosen as a parameter, so the panel's first tap shows.
+- **The wall's room and targets.** The floor as long as the wall gives an empty place past the row's end its square, and a place's target as tall as the wall takes a tap above a low tower; the room of the whole wall keeps the floor and every cube where they are as cubes go on.
+- **No outline of the cubes the wall lacks**: their count is the answer, so only a showing lays them.
+
+— *Why:* spec's brief of the lesson of cubes and dice asks, beside the building of the lesson of views, the plan right of the building with the ground framed and the others dotted, its squares the parts `plan-back-2`, a wall made by cubes put on in another colour, a die in view with its three faces in sight, the parts `die-top`, `die-front`, `die-right`, a die seen from above alone, flat faces `face-bottom` with "?" or dots, the fork's supposition laid faded and ringed with the face that breaks it, and the sizes of a phone and an iPad. Worked out from the scene and the state alone, every box is reckoned in Node, where a test holds every vector, as the building's is.
+
+— *Rejected:*
+- the plan drawn by the view's grid — its squares are named by column and level, filled grey, with no number or frame;
+- the square chosen kept in the kind's state — a fill is one move, and a choice that is no move would multiply the plan's states by its squares and one;
+- the floor as long as the row only — a place past its end, a tower of its own in the wall, would have no target;
+- the wall's empty places outlined — they count the answer;
+- a die in a projection of its own, isometric or from the front alone — it would not read as a cube of the building, nor show three faces with their dots;
+- round dots on the top and the right — they would not lie on the faces drawn in depth;
+- dots turned by which way the 1, 2 and 3 go round their corner — the kind does not read it, and the topic's dice go both ways;
+- a ring for every supposition — the fork's 1 breaks nothing, and the brief rings none there;
+- the panel laid in this part — its layout, its taps and the parts' outlines are the drawing's next part.
+
+— *Consequence:* `drawing/solids/plan.ts`; `drawing/solids/wall.ts`; `drawing/solids/die.ts`; `drawing/solids/building.ts`; `drawing/solids/grid.ts`; `drawing/solids/sizes.ts`; `drawing/solids/text.ts`; `drawing/solids/style.css`; `drawing/solids/*.test.ts`; `docs/architecture.md`.

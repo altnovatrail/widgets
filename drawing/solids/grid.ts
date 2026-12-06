@@ -146,6 +146,36 @@ export function captionLines(caption: string, width: number, s: Sizes): string[]
 }
 
 /**
+ * A caption under a figure — a building, as a task names whose it is, a die or a flat face —: its
+ * lines centred under the figure's box, and the box with them, as wide as the wider.
+ */
+export function captionUnder(
+  box: Box,
+  caption: string | null,
+  s: Sizes,
+): { readonly box: Box; readonly figures: readonly Drawn[] } {
+  if (caption === null) return { box, figures: [] };
+  const lines = captionLines(caption, box.width, s);
+  const lead = s.caption * LEADING;
+  const widest = Math.max(...lines.map((line) => reckon(line) * s.caption));
+  const middle = box.x + box.width / 2;
+  const first = box.y + box.height + s.captionGap + lead / 2;
+  const figures = lines.map((line, i) =>
+    words("caption", middle, first + i * lead, s.caption, line),
+  );
+  const width = Math.max(box.width, widest);
+  return {
+    box: {
+      x: middle - width / 2,
+      y: box.y,
+      width,
+      height: box.height + s.captionGap + lines.length * lead,
+    },
+    figures,
+  };
+}
+
+/**
  * A view laid from its top left corner: its grid centred over its caption, the whole as wide as the
  * wider of the two, its ground within it. A view asked is a dashed box as large as its grid with
  * "?" in it. A view given from a side is at least `levels` high, so that the eye's view a look lays

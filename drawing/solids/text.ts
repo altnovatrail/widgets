@@ -1,11 +1,15 @@
 // The panel's words in the interface language, for a screen reader and the log of calls: a tower by
 // its row, its place and how many cubes it has, as the module's alt says it; a cube by its tower
-// and its level from the table; the arrow; a view by its caption, and each square of its grid by
-// its column, its level and whether it is filled; Pip's box and each thing in it — a picture by
-// its columns or its squares from above, a side by its words, a building by its rows, a card by
-// its number. The captions on the panel are the scene's words, since the widget knows no language;
-// these are the interface's. A language it lacks falls back to English.
+// and its level from the table, and whether a learner put it on; the arrow; a view by its caption,
+// and each square of its grid by its column, its level and whether it is filled; Pip's box and
+// each thing in it — a picture by its columns or its squares from above, a side by its words, a
+// building by its rows, a card by its number; the plan and each square of it by its row, its place
+// and the number written on it; a die, each face of it in sight by its dots, and a flat face by its
+// caption and its dots, "?" or those supposed. The captions on the panel are the scene's words,
+// since the widget knows no language; these are the interface's. A language it lacks falls back to
+// English.
 
+import type { InSight } from "../../kinds/solids/dice.js";
 import type { Rows } from "../../kinds/solids/views.js";
 import type { Language } from "../line/text.js";
 
@@ -34,6 +38,13 @@ const words = {
     left: "front at the left",
     and: "and",
     eye: "The view from the eye",
+    added: "put on",
+    plan: "Plan",
+    outside: "not in the building",
+    die: "Die",
+    face: { top: "top face", front: "front face", right: "right face" },
+    dots: (n: number) => (n === 1 ? "1 dot" : `${n} dots`),
+    supposed: "supposed",
   },
   ru: {
     row: { back: "задний ряд", front: "передний ряд" },
@@ -54,17 +65,26 @@ const words = {
     left: "перед слева",
     and: "и",
     eye: "Вид с места взгляда",
+    added: "поставлен",
+    plan: "План",
+    outside: "не под постройкой",
+    die: "Кубик",
+    face: { top: "верхняя грань", front: "передняя грань", right: "правая грань" },
+    dots: (n: number) => `${n} ${russian(n, ["точка", "точки", "точек"])}`,
+    supposed: "предположение",
   },
 } as const;
 
-/** "кубик", "кубика" or "кубиков", as a Russian number takes it. */
-function russianCubes(n: number): string {
+/** A Russian noun as a number takes it: "кубик", "кубика" or "кубиков". */
+function russian(n: number, [one, few, many]: readonly [string, string, string]): string {
   const ten = n % 10;
   const hundred = n % 100;
-  if (ten === 1 && hundred !== 11) return "кубик";
-  if (ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14)) return "кубика";
-  return "кубиков";
+  if (ten === 1 && hundred !== 11) return one;
+  if (ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14)) return few;
+  return many;
 }
+
+const russianCubes = (n: number) => russian(n, ["кубик", "кубика", "кубиков"]);
 
 const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -84,10 +104,61 @@ export function towerLabel(row: Row, place: number, cubes: number, lang: Languag
   return `${upper(w.row[row])}, ${w.place} ${place}, ${w.cube(cubes)}`;
 }
 
-/** A cube's label: its tower's row and place, and its level from the table. */
-export function cubeLabel(row: Row, place: number, level: number, lang: Language): string {
+/**
+ * A cube's label: its tower's row and place, its level from the table, and whether a learner put
+ * it on.
+ */
+export function cubeLabel(
+  row: Row,
+  place: number,
+  level: number,
+  lang: Language,
+  added = false,
+): string {
   const w = words[lang];
-  return `${upper(w.row[row])}, ${w.place} ${place}, ${w.level(level)}`;
+  return `${upper(w.row[row])}, ${w.place} ${place}, ${w.level(level)}${added ? `, ${w.added}` : ""}`;
+}
+
+/** The plan. */
+export const planLabel = (lang: Language): string => words[lang].plan;
+
+/**
+ * A square of the plan: its row, its place, and the number written on it, empty, or that the
+ * building does not stand on it.
+ */
+export function planSquareLabel(
+  row: Row,
+  place: number,
+  number: number | null,
+  ground: boolean,
+  lang: Language,
+): string {
+  const w = words[lang];
+  const said = !ground ? w.outside : number === null ? w.none : String(number);
+  return `${upper(w.row[row])}, ${w.place} ${place}: ${said}`;
+}
+
+/** A die, by the scene's caption of it where it gives one. */
+export const dieLabel = (caption: string | null, lang: Language): string =>
+  caption === null ? words[lang].die : `${words[lang].die} ${caption}`;
+
+/** A face of a die in sight, by its dots. */
+export const faceLabel = (face: InSight, dots: number, lang: Language): string =>
+  `${upper(words[lang].face[face])}, ${words[lang].dots(dots)}`;
+
+/**
+ * A flat face: its caption, then its dots where they are laid, else "?" and the dots supposed on
+ * it, where any are.
+ */
+export function flatFaceLabel(
+  caption: string,
+  dots: number | null,
+  supposed: number | null,
+  lang: Language,
+): string {
+  const w = words[lang];
+  if (dots !== null) return `${caption}: ${w.dots(dots)}`;
+  return supposed === null ? `${caption}: ?` : `${caption}: ?, ${w.supposed} ${w.dots(supposed)}`;
 }
 
 /** The arrow's label: the scene's word for it, else the interface's. */

@@ -138,14 +138,17 @@ export function sight(cubes: readonly Cube[]): Map<string, { face: Face; cube: n
 }
 
 /** The projection of a corner of the grid at a cube's edge from an origin. */
-type Projector = (x: number, y: number, z: number) => Point;
+export type Projector = (x: number, y: number, z: number) => Point;
 
-const projector =
+export const projector =
   (s: number, ox: number, oy: number): Projector =>
   (x, y, z) => ({ x: ox + (x - DEPTH * y) * s, y: oy + (DEPTH * y - z) * s });
 
-/** The corners of a face of a cube, round it. */
-function corners(c: Cube, face: Face, at: Projector): Point[] {
+/**
+ * The corners of a face of a cube, round it, from the one at the face's top left as the reader
+ * sees it: the top's back left, the front's top left, the right side's front top.
+ */
+export function corners(c: Cube, face: Face, at: Projector): Point[] {
   const { x, y, z } = c;
   if (face === "top")
     return [at(x, y, z + 1), at(x + 1, y, z + 1), at(x + 1, y + 1, z + 1), at(x, y + 1, z + 1)];
@@ -202,6 +205,8 @@ export interface LaidCube {
   readonly middle: Point | null;
   /** Its six corners as drawn whole, as a showing lays it. */
   readonly outline: readonly Point[];
+  /** Whether it stands above its tower as the scene lays it: a cube a learner put on. */
+  readonly added: boolean;
 }
 
 /** A tower that holds a cube, as laid. */
@@ -244,6 +249,16 @@ export interface BuildingOptions {
   readonly prefix?: string;
   /** A class added to every figure's look, so a building drawn small has thinner edges. */
   readonly small?: boolean;
+  /**
+   * The towers as the scene lays them, where cubes were put on them: a cube above its tower's
+   * height here is drawn in the look of a cube added.
+   */
+  readonly base?: Rows;
+  /**
+   * The towers at their tallest on the same floor: the room holds their drawing and the floor
+   * stands where theirs would, so that a cube put on moves nothing round the building.
+   */
+  readonly most?: Rows;
 }
 
 /** The arrow's shaft and head pointing at the middle of the front edge from outside it, and its word. */
@@ -289,6 +304,12 @@ function drawn(rows: Rows, o: BuildingOptions, eye: Side, ox: number, oy: number
   const P = t.rows[0]?.length ?? 0;
   const at = projector(s, ox, oy);
   const more = o.small === true ? " small" : "";
+  const base = o.base;
+  const isAdded = (c: Cube): boolean => {
+    if (base === undefined) return false;
+    const w = t.at(c.y, c.x);
+    return c.z >= (base[w.row]?.[w.place] ?? 0);
+  };
   const figures: Drawn[] = [];
   const points: Point[] = [];
   for (let y = 0; y < R; y++)
@@ -310,10 +331,11 @@ function drawn(rows: Rows, o: BuildingOptions, eye: Side, ox: number, oy: number
     .sort((a, b) => depth(cubes[a] as Cube) - depth(cubes[b] as Cube));
   for (const i of order) {
     const c = cubes[i] as Cube;
+    const look = isAdded(c) ? `${more} added` : more;
     points.push(...hexagon(c, at));
     for (const face of FACES) {
       if ((owned[i] as Record<Face, number>)[face] > 0) {
-        figures.push(polygon(`cube-${face}${more}`, corners(c, face, at)));
+        figures.push(polygon(`cube-${face}${look}`, corners(c, face, at)));
       }
     }
   }
@@ -360,6 +382,7 @@ function drawn(rows: Rows, o: BuildingOptions, eye: Side, ox: number, oy: number
           box: boxOfTris(list),
           middle: middleOf(list),
           outline: hexagon(cubes[i] as Cube, at),
+          added: isAdded(cubes[i] as Cube),
         });
       }
       towers.push({
@@ -385,10 +408,11 @@ const extent = (rows: Rows, o: BuildingOptions, eye: Side) =>
  */
 export function layBuilding(rows: Rows, o: BuildingOptions, at: Point): LaidBuilding {
   const room = o.room ?? [o.eye];
-  const extents = [...room, o.eye].map((eye) => extent(rows, o, eye));
+  const sized = o.most ?? rows;
+  const extents = [...room, o.eye].map((eye) => extent(sized, o, eye));
   const width = Math.max(...extents.map((e) => e.width));
   const height = Math.max(...extents.map((e) => e.height));
-  const own = extent(rows, o, o.eye);
+  const own = extent(sized, o, o.eye);
   const ox = at.x + (width - own.width) / 2 - own.x;
   const oy = at.y + (height - own.height) / 2 - own.y;
   const laid = drawn(rows, o, o.eye, ox, oy);

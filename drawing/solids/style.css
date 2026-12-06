@@ -1,10 +1,12 @@
 /* The panel of solids: a building's floor and its cubes' faces in sight — the top lightest, the
-   front darker, the right darkest, every edge grey —, the arrow at its front and its word; a view's
-   squares, empty and filled, its ground and its caption, a view asked as a dashed box with "?", the
-   ring where the eye's view differs; Pip's box with its hairlines, a side's words and a card with
-   its number, in the light theme and the dark one, which init and settings choose by data-theme on
-   the root. A figure drawn small in the box has thinner edges. No font is fetched: the system's own
-   faces serve. */
+   front darker, the right darkest, every edge grey —, a cube a learner put on in blue, the arrow at
+   its front and its word; a view's squares, empty and filled, its ground and its caption, a view
+   asked as a dashed box with "?", the ring where the eye's view differs or a supposition breaks;
+   the plan's squares, the ground framed and the rest dotted, the one chosen and the numbers
+   written; a die white in either theme with dark dots, its flat faces with "?" or dots, faded where
+   supposed; Pip's box with its hairlines, a side's words and a card with its number, in the light
+   theme and the dark one, which init and settings choose by data-theme on the root. A figure drawn
+   small in the box has thinner edges. No font is fetched: the system's own faces serve. */
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -24,6 +26,16 @@
   --ring: #d23f2a;
   --card: #ffffff;
   --card-edge: #c4cbc2;
+  --added-top: #dbe7ff;
+  --added-front: #b6cbf4;
+  --added-right: #8eaee6;
+  --plan-square: #ffffff;
+  --chosen: #fbe3a6;
+  --die-top: #ffffff;
+  --die-front: #f1f3f7;
+  --die-right: #dfe4eb;
+  --die-edge: #5b6577;
+  --dot: #1d2433;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -45,6 +57,16 @@
   --ring: #ff7a5f;
   --card: #232b27;
   --card-edge: #46514b;
+  --added-top: #a9c2f0;
+  --added-front: #7f9fd6;
+  --added-right: #5d7cb4;
+  --plan-square: #232b27;
+  --chosen: #6a5a2c;
+  --die-top: #e9edf2;
+  --die-front: #d3d9e2;
+  --die-right: #b8c1ce;
+  --die-edge: #141824;
+  --dot: #141824;
   color-scheme: dark;
 }
 .floor {
@@ -68,6 +90,60 @@
 }
 .cube-right {
   fill: var(--cube-right);
+}
+.added.cube-top {
+  fill: var(--added-top);
+}
+.added.cube-front {
+  fill: var(--added-front);
+}
+.added.cube-right {
+  fill: var(--added-right);
+}
+.plan-square {
+  fill: var(--plan-square);
+  stroke: var(--square-edge);
+  stroke-width: 1.5px;
+  stroke-dasharray: 2 4;
+}
+.plan-square.framed {
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-dasharray: none;
+}
+.plan-chosen {
+  fill: var(--chosen);
+}
+.plan-number {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.die-face,
+.flat-face {
+  stroke: var(--die-edge);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+.die-top,
+.flat-face {
+  fill: var(--die-top);
+}
+.die-front {
+  fill: var(--die-front);
+}
+.die-right {
+  fill: var(--die-right);
+}
+.die-dot {
+  fill: var(--dot);
+}
+.die-dot.faded {
+  opacity: 0.35;
+}
+.flat-ask {
+  fill: var(--dot);
+  font-weight: 700;
 }
 .arrow {
   fill: var(--ink);
