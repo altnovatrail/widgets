@@ -380,6 +380,9 @@ bundleInEngines("line", (on) => {
       await click(tab, (await parts()).get("1"));
       await leave.waitFor();
       expect(await height()).toBe(before);
+      // The button's part follows the button by a frame: until then the last parts, already
+      // still, are those laid before it.
+      await expect.poll(async () => (await parts()).has("leaves")).toBe(true);
       await settled(tab);
       const button = (await parts()).get("leaves") as Box;
       expect(button.width).toBeGreaterThanOrEqual(TARGET);
