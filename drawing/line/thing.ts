@@ -112,6 +112,18 @@ function shape(kind: Shape, color: Color): Drawn[] {
 }
 
 /**
+ * A shape's figure in its colour with no mark, and the point its mark lies at, low in a triangle's
+ * middle: what is written in the shape goes there, in the mark's place.
+ */
+export function bareShape(
+  kind: Shape,
+  color: Color,
+): { readonly figure: Drawn; readonly at: readonly [number, number] } {
+  const { figure, mark } = SHAPES[kind];
+  return { figure: figure(paint(color)), at: [mark[0] as number, mark[1] as number] };
+}
+
+/**
  * Where a card's dots lie, by their count: up to six as a die has them, and from seven in three
  * columns, the outer of three or four and the middle one between them, its dots as far apart as
  * theirs and centred, so a child counts them by rows.

@@ -1,6 +1,7 @@
 // What a touch means on the panel of balance: the targets in the keys' order, a tap on an option or
-// a place with a place chosen or none, a touch that ends off where it began, and the targets' size
-// on every scene vector at a phone's sheet and the test host's width.
+// a place with a place chosen or none, on rows a tap on a shape or a number of the box with a shape
+// chosen or none, a touch that ends off where it began, and the targets' size on every scene vector
+// at a phone's sheet and the test host's width.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { balance } from "../../kinds/balance/index.ts";
@@ -91,6 +92,81 @@ describe("a tap", () => {
     expect(tapOn(row, target(row, "option-same"), 2)).toEqual({ place: 2, said: "word" });
   });
 
+  test("on rows: a shape chooses it, again lets it go; a number writes in the shape chosen, else is chosen", () => {
+    const key = read({
+      things: {
+        circle: { shape: "circle", color: "blue" },
+        star: { shape: "star", color: "yellow" },
+      },
+      balances: [
+        { left: [{ thing: "circle" }, { thing: "star" }], right: [{ number: 11 }], tilt: "level" },
+        { left: [{ thing: "circle", count: 2 }], right: [{ number: 8 }], tilt: "level" },
+      ],
+      box: [3, 4, 7, 8, 11, 15],
+      goal: { values: [{ thing: "star" }] },
+    });
+    const l = layout(key, 306, "en");
+    expect(targets(key, l).map((t) => t.id)).toEqual([
+      "row-1-left-1",
+      "row-1-left-2",
+      "row-2-left-1",
+      "row-2-left-2",
+      "row-3-left-1",
+      "number-3",
+      "number-4",
+      "number-7",
+      "number-8",
+      "number-11",
+      "number-15",
+    ]);
+    const circle = target(key, "row-2-left-2");
+    expect(tapOn(key, circle, null)).toEqual({ place: null, shape: "circle", said: "shape" });
+    expect(tapOn(key, circle, null, "circle")).toEqual({ place: null, shape: null });
+    expect(tapOn(key, circle, null, "star")).toMatchObject({ shape: "circle" });
+    expect(tapOn(key, target(key, "number-4"), null, "circle")).toEqual({
+      move: { swap: { shape: "circle", number: 4 } },
+      place: null,
+      shape: null,
+    });
+    expect(tapOn(key, target(key, "number-8"), null)).toEqual({
+      move: { choose: 8 },
+      place: null,
+      shape: null,
+    });
+    const at = centre(target(key, "number-7"));
+    expect(tap(key, l, at, at, null, "star")?.move).toEqual({ swap: { shape: "star", number: 7 } });
+    // A number on a row, the "?" and a row's "=" take no tap: they are the pen's to mark.
+    const rows = l.rows?.rows ?? [];
+    const untapped = [
+      ...rows.map((r) => r.eq),
+      ...rows.flatMap((r) => r.items.filter((it) => !("thing" in it.token))),
+    ];
+    expect(untapped.map((p) => p.id)).toEqual([
+      "row-1-eq",
+      "row-2-eq",
+      "row-3-eq",
+      "row-1-right-1",
+      "row-2-right-1",
+      "row-3-right-1",
+    ]);
+    for (const p of untapped) {
+      const { x, y, width, height } = p.box;
+      expect(hit(key, l, { x: x + width / 2, y: y + height / 2 }), p.id).toBeUndefined();
+    }
+  });
+
+  test("on rows of a scene of moves is none", () => {
+    const moves = read({
+      things: { star: { shape: "star", color: "green" } },
+      balances: [{ left: [{ thing: "star", count: 2 }], right: [{ number: 10 }], tilt: "level" }],
+      moves: ["off", "swap", "share"],
+      goal: { weight: [{ thing: "star" }] },
+    });
+    const l = layout(moves, 306, "en");
+    expect(l.rows).not.toBeNull();
+    expect(targets(moves, l)).toEqual([]);
+  });
+
   test("is a touch that starts and ends on one target, none off it", () => {
     const l = layout(row, 306, "en");
     const [kite, bus] = [centre(target(row, "option-kite")), centre(target(row, "option-bus"))];
@@ -111,16 +187,20 @@ describe("every target on every scene vector", () => {
     });
 
   test.each([306, 640])(
-    "is at least 36 by 36, past the 24 by 24 a finger needs, and apart, at %i CSS px",
+    "is at least 36 by 36, a shape or a number of rows 28 by 28, past the 24 by 24 a finger needs, and apart, at %i CSS px",
     (width) => {
+      let rows = 0;
       for (const { file, scene } of scenes) {
-        const all = targets(scene, layout(scene, width, "ru"));
-        for (const t of all) {
-          expect(t.box.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(36);
-          expect(t.box.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(36);
-          expect(hit(scene, layout(scene, width, "ru"), centre(t))?.id, file).toBe(t.id);
+        const l = layout(scene, width, "ru");
+        const least = l.rows === null ? 36 : 28;
+        if (l.rows !== null && scene.box.length > 0) rows += 1;
+        for (const t of targets(scene, l)) {
+          expect(t.box.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);
+          expect(t.box.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);
+          expect(hit(scene, l, centre(t))?.id, file).toBe(t.id);
         }
       }
+      expect(rows).toBeGreaterThan(4);
     },
   );
 });

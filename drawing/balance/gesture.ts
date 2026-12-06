@@ -4,26 +4,35 @@
 // place chosen, puts the thing there, the move order; with none, it supposes the thing on a fork,
 // the move suppose, and chooses it elsewhere, the move choose; a tap on a word's option chooses it,
 // but with a place chosen it puts nothing and says that a place takes a thing. A thing on a pan,
-// a pan and a balance take no tap: they are the pen's to mark. The arrows move a cursor along the
-// options and the places, in that order, and Enter or Space taps there. Nothing here names the DOM.
+// a pan and a balance take no tap: they are the pen's to mark. On rows of shapes and numbers the
+// targets and taps are rowGesture.ts's. The arrows move a cursor along the targets, in order, and
+// Enter or Space taps there. Nothing here names the DOM.
 import type { Move, Scene } from "../../kinds/balance/kind.js";
 import type { Box, Point } from "../frame.js";
 import type { Layout } from "./layout.js";
+import { type RowTarget, rowTapOn, rowTargets } from "./rowGesture.js";
 
 // The cursor moves along the targets as it does along the cards of cards.
 export { cursorStep } from "../cards/gesture.js";
 
-/** What a tap lands on: an option, a thing's ID or a word, or a place of the row, from 1. */
-export type Target = { readonly id: string; readonly box: Box } & (
-  | { readonly option: string }
-  | { readonly place: number }
-);
+/**
+ * What a tap lands on: an option, a thing's ID or a word, or a place of the row, from 1; on rows,
+ * a copy of a shape or a number of the box.
+ */
+export type Target =
+  | ({ readonly id: string; readonly box: Box } & (
+      | { readonly option: string }
+      | { readonly place: number }
+    ))
+  | RowTarget;
 
 /**
- * What a tap may land on, in the keys' order: the options, then the places of the row. A scene of
- * moves on the balances has none, its moves being no tap.
+ * What a tap may land on, in the keys' order: the options, then the places of the row; on rows, the
+ * shapes, then the numbers of the box. A scene of moves on the balances has none, its moves being
+ * no tap.
  */
 export function targets(scene: Scene, l: Layout): readonly Target[] {
+  if (l.rows !== null) return rowTargets(scene, l.rows);
   if (scene.moves.length > 0) return [];
   return [
     ...l.options.map((o) => ({ id: o.id, box: o.box, option: o.option })),
@@ -40,17 +49,25 @@ export function hit(scene: Scene, l: Layout, p: Point): Target | undefined {
 }
 
 /**
- * What a tap does: the move it plays, if any, the place left chosen after it, and, where the tap
- * plays nothing, what the panel says — that a place is chosen, or that a word goes on no place.
+ * What a tap does: the move it plays, if any, the place left chosen after it, on rows the shape
+ * left chosen, and, where the tap plays nothing, what the panel says — that a place is chosen, that
+ * a word goes on no place, or that a shape is chosen.
  */
 export interface Tap {
   readonly move?: Move;
   readonly place: number | null;
-  readonly said?: "picked" | "word";
+  readonly shape?: string | null;
+  readonly said?: "picked" | "word" | "shape";
 }
 
-/** What a tap on a target does, with a place of the row chosen or none. */
-export function tapOn(scene: Scene, target: Target, place: number | null): Tap {
+/** What a tap on a target does, with a place of the row chosen or none, on rows a shape or none. */
+export function tapOn(
+  scene: Scene,
+  target: Target,
+  place: number | null,
+  shape: string | null = null,
+): Tap {
+  if ("shape" in target || "number" in target) return rowTapOn(target, shape);
   if ("place" in target) {
     return target.place === place ? { place: null } : { place: target.place, said: "picked" };
   }
@@ -71,9 +88,10 @@ export function tap(
   from: Point,
   to: Point,
   place: number | null,
+  shape: string | null = null,
 ): Tap | undefined {
   const target = hit(scene, l, to);
   return target !== undefined && hit(scene, l, from)?.id === target.id
-    ? tapOn(scene, target, place)
+    ? tapOn(scene, target, place, shape)
     : undefined;
 }

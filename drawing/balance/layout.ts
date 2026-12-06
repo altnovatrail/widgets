@@ -3,8 +3,9 @@
 // through its pivot tilted to the lower pan or level, and two pans hanging from it, each pan's
 // things on it in lines, so many of each; under them, past a hairline, the options as pills, a
 // thing's by its picture and its word, a word's by its words; and under the options the row of the
-// chain, its places with a ">" between each two. The state changes nothing here, so no tap moves a
-// part and a mark keeps its place; no part has a frame of its own. Nothing here names the DOM.
+// chain, its places with a ">" between each two. A scene of rows of shapes and numbers is laid by
+// rows.ts in their place. The state changes nothing here, so no tap moves a part and a mark keeps
+// its place; no part has a frame of its own. Nothing here names the DOM.
 
 import type { Balance, Item, Scene, Word } from "../../kinds/balance/scene.js";
 import { optionPart, words as wordIds } from "../../kinds/balance/scene.js";
@@ -13,6 +14,7 @@ import { type Device, device, LEADING, reckon, wrap } from "../cards/picture.js"
 import type { Box, Point } from "../frame.js";
 import { bar, circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import type { Shown } from "./picture.js";
+import { isRows, type LaidRows, layRows, rowParts } from "./rows.js";
 import {
   balanceLabel,
   gapLabel,
@@ -153,7 +155,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
 export const BESIDE = 4;
 const BESIDE_LINE = 2;
 
-/** A thing or a number on a pan, or a picture in an option, where it lies. */
+/** A thing on a pan, or a picture in an option, where it lies. */
 export interface Placed {
   /** The part it is: a thing on a pan, or the option it pictures. */
   readonly id: string;
@@ -211,9 +213,14 @@ export interface Layout {
   readonly options: readonly LaidOption[];
   readonly row: LaidRow | null;
   /**
+   * The rows of shapes and numbers and Pip's box, where the scene is drawn as rows, in place of the
+   * balances, the options and the row of the chain; none for a scene of balances.
+   */
+  readonly rows: LaidRows | null;
+  /**
    * What the panel draws beside the things and the options' words, back to front, in the stage's
    * pixels: each balance's stand, beam, strings and dishes, the hairline above the options, the
-   * pills, the places of the row and its ">" signs.
+   * pills, the places of the row and its ">" signs; or the rows' figures that no state changes.
    */
   readonly figures: readonly Drawn[];
 }
@@ -225,42 +232,26 @@ export interface PanelPart {
   readonly box: Box;
 }
 
-/** What lies on a pan, one by one: each thing as many times as its count, then the numbers in order. */
+/**
+ * What lies on a pan, one by one: each thing as many times as its count. A pan holds no number
+ * here: a scene that lays one is drawn as rows.
+ */
 export function panShown(
   scene: Scene,
   items: readonly Item[],
-  numbers: readonly number[],
   prefix: string,
 ): { readonly id: string; readonly shown: Shown }[] {
-  const copies = (key: string, n: number, shown: Shown) =>
-    Array.from({ length: n }, (_, i) => ({
-      id: n === 1 ? `${prefix}-${key}` : `${prefix}-${key}-${i + 1}`,
-      shown,
-    }));
-  const things = items.flatMap((item) =>
-    copies(item.thing, item.count, scene.things.get(item.thing) as Look<Picture>),
+  return items.flatMap((item) =>
+    Array.from({ length: item.count }, (_, i) => ({
+      id: item.count === 1 ? `${prefix}-${item.thing}` : `${prefix}-${item.thing}-${i + 1}`,
+      shown: scene.things.get(item.thing) as Look<Picture>,
+    })),
   );
-  // The numbers keep the scene's order, a number laid twice or more counted by its copies.
-  const seen = new Map<number, number>();
-  const laid = numbers.map((n) => {
-    const k = (seen.get(n) ?? 0) + 1;
-    seen.set(n, k);
-    const twice = numbers.filter((m) => m === n).length > 1;
-    return { id: twice ? `${prefix}-${n}-${k}` : `${prefix}-${n}`, shown: { number: n } };
-  });
-  return [...things, ...laid];
 }
 
-const sideOf = (balance: Balance, side: Side) => ({
-  items: balance[side],
-  numbers: balance.numbers[side],
-});
-
-/** How many things and numbers a pan holds, each copy one. */
-export function panCount(balance: Balance, side: Side): number {
-  const { items, numbers } = sideOf(balance, side);
-  return items.reduce((sum, item) => sum + item.count, 0) + numbers.length;
-}
+/** How many things a pan holds, each copy one. */
+export const panCount = (balance: Balance, side: Side): number =>
+  balance[side].reduce((sum, item) => sum + item.count, 0);
 
 // A tenth of a pixel is finer than the screen shows, and keeps a path short.
 const r = (value: number): number => Math.round(value * 10) / 10;
@@ -325,8 +316,7 @@ function layBalance(
     const sign = side === "left" ? -1 : 1;
     const hook = { x: cx + sign * arm, y: pivot.y + dy(side) };
     const rim = { x: hook.x, y: hook.y + hang };
-    const { items, numbers } = sideOf(balance, side);
-    const shown = panShown(scene, items, numbers, `${id}-${side}`);
+    const shown = panShown(scene, balance[side], `${id}-${side}`);
     const things = shown.map((t, i): Placed => {
       const line = Math.floor(i / perLine);
       const inLine = Math.min(perLine, shown.length - line * perLine);
@@ -545,6 +535,20 @@ function layRow(places: number, s: Sizes, width: number, top: number) {
 /** The panel laid for the scene at a width, its words in the interface language. */
 export function layout(scene: Scene, width: number, lang: Language): Layout {
   const on = device(width);
+  if (isRows(scene)) {
+    const rows = layRows(scene, width, on);
+    return {
+      device: on,
+      width,
+      height: rows.height,
+      beside: false,
+      balances: [],
+      options: [],
+      row: null,
+      rows,
+      figures: rows.figures,
+    };
+  }
   const s = SIZES[on];
   const { beside, balances } = layBalances(scene, s, width);
   const figures: Drawn[] = balances.flatMap((b) => b.figures);
@@ -565,10 +569,20 @@ export function layout(scene: Scene, width: number, lang: Language): Layout {
     row = laid.row;
     bottom = row.box.y + row.box.height;
   }
-  return { device: on, width, height: bottom + s.bottom, beside, balances, options, row, figures };
+  return {
+    device: on,
+    width,
+    height: bottom + s.bottom,
+    beside,
+    balances,
+    options,
+    row,
+    rows: null,
+    figures,
+  };
 }
 
-/** Every thing and number on the pans, and every option's picture, where it lies. */
+/** Every thing on the pans, and every option's picture, where it lies. */
 export const placed = (l: Layout): Placed[] => [
   ...l.balances.flatMap((b) => b.pans.flatMap((p) => p.things)),
   ...l.options.flatMap((o) => (o.picture === null ? [] : [o.picture])),
@@ -577,11 +591,12 @@ export const placed = (l: Layout): Placed[] => [
 /**
  * Every part in its order, with its label in the interface language: each balance, then its left
  * pan and its things, its right pan and its things; the options; the places of the row, each
- * followed by the gap after it.
+ * followed by the gap after it. Rows of shapes and numbers are their own parts, as `rowParts` lays
+ * them.
  */
 export function panelParts(scene: Scene, l: Layout, lang: Language): PanelPart[] {
-  const word = (shown: Shown) =>
-    "number" in shown ? String(shown.number) : thingWord(shown, lang);
+  if (l.rows !== null) return rowParts(scene, l.rows, lang);
+  const word = (shown: Shown) => thingWord(shown, lang);
   const balances = l.balances.flatMap((b) => {
     const balance = scene.balances[b.n - 1] as Balance;
     return [

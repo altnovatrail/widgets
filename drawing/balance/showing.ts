@@ -4,16 +4,18 @@
 // the option chosen, the thing supposed, a breaking balance, the place chosen, a lesson's parts and
 // its next tap, the tutor's highlights and the keys' cursor —, each round its part at a distance
 // of its own, so that all show at once. The layout reads no state, so a mark lies over the panel
-// and no part moves.
+// and no part moves. On rows of shapes and numbers, what the state shows is rowShowing.ts's.
 import { breaksOf, rowOf, supposedOf } from "../../kinds/balance/chain.js";
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
-import { optionPart } from "../../kinds/balance/scene.js";
+import { numberPart, optionPart } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import type { Lesson } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import { allMarks, type Mark } from "../solver.js";
 import { type Layout, type PanelPart, panelParts } from "./layout.js";
 import type { Shown } from "./picture.js";
+import { rowLooks, rowsHeldOf } from "./rowShowing.js";
+import { rowItemsOf } from "./rows.js";
 import { type Language, said, thingWord } from "./text.js";
 
 /** What a state shows on the panel: the option chosen, the row, the thing supposed and its breaks. */
@@ -28,7 +30,7 @@ export interface Held {
 
 /** What a state of a scene of options holds; nothing for a scene of moves. */
 export function heldOf(scene: Scene, state: State): Held {
-  // A number of the box chosen is no option: the panel draws no box yet.
+  // A number of the box chosen is no option: the rows show it, as rowShowing.ts reads it.
   const given = "chosen" in state && typeof state.chosen === "string" ? state.chosen : null;
   const chosen = given !== null && scene.options.includes(given) ? given : null;
   const row = new Map(
@@ -59,6 +61,10 @@ export function shownParts(
   l: Layout,
   lang: Language,
 ): readonly ShownPart[] {
+  if (l.rows !== null) {
+    const looks = rowLooks(scene, l.rows, rowsHeldOf(scene, state), lang);
+    return panelParts(scene, l, lang).map((p) => ({ ...p, look: looks.get(p.id) ?? "" }));
+  }
   const held = heldOf(scene, state);
   const w = said(lang);
   const looks = new Map<string, string>();
@@ -85,13 +91,22 @@ export function cursorSaid(part: ShownPart | undefined): string {
 
 /**
  * The parts a move acts on, as a tap makes it: the option it chooses or supposes, or the place it
- * fills. On a fork a tap on a thing's option supposes it, so a choice of a thing there is the pen's
- * circle, no tap's, and marks no part.
+ * fills; on rows, the number of the box chosen, or the first copy of a shape and the number written
+ * in it. On a fork a tap on a thing's option supposes it, so a choice of a thing there is the pen's
+ * circle, no tap's, and marks no part; a take and a supposition on rows are a fork's option's, no
+ * tap's, and mark none either.
  */
 export const tapped =
   (scene: Scene) =>
   (stage: { readonly move: Move }): readonly string[] => {
     const move = stage.move as Readonly<Record<string, unknown>>;
+    if (typeof move.choose === "number") return [numberPart(move.choose)];
+    const swap = move.swap as { readonly shape?: unknown; readonly number?: unknown } | undefined;
+    if (typeof swap?.shape === "string" && typeof swap.number === "number") {
+      const shape = swap.shape;
+      const first = rowItemsOf(scene).find((it) => "thing" in it.token && it.token.thing === shape);
+      return [...(first === undefined ? [] : [first.id]), numberPart(swap.number)];
+    }
     if (typeof move.choose === "string") {
       return scene.suppose && scene.things.has(move.choose) ? [] : [optionPart(move.choose)];
     }
@@ -145,12 +160,13 @@ const OUT: Readonly<Record<string, number>> = {
 };
 
 /**
- * The rectangle a mark is drawn on, round its part's box, with its corners' radius: an option's a
- * pill's, round at its ends, every other part's a rounded box.
+ * The rectangle a mark is drawn on, round its part's box, with its corners' radius: an option's
+ * and a number's of the box a pill's, round at its ends, every other part's a rounded box.
  */
 export function markBox(id: string, box: Box, kind: string): Box & { readonly r: number } {
   const out = OUT[kind] ?? 6;
-  const r = (id.startsWith("option-") ? box.height / 2 : 6) + out;
+  const pill = id.startsWith("option-") || id.startsWith("number-");
+  const r = (pill ? box.height / 2 : 6) + out;
   return {
     x: box.x - out,
     y: box.y - out,

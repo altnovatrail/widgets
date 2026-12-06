@@ -2,6 +2,8 @@
 // move made by touch on the parts the widget reports, and the plays of the vectors, split into
 // shares, as every kind's are in `drawing/play.engines.ts`. The panel has no motion, so each
 // vector is played once, at once.
+
+import { balance } from "../../kinds/balance/index.ts";
 import { parts as partsOf } from "../../template/harness.ts";
 import {
   asGiven,
@@ -14,29 +16,55 @@ import {
   type Tab,
   weightOf,
 } from "../play.engines.ts";
-import { isDrawn, SAMPLE } from "./sample.ts";
+import { rowItemsOf } from "./rows.ts";
+import { isPlayed, SAMPLE } from "./sample.ts";
 
 type Move =
-  | { choose: string }
+  | { choose: string | number }
   | { order: { at: number; thing: string } }
-  | { suppose: { thing: string } };
+  | { suppose: { thing: string } }
+  | { swap: { shape: string; number: number } };
 export type Vector = Played<unknown, Move>;
 
-/** The scene vectors of balance with a start that the panel plays, by their files' names. */
+/**
+ * The scene vectors of balance with a start that the panel plays by touch, by their files' names.
+ */
 export const vectors = playable<Vector>(
   new URL("../../kinds/balance/vectors/", import.meta.url),
-).filter(({ vector }) => isDrawn(vector));
+).filter(({ vector }) => isPlayed(vector));
+
+/** The first copy of a shape on the rows, which a tap chooses it by. */
+function firstCopy(vector: Vector, shape: string): string {
+  const read = balance.read(vector.scene);
+  if (!read.ok) throw new Error("the vector's scene is no scene of balance");
+  const first = rowItemsOf(read.scene).find(
+    (it) => "thing" in it.token && it.token.thing === shape,
+  );
+  if (first === undefined) throw new Error(`no copy of ${shape} lies on the rows`);
+  return first.id;
+}
 
 /** The scene vector of a file. */
 export const named = namedIn(vectors);
 
 /**
  * A move as the learner makes it, on the parts the widget reports: a choice or a supposition by a
- * tap on its option, a thing put on the row by a tap on its place and then on its option. On a
- * fork a tap on a thing's option supposes it, so a choice of a thing there is no tap's and fails.
+ * tap on its option, a thing put on the row by a tap on its place and then on its option; on rows,
+ * a number chosen by a tap on it in Pip's box, and a number written in a shape by a tap on the
+ * shape's first copy and then on the number. On a fork a tap on a thing's option supposes it, so a
+ * choice of a thing there is no tap's and fails.
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   const scene = vector.scene as { suppose?: unknown; things?: Record<string, unknown> };
+  if ("swap" in move) {
+    await click(page, (await partsOf(page)).get(firstCopy(vector, move.swap.shape)));
+    await click(page, (await partsOf(page)).get(`number-${move.swap.number}`));
+    return;
+  }
+  if ("choose" in move && typeof move.choose === "number") {
+    await click(page, (await partsOf(page)).get(`number-${move.choose}`));
+    return;
+  }
   if ("choose" in move && scene.suppose === true && scene.things?.[move.choose] !== undefined) {
     throw new Error(`no tap chooses the thing ${move.choose} on a fork: a tap there supposes it`);
   }

@@ -7,7 +7,9 @@
 import { isObject } from "../../cores/json.js";
 import { breaksOf } from "../../kinds/balance/chain.js";
 import { balance } from "../../kinds/balance/index.js";
+import type { Goal } from "../../kinds/balance/scene.js";
 import { layout } from "./layout.js";
+import type { LaidRows } from "./rows.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -22,6 +24,8 @@ export const SAMPLE: readonly string[] = [
   "balance-four-red-balls.json",
   "balance-lesson-key.json",
   "cases.json",
+  "shape-sums-lesson-key.json",
+  "shape-sums-lesson-riddle.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -29,18 +33,45 @@ export const PLAYED_AT = 640;
 
 /**
  * The members of the scene the panel does not play yet: until it does, the engines and the sample
- * leave out every vector whose scene names one, as the moves on level balances, the rows of shapes
- * and numbers and Pip's box beside them, which no tap of the panel makes; `just look` and the
- * author's page still lay
- * such a vector, its balances drawn for the pen. The list is empty once the panel plays them.
+ * leave out every vector whose scene names one, as the moves on level balances and on rows of
+ * shapes and numbers, which no tap of the panel makes; `just look` and the author's page still lay
+ * such a vector, its balances or rows drawn for the pen. The list is empty once the panel plays
+ * them.
  */
-export const UNDRAWN_SCENE: readonly string[] = ["moves", "box"];
+export const UNDRAWN_SCENE: readonly string[] = ["moves"];
 
 /** Whether the panel plays every member the vector's scene names. */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
   Object.keys(isObject(vector.scene) ? vector.scene : {}).every(
     (name) => !UNDRAWN_SCENE.includes(name),
   );
+
+/**
+ * The moves beside Pip's box that no tap makes — a take off both sides of a row and a supposition
+ * off one side, which a lesson's fork plays by its option and the tutor by its handle — while the
+ * kind has no handle for them: until it has, the engines and the sample leave out every vector that
+ * plays one to a state, and the engines lay their states by a widget resumed at them.
+ */
+export const UNTAPPED_BOX: readonly string[] = ["take", "suppose"];
+
+/** Whether the engines play the vector's moves: the panel draws its scene, and a tap makes each. */
+export const isPlayed = (vector: Sampled | { readonly scene: unknown }): boolean => {
+  if (!isDrawn(vector)) return false;
+  if (!isObject(vector.scene) || vector.scene.box === undefined) return true;
+  const sequences = "sequences" in vector ? vector.sequences : [];
+  return sequences.every((sequence) =>
+    sequence.every(
+      (step) =>
+        step.state === undefined ||
+        !isObject(step.move) ||
+        Object.keys(step.move).every((op) => !UNTAPPED_BOX.includes(op)),
+    ),
+  );
+};
+
+/** What a goal asks, by the member that names it, whatever order the scene writes its members in. */
+const goalName = (goal: Goal): string =>
+  ["which", "order", "odd", "count", "weight", "values"].find((k) => k in goal) ?? "";
 
 /**
  * What a vector draws and plays, each thing a few words: the balances side by side or one under
@@ -53,11 +84,12 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined || !isDrawn(vector)) return found;
+  if (vector.start === undefined || !isPlayed(vector)) return found;
   const read = balance.read(vector.scene);
   if (!read.ok) return found;
   const scene = read.scene;
   const l = layout(scene, PLAYED_AT, "en");
+  if (l.rows !== null) return rowThings(vector, l.rows, scene.goal, found);
   found.add(l.beside ? "balances side by side" : "balances one under another");
   for (const b of scene.balances) {
     found.add(b.tilt === "level" ? "level balance" : "tipped balance");
@@ -77,7 +109,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   }
   if (scene.places > 0) found.add("row of the chain");
   if (scene.suppose) found.add("supposition");
-  if (scene.goal !== null) found.add(`goal ${Object.keys(scene.goal)[0]}`);
+  if (scene.goal !== null) found.add(`goal ${goalName(scene.goal)}`);
   for (const sequence of vector.sequences) {
     let chosen: unknown = null;
     let row: Readonly<Record<string, unknown>> = {};
@@ -97,6 +129,50 @@ export function things(vector: Sampled): ReadonlySet<string> {
       }
       chosen = step.state.chosen;
       row = isObject(step.state.order) ? step.state.order : {};
+    }
+  }
+  return found;
+}
+
+/**
+ * What a vector of rows draws and plays: the rows and Pip's box, copies of a shape on a row, a
+ * number on a row and beside the things asked, the "?" row and the goal; and each tap it plays to
+ * a state — a number chosen, another in its place and one let go, a number written in a shape and
+ * another written in its place.
+ */
+function rowThings(
+  vector: Sampled,
+  laid: LaidRows,
+  goal: Goal | null,
+  found: Set<string>,
+): ReadonlySet<string> {
+  found.add("rows of shapes and numbers");
+  found.add("Pip's box");
+  for (const row of laid.rows) {
+    const things = row.items.flatMap((it) => ("thing" in it.token ? [it.token.thing] : []));
+    if (new Set(things).size < things.length) found.add("copies on a row");
+    if (row.items.some((it) => "number" in it.token)) {
+      found.add(row.asked ? "a number beside the things asked" : "a number on a row");
+    }
+    if (row.asked) found.add("the row of the ?");
+  }
+  if (goal !== null) found.add(`goal ${goalName(goal)}`);
+  for (const sequence of vector.sequences) {
+    let chosen: unknown = null;
+    let values: Readonly<Record<string, unknown>> = {};
+    for (const step of sequence) {
+      if (!isObject(step.state) || !isObject(step.move)) continue;
+      const move = step.move;
+      if ("choose" in move) {
+        if (step.state.chosen === null) found.add("a number let go");
+        else found.add(chosen === null ? "choose a number" : "a number in place of another");
+      }
+      if (isObject(move.swap)) {
+        const shape = String(move.swap.shape);
+        found.add(values[shape] === undefined ? "write a number" : "write in place of another");
+      }
+      chosen = step.state.chosen;
+      values = isObject(step.state.values) ? step.state.values : {};
     }
   }
   return found;

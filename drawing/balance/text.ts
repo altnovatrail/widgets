@@ -1,6 +1,7 @@
 // The panel's words in the interface language: the parts' labels for a screen reader and the log
 // of calls — a balance by its number, a pan by its side and whether it is lower, higher or level, a
-// thing by its word, a place of the row and the gap between two —, the words of the options that
+// thing by its word, a place of the row and the gap between two, a row of shapes, its sides, its
+// "=" and its "?" —, the words of the options that
 // are no thing where the scene gives none, what a part shows of the state, and what the panel says
 // to a screen reader of its keys, of a place chosen and of a tap the rules refused. A language it
 // lacks falls back to English.
@@ -36,6 +37,18 @@ const words = {
     picked: "tap a thing's option to put it there.",
     word: "A place takes a thing: tap a thing's option.",
     refused: "That tap is not allowed.",
+    row: "Row",
+    side: { left: "left side", right: "right side" },
+    eq: "equals sign",
+    asked: "question mark",
+    rows: "Rows of shapes.",
+    rowKeys:
+      "Arrows move among the shapes and the numbers; Enter or Space taps there, Escape lets a shape go.",
+    written: "number",
+    taken: "taken off both sides",
+    off: "supposed taken off",
+    tips: { left: "tips, its left side lower", right: "tips, its right side lower" },
+    shape: "Shape chosen: tap a number to write it in every copy.",
   },
   ru: {
     balance: "Весы",
@@ -55,6 +68,18 @@ const words = {
     picked: "коснитесь варианта-вещи, чтобы поставить её сюда.",
     word: "На место ставят вещь: коснитесь варианта-вещи.",
     refused: "Так коснуться нельзя.",
+    row: "Ряд",
+    side: { left: "левая сторона", right: "правая сторона" },
+    eq: "знак равенства",
+    asked: "знак вопроса",
+    rows: "Ряды фигур.",
+    rowKeys:
+      "Стрелки ведут по фигурам и числам; Enter или пробел касается там, Escape снимает выбор фигуры.",
+    written: "число",
+    taken: "снято с обеих сторон",
+    off: "предположено снятым",
+    tips: { left: "наклонён, левая сторона ниже", right: "наклонён, правая сторона ниже" },
+    shape: "Фигура выбрана: коснитесь числа, чтобы вписать его в каждую такую фигуру.",
   },
 } as const;
 
@@ -80,6 +105,17 @@ export const placeLabel = (n: number, lang: Language): string => `${words[lang].
 export const gapLabel = (n: number, lang: Language): string =>
   `${words[lang].between} ${n} ${words[lang].and} ${n + 1}`;
 
+/** A row of shapes and numbers, counted from 1, the "?" last. */
+export const rowLabel = (n: number, lang: Language): string => `${words[lang].row} ${n}`;
+
+/** A side of a row, before or after its "=". */
+export const sideLabel = (n: number, side: Side, lang: Language): string =>
+  `${rowLabel(n, lang)}, ${words[lang].side[side]}`;
+
+/** A row's "=". */
+export const eqLabel = (n: number, lang: Language): string =>
+  `${rowLabel(n, lang)}, ${words[lang].eq}`;
+
 /** A thing's word: its name where the scene gives one, else what it is in the interface language. */
 export const thingWord = (look: Look<Picture>, lang: Language): string => thingName(look, lang);
 
@@ -88,10 +124,11 @@ export const optionWords = (word: Word, lang: Language): string => words[lang].o
 
 /**
  * What the panel says after a tap: the place it chose and that a thing's option tapped goes there,
- * that a word goes on no place, that the rules refused its move, or nothing.
+ * that a word goes on no place, that a shape is chosen and a number goes in it, that the rules
+ * refused its move, or nothing.
  */
 export function tapSaid(
-  tap: { readonly place: number | null; readonly said?: "picked" | "word" },
+  tap: { readonly place: number | null; readonly said?: "picked" | "word" | "shape" },
   taken: boolean,
   lang: Language,
 ): string {
@@ -99,6 +136,7 @@ export function tapSaid(
   if (!taken) return w.refused;
   if (tap.said === "picked" && tap.place !== null)
     return `${placeLabel(tap.place, lang)}: ${w.picked}`;
+  if (tap.said === "shape") return w.shape;
   return tap.said === "word" ? w.word : "";
 }
 

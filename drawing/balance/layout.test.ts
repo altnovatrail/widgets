@@ -135,7 +135,7 @@ describe("the balances", () => {
     expect(layout(scene, 1000, "en").beside).toBe(true);
   });
 
-  test("lay so many of a thing as its count, each copy a part, and numbers as cards", () => {
+  test("lay so many of a thing as its count, each copy a part", () => {
     const own = layout(named("balance-lesson-own"), SHEET, "en");
     const pan = own.balances[1]?.pans[1];
     expect(pan?.things.map((t) => t.id)).toEqual([
@@ -143,34 +143,17 @@ describe("the balances", () => {
       "b2-right-basketball-2",
     ]);
     expect(pan?.things[0]?.box.y).toBe(pan?.things[1]?.box.y);
-    const rows = layout(named("shape-sums-star-plus-five"), SHEET, "en");
-    const right = rows.balances[0]?.pans[1].things ?? [];
-    expect(right.map((t) => [t.id, t.shown])).toEqual([["b1-right-15", { number: 15 }]]);
-    const twice = read({
-      things: { star: { shape: "star", color: "green" } },
-      balances: [
-        { left: [{ thing: "star" }], right: [{ number: 5 }, { number: 5 }], tilt: "level" },
-      ],
-      moves: ["off", "swap", "share"],
-      goal: { weight: [{ thing: "star" }] },
-    });
-    const fives = layout(twice, SHEET, "en").balances[0]?.pans[1].things.map((t) => t.id);
-    expect(fives).toEqual(["b1-right-5-1", "b1-right-5-2"]);
-    // Numbers keep the scene's order on the pan.
-    const mixed = read({
-      things: { star: { shape: "star", color: "green" } },
-      balances: [
-        {
-          left: [{ thing: "star" }],
-          right: [{ number: 5 }, { number: 3 }, { number: 5 }],
-          tilt: "level",
-        },
-      ],
-      moves: ["off", "swap", "share"],
-      goal: { weight: [{ thing: "star" }] },
-    });
-    const laid = layout(mixed, SHEET, "en").balances[0]?.pans[1].things.map((t) => t.id);
-    expect(laid).toEqual(["b1-right-5-1", "b1-right-3", "b1-right-5-2"]);
+  });
+
+  test("give way to rows where the scene lays a number on a pan or Pip's box", () => {
+    for (const name of ["shape-sums-star-plus-five", "shape-sums-lesson-key"]) {
+      const l = layout(named(name), SHEET, "en");
+      expect(l.rows, name).not.toBeNull();
+      expect([l.balances, l.options, l.row], name).toEqual([[], [], null]);
+      expect(l.figures).toBe(l.rows?.figures);
+      expect(l.height).toBe(l.rows?.height);
+    }
+    expect(layout(named("balance-basket-apples"), SHEET, "en").rows).toBeNull();
   });
 
   test("draw the stand with its number, the beam, the strings and the dishes", () => {
@@ -323,9 +306,6 @@ describe("the parts", () => {
     const level = named("balance-hat-boot");
     const parts = panelParts(level, layout(level, SHEET, "ru"), "ru");
     expect(parts.find((p) => p.id === "b1-left")?.label).toBe("Весы 1, левая чаша, вровень");
-    const rows = named("shape-sums-star-plus-five");
-    const numbers = panelParts(rows, layout(rows, SHEET, "en"), "en");
-    expect(numbers.find((p) => p.id === "b1-right-15")?.label).toBe("15");
   });
 
   test("keep their boxes whatever the language of the labels", () => {

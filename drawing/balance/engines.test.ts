@@ -3,13 +3,16 @@
 // run —, played by touch on the parts the widget reports: every target a finger's size, step 4 of
 // the lesson's key filled by taps, a word's option with a place chosen, the fork's suppositions
 // and the balances that break them, a thing on a pan that takes no tap, the keys, the tutor's
-// camera and highlights, the settings, and the brief's sizes at a phone's width. The scene vectors
+// camera and highlights, the settings, and the brief's sizes at a phone's width; on rows of shapes,
+// the key's numbers written by taps, a number chosen, a take struck and a supposition tipped on a
+// widget resumed at them, the keys and the sizes at a phone's width. The scene vectors
 // themselves are played by the files of their shares, `vectors-<n>.engines.test.ts`, as
 // play.engines.ts splits them. Every message the widget sends is held to the protocol by the test
 // host. The engines are those the environment's ENGINES names, all three without it.
 
 import { beforeAll, expect, test } from "vitest";
 import { balance } from "../../kinds/balance/index.ts";
+import fork from "../../kinds/balance/vectors/shape-sums-lesson-fork.json" with { type: "json" };
 import {
   type Box,
   quiet,
@@ -50,7 +53,7 @@ bundleInEngines("balance", (on) => {
     }, to);
 
   test(
-    "gives every option and place a tap makes a move on 36 by 36, on every scene vector",
+    "gives every option and place a tap makes a move on 36 by 36, a shape and a number of rows 28 by 28, on every scene vector",
     slow,
     async () => {
       for (const { file, vector } of vectors) {
@@ -59,12 +62,112 @@ bundleInEngines("balance", (on) => {
         const read = balance.read(vector.scene);
         if (!read.ok) throw new Error(`${file} is no scene`);
         const at = await parts();
-        for (const t of targets(read.scene, layout(read.scene, 640, "en"))) {
+        const l = layout(read.scene, 640, "en");
+        const least = l.rows === null ? 36 : 28;
+        for (const t of targets(read.scene, l)) {
           const box = at.get(t.id);
-          expect(box?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(36);
-          expect(box?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(36);
+          expect(box?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);
+          expect(box?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);
         }
       }
+    },
+  );
+
+  test(
+    "writes the numbers of the rows' key by taps, a shape and then a number, to the brief's states of steps 2 and 4",
+    slow,
+    async () => {
+      await open(named("shape-sums-lesson-key.json").scene);
+      const frame = await widgetFrame(tab);
+      await tapOn("row-2-left-1");
+      await frame.locator("rect.mark.picked").first().waitFor();
+      // The circle chosen is every copy of it.
+      expect(await frame.locator("rect.mark.picked").count()).toBe(3);
+      expect(await status()).toBe("Shape chosen: tap a number to write it in every copy.");
+      await tapOn("number-4");
+      expect(await stateAt(1)).toEqual({ chosen: null, values: { circle: 4 }, taken: {} });
+      await frame.locator("rect.mark.picked").first().waitFor({ state: "detached" });
+      expect(await frame.locator("text.written").count()).toBe(3);
+      await tapOn("row-1-left-2");
+      await tapOn("number-7");
+      expect(await stateAt(2)).toEqual({
+        chosen: null,
+        values: { circle: 4, star: 7 },
+        taken: {},
+      });
+      expect(await frame.locator("text.written").count()).toBe(5);
+    },
+  );
+
+  test(
+    'chooses a number with no shape chosen, lets a shape go by a second tap, and takes no tap on a number on a row or an "="',
+    slow,
+    async () => {
+      await open(named("shape-sums-lesson-riddle.json").scene);
+      const frame = await widgetFrame(tab);
+      for (const id of ["row-1-right-1", "row-1-eq", "row-3-right-1", "row-2"]) await tapOn(id);
+      await settled(tab);
+      expect(await states()).toHaveLength(0);
+      await tapOn("row-1-left-1");
+      await frame.locator("rect.mark.picked").first().waitFor();
+      await tapOn("row-1-left-2");
+      await frame.locator("rect.mark.picked").first().waitFor({ state: "detached" });
+      await tapOn("number-4");
+      expect(await stateAt(1)).toEqual({ chosen: 4, values: {}, taken: {} });
+      expect(await frame.locator("rect.mark.chosen").count()).toBe(1);
+    },
+  );
+
+  test(
+    'strikes a take off both sides and fades a supposition off one side, tipping its beam and ringing its "=", on a widget resumed at them',
+    slow,
+    async () => {
+      // The fork's take and suppositions are no tap, so the shares leave its vector out.
+      const scene = fork.scene;
+      const resumed = async (state: object) => {
+        await open(scene, { resume: { state, version: 1 } });
+        return widgetFrame(tab);
+      };
+      let frame = await resumed({
+        chosen: null,
+        values: {},
+        taken: { 1: { square: 1 } },
+        supposed: null,
+      });
+      expect(await frame.locator("g.thing.struck").count()).toBe(2);
+      expect(await frame.locator("path.strike").count()).toBe(2);
+      expect(await frame.locator("rect.mark.break").count()).toBe(0);
+      frame = await resumed({
+        chosen: null,
+        values: {},
+        taken: {},
+        supposed: { take: "square", from: "left", row: 1 },
+      });
+      expect(await frame.locator("g.thing.off").count()).toBe(1);
+      expect(await frame.locator("rect.mark.break").count()).toBe(1);
+      const row = (await parts()).get("row-1-eq") as Box;
+      const mark = await frame.locator("rect.mark.break").boundingBox();
+      expect((mark?.x ?? 0) + (mark?.width ?? 0) / 2).toBeCloseTo(row.x + row.width / 2, 0);
+    },
+  );
+
+  test(
+    "plays rows by keys: the arrows move along the shapes and numbers, Enter taps, Escape lets a shape go",
+    slow,
+    async () => {
+      await open(named("shape-sums-lesson-key.json").scene);
+      const frame = await widgetFrame(tab);
+      await frame.locator("main.balance > svg").focus();
+      await tab.keyboard.press("ArrowRight");
+      expect(await status()).toBe("yellow star");
+      await tab.keyboard.press("Enter");
+      await frame.locator("rect.mark.picked").first().waitFor();
+      await tab.keyboard.press("Escape");
+      await frame.locator("rect.mark.picked").first().waitFor({ state: "detached" });
+      await tab.keyboard.press("End");
+      expect(await status()).toBe("15");
+      await tab.keyboard.press(" ");
+      expect(await stateAt(1)).toEqual({ chosen: 15, values: {}, taken: {} });
     },
   );
 
@@ -209,6 +312,29 @@ bundleInEngines("balance", (on) => {
         await tapOn("order-1");
         await tapOn("option-bell");
         expect(await stateAt(1)).toEqual({ chosen: null, order: { 1: "bell" } });
+      } finally {
+        await width(wide);
+        await settled(tab);
+      }
+    },
+  );
+
+  test(
+    "lays the rows' sizes of the brief at a phone's width: a shape 28, a row 44, the box's pills 40 by 36",
+    slow,
+    async () => {
+      await open(named("shape-sums-lesson-key.json").scene);
+      const wide = await width("390px");
+      try {
+        await quiet(tab);
+        const at = await parts();
+        expect((at.get("row-1-left-1") as Box).width).toBeCloseTo(28);
+        expect((at.get("row-1") as Box).height).toBeCloseTo(44);
+        expect((at.get("number-4") as Box).width).toBeCloseTo(40);
+        expect((at.get("number-4") as Box).height).toBeCloseTo(36);
+        await tapOn("row-2-left-2");
+        await tapOn("number-4");
+        expect(await stateAt(1)).toEqual({ chosen: null, values: { circle: 4 }, taken: {} });
       } finally {
         await width(wide);
         await settled(tab);

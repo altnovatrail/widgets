@@ -1,7 +1,8 @@
 /* The panel of balance: each balance's stand with its number, its beam and pivot, the strings and
    dishes of its pans, the hairline above the options, the options' pills and words, and the places
-   of the row of the chain with the ">" between them; the marks over them — the option chosen, the
-   thing supposed, a balance that breaks it, the place chosen, a lesson's parts and its next tap, the
+   of the row of the chain with the ">" between them, or rows of shapes and numbers with Pip's box;
+   the marks over them — the option chosen, the thing supposed, a balance or a row's "=" that breaks
+   it, the place or the shape chosen, a lesson's parts and its next tap, the
    tutor's highlights and the keys' cursor — and the solver's showings, in the light theme and the
    dark one, which init and settings choose by data-theme on the root. The things on the pans, in
    the pills and on the places are painted by the shared look of a thing. No font is fetched: the
@@ -121,6 +122,49 @@ body {
 }
 .sign {
   fill: var(--muted);
+}
+/* Rows of shapes and numbers: a row's number at the left, its "+" and "=" as bars, a number and the
+   "?" in figures, the number written in a shape over a halo of the surface so it reads on any
+   colour, the beam and its pivot; an item taken off both sides faded and struck, one supposed
+   taken off faded; and the numbers of Pip's box in their pills. */
+.row-label {
+  fill: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.row-sign {
+  fill: var(--ink);
+}
+.row-figure,
+.row-asked {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.written {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  stroke: var(--surface);
+  stroke-width: 8px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.row-beam,
+.row-pivot {
+  fill: var(--beam);
+}
+.thing.struck,
+.thing.off {
+  opacity: 0.35;
+}
+.strike {
+  fill: var(--muted);
+}
+.box-number {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 /* The marks round a part, each kind at its own distance: the option chosen ringed in blue, the
    thing supposed in violet, dashed, a balance that breaks the supposition in red, the place chosen

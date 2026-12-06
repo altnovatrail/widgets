@@ -4,7 +4,7 @@
 // sample that grows past what it needs.
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
-import { isDrawn, PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
+import { isDrawn, isPlayed, PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
 
 sampleOfEngines<Sampled>(
   new URL("../../kinds/balance/vectors/", import.meta.url),
@@ -104,5 +104,72 @@ describe("what a vector draws", () => {
     expect(read.has("balances one under another")).toBe(true);
     expect(read.has("a thing: card")).toBe(true);
     expect(read.has("a thing: shape")).toBe(true);
+  });
+});
+
+describe("what a vector of rows draws", () => {
+  const rows = {
+    things: { c: { shape: "circle", color: "blue" }, s: { shape: "star", color: "yellow" } },
+    balances: [
+      { left: [{ thing: "c" }, { thing: "s" }], right: [{ number: 11 }], tilt: "level" },
+      { left: [{ thing: "c", count: 2 }], right: [{ number: 8 }], tilt: "level" },
+    ],
+    box: [3, 4, 8, 9],
+    goal: { weight: [{ thing: "s" }, { number: 2 }] },
+  };
+  const st = (chosen: number | null, values: object) => ({ chosen, values, taken: {} });
+
+  test("reads the rows, the box, copies, numbers on a row and beside the things asked, and the goal", () => {
+    const read = things({ scene: rows, start: {}, sequences: [] });
+    expect([...read].sort()).toEqual([
+      "Pip's box",
+      "a number beside the things asked",
+      "a number on a row",
+      "copies on a row",
+      "goal weight",
+      "rows of shapes and numbers",
+      "the row of the ?",
+    ]);
+  });
+
+  test("names the taps played to a state: a number chosen, in place of another and let go, written and rewritten", () => {
+    const read = things({
+      scene: rows,
+      start: {},
+      sequences: [
+        [
+          { move: { choose: 4 }, state: st(4, {}) },
+          { move: { choose: 9 }, state: st(9, {}) },
+          { move: { choose: 9 }, state: st(null, {}) },
+          { move: { swap: { shape: "c", number: 8 } }, state: st(null, { c: 8 }) },
+          { move: { swap: { shape: "c", number: 4 } }, state: st(null, { c: 4 }) },
+          { move: { choose: 5 } },
+        ],
+      ],
+    });
+    for (const tap of [
+      "choose a number",
+      "a number in place of another",
+      "a number let go",
+      "write a number",
+      "write in place of another",
+    ]) {
+      expect(read.has(tap), tap).toBe(true);
+    }
+  });
+
+  test("is nothing where it plays to a state a take or a supposition, which no tap makes", () => {
+    const fork = { ...rows, suppose: true };
+    const take = { move: { take: { thing: "c", row: 2 } }, state: {} };
+    const suppose = { move: { suppose: { take: "c", from: "left", row: 2 } }, state: {} };
+    expect(isPlayed({ scene: fork, sequences: [[take]] })).toBe(false);
+    expect(isPlayed({ scene: fork, sequences: [[suppose]] })).toBe(false);
+    expect(isPlayed({ scene: fork, sequences: [[{ move: take.move }]] })).toBe(true);
+    expect(isPlayed({ scene: fork })).toBe(true);
+    expect(things({ scene: fork, start: {}, sequences: [[take]] }).size).toBe(0);
+    // A tap on a thing's option supposes it on a fork of options, so that supposition is played.
+    expect(
+      isPlayed({ scene, sequences: [[{ move: { suppose: { thing: "kite" } }, state: {} }]] }),
+    ).toBe(true);
   });
 });
