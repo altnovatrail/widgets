@@ -1,13 +1,17 @@
 // What the tutor's handles and a lesson's step show on the flat panel of cells, worked out with no
-// DOM: the showings of a goal of things read off the scene — the cells of its way, numbered in
-// turn, and the cells of its answer, ringed —, the parts a move acts on, by which the solver's best
+// DOM: the showings of a goal read off the scene — the cells of its way, numbered in turn, and the
+// cells of its answer, ringed, of a goal of things and of a strip's end; of a task's options of
+// strips the way of the one named, tried off the goal's witness and never played, and the row of
+// the one that is the answer —, the parts a move acts on, by which the solver's best
 // path is numbered and each move's outcome marked, the tutor's highlights and a lesson's parts,
 // outlined, a run of cells in a row or a column as one, the cells' names, and the solver's lines
 // under the panel. Every mark lies inside its part or on its sides, and none changes a box.
+import { isObject } from "../../cores/json.js";
 import { graphState, type Move, type Scene } from "../../kinds/cells/kind.js";
-import { OPTION, optionPart } from "../../kinds/cells/options.js";
+import { OPTION, type Options, optionPart } from "../../kinds/cells/options.js";
 import { directions } from "../../kinds/cells/path.js";
-import { cellAt, cellName, type State } from "../../kinds/cells/sheet.js";
+import { cellAt, cellName, type Sheet, type State } from "../../kinds/cells/sheet.js";
+import type { StripEndOptions } from "../../kinds/cells/strip.js";
 import { thingPart } from "../../kinds/cells/things.js";
 import type { Answers, Lesson, Stage } from "../../shell/widget.js";
 import { type Box, boxRound } from "../frame.js";
@@ -15,7 +19,8 @@ import { type Drawn, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { allMarks, barLines, type Mark, type Shown, type Tutor } from "../solver.js";
 import { FLAT_SIZES, type FlatLayout } from "./flat.js";
-import { cornerPill, pillFigures } from "./flatCount.js";
+import { cornerPill, pillFigures, pillHolds } from "./flatCount.js";
+import { optionStrips, ROW_PAD } from "./flatOptions.js";
 import { arrowPart, BOX_PART, boxArrowPart, PLAY_PART } from "./flatStrip.js";
 import { type Language, text } from "./text.js";
 
@@ -23,17 +28,30 @@ import { type Language, text } from "./text.js";
 export type Placed = "way" | "answer";
 
 /**
- * What the flat panel keeps of the tutor's showings at a version: the cells of the way of a goal of
- * things, numbered in turn from 1, the cells of its answer, and the solver's answers with the
+ * An option's strip tried: the option, the cell its figure ends on — where it lands, or where it
+ * stops short of its last arrow —, and whether the strip leads to the goal there.
+ */
+export interface Tried {
+  readonly option: string;
+  readonly at: number;
+  readonly fits: boolean;
+}
+
+/**
+ * What the flat panel keeps of the tutor's showings at a version: the cells of the way of a goal,
+ * numbered in turn from 1, and, where the way is that of an option's strip, the option tried; the
+ * cells of the goal's answer, or the option that is the answer; and the solver's answers with the
  * showings asked of them.
  */
 export interface FlatShowing {
   readonly way?: readonly number[];
+  readonly tried?: Tried;
   readonly answer?: readonly number[];
+  readonly key?: string;
   readonly solver?: Tutor<State, Move>;
 }
 
-/** The goals of things, by their names, with the cells each shows as its way and as its answer. */
+/** The goals read off a sheet, by their names, with the cells each shows as its way and as its answer. */
 const PLACES: Readonly<
   Record<string, (options: unknown) => Readonly<Record<Placed, readonly number[]>>>
 > = {
@@ -48,13 +66,53 @@ const PLACES: Readonly<
     const { counted } = options as { readonly counted: readonly number[] };
     return { way: counted, answer: counted };
   },
+  // Each cell the figure reaches, an arrow each, the cell it starts on no step; the answer is the
+  // cell it lands on.
+  strip_end: (options) => {
+    const way = (options as StripEndOptions).strip?.way ?? [];
+    return { way: way.slice(1), answer: way.slice(-1) };
+  },
 };
+
+/**
+ * The way or the answer of a task's options of strips, off the witness the goal told the options
+ * apart by. The way is that of the option named, or of the one that leads to the goal where none
+ * is: each cell its figure reaches, with the cell it ends on and whether it leads to the goal
+ * there — an option tried, which no move plays. The answer is the option that leads to the goal.
+ * It refuses options the panel lays no rows of, whichever is named, and a witness that tells no
+ * way, `no-position`, and an ID no option has, `not-an-option`.
+ */
+function optionShown(
+  scene: Scene,
+  options: Options,
+  shown: Placed,
+  option: unknown,
+): FlatShowing | string {
+  const { answer } = options;
+  if (answer === undefined) return "no-goal";
+  if (optionStrips(scene) === undefined) return "no-position";
+  const id = option ?? answer.id;
+  if (typeof id !== "string" || !options.ids.includes(id)) return "not-an-option";
+  if (shown === "answer") return { key: answer.id };
+  const told: readonly unknown[] = Array.isArray(answer.witness.options)
+    ? answer.witness.options
+    : [];
+  const witness = told.filter(isObject).find((entry) => entry.option === id);
+  const cell = (name: unknown): number | undefined =>
+    typeof name === "string" ? cellAt(scene.sheet, name) : undefined;
+  const at = cell(witness?.at);
+  const left = Array.isArray(witness?.way) ? witness.way.map(cell) : undefined;
+  if (at === undefined || left === undefined) return "no-position";
+  const reached = [...left, at].filter((to) => to !== undefined);
+  if (reached.length <= left.length) return "no-position";
+  return { way: reached.slice(1), tried: { option: id, at, fits: witness?.fits === true } };
+}
 
 /**
  * The cells given with every other cell that holds the thing one of them holds: a thing that lies
  * on several cells is one place, and a tap on any of them chooses it.
  */
-function wholeThings(sheet: Scene["sheet"], cells: readonly number[]): readonly number[] {
+function wholeThings(sheet: Sheet, cells: readonly number[]): readonly number[] {
   const { holds } = sheet;
   if (holds === undefined) return cells;
   const all = new Set<number>();
@@ -68,14 +126,17 @@ function wholeThings(sheet: Scene["sheet"], cells: readonly number[]): readonly 
 }
 
 /**
- * The way or the answer of the scene's goal of things, read off the scene with no search, or why
- * there is none to show: the scene lies on the table, where no thing is drawn, `not-seen-flat`; it
- * has no goal, `no-goal`; its goal asks no thing by where it lies, `no-position`; or the goal
- * names no cell to mark — a way of no step, a count of none —, `nothing-to-show`.
+ * The way or the answer of the scene's goal, read off the scene with no search, or why there is
+ * none to show: the scene lies on the table, where no thing is drawn, `not-seen-flat`; it has no
+ * goal, `no-goal`; its goal asks no thing by where it lies and no strip's end, `no-position`; or
+ * the goal names no cell to mark — a way of no step, a count of none —, `nothing-to-show`. An
+ * option named, whose strip's way is asked, is one of the scene's options, else `not-an-option`.
  */
-export function placeShown(scene: Scene, shown: Placed): FlatShowing | string {
+export function placeShown(scene: Scene, shown: Placed, option?: unknown): FlatShowing | string {
   if (scene.view !== "flat") return "not-seen-flat";
   if (scene.goal === null) return "no-goal";
+  if (scene.options !== undefined) return optionShown(scene, scene.options, shown, option);
+  if (option !== undefined) return "not-an-option";
   const read = PLACES[scene.goal.goal.name];
   if (read === undefined) return "no-position";
   const cells = read(scene.goal.options)[shown];
@@ -85,9 +146,12 @@ export function placeShown(scene: Scene, shown: Placed): FlatShowing | string {
 
 /**
  * The showings of one version together: a way beside an answer, the later of two of a kind in the
- * earlier's place, and every showing asked of the solver's answers.
+ * earlier's place — an option tried going with its way —, and every showing asked of the solver's
+ * answers.
  */
-export function joined(before: FlatShowing, showing: FlatShowing): FlatShowing {
+export function joined(earlier: FlatShowing, showing: FlatShowing): FlatShowing {
+  const { tried: _, ...untried } = earlier;
+  const before = showing.way === undefined ? earlier : untried;
   const [a, b] = [before.solver, showing.solver];
   const solver =
     a === undefined || b === undefined
@@ -120,9 +184,11 @@ export function moveParts(scene: Scene, move: Move): readonly string[] {
 
 /**
  * How far inside its part a ring lies — of a goal's way and answer, and, further in, of the solver,
- * so that the two read beside each other on one cell —, and its corners.
+ * so that the two read beside each other on one cell —, and its corners; and how far inside an
+ * option's row the ring of an option tried or of the answer lies: between the ring of the option
+ * chosen and the frames of the row's arrows.
  */
-export const SHOWN = { inset: 5, solver: 9, r: 4 } as const;
+export const SHOWN = { inset: 5, solver: 9, r: 4, row: ROW_PAD } as const;
 /** The corners of an outline round cells, and how far out of Pip's box its outline stands. */
 export const OUTLINE = { r: 4, box: 3 } as const;
 
@@ -184,6 +250,15 @@ const outline = (look: string, box: Box, r: number): Drawn =>
   rect(look, box.x, box.y, box.width, box.height, r);
 
 /**
+ * The steps of a way that reach one cell as its pill writes them: each, a run by its ends, and,
+ * where they would pass what the pill holds, the first and the last alone.
+ */
+export function stepsSaid(steps: readonly number[], holds: number): string {
+  const said = placesSaid(steps.join(" "));
+  return said.length > holds ? `${steps[0]}…${steps[steps.length - 1]}` : said;
+}
+
+/**
  * The places of a part's moves along the path as its pill writes them: a run of three or more in
  * turn by its ends, as ▶ pressed for each arrow of a strip is, so that the pill keeps to its part.
  */
@@ -227,10 +302,12 @@ function cellsOf(scene: Scene, id: string): readonly number[] {
  * the names are asked; a lesson's parts, dashed, and the tutor's highlights, a cell an outline on
  * its sides, a run of cells in a row or a column one outline; a lesson's next move and the solver's
  * outcomes and best path, each a ring inside its cell, the path's with the places of its moves on a
- * pill, under the way's number where the cell carries one; the way of a goal of things, a ring
- * inside each cell with its number, and its answer, a ring inside its cells. Over what the state
- * lays, the same marks on the strip's parts, ▶ and Pip's box, whose own figures would hide them: an
- * outline on the part's box, Pip's box a little out, and the solver's rings.
+ * pill, under the way's number where the cell carries one; the way of a goal, a ring inside each
+ * cell with the numbers of the steps that reach it, the cell an option's strip ends on off the
+ * goal in the ring of a stop, and the goal's answer, a ring inside its cells. Over what the state lays, the
+ * same marks on the strip's parts, ▶, Pip's box and the options' rows, whose own figures would
+ * hide them: an outline on the part's box, Pip's box a little out, the solver's rings, and the row
+ * of the option tried and of the option that is the answer, ringed as the way and the answer are.
  */
 export function shownFigures(
   scene: Scene,
@@ -296,15 +373,33 @@ export function shownFigures(
   };
   for (const mark of marks) if (!OUTLINED.has(mark.kind)) ring(mark);
   const cell = (at: number): Box | undefined => (sheet.holes.has(at) ? undefined : l.cells[at]);
+  const tried = asked.showing?.tried;
+  const stop = tried === undefined || tried.fits ? undefined : tried.at;
+  // A cell the way reaches more than once carries each of its steps on one pill.
+  const steps = new Map<number, number[]>();
   way.forEach((at, i) => {
-    const box = cell(at);
-    if (box === undefined) return;
-    rings.push(outline("mark way", inside(box, SHOWN.inset), SHOWN.r));
-    rings.push(...pill("way", box, String(i + 1), false));
+    steps.set(at, [...(steps.get(at) ?? []), i + 1]);
   });
+  for (const [at, reached] of steps) {
+    const box = cell(at);
+    if (box === undefined) continue;
+    if (at !== stop) rings.push(outline("mark way", inside(box, SHOWN.inset), SHOWN.r));
+    rings.push(...pill("way", box, stepsSaid(reached, pillHolds(box, size)), false));
+  }
+  const stopped = stop === undefined ? undefined : cell(stop);
+  if (stopped !== undefined) {
+    rings.push(outline("mark stop", inside(stopped, SHOWN.inset), SHOWN.r));
+  }
   for (const at of asked.showing?.answer ?? []) {
     const box = cell(at);
     if (box !== undefined) rings.push(outline("mark answer", inside(box, SHOWN.inset), SHOWN.r));
+  }
+  for (const [look, id] of [
+    ["mark way", tried?.option],
+    ["mark answer", asked.showing?.key],
+  ] as const) {
+    const row = id === undefined ? undefined : boxes.get(optionPart(id));
+    if (row !== undefined) over.push(outline(look, inside(row, SHOWN.row), SHOWN.r));
   }
   return { under: [...names, ...outlines, ...rings], over };
 }

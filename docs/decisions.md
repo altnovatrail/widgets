@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R160.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R161.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -3628,3 +3628,32 @@
 - the step found by the kind from the goal's row alone, the reading refusing nothing — a row of two steps would be read with no error at its place.
 
 — *Consequence:* `kinds/cycle/`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The handles, the showings and the lesson of paths of `cells`
+
+**R160. On a way of the flat panel of `cells` the tutor chooses a task's option by a handle of its own, `option {id}`; `show_way` and `show_answer` read the way and the end of a strip off its goal, and on a task's options of strips the way of an option named — an option tried, off the goal's witness, never played — and the option that is the answer. A strip that a lesson's step shows and does not play says so in the scene, `shown: true` of `strip`: no move does an arrow of it, and the panel lays no ▶ in the room it keeps.**
+
+- **The option's handle** is `option {id}`, of the class `solve`: the kind's tap on an option, played by the rules as the tutor's. With it no move the panel plays lacks a handle.
+- **The way and the end of a strip.** On a goal `strip_end` the way is each cell the figure reaches, numbered by its arrow, the cell it starts on no step; the answer is the cell it lands on. A cell reached more than once carries its numbers on one pill, the first and the last alone where they would pass the cell.
+- **An option tried** is `show_way {option}`: the row of the option named, or of the key's where none is named, ringed in dashes, the cells its figure reaches numbered, and, where the strip does not lead to the goal, the cell its figure ends on ringed in red, by the witness's `at`, `way` and `fits`. It changes no state. `show_answer` rings the row of the option that leads to the goal. A row's ring lies 3 CSS px inside its box.
+- **A strip only shown.** `shown` is optional and only `true`; `{"strip": {}}` is refused `shown` and the solver tries no arrow; beside an empty arrow the scene is refused. The panel lays no ▶ and no part `strip-play`, and lays every arrow, the sheet and its height as it does for the same strip played. It is a minor version of the kind's schema.
+- **The lesson on the test host** lays the key's first three steps on the scene with `shown` and the fourth on the same scene without it.
+
+— *Why:* a handle is the tutor's hand on a move the learner makes, and the tap on an option is such a move with a member of its own, so it has a handle of its own name; under `choose`, the name of the choice of a cell, one handle would take two shapes of arguments. A strip's way and end are read off the goal because the goal already walked the strip when the scene was read, and the lesson asks for them on steps where nothing has been played yet. The squares are numbered by their arrows, the start left out, because the lesson's technique is one square for each arrow and the start is no step: square 3 is where arrow 3 leads, and a count that began on the start would teach the mistake the topic names. Trying an option is a showing because an option's operations are never played: the state holds the option chosen and nothing of a strip's place, and the goal's witness already tells, for each option, where its figure goes, where it stops and why. It is `show_way` with the option named, not a handle more, because what is laid is a way, the same marks as the way of the key's strip, and the tutor's reply reads as it would for one strip. The cell a wrong strip ends on is ringed in red because the lesson's two traps are exactly a strip that stops before a rock and a strip that ends a square short, and a way that merely ends does not tell either from the strip that reaches the goal. The red ring stands on the cell the figure ends on, which the witness names, not on what blocks it: the sheet's edge and a wall are no cell, and a strip that does every arrow is blocked by nothing. The rows' rings lie 3 CSS px in because the ring of the option chosen lies at 1.5 and the frames of the arrows at 5, and on the row's own sides a ring would lie under the tutor's highlight. A strip says in the scene that it is only shown because the brief lays ▶ only where a step plays the strip, and the three steps before it are drawn by pen on the same board with the same arrows: a child who finds ▶ on the first step walks the snail before drawing its way. Only the scene can say it — a step's view names a scene and its moves, nothing of what a panel lays —, and a member of `strip` keeps the strip, its goal and its key as they are, so the tutor's way and end read alike on both scenes. The room of ▶ is kept because the learner's crosses on the arrows stay from step to step, read against the arrows' boxes: a strip centred anew without ▶ would slide every arrow half a cell from under them when the fourth step comes. Beside an empty arrow `shown` is refused because a strip to fill exists to be tried.
+
+— *Rejected:*
+- the tap on an option by `choose {option}` — one handle, two moves and two schemas of arguments;
+- a handle of its own for an option tried — a second name for the marks `show_way` lays;
+- an option tried by playing its strip, the walker moved — a state with a place on each option's strip, and a graph multiplied by options the rules never play;
+- the way numbered from the cell the figure starts on — the start counted as a step, the mistake the topic names;
+- a pill for each time a cell is reached — two numbers in one corner, one over the other;
+- the stop marked on the rock ahead — no cell for the sheet's edge or a wall, and the witness names where the figure stands;
+- the red ring only where a strip is blocked — a strip that ends a square short would read as the one that arrives;
+- a row's ring on the row's sides, or 5 CSS px in — under the highlight, or on the arrows' frames;
+- ▶ on every step that draws the strip — against the brief, and the strip walked before the way is drawn;
+- the first three steps on a scene with no operation, as the lesson of positions lays its cupboard — no strip would be drawn, and its arrows are what the pen crosses out;
+- ▶ left out by a member of a lesson's step — a change of the format and the protocol for what one kind draws, and a task's scene could not say it;
+- no room kept for ▶ on a strip only shown — every arrow moved under the learner's crosses at the step that plays it;
+- `shown` beside an empty arrow — arrows written that nothing can try.
+
+— *Consequence:* `kinds/cells/strip.ts`; `kinds/cells/strip.test.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cells.handles.json`; `kinds/cells/vectors/paths-key-shown.json`; `kinds/cells/vectors/strip-shown-invalid.json`; `drawing/cells/flatShowing.ts`; `drawing/cells/flatCount.ts`; `drawing/cells/flatStrip.ts`; `drawing/cells/flatGesture.ts`; `drawing/cells/handles.ts`; `drawing/cells/sample.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; their tests and `drawing/cells/flat.engines.test.ts`; `template/cells-paths.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.

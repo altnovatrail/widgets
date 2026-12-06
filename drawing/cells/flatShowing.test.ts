@@ -1,5 +1,6 @@
 // What the tutor's handles and a lesson's step show on the flat panel, worked out in Node: the way
-// and the answer of a goal of things read off the scene, and why there is none; the showings of a
+// and the answer of a goal of things and of a strip's end read off the scene, and why there is
+// none; an option's strip tried off the goal's witness and the option that is the answer; the showings of a
 // version together; the parts a move acts on; the runs of cells one outline takes; the figures of
 // the highlights, a lesson's parts, the solver's marks, the way, the answer and the names, each
 // inside its part or on its sides; and the solver's lines, at a state that shows a count too.
@@ -27,6 +28,7 @@ import {
   SHOWN,
   shownFigures,
   shownLines,
+  stepsSaid,
 } from "./flatShowing.ts";
 
 const riddle = named("positions-riddle");
@@ -93,7 +95,8 @@ describe("the showings of a goal of things", () => {
     expect(placeShown(named("positions-birds-between-owl-hen"), "way")).toBe("not-seen-flat");
     const { goal: _, ...open } = written("positions-riddle");
     expect(placeShown(read(open), "answer")).toBe("no-goal");
-    expect(placeShown(named("paths-key"), "way")).toBe("no-position");
+    expect(placeShown(named("paths-fork"), "way")).toBe("no-position");
+    expect(placeShown(key, "way", "a")).toBe("not-an-option");
     const first = read({ ...open, goal: { thing_at: { nth: 1, end: "left" } } });
     expect(placeShown(first, "way")).toBe("nothing-to-show");
     expect(placeShown(first, "answer")).toEqual({ answer: [0] });
@@ -127,6 +130,151 @@ describe("the showings of a goal of things", () => {
     const both = joined(path, { solver: { answers, shows: new Set(["distance"]) } });
     expect(both.solver?.shows).toEqual(new Set(["best_path", "distance"]));
     expect(joined(both, { answer: [4] }).solver).toBe(both.solver);
+    // An option tried goes with its way: a later way takes both, an answer neither.
+    const tried = { way: [9], tried: { option: "b", at: 9, fits: false } };
+    expect(joined(tried, { key: "a" })).toEqual({ ...tried, key: "a" });
+    expect(joined(tried, { way: [1] })).toEqual({ way: [1] });
+  });
+});
+
+describe("the showings of a strip", () => {
+  const strips = named("paths-riddle");
+
+  test("read the cells its figure reaches and the cell it lands on off a goal of its end", () => {
+    // The snail's five arrows: A2, A3, B3, C3 and the tulip on C2. A strip only shown reads alike.
+    for (const scene of [named("paths-key"), named("paths-key-shown")]) {
+      expect(placeShown(scene, "way")).toEqual({ way: [1, 2, 6, 10, 9] });
+      expect(placeShown(scene, "answer")).toEqual({ answer: [9] });
+    }
+  });
+
+  test("try an option's strip off the witness: the cells it reaches, where it lands or stops, and why", () => {
+    // A lands on the gift; B meets the rock on B2 from C2; C stops a square short, on A3.
+    expect(placeShown(strips, "way")).toEqual({
+      way: [4, 0, 1, 2, 3],
+      tried: { option: "a", at: 3, fits: true },
+    });
+    expect(placeShown(strips, "way", "b")).toEqual({
+      way: [9],
+      tried: { option: "b", at: 9, fits: false },
+    });
+    expect(placeShown(strips, "way", "c")).toEqual({
+      way: [4, 0, 1, 2],
+      tried: { option: "c", at: 2, fits: false },
+    });
+    expect(placeShown(strips, "answer")).toEqual({ key: "a" });
+    // A strip whose first arrow cannot be done reaches no cell, and stops where it starts.
+    const given = written("paths-riddle") as { options: { operations: { strip: object } }[] };
+    const off = given.options.map((option, i) =>
+      i === 2
+        ? { ...option, operations: { strip: { ...option.operations.strip, arrows: ["down"] } } }
+        : option,
+    );
+    expect(placeShown(read({ ...given, options: off }), "way", "c")).toEqual({
+      way: [],
+      tried: { option: "c", at: 8, fits: false },
+    });
+  });
+
+  test("say why an option has no way to show", () => {
+    expect(placeShown(strips, "way", "z")).toBe("not-an-option");
+    expect(placeShown(strips, "way", 2)).toBe("not-an-option");
+    const options = strips.options as NonNullable<Scene["options"]>;
+    const { answer: _, ...open } = options;
+    expect(placeShown({ ...strips, options: open }, "answer")).toBe("no-goal");
+    // Options the panel lays no rows of, and a witness that tells no way on the sheet.
+    const bare = { ...strips, options: { ...options, sets: new Map() } };
+    expect(placeShown(bare, "answer")).toBe("no-position");
+    expect(placeShown(bare, "way", "z")).toBe("no-position");
+    const told = (witness: Record<string, unknown>): Scene =>
+      ({ ...strips, options: { ...options, answer: { id: "a", witness } } }) as Scene;
+    expect(placeShown(told({}), "way")).toBe("no-position");
+    expect(placeShown(told({ options: [{ option: "a", fits: true }] }), "way")).toBe("no-position");
+    expect(placeShown(told({ options: [{ option: "a", at: "Z9", way: ["C1"] }] }), "way")).toBe(
+      "no-position",
+    );
+    expect(placeShown(told({ options: [{ option: "a", at: "A4", way: ["Z9"] }] }), "way")).toBe(
+      "no-position",
+    );
+    expect(
+      placeShown(told({ options: [{ option: "a", at: "A4", way: ["C1"] }] }), "answer"),
+    ).toEqual({ key: "a" });
+  });
+
+  test("rings the row of the option tried in dashes and of the answer whole, and the cell a strip stops on", () => {
+    const l = flatLayout(strips, PANEL);
+    const parts = flatParts(strips, stateAfter(strips), l, "en");
+    const row = (id: string): Box => parts.find((p) => p.id === `option-${id}`)?.box as Box;
+    const inRow = (id: string) => ({
+      x: row(id).x + SHOWN.row,
+      y: row(id).y + SHOWN.row,
+      width: row(id).width - 2 * SHOWN.row,
+      height: row(id).height - 2 * SHOWN.row,
+    });
+    const tried = layers(strips, { showing: placeShown(strips, "way", "b") as FlatShowing });
+    expect(boxes(tried.over, "mark way")).toEqual([expect.objectContaining(inRow("b"))]);
+    // The cell B stops on carries its step's number and the ring of a stop in place of the way's.
+    expect(boxes(tried.under, "mark way")).toEqual([]);
+    expect(boxes(tried.under, "mark stop")).toEqual([
+      expect.objectContaining({
+        x: (l.cells[9] as Box).x + SHOWN.inset,
+        y: (l.cells[9] as Box).y + SHOWN.inset,
+      }),
+    ]);
+    expect(labels(tried.under, "way-number")).toEqual(["1"]);
+    const short = layers(strips, { showing: placeShown(strips, "way", "c") as FlatShowing });
+    // C does every arrow and ends a square short: the cell it ends on is ringed as a stop too.
+    expect(boxes(short.under, "mark way")).toHaveLength(3);
+    expect(boxes(short.under, "mark stop")).toEqual([
+      expect.objectContaining({ x: (l.cells[2] as Box).x + SHOWN.inset }),
+    ]);
+    const led = layers(strips, { showing: placeShown(strips, "way") as FlatShowing });
+    expect(boxes(led.under, "mark way")).toHaveLength(5);
+    expect(boxes(led.under, "mark stop")).toEqual([]);
+    expect(labels(short.under, "way-number")).toEqual(["1", "2", "3", "4"]);
+    const both = layers(strips, {
+      showing: joined(
+        placeShown(strips, "way") as FlatShowing,
+        placeShown(strips, "answer") as FlatShowing,
+      ),
+    });
+    expect(boxes(both.over, "mark way")).toEqual([expect.objectContaining(inRow("a"))]);
+    expect(boxes(both.over, "mark answer")).toEqual([expect.objectContaining(inRow("a"))]);
+    for (const drawn of [...tried.over, ...both.over]) {
+      expect(within(drawn as Box, { x: 0, y: 0, width: l.width, height: l.height })).toBe(true);
+    }
+    // An option the panel lays no row of is marked nowhere.
+    expect(
+      layers(strips, { showing: { key: "z", tried: { option: "z", at: 0, fits: true } } }).over,
+    ).toEqual([]);
+  });
+
+  test("writes every step that reaches a cell on the cell's one pill", () => {
+    const there = read({
+      sheet: { rows: 1, cols: 2, things: { nut: { picture: "nut" } }, holds: { A2: "nut" } },
+      view: "flat",
+      operations: { strip: { from: "A1", arrows: ["right", "left", "right"] } },
+      goal: { strip_end: {} },
+    });
+    const showing = placeShown(there, "way") as FlatShowing;
+    expect(showing).toEqual({ way: [1, 0, 1] });
+    const drawn = figures(there, { showing });
+    expect(boxes(drawn, "mark way")).toHaveLength(2);
+    expect(labels(drawn, "way-number")).toEqual(["1 3", "2"]);
+    expect(stepsSaid([1, 3, 4, 5], 9)).toBe("1 3–5");
+    // Back and forth nine times: the steps would pass the pill, which writes their ends.
+    const often = read({
+      sheet: { rows: 1, cols: 2, things: { nut: { picture: "nut" } }, holds: { A1: "nut" } },
+      view: "flat",
+      operations: { strip: { from: "A1", arrows: [{ repeat: 9, arrows: ["right", "left"] }] } },
+      goal: { strip_end: {} },
+    });
+    const many = figures(often, { showing: placeShown(often, "way") as FlatShowing });
+    expect(labels(many, "way-number")).toEqual(["1…17", "2…18"]);
+    const cellsOf = flatLayout(often, PANEL).cells;
+    for (const [i, pill] of boxes(many, "way-pill").entries()) {
+      expect(within(pill, cellsOf[1 - i] as Box)).toBe(true);
+    }
   });
 });
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.23/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.24/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1462,7 +1462,7 @@
           "unevaluatedProperties": false
         },
         "strip": {
-          "description": "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow. A strip with an empty arrow is one to fill: a move puts an arrow of the box on an empty one, and no arrow is done while one is empty.",
+          "description": "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow. A strip with an empty arrow is one to fill: a move puts an arrow of the box on an empty one, and no arrow is done while one is empty. A strip only shown is done by no move.",
           "type": "object",
           "properties": {
             "from": {
@@ -1545,6 +1545,10 @@
               "minItems": 1,
               "maxItems": 4,
               "uniqueItems": true
+            },
+            "shown": {
+              "description": "Only true: the strip is shown for the pen to mark and no move does an arrow of it, so a drawing lays no button that plays it. Never beside an empty arrow, which nobody could then try.",
+              "const": true
             }
           },
           "required": [
@@ -1572,7 +1576,17 @@
             },
             "required": [
               "box"
-            ]
+            ],
+            "not": {
+              "properties": {
+                "shown": {
+                  "description": "A strip to fill that is only shown."
+                }
+              },
+              "required": [
+                "shown"
+              ]
+            }
           },
           "else": {
             "not": {
@@ -3362,7 +3376,7 @@
           "unevaluatedProperties": false
         },
         "strip": {
-          "description": "With no member, do the next arrow of the strip: the figure goes one cell its way, never off the sheet, onto a hole or a stone or across a wall, and not while an arrow is empty. With fill, put an arrow on an empty one.",
+          "description": "With no member, do the next arrow of the strip: the figure goes one cell its way, never off the sheet, onto a hole or a stone or across a wall, not while an arrow is empty, and never on a strip only shown. With fill, put an arrow on an empty one.",
           "type": "object",
           "properties": {
             "fill": {

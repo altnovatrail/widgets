@@ -503,6 +503,58 @@ describe("the goal of where the figure lands", () => {
   });
 });
 
+describe("a strip only shown", () => {
+  const arrows = ["down", "down", "right", "right"];
+
+  test("is read as the strip it is, with its walk, and done by no move", () => {
+    const s = read(scene({ from: "A1", arrows, shown: true }));
+    const options = optionsOf(s);
+    expect(options.shown).toBe(true);
+    expect(options.way).toEqual(optionsOf(read(scene({ from: "A1", arrows }))).way);
+    const state = cells.start(s);
+    expect(state).toEqual({ marks: {}, strip_at: 0 });
+    expect(cells.moves(s, state)).toEqual([]);
+    expect(play(s, state, {})).toBe("shown");
+    expect(play(s, state, { fill: { at: 1, arrow: "up" } })).toBe("given");
+    expect(optionsOf(read(scene({ from: "A1", arrows }))).shown).toBeUndefined();
+  });
+
+  test("keeps the key read off the scene, which no state of it meets", () => {
+    expect(proof(scene({ from: "A1", arrows, shown: true }))).toEqual(
+      proof(scene({ from: "A1", arrows })),
+    );
+    const s = read(scene({ from: "A1", arrows, shown: true }));
+    expect(cells.meets(s, cells.start(s))).toBe(false);
+    // A state from outside that names the strip's end is none of this scene's.
+    expect(cells.meets(s, { marks: {}, strip_at: 4 })).toBe(false);
+    expect(cells.meets(read(scene({ from: "A1", arrows })), { marks: {}, strip_at: 4 })).toBe(true);
+    const to = { strip_to: { thing: "cat" } };
+    expect(cells.meets(read(scene({ from: "A1", arrows }, to)), { marks: {}, strip_at: 4 })).toBe(
+      true,
+    );
+    expect(
+      cells.meets(read(scene({ from: "A1", arrows, shown: true }, to)), { marks: {}, strip_at: 4 }),
+    ).toBe(false);
+    const graph = stateGraph(cells, scene({ from: "A1", arrows, shown: true }), "0");
+    expect(graph.ok && graph.graph.nodes.length).toBe(1);
+  });
+
+  test("is refused where shown is not true, and beside an empty arrow", () => {
+    const at = "/operations/strip/shown";
+    expect(errors(scene({ from: "A1", arrows, shown: false }))).toEqual([
+      { path: at, message: "true, or left out" },
+    ]);
+    expect(
+      errors(scene({ from: "A1", arrows: ["down", null], box: ["down"], shown: true }, null)),
+    ).toEqual([
+      {
+        path: at,
+        message: "a strip only shown beside an empty arrow, which no move could then try",
+      },
+    ]);
+  });
+});
+
 describe("the schema of the kind", () => {
   const schema = JSON.parse(readFileSync(new URL("./cells.schema.json", import.meta.url), "utf8"));
   const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
@@ -520,6 +572,7 @@ describe("the schema of the kind", () => {
         arrows: [{ repeat: 3, arrows: ["up", "right"] }, "right"],
       },
       { from: "A1", figure: { letter: "R" }, arrows: ["right"] },
+      { from: "A1", arrows: ["down"], shown: true },
     ]) {
       expect(sceneValid(scene(options)), JSON.stringify(options)).toBe(true);
     }
@@ -535,6 +588,8 @@ describe("the schema of the kind", () => {
       { from: "A1", arrows: [{ repeat: 2, arrows: ["up"], color: "red" }] },
       { from: "A1", figure: { picture: "bee", faces: "us" }, arrows: ["up"] },
       { from: "A1", arrows: ["up"], color: "red" },
+      { from: "A1", arrows: ["up"], shown: false },
+      { from: "A1", arrows: ["up", null], box: ["up"], shown: true },
     ]) {
       expect(sceneValid(scene(options)), JSON.stringify(options)).toBe(false);
     }

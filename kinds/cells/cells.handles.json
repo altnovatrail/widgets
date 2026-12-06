@@ -405,10 +405,29 @@
     },
     {
       "name": "strip",
-      "description": "Do the strip's next arrow, as the learner's tap on the part strip-play does: the figure goes one cell that way. Only where the scene has a strip; refused while an arrow of the strip is still empty, once every arrow is done, and where the next arrow leads off the sheet, onto a hole or a stone, or through a wall. The learner can undo it.",
+      "description": "Do the strip's next arrow, as the learner's tap on the part strip-play does: the figure goes one cell that way. Only where the scene has a strip; refused on a strip only shown, which has no strip-play, while an arrow of the strip is still empty, once every arrow is done, and where the next arrow leads off the sheet, onto a hole or a stone, or through a wall. The learner can undo it.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "option",
+      "description": "Choose an option of the task, as the learner's tap on its row does, the answer to which of the options leads to the goal: the row chosen is ringed, another takes its place, and the option chosen again is let go. It plays no option's strip: show_way tries one. Only where the scene has options; refused on an ID no option has. The learner can undo it.",
+      "inputSchema": {
+        "description": "The option to choose.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The option's ID, as its part option-<id> names it.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["id"],
         "unevaluatedProperties": false
       },
       "class": "solve"
@@ -455,17 +474,25 @@
     },
     {
       "name": "show_way",
-      "description": "Show how the scene's goal finds its thing, on a sheet seen from above: a green ring with 1, 2, … in turn on the thing the statement starts from and on each cell a step leaves, on the two things the answer lies between, on the things counted before the n-th from an end, or on the things whose row and column meet; on a goal that counts things, on each thing counted, in the order of the count. The thing asked itself is not marked: show_answer rings it. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, where the goal names no cell on the way — a cell named outright, the first from an end, a count of none —, and on a sheet that lies on the table.",
+      "description": "Show how the scene's goal finds its answer, on a sheet seen from above: a green ring with 1, 2, … in turn on the thing the statement starts from and on each cell a step leaves, on the two things the answer lies between, on the things counted before the n-th from an end, on the things whose row and column meet, or on each thing a goal counts; on a strip, on each cell its figure reaches, by its arrow's number. On a task's options of strips it tries one without playing it: the row of the option named — of the one that leads to the goal where none is — is ringed in dashes, the cells its figure reaches are numbered, and the cell a strip that misses the goal ends on is ringed in red. The answer is not marked: show_answer rings it. It chooses nothing, and stays until clear, your next reply or the next move. Refused with no goal, on a goal that asks no thing by where it lies and no strip's end, or that names no cell on the way, on an option the scene lacks, and on a sheet on the table.",
       "inputSchema": {
-        "description": "No arguments.",
+        "description": "The option whose strip to try, on a task's options of strips; nothing else.",
         "type": "object",
+        "properties": {
+          "option": {
+            "description": "The option's ID, as its part option-<id> names it; left out, the option that leads to the goal.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
         "unevaluatedProperties": false
       },
       "class": "solve"
     },
     {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, where the count is none, and on a sheet that lies on the table.",
+      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal that asks where a strip's figure lands, in the cell it lands on; on a task's options of strips, round the row of the option that leads to the goal. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies and no strip's end, where the count is none, and on a sheet that lies on the table.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

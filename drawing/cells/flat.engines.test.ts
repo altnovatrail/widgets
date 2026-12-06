@@ -7,7 +7,10 @@
 // line —; a count from an end by its handle and by a lesson's fork; the settings; the brief's sizes
 // on a phone's panel; a way — a strip of a task's options chosen by a tap on its row, the walker
 // stepped by taps on cells, the walls of rooms, a strip with a frame walked by ▶, and their sizes
-// on a phone's panel —; and a lesson's segment whose views lay the flat panel and the table in turn.
+// on a phone's panel —; what the tutor shows of a way — a frame's arrow, ▶ and an option's row
+// outlined, a strip's way and end, an option chosen by its handle, its strip tried and the answer's
+// row ringed —; a strip only shown, with no ▶ in the room it keeps; and a lesson's segment whose
+// views lay the flat panel and the table in turn.
 // The scene vectors themselves are played by the files of their shares. Every message the widget
 // sends is held to the protocol by the test host. The engines are those the environment's ENGINES
 // names, all three without it.
@@ -90,8 +93,11 @@ bundleInEngines("cells", (on) => {
       if (!read.ok) throw new Error(`${file} is no scene`);
       const at = await parts();
       const aimed = targets(read.scene, flatLayout(read.scene, PLAYED_AT));
-      // A count from an end is the one move no tap makes: a scene that plays it alone has no target.
-      const tapped = Object.keys(vector.scene.operations).filter((op) => op !== "count_from");
+      // A count from an end is the one move no tap makes, and a strip only shown has no move at
+      // all: a scene that plays either alone has no target.
+      const tapped = Object.entries(vector.scene.operations).filter(
+        ([op, set]) => op !== "count_from" && (set as { shown?: boolean }).shown !== true,
+      );
       const offered = read.scene.options?.ids ?? [];
       expect(aimed.length > 0, file).toBe(tapped.length + offered.length > 0);
       for (const t of aimed) {
@@ -523,6 +529,89 @@ bundleInEngines("cells", (on) => {
       await tapOn("A2");
       expect(await stateAt(1)).toEqual({ marks: {}, step_at: "A2" });
       await walkerOn("A2");
+    },
+  );
+
+  test(
+    "outlines a frame's arrow, ▶ and an option's row, shows a strip's way and end, chooses an option by its handle, tries its strip and rings the answer's row, no box moved",
+    slow,
+    async () => {
+      const done = (version: number) => ({ result: { outcome: "done", version } });
+      // An outline or a ring lies on its part's sides, or a few pixels inside them.
+      const on = (mark: Box | null, part: Box | undefined, inset: number) => {
+        expect(mark).not.toBeNull();
+        expect(Math.abs((mark?.x ?? 0) - ((part?.x ?? 0) + inset))).toBeLessThanOrEqual(2);
+        expect(Math.abs((mark?.y ?? 0) - ((part?.y ?? 0) + inset))).toBeLessThanOrEqual(2);
+        expect(Math.abs((mark?.width ?? 0) - ((part?.width ?? 0) - 2 * inset))).toBeLessThanOrEqual(
+          4,
+        );
+      };
+      await open(named("paths-robot-frame-three-times.json").scene);
+      let frame = await widgetFrame(tab);
+      let at = await parts();
+      const robot = { parts: ["arrow-1-2", "strip-play"] };
+      expect(await call("highlight", robot, 0, 1)).toMatchObject(done(0));
+      await frame.locator("rect.mark.highlight").first().waitFor();
+      expect(await frame.locator("rect.mark.highlight").count()).toBe(2);
+      on(await frame.locator("rect.mark.highlight").first().boundingBox(), at.get("arrow-1-2"), 0);
+      // The robot's seven arrows reach seven cells, numbered by their arrows; it lands on the last.
+      expect(await call("show_way", {}, 0, 1)).toMatchObject(done(0));
+      expect(await call("show_answer", {}, 0, 1)).toMatchObject(done(0));
+      await frame.locator("rect.mark.answer").waitFor();
+      expect(await frame.locator("rect.mark.way").count()).toBe(7);
+      expect(await frame.locator("text.way-number").allTextContents()).toEqual(
+        [1, 2, 3, 4, 5, 6, 7].map(String),
+      );
+      on(await frame.locator("rect.mark.answer").boundingBox(), at.get("B5"), 5);
+      await quiet(tab);
+      expect(await parts()).toEqual(at);
+
+      await open(named("paths-riddle.json").scene);
+      frame = await widgetFrame(tab);
+      at = await parts();
+      expect(await call("highlight", { parts: ["option-c"] }, 0, 1)).toMatchObject(done(0));
+      await frame.locator("rect.mark.highlight").waitFor();
+      on(await frame.locator("rect.mark.highlight").boundingBox(), at.get("option-c"), 0);
+      expect(await call("option", { id: "b" }, 0, 2)).toMatchObject(done(1));
+      expect(await stateAt(1)).toEqual({ marks: {}, option: "b" });
+      await frame.locator("rect.flat-chosen").waitFor();
+      // B tried: its row in dashes, the one cell it reaches numbered and ringed as its stop; then
+      // the answer, A's row. The trying chooses nothing: B stays the option chosen.
+      expect(await call("show_way", { option: "b" }, 1, 3)).toMatchObject(done(1));
+      expect(await call("show_answer", {}, 1, 3)).toMatchObject(done(1));
+      await frame.locator("rect.mark.answer").waitFor();
+      on(await frame.locator("rect.mark.way").boundingBox(), at.get("option-b"), 3);
+      on(await frame.locator("rect.mark.stop").boundingBox(), at.get("C2"), 5);
+      expect(await frame.locator("text.way-number").allTextContents()).toEqual(["1"]);
+      on(await frame.locator("rect.mark.answer").boundingBox(), at.get("option-a"), 3);
+      expect(await call("show_way", { option: "z" }, 1, 3)).toMatchObject({
+        result: { outcome: "refused", reason: "not-an-option" },
+      });
+      await quiet(tab);
+      expect(await parts()).toEqual(at);
+      expect(await sent("state")).toHaveLength(1);
+    },
+  );
+
+  test(
+    "lays a strip only shown with no ▶ in the room it keeps, each arrow where the strip played has it, and refuses to play it",
+    slow,
+    async () => {
+      const first = await open(named("paths-key.json").scene);
+      const played = await parts();
+      const ready = await open(named("paths-key-shown.json").scene);
+      expect(ready.result?.size).toEqual(first.result?.size);
+      const shown = await parts();
+      expect(shown.has("strip-play")).toBe(false);
+      expect(shown.size).toBe(played.size - 1);
+      for (const [id, box] of shown) expect(played.get(id), id).toEqual(box);
+      const frame = await widgetFrame(tab);
+      expect(await frame.locator("g.strip-play").count()).toBe(0);
+      expect(await frame.locator("g.strip-arrow").count()).toBe(5);
+      expect(await call("strip", {}, 0, 1)).toMatchObject({
+        result: { outcome: "refused", reason: "shown" },
+      });
+      expect(await sent("state")).toHaveLength(0);
     },
   );
 

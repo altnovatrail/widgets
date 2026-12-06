@@ -3,7 +3,8 @@
 // laid as a line's box is; the frame of each arrow's cell, dashed where the learner writes the
 // arrow, a frame's bracket round its arrows with its count, and the arrows the scene gives; what a
 // state lays — the arrows put, and ▶ faded while it would play nothing —; where its figure stands;
-// and the strip's parts. The state changes no box here, so a tap moves nothing. A row of items is
+// and the strip's parts. A strip only shown has no ▶ and keeps its room, so that its arrows lie
+// where they do once a lesson's step plays the strip. The state changes no box here, so a tap moves nothing. A row of items is
 // laid and drawn here for the strips of a task's options too, flatOptions.ts.
 import type { Scene } from "../../kinds/cells/kind.js";
 import type { Direction } from "../../kinds/cells/path.js";
@@ -62,8 +63,10 @@ export interface LaidItem {
 
 export interface StripLaid {
   readonly items: readonly LaidItem[];
-  /** ▶, as large as an arrow's cell. */
+  /** ▶, as large as an arrow's cell: its room alone on a strip only shown. */
   readonly play: Box;
+  /** Whether ▶ is laid in its room: never on a strip only shown, which no tap plays. */
+  readonly plays: boolean;
   /** Pip's box of arrows, where the strip has an arrow to fill. */
   readonly box: BoxLaid | null;
   /** Where the strip's room ends. */
@@ -168,7 +171,13 @@ export function stripLayout(
   const line = placed[placed.length - 1]?.line ?? 0;
   const under = top + (line + 1) * arrow + line * LINE_GAP;
   const box = options.box === undefined ? null : boxLayout(options.box.length, width, under);
-  return { items, play: boxes[boxes.length - 1] as Box, box, bottom: box?.bottom ?? under };
+  return {
+    items,
+    play: boxes[boxes.length - 1] as Box,
+    plays: options.shown !== true,
+    box,
+    bottom: box?.bottom ?? under,
+  };
 }
 
 // An arrow that points up in the square of 100 by 100, and each direction's turn of its points.
@@ -284,12 +293,12 @@ export interface StripAt {
 
 /**
  * Where a state stands on the strip. The figure stands on the cell it starts on while an arrow is
- * empty, and on a place the rules never reach; ▶ has nothing to play there, nor once every arrow
- * is done.
+ * empty, on a place the rules never reach, and on a strip only shown, whatever place a state from
+ * outside names; ▶ has nothing to play there, nor once every arrow is done.
  */
 export function stripAt(sheet: Sheet, options: StripOptions, state: State): StripAt {
   const put = stripFilled(options, state);
-  const walk = stripWalk(sheet, options, state);
+  const walk = options.shown ? undefined : stripWalk(sheet, options, state);
   const at = walk === undefined ? undefined : placeOn(walk, state);
   if (walk === undefined || at === undefined) return { cell: options.from, ready: false, put };
   return { cell: walk.way[at] as number, ready: at < walk.arrows.length, put };
@@ -297,7 +306,7 @@ export function stripAt(sheet: Sheet, options: StripOptions, state: State): Stri
 
 /**
  * What a state lays of the strip, back to front: the arrows put on its empty ones, and ▶, faded
- * while it would play nothing.
+ * while it would play nothing, and none on a strip only shown.
  */
 export function stripShown(at: StripAt, laid: StripLaid): readonly Stamp[] {
   const put = [...at.put].flatMap(([place, arrow]) => {
@@ -309,12 +318,12 @@ export function stripShown(at: StripAt, laid: StripLaid): readonly Stamp[] {
     box: laid.play,
     figures: [circle("button", 50, 50, 44), path("sign", "M40 30 L74 50 L40 70 Z")],
   };
-  return [...put, play];
+  return laid.plays ? [...put, play] : put;
 }
 
 /**
  * The strip's parts in their order: each item of the strip, a frame followed by each of its
- * arrows, then ▶, Pip's box and its arrows. An arrow's label says its place and what the scene
+ * arrows, then ▶ where the strip is played, Pip's box and its arrows. An arrow's label says its place and what the scene
  * gives there; its look, where the arrow is the learner's to write, the arrow the state put there
  * or that it is empty. An arrow of a frame is a part by the frame's place and its own, its box its
  * own cell.
@@ -360,9 +369,8 @@ export function stripParts(
             box: laid.box?.cells[i] as Box,
           })),
         ];
-  return [
-    ...arrows,
-    { id: PLAY_PART, label: w.play, look: at.ready ? "" : w.idle, box: laid.play },
-    ...box,
-  ];
+  const play: StagePart[] = laid.plays
+    ? [{ id: PLAY_PART, label: w.play, look: at.ready ? "" : w.idle, box: laid.play }]
+    : [];
+  return [...arrows, ...play, ...box];
 }

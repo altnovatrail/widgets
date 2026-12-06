@@ -1,0 +1,84 @@
+{
+  "description": "The key of the lesson of paths for its first three steps, by spec's brief draft/lesson-paths/: the sheet and the strip of paths-key, the strip only shown, so that the learner draws the snail's way and crosses each arrow out before anything plays it. No move does an arrow: the next arrow is refused, a fill finds no empty arrow, the state stays the start, and the key is still the tulip, read off the scene.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "things": {
+        "clover": {
+          "picture": "clover"
+        },
+        "tulip": {
+          "picture": "tulip"
+        },
+        "rose": {
+          "picture": "rose"
+        },
+        "sunflower": {
+          "picture": "sunflower"
+        },
+        "cactus": {
+          "picture": "cactus"
+        }
+      },
+      "holds": {
+        "C1": "clover",
+        "C2": "tulip",
+        "C3": "rose",
+        "B2": "sunflower",
+        "A4": "cactus"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "figure": {
+          "picture": "snail"
+        },
+        "arrows": ["right", "right", "down", "down", "left"],
+        "shown": true
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "shown"
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 1,
+              "arrow": "up"
+            }
+          }
+        },
+        "refused": "given"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-tulip"],
+    "asks": "parts",
+    "witness": {
+      "at": "C2",
+      "way": ["A1", "A2", "A3", "B3", "C3"]
+    }
+  }
+}

@@ -236,7 +236,9 @@ body {
    highlight, an outline in its violet on the part's sides, a lesson's part the same dashed; inside
    the part, a lesson's next move in amber, the solver's best path in violet with the places of its
    moves on a pill, each move's outcome in its colour, and in the solver's green the way of a goal
-   of things, dashed, with its numbers, and its answer, whole. */
+   of things or of a strip, dashed, with its numbers, and its answer, whole — on a task's options
+   the row of the option tried and of the answer the same —, and in red the cell an option's strip
+   stops short on. */
 .mark {
   fill: none;
   pointer-events: none;
@@ -279,6 +281,10 @@ body {
 }
 .mark.answer {
   stroke: var(--green);
+  stroke-width: 3px;
+}
+.mark.stop {
+  stroke: var(--red);
   stroke-width: 3px;
 }
 .way-pill {

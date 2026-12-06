@@ -9,7 +9,7 @@ import type { Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import type { StripOptions } from "../../kinds/cells/strip.ts";
 import { bounds } from "../line/shapes.ts";
-import { flat, middle, PANEL, read, stateAfter, within } from "./flat.fixture.ts";
+import { flat, middle, named, PANEL, read, stateAfter, within } from "./flat.fixture.ts";
 import { FLAT_SIZES, flatLayout } from "./flat.ts";
 import {
   arrowFigure,
@@ -355,6 +355,36 @@ describe("what a state lays of the strip", () => {
   test("lays no arrow where the strip has no such place", () => {
     const at = { cell: 99, ready: true, put: new Map([[9, "up" as const]]) };
     expect(stripShown(at, laid).map((s) => s.look)).toEqual(["strip-play"]);
+  });
+});
+
+describe("a strip only shown", () => {
+  const played = named("paths-key");
+  const shown = named("paths-key-shown");
+
+  test("keeps the room of ▶ and lays none, so its arrows lie where the strip played has them", () => {
+    for (const width of [PANEL, 640]) {
+      const [a, b] = [flatLayout(played, width), flatLayout(shown, width)];
+      expect(a.strip?.plays).toBe(true);
+      expect(b.strip?.plays).toBe(false);
+      expect({ ...b.strip, plays: true }).toEqual(a.strip);
+      expect(b.cells).toEqual(a.cells);
+      expect(b.height).toBe(a.height);
+    }
+    const options = optionsOf(shown);
+    const laid = flatLayout(shown, PANEL).strip;
+    if (laid === null) throw new Error("the strip shown");
+    const at = stripAt(shown.sheet, options, stateAfter(shown));
+    expect(stripShown(at, laid)).toEqual([]);
+    // A state from outside that names a place leaves the figure on the cell it starts on.
+    expect(stripAt(shown.sheet, options, { marks: {}, strip_at: 5 })).toMatchObject({
+      cell: options.from,
+      ready: false,
+    });
+    expect(stripAt(played.sheet, optionsOf(played), { marks: {}, strip_at: 5 }).cell).toBe(9);
+    expect(stripParts(options, at, laid, "en").map((p) => p.id)).toEqual(
+      [1, 2, 3, 4, 5].map((n) => `arrow-${n}`),
+    );
   });
 });
 

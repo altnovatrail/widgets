@@ -38,7 +38,7 @@ export type Target = { readonly id: string; readonly box: Box } & (
  * What a tap may land on, in the keys' order, which is the order they lie in: the cells that hold
  * a thing, in reading order, where the scene plays choose, or, where it steps a piece and plays no
  * choose, every cell but a hole; then, where it plays a strip, the arrows the learner writes, ▶,
- * and the arrows of Pip's box; then the rows of the options.
+ * and the arrows of Pip's box, ▶ never on a strip only shown; then the rows of the options.
  */
 export function targets(scene: Scene, l: FlatLayout): readonly Target[] {
   const { sheet } = scene;
@@ -71,7 +71,8 @@ export function targets(scene: Scene, l: FlatLayout): readonly Target[] {
     const box = laid.box?.cells[i];
     return box === undefined ? [] : [{ id: boxArrowPart(arrow), box, boxed: arrow }];
   });
-  return [...cells, ...written, { id: PLAY_PART, box: laid.play, play: true }, ...boxed, ...rows];
+  const play: Target[] = laid.plays ? [{ id: PLAY_PART, box: laid.play, play: true }] : [];
+  return [...cells, ...written, ...play, ...boxed, ...rows];
 }
 
 const inside = (p: Point, b: Box): boolean =>

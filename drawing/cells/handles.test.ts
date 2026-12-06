@@ -1,15 +1,17 @@
 // The handles of cells through the shell, in Node with a drawing that lays nothing: the file keeps
 // the schema of handles and leads with the shell's own; a handle plays each operation's moves as
 // the rules do, every scene vector's moves among them; the solver's showings reach the drawing, at
-// a state that shows a count too; the way and the answer of a goal of things are read off a scene
-// seen flat, and refused on the table, as the eye's turn is on the flat panel; and on a task's
-// scene in child mode every handle of the class solve is refused.
+// a state that shows a count too; the way and the answer of a goal of things and of a strip's end
+// are read off a scene seen flat, and refused on the table, as the eye's turn is on the flat panel;
+// a task's option is chosen by its handle and its strip tried by the way's; and on a task's scene
+// in child mode every handle of the class solve is refused.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { canonicalKey } from "../../cores/key.ts";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/cells/cells.handles.json" with { type: "json" };
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
+import { OPTION } from "../../kinds/cells/options.ts";
 import { registry } from "../../kinds/cells/registry.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { Handles } from "../../shell/handles.ts";
@@ -92,6 +94,8 @@ async function opened(params: Record<string, unknown>) {
 // The handle that plays a move, and its arguments.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const [operation] = Object.keys(move) as [string];
+  // The tap on a task's option names it by its ID alone.
+  if (operation === OPTION) return { name: "option", args: { id: move[operation] as Json } };
   const inner = move[operation] as { readonly [name: string]: Json };
   const parts = Object.keys(inner);
   // The strip's next arrow is the handle of its name, an arrow put the handle of its part.
@@ -105,7 +109,7 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
 }
 
 // The vectors the drawing draws whose moves all have handles: those of a move played by a tap
-// alone so far, as the tap on a task's option, are left out.
+// alone would be left out, and none is.
 const vectors = vectorsWithStart<Scene, State, Move>(
   new URL("../../kinds/cells/vectors/", import.meta.url),
 ).filter(({ vector }) => isDrawn(vector) && isHandled(vector));
@@ -121,8 +125,13 @@ fileOfHandles(
 );
 
 describe("the arguments of the handles of cells", () => {
-  test("names a cell, a line and a side by the patterns of the kind's schema", () => {
-    const defs = kindSchema.$defs as { cell: { pattern: string }; side: { pattern: string } };
+  test("names a cell, a line, a side and an option by the patterns of the kind's schema", () => {
+    const defs = kindSchema.$defs as {
+      cell: { pattern: string };
+      side: { pattern: string };
+      option: { properties: { id: { pattern: string } } };
+    };
+    const option = defs.option.properties.id.pattern;
     const line = JSON.stringify(kindSchema).match(/"pattern":"(\^\[vh\][^"]*)"/)?.[1];
     const patterns = new Set<string>();
     const walk = (node: unknown): void => {
@@ -133,7 +142,9 @@ describe("the arguments of the handles of cells", () => {
       }
     };
     for (const handle of cellsHandles) walk(handle.inputSchema);
-    expect([...patterns].sort()).toEqual([defs.cell.pattern, line, defs.side.pattern].sort());
+    expect([...patterns].sort()).toEqual(
+      [defs.cell.pattern, line, defs.side.pattern, option].sort(),
+    );
   });
 
   test("has a handle for the moves of every operation of the registry", () => {
@@ -149,8 +160,8 @@ describe("the arguments of the handles of cells", () => {
     const moveHandles = cellsHandles.filter(
       (handle) => handle.class === "solve" && !handle.name.startsWith("show_"),
     );
-    // The tap on a task's option waits for its handle.
-    expect(UNHANDLED).toEqual(["option"]);
+    // Every move the drawing plays has its handle, the tap on a task's option the last of them.
+    expect(UNHANDLED).toEqual([]);
     expect(moveHandles.map((handle) => handle.name)).toEqual([
       ...operations.filter(
         (name) =>
@@ -163,6 +174,7 @@ describe("the arguments of the handles of cells", () => {
       "paper_punch",
       "strip_fill",
       "strip",
+      "option",
     ]);
   });
 });
@@ -194,6 +206,7 @@ describe("the handles of cells through the shell", () => {
       choose: { cell: "A1" },
       count_from: { end: "left" },
       strip_fill: { at: 1, arrow: "up" },
+      option: { id: "a" },
       turn_camera: { place: "above" },
     };
     for (const handle of cellsHandles) {
@@ -235,7 +248,7 @@ describe("the handles of cells through the shell", () => {
     // No goal, a goal that asks no thing by where it lies, and a goal that names no cell to mark.
     const { goal: _, ...open } = riddle as unknown as Record<string, unknown>;
     expect(await shown(open, "show_way")).toBe("no-goal");
-    expect(await shown(vector("paths-key.json").scene, "show_answer")).toBe("no-position");
+    expect(await shown(vector("paths-fork.json").scene, "show_answer")).toBe("no-position");
     const first = { ...open, goal: { thing_at: { nth: 1, end: "left" } } };
     expect(await shown(first, "show_way")).toBe("nothing-to-show");
     expect(await shown(first, "show_answer")).toEqual([{ showing: { answer: [0] }, version: 0 }]);
@@ -282,6 +295,78 @@ describe("the handles of cells through the shell", () => {
       outcome: "refused",
       reason: "op-not-in-scene",
     });
+  });
+
+  test("show the way and the end of a strip, and refuse to play a strip only shown", async () => {
+    for (const name of ["paths-key.json", "paths-key-shown.json"]) {
+      const key = await opened({ scene: vector(name).scene as unknown as Json });
+      expect(await key.call("show_way", {}, 0), name).toMatchObject({ outcome: "done" });
+      expect(await key.call("show_answer", {}, 0), name).toMatchObject({ outcome: "done" });
+      // The snail's five arrows, A2, A3, B3, C3 and C2, and the tulip it lands on.
+      expect(key.stand().shown, name).toEqual([
+        { showing: { way: [1, 2, 6, 10, 9] }, version: 0 },
+        { showing: { answer: [9] }, version: 0 },
+      ]);
+      expect(await key.call("show_way", { option: "a" }, 0), name).toMatchObject({
+        outcome: "refused",
+        reason: "not-an-option",
+      });
+    }
+    const shownOnly = await opened({
+      scene: vector("paths-key-shown.json").scene as unknown as Json,
+    });
+    expect(await shownOnly.call("strip", {}, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "shown",
+    });
+  });
+
+  test("choose a task's option, try each option's strip off the witness and ring the answer", async () => {
+    const riddle = await opened({ scene: vector("paths-riddle.json").scene as unknown as Json });
+    expect(await riddle.call("option", { id: "b" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { marks: {}, option: "b" },
+    });
+    expect(await riddle.call("option", { id: "z" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "not-an-option",
+    });
+    expect(await riddle.call("option", { id: "B" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    // B stops on C2 before the rock; with no option named the way is the key's, A's; the trying
+    // chooses nothing.
+    expect(await riddle.call("show_way", { option: "b" }, 1)).toMatchObject({
+      outcome: "done",
+      version: 1,
+    });
+    expect(await riddle.call("show_way", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(await riddle.call("show_answer", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(riddle.stand().shown.map((s) => s.showing)).toEqual([
+      { way: [9], tried: { option: "b", at: 9, fits: false } },
+      { way: [4, 0, 1, 2, 3], tried: { option: "a", at: 3, fits: true } },
+      { key: "a" },
+    ]);
+    expect(await riddle.call("show_way", { option: "z" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "not-an-option",
+    });
+    expect(await riddle.call("show_answer", { option: "b" }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    // The fork's piece is stepped by its handle, and the best path leads on from where it stands.
+    const fork = await opened({ scene: vector("paths-fork.json").scene as unknown as Json });
+    expect(await fork.call("step", { to: "C1" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { marks: {}, step_at: "C1" },
+    });
+    expect(await fork.call("show_best_path", {}, 1)).toMatchObject({ outcome: "done" });
+    const answers = fork.stand().solved[0]?.answers as Answers<State, Move>;
+    expect(answers.distance).toBe(5);
+    expect(answers.best.map((stage) => stage.move)).toHaveLength(5);
+    expect(answers.best[0]?.move).toEqual({ step: { to: "B1" } });
   });
 
   test("show the solver's answers at a state that shows a count, as at the state without it", async () => {

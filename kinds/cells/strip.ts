@@ -10,6 +10,8 @@
 // A strip may leave arrows empty for the learner to write, beside Pip's box of arrows: a fill puts
 // an arrow of the box on an empty one, in place of the one put there before, and the figure back on
 // the cell it starts on; the state keeps the arrows put, and no arrow is done while one is empty.
+// A strip only shown is one a lesson's step lays for the pen: it is read, walked and asked by a goal
+// as any, and no move does an arrow of it.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import type { Goal, Operation, Schema } from "./operation.js";
@@ -76,6 +78,11 @@ export interface StripOptions extends Walk {
    * strip has an empty arrow, and only there.
    */
   readonly box?: readonly Direction[];
+  /**
+   * Whether the strip is only shown, for the pen to mark its arrows: no move does an arrow, and a
+   * drawing lays no button to play it.
+   */
+  readonly shown?: true;
 }
 
 function refuse(reason: string): Played<State> {
@@ -214,7 +221,7 @@ export const strip: Operation<StripOptions> = {
   schema: {
     options: {
       description:
-        "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow. A strip with an empty arrow is one to fill: a move puts an arrow of the box on an empty one, and no arrow is done while one is empty.",
+        "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow. A strip with an empty arrow is one to fill: a move puts an arrow of the box on an empty one, and no arrow is done while one is empty. A strip only shown is done by no move.",
       type: "object",
       properties: {
         from: {
@@ -271,6 +278,11 @@ export const strip: Operation<StripOptions> = {
           maxItems: directions.length,
           uniqueItems: true,
         },
+        shown: {
+          description:
+            "Only true: the strip is shown for the pen to mark and no move does an arrow of it, so a drawing lays no button that plays it. Never beside an empty arrow, which nobody could then try.",
+          const: true,
+        },
       },
       required: ["from", "arrows"],
       // The box stands beside an empty arrow and nowhere else, as the reading has it.
@@ -284,6 +296,10 @@ export const strip: Operation<StripOptions> = {
       then: {
         properties: { box: { description: "The box an empty arrow is filled from." } },
         required: ["box"],
+        not: {
+          properties: { shown: { description: "A strip to fill that is only shown." } },
+          required: ["shown"],
+        },
       },
       else: {
         not: {
@@ -295,7 +311,7 @@ export const strip: Operation<StripOptions> = {
     },
     move: {
       description:
-        "With no member, do the next arrow of the strip: the figure goes one cell its way, never off the sheet, onto a hole or a stone or across a wall, and not while an arrow is empty. With fill, put an arrow on an empty one.",
+        "With no member, do the next arrow of the strip: the figure goes one cell its way, never off the sheet, onto a hole or a stone or across a wall, not while an arrow is empty, and never on a strip only shown. With fill, put an arrow on an empty one.",
       type: "object",
       properties: {
         fill: {
@@ -351,7 +367,7 @@ export const strip: Operation<StripOptions> = {
 
   read(value, sheet, path, errors) {
     const before = errors.length;
-    const o = object(value, path, errors, ["from", "arrows"], ["figure", "box"]);
+    const o = object(value, path, errors, ["from", "arrows"], ["figure", "box", "shown"]);
     if (o === undefined) return undefined;
     const from = readCell(sheet, o.from, pointer(path, "from"), errors);
     if (from !== undefined && sheet.holes.has(from)) {
@@ -382,11 +398,21 @@ export const strip: Operation<StripOptions> = {
     } else if (listed !== undefined && !Object.hasOwn(o, "box") && empty) {
       errors.push({ path: arrowsPath, message: "an empty arrow, and no box to fill it from" });
     }
+    const shown = Object.hasOwn(o, "shown");
+    if (shown && o.shown !== true) {
+      errors.push({ path: pointer(path, "shown"), message: "true, or left out" });
+    } else if (shown && empty) {
+      errors.push({
+        path: pointer(path, "shown"),
+        message: "a strip only shown beside an empty arrow, which no move could then try",
+      });
+    }
     if (from === undefined || errors.length > before) return undefined;
     const read = items as Item[];
     return {
       from,
       ...(figure === undefined ? {} : { figure }),
+      ...(shown ? { shown: true as const } : {}),
       items: read,
       ...(empty
         ? { box, ...walk(sheet, from, []) }
@@ -403,6 +429,7 @@ export const strip: Operation<StripOptions> = {
     const o = object(move, "", errors, [], ["fill"]);
     if (o === undefined || errors.length > 0) return refuse("not-a-move");
     if (Object.hasOwn(o, "fill")) return fillArrow(options, state, o.fill);
+    if (options.shown) return refuse("shown");
     const walked = stripWalk(sheet, options, state);
     if (walked === undefined) return refuse("empty");
     const at = placeOn(walked, state);
@@ -412,10 +439,11 @@ export const strip: Operation<StripOptions> = {
     return { ok: true, state: { ...state, strip_at: at + 1 } };
   },
 
-  // The next arrow, where the figure can do it. No fill is tried: what a learner writes on the
-  // strip is a lesson's step's to check on the state, and every arrow of the box on every empty
-  // one would multiply a scene's graph for each.
+  // The next arrow, where the figure can do it, and none of a strip only shown. No fill is tried:
+  // what a learner writes on the strip is a lesson's step's to check on the state, and every arrow
+  // of the box on every empty one would multiply a scene's graph for each.
   moves(sheet, options, state) {
+    if (options.shown) return [];
     const walked = stripWalk(sheet, options, state);
     const at = walked === undefined ? undefined : placeOn(walked, state);
     return walked !== undefined && at !== undefined && at + 1 < walked.way.length ? [{}] : [];
@@ -514,8 +542,12 @@ export const stripEnd: Goal<StripEndOptions> = {
     return { strip: options, id };
   },
 
+  // A strip only shown is done by no move, so no state of it meets the goal: one from outside
+  // that names the strip's end is not the scene's.
   meets: (_sheet, goal, state) =>
-    goal.strip !== undefined && placeOn(goal.strip, state) === goal.strip.arrows.length,
+    goal.strip !== undefined &&
+    !goal.strip.shown &&
+    placeOn(goal.strip, state) === goal.strip.arrows.length,
 
   asks: (sheet, goal) => {
     // A scene whose strip fails is refused, so the core never asks it.
@@ -588,6 +620,7 @@ export const stripTo: Goal<StripToOptions> = {
 
   meets: (sheet, goal, state) =>
     goal.strip !== undefined &&
+    !goal.strip.shown &&
     placeOn(goal.strip, state) === goal.strip.arrows.length &&
     thingIn(sheet, goal.strip.way[goal.strip.way.length - 1] as number) === goal.id,
 

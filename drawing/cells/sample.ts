@@ -47,6 +47,7 @@ export const SAMPLE: readonly string[] = [
   "paths-fork.json",
   "paths-frog-toy-rooms.json",
   "paths-horse-walls-program.json",
+  "paths-key-shown.json",
   "paths-robot-frame-three-times.json",
   "perimeter-grid-56-d2-1.json",
   "pieces-hole.json",
@@ -126,10 +127,10 @@ export const FLAT_OPTIONS: readonly string[] = ["strip"];
 /**
  * The moves the drawing plays by a tap that have no handle yet, by the member that names each: an
  * operation, or `option`, the tap on a task's option. Until each has its handle, the handles' tests
- * leave out every vector whose scene takes such a move. The list is empty once every move played
- * has its handle.
+ * leave out every vector whose scene takes such a move. The list is empty: every move played has
+ * its handle.
  */
-export const UNHANDLED: readonly string[] = ["option"];
+export const UNHANDLED: readonly string[] = [];
 
 /** Whether a scene is seen flat, and so lies on the flat panel. */
 export const isFlat = (scene: unknown): boolean => members(scene).view === "flat";
@@ -137,6 +138,9 @@ export const isFlat = (scene: unknown): boolean => members(scene).view === "flat
 /** Whether marks of nodes or sides hold a sign, which the drawing does not draw yet. */
 const signed = (marks: unknown): boolean =>
   Object.values(members(marks)).some((mark) => members(mark).sign !== undefined);
+
+/** Whether a strip is only shown, laid with no ▶ in the room it keeps. */
+const shown = (strip: unknown): boolean => members(strip).shown === true;
 
 /** Whether a strip holds a frame, drawn as a bracket round its arrows with its count. */
 const framed = (strip: unknown): boolean => {
@@ -235,7 +239,8 @@ function moveThings(name: string, move: unknown, found: Set<string>): void {
  * What a vector draws and plays, each thing a few words: the sheet's members beyond its size —
  * holes, walls, marks — and what a mark of a cell, a node or a side carries; the place the eye
  * first stands in; each operation, and a piece chosen by a tap before its move, where the scene
- * has more than one piece or a piece beside paint, the path's end a piece; a frame of the strip;
+ * has more than one piece or a piece beside paint, the path's end a piece; a frame of the strip,
+ * and that the strip is only shown;
  * each operation an option sets, and a frame of an option's strip; the goal; and the things of
  * each move the vector plays to a state. A scene seen flat draws that it is, and each of its
  * things as the flat panel's own, `flat …`, since the panel lays in its own way what the table
@@ -262,6 +267,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const operations = Object.keys(members(scene.operations));
   for (const name of operations) found.add(`operation ${name}`);
   if (framed(members(scene.operations).strip)) found.add("strip frame");
+  if (shown(members(scene.operations).strip)) found.add("strip shown");
   for (const option of optionsOf(scene) ?? []) {
     for (const [name, set] of Object.entries(members(option.operations))) {
       found.add(`option ${name}`);

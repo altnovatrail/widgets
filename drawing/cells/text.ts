@@ -379,6 +379,7 @@ const flat = {
       hole: "The next arrow leads onto a hole.",
       stone: "The next arrow leads onto a stone.",
       wall: "A wall is in the way of the next arrow.",
+      shown: "The strip is only shown here: nothing plays it.",
     },
   },
   ru: {
@@ -407,6 +408,7 @@ const flat = {
       hole: "Следующая стрелка ведёт на дырку.",
       stone: "Следующая стрелка ведёт на камень.",
       wall: "Следующей стрелке мешает стенка.",
+      shown: "Полосу здесь только показывают: её ничто не играет.",
     },
   },
 } as const;

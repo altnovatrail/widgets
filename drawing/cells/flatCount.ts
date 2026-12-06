@@ -35,6 +35,10 @@ export function cornerPill(cell: Box, label: string, size: number, corner: "left
   return { x, y: cell.y + COUNT_INSET, width, height };
 }
 
+/** How many characters of a type's size a pill holds within a cell's sides. */
+export const pillHolds = (cell: Box, size: number): number =>
+  Math.floor((cell.width - PAD) / (size * DIGIT));
+
 /** The pill of a count's number, in its cell's top right corner. */
 export const countPill = (cell: Box, n: number, size: number): Box =>
   cornerPill(cell, String(n), size, "right");

@@ -57,6 +57,9 @@ describe("the targets of the flat panel", () => {
   test("are ▶ alone on a strip the scene gives: a given arrow and a frame take no tap", () => {
     const scene = named("paths-key");
     expect(ids(scene, flatLayout(scene, PANEL))).toEqual(["strip-play"]);
+    // A strip only shown is the pen's alone: no ▶, and no tap.
+    const shown = named("paths-key-shown");
+    expect(ids(shown, flatLayout(shown, PANEL))).toEqual([]);
     const framed = read({
       sheet: { rows: 3, cols: 3 },
       view: "flat",
@@ -299,6 +302,12 @@ describe("what the flat panel says of a tap", () => {
     expect(flatTapSaid({}, "", "empty", "ru")).toBe("Есть ещё пустая стрелка.");
     expect(flatTapSaid({}, "", "done", "ru")).toBe("Все стрелки пройдены.");
     expect(flatTapSaid({}, "", "stone", "en")).toBe("The next arrow leads onto a stone.");
+    expect(flatTapSaid({}, "", "shown", "en")).toBe(
+      "The strip is only shown here: nothing plays it.",
+    );
+    expect(flatTapSaid({}, "", "shown", "ru")).toBe(
+      "Полосу здесь только показывают: её ничто не играет.",
+    );
     expect(flatTapSaid({}, "", "no-thing", "en")).toBe("That tap is not allowed.");
     expect(flatTapSaid({}, "", "no-thing", "ru")).toBe("Так коснуться нельзя.");
     expect(flatTapSaid({}, "", undefined, "en")).toBe("");
