@@ -27,6 +27,7 @@ import type {
   Surface,
   View,
 } from "../../shell/widget.js";
+import { squeeze } from "../panelDrawing.js";
 import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
 import { type Bar, bar } from "./bar.js";
 import { cellCentre, nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
@@ -614,7 +615,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     svg.setAttribute("viewBox", `${framed.x} ${framed.y} ${framed.width} ${framed.height}`);
     svg.dataset.shape = l.shape;
     svg.replaceChildren(...this.#stage(shown, l, marks));
-    this.#squeeze(svg);
+    squeeze(svg);
     this.#placeJumper();
     if (this.#hop !== undefined) this.#nextFrame();
     else if (this.#owed) {
@@ -913,19 +914,6 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     element.setAttribute("font-size", String(nameSize(name, room)));
     element.dataset.room = String(room);
     return element;
-  }
-
-  // Squeezes each text with a room whose face lays it wider than the room into it: the layout
-  // reckons a text's width with no face, so a wider face would otherwise pass its slot or cell.
-  #squeeze(svg: SVGSVGElement): void {
-    for (const element of svg.querySelectorAll<SVGTextElement>("text[data-room]")) {
-      const room = Number(element.dataset.room);
-      const width = element.getComputedTextLength?.() ?? 0;
-      if (width > room) {
-        element.setAttribute("textLength", String(room));
-        element.setAttribute("lengthAdjust", "spacingAndGlyphs");
-      }
-    }
   }
 
   // Pip's box: the hairline above it, its caption, and its things in their cells, the one chosen

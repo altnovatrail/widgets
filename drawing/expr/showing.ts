@@ -208,24 +208,9 @@ export function markBox(id: string, box: Box, kind: string): Box & { readonly r:
   };
 }
 
-/** Half the widest stroke of a mark, which keeps it inside the panel's edge. */
-const HALF_STROKE = 1.5;
-
-/**
- * A mark's rectangle kept within the panel, half its stroke inside each edge: the chain fills a
- * phone's panel to 5 CSS px of its sides, so a ring round its first or last tile, drawn farther
- * out, would else lose the side past the edge.
- */
-export function inPanel(
-  m: Box & { readonly r: number },
-  panel: { readonly width: number; readonly height: number },
-): Box & { readonly r: number } {
-  const x = Math.max(m.x, HALF_STROKE);
-  const y = Math.max(m.y, HALF_STROKE);
-  const right = Math.min(m.x + m.width, panel.width - HALF_STROKE);
-  const bottom = Math.min(m.y + m.height, panel.height - HALF_STROKE);
-  return { x, y, width: right - x, height: bottom - y, r: m.r };
-}
+// The chain fills a phone's panel to 5 CSS px of its sides, so a ring round its first or last tile
+// is kept within the panel as every panel's marks are.
+export { inPanel } from "../panel.js";
 
 /** The boxes of every part, by its ID, for the marks and the camera. */
 export function partBoxes(scene: Scene, l: Layout, lang: Language): ReadonlyMap<string, Box> {

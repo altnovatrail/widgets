@@ -1,9 +1,10 @@
 // The panel's words in the interface language: the parts' labels for a screen reader and the log of
 // calls — a place of the row by its number, a name and a thing at the head of its row or column, a
 // row, a column and a cell of the table, a slot by the member it stands for, Pip's box and its
-// items —, what a part shows of the state, and the bar's line of a supposition that leaves a name
-// with nothing. The scene's own words — a name, a card's name, the words of an option — are said
-// as the scene gives them. A language it lacks falls back to English.
+// items —, what a part shows of the state, the bar's line of a supposition that leaves a name
+// with nothing, and what the panel says to a screen reader of its keys, of a slot chosen and of a
+// tap that puts nothing. The scene's own words — a name, a card's name, the words of an option —
+// are said as the scene gives them. A language it lacks falls back to English.
 
 import type { Scene, Thing, WordId } from "../../kinds/logic/scene.js";
 import { type Language, thingName } from "../line/text.js";
@@ -26,6 +27,13 @@ const words = {
     breaks: "breaks the supposition",
     noPlace: "No place is left for",
     nothing: "Nothing is left for",
+    keys: "Arrows move along Pip's box; Enter or Space chooses there.",
+    fillKeys:
+      "Arrows move among the slots and Pip's box; Enter or Space taps there, Escape lets a slot go.",
+    picked: "tap a name or a thing of Pip's box to put it there.",
+    words: "A slot takes a name or a thing, not these words.",
+    taken: "That one is given already: it goes in no slot.",
+    refused: "That tap is not allowed.",
   },
   ru: {
     panel: "У кого что.",
@@ -42,6 +50,13 @@ const words = {
     breaks: "опровергает предположение",
     noPlace: "Не осталось места для",
     nothing: "Ничего не осталось для",
+    keys: "Стрелки ведут по коробке Пипа; Enter или пробел выбирает.",
+    fillKeys:
+      "Стрелки ведут по ячейкам и коробке Пипа; Enter или пробел касается там, Escape снимает выбор ячейки.",
+    picked: "коснитесь имени или вещи в коробке Пипа, чтобы поставить сюда.",
+    words: "В ячейку ставят имя или вещь, а не эти слова.",
+    taken: "Это уже дано: в ячейку оно не ставится.",
+    refused: "Так коснуться нельзя.",
   },
 } as const;
 
@@ -125,4 +140,21 @@ export const itemLabel = (item: string, lang: Language): string => `${words[lang
 export function strandedSaid(scene: Pick<Scene, "row">, name: string, lang: Language): string {
   const w = words[lang];
   return `${scene.row === null ? w.nothing : w.noPlace} ${name}.`;
+}
+
+/**
+ * What the panel says after a tap: the slot it chose and that an item tapped goes there, why the
+ * item tapped goes in no slot, that the rules refused its move, or nothing.
+ */
+export function tapSaid(
+  tap: { readonly said?: "picked" | "words" | "given" },
+  label: string,
+  taken: boolean,
+  lang: Language,
+): string {
+  const w = words[lang];
+  if (!taken) return w.refused;
+  if (tap.said === "picked") return `${label}: ${w.picked}`;
+  if (tap.said === "words") return w.words;
+  return tap.said === "given" ? w.taken : "";
 }

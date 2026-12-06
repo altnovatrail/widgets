@@ -4,15 +4,21 @@
 // in place of what a fill put there —; the bar's line where the supposition leaves a name with
 // nothing; every part with its label and what it shows of the state; and the marks the state lays
 // — the places or the cells of the first clue a supposition breaks, ringed, and the item of Pip's
-// box chosen. The layout reads no state, so all of it lies over the panel and no part moves.
+// box chosen —, with the marks on parts beside them — the slot chosen, a lesson's parts and its
+// next tap, the tutor's highlights and the keys' cursor —, each on its part's frame, within it or
+// just round it, by what it says, so that it cuts through nothing beside the part. The layout reads
+// no state, so all of it lies over the panel and no part moves.
+import { isObject } from "../../cores/json.js";
 import { cellId } from "../../kinds/cards/parts.js";
-import { chosenOf, pairsIn, type Scene, type State } from "../../kinds/logic/kind.js";
+import { chosenOf, type Move, pairsIn, type Scene, type State } from "../../kinds/logic/kind.js";
 import { boxPart } from "../../kinds/logic/scene.js";
 import { type Supposition, supposedOf, supposition } from "../../kinds/logic/suppose.js";
+import type { Lesson } from "../../shell/widget.js";
 import type { Stamp } from "../cells/flatThings.js";
+import type { Box } from "../frame.js";
 import type { Drawn } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
-import type { Mark } from "../solver.js";
+import { allMarks, type Mark } from "../solver.js";
 import {
   heldBy,
   inSlot,
@@ -208,4 +214,82 @@ export function shownParts(
   }
   if (held.chosen !== null) looks.set(boxPart(held.chosen), w.chosen);
   return panelParts(scene, l, lang).map((p) => ({ ...p, look: looks.get(p.id) ?? "" }));
+}
+
+/**
+ * The parts a move acts on, as a tap makes it: the slot it fills and the item of the box put
+ * there, or the item it chooses. A supposition is a fork's option, no tap's, and marks no part.
+ */
+export function tapped(stage: { readonly move: Move }): readonly string[] {
+  const move: unknown = stage.move;
+  if (!isObject(move)) return [];
+  const { fill, choose } = move;
+  if (isObject(fill) && typeof fill.at === "string" && typeof fill.thing === "string") {
+    return [slotPart(fill.at), boxPart(fill.thing)];
+  }
+  return typeof choose === "string" ? [boxPart(choose)] : [];
+}
+
+/**
+ * Every mark on the panel, in the order it lays them, the last over the others: the state's — the
+ * parts a supposition's broken clue rings, the item chosen —, the slot chosen, by its member; a
+ * lesson's parts, its next tap where the step shows the best path, the tutor's highlights and the
+ * keys' cursor.
+ */
+export function panelMarks(
+  scene: Scene,
+  held: Held,
+  l: Layout,
+  slot: string | null,
+  lesson: Lesson<State, Move> | undefined,
+  highlights: readonly string[],
+  cursor: string | undefined,
+): readonly Mark[] {
+  return [
+    ...stateMarks(scene, held, l),
+    ...(slot === null ? [] : [{ id: slotPart(slot), kind: "picked" }]),
+    ...allMarks(tapped, lesson, undefined, highlights, cursor),
+  ];
+}
+
+/**
+ * How far out of its part's box a mark is drawn, by what it says: what the part holds of the state
+ * or of the learner's choice — the item chosen, the slot chosen, a supposition's ring —, the keys'
+ * cursor, and what points at the part — a lesson's mark, its next tap, the tutor's highlight.
+ */
+interface Distances {
+  readonly held: number;
+  readonly cursor: number;
+  readonly pointed: number;
+}
+
+/**
+ * No part has room round it — a slot stands 2 CSS px under its tag and 8 from the next slot of a
+ * row, an item of Pip's box and a part of the table share their edges —, so no mark lies more than
+ * 2 out: what points at a part runs just round it, what it holds lies on a slot's frame and within
+ * any other part, two neighbours ringed apart, and the cursor lies between the two, a stroke clear
+ * of each. The marks that point share their line and are told apart by their dashes.
+ */
+const SLOT: Distances = { held: 0, cursor: -3, pointed: 2 };
+const ITEM: Distances = { held: -3, cursor: 0, pointed: 2 };
+const OTHER: Distances = { held: -2, cursor: 0, pointed: 2 };
+
+const HELD: ReadonlySet<string> = new Set(["chosen", "picked", "break"]);
+
+function distance(id: string, kind: string): number {
+  const of = id.startsWith(slotPart("")) ? SLOT : id.startsWith(boxPart("")) ? ITEM : OTHER;
+  if (HELD.has(kind)) return of.held;
+  return kind === "cursor" ? of.cursor : of.pointed;
+}
+
+/** The rectangle a mark is drawn on, round its part's box or within it, with its corners' radius. */
+export function markBox(id: string, box: Box, kind: string): Box & { readonly r: number } {
+  const out = distance(id, kind);
+  return {
+    x: box.x - out,
+    y: box.y - out,
+    width: box.width + 2 * out,
+    height: box.height + 2 * out,
+    r: Math.max(2, 6 + out),
+  };
 }

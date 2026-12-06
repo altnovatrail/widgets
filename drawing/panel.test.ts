@@ -1,7 +1,8 @@
 // What every panel of one SVG works out alike: the keys' cursor, what a screen reader is told of
-// the part it reaches, and the showings kept by the version they were made at.
+// the part it reaches, the showings kept by the version they were made at, and a mark kept within
+// the panel.
 import { describe, expect, test } from "vitest";
-import { cursorSaid, cursorStep, type Kept, keptAt, keptWith } from "./panel.ts";
+import { cursorSaid, cursorStep, inPanel, type Kept, keptAt, keptWith } from "./panel.ts";
 
 describe("the keys' cursor", () => {
   test("moves along what a tap acts on, stopping at its ends", () => {
@@ -52,5 +53,30 @@ describe("the showings kept", () => {
     expect(keptAt(kept, undefined)).toBeUndefined();
     expect(keptAt(undefined, 3)).toBeUndefined();
     expect(keptAt(undefined, undefined)).toBeUndefined();
+  });
+});
+
+describe("a mark at the panel's edge", () => {
+  const panel = { width: 298, height: 120 };
+
+  test("is kept within the panel, half its stroke inside each edge, its corners as they were", () => {
+    expect(inPanel({ x: -9, y: -4, width: 60, height: 50, r: 20 }, panel)).toEqual({
+      x: 1.5,
+      y: 1.5,
+      width: 49.5,
+      height: 44.5,
+      r: 20,
+    });
+    expect(inPanel({ x: 250, y: 90, width: 60, height: 40 }, panel)).toEqual({
+      x: 250,
+      y: 90,
+      width: 46.5,
+      height: 28.5,
+    });
+  });
+
+  test("stays as it is where it lies inside", () => {
+    const inside = { x: 20, y: 20, width: 40, height: 40, r: 8 };
+    expect(inPanel(inside, panel)).toEqual(inside);
   });
 });

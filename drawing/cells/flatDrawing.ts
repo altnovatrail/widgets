@@ -12,14 +12,12 @@ import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Answers, Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
-import { placed } from "../line/thing.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { type FlatLayout, flatLayout, flatParts, flatShown } from "./flat.js";
 import { flatMarks, hit, markBox, type Tap, tap, tapOn, targets, writes } from "./flatGesture.js";
 import { type FlatShowing, joined, shownFigures, shownLines } from "./flatShowing.js";
 import { arrowPart } from "./flatStrip.js";
-import type { Stamp } from "./flatThings.js";
 import { layerKeeper, type Showings, type Shown } from "./showing.js";
 import { flatTapSaid, flatWords } from "./text.js";
 
@@ -116,16 +114,6 @@ export class FlatDrawing
     this.lay();
   }
 
-  // Figures of a square of 100 by 100, scaled to their box under the class of their look.
-  #stamp(stamp: Stamp): SVGElement {
-    const { box } = stamp;
-    const group = this.el("g", stamp.look, {
-      transform: placed({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, box.width),
-    });
-    group.append(...stamp.figures.map((drawn) => this.figure(drawn)));
-    return group;
-  }
-
   protected draw(view: Seen, l: FlatLayout, cursor: string | undefined): Laid {
     const w = flatWords(this.lang);
     const { scene, state } = view;
@@ -152,12 +140,12 @@ export class FlatDrawing
       keys: w.keys(writes(scene, l)),
       figures: [
         ...l.figures.map((drawn) => this.figure(drawn)),
-        ...l.stamps.map((stamp) => this.#stamp(stamp)),
+        ...l.stamps.map((stamp) => this.stamp(stamp)),
         ...(box === null ? [] : [this.caption("flat-caption", box.caption, w.box)]),
         // A mark on the sheet lies under what the state lays, so no ring hides Pip's finger or a
         // count's number; one on the strip, ▶ or Pip's box over it, where ▶ would hide it.
         ...shown.under.map((drawn) => this.figure(drawn)),
-        ...over.stamps.map((stamp) => this.#stamp(stamp)),
+        ...over.stamps.map((stamp) => this.stamp(stamp)),
         ...over.figures.map((drawn) => this.figure(drawn)),
         ...shown.over.map((drawn) => this.figure(drawn)),
         ...this.marked(flatMarks(this.#arrow, cursor), this.boxes(view, l), (mark, part) =>

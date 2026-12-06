@@ -2,8 +2,9 @@
    hairlines and the ground of its heads, the slots, a slot a tap fills dashed, the names and the
    words of the scene, the hairlines and caption of Pip's box; a pair the scene gives in the ink,
    one a fill made in the ink too, a supposition's and what follows from it faded; the bar's line;
-   and the marks of the state — the places or cells of the clue a supposition breaks, the item
-   chosen. A thing is painted by the shared look of a thing, a creature by the shared look of a
+   the marks over them — the places or cells of the clue a supposition breaks, the item chosen, the
+   slot chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —;
+   and the skeleton the document shows before its first frame. A thing is painted by the shared look of a thing, a creature by the shared look of a
    creature, in the light theme and the dark one, which init and settings choose by data-theme on
    the root; the look of a thing reads the surface, the track and the violet here beside the ink.
    No font is fetched: the system's own faces serve. */
@@ -22,8 +23,13 @@
   --frame: #8a948e;
   --slot: #ffffff;
   --violet: #6844d4;
+  --violet-band: rgba(104, 68, 212, 0.12);
   --blue: #0071e3;
   --red: #d23f2a;
+  --amber: #d9881a;
+  --green: #1d7a52;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -39,8 +45,13 @@
   --frame: #7d8882;
   --slot: #232b27;
   --violet: #a98cff;
+  --violet-band: rgba(169, 140, 255, 0.18);
   --blue: #4f9bff;
   --red: #ff7a5f;
+  --amber: #ffb04a;
+  --green: #3fae7a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
 }
 * {
@@ -61,7 +72,9 @@ body {
 :root:not([data-theme]) body {
   background: transparent;
 }
-/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms. */
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms; the
+   keys' cursor is its own mark, so the panel shows no outline of focus, a click's either, which
+   Chromium draws round an SVG it focuses by the pointer. */
 .logic {
   display: block;
 }
@@ -71,7 +84,7 @@ body {
   -webkit-user-select: none;
   user-select: none;
 }
-.logic svg:focus-visible {
+.logic svg:focus {
   outline: none;
 }
 /* A creature takes no touch, as a thing takes none: the panel's targets are its parts. */
@@ -142,8 +155,11 @@ body {
   fill: var(--muted);
   font-weight: 600;
 }
-/* The marks of the state round a part: the places or the cells of the clue a supposition breaks in
-   red, the item of Pip's box chosen ringed in blue. */
+/* The marks on a part: the places or the cells of the clue a supposition breaks in red, the item of
+   Pip's box chosen ringed in blue, the slot chosen in violet on a tint; the keys' cursor; and what
+   points at the part — a lesson's mark, its next tap, the tutor's highlight —, which share one line
+   just round it and are told apart by their dashes, the highlight's shifted into the gaps of the
+   lesson's. */
 .mark {
   fill: none;
   stroke-width: 2.5;
@@ -155,4 +171,75 @@ body {
 .mark.chosen {
   stroke: var(--blue);
   stroke-width: 3;
+}
+.mark.picked {
+  fill: var(--violet-band);
+  stroke: var(--violet);
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+  stroke-dashoffset: 5;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+/* What the panel says to a screen reader alone. */
+.status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* What the document shows before the first frame is laid: shapes that suit either theme. */
+.skeleton {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  row-gap: 12px;
+  padding: 12px;
+  height: 100vh;
+}
+.skeleton .bar-shape,
+.skeleton .sheet-shape {
+  background: var(--skeleton);
+  border-radius: 12px;
+}
+.skeleton .bar-shape {
+  width: 35%;
+}
+.skeleton .sheet-shape {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
 }

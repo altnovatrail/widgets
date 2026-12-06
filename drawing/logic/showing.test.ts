@@ -2,15 +2,29 @@
 // picture; a fork's supposition and what follows from it, faded, in the houses' slots and as ticks
 // in the table, in place of what a fill put there; the bar's line of a name left with nothing, in
 // both languages; the rings of the clue a supposition breaks — places, cells or slots —; the item
-// chosen; what each part says it shows; and, on every scene vector and every state its sequences
-// reach, that all of it lies within the panel on parts the layout names.
+// chosen; what each part says it shows; the marks beside the state's — the slot chosen, a lesson's
+// parts and its next tap, the tutor's highlights, the keys' cursor — and where each is drawn; and,
+// on every scene vector and every state its sequences reach, that all of it lies within the panel
+// on parts the layout names.
 import { describe, expect, test } from "vitest";
 import type { Scene, State } from "../../kinds/logic/kind.ts";
 import type { Box } from "../frame.ts";
 import { bounds } from "../line/shapes.ts";
+import { inPanel } from "../panel.ts";
+import { targets } from "./gesture.ts";
 import { type Layout, layout, panelParts } from "./layout.ts";
-import { heldOf, ringed, shownParts, slotHolds, stateLaid, stateMarks } from "./showing.ts";
-import { jsonOf, named, PANEL, sceneOf, vectors, within } from "./vectors.fixture.ts";
+import {
+  heldOf,
+  markBox,
+  panelMarks,
+  ringed,
+  shownParts,
+  slotHolds,
+  stateLaid,
+  stateMarks,
+  tapped,
+} from "./showing.ts";
+import { jsonOf, named, overlap, PANEL, sceneOf, vectors, within } from "./vectors.fixture.ts";
 
 const supposing = (pairs: Record<string, string>, filled: Record<string, string> = {}): State => ({
   pairs: filled,
@@ -339,6 +353,164 @@ describe("a supposition with neither a row nor a table", () => {
       stamps: [],
       written: [{ look: "bar-said", ...l.bar, text: "Nothing is left for Ben." }],
     });
+  });
+});
+
+describe("the marks", () => {
+  const key = named("logic-lesson-key");
+  const l = layout(key, PANEL);
+  const none = { pairs: {}, chosen: null };
+
+  test("of a move are on the parts a tap makes it on: the slot and the item, or the item chosen", () => {
+    expect(tapped({ move: { fill: { at: "drum", thing: "kit" } } })).toEqual([
+      "slot:drum",
+      "box-kit",
+    ]);
+    expect(tapped({ move: { choose: "untold" } })).toEqual(["box-untold"]);
+    expect(tapped({ move: { suppose: { pairs: { mae: "1" } } } })).toEqual([]);
+    expect(tapped({ move: { fill: { at: "drum" } } as never })).toEqual([]);
+    expect(tapped({ move: 3 as never })).toEqual([]);
+  });
+
+  test("lie in order, the last over the others: the state's, the slot chosen, the lesson's, the next tap, the tutor's, the keys'", () => {
+    const state = { pairs: {}, chosen: "remy" };
+    const next = { move: { fill: { at: "kite", thing: "zuri" } }, state: none } as const;
+    const lesson = {
+      parts: ["row:zuri"],
+      solver: { shows: ["best_path"], best: [next] },
+    } as never;
+    expect(panelMarks(key, heldOf(key, state), l, "drum", lesson, ["col:kite"], "box-kit")).toEqual(
+      [
+        { id: "box-remy", kind: "chosen" },
+        { id: "slot:drum", kind: "picked" },
+        { id: "row:zuri", kind: "lesson" },
+        { id: "slot:kite", kind: "hint" },
+        { id: "box-zuri", kind: "hint" },
+        { id: "col:kite", kind: "highlight" },
+        { id: "box-kit", kind: "cursor" },
+      ],
+    );
+    expect(panelMarks(key, heldOf(key, none), l, null, undefined, [], undefined)).toEqual([]);
+  });
+
+  test("ring a supposition's broken clue first, on the places of the fork", () => {
+    const fork = named("logic-lesson-fork");
+    const marks = panelMarks(
+      fork,
+      heldOf(fork, supposing({ mae: "3" })),
+      layout(fork, PANEL),
+      "1",
+      undefined,
+      [],
+      undefined,
+    );
+    expect(marks).toEqual([
+      { id: "3", kind: "break" },
+      { id: "4", kind: "break" },
+      { id: "slot:1", kind: "picked" },
+    ]);
+  });
+
+  const outOf = (id: string, box: Box, kinds: readonly string[]) =>
+    kinds.map((kind) => box.x - markBox(id, box, kind).x);
+
+  test("lie on a slot's frame where it is chosen or ringed, the cursor within it, what points at it just round it", () => {
+    const slot = boxOf(key, l, "slot:drum");
+    expect(markBox("slot:drum", slot, "picked")).toEqual({ ...slot, r: 6 });
+    expect(markBox("slot:drum", slot, "cursor")).toEqual({
+      x: slot.x + 3,
+      y: slot.y + 3,
+      width: slot.width - 6,
+      height: slot.height - 6,
+      r: 3,
+    });
+    expect(
+      outOf("slot:drum", slot, ["picked", "break", "cursor", "highlight", "lesson", "hint"]),
+    ).toEqual([0, 0, -3, 2, 2, 2]);
+    expect(outOf("slot:drum", slot, ["other"])).toEqual([2]);
+  });
+
+  test("lie within a part that touches its neighbours: an item's ring in its cell, a place's and a cell's ring apart from the next", () => {
+    const item = boxOf(key, l, "box-kit");
+    expect(within(markBox("box-kit", item, "chosen"), item)).toBe(true);
+    expect(markBox("box-kit", item, "chosen")).toMatchObject({ x: item.x + 3, r: 3 });
+    expect(outOf("box-kit", item, ["chosen", "cursor", "highlight", "lesson", "hint"])).toEqual([
+      -3, 0, 2, 2, 2,
+    ]);
+    const fork = named("logic-lesson-fork");
+    const row = layout(fork, PANEL);
+    const [third, fourth] = ["3", "4"].map((id) => markBox(id, boxOf(fork, row, id), "break"));
+    expect(within(third as Box, boxOf(fork, row, "3"))).toBe(true);
+    expect((third as Box).x + (third as Box).width).toBeLessThan((fourth as Box).x);
+    const cell = boxOf(key, l, "cell:zuri:kite");
+    expect(within(markBox("cell:zuri:kite", cell, "break"), cell)).toBe(true);
+    // What points at a part runs just round it, 2 CSS px out, the box whole too.
+    for (const id of ["row:zuri", "col:kite", "head:kit", "head:drum", "box"]) {
+      const part = boxOf(key, l, id);
+      expect(outOf(id, part, ["highlight", "lesson", "hint"]), id).toEqual([2, 2, 2]);
+    }
+  });
+
+  test("cut through no word beside their part and reach no other target's middle, on every slot and item of every scene vector", () => {
+    const kinds = ["chosen", "picked", "break", "cursor", "highlight", "lesson", "hint"];
+    const holds = (b: Box, p: { x: number; y: number }) =>
+      p.x > b.x && p.x < b.x + b.width && p.y > b.y && p.y < b.y + b.height;
+    for (const { file, scene } of vectors) {
+      for (const width of [PANEL, 390, 640]) {
+        const lay = layout(scene, width);
+        const all = targets(scene, lay);
+        // A word's middle, as high as its letters.
+        const lines = lay.written
+          .map((w) => ({
+            ...w,
+            box: { x: w.at.x - 1, y: w.at.y - w.size / 2, width: 2, height: w.size },
+          }))
+          .filter((w) => !all.some((t) => holds(t.box, w.at)));
+        for (const t of all) {
+          for (const kind of kinds) {
+            const m = markBox(t.id, t.box, kind);
+            const at = `${file} at ${width}: ${kind} on ${t.id}`;
+            for (const w of lines) expect(overlap(m, w.box), `${at} and "${w.text}"`).toBe(false);
+            for (const other of all) {
+              if (other === t) continue;
+              const middle = {
+                x: other.box.x + other.box.width / 2,
+                y: other.box.y + other.box.height / 2,
+              };
+              expect(holds(m, middle), `${at} and ${other.id}`).toBe(false);
+              if ("slot" in t && "slot" in other) {
+                expect(overlap(m, other.box), `${at} and ${other.id}`).toBe(false);
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+
+  test("keep within the panel on every scene vector, each on a part, whatever part the tutor names", () => {
+    for (const { file, scene } of vectors) {
+      for (const width of [PANEL, 640]) {
+        const lay = layout(scene, width);
+        for (const part of panelParts(scene, lay, "en")) {
+          for (const kind of [
+            "chosen",
+            "picked",
+            "break",
+            "cursor",
+            "highlight",
+            "lesson",
+            "hint",
+          ]) {
+            const m = inPanel(markBox(part.id, part.box, kind), lay);
+            const at = `${file} at ${width}: ${kind} on ${part.id}`;
+            expect(m.width, at).toBeGreaterThan(0);
+            expect(m.height, at).toBeGreaterThan(0);
+            expect(within(m, { x: 0, y: 0, width: lay.width, height: lay.height }), at).toBe(true);
+          }
+        }
+      }
+    }
   });
 });
 

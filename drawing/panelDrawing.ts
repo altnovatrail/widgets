@@ -9,6 +9,7 @@
 import type { Json } from "../cores/kind.js";
 import type { Size as Wanted } from "../shell/messages.js";
 import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../shell/widget.js";
+import type { Stamp } from "./cells/flatThings.js";
 import {
   type Box,
   type Fit,
@@ -25,6 +26,7 @@ import { keyLetter } from "./keys.js";
 import { LABEL } from "./line/layout.js";
 import { attributes, type Drawn } from "./line/shapes.js";
 import { type Language, language } from "./line/text.js";
+import { placed } from "./line/thing.js";
 import { cursorSaid, cursorStep, type Kept, keptAt, keptWith, type StagePart } from "./panel.js";
 import type { Mark } from "./solver.js";
 
@@ -45,6 +47,22 @@ export interface Laid {
 
 /** A box with the radius of its corners. */
 export type Rounded = Box & { readonly r: number };
+
+/**
+ * Squeezes each text of a stage that names its room, by `data-room`, into it where its face lays
+ * it wider: a layout reckons a text's width with no face, so a wider face would otherwise pass its
+ * slot or cell. The stage is in its document, or nothing is measured.
+ */
+export function squeeze(svg: SVGSVGElement): void {
+  for (const element of svg.querySelectorAll<SVGTextElement>("text[data-room]")) {
+    const room = Number(element.dataset.room);
+    const width = element.getComputedTextLength?.() ?? 0;
+    if (width > room) {
+      element.setAttribute("textLength", String(room));
+      element.setAttribute("lengthAdjust", "spacingAndGlyphs");
+    }
+  }
+}
 
 export abstract class PanelDrawing<
   Scene,
@@ -335,6 +353,7 @@ export abstract class PanelDrawing<
     const framed = this.#framed ?? whole(l);
     svg.setAttribute("viewBox", `${framed.x} ${framed.y} ${framed.width} ${framed.height}`);
     svg.replaceChildren(...laid.figures);
+    squeeze(svg);
     if (this.owed) {
       this.owed = false;
       this.surface.settled();
@@ -386,6 +405,26 @@ export abstract class PanelDrawing<
     const element = this.el(drawn.el, className, rest);
     if (drawn.el === "text") element.textContent = drawn.text;
     return element;
+  }
+
+  /**
+   * Words of the scene's own, a text kept to a room: the panel squeezes it into the room once it
+   * is laid, where its face lays it wider than the layout reckoned.
+   */
+  protected roomed(drawn: Drawn, room: number): SVGElement {
+    const element = this.figure(drawn);
+    element.dataset.room = String(room);
+    return element;
+  }
+
+  /** Figures of a square of 100 by 100, scaled to their box under the class of their look. */
+  protected stamp(stamp: Stamp): SVGElement {
+    const { box } = stamp;
+    const group = this.el("g", stamp.look, {
+      transform: placed({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, box.width),
+    });
+    group.append(...stamp.figures.map((drawn) => this.figure(drawn)));
+    return group;
   }
 
   /** The marks on the parts that have a box, each a rectangle the kind places round its part. */

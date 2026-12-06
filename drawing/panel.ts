@@ -1,7 +1,8 @@
 // What every kind that lays its panel as one SVG works out alike, with no DOM: a part as the panel
 // reports it, the keys' cursor over the parts a tap acts on and what a screen reader is told of the
-// part it reaches, and the showings a kind reads off its scene kept by the version they were made
-// at. The module with the document, panelDrawing.ts, plays them.
+// part it reaches, the showings a kind reads off its scene kept by the version they were made at,
+// and a mark's rectangle kept within the panel. The module with the document, panelDrawing.ts,
+// plays them.
 import type { Box, Point } from "./frame.js";
 
 /** A part as a panel reports it, on the stage, before the camera puts it on the screen. */
@@ -65,4 +66,23 @@ export function keptAt<Showing>(
   version: number | undefined,
 ): Showing | undefined {
   return kept?.version === version ? kept?.shown : undefined;
+}
+
+/** Half the widest stroke of a mark, which keeps it inside the panel's edge. */
+const HALF_STROKE = 1.5;
+
+/**
+ * A mark's rectangle kept within the panel, half its stroke inside each edge: a panel fills a
+ * phone's sheet to a few CSS px of its sides, so a ring round a part at its edge, drawn farther
+ * out, would else lose the side past the edge.
+ */
+export function inPanel<M extends Box>(
+  m: M,
+  panel: { readonly width: number; readonly height: number },
+): M {
+  const x = Math.max(m.x, HALF_STROKE);
+  const y = Math.max(m.y, HALF_STROKE);
+  const right = Math.min(m.x + m.width, panel.width - HALF_STROKE);
+  const bottom = Math.min(m.y + m.height, panel.height - HALF_STROKE);
+  return { ...m, x, y, width: right - x, height: bottom - y };
 }

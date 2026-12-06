@@ -140,17 +140,34 @@ export async function open(
 ): Promise<Message> {
   if (options.reduced_motion === false)
     throw new Error("a scene with its motion opens by openMoving");
+  return opened(tab, { scene, ...options });
+}
+
+async function opened(tab: Tab, params: Record<string, unknown>): Promise<Message> {
   const ready = (await tab.evaluate((params) => (globalThis as unknown as Page).host.open(params), {
-    scene,
     mode: "grown_up",
     seed: "0",
     language: "en",
     theme: "light",
     reduced_motion: true,
-    ...options,
+    ...params,
   })) as Message;
   await quiet(tab);
   return ready;
+}
+
+/**
+ * Opens a lesson's segment — its scenes by name and its steps — at its first step, with reduced
+ * motion, and waits until the widget is quiet.
+ */
+export async function openSegment(tab: Tab, segment: Record<string, unknown>): Promise<Message> {
+  return opened(tab, { segment });
+}
+
+/** Lays the view of a lesson's step, as the host notifies it, and waits until the widget is quiet. */
+export async function viewStep(tab: Tab, step: number): Promise<void> {
+  await tab.evaluate((step) => (globalThis as unknown as Page).host.notify("view", { step }), step);
+  await quiet(tab);
 }
 
 /**
@@ -281,6 +298,23 @@ export async function laysSettings(
   );
   await shown(frame).waitFor();
   return { light, dark: await background() };
+}
+
+/**
+ * The style of the outline the engine draws round the panel that holds the keys' focus, an SVG, in
+ * the widget's frame: "none" where the look takes it off, since the cursor is the panel's own mark;
+ * empty where no panel holds the focus.
+ */
+export async function focusOutline(tab: Tab): Promise<string> {
+  const frame = await widgetFrame(tab);
+  return frame.evaluate(() => {
+    const page = globalThis as unknown as {
+      getComputedStyle(element: unknown): { outlineStyle: string };
+      document: { activeElement: { tagName: string } | null };
+    };
+    const focused = page.document.activeElement;
+    return focused?.tagName === "svg" ? page.getComputedStyle(focused).outlineStyle : "";
+  });
 }
 
 /** The files of the shares, `vectors-<n>.engines.test.ts` beside the module at `url`, in order. */
