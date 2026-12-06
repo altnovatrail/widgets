@@ -1,0 +1,23 @@
+{
+  "description": "A goal of hours earlier the schema refuses, with every error at its place: a clock with a ? to count from, and two steps, where earlier counts one.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [{ "id": "n", "time": "?" }, { "id": "A", "time": "9:00" }],
+      "rows": [["n", "A"]]
+    },
+    "goal": { "earlier": { "from": "n", "hours": [2, 1] } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/earlier/from",
+        "message": "a clock of the dial that shows a time on the hour or at half past"
+      },
+      { "path": "/goal/earlier/hours", "message": "an array of exactly 1 items" }
+    ]
+  }
+}

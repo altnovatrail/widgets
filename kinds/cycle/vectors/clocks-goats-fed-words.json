@@ -1,0 +1,42 @@
+{
+  "description": "The task clocks-goats-fed-words, a task in words: the farm opens at 11 o'clock and the goats are fed 3 hours later. The scene lays the clock the statement names, turning, which shows nothing the words do not. The key is 2 o'clock: 12, 1, 2.",
+  "scene": {
+    "dial": { "face": "numbers", "clocks": [{ "id": "A", "time": "11:00" }], "rows": [["A"]] },
+    "operations": { "hop": { "clocks": ["A"] } },
+    "goal": { "later": { "from": "A", "hours": [3] } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": { "A": 0 } }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 1 } },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 2 } },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 3 } },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [2, 0],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [11, 0],
+      "by": 3,
+      "lands": [12, 1, 2],
+      "time": [2, 0],
+      "long": 12,
+      "short": [2]
+    }
+  }
+}

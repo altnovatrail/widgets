@@ -1,30 +1,69 @@
-// The kind cycle, in its mode the dial: clocks to read and to choose among. A learner taps a clock
-// of those the scene names, choose, the guess of a riddle or the answer of a task; another tap
-// moves the choice, and a tap on the clock chosen lets it go. A goal asks a time — the one a clock
-// shows, or the one the scene names — and its answer is read off the scene, whatever a tap
-// reaches: the time itself, its hour and its minutes, or, on a scene with clocks to choose, the
-// one of them that shows it. A state meets the goal where the clock chosen shows that time.
+// The kind cycle, in its mode the dial: clocks to read, to turn and to choose among. A learner
+// hops a clock that turns by whole hours, its short hand a number for each hour, past 12 to 1 and
+// back past 1 to 12; and taps a clock of those the scene names, choose, the guess of a riddle or
+// the answer of a task: another tap moves the choice, and a tap on the clock chosen lets it go. A
+// goal asks a time — the one a clock shows, the one some hours on from it or back, or the one the
+// scene names — and its answer is read off the scene, whatever a move reaches: the time itself, its
+// hour and its minutes, or, on a scene with clocks to choose, the one of them that shows it. A
+// state meets the goal where the goal's clock stands turned by the hours it counts, or, that clock
+// at its start, where the clock chosen shows the time; a wrong clock chosen meets none.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
-import { type Clock, clockOf, clockPart, hands, sameTime, shown, type Time } from "./dial.js";
-import { readScene, type Scene as SceneRead } from "./scene.js";
+import {
+  type Clock,
+  clockOf,
+  clockPart,
+  hands,
+  landings,
+  maxTurn,
+  sameTime,
+  shown,
+  type Time,
+  turned,
+} from "./dial.js";
+import { type Goal, readScene, type Scene as SceneRead } from "./scene.js";
 
 /**
- * A scene of cycle as the kind reads it, with the time its goal asks and, where a tap chooses, the
- * clock that shows it; null each with no goal, and the clock with no choice.
+ * A scene of cycle as the kind reads it, with the time its goal asks; the whole hours a goal of
+ * later or earlier counts from its clock, on above 0 and back below; and, where a tap chooses, the
+ * clock that shows the time. Each is null with no goal, the hours with a goal that counts none,
+ * and the clock with no choice.
  */
 export type Scene = SceneRead & {
   readonly time: Time | null;
+  readonly by: number | null;
   readonly answer: string | null;
 };
 
-/** The clock chosen, by its ID, or null, where the scene plays the choice. */
-export type State = { readonly chosen?: string | null };
+/**
+ * A member for each operation the scene plays: the whole hours each clock that turns stands turned
+ * from its start, on above 0 and back below, and the clock chosen, by its ID, or null.
+ */
+export type State = {
+  readonly hops?: { readonly [clock: string]: number };
+  readonly chosen?: string | null;
+};
 
-/** A tap on a clock, by its ID. */
-export type Move = { readonly choose: string };
+/** A hop of a clock that turns, by whole hours on or back, or a tap on a clock, by its ID. */
+export type Move =
+  | { readonly hop: { readonly clock: string; readonly by: number } }
+  | { readonly choose: string };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
+
+/** Whether a value is whole hours within a whole turn either way. */
+const isTurn = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= -maxTurn && value <= maxTurn;
+
+/**
+ * The hours a state holds a clock turned from its start; what is no whole hours within a whole
+ * turn, and any on a clock that does not turn, counts as none.
+ */
+export function hopsOf(scene: Scene, state: State, clock: string): number {
+  const hops: unknown = isObject(state) ? state.hops : undefined;
+  const value: unknown = isObject(hops) && Object.hasOwn(hops, clock) ? hops[clock] : undefined;
+  return isTurn(value) && scene.turning?.includes(clock) === true ? value : 0;
+}
 
 /** The clock a state holds chosen; one the scene does not choose among counts as none. */
 export function chosenOf(scene: Scene, state: State): string | null {
@@ -32,23 +71,53 @@ export function chosenOf(scene: Scene, state: State): string | null {
   return typeof value === "string" && scene.among?.includes(value) === true ? value : null;
 }
 
-/** A state of the scene: a member for the operation it plays, so that one position is one JSON. */
-const stateOf = (scene: Scene, chosen: string | null): State =>
-  scene.among === null ? {} : { chosen };
+/**
+ * A state of the scene: a member for each operation it plays, each clock that turns with its
+ * hours, so that one position is one JSON.
+ */
+function stateOf(scene: Scene, hops: (clock: string) => number, chosen: string | null): State {
+  const turns =
+    scene.turning === null
+      ? {}
+      : { hops: Object.fromEntries(scene.turning.map((clock) => [clock, hops(clock)])) };
+  return scene.among === null ? turns : { ...turns, chosen };
+}
+
+function hop(scene: Scene, state: State, value: unknown): Played<State> {
+  if (scene.turning === null) return refuse("op-not-in-scene");
+  if (
+    !isObject(value) ||
+    Object.keys(value).length !== 2 ||
+    typeof value.clock !== "string" ||
+    !isTurn(value.by) ||
+    value.by === 0
+  ) {
+    return refuse("not-a-move");
+  }
+  if (clockOf(scene.dial, value.clock) === undefined) return refuse("no-clock");
+  if (!scene.turning.includes(value.clock)) return refuse("not-turning");
+  const { clock } = value;
+  const to = hopsOf(scene, state, clock) + value.by;
+  if (!isTurn(to)) return refuse("too-far");
+  const hops = (other: string): number => (other === clock ? to : hopsOf(scene, state, other));
+  return { ok: true, state: stateOf(scene, hops, chosenOf(scene, state)) };
+}
+
+function choose(scene: Scene, state: State, value: unknown): Played<State> {
+  if (scene.among === null) return refuse("op-not-in-scene");
+  if (typeof value !== "string") return refuse("not-a-move");
+  if (clockOf(scene.dial, value) === undefined) return refuse("no-clock");
+  if (!scene.among.includes(value)) return refuse("not-choosable");
+  const chosen = chosenOf(scene, state) === value ? null : value;
+  return { ok: true, state: stateOf(scene, (clock) => hopsOf(scene, state, clock), chosen) };
+}
 
 function play(scene: Scene, state: State, move: Move): Played<State> {
   const m: unknown = move;
-  if (!isObject(m) || Object.keys(m).length !== 1 || !Object.hasOwn(m, "choose")) {
-    return refuse("not-a-move");
-  }
-  if (scene.among === null) return refuse("op-not-in-scene");
-  if (typeof m.choose !== "string") return refuse("not-a-move");
-  if (clockOf(scene.dial, m.choose) === undefined) return refuse("no-clock");
-  if (!scene.among.includes(m.choose)) return refuse("not-choosable");
-  return {
-    ok: true,
-    state: stateOf(scene, chosenOf(scene, state) === m.choose ? null : m.choose),
-  };
+  if (!isObject(m) || Object.keys(m).length !== 1) return refuse("not-a-move");
+  if (Object.hasOwn(m, "hop")) return hop(scene, state, m.hop);
+  if (Object.hasOwn(m, "choose")) return choose(scene, state, m.choose);
+  return refuse("not-a-move");
 }
 
 /** Whether a clock shows a time. */
@@ -57,14 +126,52 @@ const shows = (clock: Clock, time: Time): boolean => {
   return its !== null && sameTime(its, time);
 };
 
+/** The time the clock a goal names shows: the reading holds that it shows one. */
+const timeOf = (scene: SceneRead, clock: string): Time =>
+  shown(clockOf(scene.dial, clock) as Clock) as Time;
+
+/** The clock a goal reads or counts its hours from; null for a goal that names a time. */
+function goalClock(goal: Goal | null): string | null {
+  if (goal === null || goal.asks === "which") return null;
+  return goal.asks === "read" ? goal.clock : goal.from;
+}
+
 /**
- * The witness of a time asked: the time, where its hands point, the clock a goal read it off, and
- * each clock to choose with the time it shows, null for a "?" and for hands swapped.
+ * Whether a state meets the goal. A wrong clock chosen meets none. Else the goal's clock, where it
+ * turns, stands turned by the very hours the goal counts — on for later, back for earlier, never
+ * the other way round to the same picture —, or that clock stands at its start and the clock
+ * chosen shows the time: a clock a goal reads, turned away from the time it was read at, is met
+ * by no choice.
+ */
+function meets(scene: Scene, state: State): boolean {
+  const { goal, by, answer } = scene;
+  if (goal === null) return false;
+  const chosen = chosenOf(scene, state);
+  if (chosen !== null && chosen !== answer) return false;
+  const clock = goalClock(goal);
+  const hops = clock === null ? 0 : hopsOf(scene, state, clock);
+  return hops === 0 ? chosen !== null : hops === by;
+}
+
+/** What a goal that counts hours counted: its clock, that clock's time, the hours, each landing. */
+function countedOf(scene: Scene): { readonly [member: string]: Json } {
+  const from = goalClock(scene.goal);
+  if (from === null || scene.by === null) return {};
+  const start = timeOf(scene, from);
+  return { from, start, by: scene.by, lands: landings(start, scene.by) };
+}
+
+/**
+ * The witness of a time asked: the time, where its hands point, the clock a goal read it off or
+ * counted its hours from — with that clock's time, the hours, on above 0 and back below, and the
+ * hour each hop lands on —, and each clock to choose with the time it shows, null for a "?" and
+ * for hands swapped.
  */
 function witnessOf(scene: Scene, time: Time): { readonly [member: string]: Json } {
   const { dial, among, goal } = scene;
   return {
     ...(goal?.asks === "read" ? { clock: goal.clock } : {}),
+    ...countedOf(scene),
     time,
     ...hands(time),
     ...(among === null
@@ -87,11 +194,24 @@ function asks(scene: Scene): Ask<State> {
     : { key: "parts", parts: [clockPart(answer)], witness };
 }
 
+/** The time a goal asks and the hours it counts to it, on above 0 and back below, or null. */
+function askedOf(scene: SceneRead): { readonly time: Time; readonly by: number | null } | null {
+  const { goal } = scene;
+  if (goal === null) return null;
+  if (goal.asks === "which") return { time: goal.time, by: null };
+  if (goal.asks === "read") return { time: timeOf(scene, goal.clock), by: null };
+  const hours = goal.hours.reduce((sum, step) => sum + step, 0);
+  const by = goal.asks === "later" ? hours : -hours;
+  return { time: turned(timeOf(scene, goal.from), by), by };
+}
+
 /**
  * The kind cycle with its limits of states and of work. It refuses what is no move, not-a-move; a
- * choice on a scene that plays none, op-not-in-scene; a choice of no clock of the dial, no-clock;
- * and of a clock the scene does not choose among, not-choosable. As it reads, it refuses a scene
- * with a goal whose clocks to choose hold none that shows the time asked, or more than one.
+ * move of an operation the scene does not play, op-not-in-scene; a move on no clock of the dial,
+ * no-clock; a hop of a clock that does not turn, not-turning, and one past a whole turn from the
+ * clock's start either way, too-far; and a choice of a clock the scene does not choose among,
+ * not-choosable. As it reads, it refuses a scene with a goal whose clocks to choose hold none that
+ * shows the time asked, or more than one.
  */
 export function cycleKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -101,13 +221,13 @@ export function cycleKind(limit: number, workLimit: number): Kind<Scene, State, 
     read(input: unknown): Read<Scene> {
       const read = readScene(input);
       if (!read.ok) return read;
-      const { dial, among, goal } = read.scene;
-      if (goal === null) return { ok: true, scene: { ...read.scene, time: null, answer: null } };
-      // A clock a goal reads shows a time: the reading holds it.
-      const time =
-        goal.asks === "which" ? goal.time : (shown(clockOf(dial, goal.clock) as Clock) as Time);
-      if (among === null) return { ok: true, scene: { ...read.scene, time, answer: null } };
-      const showing = among.filter((id) => shows(clockOf(dial, id) as Clock, time));
+      const { dial, among } = read.scene;
+      const goal = askedOf(read.scene);
+      if (goal === null) {
+        return { ok: true, scene: { ...read.scene, time: null, by: null, answer: null } };
+      }
+      if (among === null) return { ok: true, scene: { ...read.scene, ...goal, answer: null } };
+      const showing = among.filter((id) => shows(clockOf(dial, id) as Clock, goal.time));
       if (showing.length !== 1) {
         return {
           ok: false,
@@ -119,22 +239,27 @@ export function cycleKind(limit: number, workLimit: number): Kind<Scene, State, 
           ],
         };
       }
-      return { ok: true, scene: { ...read.scene, time, answer: showing[0] as string } };
+      return { ok: true, scene: { ...read.scene, ...goal, answer: showing[0] as string } };
     },
 
-    start: (scene: Scene): State => stateOf(scene, null),
+    start: (scene: Scene): State => stateOf(scene, () => 0, null),
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play,
 
-    // Each clock to choose, in the scene's order.
-    moves: (scene: Scene): readonly Move[] =>
-      (scene.among ?? []).map((id): Move => ({ choose: id })),
+    // Each clock that turns an hour on and an hour back, as its buttons hop it, then each clock to
+    // choose, in the scene's order: a path of the solver hops hour by hour.
+    moves: (scene: Scene): readonly Move[] => [
+      ...(scene.turning ?? []).flatMap((clock): Move[] => [
+        { hop: { clock, by: 1 } },
+        { hop: { clock, by: -1 } },
+      ]),
+      ...(scene.among ?? []).map((id): Move => ({ choose: id })),
+    ],
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 
-    meets: (scene: Scene, state: State) =>
-      scene.answer !== null && chosenOf(scene, state) === scene.answer,
+    meets,
 
     asks,
   };

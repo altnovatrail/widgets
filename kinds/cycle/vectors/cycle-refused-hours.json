@@ -1,0 +1,16 @@
+{
+  "description": "Hours of a goal the kind refuses: two steps that pass a whole turn together, 8 and 5, which no clock turns to within a whole turn from its start.",
+  "scene": {
+    "dial": { "face": "numbers", "clocks": [{ "id": "A", "time": "9:00" }], "rows": [["A"]] },
+    "operations": { "hop": { "clocks": ["A"] } },
+    "goal": { "later": { "from": "A", "hours": [8, 5] } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/goal/later/hours", "message": "hours of 12 together at most, a whole turn" }
+    ]
+  }
+}

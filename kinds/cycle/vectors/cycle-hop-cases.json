@@ -1,0 +1,76 @@
+{
+  "description": "The hops on a scene with no goal, two clocks that turn beside one that does not: a clock turned a whole turn on and no further, a whole turn back and no further, each clock with its own hours, and what the kind refuses — a hop past a whole turn from the start, of a clock that does not turn, of no clock of the dial, of no hours, of hours past a whole turn or not whole, with no hours, with a member more, a tap on a clock where the scene plays no choice, and a move of two operations.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "A", "time": "11:00" },
+        { "id": "B", "time": "12:30" },
+        { "id": "C", "time": "6:22" }
+      ],
+      "rows": [["A", "B", "C"]]
+    },
+    "operations": { "hop": { "clocks": ["A", "B"] } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": { "A": 0, "B": 0 } }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "hop": { "clock": "A", "by": 12 } },
+        "state": { "hops": { "A": 12, "B": 0 } },
+        "goal": false
+      },
+      { "move": { "hop": { "clock": "A", "by": 1 } }, "refused": "too-far" },
+      {
+        "move": { "hop": { "clock": "B", "by": -1 } },
+        "state": { "hops": { "A": 12, "B": -1 } },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": -12 } },
+        "state": { "hops": { "A": 0, "B": -1 } },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": -12 } },
+        "state": { "hops": { "A": -12, "B": -1 } },
+        "goal": false
+      },
+      { "move": { "hop": { "clock": "A", "by": -1 } }, "refused": "too-far" },
+      {
+        "move": { "hop": { "clock": "B", "by": -11 } },
+        "state": { "hops": { "A": -12, "B": -12 } },
+        "goal": false
+      },
+      { "move": { "hop": { "clock": "B", "by": -1 } }, "refused": "too-far" },
+      {
+        "move": { "hop": { "clock": "B", "by": 12 } },
+        "state": { "hops": { "A": -12, "B": 0 } },
+        "goal": false
+      }
+    ],
+    [
+      { "move": { "hop": { "clock": "C", "by": 1 } }, "refused": "not-turning" },
+      { "move": { "hop": { "clock": "w", "by": 1 } }, "refused": "no-clock" },
+      { "move": { "hop": { "clock": "A-9", "by": 1 } }, "refused": "no-clock" },
+      { "move": { "hop": { "clock": "A", "by": 0 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "clock": "A", "by": 13 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "clock": "A", "by": -13 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "clock": "A", "by": 1.5 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "clock": "A", "by": "1" } }, "refused": "not-a-move" },
+      { "move": { "hop": { "clock": "A" } }, "refused": "not-a-move" },
+      { "move": { "hop": { "clock": "A", "by": 1, "more": 1 } }, "refused": "not-a-move" },
+      { "move": { "hop": "A" }, "refused": "not-a-move" },
+      { "move": { "hop": { "clock": 1, "by": 1 } }, "refused": "not-a-move" },
+      { "move": { "choose": "A" }, "refused": "op-not-in-scene" },
+      { "move": { "hop": { "clock": "A", "by": 1 }, "choose": "A" }, "refused": "not-a-move" },
+      {
+        "move": { "hop": { "clock": "B", "by": 1 } },
+        "state": { "hops": { "A": 0, "B": 1 } },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": { "undecided": "no-goal" }
+}

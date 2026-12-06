@@ -8,18 +8,23 @@ import shell from "../../shell/handles.json" with { type: "json" };
 import handles from "./cycle.handles.json" with { type: "json" };
 import {
   clockPart,
+  faceOf,
   gapPart,
   handPart,
   hands,
   hourAfter,
   hourPart,
+  landings,
   maxClocks,
+  maxTurn,
   shown,
   type Time,
   timeText,
+  turned,
 } from "./dial.ts";
 import { cycle, limit, workLimit } from "./index.ts";
-import { chosenOf, type Move, type Scene, type State } from "./kind.ts";
+import { chosenOf, hopsOf, type Move, type Scene, type State } from "./kind.ts";
+import { maxTurning } from "./scene.ts";
 import { cycleSchema, schemaId, version } from "./schema.ts";
 
 const read = (input: unknown): Scene => {
@@ -47,7 +52,7 @@ const refusal = (scene: Scene, state: State, move: unknown) => {
   return played.ok ? null : played.reason;
 };
 
-type Clock = { id: string; time: string; label?: string; swapped?: unknown };
+type Clock = { id: string; time: string; face?: string; label?: string; swapped?: unknown };
 
 // A dial of one row of the clocks given, on a face of numbers.
 const dialOf = (...clocks: Clock[]) => ({
@@ -90,6 +95,23 @@ const open = {
   operations: { choose: { among: ["x", "y", "z"] } },
 };
 
+// The key of the lesson: clock A turns from half past 9, the dough rises for 4 hours, and one of
+// Pip's three clocks shows when it is ready.
+const dough = {
+  ...open,
+  operations: { hop: { clocks: ["A"] }, choose: { among: ["x", "y", "z"] } },
+  goal: { later: { from: "A", hours: [4] } },
+};
+
+// One clock that turns, and the hours a goal counts from it.
+const turning = (time: string, goal: "later" | "earlier", ...hours: number[]) => ({
+  dial: dialOf({ id: "A", time }),
+  operations: { hop: { clocks: ["A"] } },
+  goal: { [goal]: { from: "A", hours } },
+});
+
+const hop = (clock: string, by: number): Move => ({ hop: { clock, by } });
+
 // A scene with one member left out.
 const without = (scene: object, member: string) =>
   Object.fromEntries(Object.entries(scene).filter(([name]) => name !== member));
@@ -98,7 +120,13 @@ describe("the reading", () => {
   test("gives the dial, the clocks to choose among and the goal, with the time asked and the clock that shows it", () => {
     const scene = read(five);
     expect(scene.dial.face).toBe("numbers");
-    expect(scene.dial.clocks[3]).toEqual({ id: "D", time: [6, 30], label: "D", swapped: false });
+    expect(scene.dial.clocks[3]).toEqual({
+      id: "D",
+      face: null,
+      time: [6, 30],
+      label: "D",
+      swapped: false,
+    });
     expect(scene.dial.rows).toEqual([["A", "B", "C", "D", "E"]]);
     expect(scene.among).toEqual(["A", "B", "C", "D", "E"]);
     expect(scene.goal).toEqual({ asks: "which", time: [6, 30] });
@@ -109,7 +137,65 @@ describe("the reading", () => {
       time: [8, 0],
       answer: null,
     });
-    expect(read(open)).toMatchObject({ goal: null, time: null, answer: null });
+    expect(read(open)).toMatchObject({ turning: null, goal: null, time: null, answer: null });
+  });
+
+  test("gives the clocks that turn and a goal of hours, with the time it comes to and the hours signed", () => {
+    expect(read(dough)).toMatchObject({
+      turning: ["A"],
+      among: ["x", "y", "z"],
+      goal: { asks: "later", from: "A", hours: [4] },
+      time: [1, 30],
+      by: 4,
+      answer: "y",
+    });
+    expect(read(turning("9:30", "later", 3, 2))).toMatchObject({
+      among: null,
+      goal: { asks: "later", from: "A", hours: [3, 2] },
+      time: [2, 30],
+      by: 5,
+      answer: null,
+    });
+    expect(read(turning("2:00", "earlier", 3))).toMatchObject({ time: [11, 0], by: -3 });
+    expect(read(five)).toMatchObject({ by: null });
+    expect(read(one("8:00"))).toMatchObject({ turning: null, by: null });
+  });
+
+  test("turns a time by whole hours round past 12, and names the hour of each landing", () => {
+    expect(turned([9, 30], 4)).toEqual([1, 30]);
+    expect(turned([12, 0], 1)).toEqual([1, 0]);
+    expect(turned([1, 0], -1)).toEqual([12, 0]);
+    expect(turned([2, 0], -3)).toEqual([11, 0]);
+    expect(turned([7, 30], 12)).toEqual([7, 30]);
+    expect(turned([7, 30], -12)).toEqual([7, 30]);
+    expect(landings([9, 30], 4)).toEqual([10, 11, 12, 1]);
+    expect(landings([2, 0], -3)).toEqual([1, 12, 11]);
+    expect(landings([12, 0], 1)).toEqual([1]);
+    expect(landings([5, 0], 12)).toHaveLength(12);
+    expect(landings([5, 0], -12).at(-1)).toBe(5);
+    // A count that is no whole number ends at the last whole hop within it.
+    expect(landings([9, 0], 1.5)).toEqual([10]);
+    expect(landings([9, 0], -2.5)).toEqual([8, 7]);
+    expect(landings([9, 0], 0)).toEqual([]);
+  });
+
+  test("gives a clock the face of its own, or the dial's", () => {
+    const scene = read({
+      dial: dialOf({ id: "T", time: "2:30", face: "ticks" }, { id: "A", time: "7:30" }),
+    });
+    const [task, option] = scene.dial.clocks;
+    expect(task?.face).toBe("ticks");
+    expect(option?.face).toBeNull();
+    expect(scene.dial.clocks.map((clock) => faceOf(scene.dial, clock))).toEqual([
+      "ticks",
+      "numbers",
+    ]);
+    // A clock's own face is another than the dial's: one scene is written one way.
+    expect(
+      errorsOf({
+        dial: dialOf({ id: "T", time: "2:30", face: "numbers" }, { id: "A", time: "7:30" }),
+      }),
+    ).toEqual([{ path: "/dial/clocks/0/face", message: "a face other than the dial's, or none" }]);
   });
 
   test("reads a clock with a ?, hands swapped and any minute on a clock no goal reads", () => {
@@ -185,6 +271,9 @@ describe("the reading", () => {
       { path: "/dial/clocks/0/swapped", message: "true or false" },
     ]);
     expect(clock({ swapped: null })).toHaveLength(1);
+    expect(clock({ face: "roman" })).toEqual([
+      { path: "/dial/clocks/0/face", message: "one of numbers, quarters, ticks" },
+    ]);
     expect(clock({ hands: 2 })).toEqual([
       { path: "/dial/clocks/0/hands", message: "no member of this name is allowed here" },
     ]);
@@ -210,11 +299,23 @@ describe("the reading", () => {
       { path: "/operations/choose/among/1", message: "an ID of 1 to 12 letters and digits" },
     ]);
     expect(errorsOf({ ...open, operations: { hop: {} } })).toEqual([
-      { path: "/operations/hop", message: "no member of this name is allowed here" },
+      { path: "/operations/hop", message: 'the member "clocks" is missing' },
+    ]);
+    expect(errorsOf({ ...open, operations: { hop: { clocks: [] } } })).toEqual([
+      { path: "/operations/hop/clocks", message: "an array of 1 to 2 items" },
+    ]);
+    expect(errorsOf({ ...open, operations: { hop: { clocks: ["A", "x", "y"] } } })).toEqual([
+      { path: "/operations/hop/clocks", message: "an array of 1 to 2 items" },
+    ]);
+    expect(errorsOf({ ...open, operations: { hop: { clocks: ["A", "A"] } } })).toEqual([
+      { path: "/operations/hop/clocks/1", message: "a clock named once" },
+    ]);
+    expect(errorsOf({ ...open, operations: { turn: {} } })).toEqual([
+      { path: "/operations/turn", message: "no member of this name is allowed here" },
     ]);
     expect(errorsOf({ ...open, goal: "read" })).toEqual([{ path: "/goal", message: "an object" }]);
     expect(errorsOf({ ...open, goal: {} })).toEqual([
-      { path: "/goal", message: "one goal, of read, which" },
+      { path: "/goal", message: "one goal, of read, later, earlier, which" },
     ]);
     expect(errorsOf({ ...open, goal: { read: {} } })).toEqual([
       { path: "/goal/read", message: 'the member "clock" is missing' },
@@ -228,10 +329,99 @@ describe("the reading", () => {
     expect(errorsOf({ ...open, goal: { which: { time: "6:22" } } })).toEqual([
       { path: "/goal/which/time", message: 'a time on the hour or at half past, as "6:30"' },
     ]);
-    expect(errorsOf({ ...open, goal: { later: { from: "A", hours: [4] } } })).toEqual([
-      { path: "/goal/later", message: "no member of this name is allowed here" },
-      { path: "/goal", message: "one goal, of read, which" },
+    expect(errorsOf({ ...open, goal: { next: { row: 0 } } })).toEqual([
+      { path: "/goal/next", message: "no member of this name is allowed here" },
+      { path: "/goal", message: "one goal, of read, later, earlier, which" },
     ]);
+    expect(errorsOf({ ...dough, goal: { later: { from: "A" } } })).toEqual([
+      { path: "/goal/later", message: 'the member "hours" is missing' },
+    ]);
+    expect(errorsOf({ ...dough, goal: { later: { from: "A", hours: [] } } })).toEqual([
+      { path: "/goal/later/hours", message: "an array of 1 to 2 items" },
+    ]);
+    expect(errorsOf({ ...dough, goal: { later: { from: "A", hours: [1, 2, 1] } } })).toEqual([
+      { path: "/goal/later/hours", message: "an array of 1 to 2 items" },
+    ]);
+    expect(errorsOf({ ...dough, goal: { earlier: { from: "A", hours: [2, 2] } } })).toEqual([
+      { path: "/goal/earlier/hours", message: "an array of exactly 1 items" },
+    ]);
+    expect(errorsOf({ ...dough, goal: { later: { from: "A", hours: [0, 1.5] } } })).toEqual([
+      { path: "/goal/later/hours/0", message: "a whole number from 1 to 12" },
+      { path: "/goal/later/hours/1", message: "a whole number from 1 to 12" },
+    ]);
+    expect(errorsOf({ ...dough, goal: { later: { from: 1, hours: [13] } } })).toEqual([
+      { path: "/goal/later/from", message: "an ID of 1 to 12 letters and digits" },
+      { path: "/goal/later/hours/0", message: "a whole number from 1 to 12" },
+    ]);
+  });
+
+  test("refuses a clock that cannot turn, and one both to turn and to choose", () => {
+    const refused = (i: number) => ({
+      path: `/operations/hop/clocks/${i}`,
+      message: "a clock of the dial that shows a time on the hour or at half past",
+    });
+    const dial = dialOf(
+      { id: "n", time: "?" },
+      { id: "s", time: "6:00", swapped: true },
+      { id: "m", time: "6:22" },
+      { id: "A", time: "9:30" },
+      { id: "B", time: "9:00" },
+    );
+    const hops = (...clocks: string[]) => errorsOf({ dial, operations: { hop: { clocks } } });
+    expect(hops("n", "s")).toEqual([refused(0), refused(1)]);
+    expect(hops("A", "m")).toEqual([refused(1)]);
+    expect(hops("A", "B")).toEqual([]);
+    expect(hops("A", "w")).toEqual([
+      { path: "/operations/hop/clocks/1", message: "a clock of the dial" },
+    ]);
+    expect(
+      errorsOf({
+        dial,
+        operations: { hop: { clocks: ["B", "A"] }, choose: { among: ["m", "A", "B"] } },
+      }),
+    ).toEqual([
+      { path: "/operations/choose/among/1", message: "a clock that does not turn" },
+      { path: "/operations/choose/among/2", message: "a clock that does not turn" },
+    ]);
+    // Each list is checked whatever the other holds wrong.
+    expect(
+      errorsOf({ dial, operations: { hop: { clocks: ["n"] }, choose: { among: ["A"] } } }),
+    ).toEqual([
+      { path: "/operations/choose/among", message: "an array of 2 to 8 items" },
+      refused(0),
+    ]);
+    expect(
+      errorsOf({ dial, operations: { hop: { clocks: [] }, choose: { among: ["A", "w"] } } }),
+    ).toEqual([
+      { path: "/operations/hop/clocks", message: "an array of 1 to 2 items" },
+      { path: "/operations/choose/among/1", message: "a clock of the dial" },
+    ]);
+  });
+
+  test("refuses a goal that counts hours from a clock with no time to read, or past a whole turn", () => {
+    const from = (time: string, swapped = false) =>
+      errorsOf({
+        dial: dialOf({ id: "A", time, swapped }),
+        goal: { earlier: { from: "A", hours: [1] } },
+      });
+    const refused = [
+      {
+        path: "/goal/earlier/from",
+        message: "a clock of the dial that shows a time on the hour or at half past",
+      },
+    ];
+    expect(from("?")).toEqual(refused);
+    expect(from("6:22")).toEqual(refused);
+    expect(from("6:00", true)).toEqual(refused);
+    expect(from("6:00")).toEqual([]);
+    expect(errorsOf({ ...one("6:00"), goal: { earlier: { from: "B", hours: [1] } } })).toEqual(
+      refused,
+    );
+    expect(errorsOf(turning("9:00", "later", 8, 5))).toEqual([
+      { path: "/goal/later/hours", message: "hours of 12 together at most, a whole turn" },
+    ]);
+    expect(errorsOf(turning("9:00", "later", 8, 4))).toEqual([]);
+    expect(errorsOf(turning("9:00", "earlier", 12))).toEqual([]);
   });
 
   test("refuses a goal that reads a clock with no time to read", () => {
@@ -261,6 +451,9 @@ describe("the reading", () => {
     ];
     expect(errorsOf({ ...five, goal: { which: { time: "9:00" } } })).toEqual(refused);
     expect(errorsOf({ ...five, operations: { choose: { among: ["A", "B"] } } })).toEqual(refused);
+    // Six hours on from half past 9 no clock of the three shows; four hours back, none either.
+    expect(errorsOf({ ...dough, goal: { later: { from: "A", hours: [6] } } })).toEqual(refused);
+    expect(errorsOf({ ...dough, goal: { earlier: { from: "A", hours: [4] } } })).toEqual(refused);
     const twice = dialOf({ id: "A", time: "6:30" }, { id: "B", time: "6:30" });
     expect(
       errorsOf({
@@ -293,10 +486,12 @@ describe("the moves", () => {
       {},
       { choose: 1 },
       { choose: "x", more: 1 },
-      { hop: 1 },
+      { turn: 1 },
     ]) {
       expect(refusal(scene, start, move), JSON.stringify(move)).toBe("not-a-move");
     }
+    expect(refusal(scene, start, { hop: 1 })).toBe("op-not-in-scene");
+    expect(refusal(scene, start, hop("A", 1))).toBe("op-not-in-scene");
     expect(refusal(scene, start, { choose: "w" })).toBe("no-clock");
     expect(refusal(scene, start, { choose: "A" })).toBe("not-choosable");
   });
@@ -306,7 +501,8 @@ describe("the moves", () => {
     expect(cycle.start(scene)).toEqual({});
     expect(cycle.moves(scene, {})).toEqual([]);
     expect(refusal(scene, {}, { choose: "A" })).toBe("op-not-in-scene");
-    expect(refusal(scene, {}, { hop: 1 })).toBe("not-a-move");
+    expect(refusal(scene, {}, hop("A", 1))).toBe("op-not-in-scene");
+    expect(refusal(scene, {}, { turn: 1 })).toBe("not-a-move");
   });
 
   test("count as no choice what a state from outside holds that is no clock to choose", () => {
@@ -322,6 +518,119 @@ describe("the moves", () => {
   test("are each clock to choose, in the scene's order", () => {
     const scene = read({ ...open, operations: { choose: { among: ["z", "x"] } } });
     expect(cycle.moves(scene, cycle.start(scene))).toEqual([{ choose: "z" }, { choose: "x" }]);
+  });
+
+  test("hop a clock that turns by whole hours, on and back, each clock with its own hours", () => {
+    const scene = read({
+      dial: dialOf({ id: "A", time: "11:00" }, { id: "B", time: "12:30" }),
+      operations: { hop: { clocks: ["A", "B"] } },
+    });
+    const start = cycle.start(scene);
+    expect(start).toEqual({ hops: { A: 0, B: 0 } });
+    expect(play(scene, start, hop("A", 1))).toEqual({ hops: { A: 1, B: 0 } });
+    expect(play(scene, start, hop("A", 1), hop("B", -3), hop("A", 4))).toEqual({
+      hops: { A: 5, B: -3 },
+    });
+    expect(play(scene, start, hop("B", 2), hop("B", -2))).toEqual(start);
+  });
+
+  test("keep the choice through a hop and the hops through a choice", () => {
+    const scene = read(dough);
+    const start = cycle.start(scene);
+    expect(start).toEqual({ hops: { A: 0 }, chosen: null });
+    expect(play(scene, start, hop("A", 4), { choose: "y" })).toEqual({
+      hops: { A: 4 },
+      chosen: "y",
+    });
+    expect(play(scene, start, { choose: "x" }, hop("A", -1))).toEqual({
+      hops: { A: -1 },
+      chosen: "x",
+    });
+  });
+
+  test("refuse a hop past a whole turn from the start, either way", () => {
+    const scene = read(turning("3:00", "later", 1));
+    const start = cycle.start(scene);
+    const on = play(scene, start, hop("A", maxTurn));
+    expect(on).toEqual({ hops: { A: 12 } });
+    expect(refusal(scene, on, hop("A", 1))).toBe("too-far");
+    expect(play(scene, on, hop("A", -12), hop("A", -12))).toEqual({ hops: { A: -12 } });
+    expect(refusal(scene, { hops: { A: -12 } }, hop("A", -1))).toBe("too-far");
+    expect(refusal(scene, { hops: { A: 7 } }, hop("A", 6))).toBe("too-far");
+    expect(refusal(scene, { hops: { A: -7 } }, hop("A", -6))).toBe("too-far");
+  });
+
+  test("refuse a hop that is none, of no clock, and of a clock that does not turn", () => {
+    const scene = read(dough);
+    const start = cycle.start(scene);
+    for (const move of [
+      { hop: 1 },
+      { hop: "A" },
+      { hop: null },
+      { hop: ["A", 1] },
+      { hop: { clock: "A" } },
+      { hop: { by: 1 } },
+      { hop: { clock: "A", by: 0 } },
+      { hop: { clock: "A", by: 13 } },
+      { hop: { clock: "A", by: -13 } },
+      { hop: { clock: "A", by: 0.5 } },
+      { hop: { clock: "A", by: "1" } },
+      { hop: { clock: 1, by: 1 } },
+      { hop: { clock: "A", by: 1, more: 1 } },
+      { hop: { clock: "A", by: 1 }, choose: "y" },
+    ]) {
+      expect(refusal(scene, start, move), JSON.stringify(move)).toBe("not-a-move");
+    }
+    expect(refusal(scene, start, hop("w", 1))).toBe("no-clock");
+    expect(refusal(scene, start, hop("A-9", 1))).toBe("no-clock");
+    expect(refusal(scene, start, hop("x", 1))).toBe("not-turning");
+    const alone = read(turning("3:00", "later", 1));
+    expect(refusal(alone, cycle.start(alone), { choose: "A" })).toBe("op-not-in-scene");
+  });
+
+  test("count as no hops what a state from outside holds that is no hours of a clock that turns", () => {
+    const scene = read(dough);
+    for (const state of [
+      { hops: { A: 13 } },
+      { hops: { A: -13 } },
+      { hops: { A: 1.5 } },
+      { hops: { A: "4" } },
+      { hops: { x: 4 } },
+      { hops: [4] },
+      { hops: null },
+      {},
+      null,
+    ]) {
+      expect(hopsOf(scene, state as State, "A"), JSON.stringify(state)).toBe(0);
+      expect(play(scene, state as State, hop("A", 1))).toEqual({ hops: { A: 1 }, chosen: null });
+    }
+    expect(hopsOf(scene, { hops: { A: 4, x: 2 } }, "A")).toBe(4);
+    expect(hopsOf(scene, { hops: { A: 4, x: 2 } }, "x")).toBe(0);
+    expect(hopsOf(scene, { hops: { A: -12 } }, "A")).toBe(-12);
+    // A state of a scene that plays no hop holds none, whatever it says.
+    expect(hopsOf(read(open), { hops: { A: 4 } }, "A")).toBe(0);
+    expect(play(read(open), { hops: { A: 4 } } as State, { choose: "y" })).toEqual({ chosen: "y" });
+  });
+
+  test("are each clock that turns an hour on and an hour back, then each clock to choose", () => {
+    const scene = read(dough);
+    expect(cycle.moves(scene, cycle.start(scene))).toEqual([
+      hop("A", 1),
+      hop("A", -1),
+      { choose: "x" },
+      { choose: "y" },
+      { choose: "z" },
+    ]);
+    const two = read({
+      dial: dialOf({ id: "A", time: "11:00" }, { id: "B", time: "12:30" }),
+      operations: { hop: { clocks: ["B", "A"] } },
+    });
+    expect(cycle.moves(two, cycle.start(two))).toEqual([
+      hop("B", 1),
+      hop("B", -1),
+      hop("A", 1),
+      hop("A", -1),
+    ]);
   });
 });
 
@@ -405,6 +714,160 @@ describe("the goal", () => {
     });
   });
 
+  test("of hours is met where its clock stands turned by them, on for later and back for earlier", () => {
+    const later = read(turning("3:00", "later", 7));
+    const start = cycle.start(later);
+    expect(cycle.meets(later, start)).toBe(false);
+    expect(cycle.meets(later, play(later, start, hop("A", 6)))).toBe(false);
+    expect(cycle.meets(later, play(later, start, hop("A", 7)))).toBe(true);
+    // Five hours back the clock shows 10 o'clock too, and later is on.
+    expect(cycle.meets(later, play(later, start, hop("A", -5)))).toBe(false);
+    const earlier = read(turning("2:00", "earlier", 3));
+    expect(cycle.meets(earlier, play(earlier, start, hop("A", -3)))).toBe(true);
+    expect(cycle.meets(earlier, play(earlier, start, hop("A", 9)))).toBe(false);
+    expect(cycle.meets(earlier, play(earlier, start, hop("A", 3)))).toBe(false);
+    const steps = read(turning("9:30", "later", 3, 2));
+    expect(cycle.meets(steps, play(steps, start, hop("A", 3)))).toBe(false);
+    expect(cycle.meets(steps, play(steps, start, hop("A", 3), hop("A", 2)))).toBe(true);
+    // A whole turn comes back to the clock's own time, and is met only once turned.
+    const round = read(turning("4:30", "later", 12));
+    expect(cycle.meets(round, start)).toBe(false);
+    expect(cycle.meets(round, play(round, start, hop("A", 12)))).toBe(true);
+    expect(cycle.meets(round, play(round, start, hop("A", -12)))).toBe(false);
+  });
+
+  test("of hours is met by the clock chosen while its clock stands at its start, never by a wrong one", () => {
+    const scene = read(dough);
+    const start = cycle.start(scene);
+    const met = (...moves: Move[]) => cycle.meets(scene, play(scene, start, ...moves));
+    // The state of the lesson's step: four hops on, no clock chosen.
+    expect(play(scene, start, hop("A", 1), hop("A", 1), hop("A", 1), hop("A", 1))).toEqual({
+      hops: { A: 4 },
+      chosen: null,
+    });
+    expect(met(hop("A", 4))).toBe(true);
+    expect(met(hop("A", 3))).toBe(false);
+    expect(met(hop("A", 5))).toBe(false);
+    expect(met(hop("A", -1))).toBe(false);
+    expect(met({ choose: "y" })).toBe(true);
+    expect(met({ choose: "x" })).toBe(false);
+    expect(met(hop("A", 4), { choose: "y" })).toBe(true);
+    expect(met(hop("A", 4), { choose: "x" })).toBe(false);
+    expect(met(hop("A", 2), { choose: "y" })).toBe(false);
+  });
+
+  test("that reads a clock that turns is met by the choice only while the clock stands at its start", () => {
+    const input = {
+      dial: dialOf(
+        { id: "A", time: "9:30" },
+        { id: "x", time: "9:30" },
+        { id: "y", time: "12:30" },
+      ),
+      operations: { hop: { clocks: ["A"] }, choose: { among: ["x", "y"] } },
+      goal: { read: { clock: "A" } },
+    };
+    const scene = read(input);
+    const start = cycle.start(scene);
+    expect(scene).toMatchObject({ time: [9, 30], by: null, answer: "x" });
+    expect(cycle.meets(scene, play(scene, start, { choose: "x" }))).toBe(true);
+    // Turned three hours on, the clock shows half past 12, and neither choice answers the goal.
+    expect(cycle.meets(scene, play(scene, start, hop("A", 3), { choose: "x" }))).toBe(false);
+    expect(cycle.meets(scene, play(scene, start, hop("A", 3), { choose: "y" }))).toBe(false);
+    expect(cycle.meets(scene, play(scene, start, hop("A", 3)))).toBe(false);
+    expect(cycle.meets(scene, play(scene, start, hop("A", 3), { choose: "x" }, hop("A", -3)))).toBe(
+      true,
+    );
+    expect(proofJson(prove(cycle, input, "0"))).toMatchObject({ key: ["x"] });
+  });
+
+  test("of hours from a clock that stands still is met by the choice alone, whatever else turns", () => {
+    const scene = read({
+      dial: dialOf(
+        { id: "R", time: "10:00" },
+        { id: "B", time: "10:00" },
+        { id: "p", time: "1:00" },
+        { id: "s", time: "12:00" },
+      ),
+      operations: { hop: { clocks: ["B"] }, choose: { among: ["p", "s"] } },
+      goal: { later: { from: "R", hours: [3] } },
+    });
+    const start = cycle.start(scene);
+    expect(cycle.meets(scene, play(scene, start, hop("B", 3)))).toBe(false);
+    expect(cycle.meets(scene, play(scene, start, hop("B", 3), { choose: "p" }))).toBe(true);
+    expect(cycle.meets(scene, play(scene, start, { choose: "s" }))).toBe(false);
+  });
+
+  test("of hours gives the time as the key, with the clock, its time, the hours and each landing", () => {
+    expect(proofJson(prove(cycle, turning("10:30", "later", 2), "0"))).toEqual({
+      key: [12, 30],
+      asks: "values",
+      witness: {
+        from: "A",
+        start: [10, 30],
+        by: 2,
+        lands: [11, 12],
+        time: [12, 30],
+        long: 6,
+        short: [12, 1],
+      },
+    });
+    expect(proofJson(prove(cycle, turning("2:00", "earlier", 3), "0"))).toEqual({
+      key: [11, 0],
+      asks: "values",
+      witness: {
+        from: "A",
+        start: [2, 0],
+        by: -3,
+        lands: [1, 12, 11],
+        time: [11, 0],
+        long: 12,
+        short: [11],
+      },
+    });
+    expect(proofJson(prove(cycle, turning("9:30", "later", 3, 2), "0"))).toMatchObject({
+      key: [2, 30],
+      witness: { by: 5, lands: [10, 11, 12, 1, 2] },
+    });
+    // A clock only to look at: no state meets the goal, and the key stands.
+    expect(
+      proofJson(prove(cycle, without(turning("11:00", "later", 2), "operations"), "0")),
+    ).toMatchObject({ key: [1, 0], asks: "values" });
+  });
+
+  test("of hours gives the clock that shows the time as the key where the scene has clocks to choose", () => {
+    expect(proofJson(prove(cycle, dough, "0"))).toEqual({
+      key: ["y"],
+      asks: "parts",
+      witness: {
+        from: "A",
+        start: [9, 30],
+        by: 4,
+        lands: [10, 11, 12, 1],
+        time: [1, 30],
+        long: 6,
+        short: [1, 2],
+        clocks: [
+          { id: "x", shows: [2, 30] },
+          { id: "y", shows: [1, 30] },
+          { id: "z", shows: [1, 0] },
+        ],
+      },
+    });
+  });
+
+  test("of hours: the solver's way to it is the hops, hour by hour, or the one tap", () => {
+    const hops = stateGraph(cycle, turning("2:00", "earlier", 3), "0");
+    if (!hops.ok) throw new Error("no graph");
+    expect(hops.graph.nodes).toHaveLength(2 * maxTurn + 1);
+    expect(hops.graph.nodes[0]?.nearest).toBe(3);
+    const met = hops.graph.nodes.filter((node) => node.goal).map((node) => node.state);
+    expect(met).toEqual([{ hops: { A: -3 } }]);
+    const both = stateGraph(cycle, dough, "0");
+    if (!both.ok) throw new Error("no graph");
+    expect(both.graph.nodes).toHaveLength((2 * maxTurn + 1) * 4);
+    expect(both.graph.nodes[0]?.nearest).toBe(1);
+  });
+
   test("none: nothing to prove, and no state meets it", () => {
     const scene = read(open);
     expect(cycle.hasGoal(scene)).toBe(false);
@@ -420,6 +883,16 @@ describe("the tasks of the topic", () => {
     "clocks-read-eight": "8:00",
     "clocks-fish-half-past-two": "2:30",
     "clocks-train-half-past-six": "D",
+    "clocks-seeds-water-later": "12:30",
+    "clocks-cat-nap-past-twelve": "1:00",
+    "clocks-class-trip-five-hours": "A",
+    "clocks-puzzle-three-hours": "12:00",
+    "clocks-goats-fed-words": "2:00",
+    "clocks-walk-then-rest": "2:30",
+    "clocks-ferry-left-earlier": "10:00",
+    "clocks-painting-began": "E",
+    "clocks-bean-soak-earlier": "3:30",
+    "clocks-train-set-off-ticks": "C",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -459,6 +932,30 @@ describe("the limits", () => {
     expect(maxClocks + 1).toBeLessThan(limit);
     expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 100);
     expect(proofJson(prove(cycle, scene, "0"))).toMatchObject({ key: ["c"] });
+  });
+
+  test("hold the most clocks that turn beside the rest to choose, under the longest IDs: every hour of a whole turn of each, either way", () => {
+    const ids = ["a", "b", "c", "d", "e", "f", "g", "h"].map((letter) => letter.repeat(12));
+    const turn = ids.slice(0, maxTurning);
+    const among = ids.slice(maxTurning);
+    const scene = {
+      dial: {
+        face: "numbers",
+        clocks: ids.map((id, i) => ({ id, time: `${i + 1}:00` })),
+        rows: [ids.slice(0, 4), ids.slice(4)],
+      },
+      operations: { hop: { clocks: turn }, choose: { among } },
+      goal: { later: { from: ids[0], hours: [2] } },
+    };
+    const graph = stateGraph(cycle, scene, "0");
+    const states = (2 * maxTurn + 1) ** maxTurning * (among.length + 1);
+    expect(states).toBe(4375);
+    expect(graph.ok && graph.graph.nodes.length).toBe(states);
+    expect(states).toBeLessThan(limit);
+    expect(graph.ok && graph.graph.work).toBeLessThan(workLimit);
+    // A clock more that turns would pass the limit of states.
+    expect((2 * maxTurn + 1) ** (maxTurning + 1)).toBeGreaterThan(limit);
+    expect(proofJson(prove(cycle, scene, "0"))).toMatchObject({ key: [ids[2]] });
   });
 });
 
@@ -524,7 +1021,118 @@ describe("the schema", () => {
     ["swapped as null", clock({ swapped: null }), false, false],
     ["a label of null", clock({ label: null }), false, false],
     ["a clock's member more", clock({ hands: 2 }), false, false],
-    ["an operation of another name", { ...open, operations: { hop: {} } }, false, false],
+    ["an operation of another name", { ...open, operations: { turn: {} } }, false, false],
+    ["a hop with no clocks", { ...open, operations: { hop: {} } }, false, false],
+    ["a hop of no clock", { ...open, operations: { hop: { clocks: [] } } }, false, false],
+    [
+      "three clocks that turn",
+      { ...open, operations: { hop: { clocks: ["A", "x", "y"] } } },
+      false,
+      false,
+    ],
+    [
+      "a hop of a clock twice",
+      { ...open, operations: { hop: { clocks: ["A", "A"] } } },
+      false,
+      false,
+    ],
+    [
+      "a hop's member more",
+      { ...open, operations: { hop: { clocks: ["A"], by: 1 } } },
+      false,
+      false,
+    ],
+    ["a face of a clock's own of no kind", clock({ face: "roman" }), false, false],
+    ["a goal of hours with no hours", { ...dough, goal: { later: { from: "A" } } }, false, false],
+    ["a goal of hours with no clock", { ...dough, goal: { later: { hours: [4] } } }, false, false],
+    ["a goal of no steps", { ...dough, goal: { later: { from: "A", hours: [] } } }, false, false],
+    [
+      "a goal of three steps on",
+      { ...dough, goal: { later: { from: "A", hours: [1, 2, 1] } } },
+      false,
+      false,
+    ],
+    ["a goal of two steps back", turning("9:00", "earlier", 2, 1), false, false],
+    ["a step of no hours", turning("9:00", "later", 0), false, false],
+    ["a step of 13 hours", turning("9:00", "later", 13), false, false],
+    ["a step of hours not whole", turning("9:00", "later", 1.5), false, false],
+    [
+      "a goal of hours with a member more",
+      { ...dough, goal: { later: { from: "A", hours: [4], by: 4 } } },
+      false,
+      false,
+    ],
+    [
+      "a goal of hours beside another",
+      { ...dough, goal: { later: { from: "A", hours: [4] }, earlier: { from: "A", hours: [8] } } },
+      false,
+      false,
+    ],
+    ["a clock that turns and clocks to choose", dough, true, true],
+    ["a clock that turns and no goal", without(dough, "goal"), true, true],
+    [
+      "a goal of hours on a clock only to look at",
+      without(turning("9:00", "later", 3), "operations"),
+      true,
+      true,
+    ],
+    [
+      "a goal of hours answered by a choice",
+      { ...open, goal: { later: { from: "A", hours: [4] } } },
+      true,
+      true,
+    ],
+    ["two steps on", turning("9:30", "later", 3, 2), true, true],
+    ["a step back", turning("2:00", "earlier", 3), true, true],
+    ["a whole turn on", turning("2:00", "later", 12), true, true],
+    ["a face of a clock's own", clock({ face: "ticks" }), true, true],
+    ["a face of a clock's own that is the dial's", clock({ face: "numbers" }), true, false],
+    [
+      "two clocks that turn",
+      {
+        dial: dialOf({ id: "A", time: "9:30" }, { id: "B", time: "2:00" }),
+        operations: { hop: { clocks: ["A", "B"] } },
+      },
+      true,
+      true,
+    ],
+    [
+      "a clock with a ? that turns",
+      { ...clock({ time: "?" }), operations: { hop: { clocks: ["A"] } } },
+      true,
+      false,
+    ],
+    [
+      "a clock at 6:22 that turns",
+      { ...clock({ time: "6:22" }), operations: { hop: { clocks: ["A"] } } },
+      true,
+      false,
+    ],
+    [
+      "a hop of a clock the dial lacks",
+      { ...lone, operations: { hop: { clocks: ["w"] } } },
+      true,
+      false,
+    ],
+    [
+      "a clock both to turn and to choose",
+      { ...open, operations: { hop: { clocks: ["x"] }, choose: { among: ["x", "y"] } } },
+      true,
+      false,
+    ],
+    ["steps past a whole turn together", turning("9:00", "later", 8, 5), true, false],
+    [
+      "hours from a clock with a ?",
+      { ...clock({ time: "?" }), goal: { later: { from: "A", hours: [1] } } },
+      true,
+      false,
+    ],
+    [
+      "hours no clock to choose answers",
+      { ...dough, goal: { later: { from: "A", hours: [6] } } },
+      true,
+      false,
+    ],
     ["a choice among one", { ...open, operations: { choose: { among: ["x"] } } }, false, false],
     [
       "a choice of a clock twice",
@@ -540,12 +1148,7 @@ describe("the schema", () => {
       false,
       false,
     ],
-    [
-      "a goal of another name",
-      { ...open, goal: { later: { from: "A", hours: [4] } } },
-      false,
-      false,
-    ],
+    ["a goal of another name", { ...open, goal: { next: { row: 0 } } }, false, false],
     ["a goal of a time at 6:22", { ...five, goal: { which: { time: "6:22" } } }, false, false],
     ["the goal which with no choice", without(five, "operations"), false, false],
     ["the goal which with no operation", { ...five, operations: {} }, false, false],
@@ -594,7 +1197,15 @@ describe("the schema", () => {
   });
 
   test("takes the moves, states and keys of the kind, and no other", () => {
-    for (const move of [{ choose: "A" }, { choose: "x" }, { choose: "Clock0000012" }]) {
+    for (const move of [
+      { choose: "A" },
+      { choose: "x" },
+      { choose: "Clock0000012" },
+      { hop: { clock: "A", by: 1 } },
+      { hop: { clock: "A", by: -1 } },
+      { hop: { clock: "T", by: 12 } },
+      { hop: { clock: "T", by: -12 } },
+    ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
     for (const move of [
@@ -602,12 +1213,29 @@ describe("the schema", () => {
       { choose: 1 },
       { choose: null },
       { choose: "A", more: 1 },
-      { hop: { clock: "A", by: 1 } },
+      { hop: { clock: "A", by: 0 } },
+      { hop: { clock: "A", by: 13 } },
+      { hop: { clock: "A", by: -13 } },
+      { hop: { clock: "A", by: 1.5 } },
+      { hop: { clock: "A-9", by: 1 } },
+      { hop: { clock: "A" } },
+      { hop: { by: 1 } },
+      { hop: { clock: "A", by: 1, more: 1 } },
+      { hop: { clock: "A", by: 1 }, choose: "y" },
+      { hop: "A" },
+      { turn: { clock: "A", by: 1 } },
       {},
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
     }
-    for (const state of [{}, { chosen: null }, { chosen: "y" }]) {
+    for (const state of [
+      {},
+      { chosen: null },
+      { chosen: "y" },
+      { hops: { A: 0 } },
+      { hops: { A: 4 }, chosen: null },
+      { hops: { A: -12, B: 12 }, chosen: "y" },
+    ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
     for (const state of [
@@ -615,6 +1243,13 @@ describe("the schema", () => {
       { chosen: "A-9" },
       { chosen: ["y"] },
       { chosen: null, more: 1 },
+      { hops: { A: 13 } },
+      { hops: { A: -13 } },
+      { hops: { A: 1.5 } },
+      { hops: { A: "4" } },
+      { hops: { "A-9": 4 } },
+      { hops: [4] },
+      { hops: 4 },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }

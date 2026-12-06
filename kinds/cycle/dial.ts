@@ -1,7 +1,8 @@
 // The dial of the kind cycle: clocks in rows, each a round face of twelve hours with a short hour
 // hand and a long minute hand. A clock shows a time, a "?" in place of its hands, or its hands
-// swapped, a wrong option of a task, which shows no time. The reading finds no answer: what a goal
-// asks is the kind's.
+// swapped, a wrong option of a task, which shows no time. A clock that turns hops whole hours round
+// the face, past 12 to 1. The reading finds no answer: what a goal asks is the kind's.
+import { divideWithRemainder } from "../../cores/arith.js";
 import { array, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 
@@ -17,6 +18,9 @@ export const maxInRow = 5;
 
 /** The most characters of a clock's label. */
 export const maxLabel = 24;
+
+/** The most whole hours a clock stands turned from its start, either way: a whole turn. */
+export const maxTurn = 12;
 
 /**
  * A clock's ID: letters and digits alone, so that the parts of its hours, gaps and hands, each the
@@ -38,6 +42,8 @@ export type Time = readonly [hour: number, minutes: number];
 
 export interface Clock {
   readonly id: string;
+  /** The face of its own, where it differs from the dial's; null where it keeps the dial's. */
+  readonly face: Face | null;
   /** The time the scene gives it; null for the clock with a "?". */
   readonly time: Time | null;
   readonly label: string | null;
@@ -51,6 +57,9 @@ export interface Dial {
   /** The rows the clocks stand in, top down, each its clocks' IDs from the left. */
   readonly rows: readonly (readonly string[])[];
 }
+
+/** How a clock's face writes its hours: its own way, or the dial's. */
+export const faceOf = (dial: Dial, clock: Clock): Face => clock.face ?? dial.face;
 
 /** The part of a clock: its ID. */
 export const clockPart = (clock: string): string => clock;
@@ -116,6 +125,33 @@ export function hands(time: Time): { readonly long: number; readonly short: numb
   return minutes === 0 ? { long: 12, short: [hour] } : { long: 6, short: [hour, hourAfter(hour)] };
 }
 
+/**
+ * A time turned by whole hours, on where the count is above 0 and back where it is below: after 12
+ * comes 1 and before 1 comes 12, and the minutes stay, the long hand running whole turns.
+ */
+export function turned([hour, minutes]: Time, by: number): Time {
+  return [divideWithRemainder(hour - 1 + by, 12).remainder + 1, minutes];
+}
+
+/** The hour of the time a clock lands on at each hop of a turn of whole hours, in turn. */
+export function landings(time: Time, by: number): number[] {
+  const step = by < 0 ? -1 : 1;
+  const hours: number[] = [];
+  for (let hop = step; step > 0 ? hop <= by : hop >= by; hop += step) {
+    hours.push(turned(time, hop)[0]);
+  }
+  return hours;
+}
+
+/**
+ * Whether a clock shows a time on the hour or at half past, as one a goal reads and one that turns
+ * does: no "?", no hands swapped, no other minute.
+ */
+export function showsHalf(clock: Clock | undefined): boolean {
+  const time = clock === undefined ? null : shown(clock);
+  return time !== null && onTheHalf(time);
+}
+
 export const clockOf = (dial: Dial, id: string): Clock | undefined =>
   dial.clocks.find((clock) => clock.id === id);
 
@@ -124,10 +160,16 @@ export function readId(value: unknown, path: string, errors: SceneError[]): stri
   return string(value, path, errors, idRe, "an ID of 1 to 12 letters and digits");
 }
 
+function readFace(value: unknown, path: string, errors: SceneError[]): Face | undefined {
+  return string(value, path, errors, faces, `one of ${faces.join(", ")}`) as Face | undefined;
+}
+
 function readClock(value: unknown, path: string, errors: SceneError[]): Clock | undefined {
-  const members = object(value, path, errors, ["id", "time"], ["label", "swapped"]);
+  const members = object(value, path, errors, ["id", "time"], ["face", "label", "swapped"]);
   if (members === undefined) return undefined;
   const id = readId(members.id, pointer(path, "id"), errors);
+  const face =
+    members.face === undefined ? null : readFace(members.face, pointer(path, "face"), errors);
   const time = members.time === asked ? null : parseTime(members.time, timeRe);
   if (time === undefined) {
     errors.push({ path: pointer(path, "time"), message: 'a time, as "9:30", or "?"' });
@@ -151,7 +193,9 @@ function readClock(value: unknown, path: string, errors: SceneError[]): Clock | 
     errors.push({ path: pointer(path, "swapped"), message: "true or false" });
     return undefined;
   }
-  if (id === undefined || time === undefined || label === undefined) return undefined;
+  if (id === undefined || face === undefined || time === undefined || label === undefined) {
+    return undefined;
+  }
   if (swapped && time === null) {
     errors.push({ path: pointer(path, "swapped"), message: "a clock with hands to swap" });
     return undefined;
@@ -164,7 +208,7 @@ function readClock(value: unknown, path: string, errors: SceneError[]): Clock | 
     });
     return undefined;
   }
-  return { id, time, label, swapped };
+  return { id, face, time, label, swapped };
 }
 
 function readClocks(value: unknown, path: string, errors: SceneError[]): Clock[] | undefined {
@@ -238,23 +282,28 @@ function readRows(
 
 /**
  * The dial read by the kind's schema, and refused where the schema cannot say it: an ID two clocks
- * share; hands swapped at 12:00; a row of a clock the dial lacks, or of a clock a row has named;
+ * share; a clock's own face that is the dial's; hands swapped at 12:00; a row of a clock the dial lacks, or of a clock a row has named;
  * a clock no row names.
  */
 export function readDial(value: unknown, errors: SceneError[]): Dial | undefined {
   const path = "/dial";
   const members = object(value, path, errors, ["face", "clocks", "rows"]);
   if (members === undefined) return undefined;
-  const face = string(
-    members.face,
-    pointer(path, "face"),
-    errors,
-    faces,
-    `one of ${faces.join(", ")}`,
-  );
+  const face = readFace(members.face, pointer(path, "face"), errors);
   const clocksPath = pointer(path, "clocks");
   const clocks = readClocks(members.clocks, clocksPath, errors);
   const rows = readRows(members.rows, pointer(path, "rows"), errors, clocks, clocksPath);
-  if (face === undefined || clocks === undefined || rows === undefined) return undefined;
-  return { face: face as Face, clocks, rows };
+  // A clock's own face is one the dial's is not, so that a scene is written one way.
+  let own = true;
+  for (const [i, clock] of (clocks ?? []).entries()) {
+    if (clock.face !== null && clock.face === face) {
+      errors.push({
+        path: pointer(pointer(clocksPath, i), "face"),
+        message: "a face other than the dial's, or none",
+      });
+      own = false;
+    }
+  }
+  if (face === undefined || clocks === undefined || rows === undefined || !own) return undefined;
+  return { face, clocks, rows };
 }

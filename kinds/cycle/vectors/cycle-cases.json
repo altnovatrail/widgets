@@ -1,5 +1,5 @@
 {
-  "description": "The moves on a scene with no goal, a large clock over three small ones to choose from: a clock chosen, another in its place, the one chosen let go by a second tap, and what the kind refuses — a clock the scene does not choose among, an ID of no clock of the dial, a part of a clock that is no clock, a choice that is no text, a move of no operation of the kind, of two members and of none. A scene with no goal has nothing to prove.",
+  "description": "The moves on a scene with no goal, a large clock over three small ones to choose from: a clock chosen, another in its place, the one chosen let go by a second tap, and what the kind refuses — a clock the scene does not choose among, an ID of no clock of the dial, a part of a clock that is no clock, a choice that is no text, a hop, which the scene does not play, a move of two members and one of none. A scene with no goal has nothing to prove.",
   "scene": {
     "dial": {
       "face": "numbers",
@@ -24,7 +24,7 @@
       { "move": { "choose": "A-9" }, "refused": "no-clock" },
       { "move": { "choose": 2 }, "refused": "not-a-move" },
       { "move": { "choose": null }, "refused": "not-a-move" },
-      { "move": { "hop": { "clock": "A", "by": 1 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "clock": "A", "by": 1 } }, "refused": "op-not-in-scene" },
       { "move": { "choose": "z", "more": 1 }, "refused": "not-a-move" },
       { "move": {}, "refused": "not-a-move" },
       { "move": "y", "refused": "not-a-move" },

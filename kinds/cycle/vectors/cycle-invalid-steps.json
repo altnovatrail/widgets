@@ -1,0 +1,20 @@
+{
+  "description": "Steps of a goal that are no hours, each at its place: no hours and 13 hours — and a clock to count from that the dial lacks.",
+  "scene": {
+    "dial": { "face": "numbers", "clocks": [{ "id": "A", "time": "9:00" }], "rows": [["A"]] },
+    "goal": { "later": { "from": "B", "hours": [0, 13] } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/later/from",
+        "message": "a clock of the dial that shows a time on the hour or at half past"
+      },
+      { "path": "/goal/later/hours/0", "message": "a whole number from 1 to 12" },
+      { "path": "/goal/later/hours/1", "message": "a whole number from 1 to 12" }
+    ]
+  }
+}

@@ -110,8 +110,10 @@ export interface Kind<Scene, State extends Json, Move extends Json> {
  *   apart, and the search throws on one as a fault of the kind;
  * - parts — which of the scene's parts meet the goal, by their IDs, none where none does, read off
  *   the scene with no search, and the witness that shows it, of the kind's own form: a kind whose
- *   answer is no number gives them, and its states meet the goal where they hold that answer. The
- *   proof's key gives each ID once, sorted by UTF-16 code units, whatever order the kind gives;
+ *   answer is no number gives them, and its states meet the goal where they hold that answer, or,
+ *   where a move works the answer out, where they hold its working and no other answer, as a
+ *   clock turned by the hours asked. The proof's key gives each ID once, sorted by UTF-16 code
+ *   units, whatever order the kind gives;
  * - value — a whole number read off the scene with no search of its graph, as the number a row's
  *   rule puts at its "?", how many of a thing the row holds once its rule fills it, what a box of
  *   a number machine adds, its sign the operation's, or how many figures a drawing holds, which

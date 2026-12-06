@@ -1,0 +1,26 @@
+{
+  "description": "Clocks that cannot turn, each refused at its place: a clock with a ? has no hands to hop, and a clock with its hands swapped shows no time to hop from.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [{ "id": "n", "time": "?" }, { "id": "s", "time": "6:00", "swapped": true }],
+      "rows": [["n", "s"]]
+    },
+    "operations": { "hop": { "clocks": ["n", "s"] } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/hop/clocks/0",
+        "message": "a clock of the dial that shows a time on the hour or at half past"
+      },
+      {
+        "path": "/operations/hop/clocks/1",
+        "message": "a clock of the dial that shows a time on the hour or at half past"
+      }
+    ]
+  }
+}

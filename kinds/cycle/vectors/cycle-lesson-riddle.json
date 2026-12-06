@@ -1,0 +1,45 @@
+{
+  "description": "The riddle of the lesson on clock times, and its last stage: Pip's bread goes in at the time on clock R, 10 o'clock, and bakes for 3 hours; Pip's three clocks show 1 o'clock, 7 o'clock and 12 o'clock. No clock turns, a tap on a clock is the guess, and the key is the clock that shows 1 o'clock, p: the hops land on 11, 12 and 1. The clock s, three numbers counted with the start, is the trap off-by-one.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "R", "time": "10:00", "label": "R" },
+        { "id": "p", "time": "1:00" },
+        { "id": "q", "time": "7:00" },
+        { "id": "s", "time": "12:00" }
+      ],
+      "rows": [["R"], ["p", "q", "s"]]
+    },
+    "operations": { "choose": { "among": ["p", "q", "s"] } },
+    "goal": { "later": { "from": "R", "hours": [3] } }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": "s" }, "state": { "chosen": "s" }, "goal": false },
+      { "move": { "choose": "p" }, "state": { "chosen": "p" }, "goal": true },
+      { "move": { "choose": "p" }, "state": { "chosen": null }, "goal": false }
+    ],
+    [{ "move": { "hop": { "clock": "R", "by": 1 } }, "refused": "op-not-in-scene" }]
+  ],
+  "proof": {
+    "key": ["p"],
+    "asks": "parts",
+    "witness": {
+      "from": "R",
+      "start": [10, 0],
+      "by": 3,
+      "lands": [11, 12, 1],
+      "time": [1, 0],
+      "long": 12,
+      "short": [1],
+      "clocks": [
+        { "id": "p", "shows": [1, 0] },
+        { "id": "q", "shows": [7, 0] },
+        { "id": "s", "shows": [12, 0] }
+      ]
+    }
+  }
+}

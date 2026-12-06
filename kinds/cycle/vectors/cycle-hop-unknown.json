@@ -1,0 +1,13 @@
+{
+  "description": "A hop of a clock the dial lacks: the scene is refused at the clock's place in the list.",
+  "scene": {
+    "dial": { "face": "numbers", "clocks": [{ "id": "A", "time": "9:30" }], "rows": [["A"]] },
+    "operations": { "hop": { "clocks": ["A", "w"] } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/operations/hop/clocks/1", "message": "a clock of the dial" }]
+  }
+}

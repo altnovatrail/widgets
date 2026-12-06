@@ -25,7 +25,7 @@
       { "path": "/dial/clocks/2/label", "message": "a text of 1 to 24 characters" },
       { "path": "/dial/rows/0", "message": "an array of 1 to 5 items" },
       { "path": "/operations/choose/among", "message": "an array of 2 to 8 items" },
-      { "path": "/goal", "message": "one goal, of read, which" }
+      { "path": "/goal", "message": "one goal, of read, later, earlier, which" }
     ]
   }
 }

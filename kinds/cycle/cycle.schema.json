@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cycle/1.0/cycle.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cycle/1.1/cycle.schema.json",
   "title": "A scene of the widget kind cycle",
-  "description": "A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operation the scene plays and at most one goal — the time a clock shows, or the clock to choose that shows a time. A clock is the part of its ID, \"A\"; an hour of it \"A-9\"; the gap from an hour to the next \"A-9-10\", round past 12 \"A-12-1\"; its hands \"A-short\" and \"A-long\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, a clock chosen by a tap — and at most one goal: the time a clock shows, the time some hours later or earlier than a clock's, or the clock to choose that shows a time. A clock is the part of its ID, \"A\"; an hour of it \"A-9\"; the gap from an hour to the next \"A-9-10\", round past 12 \"A-12-1\"; its hands \"A-short\" and \"A-long\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "dial": {
@@ -10,12 +10,8 @@
       "type": "object",
       "properties": {
         "face": {
-          "description": "How every face writes its twelve hours: numbers, each of them; quarters, only 12, 3, 6 and 9; ticks, marks alone.",
-          "enum": [
-            "numbers",
-            "quarters",
-            "ticks"
-          ]
+          "description": "How every face writes its twelve hours, but a clock with a face of its own.",
+          "$ref": "#/$defs/face"
         },
         "clocks": {
           "description": "The clocks, each with an ID of its own.",
@@ -28,8 +24,12 @@
                 "description": "The clock's ID, which is its part.",
                 "$ref": "#/$defs/clock"
               },
+              "face": {
+                "description": "How this clock's face writes its hours, another way than the dial's: a task's clock with marks alone beside options with numbers.",
+                "$ref": "#/$defs/face"
+              },
               "time": {
-                "description": "The time the clock shows, or \"?\": a face with no hands and a \"?\" at its hub, the asked clock of a row. A clock a goal reads is on the hour or at half past; a clock only to look at or to choose may show any minute.",
+                "description": "The time the clock shows, or \"?\": a face with no hands and a \"?\" at its hub, the asked clock of a row. A clock that turns or that a goal reads is on the hour or at half past; a clock only to look at or to choose may show any minute.",
                 "oneOf": [
                   {
                     "description": "A time.",
@@ -107,12 +107,33 @@
       "description": "The operations the scene plays, by their names; none where it plays none.",
       "type": "object",
       "properties": {
+        "hop": {
+          "description": "A clock that turns hops whole hours: its short hand a number for each hour, past 12 to 1 and back past 1 to 12, its long hand a whole turn, so half past stays half past; never past a whole turn from its start, either way.",
+          "type": "object",
+          "properties": {
+            "clocks": {
+              "description": "The clocks that turn, in the order the solver tries them: each with a time on the hour or at half past, its hands not swapped, and none of them a clock to choose.",
+              "type": "array",
+              "items": {
+                "description": "A clock that turns.",
+                "$ref": "#/$defs/clock"
+              },
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "clocks"
+          ],
+          "unevaluatedProperties": false
+        },
         "choose": {
           "description": "A tap on a clock chooses it, another moving the choice, and on the one chosen lets it go.",
           "type": "object",
           "properties": {
             "among": {
-              "description": "The clocks a tap chooses among, in the order the solver tries them. With a goal, one of them, and no more, shows the time the goal asks.",
+              "description": "The clocks a tap chooses among, in the order the solver tries them, none of them a clock that turns. With a goal, one of them, and no more, shows the time the goal asks.",
               "type": "array",
               "items": {
                 "description": "A clock to choose.",
@@ -132,7 +153,7 @@
       "unevaluatedProperties": false
     },
     "goal": {
-      "description": "The goal, one: a time asked. Its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock chosen shows the time.",
+      "description": "The goal, one: a time asked. Its key is the time, or on a scene that plays choose the clock that shows it. A state meets it where the clock a goal counts its hours from stands turned by those hours, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none.",
       "type": "object",
       "properties": {
         "read": {
@@ -146,6 +167,60 @@
           },
           "required": [
             "clock"
+          ],
+          "unevaluatedProperties": false
+        },
+        "later": {
+          "description": "The time so many hours on from the time a clock shows, a step after a step.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The clock the hours are counted from: one with a time on the hour or at half past, its hands not swapped.",
+              "$ref": "#/$defs/clock"
+            },
+            "hours": {
+              "description": "The steps, each whole hours, counted one after another: 12 together at most, a whole turn.",
+              "type": "array",
+              "items": {
+                "description": "A step: its hours.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "minItems": 1,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "from",
+            "hours"
+          ],
+          "unevaluatedProperties": false
+        },
+        "earlier": {
+          "description": "The time so many hours back from the time a clock shows.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The clock the hours are counted from: one with a time on the hour or at half past, its hands not swapped.",
+              "$ref": "#/$defs/clock"
+            },
+            "hours": {
+              "description": "The steps, each whole hours, counted one after another: 12 together at most, a whole turn.",
+              "type": "array",
+              "items": {
+                "description": "A step: its hours.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "minItems": 1,
+              "maxItems": 1
+            }
+          },
+          "required": [
+            "from",
+            "hours"
           ],
           "unevaluatedProperties": false
         },
@@ -185,6 +260,12 @@
               "read": {
                 "description": "The goal read."
               },
+              "later": {
+                "description": "The goal later."
+              },
+              "earlier": {
+                "description": "The goal earlier."
+              },
               "which": {
                 "description": "The goal which."
               }
@@ -204,6 +285,9 @@
             "operations": {
               "description": "The operations, choose among them.",
               "properties": {
+                "hop": {
+                  "description": "The operation hop."
+                },
                 "choose": {
                   "description": "The operation choose."
                 }
@@ -228,14 +312,56 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9]{1,12}$"
     },
+    "face": {
+      "description": "How a face writes its twelve hours: numbers, each of them; quarters, only 12, 3, 6 and 9; ticks, marks alone.",
+      "enum": [
+        "numbers",
+        "quarters",
+        "ticks"
+      ]
+    },
     "time": {
       "description": "A time, \"H:MM\": the hour from 1 to 12, the minutes in two digits.",
       "type": "string",
       "pattern": "^(1[0-2]|[1-9]):[0-5][0-9]$"
     },
     "move": {
-      "description": "A tap on a clock.",
+      "description": "A hop of a clock that turns, or a tap on a clock.",
       "oneOf": [
+        {
+          "description": "A hop: the clock turns by whole hours, on where the count is above 0 and back where it is below.",
+          "type": "object",
+          "properties": {
+            "hop": {
+              "description": "The clock and the hours.",
+              "type": "object",
+              "properties": {
+                "clock": {
+                  "description": "The clock: one that turns.",
+                  "$ref": "#/$defs/clock"
+                },
+                "by": {
+                  "description": "The hours: a button hops 1 or −1, a handle any count but 0.",
+                  "type": "integer",
+                  "minimum": -12,
+                  "maximum": 12,
+                  "not": {
+                    "description": "No hop.",
+                    "const": 0
+                  }
+                }
+              },
+              "required": [
+                "clock",
+                "by"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "hop"
+          ]
+        },
         {
           "description": "A tap on a clock to choose: it is chosen, and the one chosen let go.",
           "type": "object",
@@ -252,9 +378,23 @@
       ]
     },
     "state": {
-      "description": "A member for the operation the scene plays.",
+      "description": "A member for each operation the scene plays.",
       "type": "object",
       "properties": {
+        "hops": {
+          "description": "On a scene that plays hop, each clock that turns with the whole hours it stands turned from its start, on above 0 and back below, 0 at its start.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A clock that turns.",
+            "$ref": "#/$defs/clock"
+          },
+          "additionalProperties": {
+            "description": "The hours.",
+            "type": "integer",
+            "minimum": -12,
+            "maximum": 12
+          }
+        },
         "chosen": {
           "description": "On a scene that plays choose, the clock chosen, or null where none is.",
           "anyOf": [

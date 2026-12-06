@@ -1,0 +1,28 @@
+{
+  "description": "Clocks to choose of which none shows the time a goal of hours later asks: four hours after half past 9 is half past 1, and the clocks show half past 2, half past 12 and 1 o'clock. No tap could hold the answer, so the scene is refused at the clocks to choose.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "A", "time": "9:30" },
+        { "id": "x", "time": "2:30" },
+        { "id": "y", "time": "12:30" },
+        { "id": "z", "time": "1:00" }
+      ],
+      "rows": [["A"], ["x", "y", "z"]]
+    },
+    "operations": { "hop": { "clocks": ["A"] }, "choose": { "among": ["x", "y", "z"] } },
+    "goal": { "later": { "from": "A", "hours": [4] } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/choose/among",
+        "message": "one clock, and no more, that shows the time the goal asks"
+      }
+    ]
+  }
+}
