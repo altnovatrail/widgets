@@ -3,6 +3,7 @@
 // the rules refused, what it says of the solver where a lesson's step or the tutor asks, and the
 // names of the things on places. A language it lacks falls back to English.
 
+import type { Way } from "../../kinds/line/gears.js";
 import {
   ASKED,
   type Color,
@@ -148,6 +149,15 @@ const words = {
       `${name}. Now tap the one just in front to pass, or the button to leave the line.`,
     changeKeys:
       "Enter on a name chooses it; Enter then on the one just in front passes it, and the button under the line makes it leave. Enter on the first empty place behind the line, then on a name of Pip's box, makes the name join.",
+    gears: (places: number, upright: boolean, gap: boolean) =>
+      `${upright ? "A column" : "A row"} of ${places} ${places === 1 ? "gear" : "gears, each touching the next"}${gap ? " but where a gap is drawn" : ""}.`,
+    gear: (name: string) => `Gear ${name}`,
+    driven: (way: string) => `turns ${way}, as given`,
+    drives: "turns the others, its way not told",
+    wayAsked: "which way it turns is asked",
+    marked: (way: string) => `marked ${way}`,
+    apart: "does not touch the next",
+    ways: "The ways a gear turns",
   },
   ru: {
     undo: "Отменить",
@@ -204,6 +214,15 @@ const words = {
       `${name}. Теперь нажмите того, кто прямо перед ним, — обгон, или кнопку — уйти из очереди.`,
     changeKeys:
       "Enter на имени выбирает его; Enter потом на том, кто прямо перед ним, — обгон, а кнопка под линией — уход. Enter на первом пустом месте за очередью, потом на имени в коробке Пипа — имя встаёт в конец.",
+    gears: (places: number, upright: boolean, gap: boolean) =>
+      `${upright ? "Столбик" : "Ряд"} из ${places} ${places % 10 === 1 && places % 100 !== 11 ? "шестерни" : "шестерён"}${places === 1 ? "" : ", каждая касается следующей"}${gap ? ", кроме нарисованного промежутка" : ""}.`,
+    gear: (name: string) => `Шестерня ${name}`,
+    driven: (way: string) => `крутится ${way}, так дано`,
+    drives: "крутит остальные, в какую сторону — не сказано",
+    wayAsked: "спрашивают, как она крутится",
+    marked: (way: string) => `отмечено: ${way}`,
+    apart: "не касается следующей",
+    ways: "Как крутится шестерня",
   },
 };
 
@@ -476,6 +495,24 @@ export function thingName(thing: Thing, lang: Language): string {
     return n === 0 ? "no dots" : `${n} ${n === 1 ? "dot" : "dots"}`;
   }
   return thing.name ?? pictureWords[lang][thing.picture];
+}
+
+/** A gear's colour, in Russian agreeing with «шестерня». */
+export const gearColour = (color: Color, lang: Language): string => colourWords[lang][color][1];
+
+const wayWords: Record<Language, Readonly<Record<Way, string>>> = {
+  en: { clockwise: "clockwise", anticlockwise: "anticlockwise", still: "still" },
+  ru: {
+    clockwise: "по часовой стрелке",
+    anticlockwise: "против часовой стрелки",
+    still: "не крутится",
+  },
+};
+
+/** A way a gear turns, in words; with a capital, as a way of the panel names itself. */
+export function wayName(way: Way, lang: Language, capital = false): string {
+  const said = wayWords[lang][way];
+  return capital ? `${said.charAt(0).toUpperCase()}${said.slice(1)}` : said;
 }
 
 /**

@@ -9,6 +9,8 @@
 // worked out in layout.ts, picture.ts, thing.ts, gesture.ts, change.ts, showing.ts, rule.ts,
 // letters.ts, suppose.ts and told.ts; this module lays it and listens. The only motion is the
 // jumper's hop, frame by frame while it runs.
+
+import type { Way } from "../../kinds/line/gears.js";
 import type { Move, Scene } from "../../kinds/line/kind.js";
 import type { State } from "../../kinds/line/line.js";
 import type { PatternOptions } from "../../kinds/line/pattern.js";
@@ -25,8 +27,9 @@ import type {
 } from "../../shell/widget.js";
 import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
 import { type Bar, bar } from "./bar.js";
-import { nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
+import { cellCentre, nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
 import { changeMove, chosenName, LEAVES } from "./change.js";
+import { gearFigures, PANEL, panelSign, shownGears } from "./gears.js";
 import { enterDoes, itemStep, jumpMove, keyTap, landing, release, type Tapped } from "./gesture.js";
 import {
   type Box,
@@ -576,8 +579,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     svg.setAttribute(
       "aria-label",
       [
-        said.line(line.places, line.first, line.first + line.places - 1, l.shape),
-        said.keys,
+        ...(shown.gears === null
+          ? [said.line(line.places, line.first, line.first + line.places - 1, l.shape), said.keys]
+          : [said.gears(line.places, l.shape === "upright", shown.gears.gears.apart.length > 0)]),
         ...(does === undefined ? [] : [said.enter(does)]),
         ...(shown.post && shown.cut ? [said.shiftCut] : []),
         ...(shown.queue !== null ? [said.changeKeys] : shown.box.length > 0 ? [said.boxKeys] : []),
@@ -624,6 +628,14 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const at = (place: number) => indexOf(line, place);
     const out: SVGElement[] = [];
     const laid = stageMarks(shown, l, marks);
+    // A line of gears has no things, posts, cuts or jumper, and no goal of a row or a queue to show.
+    if (shown.gears !== null && l.gear !== undefined) {
+      const picked = l.spots.find((spot) => spot.number === this.#picked);
+      if (picked !== undefined) out.push(this.#circle("picked", picked.at, l.thing / 2 + 4));
+      out.push(...this.#gears(shown, l), ...this.#rings(laid));
+      this.#jumper = undefined;
+      return out;
+    }
     const view = this.#view as View<Scene, State, Move>;
     const rule = ruleLaid(
       shown,
@@ -740,6 +752,46 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       this.#jumper = g as SVGGElement;
       out.push(g);
     } else this.#jumper = undefined;
+    return out;
+  }
+
+  // A line of gears: each gear with what it shows, its number where the gears have no letters, and
+  // the panel of ways under them, a hairline above it and between its cells.
+  #gears(shown: Picture, l: Layout): SVGElement[] {
+    const out: SVGElement[] = [];
+    const laid = shownGears(shown.gears, l);
+    for (const gear of laid) {
+      const g = this.#el("g", "gear", {});
+      g.append(...gearFigures(gear).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+    }
+    l.spots.forEach((spot, i) => {
+      if (l.labelled[i])
+        out.push(this.#text("label", beside(spot, -l.numberOff), String(spot.number)));
+    });
+    const ways = l.ways;
+    if (ways === undefined) return out;
+    out.push(
+      this.#line(
+        "rule",
+        { x: ways.rule.from, y: ways.rule.y },
+        { x: ways.rule.to, y: ways.rule.y },
+      ),
+    );
+    ways.cells.forEach((cell, i) => {
+      if (i > 0) {
+        out.push(
+          this.#line(
+            "rule",
+            { x: cell.x, y: cell.y + 4 },
+            { x: cell.x, y: cell.y + cell.height - 4 },
+          ),
+        );
+      }
+      const g = this.#el("g", "way", {});
+      g.append(...panelSign(PANEL[i] as Way, cellCentre(cell)).map((drawn) => this.#figure(drawn)));
+      out.push(g);
+    });
     return out;
   }
 

@@ -24,6 +24,7 @@
   --green-band: rgba(29, 122, 82, 0.14);
   --red: #e0533d;
   --letter: #23308c;
+  --gear: #c4ccc6;
   /* The skeleton's shapes, shown before the theme is known, suit either. */
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
@@ -48,6 +49,7 @@
   --green-band: rgba(63, 174, 122, 0.2);
   --red: #e8644d;
   --letter: #a9b6ff;
+  --gear: #59645e;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -406,6 +408,86 @@ body {
   fill: none;
   stroke: var(--amber);
   stroke-width: 3;
+}
+/* A line of gears: each a toothed body in its colour or the gears' own paint, edged in the ink, its
+   hub of the surface with its letter or "?", the way marked round the hub's middle in the marks'
+   violet, the driver's arrow round its rim and its knob in the ink; under them the panel of ways,
+   each way's sign in the ink. A touch passes through them to the stage. */
+.gear,
+.way {
+  pointer-events: none;
+}
+.gear-body {
+  fill: var(--gear);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.gear-hub {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.gear-letter {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.gear-knob,
+.driver-head,
+.way-sign-head {
+  fill: var(--ink);
+}
+.gear-knob {
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.driver,
+.way-sign,
+.turn-mark {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.way-sign {
+  stroke-width: 3;
+}
+.way-gear {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.turn-mark {
+  stroke: var(--violet);
+}
+.turn-mark-head {
+  fill: var(--violet);
+}
+/* A gear's colour is a thing's paint; a white gear keeps the ink edge every gear has. */
+.gear .p-red {
+  fill: var(--thing-red);
+}
+.gear .p-orange {
+  fill: var(--thing-orange);
+}
+.gear .p-yellow {
+  fill: var(--thing-yellow);
+}
+.gear .p-green {
+  fill: var(--thing-green);
+}
+.gear .p-blue {
+  fill: var(--thing-blue);
+}
+.gear .p-purple {
+  fill: var(--thing-purple);
+}
+.gear .p-pink {
+  fill: var(--thing-pink);
+}
+.gear .p-white {
+  fill: var(--thing-white);
 }
 /* A row of things: its line a hairline under them. Pip's box under the line, past a hairline across
    the stage, its caption and the hairlines between its cells; the place chosen for a fill and the

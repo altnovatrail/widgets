@@ -8,6 +8,7 @@
 
 import { chosenOf, filledOf, thingAt } from "../../kinds/line/box.js";
 import { queueIn } from "../../kinds/line/change.js";
+import type { Gears, Way } from "../../kinds/line/gears.js";
 import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
 import type { Jumper } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
@@ -24,7 +25,9 @@ import {
   supposition,
 } from "../../kinds/line/suppose.js";
 import type { Held } from "../../kinds/line/things.js";
+import { type GearsOptions, marksOf } from "../../kinds/line/turn.js";
 import { thingCentre } from "./box.js";
+import { PANEL, panelPart, WAYS } from "./gears.js";
 import {
   type Box,
   boxAround,
@@ -37,7 +40,7 @@ import {
   type Spot,
   stretchPoints,
 } from "./layout.js";
-import { counterName, heldName, type Language, text } from "./text.js";
+import { counterName, gearColour, heldName, type Language, text, wayName } from "./text.js";
 
 /** A counter as the widget shows it: its value, and what the goal asks of it. */
 export interface Counted {
@@ -84,6 +87,29 @@ export interface Picture {
    * names front first, and how many places it may take; null where the scene plays no change.
    */
   readonly queue: Queued | null;
+  /** The line's gears with the ways marked on them, or null where the line has none. */
+  readonly gears: GearsShown | null;
+}
+
+/** A line's gears as a state shows them: the ways marked, and the gear a goal asks the way of. */
+export interface GearsShown {
+  readonly gears: Gears;
+  readonly marks: ReadonlyMap<number, Way>;
+  /** The place of the gear whose way the goal asks, its "?" on its hub; null where none is asked. */
+  readonly asked: number | null;
+}
+
+/** The gears of a scene at a state, or null where its line has none. */
+function gearsShown(scene: Scene, state: State): GearsShown | null {
+  const gears = scene.line.gears;
+  if (gears === null) return null;
+  const goal = scene.goal;
+  const options = goal?.goal.name === "gears" ? (goal.options as GearsOptions) : undefined;
+  return {
+    gears,
+    marks: marksOf(scene.line, state),
+    asked: options !== undefined && "way" in options ? options.way : null,
+  };
 }
 
 /** A queue that changes, as a state keeps it. */
@@ -179,6 +205,7 @@ export function picture(scene: Scene, state: State): Picture {
     tried: queue === null ? null : queueSupposition(line, queue),
     queue:
       run === undefined || names === undefined ? null : { front: run.front, names, room: run.room },
+    gears: gearsShown(scene, state),
   };
 }
 
@@ -225,6 +252,7 @@ export const gapId = (gap: readonly [number, number]): string => `${gap[0]}-${ga
 
 /** A place's label: its number, and what stands on it — its thing, the "?" or empty, a post, a cut. */
 export function placeLabel(shown: Picture, place: number, lang: Language): string {
+  if (shown.gears !== null) return gearLabel(shown.gears, shown.line.first, place, lang);
   const said = text(lang);
   const held = shown.held;
   const what = [
@@ -237,6 +265,28 @@ export function placeLabel(shown: Picture, place: number, lang: Language): strin
     ...supposedSaid(shown, place, lang),
   ];
   return what.length === 0 ? said.place(place) : `${said.place(place)}: ${what.join(", ")}`;
+}
+
+/**
+ * A gear's label: its letter, or its place's number where the gears have no letters, its colour,
+ * and what the gear does — the driver's way given, or that it turns the others; that its way is
+ * asked; the way marked on it; that it does not touch the next.
+ */
+export function gearLabel(shown: GearsShown, first: number, place: number, lang: Language): string {
+  const said = text(lang);
+  const { gears, marks } = shown;
+  const look = gears.looks?.[place - first];
+  const name = said.gear(look?.letter ?? String(place));
+  const what = [
+    ...(gears.driver === place
+      ? [gears.way === null ? said.drives : said.driven(wayName(gears.way, lang))]
+      : []),
+    ...(shown.asked === place ? [said.wayAsked] : []),
+    ...(marks.has(place) ? [said.marked(wayName(marks.get(place) as Way, lang))] : []),
+    ...(gears.apart.includes(place) ? [said.apart] : []),
+  ];
+  const named = look?.color === undefined ? name : `${name}, ${gearColour(look.color, lang)}`;
+  return what.length === 0 ? named : `${named}: ${what.join(", ")}`;
 }
 
 /**
@@ -263,6 +313,7 @@ function supposedSaid(shown: Picture, place: number, lang: Language): string[] {
 
 /** What a place shows, as text: a part changed where it differs. */
 function placeLook(shown: Picture, place: number): string {
+  if (shown.gears !== null) return shown.gears.marks.get(place) ?? "";
   const shows = [
     shown.posts.includes(place) ? "post" : "",
     shown.cuts.includes(place) ? "cut" : "",
@@ -296,8 +347,19 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     id: String(spot.number),
     label: placeLabel(shown, spot.number, lang),
     look: placeLook(shown, spot.number),
-    box: placeBox(l, i),
+    box: l.gear === undefined ? placeBox(l, i) : boxAround([spot.at], l.gear.outer),
   }));
+  if (l.ways !== undefined) {
+    parts.push({ id: WAYS, label: said.ways, look: "", box: l.ways.box });
+    PANEL.forEach((way, i) => {
+      parts.push({
+        id: panelPart(i),
+        label: wayName(way, lang, true),
+        look: "",
+        box: l.ways?.cells[i] as Box,
+      });
+    });
+  }
   const between = new Map<string, StagePart>();
   if (shown.held !== null) {
     const pairs = line.closed ? l.spots.length : l.spots.length - 1;

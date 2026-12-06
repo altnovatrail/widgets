@@ -13,7 +13,10 @@ import { UNTOLD } from "../../kinds/line/things.js";
 import type { Lesson, Stage } from "../../shell/widget.js";
 import type { SolverShowing } from "../handles.js";
 import { allMarks, type Mark, type Tutor } from "../solver.js";
+import { cellCentre } from "./box.js";
+import { PANEL, panelPart, WAY, WAYS } from "./gears.js";
 import {
+  type Box,
   beside,
   between,
   DIGIT,
@@ -230,6 +233,41 @@ export const ringOf = (kind: string, side: number): number =>
   (RING[kind.split(" ")[0] as string] ?? (RING.highlight as number)) + Math.max(0, side / 2 - 8);
 
 /**
+ * A mark's ring round a place: round a gear each kind 2 px out from the next smaller kind's, from
+ * 2 px past its tips to the cursor's 10, so the end gears' rings stay on the stage, the hint's dot
+ * on its hub; round any other place, round its thing.
+ */
+export function placeRing(l: Layout, kind: string): number {
+  if (l.gear === undefined) return ringOf(kind, l.thing);
+  const hint = RING.hint as number;
+  const own = RING[kind.split(" ")[0] as string] ?? (RING.highlight as number);
+  return own === hint ? hint : l.gear.outer + ((own - hint) * 2) / 3;
+}
+
+/**
+ * The runs of neighbouring gears split where a gear does not touch the next, by its index, so that
+ * no outline joins two gears across a gap: a piece of one gear is no run.
+ */
+export function splitRuns(
+  runs: readonly [number, number][],
+  apart: ReadonlySet<number>,
+): [number, number][] {
+  // Gears lie on an open line, so a run to split never goes round past the last place.
+  if (apart.size === 0) return [...runs];
+  const out: [number, number][] = [];
+  for (const [from, to] of runs) {
+    let start = from;
+    for (let i = from; i < to; i++) {
+      if (!apart.has(i)) continue;
+      if (i > start) out.push([start, i]);
+      start = i + 1;
+    }
+    if (to > start) out.push([start, to]);
+  }
+  return out;
+}
+
+/**
  * The marks on the stage: those on a place or a thing of Pip's box as rings, a path's numbers
  * beyond the place's own — where one would overlap another, left out —, and those on a gap between
  * posts as bands along it; a highlight's or a lesson's run of neighbouring places as one outline
@@ -240,9 +278,10 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
   const line = shown.line;
   const laid: Laid[] = [];
   const labels: { at: Point; text: string }[] = [];
-  // Only a line of things groups its places: a fence's neighbouring places keep their rings, which
-  // its posts stand clear of.
-  const groups = shown.held === null ? [] : GROUPED;
+  // Only a line of things or of gears groups its places: a fence's neighbouring places keep their
+  // rings, which its posts stand clear of. Gears apart are never one group.
+  const groups = shown.held === null && shown.gears === null ? [] : GROUPED;
+  const apart = new Set((shown.gears?.gears.apart ?? []).map((place) => indexOf(line, place)));
   const placeOf = (id: string) =>
     /^[0-9]+$/.test(id) && l.spots[indexOf(line, Number(id))] !== undefined
       ? indexOf(line, Number(id))
@@ -254,8 +293,8 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
       const i = mark.kind === kind ? placeOf(mark.id) : undefined;
       return i === undefined ? [] : [i];
     });
-    for (const [from, to] of runsOf(indices, l.spots.length, line.closed)) {
-      const across = ringOf(kind, l.thing);
+    for (const [from, to] of splitRuns(runsOf(indices, l.spots.length, line.closed), apart)) {
+      const across = placeRing(l, kind);
       const whole = line.closed && from === 0 && to === l.spots.length - 1;
       const outline = loop(l, from, to, across, whole ? Math.PI * l.radius : across, across);
       if (outline === undefined) continue;
@@ -276,12 +315,17 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
     }
     const spot = index === undefined ? undefined : l.spots[index];
     if (spot !== undefined) {
-      const r = ringOf(mark.kind, l.thing);
+      const r = placeRing(l, mark.kind);
       const label =
         mark.label === undefined ? undefined : { at: beside(spot, -pathOff(l)), text: mark.label };
       const shows = label !== undefined && standsClear(labels, label.at, label.text);
       if (shows) labels.push(label);
       laid.push({ kind: mark.kind, ring: { at: spot.at, r }, ...(shows ? { label } : {}) });
+      continue;
+    }
+    const ways = waysMark(l, mark.kind, mark.id);
+    if (ways !== undefined) {
+      laid.push(ways);
       continue;
     }
     const inBox = shown.box.findIndex((thing) => boxPart(thing) === mark.id);
@@ -337,6 +381,28 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
   }
   return laid;
 }
+
+/**
+ * A mark on the panel of ways: a way's sign ringed as a thing of Pip's box is, the panel outlined
+ * round its cells; none where the mark is on neither.
+ */
+function waysMark(l: Layout, kind: string, id: string): Laid | undefined {
+  const ways = l.ways;
+  if (ways === undefined) return undefined;
+  if (id === WAYS) return { kind, outline: roundedBox(grown(ways.box, BOX_OUT), 6) };
+  const cell = ways.cells[PANEL.findIndex((_, i) => panelPart(i) === id)];
+  return cell === undefined
+    ? undefined
+    : { kind, ring: { at: cellCentre(cell), r: ringOf(kind, WAY.sign) } };
+}
+
+/** A box grown by a room on each side. */
+const grown = (b: Box, by: number): Box => ({
+  x: b.x - by,
+  y: b.y - by,
+  width: b.width + 2 * by,
+  height: b.height + 2 * by,
+});
 
 /**
  * The index of the first of two neighbouring places whose gap an ID names, `"3-4"`, round a ring

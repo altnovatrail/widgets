@@ -3,7 +3,8 @@
 // and the stage's width, a row of things in slots kept for its room; the side of a thing on a
 // place; a queue's names under their pictures; which places carry their number, and how far from
 // it, a queue's none; the target each place takes a touch
-// in, and the frame of the gap between two neighbouring places; Pip's box under the line; the path
+// in, and the frame of the gap between two neighbouring places; Pip's box under the line; a line of
+// gears, a gear on each place and the panel of ways under them, as gears.ts lays them; the path
 // along the line from one place to another, and the outline round a run of places; a jumper's hop;
 // and the camera's framing of parts, with its scale between the stage and the screen. Nothing here
 // names the DOM.
@@ -11,6 +12,7 @@ import type { Line } from "../../kinds/line/line.js";
 import { type Thing, UNTOLD } from "../../kinds/line/things.js";
 import type { Box, Point } from "../frame.js";
 import { type BoxLaid, boxLayout } from "./box.js";
+import { type GearSize, gearsLayout, type WaysLaid } from "./gears.js";
 import { labelOff, thingSize } from "./thing.js";
 import { NAME, NAME_AFTER, NAME_GAP, untoldCell } from "./words.js";
 
@@ -73,6 +75,10 @@ export interface Layout {
   readonly names?: { readonly off: number; readonly room: number };
   /** Pip's box under the line, where the line has one. */
   readonly box?: BoxLaid;
+  /** A line of gears: their size, every gear's the same. */
+  readonly gear?: GearSize;
+  /** The panel of ways under a line of gears. */
+  readonly ways?: WaysLaid;
 }
 
 /** The room beside an open line, and round a ring, for the posts, the jumper's hops and the words. */
@@ -255,6 +261,7 @@ export const holdsThings = (line: Line): boolean => line.things.size > 0 || line
  * ring of things for posts, a cut's stroke and the jumper, where the scene plays them or has posts.
  */
 export function layout(line: Line, width: number, raised = line.posts.length > 0): Layout {
+  if (line.gears !== null && !line.closed) return gearLine(line, width);
   const shape = shapeOf(line);
   const n = line.places;
   const number = (i: number) => line.first + i;
@@ -403,6 +410,35 @@ export function layout(line: Line, width: number, raised = line.posts.length > 0
 }
 
 /**
+ * A line of gears on a stage of a width: each place a gear, its post's side the one its arrow takes
+ * — up from a row, right of a column —, its number on the other where no gear has a letter, and the
+ * panel of ways under the gears. A gear is a thing as wide as its teeth reach.
+ */
+function gearLine(line: Line, width: number): Layout {
+  const laid = gearsLayout(line, width);
+  const { size, centres } = laid;
+  const upright = line.vertical;
+  const normal = upright ? { x: 1, y: 0 } : { x: 0, y: -1 };
+  const lettered = line.gears?.looks?.some((look) => look.letter !== undefined) === true;
+  return {
+    shape: upright ? "upright" : "row",
+    width,
+    height: laid.height,
+    spots: centres.map((at, i) => ({ number: line.first + i, at, normal })),
+    centre: { x: width / 2, y: laid.height / 2 },
+    radius: 0,
+    pitch: size.pitch,
+    thing: 2 * size.outer,
+    numberOff: size.outer + 4 + LABEL / 2,
+    labelled: centres.map(() => !lettered),
+    out: size.outer,
+    under: 0,
+    gear: size,
+    ways: laid.ways,
+  };
+}
+
+/**
  * Pip's box of a line under a height: the option "It cannot be told" in a cell as wide as its
  * words, and taller cells where a thing of the box has a name to write under its picture.
  */
@@ -534,6 +570,11 @@ export function midway(l: Layout, from: number, to: number): Pick<Spot, "at" | "
  */
 export function placeBox(l: Layout, index: number): Box {
   const { at } = l.spots[index] as Spot;
+  // A gear takes a touch in a square its pitch on a side, so that neighbours' targets meet.
+  if (l.gear !== undefined) {
+    const half = l.gear.pitch / 2;
+    return { x: at.x - half, y: at.y - half, width: l.gear.pitch, height: l.gear.pitch };
+  }
   const side = Math.min(l.pitch, REACH);
   const inward = IN + l.numberOff - LABEL_OFF;
   if (l.shape === "row") {
