@@ -200,7 +200,7 @@ _install:
 bundle folder="dist": _install
     node scripts/bundle.ts {{ quote(folder) }}
 
-# Serve the author's page of a kind, cards, cells or line, on the loopback interface: a host that
+# Serve the author's page of a kind of drawing/, cells where none is named, on the loopback interface: a host that
 # opens the bundle with a scene vector, a theme, a language, a mode and a width, at
 # http://localhost:<port>/, which VS Code forwards from the container. The bundle is built once,
 # when the page starts.
@@ -217,7 +217,7 @@ type-page file: _install
 # Take screenshots of the drawing of a kind on its scene vectors — as given, and where each first
 # sequence ends — in Chromium, WebKit and Firefox, light and dark, into a folder with its index.md;
 # vectors by name narrow it, --phone among them lays the iframe at a phone's width, 390 CSS px, and
-# --kind=line shoots line, cells where no kind is named. A few minutes, not part of ci-test.
+# --kind=line shoots line or any other kind of drawing/, cells where no kind is named. A few minutes, not part of ci-test.
 look folder *vectors: _install
     node scripts/look.ts shots {{ quote(folder) }} {{ vectors }}
 
