@@ -55,6 +55,11 @@ export interface Sizes {
   readonly die: number;
   readonly flatFace: number;
   readonly diceGap: number;
+  /** How far a cube a showing brings out stands off its building's left. */
+  readonly outGap: number;
+  /** The disc of a number a showing counts a cube as: its radius, and the type of its number. */
+  readonly countDisc: number;
+  readonly countNumber: number;
 }
 
 /**
@@ -62,7 +67,8 @@ export interface Sizes {
  * wide; Pip's box of three things in cells of 64 by 64, its views at squares of 12, five things in
  * cells of 56 by 56, six number cards in cells of 46 by 40, their numbers 20 px; the plan's squares
  * 36 by 36, a die 90 across and its flat face 44. An iPad: cubes of 44, squares of 36, cells of 96
- * by 88, the plan's squares 56, a die 140 across, the rest grown alike.
+ * by 88, the plan's squares 56, a die 140 across, the rest grown alike. A counted cube's disc is as
+ * wide as a cube's top is high, half its edge, so it lies within a top in sight.
  */
 export const SIZES: Readonly<Record<Device, Sizes>> = {
   phone: {
@@ -88,6 +94,9 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     die: 90,
     flatFace: 44,
     diceGap: 16,
+    outGap: 6,
+    countDisc: 6.5,
+    countNumber: 11,
   },
   ipad: {
     cube: 44,
@@ -112,5 +121,8 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     die: 140,
     flatFace: 68,
     diceGap: 24,
+    outGap: 10,
+    countDisc: 11,
+    countNumber: 17,
   },
 };

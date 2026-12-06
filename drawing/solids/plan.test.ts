@@ -1,11 +1,12 @@
 // The plan of solids: the floor's squares seen from above at the brief's sizes — 36 by 36 on a
 // phone, 108 by 72 for two rows of three, 56 on an iPad —, the back row at the top, the ground
 // framed and the rest dotted, the numbers the state writes, the square chosen marked; each square
-// its part and its label; on every scene vector that lays the plan.
+// its part and its label; on every scene vector that lays the plan; and the solver's answer
+// written over what a square holds.
 import { describe, expect, test } from "vitest";
 import { solids } from "../../kinds/solids/index.ts";
 import type { Rows } from "../../kinds/solids/views.ts";
-import { groundOf, layPlan, planPart } from "./plan.ts";
+import { groundOf, layPlan, planAnswer, planPart } from "./plan.ts";
 import { SIZES } from "./sizes.ts";
 import { named, vectors, within } from "./vectors.fixture.ts";
 
@@ -71,6 +72,49 @@ describe("the plan", () => {
     // A square off the ground is never marked, nor written on.
     const off = layPlan(scene.rows as Rows, scene.ground, {}, "front-1", phone, origin, "en");
     expect(off.figures.some((f) => f.look === "plan-chosen")).toBe(false);
+  });
+
+  test("writes the answer on each square of the ground that does not hold it, over a ground of its own", () => {
+    const scene = named("solids-cubes-plan");
+    const answer = { "back-1": 2, "back-2": 2, "back-3": 1, "front-1": 3, "front-2": 1 };
+    const plan = layPlan(
+      scene.rows as Rows,
+      scene.ground,
+      { "back-1": 2, "back-2": 1 },
+      "back-2",
+      phone,
+      origin,
+      "en",
+    );
+    const figures = planAnswer(plan, answer, phone);
+    // The back left holds its 2; the front left is off the ground; the front right has no answer.
+    expect(figures.map((f) => f.look)).toEqual([
+      "plan-answer",
+      "plan-number answer",
+      "plan-answer",
+      "plan-number answer",
+      "plan-answer",
+      "plan-number answer",
+    ]);
+    expect(figures[0]).toEqual({
+      el: "rect",
+      look: "plan-answer",
+      x: 46 + 3.6,
+      y: 20 + 3.6,
+      width: 36 - 7.2,
+      height: 36 - 7.2,
+      rx: 0,
+    });
+    expect(figures[1]).toEqual({
+      el: "text",
+      look: "plan-number answer",
+      x: 64,
+      y: 38,
+      size: 20,
+      text: "2",
+    });
+    expect(figures.flatMap((f) => (f.el === "text" ? [f.text] : []))).toEqual(["2", "1", "1"]);
+    expect(planAnswer(plan, {}, phone)).toEqual([]);
   });
 
   test("lays every scene vector's plan within its box, each square a finger's size", () => {

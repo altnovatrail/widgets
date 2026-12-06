@@ -2,7 +2,8 @@
 // showing the eye's view; the faces in sight worked out by the picture's small triangles, a cube
 // wholly hidden with no box and a tower's box round its faces in sight with its middle among them;
 // the arrow at the front from the front alone; the room the same from every side; at the brief's
-// sizes; on every scene vector the kind reads.
+// sizes; on every scene vector the kind reads; a cube's spot for a number, its three faces drawn
+// whole, and the cubes hidden from an eye.
 import { describe, expect, test } from "vitest";
 import { hiddenOf } from "../../kinds/solids/count.ts";
 import { sides } from "../../kinds/solids/scene.ts";
@@ -12,12 +13,17 @@ import type { Point } from "../frame.ts";
 import { bounds } from "../line/shapes.ts";
 import {
   type BuildingOptions,
+  corners,
   cubesDrawn,
+  FACES,
+  hiddenFrom,
   layBuilding,
   merged,
+  projector,
   sight,
   triangles,
   turned,
+  wholeFaces,
 } from "./building.ts";
 import { SIZES } from "./sizes.ts";
 import { named, read, vectors, within } from "./vectors.fixture.ts";
@@ -125,24 +131,19 @@ describe("the faces in sight", () => {
     expect(back2?.cubes[0]?.outline).toHaveLength(6);
   });
 
-  test("hide what the kind counts hidden on every scene vector, and a cube no face of which shows", () => {
-    const more: string[] = [];
+  test("hide the very cubes the kind counts hidden, on every scene vector", () => {
+    const hiding: string[] = [];
     for (const { file, scene } of vectors) {
       if (scene.rows === null) continue;
       const laid = layBuilding(scene.rows, options(), origin);
-      const counted = hiddenOf(scene.rows);
-      for (const id of counted) expect(laid.hidden).toContain(id);
-      for (const id of laid.hidden) if (!counted.includes(id)) more.push(`${file} ${id}`);
+      expect(laid.hidden, file).toEqual(hiddenOf(scene.rows));
+      if (laid.hidden.length > 0) hiding.push(file);
     }
-    // A low tower at the back left behind a tower of three and beside one of two; the tall tower's
-    // bottom cube of a bird's task, behind a low one and a tower of two at its right in front; and
-    // the tall tower's bottom cube at the back of a task, so too.
-    expect(more).toEqual([
-      "solids-cases.json back-1-1",
-      "solids-limit.json back-1-1",
-      "views-bird-looks-down.json back-2-1",
-      "views-tall-one-at-back.json back-2-1",
-    ]);
+    // Among them a low tower at the back left behind a tower of three and beside one of two, and
+    // a tall tower's bottom cube behind a low one with a tower of two at its right in front.
+    expect(hiding).toContain("solids-cases.json");
+    expect(hiding).toContain("views-bird-looks-down.json");
+    expect(hiding).toContain("solids-cubes-key.json");
   });
 
   test("show the corner of the top of the key's low tower at the back, behind the tower of three", () => {
@@ -165,6 +166,64 @@ describe("the faces in sight", () => {
     );
     expect(laid.hidden).toEqual(["back-1-1"]);
     expect(laid.towers.find((t) => t.id === "back-1")).toMatchObject({ box: null, middle: null });
+  });
+
+  test("give a cube the spot of a number on its face most in sight, none to a cube hidden", () => {
+    const rows = named("solids-cubes-key").rows as Rows;
+    const s = phone.cube;
+    // The top cube of the back left tower shows its front whole: the spot is the front's middle.
+    const [foot, top] = tower(rows, "back-1").cubes;
+    const front = corners({ x: 0, y: 0, z: 1 }, "front", projector(s, 0, 0));
+    const whole = tower(rows, "back-1", { arrow: null });
+    const dx = (whole.cubes[1]?.outline[5]?.x ?? 0) - (front[0]?.x ?? 0);
+    const dy = (whole.cubes[1]?.outline[5]?.y ?? 0) - (front[0]?.y ?? 0);
+    expect(whole.cubes[1]?.spot?.x).toBeCloseTo((front[0]?.x ?? 0) + dx + s / 2, 5);
+    expect(whole.cubes[1]?.spot?.y).toBeCloseTo((front[0]?.y ?? 0) + dy + s / 2, 5);
+    for (const cube of [foot, top]) {
+      const spot = cube?.spot as Point;
+      expect(within({ ...spot, width: 0, height: 0 }, cube?.box as never)).toBe(true);
+    }
+    // The back right cube stands behind one as high: its top alone shows whole, the spot on it,
+    // above where its front would stand.
+    const behind = tower(rows, "back-3").cubes[0];
+    const outline = behind?.outline ?? [];
+    expect(behind?.spot?.y).toBeLessThan(outline[5]?.y ?? 0);
+    expect(behind?.spot?.y).toBeGreaterThan(outline[4]?.y ?? 0);
+    expect(tower(rows, "back-2").cubes[0]).toMatchObject({ id: "back-2-1", spot: null });
+  });
+
+  test("give the three faces of a cube drawn whole from its six corners", () => {
+    const at = projector(phone.cube, 7, 9);
+    const cube = { x: 1, y: 0, z: 2 };
+    const hidden = tower([[3, 3, 3]], "front-2", { arrow: null }).cubes[2];
+    const faces = wholeFaces(hidden?.outline ?? []);
+    const first = corners(cube, "front", at)[0] as Point;
+    const off = {
+      x: (faces.front[0]?.x ?? 0) - first.x,
+      y: (faces.front[0]?.y ?? 0) - first.y,
+    };
+    for (const face of FACES) {
+      const want = corners(cube, face, at).map((p) => ({ x: p.x + off.x, y: p.y + off.y }));
+      expect(faces[face]).toHaveLength(4);
+      for (const [i, p] of want.entries()) {
+        expect(faces[face][i]?.x, `${face} ${i}`).toBeCloseTo(p.x, 5);
+        expect(faces[face][i]?.y, `${face} ${i}`).toBeCloseTo(p.y, 5);
+      }
+    }
+  });
+
+  test("name the cubes hidden from an eye as the drawing from it hides them", () => {
+    const rows = named("solids-cubes-key").rows as Rows;
+    expect(hiddenFrom(rows, "front")).toEqual(["back-2-1"]);
+    expect(hiddenFrom(rows, "front", "kim-")).toEqual(["kim-back-2-1"]);
+    for (const { scene } of vectors) {
+      if (scene.rows === null) continue;
+      for (const eye of sides) {
+        expect(hiddenFrom(scene.rows, eye)).toEqual(
+          layBuilding(scene.rows, options({ eye }), origin).hidden,
+        );
+      }
+    }
   });
 
   test("give a tower its box round its faces in sight, its middle among them", () => {

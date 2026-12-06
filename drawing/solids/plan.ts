@@ -1,7 +1,8 @@
 // The plan of solids laid in CSS pixels: the floor's squares seen from above, the back row at the
 // top, the squares the statement names the building stands on framed and the others dotted, each
 // square of the ground with the number written on it. A square chosen by a tap, before a card of
-// Pip's box writes on it, is marked. Nothing here names the DOM.
+// Pip's box writes on it, is marked. The solver's answer writes each square's number in its own
+// look over what the square holds. Nothing here names the DOM.
 
 import { floorOf } from "../../kinds/solids/count.js";
 import type { Scene } from "../../kinds/solids/scene.js";
@@ -46,6 +47,34 @@ export function groundOf(rows: Rows, ground: Scene["ground"]): Set<string> {
   const floor = floorOf(rows);
   if (ground === "row") return new Set(floor);
   return new Set(ground ?? []);
+}
+
+/**
+ * The answer written on a plan as laid: on each square of the ground whose number is not the
+ * answer's already, a ground of the square's own within its frame, which hides a number written
+ * there and the mark of the square chosen, and the answer's number over it.
+ */
+export function planAnswer(
+  laid: LaidPlan,
+  answer: Readonly<Record<string, number>>,
+  s: Pick<Sizes, "planSquare" | "planNumber">,
+): Drawn[] {
+  const side = s.planSquare;
+  const inset = side / 10;
+  return laid.squares.flatMap((q) => {
+    const number = answer[q.square];
+    if (!q.ground || number === undefined || number === q.number) return [];
+    return [
+      rect("plan-answer", q.box.x + inset, q.box.y + inset, side - 2 * inset, side - 2 * inset),
+      words(
+        "plan-number answer",
+        q.box.x + side / 2,
+        q.box.y + side / 2,
+        s.planNumber,
+        String(number),
+      ),
+    ];
+  });
 }
 
 /**

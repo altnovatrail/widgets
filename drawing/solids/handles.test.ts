@@ -1,8 +1,8 @@
 // The handles of solids through the shell, in Node with a panel that lays nothing: the file keeps
-// the schema of handles and leads with the shell's own; paint, choose and look play every scene
-// vector's taps and looks as the rules do; show_answer and show_makers give the panel what they
-// read off the scene, or are refused; and on a task's scene in child mode the shell's handles pass
-// while the kind's, of the class solve, are refused.
+// the schema of handles and leads with the shell's own; the six moves play every scene vector's
+// moves as the rules do; show_answer, show_makers, show_hidden and show_count give the panel what
+// they read off the scene, or are refused; and on a task's scene in child mode the shell's handles
+// pass while the kind's, of the class solve, are refused.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
@@ -19,10 +19,12 @@ import type {
   View,
 } from "../../shell/widget.ts";
 import { fileOfHandles, openShell, playEveryVector, vectorsWithStart } from "../handles.fixture.ts";
-import type { Showing, Showings } from "./answer.ts";
+import { none, type Showing, type Showings } from "./answer.ts";
+import { hiddenShown } from "./counting.ts";
 import { solidsHandles, spec } from "./handles.ts";
 import { layout } from "./layout.ts";
 import { shown } from "./showing.ts";
+import { read } from "./vectors.fixture.ts";
 import { solidsWidget } from "./widget.ts";
 
 type Node = { readonly [keyword: string]: unknown };
@@ -77,20 +79,19 @@ async function opened(params: Record<string, unknown>) {
   return { ...widget, stand: () => stand as Stand };
 }
 
-// The handle that plays a tap or a look: paint, choose or look, its argument the move's. A fill,
-// a cube put on or a supposition no handle of these makes.
+// The handle that plays a move: its name the move's, its arguments the move's value under the
+// handle's name for it, or the value's own members.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const m = move as Readonly<Record<string, unknown>>;
   if (Object.keys(m).length !== 1) return { name: "", args: {} };
   if ("paint" in m) return { name: "paint", args: { at: m.paint as Json } };
   if ("choose" in m) return { name: "choose", args: { thing: m.choose as Json } };
   if ("look" in m) return { name: "look", args: { from: m.look as Json } };
+  if ("add" in m) return { name: "add", args: { tower: m.add as Json } };
+  if ("fill" in m) return { name: "fill", args: m.fill as Json };
+  if ("suppose" in m) return { name: "suppose", args: m.suppose as Json };
   return { name: "", args: {} };
 }
-
-// The moves of the count, the wall and the dice, which the handles of the lesson of cubes and dice
-// will play: a vector that plays one to a state is left out, since its later states stand on it.
-const untouched = ["fill", "add", "suppose"];
 
 const scene = (name: string): Json =>
   (JSON.parse(readFileSync(new URL(`${name}.json`, folder), "utf8")) as { scene: Json }).scene;
@@ -122,31 +123,52 @@ describe("the arguments of the handles of solids", () => {
     });
   });
 
-  test("are three moves and two showings, all of the class solve", () => {
+  test("name a square of the plan, a tower of a wall and a face's dots as the kind's moves do", () => {
+    const defs = schema.$defs as unknown as Record<string, Node>;
+    const fill = (ofMove("fill") as { properties: Record<string, Node> }).properties;
+    expect(fill.at).toMatchObject({ $ref: "#/$defs/tower" });
+    expect(props("fill").at).toMatchObject({ pattern: defs.tower?.pattern });
+    const { minimum, maximum } = fill.number as { minimum: number; maximum: number };
+    expect(props("fill").number).toMatchObject({ type: "integer", minimum, maximum });
+    expect(props("add").tower).toMatchObject({ pattern: (ofMove("add") as Node).pattern });
+    expect(ofMove("suppose")).toMatchObject({ $ref: "#/$defs/supposed" });
+    const supposed = (defs.supposed as { properties: Record<string, Node> }).properties;
+    expect(supposed.face).toMatchObject({ $ref: "#/$defs/id" });
+    expect(props("suppose").face).toMatchObject({
+      pattern: defs.id?.pattern,
+      maxLength: defs.id?.maxLength,
+    });
+    expect(supposed.dots).toMatchObject({ $ref: "#/$defs/dots" });
+    expect(props("suppose").dots).toMatchObject({
+      type: "integer",
+      minimum: defs.dots?.minimum,
+      maximum: defs.dots?.maximum,
+    });
+  });
+
+  test("are six moves and four showings, all of the class solve", () => {
     expect(solidsHandles.map((h) => [h.name, h.class])).toEqual([
       ["paint", "solve"],
       ["choose", "solve"],
       ["look", "solve"],
+      ["fill", "solve"],
+      ["add", "solve"],
+      ["suppose", "solve"],
       ["show_answer", "solve"],
       ["show_makers", "solve"],
+      ["show_hidden", "solve"],
+      ["show_count", "solve"],
     ]);
   });
 });
 
 describe("the handles of solids through the shell", () => {
-  test("play every scene vector's taps and looks as the rules do, in grown-up mode", async () => {
-    const vectors = vectorsWithStart<Scene, State, Move>(folder).filter(({ vector }) =>
-      vector.sequences.every((sequence) =>
-        sequence.every(
-          (step) =>
-            step.state === undefined ||
-            Object.keys(step.move as object).every((op) => !untouched.includes(op)),
-        ),
-      ),
-    );
+  test("play every scene vector's moves as the rules do, in grown-up mode", async () => {
+    const vectors = vectorsWithStart<Scene, State, Move>(folder);
     const played = await playEveryVector(vectors, () => solidsWidget(() => new Stand()), handleOf);
-    expect(played).toBeGreaterThan(60);
-  });
+    expect(played).toBeGreaterThan(150);
+    // Over 150 moves through the shell: seconds under coverage on a loaded host.
+  }, 60_000);
 
   test("on a task's scene in child mode, pass the shell's handles and refuse the kind's", async () => {
     const widget = await opened({ scene: scene("views-tall-one-at-back"), mode: "child" });
@@ -154,6 +176,9 @@ describe("the handles of solids through the shell", () => {
       paint: { at: "view-front-1-1" },
       choose: { thing: "d" },
       look: { from: "back" },
+      fill: { at: "back-1", number: 1 },
+      add: { tower: "front-1" },
+      suppose: { face: "bottom", dots: 3 },
       show_makers: { from: "front" },
     };
     for (const handle of solidsHandles) {
@@ -183,8 +208,7 @@ describe("the handles of solids through the shell", () => {
     expect(await widget.call("show_makers", {}, 1)).toMatchObject({ outcome: "done", version: 1 });
     expect(widget.stand().shown.at(-1)).toEqual({
       showing: {
-        things: [],
-        squares: {},
+        ...none,
         makers: ["front-1", "back-2", "front-3"],
         faded: ["front-2"],
       },
@@ -209,7 +233,21 @@ describe("the handles of solids through the shell", () => {
       expect(widget.stand().shown).toEqual([]);
     };
     await refused("solids-lesson-fork", "show_answer", "no-goal");
-    await refused("solids-cubes-plan", "show_answer", "no-thing");
+    await refused("cubes-and-dice-tower-behind", "show_hidden", "no-hidden");
+    await refused("solids-dice-fork", "show_hidden", "no-building");
+    await refused("cubes-and-dice-wall-of-four", "show_count", "no-building");
+    await refused("solids-cubes-plan", "fill", "not-ground", { at: "front-1", number: 1 });
+    await refused("solids-cubes-plan", "fill", "not-in-box", { at: "back-1", number: 4 });
+    await refused("solids-cubes-plan", "fill", "bad-arguments", { at: "side-1", number: 1 });
+    await refused("solids-cubes-key", "fill", "op-not-in-scene", { at: "back-1", number: 1 });
+    await refused("cubes-and-dice-wall-of-four", "add", "no-tower", { tower: "front-3" });
+    await refused("solids-cubes-key", "add", "op-not-in-scene", { tower: "front-2" });
+    await refused("solids-dice-fork", "suppose", "no-face", { face: "top", dots: 3 });
+    await refused("solids-dice-fork", "suppose", "bad-arguments", { face: "bottom", dots: 7 });
+    await refused("cubes-and-dice-die-bottom", "suppose", "op-not-in-scene", {
+      face: "bottom",
+      dots: 3,
+    });
     await refused("solids-lesson-fork", "show_makers", "no-side");
     await refused("cubes-and-dice-die-bottom", "show_makers", "no-building", { from: "front" });
     await refused("solids-lesson-key", "paint", "no-part", { at: "view-front-4-1" });
@@ -220,6 +258,61 @@ describe("the handles of solids through the shell", () => {
     await refused("solids-lesson-key", "look", "op-not-in-scene", { from: "back" });
     await refused("solids-lesson-fork", "look", "bad-arguments", { from: "top" });
     await refused("solids-lesson-key", "show_makers", "bad-arguments", { from: "below" });
+  });
+
+  test("show the hidden cube and the count from the side the eye is at", async () => {
+    const widget = await opened({ scene: scene("solids-cubes-key") });
+    expect(await widget.call("show_hidden", {}, 0)).toMatchObject({ outcome: "done", version: 0 });
+    expect(widget.stand().shown.at(-1)).toEqual({
+      showing: { ...none, out: ["back-2-1"] },
+      version: 0,
+    });
+    expect(await widget.call("show_count", {}, 0)).toMatchObject({ outcome: "done", version: 0 });
+    const counted = widget.stand().shown.at(-1)?.showing;
+    expect(counted?.out).toEqual(["back-2-1"]);
+    expect(counted?.counted).toMatchObject({ "back-1-2": 1, "back-2-1": 4, "front-3-1": 7 });
+    // From behind the fork's building hides no cube the front shows: the eye's side is read.
+    const fork = await opened({ scene: scene("solids-lesson-fork") });
+    await fork.call("look", { from: "back" }, 0);
+    const from = (eye: "front" | "back") =>
+      hiddenShown(read(scene("solids-lesson-fork")), eye) as Showing | string;
+    const turned = await fork.call("show_hidden", {}, 1);
+    expect(turned.outcome).toBe(typeof from("back") === "string" ? "refused" : "done");
+  });
+
+  test("write the plan's answer, lay the dots asked and play the moves of the plan, the wall and the dice", async () => {
+    const plan = await opened({ scene: scene("solids-cubes-plan") });
+    expect(await plan.call("fill", { at: "back-2", number: 2 }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { filled: { "back-2": 2 } },
+    });
+    expect(await plan.call("show_answer", {}, 1)).toMatchObject({ outcome: "done", version: 1 });
+    expect(plan.stand().shown.at(-1)?.showing.plan).toEqual({
+      "back-1": 2,
+      "back-2": 2,
+      "back-3": 1,
+      "front-2": 1,
+      "front-3": 1,
+    });
+    const die = await opened({ scene: scene("cubes-and-dice-die-bottom") });
+    await die.call("show_answer", {}, 0);
+    expect(die.stand().shown.at(-1)?.showing).toMatchObject({
+      things: ["box-3"],
+      dots: { bottom: 3 },
+    });
+    const wall = await opened({ scene: scene("cubes-and-dice-wall-of-four") });
+    expect(await wall.call("add", { tower: "front-2" }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { added: { "front-2": 1 } },
+    });
+    const fork = await opened({ scene: scene("solids-dice-fork") });
+    expect(await fork.call("suppose", { face: "bottom", dots: 3 }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { supposed: { face: "bottom", dots: 3 } },
+    });
   });
 
   test("play, show and take back in a lesson's segment in child mode", async () => {

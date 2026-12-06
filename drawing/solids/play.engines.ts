@@ -16,20 +16,19 @@ import {
   type Tab,
   weightOf,
 } from "../play.engines.ts";
-import { isPlayed, SAMPLE } from "./sample.ts";
+import { SAMPLE } from "./sample.ts";
 
 type Move =
   | { paint: string }
   | { choose: string }
   | { fill: { at: string; number: number } }
   | { add: string }
-  | { look: string };
+  | { look: string }
+  | { suppose: { face: string; dots: number } };
 export type Vector = Played<unknown, Move>;
 
-/** The scene vectors of solids with a start that the panel plays by touch, by their files' names. */
-export const vectors = playable<Vector>(
-  new URL("../../kinds/solids/vectors/", import.meta.url),
-).filter(({ vector }) => isPlayed(vector));
+/** The scene vectors of solids with a start, by their files' names. */
+export const vectors = playable<Vector>(new URL("../../kinds/solids/vectors/", import.meta.url));
 
 /** The scene vector of a file. */
 export const named = namedIn(vectors);
@@ -38,11 +37,13 @@ export const named = namedIn(vectors);
  * A move as the learner makes it, on the parts the widget reports: a square painted by a tap on it,
  * a thing chosen by a tap on it in Pip's box, a number written by a tap on the square of the plan
  * and then on the card, a cube put on by a tap on the tower or on the empty place of the wall —
- * within the tower's faces in sight, since its box takes in its neighbour's; a look, which no tap
- * makes, by the tutor's handle, as a lesson's fork plays it by its option.
+ * within the tower's faces in sight, since its box takes in its neighbour's; a look and a
+ * supposition, which no tap makes, by the tutor's handles, as a lesson's fork plays them by its
+ * options.
  */
 export async function touch(page: Tab, _vector: Vector, move: Move): Promise<void> {
   if ("look" in move) return byHandle(page, "look", { from: move.look });
+  if ("suppose" in move) return byHandle(page, "suppose", move.suppose);
   if ("fill" in move) {
     await click(page, (await partsOf(page)).get(`plan-${move.fill.at}`));
     await click(page, (await partsOf(page)).get(`box-${move.fill.number}`));

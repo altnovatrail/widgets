@@ -2,8 +2,8 @@
 // three faces in sight with their dots skewed with each face; a die seen from above alone, its top a
 // square; a flat face of 44 with "?" or its dots, its caption under it; a supposition's dots faded
 // on the flat face, rung with the faces in sight that break it as the fork asks — 3 and 6 on the
-// top, 1 on none —; the dice and their flat faces in lines within the width; on every scene vector
-// of dice.
+// top, 1 on none —; the solver's answer on a flat face of "?"; the dice and their flat faces in
+// lines within the width; on every scene vector of dice.
 import { describe, expect, test } from "vitest";
 import type { State } from "../../kinds/solids/kind.ts";
 import { bounds } from "../line/shapes.ts";
@@ -107,6 +107,52 @@ describe("a flat face", () => {
     expect(supposed.label).toBe("bottom: ?, supposed 3 dots");
     expect(supposed.figures.filter((f) => f.look === "die-dot faded")).toHaveLength(3);
     expect(supposed.figures.some((f) => f.look === "flat-ask")).toBe(false);
+  });
+
+  test('lays the answer\'s dots in place of "?" and of dots supposed, never over dots laid', () => {
+    const cases = named("solids-dice-cases");
+    const die = cases.dice[0];
+    const [bottom, back] = cases.faces;
+    if (die === undefined || bottom === undefined || back === undefined) throw new Error("no face");
+    for (const supposed of [null, 3]) {
+      const answered = layFlat(bottom, die, supposed, phone, origin, "en", 4);
+      expect(answered.figures.map((f) => f.look)).toEqual([
+        "flat-face",
+        ...Array.from({ length: 4 }, () => "die-dot answer"),
+        "caption",
+      ]);
+      // The part says what the state holds, not what the tutor shows.
+      expect(answered.supposed).toBe(supposed);
+    }
+    const laid = layFlat(back, die, null, phone, origin, "en", 4);
+    expect(laid.figures.filter((f) => f.look === "die-dot")).toHaveLength(5);
+    expect(laid.figures.some((f) => f.look === "die-dot answer")).toBe(false);
+    const line = layDice(cases, state(), phone, 298, 8, "en", { bottom: 4 });
+    const dots = line.flats.flatMap((f) => f.figures).filter((f) => f.look === "die-dot answer");
+    expect(dots).toHaveLength(4);
+    expect(layDice(cases, state(), phone, 298, 8, "en").flats).toEqual(
+      layDice(cases, state(), phone, 298, 8, "en", {}).flats,
+    );
+  });
+
+  test("takes no member every object has for the answer of a face named as it", () => {
+    const cases = named("solids-dice-cases");
+    const scene = {
+      ...cases,
+      faces: cases.faces.map((f) => (f.id === "bottom" ? { ...f, id: "constructor" } : f)),
+    };
+    const [flat] = layDice(scene, state(), phone, 298, 8, "en").flats;
+    expect(flat?.figures.map((f) => f.look)).toEqual(["flat-face", "flat-ask", "caption"]);
+  });
+
+  test("lays no ring of a supposition on a face that shows the answer", () => {
+    const fork = named("solids-dice-fork");
+    const supposed = state({ face: "bottom", dots: 6 });
+    const rings = (answer?: Record<string, number>) =>
+      layDice(fork, supposed, phone, 298, 8, "en", answer).figures.filter((f) => f.look === "ring");
+    expect(rings()).toHaveLength(2);
+    expect(rings({ other: 1 })).toHaveLength(2);
+    expect(rings({ bottom: 1 })).toEqual([]);
   });
 });
 

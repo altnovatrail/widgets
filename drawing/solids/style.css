@@ -5,7 +5,8 @@
    the plan's squares, the ground framed and the rest dotted, the one chosen and the numbers
    written; a die white in either theme with dark dots, its flat faces with "?" or dots, faded where
    supposed; Pip's box with its hairlines, a side's words and a card with its number; the solver's
-   showings in green, an answer's squares, the towers that make a view and those faded; the marks over
+   showings in green, an answer's squares, numbers and dots, the towers that make a view and those
+   faded, a hidden cube brought out and the cubes counted; the marks over
    them — the thing chosen, a lesson's parts and its next tap, the tutor's highlights and the keys'
    cursor —, in the light theme and the dark one, which init and settings choose by data-theme on
    the root. A figure drawn small in the box has thinner edges. No font is fetched: the system's own
@@ -268,6 +269,62 @@ body {
 .mark.answer {
   stroke: var(--green);
   stroke-width: 2.5;
+}
+/* The answer's number on a square of the plan, over a ground that hides what the learner wrote, and
+   its dots on a flat face. */
+.plan-answer {
+  fill: var(--plan-square);
+}
+.plan-number.answer,
+.die-dot.answer {
+  fill: var(--green);
+}
+.die-dot.answer {
+  fill-opacity: 0.7;
+}
+/* A cube the drawing hides: its place outlined over the cubes that hide it, a line from the place
+   to the cube brought out, whole, its top lightest and its right darkest as a cube's are; and a
+   counted cube's number on a disc, the number in the stage's colour, which reads on it in either
+   theme. */
+.hidden-place {
+  fill: var(--green);
+  fill-opacity: 0.15;
+  stroke: var(--green);
+  stroke-width: 2px;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+}
+.hidden-line {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2px;
+  stroke-dasharray: 4 3;
+}
+.out.cube-top,
+.out.cube-front,
+.out.cube-right {
+  fill: var(--green);
+  stroke: var(--green);
+  stroke-width: 2px;
+}
+.out.cube-top {
+  fill-opacity: 0.15;
+}
+.out.cube-front {
+  fill-opacity: 0.3;
+}
+.out.cube-right {
+  fill-opacity: 0.45;
+}
+.count-disc {
+  fill: var(--green);
+  stroke: var(--stage);
+  stroke-width: 1px;
+}
+.count-number {
+  fill: var(--stage);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 /* The marks round a part, each kind at its own distance: the thing chosen ringed in blue; a
    lesson's part, its next tap, the tutor's highlight and the keys' cursor. */

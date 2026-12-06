@@ -1,10 +1,13 @@
 // The cubes of a building counted, the one a drawing in depth hides too; the floor's squares that
 // the plan lays and the statement's ground; and a row of towers made into a wall. A drawing in
-// depth looks at the building from the front, from the right and from above, so a cube is hidden
-// where cubes stand in front of it, at its right and on top of it: only a cube of the back row,
-// under the top of its tower. A tower holds its cubes from the table up, so a hidden cube always
-// holds up the cube on top of it, and no empty square is ever hidden from sight.
+// depth looks at the building from the front, from the right and from above, and a cube is hidden
+// where it shows no face, as the faces in sight tell: with cubes in front of it, at its right and
+// on top of it, and also the top cube of a low tower behind taller ones, or a bottom cube behind a
+// low tower with a taller one diagonal in front of it. A count rests on the cubes a learner can
+// tell are there, so a hidden cube must hold up a cube in sight, and no place may take one cube
+// more that would show no face.
 import type { SceneError } from "../../cores/kind.js";
+import { cubesDrawn, sight } from "./sight.js";
 import { type Rows, towerPart } from "./views.js";
 
 /** The tallest wall a row of towers is made into, its towers past the tallest a building lays. */
@@ -14,20 +17,31 @@ export const maxWall = 5;
 export const cubePart = (rows: Rows, row: number, place: number, level: number) =>
   `${towerPart(rows, row, place)}-${level}`;
 
-/** The cubes a drawing in depth hides, by their parts, in the order the rows are written. */
+/**
+ * The cubes a drawing in depth hides, those that show no face, by their parts, in the order the
+ * rows are written and each tower's from the table up.
+ */
 export function hiddenOf(rows: Rows, prefix = ""): string[] {
-  const hidden: string[] = [];
-  rows.forEach((row, r) => {
-    row.forEach((cubes, p) => {
-      for (let level = 1; level < cubes; level++) {
-        const front = rows[r + 1]?.[p] ?? 0;
-        const right = row[p + 1] ?? 0;
-        if (front >= level && right >= level) hidden.push(prefix + cubePart(rows, r, p, level));
-      }
-    });
-  });
-  return hidden;
+  const cubes = cubesDrawn(rows);
+  const seen = new Set<number>();
+  for (const { cube } of sight(cubes).values()) seen.add(cube);
+  return cubes.flatMap((c, i) => (seen.has(i) ? [] : [prefix + cubePart(rows, c.y, c.x, c.z + 1)]));
 }
+
+/** Whether a tower's top cube is hidden: a cube that holds up none, which no learner can tell of. */
+const topHidden = (rows: Rows): boolean =>
+  hiddenOf(rows).some((cube) =>
+    rows.some((row, r) => row.some((cubes, p) => cube === cubePart(rows, r, p, cubes))),
+  );
+
+/** Whether a place of the floor could take one cube more that would show no face. */
+const roomUnseen = (rows: Rows): boolean =>
+  rows.some((row, r) =>
+    row.some((cubes, p) => {
+      const more = rows.map((line, y) => line.map((n, x) => (y === r && x === p ? n + 1 : n)));
+      return hiddenOf(more).includes(cubePart(more, r, p, cubes + 1));
+    }),
+  );
 
 /** The squares of a building's floor by their towers' parts: rows from the back, places from the left. */
 export function floorOf(rows: Rows): string[] {
@@ -92,8 +106,10 @@ const buildingsOf = (rows: Rows, beside: readonly Beside[]) => [
 /**
  * What is wrong with the floor the statement's ground tells: "row", every building one row with a
  * cube on each place; squares named, of a building with none beside, each of its floor holding a
- * cube, and every square that holds one named. A building that hides more than one cube is refused too, as the topic's
- * pictures are: a count rests on the one cube a learner can tell is there.
+ * cube, and every square that holds one named. A building that hides more than one cube is
+ * refused too, one that hides the top cube of a tower, and one where a cube more could stand
+ * unseen, as the topic's pictures are: a count rests on the one cube a learner can tell is there,
+ * by the cube in sight it holds up.
  */
 export function groundErrors(
   ground: "row" | readonly string[],
@@ -120,8 +136,16 @@ export function groundErrors(
       errors.push({ path: "/ground", message: "every square that holds a cube" });
     }
   }
-  for (const b of buildings.filter((b) => hiddenOf(b.rows).length > 1)) {
-    errors.push({ path: b.path, message: "one cube at most hidden from sight" });
+  for (const b of buildings) {
+    if (hiddenOf(b.rows).length > 1) {
+      errors.push({ path: b.path, message: "one cube at most hidden from sight" });
+    }
+    if (topHidden(b.rows)) {
+      errors.push({ path: b.path, message: "a hidden cube that holds up a cube in sight" });
+    }
+    if (roomUnseen(b.rows)) {
+      errors.push({ path: b.path, message: "no place where a cube more would stand unseen" });
+    }
   }
   return errors;
 }

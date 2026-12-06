@@ -1,17 +1,25 @@
 // What the solver's showings of solids lay, read off the scene: the answer — the thing of the box
-// that answers, and the view a goal asks painted in its grids to paint or asked —, what makes a
-// view from a side or from above, two showings of one version as one, and their marks; and what
-// the panel draws of them — the towers outlined and faded, the squares of the answer over their
-// grid, the ring within the thing chosen.
+// that answers, the view a goal asks painted in its grids to paint or asked, the plan's numbers
+// and the dots of the face asked —, what makes a view from a side or from above, two showings of
+// one version as one, and their marks; and what the panel draws of them — the towers outlined and
+// faded, the squares of the answer over their grid, the numbers on the plan's squares, the dots on
+// the flat face, the ring within the thing chosen.
 import { describe, expect, test } from "vitest";
 import { solids } from "../../kinds/solids/index.ts";
 import type { State } from "../../kinds/solids/kind.ts";
-import { answerShown, joined, makersShown, markBox, type Showing, showingMarks } from "./answer.ts";
+import {
+  answerShown,
+  joined,
+  makersShown,
+  markBox,
+  none,
+  type Showing,
+  showingMarks,
+} from "./answer.ts";
+import { countShown, hiddenShown } from "./counting.ts";
 import { layout } from "./layout.ts";
 import { markBox as panelMarkBox, type ShownPart, shown } from "./showing.ts";
 import { named, within } from "./vectors.fixture.ts";
-
-const none: Showing = { things: [], squares: {}, makers: [], faded: [] };
 
 describe("the answer", () => {
   test("rings the thing that answers, and paints the view a goal asks in each grid of its side", () => {
@@ -44,12 +52,30 @@ describe("the answer", () => {
       ...none,
       things: ["box-8"],
     });
-    expect(answerShown(named("cubes-and-dice-die-bottom"))).toEqual({ ...none, things: ["box-3"] });
+    expect(answerShown(named("cubes-and-dice-hidden-faces"))).toEqual({
+      ...none,
+      things: ["box-12"],
+    });
   });
 
-  test("is refused with no goal, and on the plan, which no thing answers", () => {
+  test("lays the dots across on the flat face asked, beside the card ringed", () => {
+    expect(answerShown(named("cubes-and-dice-die-bottom"))).toEqual({
+      ...none,
+      things: ["box-3"],
+      dots: { bottom: 3 },
+    });
+  });
+
+  test("writes each tower's height on its square where the goal is the plan, which no thing answers", () => {
+    expect(answerShown(named("solids-cubes-plan"))).toEqual({
+      ...none,
+      plan: { "back-1": 2, "back-2": 2, "back-3": 1, "front-2": 1, "front-3": 1 },
+    });
+  });
+
+  test("is refused with no goal", () => {
     expect(answerShown(named("solids-lesson-fork"))).toBe("no-goal");
-    expect(answerShown(named("solids-cubes-plan"))).toBe("no-thing");
+    expect(answerShown(named("solids-dice-fork"))).toBe("no-goal");
   });
 });
 
@@ -112,6 +138,21 @@ describe("two showings of one version", () => {
     expect(joined(top, { ...none, squares: { top: ["1-1"] } }).squares).toEqual({ top: ["1-1"] });
   });
 
+  test("lay the hidden cube once, the count and the answer beside it", () => {
+    const scene = named("solids-cubes-key");
+    const hidden = hiddenShown(scene, "front") as Showing;
+    const count = countShown(scene, "front") as Showing;
+    const all = joined(joined(hidden, count), answerShown(scene) as Showing);
+    expect(all).toEqual({ ...count, things: ["box-7"] });
+    expect(all.out).toEqual(["back-2-1"]);
+    const plan = answerShown(named("solids-cubes-plan")) as Showing;
+    expect(joined(plan, { ...none, plan: { "back-1": 3 }, dots: { bottom: 3 } })).toEqual({
+      ...plan,
+      plan: { ...plan.plan, "back-1": 3 },
+      dots: { bottom: 3 },
+    });
+  });
+
   test("mark the thing that answers within the ring of the thing chosen", () => {
     expect(showingMarks({ ...none, things: ["box-a"], makers: ["front-1"] })).toEqual([
       { id: "box-a", kind: "answer" },
@@ -165,5 +206,56 @@ describe("what the panel draws of a showing", () => {
     }
     const asked = now.part("view-q").box;
     expect(boxes.filter((b) => b !== undefined && within(b, asked))).toHaveLength(6);
+  });
+
+  test("writes the plan's answer over what the learner wrote, a square that holds it left as it is", () => {
+    const scene = named("solids-cubes-plan");
+    const showing = answerShown(scene) as Showing;
+    const now = on("solids-cubes-plan", showing, { filled: { "back-1": 2, "back-2": 1 } });
+    const texts = now.figures.flatMap((f) =>
+      f.el === "text" && f.look === "plan-number answer" ? [{ x: f.x, y: f.y, text: f.text }] : [],
+    );
+    // The back left holds its 2 already; the back middle's 1 is covered, and 2 written over it.
+    expect(texts.map((t) => t.text)).toEqual(["2", "1", "1", "1"]);
+    const covers = now.figures.filter((f) => f.look === "plan-answer");
+    expect(covers).toHaveLength(4);
+    const square = now.part("plan-back-2").box;
+    expect(texts[0]).toMatchObject({
+      x: square.x + square.width / 2,
+      y: square.y + square.height / 2,
+    });
+    const cover = covers[0];
+    expect(cover?.el === "rect" && within(cover, square)).toBe(true);
+    const looks = now.figures.map((f) => f.look);
+    expect(looks.lastIndexOf("plan-number")).toBeLessThan(looks.indexOf("plan-answer"));
+    expect(now.parts).toEqual(
+      on("solids-cubes-plan", none, { filled: { "back-1": 2, "back-2": 1 } }).parts,
+    );
+  });
+
+  test('lays the answer\'s dots on the flat face in place of its "?", and of dots supposed', () => {
+    const scene = named("cubes-and-dice-die-bottom");
+    const now = on("cubes-and-dice-die-bottom", answerShown(scene) as Showing);
+    expect(now.figures.filter((f) => f.look === "die-dot answer")).toHaveLength(3);
+    expect(now.figures.some((f) => f.look === "flat-ask")).toBe(false);
+    expect(on("cubes-and-dice-die-bottom", none).figures.some((f) => f.look === "flat-ask")).toBe(
+      true,
+    );
+    // A supposition's dots give way to the answer's, and its rings with them; the part still
+    // says what the state holds.
+    const fork = on(
+      "solids-dice-fork",
+      { ...none, dots: { bottom: 1 } },
+      { supposed: { face: "bottom", dots: 6 } },
+    );
+    expect(fork.figures.filter((f) => f.look === "die-dot answer")).toHaveLength(1);
+    expect(fork.figures.some((f) => f.look === "die-dot faded")).toBe(false);
+    expect(fork.figures.some((f) => f.look === "ring")).toBe(false);
+    expect(
+      on("solids-dice-fork", none, { supposed: { face: "bottom", dots: 6 } }).figures.filter(
+        (f) => f.look === "ring",
+      ),
+    ).toHaveLength(2);
+    expect(fork.part("face-bottom").look).toBe("supposed 6 dots");
   });
 });

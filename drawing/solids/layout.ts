@@ -5,8 +5,9 @@
 // hairline, Pip's box. The figures stand in lines, each centred in the panel, a line broken before a
 // figure that would pass it, the figures of a line standing on one middle. The state changes no
 // place here: a grid painted, a plan written on, a cube put on or a look lays its figures where the
-// scene does, so no part moves under a mark; what a state paints is showing.ts's. Nothing here
-// names the DOM.
+// scene does, so no part moves under a mark; what a state paints is showing.ts's. A building
+// whose drawing hides a cube keeps room at its left for the cube a showing brings out, so the
+// showing moves nothing either. Nothing here names the DOM.
 
 import type { Scene, View } from "../../kinds/solids/scene.js";
 import { sides } from "../../kinds/solids/scene.js";
@@ -15,6 +16,7 @@ import { LEADING } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
 import { type LaidBox, layBox } from "./box.js";
 import { type BuildingOptions, type LaidBuilding, layBuilding } from "./building.js";
+import { outRoom } from "./counting.js";
 import { layDice } from "./die.js";
 import { captionUnder, type LaidView, layView } from "./grid.js";
 import { type LaidPlan, layPlan } from "./plan.js";
@@ -87,6 +89,8 @@ export interface Layout {
 interface Figure {
   readonly width: number;
   readonly height: number;
+  /** The room kept free at its left, past the gap between figures: none where it is not given. */
+  readonly lead?: number;
   readonly place: (at: Point) => void;
 }
 
@@ -212,11 +216,19 @@ function buildingFigure(
   lay: (rows: Rows, options: BuildingOptions, at: Point) => LaidBuilding,
   done: (frame: BuildingFrame) => void,
 ): Figure {
-  const room = lay(rows, options, { x: 0, y: 0 }).box;
+  const sized = lay(rows, options, { x: 0, y: 0 });
+  const room = sized.box;
   const captioned = captionUnder(room, caption, s).box;
   return {
     width: captioned.width,
     height: captioned.height,
+    // The widest of every side the eye may look from, as a showing brings out what that side hides.
+    lead: Math.max(
+      outRoom(sized, s),
+      ...(options.room ?? []).map((eye) =>
+        outRoom(lay(rows, { ...options, eye }, { x: 0, y: 0 }), s),
+      ),
+    ),
     place: (at) => {
       const buildingAt = { x: at.x + (captioned.width - room.width) / 2, y: at.y };
       done({ rows, at: buildingAt, options, caption, laid: lay(rows, options, buildingAt) });
@@ -226,30 +238,36 @@ function buildingFigure(
 
 /**
  * The figures in lines from a top, centred in the width less the panel's sides: a line broken
- * before a figure that would pass it, the figures of a line on one middle. Gives where they end.
+ * before a figure that would pass it, the figures of a line on one middle. A figure that keeps
+ * room at its left stands that far off the figure before it, where the gap is less, and off the
+ * panel's side where it leads its line, the line then as far right of the middle as the room
+ * asks. Gives where they end.
  */
 function inLines(figures: readonly Figure[], width: number, top: number, p: PanelSizes): number {
   const room = width - 2 * p.side;
+  const before = (figure: Figure) => Math.max(p.gap, figure.lead ?? 0);
   const lines: Figure[][] = [];
   let used = 0;
   for (const figure of figures) {
     const line = lines.at(-1);
-    if (line === undefined || used + p.gap + figure.width > room) {
+    if (line === undefined || used + before(figure) + figure.width > room) {
       lines.push([figure]);
-      used = figure.width;
+      used = (figure.lead ?? 0) + figure.width;
     } else {
       line.push(figure);
-      used += p.gap + figure.width;
+      used += before(figure) + figure.width;
     }
   }
   let y = top;
   for (const line of lines) {
-    const lineWidth = line.reduce((sum, f) => sum + f.width, 0) + (line.length - 1) * p.gap;
+    const [first, ...rest] = line as [Figure, ...Figure[]];
+    const lineWidth = first.width + rest.reduce((sum, f) => sum + before(f) + f.width, 0);
     const height = Math.max(...line.map((f) => f.height));
-    let x = (width - lineWidth) / 2;
-    for (const figure of line) {
+    let x = Math.max((width - lineWidth) / 2, p.side + (first.lead ?? 0));
+    for (const [i, figure] of line.entries()) {
+      if (i > 0) x += before(figure);
       figure.place({ x, y: y + (height - figure.height) / 2 });
-      x += figure.width + p.gap;
+      x += figure.width;
     }
     y += height + p.gap;
   }

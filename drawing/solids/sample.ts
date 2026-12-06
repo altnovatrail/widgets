@@ -7,6 +7,7 @@
 import { isObject } from "../../cores/json.js";
 import { hiddenOf } from "../../kinds/solids/count.js";
 import { solids } from "../../kinds/solids/index.js";
+import { type State, supposition } from "../../kinds/solids/kind.js";
 import type { Goal } from "../../kinds/solids/scene.js";
 
 /**
@@ -25,12 +26,12 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/solids/vectors/`. */
 export const SAMPLE: readonly string[] = [
-  "cubes-and-dice-die-back-face.json",
   "cubes-and-dice-long-low-wall.json",
   "cubes-and-dice-two-dice-on-top.json",
   "solids-cases.json",
   "solids-cubes-key.json",
   "solids-cubes-plan.json",
+  "solids-dice-cases.json",
   "solids-lesson-fork.json",
   "solids-lesson-key-from-above.json",
   "views-building-from-two-sides.json",
@@ -42,35 +43,18 @@ export const SAMPLE: readonly string[] = [
 export const PLAYED_AT = 640;
 
 /**
- * The moves no tap makes — a supposition, which a lesson's fork plays by its option and the tutor
- * by its handle — while the kind has no handle for them: until it has, the engines and the sample
- * leave out every vector that plays one to a state. A look the engines play by its handle.
- */
-export const UNTAPPED: readonly string[] = ["suppose"];
-
-/** Whether the engines play the vector's moves: a tap makes each it plays to a state. */
-export const isPlayed = (vector: Sampled | { readonly scene: unknown }): boolean =>
-  ("sequences" in vector ? vector.sequences : []).every((sequence) =>
-    sequence.every(
-      (step) =>
-        step.state === undefined ||
-        !isObject(step.move) ||
-        Object.keys(step.move).every((op) => !UNTAPPED.includes(op)),
-    ),
-  );
-
-/**
  * What a vector draws and plays, each thing a few words: the building by its rows, a building
  * beside, a caption, the arrow, a cube hidden, a wall, the ground, the plan and the room kept;
  * each sort of view and each sort of thing of Pip's box; a die in view or from above and a flat
  * face of "?" or of dots; the goal; and each tap it plays to a state — a square painted or emptied,
  * a choice, a choice in place of another and one let go, a number written and another in its
- * place, a cube put on; and a look, which the tutor's handle plays. A vector the kind does not take, with no start, or that the panel does not
- * play draws nothing.
+ * place, a cube put on; and a look and a supposition, one that a face in sight breaks and one that
+ * none does, which the tutor's handles play. A vector the kind does not take, or with no start,
+ * draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined || !isPlayed(vector)) return found;
+  if (vector.start === undefined) return found;
   const read = solids.read(vector.scene);
   if (!read.ok) return found;
   const scene = read.scene;
@@ -138,6 +122,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
       }
       if ("add" in move) found.add("a cube put on");
       if ("look" in move) found.add("a look");
+      if ("suppose" in move) {
+        const broken = supposition(scene, step.state as State)?.breaks.length ?? 0;
+        found.add(broken > 0 ? "a supposition broken" : "a supposition");
+      }
       chosen = step.state.chosen;
       filled = isObject(step.state.filled) ? step.state.filled : {};
       painted = isObject(step.state.painted) ? step.state.painted : {};

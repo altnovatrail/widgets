@@ -1,9 +1,12 @@
 // What the solver's showings of solids lay, read off the scene with no search, worked out with no
 // DOM: the thing of Pip's box that answers, ringed, and where the goal asks a view from a side or
-// from above, that view painted faded in each grid of its side to paint or asked; and what makes a
-// view, each column's tower outlined and the towers the view does not show faded. A showing is the
-// scene's, so it shows whatever the state; it lies over what the learner painted or chose, so the
-// drawing lets it go once it lays another version.
+// from above, that view painted faded in each grid of its side to paint or asked, where it asks the
+// plan, each square's number, and where it asks the dots across from a face, the dots on the flat
+// face asked; and what makes a view, each column's tower outlined and the towers the view does not
+// show faded. What the showings of the count lay is counting.ts's. A showing is the scene's, so it
+// shows whatever the state; it lies over what the learner painted, wrote or chose, so the drawing
+// lets it go once it lays another version.
+import { towersOf } from "../../kinds/solids/count.js";
 import { boxPart, type Scene } from "../../kinds/solids/scene.js";
 import { type From, makersOf, squaresOf } from "../../kinds/solids/views.js";
 import type { Box } from "../frame.js";
@@ -13,13 +16,20 @@ import { markBox as panelMarkBox } from "./showing.js";
 /**
  * What a showing lays: the things of the box ringed, by their parts; for each view by its ID, the
  * squares of the answer painted faded in its grid, "<column>-<level>"; the towers outlined, by
- * their parts, as the makers of a view; and the towers faded, which the view does not show.
+ * their parts, as the makers of a view; the towers faded, which the view does not show; the
+ * number of each square of the plan, by its tower's part; the dots of a flat face, by its ID; the
+ * cubes brought out beside their building, by their parts; and the number each cube is counted
+ * as, by its part.
  */
 export interface Showing {
   readonly things: readonly string[];
   readonly squares: Readonly<Record<string, readonly string[]>>;
   readonly makers: readonly string[];
   readonly faded: readonly string[];
+  readonly plan: Readonly<Record<string, number>>;
+  readonly dots: Readonly<Record<string, number>>;
+  readonly out: readonly string[];
+  readonly counted: Readonly<Record<string, number>>;
 }
 
 /** A panel that lays the solver's showings. */
@@ -31,18 +41,29 @@ export interface Showings {
   shows(showing: Showing, version: number): void;
 }
 
-const none: Showing = { things: [], squares: {}, makers: [], faded: [] };
+/** A showing that lays nothing, which each showing lays its own beside. */
+export const none: Showing = {
+  things: [],
+  squares: {},
+  makers: [],
+  faded: [],
+  plan: {},
+  dots: {},
+  out: [],
+  counted: {},
+};
 
 /**
- * The answer of the scene's goal: the thing of the box that answers ringed and, on a goal of a
- * view, the view painted in each grid of its side to paint or asked with "?". Refused where the
- * scene has no goal, and where no thing answers it, as the plan filled.
+ * The answer of the scene's goal: the thing of the box that answers ringed; on a goal of a view,
+ * the view painted in each grid of its side to paint or asked with "?"; on a goal of the dots
+ * across from a face, those dots on the flat face asked; and on the goal of the plan, which no
+ * thing answers, each tower's height on its square. Refused where the scene has no goal.
  */
-export function answerShown(scene: Scene): Showing | "no-goal" | "no-thing" {
-  const goal = scene.goal;
+export function answerShown(scene: Scene): Showing | "no-goal" {
+  const { goal, rows, answer } = scene;
   if (goal === null) return "no-goal";
-  if (scene.answer === null) return "no-thing";
-  const rows = scene.rows;
+  // The goal of the plan alone has no thing that answers it: its answer is its squares written.
+  if (answer === null) return { ...none, plan: rows === null ? {} : towersOf(rows) };
   const squares: Record<string, readonly string[]> = {};
   if ("view" in goal && rows !== null) {
     for (const view of scene.views) {
@@ -51,7 +72,8 @@ export function answerShown(scene: Scene): Showing | "no-goal" | "no-thing" {
       }
     }
   }
-  return { ...none, things: [boxPart(scene.answer.thing)], squares };
+  const dots = "opposite" in goal && answer.value !== null ? { [goal.opposite]: answer.value } : {};
+  return { ...none, things: [boxPart(answer.thing)], squares, dots };
 }
 
 /**
@@ -93,8 +115,9 @@ export function makersShown(
 }
 
 /**
- * Two showings of one version as one: what either lays, each part once, the squares of a view the
- * later's where both paint it, and a tower outlined by either faded by neither.
+ * Two showings of one version as one: what either lays, each part once, the squares of a view, a
+ * square's number, a face's dots and a cube's number the later's where both lay one, and a tower
+ * outlined by either faded by neither.
  */
 export function joined(a: Showing, b: Showing): Showing {
   const makers = [...new Set([...a.makers, ...b.makers])];
@@ -103,6 +126,10 @@ export function joined(a: Showing, b: Showing): Showing {
     squares: { ...a.squares, ...b.squares },
     makers,
     faded: [...new Set([...a.faded, ...b.faded])].filter((p) => !makers.includes(p)),
+    plan: { ...a.plan, ...b.plan },
+    dots: { ...a.dots, ...b.dots },
+    out: [...new Set([...a.out, ...b.out])],
+    counted: { ...a.counted, ...b.counted },
   };
 }
 

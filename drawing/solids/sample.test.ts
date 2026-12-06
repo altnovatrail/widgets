@@ -4,7 +4,7 @@
 // sample that grows past what it needs.
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
-import { isPlayed, PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
+import { PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
 
 sampleOfEngines<Sampled>(
   new URL("../../kinds/solids/vectors/", import.meta.url),
@@ -74,17 +74,29 @@ describe("what a vector draws", () => {
     expect(things({ scene: {}, start: {}, sequences: [] }).size).toBe(0);
   });
 
-  test("is nothing where it plays a supposition to a state, which no tap or handle makes yet", () => {
-    const suppose = { move: { suppose: { face: "bottom", dots: 3 } }, state: {} };
-    expect(isPlayed({ scene, sequences: [[suppose]] })).toBe(false);
-    expect(isPlayed({ scene, sequences: [[{ move: suppose.move }]] })).toBe(true);
-    expect(isPlayed({ scene })).toBe(true);
-    expect(things({ scene, start: {}, sequences: [[suppose]] }).size).toBe(0);
+  test("names a supposition played to a state, broken by a face in sight or by none", () => {
+    const fork = {
+      dice: [{ id: "die", top: 6, front: 4, right: 5 }],
+      faces: [{ id: "bottom", of: "die", face: "bottom", label: "bottom" }],
+      box: [{ number: 3 }],
+      suppose: true,
+    };
+    const supposed = (dots: number) => ({
+      move: { suppose: { face: "bottom", dots } },
+      state: { painted: {}, chosen: null, eye: null, supposed: { face: "bottom", dots } },
+    });
+    const played = (dots: number) =>
+      things({ scene: fork, start: {}, sequences: [[supposed(dots)]] });
+    expect(played(3).has("a supposition broken")).toBe(true);
+    expect(played(3).has("a supposition")).toBe(false);
+    expect(played(1).has("a supposition")).toBe(true);
+    // A supposition refused lays nothing.
+    const refused = things({ scene: fork, start: {}, sequences: [[{ move: supposed(9).move }]] });
+    expect([...refused].some((thing) => thing.startsWith("a supposition"))).toBe(false);
   });
 
   test("names a look played to a state, which the tutor's handle plays", () => {
     const look = { move: { look: "back" }, state: state({}, null) };
-    expect(isPlayed({ scene, sequences: [[look]] })).toBe(true);
     expect(things({ scene, start: {}, sequences: [[look]] }).has("a look")).toBe(true);
   });
 });

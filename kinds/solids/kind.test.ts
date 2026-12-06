@@ -528,6 +528,78 @@ describe("the count", () => {
     ).toEqual(["a-back-1-1", "a-back-1-2"]);
   });
 
+  test("hides a cube that shows no face behind taller towers with none beside it as high", () => {
+    // The top cube of a low tower, behind a tower of two and beside one of two.
+    expect(
+      hiddenOf([
+        [1, 2],
+        [2, 0],
+      ]),
+    ).toEqual(["back-1-1"]);
+    // A bottom cube behind a low tower, a tower of two diagonal in front of it.
+    expect(
+      hiddenOf([
+        [0, 3, 0],
+        [1, 1, 2],
+      ]),
+    ).toEqual(["back-2-1"]);
+    // The low tower's top shows its corner past a tower of two in front and one at its right.
+    expect(
+      hiddenOf([
+        [1, 1],
+        [2, 0],
+      ]),
+    ).toEqual([]);
+  });
+
+  test("refuses a count whose hidden cube holds up no cube in sight", () => {
+    const top = {
+      ...riddle,
+      building: {
+        rows: [
+          [1, 2],
+          [2, 0],
+        ],
+      },
+      ground: ["back-1", "back-2", "front-1"],
+    };
+    expect(errorsOf(top)).toEqual([
+      { path: "/building/rows", message: "a hidden cube that holds up a cube in sight" },
+    ]);
+  });
+
+  test("refuses a count where a cube more could stand unseen, on an empty place or on a tower", () => {
+    const unseen = [
+      { path: "/building/rows", message: "no place where a cube more would stand unseen" },
+    ];
+    const empty = {
+      ...riddle,
+      building: {
+        rows: [
+          [0, 2],
+          [2, 0],
+        ],
+      },
+      ground: ["back-2", "front-1"],
+    };
+    expect(errorsOf(empty)).toEqual(unseen);
+    // On the low tower at the back left a second cube would hide behind the towers of three.
+    const tower = {
+      ...riddle,
+      building: {
+        rows: [
+          [1, 3],
+          [3, 0],
+        ],
+      },
+      ground: ["back-1", "back-2", "front-1"],
+    };
+    expect(errorsOf(tower)).toEqual([
+      { path: "/building/rows", message: "a hidden cube that holds up a cube in sight" },
+      ...unseen,
+    ]);
+  });
+
   test("counts every cube, the hidden one too, its witness each tower and the hidden cube", () => {
     const scene = read(riddle);
     expect(solids.asks?.(scene)).toEqual({

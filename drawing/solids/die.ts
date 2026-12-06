@@ -2,7 +2,8 @@
 // its top, front and right in sight, each with its dots laid as a die has them and skewed with its
 // face; a die seen from above alone, its top as a square; and the flat faces beside them, each a
 // square with "?" or its dots and its caption under it. A supposition lays its dots faded on a flat
-// face of "?" and, where a face in sight breaks it, rings the flat face and each face that does.
+// face of "?" and, where a face in sight breaks it, rings the flat face and each face that does;
+// the solver's answer lays its dots there in its own look, in place of "?" or of the dots supposed.
 // The dice and their flat faces stand in one line, each die followed by its own, the line broken
 // where it would pass the width. Nothing here names the DOM.
 
@@ -195,7 +196,10 @@ export interface LaidFlat {
   readonly figures: readonly Drawn[];
 }
 
-/** A flat face laid from its top left corner: a square, "?", its dots or those supposed, faded. */
+/**
+ * A flat face laid from its top left corner: a square, "?", its dots or those supposed, faded; on
+ * a face of "?" the dots of the solver's answer, where one is shown, in place of either.
+ */
 export function layFlat(
   face: Face,
   die: Die,
@@ -203,6 +207,7 @@ export function layFlat(
   s: Sizes,
   at: Point,
   lang: Language,
+  answer: number | null = null,
 ): LaidFlat {
   const side = s.flatFace;
   const shape = { x: at.x, y: at.y, width: side, height: side };
@@ -218,9 +223,11 @@ export function layFlat(
   const inside: Drawn[] =
     dots !== null
       ? dotsOn("die-dot", map, dots)
-      : laidSupposed !== null
-        ? dotsOn("die-dot faded", map, laidSupposed)
-        : [words("flat-ask", at.x + side / 2, at.y + side / 2, side / 2, "?")];
+      : answer !== null
+        ? dotsOn("die-dot answer", map, answer)
+        : laidSupposed !== null
+          ? dotsOn("die-dot faded", map, laidSupposed)
+          : [words("flat-ask", at.x + side / 2, at.y + side / 2, side / 2, "?")];
   const captioned = captionUnder({ ...shape, height: side + ringOff(s) }, face.label, s);
   return {
     id: facePart(face.id),
@@ -252,7 +259,8 @@ type Item = { kind: "die"; die: Die } | { kind: "flat"; face: Face; die: Die };
  * The scene's dice and flat faces laid from a top, in lines centred in a width: each die followed
  * by its flat faces, a line broken before a figure that would pass the width, the figures of a line
  * standing on one middle and their captions under them; the state's supposition laid faded, and
- * rung where a face in sight breaks it.
+ * rung where a face in sight breaks it; the dots of the solver's answer on each flat face it
+ * names, by the face's ID, in place of a supposition there, whose rings go with its dots.
  */
 export function layDice(
   scene: Scene,
@@ -261,8 +269,12 @@ export function layDice(
   width: number,
   top: number,
   lang: Language,
+  answer: Readonly<Record<string, number>> = {},
 ): LaidDice {
   const supposed = supposition(scene, state);
+  // A face's ID may be the name of a member every object has, which is no answer.
+  const answered = (id: string): number | null =>
+    Object.hasOwn(answer, id) ? (answer[id] ?? null) : null;
   const items: Item[] = scene.dice.flatMap((die): Item[] => [
     { kind: "die", die },
     ...scene.faces
@@ -279,6 +291,7 @@ export function layDice(
           s,
           at,
           lang,
+          answered(item.face.id),
         );
   // Room for a ring round every side of the lines, so a ring lies within the box laid.
   const off = ringOff(s);
@@ -322,7 +335,10 @@ export function layDice(
     y = bottom + s.diceGap;
   }
   const figures: Drawn[] = [];
-  if (supposed !== null && supposed.breaks.length > 0) {
+  const covered = scene.faces.some(
+    (f) => facePart(f.id) === supposed?.face && answered(f.id) !== null,
+  );
+  if (supposed !== null && supposed.breaks.length > 0 && !covered) {
     const flat = flats.find((f) => f.id === supposed.face);
     if (flat !== undefined) {
       const b = flat.shape;

@@ -5,9 +5,10 @@
 // kind's limit, an ID given twice, two things alike, a view given from a side that is not the
 // building's from it, a view or a side of the box the words give no caption, a view to look at or
 // a goal's view that is not one given from a side, a floor the ground does not tell, a building
-// that hides two cubes, a wall the row cannot become, a die that shows two faces alike or across, a
-// flat face of a die seen from above alone or given twice, the dots across asked of no flat face of
-// "?", a goal no thing of the box answers or two do — may still match it.
+// that hides two cubes, a tower's top cube or room for a cube more, a wall the row cannot become,
+// a die that shows two faces alike or across, a flat face of a die seen from above alone or given
+// twice, the dots across asked of no flat face of "?", a goal no thing of the box answers or two
+// do — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, maxIdLength, maxWords } from "../line/things.js";

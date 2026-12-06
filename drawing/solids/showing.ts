@@ -1,7 +1,8 @@
 // What the panel of solids shows of the state where the layout lays each figure, worked out with no
 // DOM: the building from the eye, the cubes put on a wall, the squares painted, the eye's view with
 // its ring beside the view a look is laid beside, the numbers written on the plan and the square
-// chosen there, a supposition's dots and its rings on the dice; every part with its label, what it
+// chosen there, a supposition's dots and its rings on the dice, and over them what a showing of
+// the solver's lays; every part with its label, what it
 // shows of the state and, for a part drawn in depth, its faces in sight as its outline; and the
 // marks on parts — the thing chosen, a lesson's parts and its next tap, the tutor's highlights and
 // the keys' cursor —, each round its part at a distance of its own. No part moves with the state but
@@ -15,10 +16,11 @@ import { type Drawn, rect } from "../line/shapes.js";
 import { allMarks, type Mark } from "../solver.js";
 import type { Showing } from "./answer.js";
 import { type LaidBuilding, type LaidTower, layBuilding, polygon } from "./building.js";
+import { countFigures } from "./counting.js";
 import { layDice } from "./die.js";
 import { captionUnder, layEye, layView, rings } from "./grid.js";
-import type { Layout } from "./layout.js";
-import { layPlan, planPart } from "./plan.js";
+import { type Layout, PANEL } from "./layout.js";
+import { layPlan, planAnswer, planPart } from "./plan.js";
 import {
   arrowLabel,
   cubeLabel,
@@ -103,8 +105,9 @@ const arrowPart = (scene: Scene, laid: LaidBuilding, lang: Language): ShownPart[
  * with its cubes in sight, its arrow, a building beside; each view and its squares, the eye's view;
  * the plan and its squares; each die and its faces in sight, the flat faces; Pip's box and its
  * things. A showing of the solver's, where one is laid, fades the towers a view does not show,
- * outlines the towers that make it over the building, and paints the squares of an answer faded
- * over their grid.
+ * outlines the towers that make it over the building, paints the squares of an answer faded over
+ * their grid, writes the plan's numbers and lays a flat face's dots, brings the hidden cubes out
+ * at their building's left and numbers the cubes counted. No showing adds a part or moves one.
  */
 export function shown(
   scene: Scene,
@@ -118,12 +121,16 @@ export function shown(
   const w = said(lang);
   const figures: Drawn[] = [];
   const parts: ShownPart[] = [];
+  // What a showing of the count lays over a building: none where no showing is laid.
+  const counted = (laid: LaidBuilding): Drawn[] =>
+    showing === undefined ? [] : countFigures(laid, showing, s, PANEL[l.device].side);
   const b = l.building;
   if (b !== null) {
     const faded = new Set(showing?.faded ?? []);
     const laid = layBuilding(b.rows, { ...b.options, eye: state.eye ?? "front", faded }, b.at);
     figures.push(...laid.figures);
     figures.push(...makersOutlined(laid, showing?.makers ?? []));
+    figures.push(...counted(laid));
     for (const list of towerParts(b.rows, laid, lang).values()) parts.push(...list);
     parts.push(...arrowPart(scene, laid, lang));
   }
@@ -149,6 +156,7 @@ export function shown(
   for (const other of l.beside) {
     const laid = layBuilding(other.rows, other.options, other.at);
     figures.push(...laid.figures);
+    figures.push(...counted(laid));
     for (const list of towerParts(other.rows, laid, lang).values()) parts.push(...list);
   }
   for (const frame of [b, wall, ...l.beside]) {
@@ -193,6 +201,7 @@ export function shown(
     const at = { x: l.plan.box.x, y: l.plan.box.y };
     const laid = layPlan(rows, scene.ground, state.filled ?? {}, square, s, at, lang);
     figures.push(...laid.figures);
+    figures.push(...planAnswer(laid, showing?.plan ?? {}, s));
     parts.push({ id: laid.id, label: laid.label, box: laid.box, look: "" });
     for (const q of laid.squares) {
       const look = [q.number === null ? "" : String(q.number), q.square === square ? w.chosen : ""];
@@ -205,7 +214,7 @@ export function shown(
     }
   }
   if (l.dice !== null) {
-    const laid = layDice(scene, state, s, l.width, l.dice, lang);
+    const laid = layDice(scene, state, s, l.width, l.dice, lang, showing?.dots);
     const breaks = supposition(scene, state)?.breaks ?? [];
     for (const die of laid.dice) {
       figures.push(...die.figures);
