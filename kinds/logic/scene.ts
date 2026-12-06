@@ -1,13 +1,14 @@
 // The scene of the kind logic: two groups of the same size matched one to one — children and the
-// things they have —, the pairs the scene gives, the clues of the statement, the table the panel
-// draws, Pip's box with the words of its options "It cannot be told" and "Nobody" or "Nothing", the
-// line of pairs a learner fills and the goal. It is read here with no registry and no solver, so
-// that a module of show handles, which reads the scene, reaches no core of constraints: the
-// answer of the goal is the kind's, by match.ts.
-import { array, isObject, object, pointer, string } from "../../cores/json.js";
+// things they have, or the places of a row they live on —, the pairs the scene gives, the clues of
+// the statement, the table the panel draws, Pip's box with the words of its options "It cannot be
+// told" and "Nobody" or "Nothing", the line of pairs a learner fills and the goal. It is read here
+// with no registry and no solver, so that a module of show handles, which reads the scene, reaches
+// no core of constraints: the answer of the goal is the kind's, by match.ts. The clues are read
+// into line's clues of names on places, so that one code makes them constraints and holds them.
+import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import { pictures as cellsPictures } from "../cells/things.js";
-import { GIVEN, maxClueId, ONE_EACH } from "../line/clues.js";
+import { type Clue, readClueId } from "../line/clues.js";
 import {
   idPattern,
   type Look,
@@ -44,6 +45,12 @@ export const maxClues = 4;
 /** The most items of Pip's box: every member of a group and the two words, with room to spare. */
 export const maxBox = 10;
 
+/**
+ * A card of a number in Pip's box beside a row, the option of a place's number: one figure, from
+ * 1, so that a task's option past the row's last place is a card too.
+ */
+export const cardPattern = /^[1-9]$/;
+
 /** A name of the group who: an ID, the name in the lesson's language, and a picture or none. */
 export interface Name {
   readonly id: string;
@@ -51,35 +58,51 @@ export interface Name {
   readonly picture?: Picture;
 }
 
-/** A thing of the group what: an ID and how it looks, by line's looks and this kind's pictures. */
+/**
+ * A thing of the group what: an ID and how it looks, by line's looks and this kind's pictures. A
+ * place of a row is one too, its ID its number from the left, "1" to the row's count.
+ */
 export type Thing = { readonly id: string } & Look<Picture>;
+
+/** A row of places, houses or tents in a row: the picture each place is, and their count. */
+export interface Row {
+  readonly picture: Picture;
+  readonly count: number;
+}
 
 /** The two groups. */
 export type Group = "who" | "what";
 
-/** A clue of the statement: the name has the thing, or has it not. */
-export interface Clue {
-  readonly id: string;
-  readonly who: string;
-  readonly form: "has" | "not";
-  readonly thing: string;
-}
-
-/** What the goal asks: whose a thing is, by the thing's ID, or what a name has, by its ID. */
-export type Question = { readonly whose: string } | { readonly what: string };
+/**
+ * What the goal asks: on a table, whose a thing is, by the thing's ID, or what a name has, by its
+ * ID; on a row, who is at a place, by its number, or a name's place, by the name's ID.
+ */
+export type Question =
+  | { readonly whose: string }
+  | { readonly what: string }
+  | { readonly at: string }
+  | { readonly "place-of": string };
 
 export interface Scene {
   readonly who: readonly Name[];
+  /** The things, or a row's places, "1" to its count from the left. */
   readonly what: readonly Thing[];
-  /** The pairs the scene gives, by the name's ID to the thing's, which no move changes. */
+  /** The row whose places are what, or null where what is things. */
+  readonly row: Row | null;
+  /** The pairs the scene gives, by the name's ID to the thing's or the place's, which no move changes. */
   readonly given: ReadonlyMap<string, string>;
+  /**
+   * The clues, in the statement's order, as line's clues of names on places: the names by their
+   * IDs, the places a clue names by their members' index in what. "Has" and "not" a thing are line's
+   * "at" and "not" its index.
+   */
   readonly clues: readonly Clue[];
   /** Whether the panel draws the table of ticks and crosses; it changes no rule. */
   readonly table: boolean;
-  /** Pip's box, by its items' IDs in the order it shows them: members of one group, and words. */
+  /** Pip's box, by its items' IDs in the order it shows them: members of one group, or cards, and words. */
   readonly box: readonly string[];
-  /** The group whose members the box holds. */
-  readonly boxGroup: Group;
+  /** The group whose members the box holds, or "card" where it holds cards of numbers beside a row. */
+  readonly boxGroup: Group | "card";
   /** The words of the box's options, by their IDs, in the lesson's language. */
   readonly words: ReadonlyMap<WordId, string>;
   /** The group whose members have a slot that fill puts a member of the box in; none where null. */
@@ -168,6 +191,30 @@ function readGroup<M extends { readonly id: string }>(
   return errors.length > before ? undefined : members;
 }
 
+/** A row of places, or undefined with its errors added. */
+function readRow(value: unknown, path: string, errors: SceneError[]): Row | undefined {
+  const before = errors.length;
+  const o = object(value, path, errors, ["row"]);
+  if (o === undefined) return undefined;
+  const at = pointer(path, "row");
+  const row = object(o.row, at, errors, ["picture", "count"]);
+  if (row === undefined) return undefined;
+  const picture = string(
+    row.picture,
+    pointer(at, "picture"),
+    errors,
+    pictures,
+    "a picture of the set",
+  );
+  const count = integer(row.count, pointer(at, "count"), errors, minMembers, maxMembers);
+  if (picture === undefined || count === undefined || errors.length > before) return undefined;
+  return { picture: picture as Picture, count };
+}
+
+/** The places of a row as members of what: "1" to its count from the left. */
+const placesOf = (row: Row): Thing[] =>
+  Array.from({ length: row.count }, (_, i) => ({ id: String(i + 1), picture: row.picture }));
+
 function readGiven(
   value: unknown,
   scene: { readonly who: readonly Name[]; readonly what: readonly Thing[] },
@@ -185,7 +232,7 @@ function readGiven(
     if (!scene.who.some((m) => m.id === name)) {
       errors.push({ path: at, message: "a pair given by the ID of a name of who" });
     } else if (typeof thing !== "string" || !scene.what.some((m) => m.id === thing)) {
-      errors.push({ path: at, message: "the ID of a thing of what" });
+      errors.push({ path: at, message: "the ID of a thing of what, or a place of the row" });
     } else if ([...given.values()].includes(thing)) {
       errors.push({ path: at, message: "a thing given to one name at most" });
     } else {
@@ -195,45 +242,105 @@ function readGiven(
   return given;
 }
 
+/** The forms of a clue on a table: the name has the thing, or has it not. */
+export const tableForms = ["has", "not"] as const;
+
+/**
+ * The forms of a clue on a row: the name lives at one of the places, or at none of them; next to
+ * the other name, or not next to it.
+ */
+export const rowForms = ["at", "not-at", "next-to", "not-next-to"] as const;
+
+/** A clue of one form, or undefined with its error added. */
+function readClue(
+  item: unknown,
+  scene: {
+    readonly who: readonly Name[];
+    readonly what: readonly Thing[];
+    readonly row: Row | null;
+  },
+  at: string,
+  errors: SceneError[],
+  ids: Set<string>,
+): Clue | undefined {
+  const forms: readonly string[] = scene.row === null ? tableForms : rowForms;
+  const form = [...tableForms, ...rowForms].filter((f) => isObject(item) && Object.hasOwn(item, f));
+  if (form.length !== 1 || !forms.includes(form[0] as string)) {
+    errors.push({
+      path: at,
+      message:
+        scene.row === null
+          ? 'a clue of one form on a table: "has" or "not" a thing'
+          : 'a clue of one form on a row: "at" or "not-at" places, "next-to" or "not-next-to" a name',
+    });
+    return undefined;
+  }
+  const f = form[0] as (typeof tableForms)[number] | (typeof rowForms)[number];
+  const o = object(item, at, errors, ["id", "who", f]);
+  if (o === undefined) return undefined;
+  const before = errors.length;
+  const id = readClueId(o.id, pointer(at, "id"), errors, ids);
+  const who = o.who;
+  if (typeof who !== "string" || !scene.who.some((m) => m.id === who)) {
+    errors.push({ path: pointer(at, "who"), message: "the ID of a name of who" });
+  }
+  const p = pointer(at, f);
+  const index = (thing: unknown) => scene.what.findIndex((m) => m.id === thing);
+  if (f === "has" || f === "not") {
+    if (index(o[f]) === -1) errors.push({ path: p, message: "the ID of a thing of what" });
+    if (errors.length > before) return undefined;
+    return {
+      id: id as string,
+      form: f === "has" ? "at" : "not",
+      name: who as string,
+      places: [index(o[f])],
+    };
+  }
+  if (f === "next-to" || f === "not-next-to") {
+    const name = o[f];
+    if (typeof name !== "string" || !scene.who.some((m) => m.id === name)) {
+      errors.push({ path: p, message: "the ID of a name of who" });
+    } else if (name === who) {
+      errors.push({ path: p, message: "another name than the clue's" });
+    }
+    if (errors.length > before) return undefined;
+    return { id: id as string, form: f, name: who as string, other: name as string };
+  }
+  const places: number[] = [];
+  array(o[f], p, errors, 1, scene.what.length)?.forEach((place, j) => {
+    const i = index(place);
+    if (i === -1) {
+      errors.push({ path: pointer(p, j), message: "a place of the row, by its number" });
+    } else if (places.includes(i)) {
+      errors.push({ path: pointer(p, j), message: "a place named twice" });
+    } else {
+      places.push(i);
+    }
+  });
+  if (errors.length > before) return undefined;
+  return {
+    id: id as string,
+    form: f === "at" ? "at" : "not",
+    name: who as string,
+    places: places.sort((a, b) => a - b),
+  };
+}
+
 function readClues(
   value: unknown,
-  scene: { readonly who: readonly Name[]; readonly what: readonly Thing[] },
+  scene: {
+    readonly who: readonly Name[];
+    readonly what: readonly Thing[];
+    readonly row: Row | null;
+  },
   path: string,
   errors: SceneError[],
 ): Clue[] {
   const clues: Clue[] = [];
   const ids = new Set<string>();
   array(value, path, errors, minClues, maxClues)?.forEach((item, i) => {
-    const at = pointer(path, i);
-    const form = isObject(item) && Object.hasOwn(item, "not") ? "not" : "has";
-    const o = object(item, at, errors, ["id", "who", form]);
-    if (o === undefined) return;
-    const before = errors.length;
-    const id = o.id;
-    if (
-      typeof id !== "string" ||
-      id.search(idPattern) === -1 ||
-      id.length > maxClueId ||
-      id === GIVEN ||
-      id === ONE_EACH
-    ) {
-      errors.push({
-        path: pointer(at, "id"),
-        message: `a clue's ID in kebab-case, at most ${maxClueId} characters, never "${GIVEN}" or "${ONE_EACH}"`,
-      });
-    } else if (ids.has(id)) {
-      errors.push({ path: pointer(at, "id"), message: "a clue's ID once" });
-    }
-    if (typeof id === "string") ids.add(id);
-    if (typeof o.who !== "string" || !scene.who.some((m) => m.id === o.who)) {
-      errors.push({ path: pointer(at, "who"), message: "the ID of a name of who" });
-    }
-    const thing = o[form];
-    if (typeof thing !== "string" || !scene.what.some((m) => m.id === thing)) {
-      errors.push({ path: pointer(at, form), message: "the ID of a thing of what" });
-    }
-    if (errors.length > before) return;
-    clues.push({ id: id as string, who: o.who as string, form, thing: thing as string });
+    const clue = readClue(item, scene, pointer(path, i), errors, ids);
+    if (clue !== undefined) clues.push(clue);
   });
   return clues;
 }
@@ -258,27 +365,41 @@ function readWords(value: unknown, path: string, errors: SceneError[]): Map<Word
 /** Pip's box and the group of its members, or undefined with their errors added. */
 function readBox(
   value: unknown,
-  scene: { readonly who: readonly Name[]; readonly what: readonly Thing[] },
+  scene: {
+    readonly who: readonly Name[];
+    readonly what: readonly Thing[];
+    readonly row: Row | null;
+  },
   words: ReadonlyMap<WordId, string>,
   named: readonly string[],
   path: string,
   errors: SceneError[],
-): { box: string[]; group: Group } | undefined {
+): { box: string[]; group: Group | "card" } | undefined {
   const before = errors.length;
   const box: string[] = [];
-  const groups = new Set<Group>();
+  const groups = new Set<Group | "card">();
   array(value, path, errors, 1, maxBox)?.forEach((item, i) => {
     const at = pointer(path, i);
     if (typeof item === "string" && named.includes(item)) {
       // A word of the box, which the scene's words name, whether or not they read.
     } else if (typeof item === "string" && scene.who.some((m) => m.id === item)) {
       groups.add("who");
-    } else if (typeof item === "string" && scene.what.some((m) => m.id === item)) {
+    } else if (scene.row !== null && typeof item === "string" && item.search(cardPattern) !== -1) {
+      // Beside a row, a number is a card, the option of a place's number, never a place itself.
+      groups.add("card");
+    } else if (
+      scene.row === null &&
+      typeof item === "string" &&
+      scene.what.some((m) => m.id === item)
+    ) {
       groups.add("what");
     } else {
       errors.push({
         path: at,
-        message: "the ID of a member of who or what, or of words the scene's words name",
+        message:
+          scene.row === null
+            ? "the ID of a member of who or what, or of words the scene's words name"
+            : "the ID of a name of who, a card of a number from 1 to 9, or words the scene's words name",
       });
       return;
     }
@@ -288,7 +409,13 @@ function readBox(
   if (errors.length > before) return undefined;
   const [group, more] = [...groups];
   if (group === undefined || more !== undefined) {
-    errors.push({ path, message: "members of one group, who or what, beside its words" });
+    errors.push({
+      path,
+      message:
+        scene.row === null
+          ? "members of one group, who or what, beside its words"
+          : "names or cards of numbers, one or the other, beside the words",
+    });
     return undefined;
   }
   for (const id of words.keys()) {
@@ -301,7 +428,7 @@ function readBox(
 
 function readFill(
   value: unknown,
-  boxGroup: Group | undefined,
+  boxGroup: Group | "card" | undefined,
   path: string,
   errors: SceneError[],
 ): Group | null {
@@ -313,6 +440,13 @@ function readFill(
   if (fill === undefined) return null;
   const into = string(fill.into, pointer(at, "into"), errors, ["who", "what"], "who or what");
   if (into === undefined) return null;
+  if (boxGroup === "card") {
+    errors.push({
+      path: at,
+      message: "a box of names to fill the row's places with: a card of a number is no member",
+    });
+    return null;
+  }
   if (boxGroup !== undefined && boxGroup === into) {
     errors.push({
       path: pointer(at, "into"),
@@ -326,7 +460,11 @@ function readFill(
 
 function readQuestion(
   value: unknown,
-  scene: { readonly who: readonly Name[]; readonly what: readonly Thing[] },
+  scene: {
+    readonly who: readonly Name[];
+    readonly what: readonly Thing[];
+    readonly row: Row | null;
+  },
   path: string,
   errors: SceneError[],
 ): Question | null {
@@ -334,26 +472,36 @@ function readQuestion(
   const o = object(value, path, errors, ["match"]);
   if (o === undefined) return null;
   const at = pointer(path, "match");
-  const m = object(o.match, at, errors, [], ["whose", "what"]);
+  const m = object(o.match, at, errors, [], ["whose", "what", "at", "place-of"]);
   if (m === undefined) return null;
-  if ((m.whose === undefined) === (m.what === undefined)) {
+  const [thing, name] = scene.row === null ? ["whose", "what"] : ["at", "place-of"];
+  const asked = Object.keys(m);
+  if (asked.length !== 1 || (asked[0] !== thing && asked[0] !== name)) {
     errors.push({
       path: at,
-      message: 'what the goal asks: "whose" a thing is, or "what" a name has',
+      message:
+        scene.row === null
+          ? 'what the goal asks of a table: "whose" a thing is, or "what" a name has'
+          : 'what the goal asks of a row: who is "at" a place, or the "place-of" a name',
     });
     return null;
   }
-  if (m.whose !== undefined) {
-    if (typeof m.whose === "string" && scene.what.some((t) => t.id === m.whose)) {
-      return { whose: m.whose };
+  const member = m[asked[0] as string];
+  if (asked[0] === thing) {
+    if (typeof member === "string" && scene.what.some((t) => t.id === member)) {
+      return (scene.row === null ? { whose: member } : { at: member }) as Question;
     }
-    errors.push({ path: pointer(at, "whose"), message: "the ID of a thing of what" });
+    errors.push({
+      path: pointer(at, thing),
+      message:
+        scene.row === null ? "the ID of a thing of what" : "a place of the row, by its number",
+    });
     return null;
   }
-  if (typeof m.what === "string" && scene.who.some((n) => n.id === m.what)) {
-    return { what: m.what };
+  if (typeof member === "string" && scene.who.some((n) => n.id === member)) {
+    return (scene.row === null ? { what: member } : { "place-of": member }) as Question;
   }
-  errors.push({ path: pointer(at, "what"), message: "the ID of a name of who" });
+  errors.push({ path: pointer(at, name), message: "the ID of a name of who" });
   return null;
 }
 
@@ -371,7 +519,15 @@ export function readScene(
   );
   if (o === undefined) return { ok: false, errors };
   const who = readGroup(o.who, "/who", errors, readName);
-  const what = readGroup(o.what, "/what", errors, readThing);
+  let row: Row | null = null;
+  let what: Thing[] | undefined;
+  if (Array.isArray(o.what)) what = readGroup(o.what, "/what", errors, readThing);
+  else if (isObject(o.what)) {
+    row = readRow(o.what, "/what", errors) ?? null;
+    what = row === null ? undefined : placesOf(row);
+  } else {
+    errors.push({ path: "/what", message: "an array of things, or a row of places" });
+  }
   // The members that need no group are read whatever the groups are, so that their errors are
   // named too.
   let table = false;
@@ -380,7 +536,10 @@ export function readScene(
   const words = readWords(o.words, "/words", errors);
   if (who === undefined || what === undefined) return { ok: false, errors };
   if (who.length !== what.length) {
-    errors.push({ path: "/what", message: `as many things as names, ${who.length}` });
+    errors.push({
+      path: "/what",
+      message: `as many ${row === null ? "things" : "places"} as names, ${who.length}`,
+    });
   }
   const ids = new Set<string>();
   for (const [group, members] of [
@@ -394,7 +553,7 @@ export function readScene(
       ids.add(member.id);
     });
   }
-  const groups = { who, what };
+  const groups = { who, what, row };
   const given = readGiven(o.given, groups, "/given", errors);
   const clues = readClues(o.clues, groups, "/clues", errors);
   // The words the scene names, read or not, so that a word whose words are wrong is named once.
@@ -410,6 +569,7 @@ export function readScene(
     scene: {
       who,
       what,
+      row,
       given,
       clues,
       table,

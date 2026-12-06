@@ -1,0 +1,54 @@
+{
+  "description": "A scene the kind refuses: the clues put Ravi in castle 3, and Pip's box lacks the card 3.",
+  "scene": {
+    "who": [
+      {
+        "id": "ola",
+        "name": "Ola"
+      },
+      {
+        "id": "jin",
+        "name": "Jin"
+      },
+      {
+        "id": "ravi",
+        "name": "Ravi"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "castle",
+        "count": 3
+      }
+    },
+    "clues": [
+      {
+        "id": "jin-middle",
+        "who": "jin",
+        "at": ["2"]
+      },
+      {
+        "id": "ravi-not-left",
+        "who": "ravi",
+        "not-at": ["1"]
+      }
+    ],
+    "box": ["1", "2", "4"],
+    "goal": {
+      "match": {
+        "place-of": "ravi"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "Pip's box, holding the answer the clues give"
+      }
+    ]
+  }
+}

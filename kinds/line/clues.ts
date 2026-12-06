@@ -4,7 +4,8 @@
 // in front of Eva. The line's front is its first place, so in front is a smaller number. What the
 // clues read is the line's alone: queue.ts makes them a problem of the core of constraints, which
 // a module of show handles, reading the line, must not reach, and the goal of a queue finds that
-// some queue fits them.
+// some queue fits them. The kind logic reads the clues of its row of places into the same clues,
+// with the two of neighbours more, so that one code makes them constraints and holds them.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import type { Schema } from "./operation.js";
@@ -32,7 +33,12 @@ export const ONE_EACH = "one-each";
  */
 export const forms = ["at", "not", "before", "just-before"] as const;
 
-/** A clue of the statement, by its ID, which the bar and a hint name it by. */
+/**
+ * A clue of the statement, by its ID, which the bar and a hint name it by. Its places are the name's
+ * values to the core of constraints: a line's places by their numbers, logic's members of what by
+ * their index. The two of neighbours, `next-to` and `not-next-to`, the name on a place next to the
+ * other's and on none, are logic's: a line reads neither yet.
+ */
 export type Clue =
   | {
       readonly id: string;
@@ -45,7 +51,73 @@ export type Clue =
       readonly form: "before" | "just-before";
       readonly front: string;
       readonly back: string;
+    }
+  | {
+      readonly id: string;
+      readonly form: "next-to" | "not-next-to";
+      readonly name: string;
+      readonly other: string;
     };
+
+/**
+ * Whether a clue holds of names on places, each name's place given by `at`, and the places it
+ * names, ascending: the name's for a clue of places, both names' for a pair.
+ */
+export function clueHeld(clue: Clue, at: (name: string) => number): [boolean, number[]] {
+  let a: number;
+  let b: number;
+  switch (clue.form) {
+    case "at":
+    case "not": {
+      const place = at(clue.name);
+      return [clue.places.includes(place) === (clue.form === "at"), [place]];
+    }
+    case "before":
+    case "just-before":
+      [a, b] = [at(clue.front), at(clue.back)];
+      break;
+    default:
+      [a, b] = [at(clue.name), at(clue.other)];
+  }
+  const kept = {
+    before: a < b,
+    "just-before": a + 1 === b,
+    "next-to": Math.abs(a - b) === 1,
+    "not-next-to": Math.abs(a - b) !== 1,
+  }[clue.form];
+  return [kept, [a, b].sort((x, y) => x - y)];
+}
+
+/**
+ * A clue's ID, or undefined with its error added: kebab-case, at most maxClueId characters, never
+ * GIVEN or ONE_EACH, and none of the IDs read before, to which it is added.
+ */
+export function readClueId(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  ids: Set<string>,
+): string | undefined {
+  const id = string(value, path, errors, idPattern, "an ID in kebab-case");
+  if (id === undefined) return undefined;
+  let fault: string | undefined;
+  if ([...id].length > maxClueId) fault = `an ID of at most ${maxClueId} characters`;
+  else if (id === GIVEN || id === ONE_EACH) fault = `an ID other than ${GIVEN} and ${ONE_EACH}`;
+  else if (ids.has(id)) fault = "an ID of one clue";
+  ids.add(id);
+  if (fault === undefined) return id;
+  errors.push({ path, message: fault });
+  return undefined;
+}
+
+/** The schema of a clue's ID. */
+export const clueIdSchema: Schema = {
+  description: `The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most ${maxClueId} characters, never ${GIVEN}, a name given on its place, or ${ONE_EACH}, two names on one place.`,
+  type: "string",
+  pattern: idPattern.source,
+  maxLength: maxClueId,
+  not: { description: "A word the kind names its own clues by.", enum: [GIVEN, ONE_EACH] },
+};
 
 /** What the clues read of the line: its places, the things they hold and Pip's box. */
 export interface Frame {
@@ -146,18 +218,7 @@ export function readClues(
     const f = form[0] as (typeof forms)[number];
     const o = object(item, at, errors, f === "at" || f === "not" ? ["id", "name", f] : ["id", f]);
     if (o === undefined) return;
-    const id = string(o.id, pointer(at, "id"), errors, idPattern, "an ID in kebab-case");
-    if (id !== undefined && [...id].length > maxClueId) {
-      errors.push({ path: pointer(at, "id"), message: `an ID of at most ${maxClueId} characters` });
-    } else if (id === GIVEN || id === ONE_EACH) {
-      errors.push({
-        path: pointer(at, "id"),
-        message: `an ID other than ${GIVEN} and ${ONE_EACH}`,
-      });
-    } else if (id !== undefined && ids.has(id)) {
-      errors.push({ path: pointer(at, "id"), message: "an ID of one clue" });
-    }
-    if (id !== undefined) ids.add(id);
+    const id = readClueId(o.id, pointer(at, "id"), errors, ids);
     if (f === "at" || f === "not") {
       const name = nameAt(o.name, pointer(at, "name"));
       const places: number[] = [];
@@ -198,13 +259,7 @@ export function cluesSchema(maxPlaces: number): {
   readonly member: Schema;
 } {
   const name = (description: string): Schema => ({ description, $ref: "#/$defs/thing-id" });
-  const id = {
-    description: `The clue's ID, which a step of the solver's derivation, the bar and a hint name it by: kebab-case, at most ${maxClueId} characters, never ${GIVEN}, a name given on its place, or ${ONE_EACH}, two names on one place.`,
-    type: "string",
-    pattern: idPattern.source,
-    maxLength: maxClueId,
-    not: { description: "A word the kind names its own clues by.", enum: [GIVEN, ONE_EACH] },
-  };
+  const id = clueIdSchema;
   const places = (description: string): Schema => ({
     description,
     type: "array",

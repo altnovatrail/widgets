@@ -1,11 +1,11 @@
 // The match of a scene of logic as a problem of the core of constraints, and the answer of its goal
 // read off the scene with no search: a variable for each name, in the order of who, whose values
-// are the things, in the order of what; a constraint for each pair the scene gives, each clue and
-// each pair of names, which never have one thing, so that a step of the derivation names the clue
-// it follows from and reads as a child's mark in the table — a cross where a name loses a thing, a
-// tick where one is left.
+// are the things or the places of a row, by their index in what; a constraint for each pair the
+// scene gives, each clue and each pair of names, which never have one thing, so that a step of the
+// derivation names the clue it follows from and reads as a child's mark in the table — a cross
+// where a name loses a thing, a tick where one is left. The problem is line's of names on places
+// by clues, made by the same code.
 import {
-  type Constraint,
   constraintsLimit,
   type Problem,
   type Solution,
@@ -13,9 +13,9 @@ import {
   tell,
 } from "../../cores/constraints.js";
 import type { Json, SceneError } from "../../cores/kind.js";
-import { GIVEN, ONE_EACH } from "../line/clues.js";
+import { cluesProblem } from "../line/queue.js";
 import { UNTOLD } from "../line/things.js";
-import type { Scene } from "./scene.js";
+import type { Question, Scene } from "./scene.js";
 
 /** The match of the scene as the core solves it. */
 export interface Match {
@@ -24,7 +24,10 @@ export interface Match {
   readonly clues: readonly string[];
 }
 
-/** The answer of the goal: the member of the box that answers, with the steps; or two matches. */
+/**
+ * The answer of the goal: the item of the box that answers, a member or, for a name's place, the
+ * card of its number, with the steps; or two matches.
+ */
 export type Answer =
   | { readonly told: string; readonly steps: readonly Step[] }
   | { readonly untold: readonly [Solution, Solution] };
@@ -34,51 +37,42 @@ type Groups = Pick<Scene, "who" | "what" | "given" | "clues">;
 /** The scene's match as a problem of the core of constraints. */
 export function matchOf(scene: Groups): Match {
   const names = scene.who.map((m) => m.id);
-  const things = scene.what.map((m) => m.id);
-  const constraints: Constraint[] = [];
-  const clues: string[] = [];
-  for (const [name, thing] of scene.given) {
-    constraints.push({
-      kind: "in",
-      variable: names.indexOf(name),
-      values: [things.indexOf(thing)],
-    });
-    clues.push(GIVEN);
-  }
-  for (const clue of scene.clues) {
-    const kind = clue.form === "has" ? "in" : "out";
-    constraints.push({
-      kind,
-      variable: names.indexOf(clue.who),
-      values: [things.indexOf(clue.thing)],
-    });
-    clues.push(clue.id);
-  }
-  // Two names never have one thing, a constraint for each pair: a step then reads as a child's
-  // cross down a thing's column once another name has its tick there.
-  names.forEach((_, i) => {
-    for (let j = i + 1; j < names.length; j++) {
-      constraints.push({ kind: "distinct", variables: [i, j] });
-      clues.push(ONE_EACH);
-    }
-  });
-  const values = things.map((_, i) => i);
-  return { problem: { domains: names.map(() => values), constraints }, clues };
+  const index = (thing: string) => scene.what.findIndex((m) => m.id === thing);
+  const values = scene.what.map((_, i) => i);
+  return cluesProblem(
+    names,
+    names.map(() => values),
+    [...scene.given].map(([name, thing]) => [name, index(thing)] as const),
+    scene.clues,
+  );
+}
+
+/**
+ * What a question asks of the core: the name that holds a thing or a place, by the member's ID; or
+ * the thing or the place a name holds, by the name's ID.
+ */
+function askedOf(question: Question): { holder?: string; name?: string } {
+  if ("whose" in question) return { holder: question.whose };
+  if ("at" in question) return { holder: question.at };
+  if ("what" in question) return { name: question.what };
+  return { name: question["place-of"] };
 }
 
 /**
  * The answer of the scene's goal by the core of constraints, or undefined with its error added:
  * clues no match fits, or that the core does not decide within its limit, and a box that lacks
- * the answer — the member, or "It cannot be told" where two matches answer apart.
+ * the answer — the member, the card of the place's number, or "It cannot be told" where two
+ * matches answer apart.
  */
 export function answerOf(scene: Scene, errors: SceneError[]): Answer | undefined {
   const { question } = scene;
   if (question === null) return undefined;
   const match = matchOf(scene);
+  const { holder, name } = askedOf(question);
   const asked =
-    "whose" in question
-      ? { holder: scene.what.findIndex((t) => t.id === question.whose) }
-      : { variable: scene.who.findIndex((n) => n.id === question.what) };
+    holder !== undefined
+      ? { holder: scene.what.findIndex((t) => t.id === holder) }
+      : { variable: scene.who.findIndex((n) => n.id === name) };
   const told = tell(match.problem, asked, constraintsLimit);
   if ("undecided" in told) {
     errors.push({
@@ -99,8 +93,9 @@ export function answerOf(scene: Scene, errors: SceneError[]): Answer | undefined
     });
     return undefined;
   }
+  // A place's ID is its number, so the card of a name's place is the place's ID.
   const member =
-    "whose" in question
+    holder !== undefined
       ? (scene.who[told.value] as { id: string }).id
       : (scene.what[told.value] as { id: string }).id;
   if (!scene.box.includes(member)) {
@@ -110,7 +105,7 @@ export function answerOf(scene: Scene, errors: SceneError[]): Answer | undefined
   return { told: member, steps: told.steps };
 }
 
-/** A step of the derivation as the witness writes it: names, things and clues by their IDs. */
+/** A step of the derivation as the witness writes it: names, things, places and clues by their IDs. */
 export function stepJson(scene: Groups, match: Match, step: Step): Json {
   const thing = (value: number) => (scene.what[value] as { id: string }).id;
   const json: Record<string, Json> = {

@@ -1,0 +1,141 @@
+{
+  "description": "The task who-has-what-tents-tariq-second: Asha, Tariq, Wren and Nils camp in four tents in a row; Wren at the left end, Asha not next to Wren, Tariq not next to Asha. The goal asks who is second from the left, Tariq, the box the task's options in their order; its derivation goes as the task's solution: Wren in tent 1, Asha in 3 or 4, Asha in 3 tried and refused, for Tariq would have no tent left, then Asha in 4 and Tariq in 2. A tap on Asha meets nothing, on Tariq the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "asha",
+        "name": "Asha"
+      },
+      {
+        "id": "tariq",
+        "name": "Tariq"
+      },
+      {
+        "id": "wren",
+        "name": "Wren"
+      },
+      {
+        "id": "nils",
+        "name": "Nils"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "tent",
+        "count": 4
+      }
+    },
+    "clues": [
+      {
+        "id": "wren-left-end",
+        "who": "wren",
+        "at": ["1"]
+      },
+      {
+        "id": "asha-not-next-wren",
+        "who": "asha",
+        "not-next-to": "wren"
+      },
+      {
+        "id": "tariq-not-next-asha",
+        "who": "tariq",
+        "not-next-to": "asha"
+      }
+    ],
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["tariq", "nils", "asha", "wren", "untold"],
+    "goal": {
+      "match": {
+        "at": "2"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "asha"
+        },
+        "state": {
+          "chosen": "asha"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "tariq"
+        },
+        "state": {
+          "chosen": "tariq"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-tariq"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "wren",
+          "lost": ["2", "3", "4"],
+          "left": ["1"],
+          "by": ["wren-left-end"]
+        },
+        {
+          "name": "asha",
+          "lost": ["1", "2"],
+          "left": ["3", "4"],
+          "by": ["asha-not-next-wren", "one-each"]
+        },
+        {
+          "name": "tariq",
+          "lost": ["1"],
+          "left": ["2", "3", "4"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "nils",
+          "lost": ["1"],
+          "left": ["2", "3", "4"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "asha",
+          "lost": ["3"],
+          "left": ["4"],
+          "tried": [
+            {
+              "name": "tariq",
+              "lost": ["2", "3", "4"],
+              "left": [],
+              "by": ["tariq-not-next-asha", "one-each"]
+            }
+          ]
+        },
+        {
+          "name": "tariq",
+          "lost": ["3", "4"],
+          "left": ["2"],
+          "by": ["tariq-not-next-asha", "one-each"]
+        },
+        {
+          "name": "nils",
+          "lost": ["2", "4"],
+          "left": ["3"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

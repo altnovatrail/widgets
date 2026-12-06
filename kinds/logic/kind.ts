@@ -1,13 +1,15 @@
 // The kind logic: two groups matched one to one by the clues of a statement — children and the
-// things they have. A learner taps a member of Pip's box with no slot chosen, choose, the guess of
-// a riddle or the answer of a task; where the scene plays fill, taps a slot of the line of pairs and
-// then a member of the box, which goes in the slot, so that a name gets a thing. The goal asks
-// whose a thing is or what a name has: its answer is the core of constraints', read off the scene
-// with no search, with the derivation by steps that a hint and a walkthrough show, or "It cannot be
-// told" where two matches that fit the clues answer apart. A state meets it where the member
-// chosen is the answer, or where every name has its thing and every clue holds.
+// things they have, or the places of a row they live on. A learner taps an item of Pip's box with
+// no slot chosen, choose, the guess of a riddle or the answer of a task; where the scene plays fill,
+// taps a slot of the line of pairs and then a member of the box, which goes in the slot, so that a
+// name gets a thing or a place. The goal asks whose a thing is or what a name has, who is at a
+// place or a name's place: its answer is the core of constraints', read off the scene with no
+// search, with the derivation by steps that a hint and a walkthrough show, or "It cannot be told"
+// where two matches that fit the clues answer apart. A state meets it where the item chosen is the
+// answer, or where every name has its thing or place and every clue holds.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read, SceneError } from "../../cores/kind.js";
+import { clueHeld } from "../line/clues.js";
 import { UNTOLD } from "../line/things.js";
 import { type Answer, answerOf, matchOf, pairsOf, stepJson } from "./match.js";
 import { boxPart, type Group, readScene, type Scene as SceneRead, type WordId } from "./scene.js";
@@ -129,9 +131,10 @@ function meets(scene: Scene, state: State): boolean {
   if (chosen === answer.told) return true;
   if (scene.fill === null) return false;
   const pairs = new Map([...scene.given, ...pairsIn(scene, state)]);
+  const index = (name: string) => scene.what.findIndex((m) => m.id === pairs.get(name));
   return (
     scene.who.every((name) => pairs.has(name.id)) &&
-    scene.clues.every((clue) => (pairs.get(clue.who) === clue.thing) === (clue.form === "has"))
+    scene.clues.every((clue) => clueHeld(clue, index)[0])
   );
 }
 
@@ -145,11 +148,11 @@ function asks(scene: Scene): Ask<State> {
     };
   }
   const match = matchOf(scene);
-  return {
-    key: "parts",
-    parts: [boxPart(answer.told)],
-    witness: { steps: answer.steps.map((step) => stepJson(scene, match, step)) },
-  };
+  const witness = { steps: answer.steps.map((step) => stepJson(scene, match, step)) };
+  // A name's place is its number, the card the box holds for it.
+  return scene.question !== null && "place-of" in scene.question
+    ? { key: "value", value: Number(answer.told), witness }
+    : { key: "parts", parts: [boxPart(answer.told)], witness };
 }
 
 /**

@@ -4,6 +4,8 @@ import type { Json, SceneError } from "../../cores/kind.ts";
 import { stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
+import { clueHeld } from "../line/clues.ts";
+import { clueConstraint } from "../line/queue.ts";
 import { limit, logic } from "./index.ts";
 import { chosenOf, type Move, pairsIn, type Scene, type State } from "./kind.ts";
 import handles from "./logic.handles.json" with { type: "json" };
@@ -93,12 +95,14 @@ describe("the reading", () => {
     expect(scene.who.map((n) => n.name)).toEqual(["Jada", "Rafe", "Cleo"]);
     expect(scene.what[0]).toEqual({ id: "cupcake", picture: "cupcake" });
     expect([...scene.given]).toEqual([["jada", "doughnut"]]);
+    // A clue is line's of names on places, the thing by its index in what.
     expect(scene.clues[0]).toEqual({
       id: "rafe-no-doughnut",
-      who: "rafe",
       form: "not",
-      thing: "doughnut",
+      name: "rafe",
+      places: [1],
     });
+    expect(scene.row).toBeNull();
     expect(scene.table).toBe(false);
     expect(scene.boxGroup).toBe("who");
     expect([...scene.words]).toEqual([
@@ -155,14 +159,14 @@ describe("the reading", () => {
     );
     expect(errorsOf(null)).toEqual([{ path: "", message: "an object" }]);
     expect(errorsOf({ ...key, what: "drum" })).toEqual([
-      { path: "/what", message: "an array of 2 to 4 items" },
+      { path: "/what", message: "an array of things, or a row of places" },
     ]);
   });
 
   test("refuses pairs given, clues, words, a box, a fill and a goal it cannot read", () => {
     expect(errorsOf({ ...key, given: [] })).toEqual([{ path: "/given", message: "an object" }]);
     expect(errorsOf({ ...key, given: { kit: "bell", remy: "drum", zuri: "drum" } })).toEqual([
-      { path: "/given/kit", message: "the ID of a thing of what" },
+      { path: "/given/kit", message: "the ID of a thing of what, or a place of the row" },
       { path: "/given/zuri", message: "a thing given to one name at most" },
     ]);
     expect(
@@ -202,7 +206,7 @@ describe("the reading", () => {
     expect(errorsOf({ ...key, goal: { match: {} } })).toEqual([
       {
         path: "/goal/match",
-        message: 'what the goal asks: "whose" a thing is, or "what" a name has',
+        message: 'what the goal asks of a table: "whose" a thing is, or "what" a name has',
       },
     ]);
     expect(errorsOf({ ...key, goal: { match: { whose: "kit" } } })).toEqual([
@@ -442,6 +446,256 @@ describe("the goal", () => {
   });
 });
 
+// The four houses of the lesson's fork: Una given at the right end, Mae not next to Una, Teo not
+// next to Mae; who lives in house 3, Teo.
+const houses = {
+  who: [
+    { id: "lio", name: "Lio" },
+    { id: "mae", name: "Mae" },
+    { id: "teo", name: "Teo" },
+    { id: "una", name: "Una" },
+  ],
+  what: { row: { picture: "house", count: 4 } },
+  given: { una: "4" },
+  clues: [
+    { id: "mae-not-next-una", who: "mae", "not-next-to": "una" },
+    { id: "teo-not-next-mae", who: "teo", "not-next-to": "mae" },
+  ],
+  box: ["lio", "mae", "teo"],
+  operations: { fill: { into: "what" } },
+  goal: { match: { at: "3" } },
+};
+
+// Ola, Jin and Ravi's castles: Jin's in the middle, Ravi's not at the left end; Ravi's place, 3.
+const castles = {
+  who: [
+    { id: "ola", name: "Ola" },
+    { id: "jin", name: "Jin" },
+    { id: "ravi", name: "Ravi" },
+  ],
+  what: { row: { picture: "castle", count: 3 } },
+  clues: [
+    { id: "jin-middle", who: "jin", at: ["2"] },
+    { id: "ravi-not-left", who: "ravi", "not-at": ["1"] },
+  ],
+  words: { untold: "It cannot be told" },
+  box: ["1", "2", "untold", "4", "3"],
+  goal: { match: { "place-of": "ravi" } },
+};
+
+describe("a row of places", () => {
+  test("is what, its places 1 to its count from the left, its clues line's of names on places", () => {
+    const scene = read(houses);
+    expect(scene.row).toEqual({ picture: "house", count: 4 });
+    expect(scene.what.map((m) => m.id)).toEqual(["1", "2", "3", "4"]);
+    expect(scene.what[0]).toEqual({ id: "1", picture: "house" });
+    expect([...scene.given]).toEqual([["una", "4"]]);
+    expect(scene.clues).toEqual([
+      { id: "mae-not-next-una", form: "not-next-to", name: "mae", other: "una" },
+      { id: "teo-not-next-mae", form: "not-next-to", name: "teo", other: "mae" },
+    ]);
+    expect(scene.question).toEqual({ at: "3" });
+    const ends = read({
+      ...houses,
+      clues: [
+        { id: "lio-end", who: "lio", at: ["4", "1"] },
+        { id: "mae-not-end", who: "mae", "not-at": ["1", "4"] },
+        { id: "teo-next-lio", who: "teo", "next-to": "lio" },
+      ],
+      given: {},
+      goal: { match: { "place-of": "teo" } },
+      words: { untold: "It cannot be told" },
+      box: ["1", "2", "3", "4", "untold"],
+      operations: {},
+    });
+    expect(ends.clues).toEqual([
+      { id: "lio-end", form: "at", name: "lio", places: [0, 3] },
+      { id: "mae-not-end", form: "not", name: "mae", places: [0, 3] },
+      { id: "teo-next-lio", form: "next-to", name: "teo", other: "lio" },
+    ]);
+    expect(ends.boxGroup).toBe("card");
+    expect(ends.question).toEqual({ "place-of": "teo" });
+  });
+
+  test("refuses a row it cannot read, the clues and the goal of a table, and a box or a fill a row cannot take", () => {
+    expect(errorsOf({ ...houses, what: { row: { picture: "dragon", count: 5 } } })).toEqual([
+      { path: "/what/row/picture", message: "a picture of the set" },
+      { path: "/what/row/count", message: "a whole number from 2 to 4" },
+    ]);
+    expect(errorsOf({ ...houses, what: { row: { picture: "house", count: 3 } } })).toContainEqual({
+      path: "/what",
+      message: "as many places as names, 4",
+    });
+    expect(
+      errorsOf({
+        ...houses,
+        clues: [
+          { id: "a", who: "lio", has: "1" },
+          { id: "b", who: "lio", at: ["5", "2", "2"] },
+          { id: "c", who: "lio", "next-to": "lio" },
+          { id: "d", who: "lio", "not-next-to": "zed" },
+        ],
+      }),
+    ).toEqual([
+      {
+        path: "/clues/0",
+        message:
+          'a clue of one form on a row: "at" or "not-at" places, "next-to" or "not-next-to" a name',
+      },
+      { path: "/clues/1/at/0", message: "a place of the row, by its number" },
+      { path: "/clues/1/at/2", message: "a place named twice" },
+      { path: "/clues/2/next-to", message: "another name than the clue's" },
+      { path: "/clues/3/not-next-to", message: "the ID of a name of who" },
+    ]);
+    expect(errorsOf({ ...key, clues: [{ id: "a", who: "kit", at: ["1"] }] })).toEqual([
+      { path: "/clues/0", message: 'a clue of one form on a table: "has" or "not" a thing' },
+    ]);
+    expect(errorsOf({ ...houses, goal: { match: { whose: "3" } } })).toEqual([
+      {
+        path: "/goal/match",
+        message: 'what the goal asks of a row: who is "at" a place, or the "place-of" a name',
+      },
+    ]);
+    expect(errorsOf({ ...houses, goal: { match: { at: "5" } } })).toEqual([
+      { path: "/goal/match/at", message: "a place of the row, by its number" },
+    ]);
+    expect(errorsOf({ ...houses, goal: { match: { "place-of": "3" } } })).toEqual([
+      { path: "/goal/match/place-of", message: "the ID of a name of who" },
+    ]);
+    expect(errorsOf({ ...key, goal: { match: { at: "drum" } } })).toEqual([
+      {
+        path: "/goal/match",
+        message: 'what the goal asks of a table: "whose" a thing is, or "what" a name has',
+      },
+    ]);
+    expect(errorsOf({ ...houses, box: ["lio", "1", "10"] })).toEqual([
+      {
+        path: "/box/2",
+        message:
+          "the ID of a name of who, a card of a number from 1 to 9, or words the scene's words name",
+      },
+    ]);
+    expect(errorsOf({ ...houses, box: ["lio", "1"] })).toEqual([
+      { path: "/box", message: "names or cards of numbers, one or the other, beside the words" },
+    ]);
+    expect(errorsOf({ ...key, box: ["kit", "1"] })).toEqual([
+      {
+        path: "/box/1",
+        message: "the ID of a member of who or what, or of words the scene's words name",
+      },
+    ]);
+    expect(errorsOf({ ...castles, operations: { fill: { into: "what" } } })).toEqual([
+      {
+        path: "/operations/fill",
+        message: "a box of names to fill the row's places with: a card of a number is no member",
+      },
+    ]);
+  });
+
+  test("is a problem of the core by line's code: a clue of neighbours adjacent or apart", () => {
+    const match = matchOf(read(houses));
+    expect(match.clues).toEqual([
+      "given",
+      "mae-not-next-una",
+      "teo-not-next-mae",
+      ...Array<string>(6).fill("one-each"),
+    ]);
+    expect(match.problem.constraints.slice(0, 3)).toEqual([
+      { kind: "in", variable: 3, values: [3] },
+      { kind: "apart", a: 1, b: 3 },
+      { kind: "apart", a: 2, b: 1 },
+    ]);
+    expect(
+      clueConstraint({ id: "a", form: "next-to", name: "x", other: "y" }, (n) => +(n === "y")),
+    ).toEqual({ kind: "adjacent", a: 0, b: 1 });
+  });
+
+  test("answers who is at a place by the name's part, and a name's place by its number", () => {
+    const scene = read(houses);
+    expect(scene.answer).toMatchObject({ told: "teo" });
+    expect(logic.asks?.(scene)).toMatchObject({ key: "parts", parts: ["box-teo"] });
+    const place = read(castles);
+    expect(place.answer).toMatchObject({ told: "3" });
+    expect(logic.asks?.(place)).toMatchObject({ key: "value", value: 3 });
+    expect(errorsOf({ ...castles, box: ["1", "2", "untold"] })).toEqual([
+      { path: "/box", message: "Pip's box, holding the answer the clues give" },
+    ]);
+    const open = read({ ...castles, clues: [castles.clues[0]] });
+    expect(open.answer).toMatchObject({
+      untold: [
+        [0, 1, 2],
+        [2, 1, 0],
+      ],
+    });
+    expect(logic.asks?.(open)).toMatchObject({
+      key: "untold",
+      witness: {
+        matches: [
+          { jin: "2", ola: "1", ravi: "3" },
+          { jin: "2", ola: "3", ravi: "1" },
+        ],
+      },
+    });
+  });
+
+  test("is met by the card of the place chosen, or by every name on a place and every clue held", () => {
+    const place = read(castles);
+    expect(logic.meets(place, { chosen: "4" })).toBe(false);
+    expect(logic.meets(place, { chosen: "3" })).toBe(true);
+    const scene = read(houses);
+    const filled = play(
+      scene,
+      logic.start(scene),
+      { fill: { at: "1", thing: "mae" } },
+      { fill: { at: "2", thing: "lio" } },
+    );
+    expect(logic.meets(scene, filled)).toBe(false);
+    const right = play(scene, filled, { fill: { at: "3", thing: "teo" } });
+    expect(right).toEqual({ pairs: { lio: "2", mae: "1", teo: "3" }, chosen: null });
+    expect(logic.meets(scene, right)).toBe(true);
+    // Mae next to Una breaks the first clue, Teo next to Mae the second.
+    const wrong = play(
+      scene,
+      right,
+      { fill: { at: "3", thing: "mae" } },
+      { fill: { at: "1", thing: "teo" } },
+    );
+    expect(wrong).toEqual({ pairs: { lio: "2", mae: "3", teo: "1" }, chosen: null });
+    expect(logic.meets(scene, wrong)).toBe(false);
+    expect(refusal(scene, right, { fill: { at: "4", thing: "lio" } })).toBe("given");
+  });
+
+  test("holds a clue of each form of names on places, with the places it names", () => {
+    const at = (name: string) => ({ a: 1, b: 2, c: 4 })[name] as number;
+    expect(clueHeld({ id: "x", form: "next-to", name: "a", other: "b" }, at)).toEqual([
+      true,
+      [1, 2],
+    ]);
+    expect(clueHeld({ id: "x", form: "next-to", name: "c", other: "a" }, at)).toEqual([
+      false,
+      [1, 4],
+    ]);
+    expect(clueHeld({ id: "x", form: "not-next-to", name: "b", other: "a" }, at)).toEqual([
+      false,
+      [1, 2],
+    ]);
+    expect(clueHeld({ id: "x", form: "not-next-to", name: "a", other: "c" }, at)).toEqual([
+      true,
+      [1, 4],
+    ]);
+    expect(clueHeld({ id: "x", form: "at", name: "c", places: [1, 4] }, at)).toEqual([true, [4]]);
+    expect(clueHeld({ id: "x", form: "not", name: "c", places: [4] }, at)).toEqual([false, [4]]);
+    expect(clueHeld({ id: "x", form: "before", front: "c", back: "a" }, at)).toEqual([
+      false,
+      [1, 4],
+    ]);
+    expect(clueHeld({ id: "x", form: "just-before", front: "a", back: "b" }, at)).toEqual([
+      true,
+      [1, 2],
+    ]);
+  });
+});
+
 describe("the limits", () => {
   test("hold four names filled into four things, with every item of a box of six chosen or none", () => {
     const four = {
@@ -537,6 +791,51 @@ describe("the schema", () => {
       false,
     ],
     ["a box that lacks the answer", { ...key, box: ["kit", "zuri"] }, true, false],
+    ["the houses of the fork, filled", houses, true, true],
+    ["the castles, a place's number", castles, true, true],
+    [
+      "a row of no picture",
+      { ...houses, what: { row: { picture: "dragon", count: 4 } } },
+      false,
+      false,
+    ],
+    ["a row of five", { ...houses, what: { row: { picture: "house", count: 5 } } }, false, false],
+    ["a row with no count", { ...houses, what: { row: { picture: "house" } } }, false, false],
+    [
+      "a row's member more",
+      { ...houses, what: { row: { picture: "house", count: 4 }, more: 1 } },
+      false,
+      false,
+    ],
+    [
+      "a clue of a table on a row",
+      { ...houses, clues: [{ id: "a", who: "lio", has: "1" }] },
+      false,
+      false,
+    ],
+    [
+      "a clue of a row on a table",
+      { ...key, clues: [{ id: "a", who: "kit", "next-to": "remy" }] },
+      false,
+      false,
+    ],
+    ["a goal of a table on a row", { ...houses, goal: { match: { whose: "3" } } }, false, false],
+    ["a goal of a row on a table", { ...key, goal: { match: { at: "1" } } }, false, false],
+    ["a card in a table's box", { ...key, box: ["kit", "remy", "zuri", "1"] }, false, false],
+    ["a place past four", { ...houses, given: { una: "5" } }, false, false],
+    [
+      "places not as many as the names",
+      { ...houses, what: { row: { picture: "house", count: 3 } } },
+      true,
+      false,
+    ],
+    ["names and cards in a box", { ...houses, box: ["lio", "mae", "teo", "1"] }, true, false],
+    [
+      "a place past the row",
+      { ...castles, clues: [{ id: "a", who: "jin", at: ["4"] }] },
+      true,
+      false,
+    ],
   ];
 
   test.each(samples)("%s", (_, scene, schema, kind) => {
@@ -549,6 +848,8 @@ describe("the schema", () => {
       { fill: { at: "drum", thing: "kit" } },
       { choose: "kit" },
       { choose: "untold" },
+      { fill: { at: "3", thing: "teo" } },
+      { choose: "3" },
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
@@ -557,6 +858,8 @@ describe("the schema", () => {
       { fill: { at: "drum", thing: "untold" } },
       { choose: 3 },
       { choose: "kit", more: 1 },
+      { choose: "10" },
+      { fill: { at: "5", thing: "teo" } },
       {},
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
@@ -565,6 +868,7 @@ describe("the schema", () => {
       { chosen: null },
       { pairs: {}, chosen: "none" },
       { pairs: { kit: "drum", remy: "robot", zuri: "kite" }, chosen: null },
+      { pairs: { lio: "2", mae: "1" }, chosen: "3" },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
@@ -575,8 +879,8 @@ describe("the schema", () => {
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
-    for (const k of [["box-remy"], "untold"] as Json[]) expect(keyValid(k)).toBe(true);
-    for (const k of [2, "unreachable", ["box-a", "box-b"], ["remy"]] as Json[]) {
+    for (const k of [["box-remy"], 3, "untold"] as Json[]) expect(keyValid(k)).toBe(true);
+    for (const k of [0, 5, "unreachable", ["box-a", "box-b"], ["remy"]] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(false);
     }
   });

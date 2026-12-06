@@ -3,14 +3,16 @@
 // format's schemas, so that a validator in Go reads it as one in JavaScript does; a scene that the
 // kind refuses for a reason a schema cannot say — groups of different sizes, an ID in both groups,
 // a pair given or a clue of a name or a thing the groups lack, a thing given twice, a clue's ID
-// twice, a box of members of both groups or of a member the groups lack, the slots of the box's own
-// group to fill, a goal of a member the groups lack, clues no match fits, and a box that lacks the
-// answer — may still match it.
+// twice, a clue of a table's form on a row or of a row's on a table, a place past the row, a box of
+// members of both groups or of a member the groups lack, the slots of the box's own group to fill,
+// a goal of a member the groups lack or of the other's form, clues no match fits, and a box that
+// lacks the answer — may still match it.
 import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
-import { GIVEN, maxClueId, ONE_EACH } from "../line/clues.js";
+import { clueIdSchema } from "../line/clues.js";
 import { idPattern, lookForms, maxIdLength, maxName, maxWords } from "../line/things.js";
 import {
+  cardPattern,
   maxBox,
   maxClues,
   maxMembers,
@@ -22,7 +24,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.0";
+export const version = "1.1";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -69,7 +71,7 @@ const wordInBox = (word: string): Schema[] => {
   ];
 };
 
-const clue = (form: "has" | "not", description: string, thing: string): Schema => ({
+const clue = (form: string, description: string, member: Schema): Schema => ({
   description,
   type: "object",
   properties: {
@@ -78,10 +80,89 @@ const clue = (form: "has" | "not", description: string, thing: string): Schema =
       "clue-id",
     ),
     who: ref("The name, by its ID.", "member-id"),
-    [form]: ref(thing, "member-id"),
+    [form]: member,
   },
   required: ["id", "who", form],
 });
+
+const places = (description: string): Schema => ({
+  description,
+  type: "array",
+  items: ref("A place, by its number.", "place"),
+  minItems: 1,
+  maxItems: maxMembers,
+  uniqueItems: true,
+});
+
+/** Any of the members present. */
+const present = (description: string, members: readonly string[]): Schema => ({
+  description,
+  anyOf: members.map((name) => ({
+    description: `"${name}".`,
+    properties: { [name]: { description: `The member ${name}.` } },
+    required: [name],
+  })),
+});
+
+/** The clues and the goal of the form of a row, or of a table, and the cards a table's box lacks. */
+const rowOrTable: Schema = {
+  description:
+    "On a row, its clues and its goal; on a table, its clues, its goal and a box with no card of a number.",
+  oneOf: [
+    {
+      description: "A row of places, with the clues and the goal of a row.",
+      properties: {
+        what: { description: "A row.", not: { description: "Things.", type: "array" } },
+        clues: {
+          description: "No clue of a table.",
+          items: { description: "A clue.", not: present("A clue of a table.", ["has", "not"]) },
+        },
+        goal: {
+          description: "No goal of a table.",
+          properties: {
+            match: {
+              description: "A question of a row.",
+              not: present("A question of a table.", ["whose", "what"]),
+            },
+          },
+          unevaluatedProperties: false,
+        },
+      },
+      required: ["what"],
+    },
+    {
+      description: "Things, with the clues, the goal and the box of a table.",
+      properties: {
+        what: { description: "Things.", type: "array" },
+        clues: {
+          description: "No clue of a row.",
+          items: {
+            description: "A clue.",
+            not: present("A clue of a row.", ["at", "not-at", "next-to", "not-next-to"]),
+          },
+        },
+        goal: {
+          description: "No goal of a row.",
+          properties: {
+            match: {
+              description: "A question of a table.",
+              not: present("A question of a row.", ["at", "place-of"]),
+            },
+          },
+          unevaluatedProperties: false,
+        },
+        box: {
+          description: "No card of a number.",
+          items: {
+            description: "An item.",
+            not: { description: "A card.", type: "string", pattern: cardPattern.source },
+          },
+        },
+      },
+      required: ["what"],
+    },
+  ],
+};
 
 /** The kind's scene schema. */
 export function logicSchema(): Schema {
@@ -90,7 +171,7 @@ export function logicSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind logic",
     description:
-      'Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; Pip\'s box, with the words of its options "It cannot be told" and "Nobody" or "Nothing"; whether a learner fills the line of pairs; and at most one goal, whose a thing is or what a name has, its answer the core of constraints\'. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; Pip\'s box, with the words of its options "It cannot be told" and "Nobody" or "Nothing"; whether a learner fills the line of pairs; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name\'s place, its answer the core of constraints\'. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       who: {
@@ -101,32 +182,90 @@ export function logicSchema(): Schema {
         maxItems: maxMembers,
       },
       what: {
-        description: `The things, as many as the names, in the order the table lays them along its top.`,
-        type: "array",
-        items: {
-          description: "A thing.",
-          $ref: "#/$defs/thing",
-          unevaluatedProperties: false,
-        },
-        minItems: minMembers,
-        maxItems: maxMembers,
+        description:
+          "The things, as many as the names, in the order the table lays them along its top; or a row of places, as many as the names, where next to and an end mean something.",
+        oneOf: [
+          {
+            description: "The things.",
+            type: "array",
+            items: {
+              description: "A thing.",
+              $ref: "#/$defs/thing",
+              unevaluatedProperties: false,
+            },
+            minItems: minMembers,
+            maxItems: maxMembers,
+          },
+          {
+            description:
+              'A row of places, houses or tents in a row, each a member of what by its number from the left, "1" to the count: the clues on it are "at", "not-at", "next-to" and "not-next-to", and its goal "at" or "place-of".',
+            type: "object",
+            properties: {
+              row: {
+                description: "The row.",
+                type: "object",
+                properties: {
+                  picture: { description: "The picture each place is.", enum: [...pictures] },
+                  count: {
+                    description: "The number of places.",
+                    type: "integer",
+                    minimum: minMembers,
+                    maximum: maxMembers,
+                  },
+                },
+                required: ["picture", "count"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["row"],
+          },
+        ],
+        unevaluatedProperties: false,
       },
       given: {
         description:
-          "The pairs the scene gives, each by the name's ID with the thing's, each thing once: laid, and no move changes them. None where left out.",
+          "The pairs the scene gives, each by the name's ID with the thing's or the place's, each once: laid, and no move changes them. None where left out.",
         type: "object",
         propertyNames: ref("A name.", "member-id"),
-        additionalProperties: ref("Its thing.", "member-id"),
+        additionalProperties: ref("Its thing or place.", "member"),
         maxProperties: maxMembers,
       },
       clues: {
-        description: `The clues of the statement, ${minClues} to ${maxClues}, in its order, each by an ID of its own: the name has the thing, or has it not.`,
+        description: `The clues of the statement, ${minClues} to ${maxClues}, in its order, each by an ID of its own: on a table, the name has the thing, or has it not; on a row, the name lives at one of the places or at none, next to another name or not.`,
         type: "array",
         items: {
           description: "A clue.",
           oneOf: [
-            clue("has", "The name has the thing.", "The thing it has, by its ID."),
-            clue("not", "The name has not the thing.", "The thing it has not, by its ID."),
+            clue(
+              "has",
+              "On a table: the name has the thing.",
+              ref("The thing it has, by its ID.", "member-id"),
+            ),
+            clue(
+              "not",
+              "On a table: the name has not the thing.",
+              ref("The thing it has not, by its ID.", "member-id"),
+            ),
+            clue(
+              "at",
+              'On a row: the name lives at one of the places, "at the left end" ["1"], "at an end" ["1", "4"].',
+              places("The places, by their numbers."),
+            ),
+            clue(
+              "not-at",
+              "On a row: the name lives at none of the places.",
+              places("The places, by their numbers."),
+            ),
+            clue(
+              "next-to",
+              "On a row: the name lives next to the other.",
+              ref("The other name, by its ID.", "member-id"),
+            ),
+            clue(
+              "not-next-to",
+              "On a row: the name does not live next to the other.",
+              ref("The other name, by its ID.", "member-id"),
+            ),
           ],
           unevaluatedProperties: false,
         },
@@ -157,7 +296,7 @@ export function logicSchema(): Schema {
         unevaluatedProperties: false,
       },
       box: {
-        description: `Pip's box, in the order it shows its items, each once, each its part "box-<id>": members of one group, who or what, by their IDs, and the words the scene's words name. A tap on an item with no slot chosen chooses it; fill puts a member in a slot.`,
+        description: `Pip's box, in the order it shows its items, each once, each its part "box-<id>": members of one group, who or what, by their IDs — beside a row, names or cards of numbers —, and the words the scene's words name. A tap on an item with no slot chosen chooses it; fill puts a member in a slot.`,
         type: "array",
         items: ref("An item.", "item"),
         minItems: 1,
@@ -191,11 +330,13 @@ export function logicSchema(): Schema {
         properties: {
           match: {
             description:
-              'A question of the match the clues decide, its answer read off the scene with no search by the core of constraints: "whose", the name that has a thing, or "what", the thing a name has, its part of Pip\'s box the key, which the box holds; "untold" where two matches that fit the clues answer apart, the box then holding "untold". A state meets it where the item chosen is the answer, or where every name has its thing and every clue holds, the answer told.',
+              'A question of the match the clues decide, its answer read off the scene with no search by the core of constraints: on a table, "whose", the name that has a thing, or "what", the thing a name has; on a row, "at", the name at a place, or "place-of", the place of a name. The key is the answer\'s part of Pip\'s box, which the box holds, or for "place-of" the place\'s number, whose card the box holds; "untold" where two matches that fit the clues answer apart, the box then holding "untold". A state meets it where the item chosen is the answer, or where every name has its thing or place and every clue holds, the answer told.',
             type: "object",
             properties: {
               whose: ref("The thing whose name the goal asks, by its ID.", "member-id"),
               what: ref("The name whose thing the goal asks, by its ID.", "member-id"),
+              at: ref("The place whose name the goal asks, by its number.", "place"),
+              "place-of": ref("The name whose place the goal asks, by its ID.", "member-id"),
             },
             minProperties: 1,
             maxProperties: 1,
@@ -207,7 +348,7 @@ export function logicSchema(): Schema {
       },
     },
     required: ["who", "what", "clues", "box"],
-    allOf: wordIds.flatMap(wordInBox),
+    allOf: [...wordIds.flatMap(wordInBox), rowOrTable],
     unevaluatedProperties: false,
     $defs: {
       "member-id": {
@@ -217,12 +358,15 @@ export function logicSchema(): Schema {
         maxLength: maxIdLength,
         not: { description: "The words' IDs.", enum: [...wordIds] },
       },
-      "clue-id": {
-        description: `The ID of a clue: kebab-case, at most ${maxClueId} characters, never "${GIVEN}" or "${ONE_EACH}", which the kind keeps for its own.`,
+      "clue-id": clueIdSchema,
+      place: {
+        description: `A place of a row, by its number from the left, "1" to "${maxMembers}".`,
         type: "string",
-        pattern: idPattern.source,
-        maxLength: maxClueId,
-        not: { description: "The kind's own clues.", enum: [GIVEN, ONE_EACH] },
+        pattern: `^(${Array.from({ length: maxMembers }, (_, i) => i + 1).join("|")})$`,
+      },
+      member: {
+        description: "A member of who or what by its ID, or a place of a row by its number.",
+        anyOf: [ref("A member.", "member-id"), ref("A place.", "place")],
       },
       name: {
         description:
@@ -249,9 +393,15 @@ export function logicSchema(): Schema {
         oneOf: lookForms(pictures),
       },
       item: {
-        description: "An item of Pip's box: a member by its ID, or words by theirs.",
+        description:
+          "An item of Pip's box: a member by its ID, beside a row a card of a number by the number, or words by their ID.",
         anyOf: [
           ref("A member.", "member-id"),
+          {
+            description: "A card of a number, the option of a place's number.",
+            type: "string",
+            pattern: cardPattern.source,
+          },
           { description: "The words of the box.", enum: [...wordIds] },
         ],
       },
@@ -268,7 +418,7 @@ export function logicSchema(): Schema {
                 description: "The slot and the member.",
                 type: "object",
                 properties: {
-                  at: ref("The slot, by the ID of the member it stands for.", "member-id"),
+                  at: ref("The slot, by the ID of the member it stands for.", "member"),
                   thing: ref("The member of the box.", "member-id"),
                 },
                 required: ["at", "thing"],
@@ -296,7 +446,7 @@ export function logicSchema(): Schema {
               "The pairs fill made, each by the name's ID with the thing's, the names sorted; none of a pair the scene gives.",
             type: "object",
             propertyNames: ref("A name.", "member-id"),
-            additionalProperties: ref("Its thing.", "member-id"),
+            additionalProperties: ref("Its thing or place.", "member"),
             maxProperties: maxMembers,
           },
           chosen: {
@@ -308,8 +458,14 @@ export function logicSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the part of Pip's box that answers, read off the scene by the core of constraints, or untold, where two matches that fit the clues answer apart.",
+          "The key of a scene, the form of the kind solver's proof: the part of Pip's box that answers, read off the scene by the core of constraints, or the number of a name's place; or untold, where two matches that fit the clues answer apart.",
         oneOf: [
+          {
+            description: "The number of the place the goal asks of a name, from the left.",
+            type: "integer",
+            minimum: 1,
+            maximum: maxMembers,
+          },
           {
             description: "The part of Pip's box that holds the answer, the one ID of the key.",
             type: "array",

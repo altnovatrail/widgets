@@ -1,0 +1,57 @@
+{
+  "description": "A scene of a row the schema takes and the kind refuses: three names and four places, a clue of a name next to itself, and a fill beside a box of cards of numbers, which no slot holds.",
+  "scene": {
+    "who": [
+      {
+        "id": "ola",
+        "name": "Ola"
+      },
+      {
+        "id": "jin",
+        "name": "Jin"
+      },
+      {
+        "id": "ravi",
+        "name": "Ravi"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "castle",
+        "count": 4
+      }
+    },
+    "clues": [
+      {
+        "id": "jin-next-jin",
+        "who": "jin",
+        "next-to": "jin"
+      }
+    ],
+    "box": ["1", "2", "3"],
+    "operations": {
+      "fill": {
+        "into": "what"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/what",
+        "message": "as many places as names, 3"
+      },
+      {
+        "path": "/clues/0/next-to",
+        "message": "another name than the clue's"
+      },
+      {
+        "path": "/operations/fill",
+        "message": "a box of names to fill the row's places with: a card of a number is no member"
+      }
+    ]
+  }
+}

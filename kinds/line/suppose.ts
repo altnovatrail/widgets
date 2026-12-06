@@ -10,7 +10,7 @@
 import { isObject } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { givenAt } from "./box.js";
-import { type Clue, namesOf, queueFault } from "./clues.js";
+import { clueHeld, namesOf, queueFault } from "./clues.js";
 import { ways } from "./gears.js";
 import { type Line, maxPlaces, type State } from "./line.js";
 import { allows, type Operation } from "./operation.js";
@@ -172,18 +172,6 @@ export interface QueueSupposition {
   readonly breaks: { readonly clue: string; readonly places: readonly number[] } | null;
 }
 
-/** Whether a clue holds of names on places, and the places it names. */
-function held(clue: Clue, at: ReadonlyMap<string, number>): [boolean, number[]] {
-  if ("name" in clue) {
-    const place = at.get(clue.name) as number;
-    return [clue.places.includes(place) === (clue.form === "at"), [place]];
-  }
-  const front = at.get(clue.front) as number;
-  const back = at.get(clue.back) as number;
-  const kept = clue.form === "before" ? front < back : front + 1 === back;
-  return [kept, [front, back].sort((a, b) => a - b)];
-}
-
 /**
  * The names of a supposed queue laid on the "?", front first, with the names the line gives on
  * their places, held against the clues in the statement's order up to the first the queue breaks.
@@ -195,7 +183,7 @@ export function queueSupposition(line: Line, queue: readonly string[]): QueueSup
   const at = new Map<string, number>(namesOf(line).given);
   for (const { place, name } of laid) at.set(name, place);
   for (const clue of line.clues) {
-    const [kept, places] = held(clue, at);
+    const [kept, places] = clueHeld(clue, (name) => at.get(name) as number);
     if (!kept) return { laid, breaks: { clue: clue.id, places } };
   }
   return { laid, breaks: null };

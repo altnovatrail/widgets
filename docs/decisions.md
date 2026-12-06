@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R123.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R124.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2670,3 +2670,23 @@
 - the moves on balances and rows as handles now — the drawing reads no state of theirs, so a move would change nothing the learner sees.
 
 — *Consequence:* `kinds/balance/balance.handles.json`; `drawing/balance/handles.ts`; `drawing/balance/handles.test.ts`; `drawing/balance/answer.ts`; `drawing/balance/answer.test.ts`; `drawing/balance/rowShowing.ts`; `drawing/balance/balanceDrawing.ts`; `drawing/balance/style.css`; `drawing/balance/sample.ts`; `drawing/balance/sample.test.ts`; `drawing/balance/play.engines.ts`; `drawing/balance/engines.test.ts`; `drawing/play.engines.ts`; `drawing/line/play.engines.ts`; `template/balance-shape-sums.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## A row of places of `logic`
+
+**R123. A row of places is `logic`'s: `what` as `{"row": {"picture", "count"}}`, its places the members `"1"` to the count, strings; its clues `at` and `not-at` places, `next-to` and `not-next-to` a name; its goals `{"match": {"at": "3"}}`, the name's part of the box the key, and `{"match": {"place-of": "ravi"}}`, the place's number the key; beside it Pip's box holds names or cards of numbers, `"1"` to `"9"`. The clues are read into `line`'s `Clue` of `kinds/line/clues.ts`, which `logic` imports, with two forms more, `next-to` and `not-next-to`; `clueConstraint` and `cluesProblem` of `kinds/line/queue.ts` make the problem of the core for a queue, a row and a table alike, and `clueHeld` of `kinds/line/clues.ts` holds a clue, as a supposed queue and a filled match do; `readClueId` and `clueIdSchema` read a clue's ID for both kinds. Each kind keeps its own JSON of a clue. A line reads no clue of neighbours until a task of its own asks one. The schema is 1.1.**
+
+- **The forms a row takes**: a table takes `has` and `not` and the goals `whose` and `what`; a row the four clues of places and neighbours and the goals `at` and `place-of`; the schema says which by a `oneOf` on `what`, and that a table's box holds no card.
+- **A card of a number** is an item of the box beside a row, one figure from 1, which needn't be a place of the row, since a task's option may be a place the row lacks; a box of cards plays no fill.
+
+— *Why:* spec's brief of the lesson who has what puts its fork and nine of the topic's tasks on a row of places of `logic`, and asks that `logic` take `line`'s reading of names on places and add the two clues of neighbours, so that one code reads them. The code a meaning needs — a clue's constraint, the problem with its givens and its pairs of names, whether a clue holds of names on places, a clue's ID — is one and lives with the queue, which had it first, as `cells` takes `line`'s pictures. A clue's JSON is each kind's: a line's places are numbers counted from its `first`, a row's are members of `what`, which `given`, a slot and the state name as strings, and a clue of `logic` names its name `who`, as its clues of a table do. A place as a string keeps one form for it in the scene, the moves, the state and the witness, and a name's ID, which begins with a letter, is never one. The key of a place's number is `line`'s `order {where}`'s, so the vectors and the package read it as they are. A task of `place-of` offers cards of numbers, one of them past the row, so a card is no member of `what`. `line` gets no clue of neighbours now: no task of its own asks one, and a form it reads is one a module may write.
+
+— *Rejected:*
+- the nine tasks of a row on `line`, the lesson on two kinds of rows — the topic split across two kinds and the lesson across two panels;
+- one JSON of a clue for both kinds — a line's places would turn to strings, its schema's major version, or a row's to numbers beside its places as strings in `given` and the state;
+- a module of shared clues outside both kinds — a third home for what the queue already holds, which `logic` reaches as `cells` reaches `line`;
+- two records of one reading, each kind its own code of constraints — the same meaning written twice, as the brief asks not;
+- the clues of neighbours on `line` now — a form no task of the line asks, which a module could write and no vector proves;
+- the places as numbers in a row's JSON — a place in two forms, a number in a clue and a string in a pair;
+- a card of a number as a place of the row — the option past the row would be no item.
+
+— *Consequence:* `kinds/line/clues.ts`; `kinds/line/queue.ts`; `kinds/line/suppose.ts`; `kinds/logic/scene.ts`; `kinds/logic/match.ts`; `kinds/logic/kind.ts`; `kinds/logic/schema.ts`; `kinds/logic/logic.schema.json`; `kinds/logic/kind.test.ts`; `kinds/logic/vectors/*.json`; `scripts/package.test.ts`; `docs/architecture.md`.

@@ -1,0 +1,107 @@
+{
+  "description": "The task who-has-what-castles-ravi: Ola, Jin and Ravi build three castles in a row; Jin's is in the middle, Ravi's not at the left end. The goal asks which castle from the left is Ravi's, 3, the box the task's options in their order, cards of numbers and the card 4 past the row among them. A tap on the card 1 meets nothing, on the card 3 the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "ola",
+        "name": "Ola"
+      },
+      {
+        "id": "jin",
+        "name": "Jin"
+      },
+      {
+        "id": "ravi",
+        "name": "Ravi"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "castle",
+        "count": 3
+      }
+    },
+    "clues": [
+      {
+        "id": "jin-middle",
+        "who": "jin",
+        "at": ["2"]
+      },
+      {
+        "id": "ravi-not-left",
+        "who": "ravi",
+        "not-at": ["1"]
+      }
+    ],
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["1", "2", "untold", "4", "3"],
+    "goal": {
+      "match": {
+        "place-of": "ravi"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "1"
+        },
+        "state": {
+          "chosen": "1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "name": "jin",
+          "lost": ["1", "3"],
+          "left": ["2"],
+          "by": ["jin-middle"]
+        },
+        {
+          "name": "ola",
+          "lost": ["2"],
+          "left": ["1", "3"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ravi",
+          "lost": ["1", "2"],
+          "left": ["3"],
+          "by": ["ravi-not-left", "one-each"]
+        },
+        {
+          "name": "ola",
+          "lost": ["3"],
+          "left": ["1"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

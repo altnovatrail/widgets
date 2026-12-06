@@ -1,0 +1,58 @@
+{
+  "description": "A scene of a row against the schema: a clue of a table on a row, a place past the row and a goal of a table, each refused at its place.",
+  "scene": {
+    "who": [
+      {
+        "id": "ola",
+        "name": "Ola"
+      },
+      {
+        "id": "jin",
+        "name": "Jin"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "castle",
+        "count": 2
+      }
+    },
+    "clues": [
+      {
+        "id": "jin-castle",
+        "who": "jin",
+        "has": "1"
+      },
+      {
+        "id": "ola-at-three",
+        "who": "ola",
+        "at": ["3"]
+      }
+    ],
+    "box": ["ola", "jin"],
+    "goal": {
+      "match": {
+        "whose": "1"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/clues/0",
+        "message": "a clue of one form on a row: \"at\" or \"not-at\" places, \"next-to\" or \"not-next-to\" a name"
+      },
+      {
+        "path": "/clues/1/at/0",
+        "message": "a place of the row, by its number"
+      },
+      {
+        "path": "/goal/match",
+        "message": "what the goal asks of a row: who is \"at\" a place, or the \"place-of\" a name"
+      }
+    ]
+  }
+}
