@@ -4,7 +4,7 @@
 // sample that grows past what it needs.
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
-import { isDrawn, isPlayed, PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
+import { isDrawn, PLAYED_AT, SAMPLE, type Sampled, things } from "./sample.ts";
 
 sampleOfEngines<Sampled>(
   new URL("../../kinds/balance/vectors/", import.meta.url),
@@ -158,18 +158,21 @@ describe("what a vector of rows draws", () => {
     }
   });
 
-  test("is nothing where it plays to a state a take or a supposition, which no tap makes", () => {
+  test("names a take off both sides and a shape or a number supposed off one side, played to a state", () => {
     const fork = { ...rows, suppose: true };
-    const take = { move: { take: { thing: "c", row: 2 } }, state: {} };
-    const suppose = { move: { suppose: { take: "c", from: "left", row: 2 } }, state: {} };
-    expect(isPlayed({ scene: fork, sequences: [[take]] })).toBe(false);
-    expect(isPlayed({ scene: fork, sequences: [[suppose]] })).toBe(false);
-    expect(isPlayed({ scene: fork, sequences: [[{ move: take.move }]] })).toBe(true);
-    expect(isPlayed({ scene: fork })).toBe(true);
-    expect(things({ scene: fork, start: {}, sequences: [[take]] }).size).toBe(0);
-    // A tap on a thing's option supposes it on a fork of options, so that supposition is played.
-    expect(
-      isPlayed({ scene, sequences: [[{ move: { suppose: { thing: "kite" } }, state: {} }]] }),
-    ).toBe(true);
+    const read = things({
+      scene: fork,
+      start: {},
+      sequences: [
+        [
+          { move: { take: { thing: "c", row: 2 } }, state: {} },
+          { move: { suppose: { take: "c", from: "left", row: 1 } }, state: {} },
+          { move: { suppose: { take: 11, from: "right", row: 1 } }, state: {} },
+        ],
+      ],
+    });
+    for (const move of ["take off both sides", "suppose a shape off", "suppose a number off"]) {
+      expect(read.has(move), move).toBe(true);
+    }
   });
 });

@@ -24,6 +24,7 @@ export const SAMPLE: readonly string[] = [
   "balance-four-red-balls.json",
   "balance-lesson-key.json",
   "cases.json",
+  "shape-sums-lesson-fork.json",
   "shape-sums-lesson-key.json",
   "shape-sums-lesson-riddle.json",
 ];
@@ -46,29 +47,6 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
     (name) => !UNDRAWN_SCENE.includes(name),
   );
 
-/**
- * The moves beside Pip's box that no tap makes — a take off both sides of a row and a supposition
- * off one side, which a lesson's fork plays by its option and the tutor by its handle — while the
- * kind has no handle for them: until it has, the engines and the sample leave out every vector that
- * plays one to a state, and the engines lay their states by a widget resumed at them.
- */
-export const UNTAPPED_BOX: readonly string[] = ["take", "suppose"];
-
-/** Whether the engines play the vector's moves: the panel draws its scene, and a tap makes each. */
-export const isPlayed = (vector: Sampled | { readonly scene: unknown }): boolean => {
-  if (!isDrawn(vector)) return false;
-  if (!isObject(vector.scene) || vector.scene.box === undefined) return true;
-  const sequences = "sequences" in vector ? vector.sequences : [];
-  return sequences.every((sequence) =>
-    sequence.every(
-      (step) =>
-        step.state === undefined ||
-        !isObject(step.move) ||
-        Object.keys(step.move).every((op) => !UNTAPPED_BOX.includes(op)),
-    ),
-  );
-};
-
 /** What a goal asks, by the member that names it, whatever order the scene writes its members in. */
 const goalName = (goal: Goal): string =>
   ["which", "order", "odd", "count", "weight", "values"].find((k) => k in goal) ?? "";
@@ -84,7 +62,7 @@ const goalName = (goal: Goal): string =>
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined || !isPlayed(vector)) return found;
+  if (vector.start === undefined || !isDrawn(vector)) return found;
   const read = balance.read(vector.scene);
   if (!read.ok) return found;
   const scene = read.scene;
@@ -138,7 +116,8 @@ export function things(vector: Sampled): ReadonlySet<string> {
  * What a vector of rows draws and plays: the rows and Pip's box, copies of a shape on a row, a
  * number on a row and beside the things asked, the "?" row and the goal; and each tap it plays to
  * a state — a number chosen, another in its place and one let go, a number written in a shape and
- * another written in its place.
+ * another written in its place, a shape taken off both sides of a row, and a shape or a number
+ * supposed off one side.
  */
 function rowThings(
   vector: Sampled,
@@ -170,6 +149,12 @@ function rowThings(
       if (isObject(move.swap)) {
         const shape = String(move.swap.shape);
         found.add(values[shape] === undefined ? "write a number" : "write in place of another");
+      }
+      if (isObject(move.take)) found.add("take off both sides");
+      if (isObject(move.suppose)) {
+        found.add(
+          typeof move.suppose.take === "number" ? "suppose a number off" : "suppose a shape off",
+        );
       }
       chosen = step.state.chosen;
       values = isObject(step.state.values) ? step.state.values : {};

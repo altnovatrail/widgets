@@ -5,6 +5,7 @@ import { type Box, messages, parts as partsOf, quiet } from "../../template/harn
 import type { Page } from "../../template/host.ts";
 import {
   asGiven,
+  byHandle,
   centre,
   click,
   namedIn,
@@ -102,7 +103,7 @@ function toFill(scene: Vector["scene"], place: number): boolean {
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];
   const inner = move[op];
-  if (op === "suppose") return suppose(page, inner);
+  if (op === "suppose") return byHandle(page, "suppose", inner);
   if (op === "change") return change(page, scene, inner as Record<string, string>);
   const at = await partsOf(page);
   if (op === "jump") return click(page, at.get(inner as string));
@@ -169,19 +170,6 @@ async function change(
     );
   });
   return click(page, (await partsOf(page)).get("leaves"));
-}
-
-/** The handle of a supposition called at the version the widget last reported, a batch of its own. */
-async function suppose(page: Tab, args: unknown): Promise<void> {
-  const reported = (await messages(page)).filter((m) => m.method === "state").at(-1);
-  const version = (reported?.params?.version as number | undefined) ?? 0;
-  const answer = await page.evaluate(
-    (params) => (globalThis as unknown as Page).host.request("call", params),
-    { handle: "suppose", arguments: args, version, batch: version + 1 },
-  );
-  if ((answer as { result?: { outcome?: string } }).result?.outcome !== "done") {
-    throw new Error(`the supposition was not made: ${JSON.stringify(answer)}`);
-  }
 }
 
 /** Opens a scene with its motion on a page with the clock, paused once the widget is ready. */

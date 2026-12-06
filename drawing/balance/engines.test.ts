@@ -7,7 +7,7 @@
 // the key's numbers written by taps, a number chosen, a take struck and a supposition tipped on a
 // widget resumed at them, the keys and the sizes at a phone's width. The scene vectors
 // themselves are played by the files of their shares, `vectors-<n>.engines.test.ts`, as
-// play.engines.ts splits them. Every message the widget sends is held to the protocol by the test
+// play.engines.ts splits them, a take and a supposition beside the box by their handles. Every message the widget sends is held to the protocol by the test
 // host. The engines are those the environment's ENGINES names, all three without it.
 
 import { beforeAll, expect, test } from "vitest";
@@ -122,7 +122,8 @@ bundleInEngines("balance", (on) => {
     'strikes a take off both sides and fades a supposition off one side, tipping its beam and ringing its "=", on a widget resumed at them',
     slow,
     async () => {
-      // The fork's take and suppositions are no tap, so the shares leave its vector out.
+      // The shares play the fork's take and suppositions by their handles; a widget resumed at
+      // them lays them from the state alone, as a learner coming back finds them.
       const scene = fork.scene;
       const resumed = async (state: object) => {
         await open(scene, { resume: { state, version: 1 } });

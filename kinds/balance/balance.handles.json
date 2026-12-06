@@ -79,9 +79,9 @@
     },
     {
       "name": "choose",
-      "description": "Choose an option by its ID, as the learner would by a tap on it with no place of the row chosen: a thing's option, or \"same\" for \"They weigh the same\" and \"untold\" for \"It cannot be told\"; the one chosen before is let go, and the same option again lets it go. Refused on an ID no option of the scene has, and on a scene of moves on the balances. The learner can undo it.",
+      "description": "Choose an option by its ID, as the learner would by a tap on it with no place of the row chosen: a thing's option, or \"same\" for \"They weigh the same\" and \"untold\" for \"It cannot be told\"; beside Pip's box of numbers, a number of the box instead, as the learner would by a tap on it with no shape chosen. The one chosen before is let go, and the same again lets it go. Refused on an ID no option of the scene has, a number not in the box, and on a scene of moves on the balances or the rows. The learner can undo it.",
       "inputSchema": {
-        "description": "The option to choose.",
+        "description": "The option or the number to choose.",
         "type": "object",
         "properties": {
           "option": {
@@ -89,9 +89,32 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
             "maxLength": 12
+          },
+          "number": {
+            "description": "A number of Pip's box: its part is \"number-<number>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
           }
         },
-        "required": ["option"],
+        "oneOf": [
+          {
+            "properties": {
+              "option": {
+                "description": "An option chosen."
+              }
+            },
+            "required": ["option"]
+          },
+          {
+            "properties": {
+              "number": {
+                "description": "A number of the box chosen."
+              }
+            },
+            "required": ["number"]
+          }
+        ],
         "unevaluatedProperties": false
       },
       "class": "solve"
@@ -122,10 +145,60 @@
       "class": "solve"
     },
     {
-      "name": "suppose",
-      "description": "Suppose a thing the heaviest, or the lightest, as the question asks, as the learner would by a tap on its option on a fork: its option is marked supposed and each balance that puts another thing over it, or under it, is ringed as breaking the supposition. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose; refused on a thing the scene lacks. The learner can undo it.",
+      "name": "swap",
+      "description": "Beside Pip's box of numbers, write a number of the box in a shape, as the learner would by a tap on the shape and then on the number: it is written inside every copy of the shape on the rows and on the \"?\", in place of one written before, right or wrong. The rows' items stay where they are. Refused on a shape that lies on no row, a number not in the box, and on a scene with no box. The learner can undo it.",
       "inputSchema": {
-        "description": "The thing supposed.",
+        "description": "The shape and its number.",
+        "type": "object",
+        "properties": {
+          "shape": {
+            "description": "A shape of the rows, by its thing's ID.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "number": {
+            "description": "A number of Pip's box.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          }
+        },
+        "required": ["shape", "number"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "take",
+      "description": "Beside Pip's box of numbers, take one of a shape off both sides of a row, which keeps the row level whatever the shapes weigh: the last copy on each side is struck where it stands, so nothing moves. A number is never taken. Refused on a row the scene lacks, a shape on neither side or on one side alone as the row stands, a take that would leave both sides empty, and on a scene with no box. The learner can undo it.",
+      "inputSchema": {
+        "description": "The shape and the row.",
+        "type": "object",
+        "properties": {
+          "thing": {
+            "description": "A shape of the row, by its thing's ID.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "row": {
+            "description": "A row, by its number from 1: its part is \"row-<row>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          }
+        },
+        "required": ["thing", "row"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "suppose",
+      "description": "Suppose, as a lesson's fork does by its option. Beside options: a thing the heaviest, or the lightest, as the question asks: its option is marked supposed and each balance that puts another thing over it, or under it, is ringed as breaking the supposition. Beside Pip's box: a shape, or a number, taken off one side of a row alone: it is faded where it stands, the row's beam tips down on the other side and its \"=\" is ringed, since the row no longer stays level. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose; refused on a thing the scene lacks, a row it lacks, and what the side does not hold. The learner can undo it.",
+      "inputSchema": {
+        "description": "The thing supposed, or what is supposed taken off a side of a row.",
         "type": "object",
         "properties": {
           "thing": {
@@ -133,16 +206,77 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
             "maxLength": 12
+          },
+          "take": {
+            "description": "What is taken off: a shape, by its thing's ID, or a number on the side, by its value.",
+            "oneOf": [
+              {
+                "description": "A shape, by its thing's ID.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 12
+              },
+              {
+                "description": "A number on the side.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              }
+            ]
+          },
+          "from": {
+            "description": "The side it is taken off.",
+            "type": "string",
+            "enum": ["left", "right"]
+          },
+          "row": {
+            "description": "A row, by its number from 1: its part is \"row-<row>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
           }
         },
-        "required": ["thing"],
+        "oneOf": [
+          {
+            "properties": {
+              "thing": {
+                "description": "A thing supposed."
+              }
+            },
+            "required": ["thing"]
+          },
+          {
+            "properties": {
+              "take": {
+                "description": "What is supposed taken off."
+              },
+              "from": {
+                "description": "Its side."
+              },
+              "row": {
+                "description": "Its row."
+              }
+            },
+            "required": ["take", "from", "row"]
+          }
+        ],
         "unevaluatedProperties": false
       },
       "class": "solve"
     },
     {
       "name": "show_steps",
-      "description": "Show what the balances tell, read off the scene: the pan that holds the heavier side of each balance ringed — the lower pan where it tips, and on a level balance the pan of a thing that outweighs each thing of the other, as a boot against a hat and a scarf —, and, where the scene lays the row of the chain and the balances put every thing in one chain, that chain laid faded on the row's places, heaviest first; a place that holds its thing already is left as it is. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where no balance tips or tells, and on a scene of moves on the balances.",
+      "description": "Show what the balances tell, read off the scene: the pan that holds the heavier side of each balance ringed — the lower pan where it tips, and on a level balance the pan of a thing that outweighs each thing of the other, as a boot against a hat and a scarf —, and, where the scene lays the row of the chain and the balances put every thing in one chain, that chain laid faded on the row's places, heaviest first; a place that holds its thing already is left as it is. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where no balance tips or tells, and on a scene of moves on the balances or of rows of shapes and numbers.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_values",
+      "description": "On rows of shapes and numbers, show each shape's number, read off the rows: written in the solver's colour inside every copy of the shape, the shapes those the rows tell one at a time, in the order a solution finds them, from the row with one shape unknown; a shape that holds its number already is left as it is. It writes nothing into the state, and stays while the state is this one, until clear or your next reply. Refused where the scene lays no rows of shapes and numbers, or no row tells a shape's number alone.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -152,7 +286,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question, read off the scene: the option that answers ringed — the heaviest or the lightest thing, or \"It cannot be told\" where the balances leave it open —; where the question asks the row of the chain, the chain laid faded on the row's places, heaviest first, a place that holds its thing already left as it is. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, and where its answer is no option and no row, as on a scene of moves on the balances.",
+      "description": "Show the answer of the scene's question, read off the scene: the option that answers ringed — the heaviest or the lightest thing, or \"It cannot be told\" where the balances leave it open —; where the question asks the row of the chain, the chain laid faded on the row's places, heaviest first, a place that holds its thing already left as it is; on rows of shapes and numbers, the number asked written at the \"?\", and ringed in Pip's box where a tap on it answers. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, where the rows do not tell the number asked one row at a time, and where its answer is a count, as on a scene of moves on the balances.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

@@ -89,6 +89,23 @@ export async function drag(page: Tab, from: Box | undefined, to: Box | undefined
 }
 
 /**
+ * A move no gesture makes — a lesson's fork plays it by its option, the tutor by its handle — made
+ * as the handle's call at the version the widget last reported, a batch of its own; it fails unless
+ * the call is done.
+ */
+export async function byHandle(page: Tab, handle: string, args: unknown): Promise<void> {
+  const reported = (await sentBy(page)).filter((m) => m.method === "state").at(-1);
+  const version = (reported?.params?.version as number | undefined) ?? 0;
+  const answer = await page.evaluate(
+    (params) => (globalThis as unknown as Page).host.request("call", params),
+    { handle, arguments: args, version, batch: version + 1 },
+  );
+  if ((answer as { result?: { outcome?: string } }).result?.outcome !== "done") {
+    throw new Error(`the call of ${handle} was not done: ${JSON.stringify(answer)}`);
+  }
+}
+
+/**
  * How a wait on a page with Playwright's clock polls: its frames stop while the clock is paused,
  * so a wait cannot poll by them.
  */

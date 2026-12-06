@@ -88,7 +88,11 @@ export function itemsHeld(laid: LaidRows, held: RowsHeld): ReadonlyMap<string, I
       row.items.map((it): [string, ItemHeld] => [
         it.id,
         {
-          written: "thing" in it.token ? (held.values[it.token.thing] ?? null) : null,
+          // A thing's ID may name a member every object has, as "constructor".
+          written:
+            "thing" in it.token && Object.hasOwn(held.values, it.token.thing)
+              ? (held.values[it.token.thing] as number)
+              : null,
           struck: struck.has(it.id),
           off: off.has(it.id),
         },

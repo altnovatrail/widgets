@@ -220,6 +220,11 @@ body {
 .thing.told {
   opacity: 0.5;
 }
+/* On rows, a shape's number and the number asked, written over what the item showed. */
+.thing.value .written,
+.thing.value .row-figure {
+  fill: var(--green);
+}
 /* What the panel says to a screen reader alone. */
 .status {
   position: absolute;

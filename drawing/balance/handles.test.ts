@@ -1,14 +1,14 @@
 // The handles of balance through the shell, in Node with a panel that lays nothing: the file keeps
-// the schema of handles and leads with the shell's own; choose, order and suppose play every scene
-// vector's taps as the rules do; show_steps and show_answer give the panel what they read off the
-// scene, or are refused; and on a task's scene in child mode the shell's handles pass while the
-// kind's, of the class solve, are refused.
+// the schema of handles and leads with the shell's own; choose, order, swap, take and suppose play
+// every scene vector's taps and the box's moves as the rules do; show_steps, show_values and
+// show_answer give the panel what they read off the scene, or are refused; and on a task's scene in
+// child mode the shell's handles pass while the kind's, of the class solve, are refused.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/balance/balance.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/balance/kind.ts";
-import { maxPlaces } from "../../kinds/balance/scene.ts";
+import { maxBalances, maxNumber, maxPlaces } from "../../kinds/balance/scene.ts";
 import { idPattern, maxIdLength } from "../../kinds/line/things.ts";
 import { Handles } from "../../shell/handles.ts";
 import type {
@@ -77,14 +77,16 @@ async function opened(params: Record<string, unknown>) {
   return { ...widget, stand: () => stand as Stand };
 }
 
-// The handle that plays a tap: choose, order or suppose, its arguments the move's. A move on the
-// balances no handle of the panel makes.
+// The handle that plays a tap or a move of the box: choose, order, swap, take or suppose, its
+// arguments the move's. A move on the balances or the rows no handle makes.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const m = move as Readonly<Record<string, unknown>>;
   if (Object.keys(m).length !== 1) return { name: "", args: {} };
   if (typeof m.choose === "string") return { name: "choose", args: { option: m.choose } };
-  if ("order" in m) return { name: "order", args: m.order as Json };
-  if ("suppose" in m) return { name: "suppose", args: m.suppose as Json };
+  if (typeof m.choose === "number") return { name: "choose", args: { number: m.choose } };
+  for (const name of ["order", "swap", "take", "suppose"]) {
+    if (name in m && typeof m[name] === "object") return { name, args: m[name] as Json };
+  }
   return { name: "", args: {} };
 }
 
@@ -111,25 +113,41 @@ describe("the arguments of the handles of balance", () => {
     expect(props("order").at).toMatchObject({ type: "integer", minimum: 1, maximum: maxPlaces });
   });
 
-  test("are three taps and two showings, all of the class solve", () => {
+  test("name a shape as the kind's IDs, a number of the box within the kind's, and a row within its most", () => {
+    const id = { type: "string", pattern: idPattern.source, maxLength: maxIdLength };
+    const number = { type: "integer", minimum: 1, maximum: maxNumber };
+    const row = { type: "integer", minimum: 1, maximum: maxBalances };
+    expect(props("choose").number).toMatchObject(number);
+    expect(props("swap").shape).toMatchObject(id);
+    expect(props("swap").number).toMatchObject(number);
+    expect(props("take").thing).toMatchObject(id);
+    expect(props("take").row).toMatchObject(row);
+    expect(props("suppose").take?.oneOf).toMatchObject([id, number]);
+    expect(props("suppose").from).toMatchObject({ enum: ["left", "right"] });
+    expect(props("suppose").row).toMatchObject(row);
+  });
+
+  test("are five moves and three showings, all of the class solve", () => {
     expect(balanceHandles.map((h) => [h.name, h.class])).toEqual([
       ["choose", "solve"],
       ["order", "solve"],
+      ["swap", "solve"],
+      ["take", "solve"],
       ["suppose", "solve"],
       ["show_steps", "solve"],
+      ["show_values", "solve"],
       ["show_answer", "solve"],
     ]);
   });
 });
 
 describe("the handles of balance through the shell", () => {
-  test("play every scene vector's taps as the rules do, in grown-up mode", async () => {
-    // The moves of Pip's box have no handle yet, so its scenes are left out with the scenes of moves.
-    const vectors = vectorsWithStart<Scene, State, Move>(folder).filter(
-      ({ vector }) => isDrawn(vector) && (vector.scene as { box?: unknown }).box === undefined,
+  test("play every scene vector's taps and the box's moves as the rules do, in grown-up mode", async () => {
+    const vectors = vectorsWithStart<Scene, State, Move>(folder).filter(({ vector }) =>
+      isDrawn(vector),
     );
     const played = await playEveryVector(vectors, () => balanceWidget(() => new Stand()), handleOf);
-    expect(played).toBeGreaterThan(20);
+    expect(played).toBeGreaterThan(60);
   });
 
   test("on a task's scene in child mode, pass the shell's handles and refuse the kind's", async () => {
@@ -138,6 +156,8 @@ describe("the handles of balance through the shell", () => {
       choose: { option: "robot" },
       order: { at: 1, thing: "robot" },
       suppose: { thing: "robot" },
+      swap: { shape: "robot", number: 4 },
+      take: { thing: "robot", row: 1 },
     };
     for (const handle of balanceHandles) {
       expect(await widget.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject(
@@ -234,6 +254,40 @@ describe("the handles of balance through the shell", () => {
     await refused("balance-lesson-riddle", "order", "op-not-in-scene", { at: 1, thing: "bus" });
     await refused("balance-lesson-riddle", "suppose", "op-not-in-scene", { thing: "bus" });
     await refused("balance-lesson-key", "order", "bad-arguments", { at: 4, thing: "bell" });
+  });
+
+  test("show on rows each shape's number and the number asked, and refuse the box's moves the rules refuse", async () => {
+    const widget = await opened({ scene: scene("shape-sums-lesson-key") });
+    const shown = [];
+    for (const handle of ["show_values", "show_answer"]) {
+      expect(await widget.call(handle, {}, 0), handle).toMatchObject({ outcome: "done" });
+      shown.push(widget.stand().shown.at(-1)?.showing);
+    }
+    expect(shown).toEqual([
+      { pans: [], options: [], row: [], values: { circle: 4, star: 7 } },
+      { pans: [], options: [], row: [], asked: 7 },
+    ]);
+    const refused = async (name: string, handle: string, reason: string, args: Json = {}) => {
+      const w = await opened({ scene: scene(name) });
+      expect(await w.call(handle, args, 0), `${name} ${handle}`).toMatchObject({
+        outcome: "refused",
+        reason,
+      });
+    };
+    await refused("shape-sums-lesson-key", "show_steps", "no-steps");
+    await refused("balance-lesson-key", "show_values", "no-values");
+    await refused("shape-sums-lesson-key", "choose", "not-in-box", { number: 5 });
+    await refused("shape-sums-lesson-key", "swap", "no-shape", { shape: "heart", number: 4 });
+    await refused("shape-sums-lesson-key", "take", "no-row", { thing: "circle", row: 3 });
+    await refused("shape-sums-lesson-key", "suppose", "op-not-in-scene", {
+      take: "circle",
+      from: "left",
+      row: 1,
+    });
+    await refused("shape-sums-lesson-fork", "suppose", "bad-arguments", {
+      take: "square",
+      from: "left",
+    });
   });
 
   test("play, show and take back in a lesson's segment in child mode", async () => {

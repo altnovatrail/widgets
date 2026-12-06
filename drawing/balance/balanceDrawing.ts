@@ -5,7 +5,8 @@
 // and the shape chosen, and the "=" of a tipped row, marked over the panel; the
 // learner's taps and keys as moves; and the marks of a lesson's step, the tutor's highlights and
 // the keys' cursor; and the solver's showings the tutor asks for — the lower pans and the option
-// that answers ringed, the chain laid faded on the row. What lies where and what a touch means is
+// that answers ringed, the chain laid faded on the row, on rows the shapes' numbers and the number
+// asked written in the solver's colour. What lies where and what a touch means is
 // worked out in layout.ts, rows.ts, picture.ts, gesture.ts, rowGesture.ts, showing.ts,
 // rowShowing.ts and answer.ts; this module lays it
 // and listens. Nothing moves: a tap lays the panel anew at once.
@@ -25,7 +26,14 @@ import {
 import { keyLetter } from "../keys.js";
 import { attributes, type Drawn } from "../line/shapes.js";
 import { placed as placedAt } from "../line/thing.js";
-import { joined, type Showing, type Showings, showingMarks, shownRow } from "./answer.js";
+import {
+  joined,
+  type Showing,
+  type Showings,
+  showingMarks,
+  shownItems,
+  shownRow,
+} from "./answer.js";
 import { cursorStep, hit, type Tap, type Target, tap, tapOn, targets } from "./gesture.js";
 import { type Layout, layout, placed } from "./layout.js";
 import { rowFigures, type Shown, shownFigures } from "./picture.js";
@@ -375,6 +383,20 @@ export class BalanceDrawing implements Drawing<Scene, State, Move>, Showings {
     if (l.rows !== null) {
       for (const item of drawnItems(scene, l.rows, rowsHeld as RowsHeld)) {
         out.push(this.#group(rowFigures(item.shown), item.box, `thing ${item.look}`.trim()));
+      }
+      const told =
+        showing === undefined ? [] : shownItems(scene, l.rows, rowsHeld as RowsHeld, showing);
+      for (const item of told) {
+        const b = item.box;
+        out.push(
+          this.#el("rect", "told-ground", {
+            x: String(b.x),
+            y: String(b.y),
+            width: String(b.width),
+            height: String(b.height),
+          }),
+          this.#group(rowFigures(item.shown), b, `thing value ${item.look}`.trim()),
+        );
       }
       out.push(...rowStrokes(scene, l.rows, rowsHeld as RowsHeld).map((d) => this.#figure(d)));
     }

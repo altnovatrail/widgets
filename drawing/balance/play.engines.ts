@@ -7,6 +7,7 @@ import { balance } from "../../kinds/balance/index.ts";
 import { parts as partsOf } from "../../template/harness.ts";
 import {
   asGiven,
+  byHandle,
   click,
   namedIn,
   type Played,
@@ -17,13 +18,15 @@ import {
   weightOf,
 } from "../play.engines.ts";
 import { rowItemsOf } from "./rows.ts";
-import { isPlayed, SAMPLE } from "./sample.ts";
+import { isDrawn, SAMPLE } from "./sample.ts";
 
 type Move =
   | { choose: string | number }
   | { order: { at: number; thing: string } }
   | { suppose: { thing: string } }
-  | { swap: { shape: string; number: number } };
+  | { swap: { shape: string; number: number } }
+  | { take: { thing: string; row: number } }
+  | { suppose: { take: string | number; from: string; row: number } };
 export type Vector = Played<unknown, Move>;
 
 /**
@@ -31,7 +34,7 @@ export type Vector = Played<unknown, Move>;
  */
 export const vectors = playable<Vector>(
   new URL("../../kinds/balance/vectors/", import.meta.url),
-).filter(({ vector }) => isPlayed(vector));
+).filter(({ vector }) => isDrawn(vector));
 
 /** The first copy of a shape on the rows, which a tap chooses it by. */
 function firstCopy(vector: Vector, shape: string): string {
@@ -52,10 +55,13 @@ export const named = namedIn(vectors);
  * tap on its option, a thing put on the row by a tap on its place and then on its option; on rows,
  * a number chosen by a tap on it in Pip's box, and a number written in a shape by a tap on the
  * shape's first copy and then on the number. On a fork a tap on a thing's option supposes it, so a
- * choice of a thing there is no tap's and fails.
+ * choice of a thing there is no tap's and fails. Beside the box, a take off both sides of a row and
+ * a supposition off one side have no gesture — a lesson's fork plays them by its options, the tutor
+ * by their handles —, so each is its handle's call.
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   const scene = vector.scene as { suppose?: unknown; things?: Record<string, unknown> };
+  if ("take" in move) return byHandle(page, "take", move.take);
   if ("swap" in move) {
     await click(page, (await partsOf(page)).get(firstCopy(vector, move.swap.shape)));
     await click(page, (await partsOf(page)).get(`number-${move.swap.number}`));
@@ -73,8 +79,9 @@ export async function touch(page: Tab, vector: Vector, move: Move): Promise<void
     await click(page, (await partsOf(page)).get(`option-${move.order.thing}`));
     return;
   }
-  const option = "choose" in move ? move.choose : move.suppose.thing;
-  await click(page, (await partsOf(page)).get(`option-${option}`));
+  const tapped = "choose" in move ? { thing: move.choose } : move.suppose;
+  if ("take" in tapped) return byHandle(page, "suppose", tapped);
+  await click(page, (await partsOf(page)).get(`option-${tapped.thing}`));
 }
 
 /**
