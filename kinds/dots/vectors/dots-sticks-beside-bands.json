@@ -1,0 +1,34 @@
+{
+  "description": "Sticks and empty places beside bands on one lattice: the scene is one of bands, and each is refused at its place, by the schema too.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 3,
+      "look": "pegs"
+    },
+    "bands": [
+      {
+        "id": "a",
+        "color": "red",
+        "corners": [[0, 0], [2, 0], [2, 2], [0, 2]]
+      }
+    ],
+    "sticks": ["0.0-1.0"],
+    "empty": ["1.0-2.0"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sticks",
+        "message": "no member beside a lattice and its bands"
+      },
+      {
+        "path": "/empty",
+        "message": "no member beside a lattice and its bands"
+      }
+    ]
+  }
+}

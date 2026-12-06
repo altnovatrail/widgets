@@ -1,18 +1,21 @@
 // The kind dots: a drawing of points and straight lines, and the figures hidden in it, or bands
-// stretched on a lattice of pegs. A learner taps a piece the lines cut, pick, which shades it or
-// lets it go, so that the pieces shaded show one figure; taps the empty copy, keep, which keeps
-// the pieces shaded as a copy and lets them go, and a copy, drop, which lets it go, as a notebook
-// draws the figure again for each one found; and taps a number of Pip's box, choose, the guess of
-// a riddle or the answer of a task. On a scene of bands, check lays the sides and the square
-// corners of the bands it names, as a fork's option plays it. The goal asks how many triangles or
-// squares the drawing holds, the big ones made of several pieces too: its answer is the count of
-// count.ts, read as the scene is read, on a graph of picks alone, so that the key is the same
-// whatever the scene plays, with every figure in the order a child counts them as its witness; or
-// how many of the bands are the shape, read off their corners. A state meets it where the number
-// chosen is the count, or where the copies kept are every figure of the shape asked and nothing
-// else.
+// stretched on a lattice of pegs, or sticks laid on the sides of a lattice of points. A learner
+// taps a piece the lines cut, pick, which shades it or lets it go, so that the pieces shaded show
+// one figure; taps the empty copy, keep, which keeps the pieces shaded as a copy and lets them go,
+// and a copy, drop, which lets it go, as a notebook draws the figure again for each one found;
+// taps an empty place of sticks, lay, which lays a stick there; and taps a number of Pip's box,
+// choose, the guess of a riddle or the answer of a task. On a scene of bands, check lays the sides
+// and the square corners of the bands it names, as a fork's option plays it. The goal asks how
+// many triangles or squares the drawing holds, the big ones made of several pieces too: its answer
+// is the count of count.ts, read as the scene is read, on a graph of picks alone, so that the key
+// is the same whatever the scene plays, with every figure in the order a child counts them as its
+// witness; or how many of the bands are the shape, read off their corners; or, of sticks, how
+// many lie, how many a row of squares takes or how many squares they make, read off the sticks
+// the scene gives, whatever is laid since. A state meets it where the number chosen is the count,
+// where the copies kept are every figure of the shape asked and nothing else, or where the sticks
+// laid have grown the row asked.
 import { isObject } from "../../cores/json.js";
-import type { Ask, Kind, Played, Read, SceneError } from "../../cores/kind.js";
+import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import { bandShape, type Laid, laidOf } from "./bands.js";
 import { byPieces, type Copy, holds, isCopy } from "./copies.js";
 import { type Figure, figuresOf } from "./count.js";
@@ -24,38 +27,58 @@ import {
   readScene,
   type Scene as SceneRead,
 } from "./scene.js";
+import {
+  byCodeUnits,
+  inOrder,
+  rowOf,
+  type Sticks,
+  squaresOf,
+  sticksDrawing,
+  tallyOf,
+} from "./sticks.js";
+
+/** What a goal counts on a scene of sticks: the count, and the witness that shows it. */
+export interface StickCount {
+  readonly value: number;
+  readonly witness: { readonly [member: string]: Json };
+}
 
 /**
  * A scene of dots as the kind reads it, with what its goal counts: the figures of a drawing, or
- * the bands that are the shape asked, by their IDs in the scene's order; each null with no goal
- * and where the goal counts the other.
+ * the bands that are the shape asked, by their IDs in the scene's order, or the count of a scene
+ * of sticks with its witness; each null with no goal and where the goal counts another.
  */
 export type Scene = SceneRead & {
   readonly figures: readonly Figure[] | null;
   readonly counted: readonly string[] | null;
+  readonly stickCount: StickCount | null;
 };
 
 /**
  * The pieces shaded, by their numbers, ascending, where the scene plays pick; the copies kept, in
  * their order, where it plays keep; the bands checked, by their IDs in the scene's order, where it
- * plays check; and the number of the box chosen, or null, where it plays choose.
+ * plays check; the places a stick was laid on, by their names in the order of their code units,
+ * where it plays lay; and the number of the box chosen, or null, where it plays choose.
  */
 export type State = {
   readonly picked?: readonly number[];
   readonly kept?: readonly Copy[];
   readonly checked?: readonly string[];
+  readonly laid?: readonly string[];
   readonly chosen?: number | null;
 };
 
 /**
  * A tap on a piece, by its number; a tap on the empty copy; a tap on a copy, by its pieces as the
- * state holds them; bands checked, by their IDs; a tap on a number of the box.
+ * state holds them; bands checked, by their IDs; a tap on an empty place, by its name; a tap on a
+ * number of the box.
  */
 export type Move =
   | { readonly pick: number }
   | { readonly keep: { readonly [member: string]: never } }
   | { readonly drop: Copy }
   | { readonly check: readonly string[] }
+  | { readonly lay: string }
   | { readonly choose: number };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
@@ -107,6 +130,24 @@ export function checkedOf(scene: Scene, state: State): string[] {
   return scene.plays.has("check") && Array.isArray(value) ? bandsOf(scene, value) : [];
 }
 
+/**
+ * The places a state holds a stick laid on, by their names in the order of their code units. From
+ * outside the kind, what is no empty place of the scene counts as none, and a place twice once.
+ */
+export function laidPlaces(scene: Scene, state: State): string[] {
+  const value: unknown = isObject(state) ? state.laid : undefined;
+  if (scene.sticks === null || !scene.plays.has("lay") || !Array.isArray(value)) return [];
+  return scene.sticks.empty.filter((place) => value.includes(place)).sort(byCodeUnits);
+}
+
+/**
+ * The places that hold a stick at a state of a scene of sticks: the scene's, in its order, then
+ * those laid; none on any other scene.
+ */
+export function lyingAt(scene: Scene, state: State): string[] {
+  return scene.sticks === null ? [] : [...scene.sticks.lying, ...laidPlaces(scene, state)];
+}
+
 /** The number a state holds chosen; one the box lacks counts as none. */
 export function chosenOf(scene: Scene, state: State): number | null {
   const value: unknown = isObject(state) ? state.chosen : undefined;
@@ -130,6 +171,7 @@ interface Held {
   readonly picked: readonly number[];
   readonly kept: readonly Copy[];
   readonly checked: readonly string[];
+  readonly laid: readonly string[];
   readonly chosen: number | null;
 }
 
@@ -137,6 +179,7 @@ const heldOf = (scene: Scene, state: State): Held => ({
   picked: pickedOf(scene, state),
   kept: keptOf(scene, state),
   checked: checkedOf(scene, state),
+  laid: laidPlaces(scene, state),
   chosen: chosenOf(scene, state),
 });
 
@@ -146,13 +189,25 @@ function stateOf(scene: Scene, held: Held): State {
     ...(scene.plays.has("pick") ? { picked: held.picked } : {}),
     ...(scene.plays.has("keep") ? { kept: held.kept } : {}),
     ...(scene.plays.has("check") ? { checked: held.checked } : {}),
+    ...(scene.plays.has("lay") ? { laid: held.laid } : {}),
     ...(scene.plays.has("choose") ? { chosen: held.chosen } : {}),
   };
 }
 
-/** How many the goal counts, figures of the drawing or bands; null with no goal. */
+/** How many the goal counts, figures of the drawing, bands or sticks' own; null with no goal. */
 const countOf = (scene: Scene): number | null =>
-  scene.figures?.length ?? scene.counted?.length ?? null;
+  scene.figures?.length ?? scene.counted?.length ?? scene.stickCount?.value ?? null;
+
+/**
+ * Whether the sticks laid have grown the row the goal asks: one stick or more is laid, and the
+ * sticks that lie are those of a row of that many squares side by side and no other. A row the
+ * scene gives whole is met by the choice alone, never before a move.
+ */
+function rowGrown(scene: Scene, state: State): boolean {
+  const { goal } = scene;
+  if (goal?.of !== "sticks" || goal.row === null) return false;
+  return laidPlaces(scene, state).length > 0 && rowOf(lyingAt(scene, state)) === goal.row;
+}
 
 /** Whether the copies are every figure the goal counts and nothing else; never of a count of 0. */
 const everyFigure = (figures: readonly Figure[], kept: readonly Copy[]): boolean =>
@@ -200,6 +255,21 @@ function check(scene: Scene, held: Held, value: unknown): Played<State> {
   return { ok: true, state: stateOf(scene, { ...held, checked: again ? [] : bands }) };
 }
 
+/**
+ * A stick laid on an empty place of the scene, by the place's name: refused where a stick lies
+ * there, the scene's or one laid, and at what is no empty place of the scene.
+ */
+function lay(scene: Scene, held: Held, value: unknown): Played<State> {
+  // A scene plays lay on sticks alone, as it is read.
+  const { lying, empty } = scene.sticks as Sticks;
+  if (lying.includes(value as string) || held.laid.includes(value as string)) {
+    return refuse("taken");
+  }
+  if (!empty.includes(value as string)) return refuse("no-place");
+  const laid = [...held.laid, value as string].sort(byCodeUnits);
+  return { ok: true, state: stateOf(scene, { ...held, laid }) };
+}
+
 function play(scene: Scene, state: State, move: Move): Played<State> {
   const m: unknown = move;
   if (!isObject(m) || Object.keys(m).length !== 1) return refuse("not-a-move");
@@ -208,6 +278,7 @@ function play(scene: Scene, state: State, move: Move): Played<State> {
   if (!scene.plays.has(operation)) return refuse("op-not-in-scene");
   const held = heldOf(scene, state);
   const { picked, kept, chosen } = held;
+  if ("lay" in m) return lay(scene, held, m.lay);
   if ("pick" in m) {
     if (!isPiece(scene, m.pick)) return refuse("no-piece");
     return { ok: true, state: stateOf(scene, { ...held, picked: toggled(picked, m.pick) }) };
@@ -234,7 +305,7 @@ function play(scene: Scene, state: State, move: Move): Played<State> {
 }
 
 function asks(scene: Scene): Ask<State> {
-  const { figures, counted } = scene;
+  const { figures, counted, stickCount } = scene;
   if (figures !== null) {
     return {
       key: "value",
@@ -243,25 +314,76 @@ function asks(scene: Scene): Ask<State> {
     };
   }
   if (counted !== null) return { key: "value", value: counted.length, witness: { bands: counted } };
+  if (stickCount !== null) return { key: "value", ...stickCount };
   return { key: "fewest" };
 }
 
-/** What the goal counts, as the scene is read; undefined where the kind's limits do not hold it. */
+type Counted = Pick<Scene, "figures" | "counted" | "stickCount">;
+
+const nothing: Counted = { figures: null, counted: null, stickCount: null };
+
+/** What the kind's limits do not hold, said at the goal. */
+const pastLimits: SceneError = {
+  path: "/goal/count",
+  message: "a drawing whose sets of pieces the kind's limits hold, as the count reads each",
+};
+
+/**
+ * What a goal counts on a scene of sticks, read off the sticks the scene gives: the sticks that
+ * lie, in the order a child counts them; the sticks of the row asked, counted under each of its
+ * squares; or the squares whose every side lies, each by its cells. Undefined with its error
+ * added where the pieces the sticks cut are none the count of squares reads.
+ */
+function stickCountOf(
+  sticks: Sticks,
+  goal: NonNullable<SceneRead["goal"]>,
+  limit: number,
+  workLimit: number,
+  errors: SceneError[],
+): StickCount | undefined {
+  if (goal.of === "sticks") {
+    if (goal.row === null) return { value: sticks.lying.length, witness: inOrder(sticks.lying) };
+    const tally = tallyOf(goal.row);
+    return { value: tally[tally.length - 1] as number, witness: { tally } };
+  }
+  const drawing = sticksDrawing(sticks.lying, "/sticks", errors);
+  if (drawing === undefined) return undefined;
+  const squares = squaresOf(drawing, limit, workLimit);
+  if (squares === undefined) {
+    errors.push(pastLimits);
+    return undefined;
+  }
+  return { value: squares.length, witness: { squares } };
+}
+
+/**
+ * What the goal counts, as the scene is read; undefined with its error added where the kind's
+ * limits do not hold the count, or the sticks cut pieces it does not read.
+ */
 function countedOf(
   scene: SceneRead,
   limit: number,
   workLimit: number,
-): Pick<Scene, "figures" | "counted"> | undefined {
+  errors: SceneError[],
+): Counted | undefined {
   const { goal } = scene;
-  if (goal === null) return { figures: null, counted: null };
-  if (scene.lattice !== null) {
-    const counted = scene.bands
-      .filter((band) => bandShape(band) === goal.of)
-      .map((band) => band.id);
-    return { figures: null, counted };
+  if (goal === null) return nothing;
+  if (scene.sticks !== null) {
+    const stickCount = stickCountOf(scene.sticks, goal, limit, workLimit, errors);
+    return stickCount === undefined ? undefined : { ...nothing, stickCount };
   }
-  const figures = figuresOf(scene.drawing, goal.of, limit, workLimit);
-  return figures === undefined ? undefined : { figures, counted: null };
+  // A scene with no sticks counts none, as it is read.
+  const of = goal.of as Exclude<typeof goal.of, "sticks">;
+  if (scene.lattice !== null) {
+    const counted = scene.bands.filter((band) => bandShape(band) === of).map((band) => band.id);
+    return { ...nothing, counted };
+  }
+  const figures = figuresOf(scene.drawing, of, limit, workLimit);
+  if (figures === undefined) {
+    errors.push(pastLimits);
+    return undefined;
+  }
+  return { ...nothing, figures };
 }
 
 /**
@@ -271,8 +393,9 @@ function countedOf(
  * a pick of no piece of the drawing, no-piece; a copy kept of no piece shaded, none-picked, or of
  * the pieces of a copy kept already, kept; a copy let go that the state does not hold, no-copy;
  * bands checked that are no list of one or more, or name one twice, not-a-move, or name what is
- * no band of the scene, no-band; and a choice of a number the box lacks, not-in-box. A piece
- * picked again is let go, and so are the number chosen and the very bands checked.
+ * no band of the scene, no-band; a stick laid where one lies, taken, or on what is no empty place
+ * of the scene, no-place; and a choice of a number the box lacks, not-in-box. A piece picked
+ * again is let go, and so are the number chosen and the very bands checked; a stick laid stays.
  */
 export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -283,13 +406,9 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
       const read = readScene(input);
       if (!read.ok) return read;
       const refused = (error: SceneError): Read<Scene> => ({ ok: false, errors: [error] });
-      const counted = countedOf(read.scene, limit, workLimit);
-      if (counted === undefined) {
-        return refused({
-          path: "/goal/count",
-          message: "a drawing whose sets of pieces the kind's limits hold, as the count reads each",
-        });
-      }
+      const errors: SceneError[] = [];
+      const counted = countedOf(read.scene, limit, workLimit, errors);
+      if (counted === undefined) return { ok: false, errors };
       const scene: Scene = { ...read.scene, ...counted };
       const count = countOf(scene);
       if (count !== null && scene.box.length > 0 && count > maxNumber) {
@@ -306,20 +425,28 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
     },
 
     start: (scene: Scene): State =>
-      stateOf(scene, { picked: [], kept: [], checked: [], chosen: null }),
+      stateOf(scene, { picked: [], kept: [], checked: [], laid: [], chosen: null }),
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play,
 
     // Each piece in the order of the numbers; the copy of the next figure of the count in order,
-    // where the pieces shaded are it; then each number of the box in its order. No copy is let go,
-    // and no band is checked: a check lays what the bands are and brings no state to the goal.
+    // where the pieces shaded are it; each empty place with no stick laid, in the order of the
+    // names' code units; then each number of the box in its order. No copy is let go, and no band
+    // is checked: a check lays what the bands are and brings no state to the goal.
     moves(scene: Scene, state: State): readonly Move[] {
+      const laid = laidPlaces(scene, state);
       return [
         ...(scene.plays.has("pick")
           ? scene.drawing.pieces.map((piece): Move => ({ pick: piece.number }))
           : []),
         ...(keepsNext(scene, state) ? [{ keep: {} } as Move] : []),
+        ...(scene.plays.has("lay") && scene.sticks !== null
+          ? scene.sticks.empty
+              .filter((place) => !laid.includes(place))
+              .sort(byCodeUnits)
+              .map((place): Move => ({ lay: place }))
+          : []),
         ...(scene.plays.has("choose") ? scene.box.map((number): Move => ({ choose: number })) : []),
       ];
     },
@@ -331,7 +458,8 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
       if (count === null) return false;
       return (
         chosenOf(scene, state) === count ||
-        (scene.figures !== null && everyFigure(scene.figures, keptOf(scene, state)))
+        (scene.figures !== null && everyFigure(scene.figures, keptOf(scene, state))) ||
+        rowGrown(scene, state)
       );
     },
 

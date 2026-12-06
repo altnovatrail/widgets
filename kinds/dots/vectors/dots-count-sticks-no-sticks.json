@@ -1,0 +1,25 @@
+{
+  "description": "A count of sticks on a sheet of squared paper, which has none: refused at what is counted, by the schema too.",
+  "scene": {
+    "paper": {
+      "across": 2,
+      "down": 1
+    },
+    "goal": {
+      "count": {
+        "of": "sticks"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/count/of",
+        "message": "the scene's sticks, which a lattice holds"
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "description": "The task matchsticks-outer-stick-gone: a big square of four small ones with the top stick of the top left square taken away. That square is open, and the big square has lost a side too: 3, the three small squares left.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 3
+    },
+    "sticks": [
+      "1.0-2.0",
+      "0.1-1.1",
+      "1.1-2.1",
+      "0.2-1.2",
+      "1.2-2.2",
+      "0.0-0.1",
+      "0.1-0.2",
+      "1.0-1.1",
+      "1.1-1.2",
+      "2.0-2.1",
+      "2.1-2.2"
+    ],
+    "empty": ["0.0-1.0"],
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    },
+    "box": [3, 4, 5, 11, 12],
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "chosen": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "chosen": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "squares": [["cell-0.1"], ["cell-1.0"], ["cell-1.1"]]
+    }
+  }
+}

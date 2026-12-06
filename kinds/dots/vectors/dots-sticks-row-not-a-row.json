@@ -1,0 +1,41 @@
+{
+  "description": "A row asked of sticks that are no row of squares side by side: the tee, whose fourth square lies under the row. The schema takes the scene; the kind refuses it at the row, since the row asked grows from the picture.",
+  "scene": {
+    "lattice": {
+      "across": 4,
+      "down": 3
+    },
+    "sticks": [
+      "0.0-1.0",
+      "1.0-2.0",
+      "2.0-3.0",
+      "0.1-1.1",
+      "1.1-2.1",
+      "2.1-3.1",
+      "1.2-2.2",
+      "0.0-0.1",
+      "1.0-1.1",
+      "1.1-1.2",
+      "2.0-2.1",
+      "2.1-2.2",
+      "3.0-3.1"
+    ],
+    "goal": {
+      "count": {
+        "of": "sticks",
+        "row": 5
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/count/row",
+        "message": "the scene's sticks as a row of 1 to 5 squares side by side, which the row asked grows from"
+      }
+    ]
+  }
+}

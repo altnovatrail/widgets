@@ -1,0 +1,65 @@
+{
+  "description": "The task matchsticks-one-square-to-five: the picture is one square, and the question a row of five. The key is the sticks of the row asked, 16, counted under each square — 4, 7, 10, 13, 16 —, read off the goal with no search; the scene has no room to lay the row, so the choice alone meets it. The choice of 4, the square in the picture, and of 20, four for each square, do not.",
+  "scene": {
+    "lattice": {
+      "across": 2,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "0.1-1.1", "0.0-0.1", "1.0-1.1"],
+    "goal": {
+      "count": {
+        "of": "sticks",
+        "row": 5
+      }
+    },
+    "box": [4, 13, 15, 16, 20],
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 20
+        },
+        "state": {
+          "chosen": 20
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 16
+        },
+        "state": {
+          "chosen": 16
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "tally": [4, 7, 10, 13, 16]
+    }
+  }
+}

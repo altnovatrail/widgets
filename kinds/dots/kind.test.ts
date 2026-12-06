@@ -138,6 +138,17 @@ const fork = {
 // The fork with Pip's box under it, as a task of bands lays its key and traps.
 const boxed = { ...fork, box: [1, 2, 3], operations: { check: {}, choose: {} } };
 
+// The key of the lesson on matchstick shapes: two squares of sticks side by side on a lattice of
+// points, the places of two more empty.
+const sticks = {
+  lattice: { across: 5, down: 2 },
+  sticks: ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "0.0-0.1", "1.0-1.1", "2.0-2.1"],
+  empty: ["2.0-3.0", "3.0-4.0", "2.1-3.1", "3.1-4.1", "3.0-3.1", "4.0-4.1"],
+  box: [10, 12, 13, 16],
+  operations: { lay: {} },
+  goal: { count: { of: "sticks", row: 4 } },
+};
+
 // The moves that keep a copy of the pieces, from a state with nothing shaded.
 const copy = (...pieces: number[]): Move[] => [...pieces.map((pick) => ({ pick })), { keep: {} }];
 
@@ -255,8 +266,8 @@ describe("the reading", () => {
     expect(errorsOf({ ...key, more: 1 })).toEqual([
       { path: "/more", message: "no member of this name is allowed here" },
     ]);
-    expect(errorsOf({ ...key, box: [6, 13] })).toEqual([
-      { path: "/box/1", message: "a whole number from 0 to 12" },
+    expect(errorsOf({ ...key, box: [6, 21] })).toEqual([
+      { path: "/box/1", message: "a whole number from 0 to 20" },
     ]);
     expect(errorsOf({ ...key, box: [1, 2, 3, 4, 5, 6, 7] })).toEqual([
       { path: "/box", message: "an array of 2 to 6 items" },
@@ -298,8 +309,24 @@ describe("the reading", () => {
       { path: "/lines", message: beside },
       { path: "/paper", message: beside },
     ]);
+    // A lattice that says neither bands nor sticks is told that, and nothing of either alone.
     expect(errorsOf(without(fork, "bands"))).toEqual([
-      { path: "", message: 'the member "bands" is missing' },
+      { path: "", message: 'the member "bands" or "sticks" is missing' },
+    ]);
+    expect(
+      errorsOf({
+        lattice: fork.lattice,
+        paper: greenStrip.paper,
+        operations: { pick: {}, check: {}, lay: {} },
+        goal: { count: { of: "sticks" } },
+      }),
+    ).toEqual([
+      { path: "/paper", message: "no member beside a lattice and its bands or sticks" },
+      { path: "", message: 'the member "bands" or "sticks" is missing' },
+      {
+        path: "/operations/pick",
+        message: "the pieces of a drawing or of a sheet of paper: a scene on a lattice has none",
+      },
     ]);
     expect(errorsOf({ ...without(fork, "lattice"), paper: greenStrip.paper })).toEqual([
       { path: "/paper", message: beside },
@@ -358,20 +385,17 @@ describe("the reading", () => {
     expect(errorsOf({ ...key, box: [3, 5, 7] })).toEqual([
       { path: "/box", message: "a box that holds the count" },
     ]);
-    // Three cells by three hold 14 squares, more than a box may: no box is right beside them.
-    const nine = {
-      points: Object.fromEntries(
-        [0, 1, 2, 3].flatMap((j) => [0, 1, 2, 3].map((i) => [`${"ABCD"[j]}${i}`, [i, j]])),
-      ),
-      lines: [0, 1, 2, 3].flatMap((k) => [
-        [0, 1, 2, 3].map((i) => `${"ABCD"[k]}${i}`),
-        [0, 1, 2, 3].map((j) => `${"ABCD"[j]}${k}`),
-      ]),
-      goal: { count: { of: "square" } },
+    // A triangle cut in six from its top holds 21 triangles, more than a box may: no box is right
+    // beside them.
+    const base = ["A", "B", "C", "D", "E", "F", "G"];
+    const fan = {
+      points: { T: [6, 0], ...Object.fromEntries(base.map((name, i) => [name, [2 * i, 9]])) },
+      lines: [...base.map((name) => ["T", name]), base],
+      goal: { count: { of: "triangle" } },
     };
-    expect(read(nine).figures).toHaveLength(14);
-    expect(errorsOf({ ...nine, box: [9, 12] })).toEqual([
-      { path: "/box", message: "no box beside a count past 12, the greatest number a box holds" },
+    expect(read(fan).figures).toHaveLength(21);
+    expect(errorsOf({ ...fan, box: [9, 20] })).toEqual([
+      { path: "/box", message: "no box beside a count past 20, the greatest number a box holds" },
     ]);
     expect(errorsOf({ ...strip(13), goal: { count: { of: "square" } } })).toEqual([
       {
@@ -1083,6 +1107,95 @@ describe("the schema", () => {
       false,
     ],
     ["a box that lacks the bands' count", { ...boxed, box: [1, 3] }, true, false],
+    ["the key of the lesson on sticks", sticks, true, true],
+    ["sticks alone", { lattice: sticks.lattice, sticks: sticks.sticks }, true, true],
+    ["sticks laid beside a choice", { ...sticks, operations: { lay: {}, choose: {} } }, true, true],
+    [
+      "squares of sticks",
+      { ...sticks, box: [2, 3], goal: { count: { of: "square" } } },
+      true,
+      true,
+    ],
+    ["sticks counted", { ...sticks, box: [7, 8], goal: { count: { of: "sticks" } } }, true, true],
+    ["sticks with no lattice", without(sticks, "lattice"), false, false],
+    ["empty places with no sticks", without(sticks, "sticks"), false, false],
+    ["no stick", { ...sticks, sticks: [] }, false, false],
+    ["no empty place", { ...sticks, empty: [] }, false, false],
+    [
+      "sticks on a lattice that says a look",
+      { ...sticks, lattice: { ...sticks.lattice, look: "dots" } },
+      false,
+      false,
+    ],
+    ["sticks beside bands", { ...fork, sticks: ["0.0-1.0"] }, false, false],
+    ["empty places beside bands", { ...fork, empty: ["0.0-1.0"] }, false, false],
+    [
+      "sticks beside points and lines",
+      { ...line, lattice: sticks.lattice, sticks: sticks.sticks },
+      false,
+      false,
+    ],
+    [
+      "sticks beside a sheet",
+      { ...greenStrip, lattice: sticks.lattice, sticks: sticks.sticks },
+      false,
+      false,
+    ],
+    ["a place of another form", { ...sticks, sticks: ["0.0-1.0", "a.0-b.0"] }, false, false],
+    ["a place of a number", { ...sticks, sticks: ["0.0-1.0", 1] }, false, false],
+    ["a stick twice", { ...sticks, sticks: [...sticks.sticks, "0.0-1.0"] }, false, false],
+    ["a stick laid with no empty place", without(sticks, "empty"), false, false],
+    ["a stick laid on a drawing", { ...key, operations: { lay: {} } }, false, false],
+    ["a stick laid on bands", { ...fork, operations: { lay: {} } }, false, false],
+    ["pieces shaded on sticks", { ...sticks, operations: { pick: {} } }, false, false],
+    ["bands checked on sticks", { ...sticks, operations: { check: {} } }, false, false],
+    ["triangles of sticks", { ...sticks, goal: { count: { of: "triangle" } } }, false, false],
+    [
+      "sticks counted in bands",
+      { ...sticks, goal: { count: { of: "sticks", in: "bands" } } },
+      false,
+      false,
+    ],
+    [
+      "a row of squares counted",
+      { ...sticks, goal: { count: { of: "square", row: 4 } } },
+      false,
+      false,
+    ],
+    ["a row of no square", { ...sticks, goal: { count: { of: "sticks", row: 0 } } }, false, false],
+    ["a row of 13", { ...sticks, goal: { count: { of: "sticks", row: 13 } } }, false, false],
+    ["sticks counted on a drawing", { ...key, goal: { count: { of: "sticks" } } }, false, false],
+    [
+      "sticks counted on bands",
+      { ...fork, goal: { count: { of: "sticks", in: "bands" } } },
+      false,
+      false,
+    ],
+    [
+      "a stick past the lattice",
+      { lattice: sticks.lattice, sticks: ["3.0-4.0", "4.0-5.0"] },
+      true,
+      false,
+    ],
+    [
+      "a stick between points that are no neighbours",
+      { ...sticks, sticks: [...sticks.sticks, "2.0-4.0"] },
+      true,
+      false,
+    ],
+    [
+      "an empty place where a stick lies",
+      { ...sticks, empty: [...sticks.empty, "0.0-1.0"] },
+      true,
+      false,
+    ],
+    [
+      "a row asked of a longer row",
+      { ...sticks, box: [4, 7], goal: { count: { of: "sticks", row: 1 } } },
+      true,
+      false,
+    ],
+    ["a box that lacks the sticks' count", { ...sticks, box: [10, 12] }, true, false],
     ["copies with no pick", { ...key, operations: { keep: {}, choose: {} } }, false, false],
     ["a sheet beside points and lines", { ...key, paper: greenStrip.paper }, false, false],
     ["a sheet beside points", { points: key.points, ...greenStrip }, false, false],
@@ -1123,7 +1236,7 @@ describe("the schema", () => {
     ["a line of a point twice", { ...line, lines: [["A", "B", "A"]] }, false, false],
     ["a box of one number", { ...key, box: [6] }, false, false],
     ["a box of seven", { ...key, box: [0, 1, 2, 3, 4, 5, 6] }, false, false],
-    ["a number of 13", { ...key, box: [6, 13] }, false, false],
+    ["a number of 21", { ...key, box: [6, 21] }, false, false],
     ["a number twice", { ...key, box: [6, 6, 3] }, false, false],
     ["an operation of another name", { ...key, operations: { shade: {} } }, false, false],
     ["an operation's parameter", { ...key, operations: { pick: { size: 2 } } }, false, false],
@@ -1158,12 +1271,14 @@ describe("the schema", () => {
       { pick: 1 },
       { pick: 24 },
       { choose: 0 },
-      { choose: 12 },
+      { choose: 20 },
       { keep: {} },
       { drop: [1] },
       { drop: [1, 2, 24] },
       { check: ["a"] },
       { check: ["a", "top-left", "b2"] },
+      { lay: "2.0-3.0" },
+      { lay: "11.12-12.12" },
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
@@ -1171,7 +1286,7 @@ describe("the schema", () => {
       { pick: 0 },
       { pick: 25 },
       { pick: "1" },
-      { choose: 13 },
+      { choose: 21 },
       { choose: null },
       { pick: 1, choose: 6 },
       { pick: 1, more: 1 },
@@ -1189,6 +1304,12 @@ describe("the schema", () => {
       { check: [1] },
       { check: ["a", "b", "c", "d", "e", "f", "g"] },
       { check: ["a"], choose: 2 },
+      { lay: 3 },
+      { lay: "2.0" },
+      { lay: "13.0-14.0" },
+      { lay: { at: "2.0-3.0" } },
+      { lay: ["2.0-3.0"] },
+      { lay: "2.0-3.0", choose: 13 },
       { shade: 1 },
       {},
     ]) {
@@ -1204,6 +1325,8 @@ describe("the schema", () => {
       { picked: [2], kept: [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]], chosen: null },
       { checked: [] },
       { checked: ["a", "c"], chosen: 2 },
+      { laid: [] },
+      { laid: ["2.0-3.0", "3.0-3.1"], chosen: 13 },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
@@ -1211,7 +1334,7 @@ describe("the schema", () => {
       { picked: [0] },
       { picked: [1, 1] },
       { picked: 1 },
-      { chosen: 13 },
+      { chosen: 21 },
       { chosen: "6" },
       { kept: [1] },
       { kept: [[]] },
@@ -1221,6 +1344,10 @@ describe("the schema", () => {
       { checked: ["a", "a"] },
       { checked: [1] },
       { checked: ["A"] },
+      { laid: "2.0-3.0" },
+      { laid: ["2.0-3.0", "2.0-3.0"] },
+      { laid: [1] },
+      { laid: ["2.0"] },
       { picked: [], chosen: null, more: 1 },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);

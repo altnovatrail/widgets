@@ -1,0 +1,38 @@
+{
+  "description": "Sticks beside another way to draw: beside points and lines or a sheet of paper each of those is refused at its place, by the schema too.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "0.0-0.1", "1.0-1.1", "2.0-2.1"],
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0]
+    },
+    "lines": [["A", "B"]],
+    "paper": {
+      "across": 2,
+      "down": 1
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points",
+        "message": "no member beside a lattice and its sticks"
+      },
+      {
+        "path": "/lines",
+        "message": "no member beside a lattice and its sticks"
+      },
+      {
+        "path": "/paper",
+        "message": "no member beside a lattice and its sticks"
+      }
+    ]
+  }
+}

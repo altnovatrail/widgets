@@ -1,0 +1,47 @@
+{
+  "description": "A row asked that the scene gives whole: two squares, and the sticks of a row of two. The key is 7, and the scene as given meets nothing: a row is met by sticks laid, never before a move, so the choice alone meets this one.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "0.0-0.1", "1.0-1.1", "2.0-2.1"],
+    "box": [6, 7, 8],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "sticks",
+        "row": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "chosen": 7
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "tally": [4, 7]
+    }
+  }
+}

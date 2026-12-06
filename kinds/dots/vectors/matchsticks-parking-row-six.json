@@ -1,0 +1,70 @@
+{
+  "description": "The task matchsticks-parking-row-six: the picture is a row of four squares, and the question a row of six: 19 sticks, three more for each square past the first. The choice of 13, the sticks in the picture, does not meet the goal.",
+  "scene": {
+    "lattice": {
+      "across": 5,
+      "down": 2
+    },
+    "sticks": [
+      "0.0-1.0",
+      "1.0-2.0",
+      "2.0-3.0",
+      "3.0-4.0",
+      "0.1-1.1",
+      "1.1-2.1",
+      "2.1-3.1",
+      "3.1-4.1",
+      "0.0-0.1",
+      "1.0-1.1",
+      "2.0-2.1",
+      "3.0-3.1",
+      "4.0-4.1"
+    ],
+    "goal": {
+      "count": {
+        "of": "sticks",
+        "row": 6
+      }
+    },
+    "box": [12, 13, 16, 18, 19],
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 13
+        },
+        "state": {
+          "chosen": 13
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 19
+        },
+        "state": {
+          "chosen": 19
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 19,
+    "asks": "value",
+    "witness": {
+      "tally": [4, 7, 10, 13, 16, 19]
+    }
+  }
+}

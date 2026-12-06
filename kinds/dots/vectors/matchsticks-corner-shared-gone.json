@@ -1,0 +1,102 @@
+{
+  "description": "The task matchsticks-corner-shared-gone: the corner of three squares with the stick between the two bottom squares taken away, its place empty. The place was a side of both, so only the top square is whole: 1. A stick laid back on the empty place changes no key: the count is of the sticks the scene gives, and the choice of 1 meets the goal with three squares lying.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 3
+    },
+    "sticks": [
+      "0.0-1.0",
+      "0.1-1.1",
+      "1.1-2.1",
+      "0.2-1.2",
+      "1.2-2.2",
+      "0.0-0.1",
+      "0.1-0.2",
+      "1.0-1.1",
+      "2.1-2.2"
+    ],
+    "empty": ["1.1-1.2"],
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    },
+    "box": [0, 1, 2, 3, 9],
+    "operations": {
+      "lay": {},
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "laid": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "laid": [],
+          "chosen": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "laid": [],
+          "chosen": 1
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": "1.1-1.2"
+        },
+        "state": {
+          "laid": ["1.1-1.2"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "laid": ["1.1-1.2"],
+          "chosen": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "laid": ["1.1-1.2"],
+          "chosen": 1
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "squares": [["cell-0.0"]]
+    }
+  }
+}

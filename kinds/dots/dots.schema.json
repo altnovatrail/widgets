@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.2/dots.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.3/dots.schema.json",
   "title": "A scene of the widget kind dots",
-  "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it; Pip's box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, or how many of the bands are one. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides; Pip's box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\", a stick or an empty place its name, \"<x>.<y>-<x>.<y>\", and a cell among sticks \"cell-<x>.<y>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "points": {
@@ -86,23 +86,23 @@
       "unevaluatedProperties": false
     },
     "lattice": {
-      "description": "A lattice of pegs, or of the dots of dot paper, in place of the points and the lines, with the bands on it. A peg is [x, y], from 0 at the left and at the top.",
+      "description": "A lattice in place of the points and the lines: of pegs, or of the dots of dot paper, with the bands on it, or of points with sticks on its sides. A peg is [x, y], from 0 at the left and at the top; a point of sticks is \"x.y\", counted the same.",
       "type": "object",
       "properties": {
         "across": {
-          "description": "How many pegs the lattice is across.",
+          "description": "How many pegs or points the lattice is across.",
           "type": "integer",
           "minimum": 2,
           "maximum": 13
         },
         "down": {
-          "description": "How many pegs the lattice is down.",
+          "description": "How many pegs or points the lattice is down.",
           "type": "integer",
           "minimum": 2,
           "maximum": 13
         },
         "look": {
-          "description": "How it looks: pegs with rubber bands round them, or dot paper with shapes drawn on it.",
+          "description": "How a lattice of bands looks, which says it: pegs with rubber bands round them, or dot paper with shapes drawn on it. A lattice of sticks says none: the sticks alone are drawn.",
           "enum": [
             "pegs",
             "dots"
@@ -111,10 +111,31 @@
       },
       "required": [
         "across",
-        "down",
-        "look"
+        "down"
       ],
       "unevaluatedProperties": false
+    },
+    "sticks": {
+      "description": "The sticks on the sides of the lattice as the scene is given, each one step long, by its place: its two neighbouring points, the one nearer the top left first, \"2.0-2.1\". A stick or an empty place is the part of that name, and a cell the part \"cell-<x>.<y>\" by its top left point.",
+      "type": "array",
+      "items": {
+        "description": "A place.",
+        "$ref": "#/$defs/place"
+      },
+      "minItems": 1,
+      "maxItems": 312,
+      "uniqueItems": true
+    },
+    "empty": {
+      "description": "The empty places, drawn dashed: where a stick was taken away, or room for a row that grows. None holds a stick as the scene is given. None where left out.",
+      "type": "array",
+      "items": {
+        "description": "A place.",
+        "$ref": "#/$defs/place"
+      },
+      "minItems": 1,
+      "maxItems": 312,
+      "uniqueItems": true
     },
     "bands": {
       "description": "The bands on the lattice, in the order the scene shows them, each of an ID and a colour of its own. No band touches or crosses itself or another, and none lies inside another.",
@@ -199,6 +220,11 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "lay": {
+          "description": "A tap on an empty place lays a stick there, which stays; the scene has empty places; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
         "choose": {
           "description": "A tap on a number of Pip's box chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
           "type": "object",
@@ -208,23 +234,30 @@
       "unevaluatedProperties": false
     },
     "goal": {
-      "description": "The goal: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too; or, on a scene of bands, how many of the bands are the shape. A state meets it where the number chosen is the count, or where the copies kept are every figure of the shape and nothing else.",
+      "description": "The goal: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle or one square, a square on its corner too; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since. A state meets it where the number chosen is the count, where the copies kept are every figure of the shape and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other.",
       "type": "object",
       "properties": {
         "count": {
-          "description": "The figures to count.",
+          "description": "What to count.",
           "type": "object",
           "properties": {
             "of": {
-              "description": "Their shape.",
+              "description": "Figures of a shape, a triangle never on a scene of sticks; or sticks, on a scene of sticks alone.",
               "enum": [
                 "triangle",
-                "square"
+                "square",
+                "sticks"
               ]
             },
             "in": {
               "description": "Where they are counted, on a scene of bands, which names it: among the bands, each a figure by its corners.",
               "const": "bands"
+            },
+            "row": {
+              "description": "With a count of sticks: how many squares side by side the row has whose sticks are counted, 3 for each square and 1 more, in place of the sticks that lie. The scene's sticks are such a row, of one square or more and of no more than asked.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
             }
           },
           "required": [
@@ -245,11 +278,14 @@
     "lines": [
       "points"
     ],
-    "lattice": [
-      "bands"
-    ],
     "bands": [
       "lattice"
+    ],
+    "sticks": [
+      "lattice"
+    ],
+    "empty": [
+      "sticks"
     ]
   },
   "oneOf": [
@@ -276,7 +312,7 @@
       ]
     },
     {
-      "description": "Bands on a lattice.",
+      "description": "Bands or sticks on a lattice.",
       "properties": {
         "lattice": {
           "description": "The member lattice."
@@ -289,9 +325,145 @@
   ],
   "allOf": [
     {
-      "description": "The operation pick needs the pieces of a drawing or of a sheet: a scene of bands has none.",
+      "description": "A lattice holds bands or sticks.",
       "not": {
-        "description": "The operation pick on a scene of bands.",
+        "description": "A lattice with neither.",
+        "properties": {
+          "lattice": {
+            "description": "The member lattice."
+          }
+        },
+        "required": [
+          "lattice"
+        ],
+        "allOf": [
+          {
+            "description": "No bands.",
+            "not": {
+              "description": "The member bands.",
+              "properties": {
+                "bands": {
+                  "description": "The member bands."
+                }
+              },
+              "required": [
+                "bands"
+              ]
+            }
+          },
+          {
+            "description": "No sticks.",
+            "not": {
+              "description": "The member sticks.",
+              "properties": {
+                "sticks": {
+                  "description": "The member sticks."
+                }
+              },
+              "required": [
+                "sticks"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "Bands and sticks stand on no one lattice.",
+      "not": {
+        "description": "Bands beside sticks.",
+        "properties": {
+          "bands": {
+            "description": "The member bands."
+          },
+          "sticks": {
+            "description": "The member sticks."
+          }
+        },
+        "required": [
+          "bands",
+          "sticks"
+        ]
+      }
+    },
+    {
+      "description": "A lattice of bands says how it looks.",
+      "not": {
+        "description": "Bands on a lattice with no look.",
+        "properties": {
+          "bands": {
+            "description": "The member bands."
+          },
+          "lattice": {
+            "description": "A lattice with no look.",
+            "properties": {
+              "across": {
+                "description": "The member across."
+              },
+              "down": {
+                "description": "The member down."
+              },
+              "look": {
+                "description": "The member look."
+              }
+            },
+            "unevaluatedProperties": false,
+            "not": {
+              "description": "The member look.",
+              "properties": {
+                "look": {
+                  "description": "The member look."
+                }
+              },
+              "required": [
+                "look"
+              ]
+            }
+          }
+        },
+        "required": [
+          "bands",
+          "lattice"
+        ]
+      }
+    },
+    {
+      "description": "A lattice of sticks says no look.",
+      "not": {
+        "description": "Sticks on a lattice with a look.",
+        "properties": {
+          "sticks": {
+            "description": "The member sticks."
+          },
+          "lattice": {
+            "description": "A lattice with a look.",
+            "properties": {
+              "across": {
+                "description": "The member across."
+              },
+              "down": {
+                "description": "The member down."
+              },
+              "look": {
+                "description": "The member look."
+              }
+            },
+            "unevaluatedProperties": false,
+            "required": [
+              "look"
+            ]
+          }
+        },
+        "required": [
+          "sticks",
+          "lattice"
+        ]
+      }
+    },
+    {
+      "description": "The operation pick needs the pieces of a drawing or of a sheet: a scene on a lattice has none.",
+      "not": {
+        "description": "The operation pick on a lattice.",
         "properties": {
           "lattice": {
             "description": "The member lattice."
@@ -307,6 +479,9 @@
               },
               "check": {
                 "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
               },
               "choose": {
                 "description": "The operation choose."
@@ -340,6 +515,9 @@
               },
               "check": {
                 "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
               },
               "choose": {
                 "description": "The operation choose."
@@ -384,6 +562,9 @@
               "check": {
                 "description": "The operation check."
               },
+              "lay": {
+                "description": "The operation lay."
+              },
               "choose": {
                 "description": "The operation choose."
               }
@@ -398,14 +579,60 @@
           "operations"
         ],
         "not": {
-          "description": "The member lattice.",
+          "description": "The member bands.",
           "properties": {
-            "lattice": {
-              "description": "The member lattice."
+            "bands": {
+              "description": "The member bands."
             }
           },
           "required": [
-            "lattice"
+            "bands"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The operation lay needs the empty places, on one of which it lays a stick.",
+      "not": {
+        "description": "The operation lay without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, lay among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "lay"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member empty.",
+          "properties": {
+            "empty": {
+              "description": "The member empty."
+            }
+          },
+          "required": [
+            "empty"
           ]
         }
       }
@@ -426,6 +653,9 @@
               },
               "check": {
                 "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
               },
               "choose": {
                 "description": "The operation choose."
@@ -448,6 +678,9 @@
                   },
                   "in": {
                     "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
                   }
                 },
                 "unevaluatedProperties": false
@@ -470,8 +703,8 @@
       "not": {
         "description": "A count on a scene of bands that names no bands.",
         "properties": {
-          "lattice": {
-            "description": "The member lattice."
+          "bands": {
+            "description": "The member bands."
           },
           "goal": {
             "description": "The goal, a count.",
@@ -484,6 +717,9 @@
                   },
                   "in": {
                     "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
                   }
                 },
                 "unevaluatedProperties": false,
@@ -507,7 +743,7 @@
           }
         },
         "required": [
-          "lattice",
+          "bands",
           "goal"
         ]
       }
@@ -515,7 +751,7 @@
     {
       "description": "A goal counts in bands on a scene of bands alone.",
       "not": {
-        "description": "A count in bands on a scene with no lattice.",
+        "description": "A count in bands on a scene with no bands.",
         "properties": {
           "goal": {
             "description": "The goal, a count.",
@@ -528,6 +764,9 @@
                   },
                   "in": {
                     "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
                   }
                 },
                 "unevaluatedProperties": false,
@@ -546,16 +785,145 @@
           "goal"
         ],
         "not": {
-          "description": "The member lattice.",
+          "description": "The member bands.",
           "properties": {
-            "lattice": {
-              "description": "The member lattice."
+            "bands": {
+              "description": "The member bands."
             }
           },
           "required": [
-            "lattice"
+            "bands"
           ]
         }
+      }
+    },
+    {
+      "description": "Sticks are counted on a scene of sticks alone.",
+      "not": {
+        "description": "A count of sticks on a scene with none.",
+        "properties": {
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count of sticks.",
+                "properties": {
+                  "of": {
+                    "description": "Sticks.",
+                    "const": "sticks"
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member sticks.",
+          "properties": {
+            "sticks": {
+              "description": "The member sticks."
+            }
+          },
+          "required": [
+            "sticks"
+          ]
+        }
+      }
+    },
+    {
+      "description": "Sticks on the sides of a lattice make no triangle.",
+      "not": {
+        "description": "A count of triangles on a scene of sticks.",
+        "properties": {
+          "sticks": {
+            "description": "The member sticks."
+          },
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count of triangles.",
+                "properties": {
+                  "of": {
+                    "description": "Triangles.",
+                    "const": "triangle"
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "sticks",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "A row is of a count of sticks.",
+      "not": {
+        "description": "A row beside a count of figures.",
+        "properties": {
+          "goal": {
+            "description": "The goal, a count.",
+            "properties": {
+              "count": {
+                "description": "A count of figures with a row.",
+                "properties": {
+                  "of": {
+                    "description": "A figure's shape.",
+                    "enum": [
+                      "triangle",
+                      "square"
+                    ]
+                  },
+                  "in": {
+                    "description": "The member in."
+                  },
+                  "row": {
+                    "description": "The member row."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "required": [
+                  "row"
+                ]
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
       }
     },
     {
@@ -574,6 +942,9 @@
               },
               "check": {
                 "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
               },
               "choose": {
                 "description": "The operation choose."
@@ -610,10 +981,10 @@
       "pattern": "^[A-Z][0-9]{0,2}$"
     },
     "number": {
-      "description": "A number of Pip's box, from 0 to 12.",
+      "description": "A number of Pip's box, from 0 to 20.",
       "type": "integer",
       "minimum": 0,
-      "maximum": 12
+      "maximum": 20
     },
     "piece": {
       "description": "A piece of the drawing, by its number, from 1.",
@@ -627,6 +998,11 @@
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
       "maxLength": 12
     },
+    "place": {
+      "description": "A place of a stick: its two neighbouring points, each its steps across, a dot and its steps down, the one nearer the top left first, as \"2.0-2.1\".",
+      "type": "string",
+      "pattern": "^(0|[1-9]|1[0-2])\\.(0|[1-9]|1[0-2])-(0|[1-9]|1[0-2])\\.(0|[1-9]|1[0-2])$"
+    },
     "copy": {
       "description": "A copy: its pieces, by their numbers, ascending.",
       "type": "array",
@@ -639,7 +1015,7 @@
       "uniqueItems": true
     },
     "move": {
-      "description": "A tap on a piece, on the empty copy, on a copy kept, or on a number of the box; or bands checked.",
+      "description": "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a number of the box; or bands checked.",
       "oneOf": [
         {
           "description": "A tap on a piece: it is shaded, and a shaded one let go.",
@@ -702,6 +1078,19 @@
           ]
         },
         {
+          "description": "A tap on an empty place: a stick is laid there, and stays.",
+          "type": "object",
+          "properties": {
+            "lay": {
+              "description": "The place.",
+              "$ref": "#/$defs/place"
+            }
+          },
+          "required": [
+            "lay"
+          ]
+        },
+        {
           "description": "A tap on a number of the box: it is chosen, and the one chosen let go.",
           "type": "object",
           "properties": {
@@ -747,6 +1136,16 @@
             "$ref": "#/$defs/band"
           },
           "maxItems": 6,
+          "uniqueItems": true
+        },
+        "laid": {
+          "description": "On a scene that plays lay, the places a stick was laid on, by their names in the order of their UTF-16 code units; empty where none is.",
+          "type": "array",
+          "items": {
+            "description": "A place a stick was laid on.",
+            "$ref": "#/$defs/place"
+          },
+          "maxItems": 312,
           "uniqueItems": true
         },
         "chosen": {

@@ -1,0 +1,54 @@
+{
+  "description": "A scene of sticks against the schema: a lattice of one point down that says a look, a list of no stick, an empty place of a name that is no place and one named twice, a row of no square, and a member the scene does not name, each refused at its place.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 1,
+      "look": "pegs"
+    },
+    "sticks": [],
+    "empty": ["a-b", "0.0-1.0", "0.0-1.0"],
+    "goal": {
+      "count": {
+        "of": "sticks",
+        "row": 0
+      }
+    },
+    "more": 1
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/more",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/lattice/look",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/lattice/down",
+        "message": "a whole number from 2 to 13"
+      },
+      {
+        "path": "/sticks",
+        "message": "an array of 1 to 312 items"
+      },
+      {
+        "path": "/empty/0",
+        "message": "a place of the lattice: two neighbouring points, the one nearer the top left first, as \"2.0-2.1\""
+      },
+      {
+        "path": "/empty/2",
+        "message": "a place named once"
+      },
+      {
+        "path": "/goal/count/row",
+        "message": "a whole number from 1 to 12"
+      }
+    ]
+  }
+}

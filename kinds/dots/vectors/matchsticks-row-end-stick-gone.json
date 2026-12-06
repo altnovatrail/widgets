@@ -1,0 +1,66 @@
+{
+  "description": "The task matchsticks-row-end-stick-gone, a task of the lesson's own work: three squares in a row with the right side of the last one taken away: 2.",
+  "scene": {
+    "lattice": {
+      "across": 4,
+      "down": 2
+    },
+    "sticks": [
+      "0.0-1.0",
+      "1.0-2.0",
+      "2.0-3.0",
+      "0.1-1.1",
+      "1.1-2.1",
+      "2.1-3.1",
+      "0.0-0.1",
+      "1.0-1.1",
+      "2.0-2.1"
+    ],
+    "empty": ["3.0-3.1"],
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    },
+    "box": [1, 2, 3, 4, 9],
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "chosen": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "chosen": 2
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "squares": [["cell-0.0"], ["cell-1.0"]]
+    }
+  }
+}

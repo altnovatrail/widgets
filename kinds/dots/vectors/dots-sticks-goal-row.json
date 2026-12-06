@@ -1,0 +1,27 @@
+{
+  "description": "A row asked of a count of squares: a row is of a count of sticks; refused at the row, by the schema too.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "0.0-0.1", "1.0-1.1", "2.0-2.1"],
+    "goal": {
+      "count": {
+        "of": "square",
+        "row": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/count/row",
+        "message": "a count of sticks, whose row it is"
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "description": "Sticks the schema takes and the kind refuses: a place past the lattice's side, two points that are no neighbours, the farther point first, and an empty place where a stick lies; each refused at its place.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "2.0-3.0", "0.0-2.0", "1.0-0.0", "1.1-1.2"],
+    "empty": ["0.0-1.0", "0.0-0.1"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/sticks/1",
+        "message": "a place of the lattice: two neighbouring points, the one nearer the top left first, as \"2.0-2.1\""
+      },
+      {
+        "path": "/sticks/2",
+        "message": "a place of the lattice: two neighbouring points, the one nearer the top left first, as \"2.0-2.1\""
+      },
+      {
+        "path": "/sticks/3",
+        "message": "a place of the lattice: two neighbouring points, the one nearer the top left first, as \"2.0-2.1\""
+      },
+      {
+        "path": "/sticks/4",
+        "message": "a place of the lattice: two neighbouring points, the one nearer the top left first, as \"2.0-2.1\""
+      },
+      {
+        "path": "/empty/0",
+        "message": "a place with no stick: one lies there"
+      }
+    ]
+  }
+}

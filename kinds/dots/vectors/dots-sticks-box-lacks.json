@@ -1,0 +1,27 @@
+{
+  "description": "A box beside a count of sticks that lacks the count, 7: refused at the box.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "0.0-0.1", "1.0-1.1", "2.0-2.1"],
+    "box": [6, 8],
+    "goal": {
+      "count": {
+        "of": "sticks"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box that holds the count"
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "description": "The riddle of the lesson on matchstick shapes: a big square of four small ones, eleven sticks, the stick between the two top squares blown away and its place empty. Three squares are still whole: the two bottom ones and the big one, the witness's squares by their cells, the small before the big. The guess is a tap on a number of Pip's box: 4 does not meet the goal, 3 does, and 3 again lets it go.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 3
+    },
+    "sticks": [
+      "0.0-1.0",
+      "1.0-2.0",
+      "0.1-1.1",
+      "1.1-2.1",
+      "0.2-1.2",
+      "1.2-2.2",
+      "0.0-0.1",
+      "0.1-0.2",
+      "1.1-1.2",
+      "2.0-2.1",
+      "2.1-2.2"
+    ],
+    "empty": ["1.0-1.1"],
+    "box": [2, 3, 4, 5],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "chosen": 3
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "squares": [["cell-0.1"], ["cell-1.1"], ["cell-0.0", "cell-1.0", "cell-0.1", "cell-1.1"]]
+    }
+  }
+}
