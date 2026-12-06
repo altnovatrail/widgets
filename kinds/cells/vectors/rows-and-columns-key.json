@@ -1,0 +1,281 @@
+{
+  "description": "The key of the lesson of rows and columns: an owl, a fox and a rabbit once in each row and each column of a square of 3 by 3, the \"?\" on B2, by spec's brief draft/lesson-rows-and-columns/. Row B gives the owl and column 2 the fox, so the rabbit goes there. The first sequence is the fourth step's fills, every empty square by taps, to the state the step compares, which meets the goal. The second holds the refusals — a cell the sheet gives, a thing out of the box, no cell of the sheet, a move that names no thing — and a thing twice in a row, no refusal: with the rabbit on the \"?\" and an owl beside the owl of row B the state meets nothing, and the fox in its place mends it.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "owl": {
+          "picture": "owl"
+        },
+        "fox": {
+          "picture": "fox"
+        },
+        "rabbit": {
+          "picture": "rabbit"
+        }
+      },
+      "holds": {
+        "A1": "owl",
+        "A2": "fox",
+        "B3": "owl",
+        "C1": "rabbit"
+      },
+      "asked": "B2"
+    },
+    "operations": {
+      "fill": {
+        "box": ["owl", "fox", "rabbit"]
+      },
+      "candidates": {}
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {},
+      "candidates_at": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "A3",
+            "thing": "rabbit"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A3": "rabbit"
+          },
+          "candidates_at": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B1",
+            "thing": "fox"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A3": "rabbit",
+            "B1": "fox"
+          },
+          "candidates_at": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B2",
+            "thing": "rabbit"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A3": "rabbit",
+            "B1": "fox",
+            "B2": "rabbit"
+          },
+          "candidates_at": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C2",
+            "thing": "owl"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A3": "rabbit",
+            "B1": "fox",
+            "B2": "rabbit",
+            "C2": "owl"
+          },
+          "candidates_at": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C3",
+            "thing": "fox"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A3": "rabbit",
+            "B1": "fox",
+            "B2": "rabbit",
+            "C2": "owl",
+            "C3": "fox"
+          },
+          "candidates_at": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "A1",
+            "thing": "fox"
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B2",
+            "thing": "bell"
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "D1",
+            "thing": "owl"
+          }
+        },
+        "refused": "no-cell"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B2"
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B2",
+            "thing": "rabbit"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B2": "rabbit"
+          },
+          "candidates_at": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B2",
+            "thing": "rabbit"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B2": "rabbit"
+          },
+          "candidates_at": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B1",
+            "thing": "owl"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B1": "owl",
+            "B2": "rabbit"
+          },
+          "candidates_at": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B1",
+            "thing": "fox"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B1": "fox",
+            "B2": "rabbit"
+          },
+          "candidates_at": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-rabbit"],
+    "asks": "parts",
+    "witness": {
+      "at": "B2",
+      "steps": [
+        {
+          "cell": "A3",
+          "lost": ["owl", "fox"],
+          "left": ["rabbit"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B1",
+          "lost": ["owl", "rabbit"],
+          "left": ["fox"],
+          "by": ["row-B", "column-1"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["owl", "fox"],
+          "left": ["rabbit"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C2",
+          "lost": ["fox", "rabbit"],
+          "left": ["owl"],
+          "by": ["row-C", "column-2"]
+        },
+        {
+          "cell": "C3",
+          "lost": ["owl", "rabbit"],
+          "left": ["fox"],
+          "by": ["row-C"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "description": "The task rows-and-columns-heart-in-corner: a red heart, a yellow star and a blue diamond once in each row and each column of a square of 3 by 3, shapes of a colour, the \"?\" on A1. Its row gives the diamond and its column the star, so the heart goes there, the task's key. A fill of the \"?\" with the star, the task's trap of a row checked alone, meets nothing; with the heart it meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "heart": {
+          "shape": "heart",
+          "color": "red"
+        },
+        "star": {
+          "shape": "star",
+          "color": "yellow"
+        },
+        "diamond": {
+          "shape": "diamond",
+          "color": "blue"
+        }
+      },
+      "holds": {
+        "A3": "diamond",
+        "B1": "star",
+        "C2": "heart"
+      },
+      "asked": "A1"
+    },
+    "operations": {
+      "fill": {
+        "box": ["heart", "star", "diamond"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "A1",
+            "thing": "star"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A1": "star"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A1",
+            "thing": "heart"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A1": "heart"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-heart"],
+    "asks": "parts",
+    "witness": {
+      "at": "A1",
+      "steps": [
+        {
+          "cell": "A1",
+          "lost": ["star", "diamond"],
+          "left": ["heart"],
+          "by": ["row-A", "column-1"]
+        },
+        {
+          "cell": "A2",
+          "lost": ["heart", "diamond"],
+          "left": ["star"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["heart", "star"],
+          "left": ["diamond"],
+          "by": ["row-B", "column-2"]
+        },
+        {
+          "cell": "B3",
+          "lost": ["star", "diamond"],
+          "left": ["heart"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C1",
+          "lost": ["heart", "star"],
+          "left": ["diamond"],
+          "by": ["row-C", "column-1"]
+        },
+        {
+          "cell": "C3",
+          "lost": ["heart", "diamond"],
+          "left": ["star"],
+          "by": ["row-C"]
+        }
+      ]
+    }
+  }
+}

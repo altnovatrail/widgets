@@ -67,7 +67,8 @@ export type Move = { readonly [operation: string]: Json };
 /**
  * Throws where the registry could not make a kind: a name given twice, a state member shared, an
  * operation named as the tap on an option, or an operation apart from itself or from one the
- * registry lacks, with no why, or a pair named apart twice, from either side.
+ * registry lacks, with no why, or a pair named apart twice, from either side, or an operation that
+ * needs itself or one the registry lacks, or says no why.
  */
 function check(registry: Registry): void {
   checkRegistry("cells", registry.version, [...registry.operations, ...registry.goals]);
@@ -114,6 +115,14 @@ function check(registry: Registry): void {
       }
       pairs.add(pair);
     }
+    for (const other of op.needs ?? []) {
+      if (other.name === op.name || !registry.operations.some((o) => o.name === other.name)) {
+        throw new Error(`the operation ${op.name} needs ${other.name}, no other of the kind`);
+      }
+      if (other.why === "") {
+        throw new Error(`the operation ${op.name} says no why it needs ${other.name}`);
+      }
+    }
   }
 }
 
@@ -121,7 +130,8 @@ function check(registry: Registry): void {
  * The kind cells with the operations and goals of the registry and the given limits of states and
  * of work, none of work where none is given.
  * Throws where the registry repeats a name or a member of the state, or names operations apart
- * that it cannot: itself, one it lacks, with no why, or a pair twice.
+ * that it cannot: itself, one it lacks, with no why, or a pair twice; or an operation that needs
+ * one so.
  */
 export function cellsKind(
   registry: Registry,
@@ -175,6 +185,12 @@ export function cellsKind(
         errors.push({
           path: at,
           message: `the scene allows ${other.name} beside ${named}: ${other.why}`,
+        });
+      }
+      for (const other of (op.needs ?? []).filter((needed) => !names.has(needed.name))) {
+        errors.push({
+          path: at,
+          message: `the scene allows ${named} without ${other.name}: ${other.why}`,
         });
       }
       if (sheet !== undefined) {

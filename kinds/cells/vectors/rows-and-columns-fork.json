@@ -1,0 +1,248 @@
+{
+  "description": "The fork of the lesson of rows and columns: a bell, a drum, a kite and a balloon once in each row and each column of a square of 4 by 4, the \"?\" on B3, by spec's brief draft/lesson-rows-and-columns/. Each option of the fork is the move candidates, which keeps its cell and changes nothing else: the \"?\" itself, left the bell and the balloon; B2, left the bell and the kite; C3, the one gap of row C, left the bell alone. A cell the sheet gives and no cell of the sheet are refused. The bell put on C3, the balloon on the \"?\" meets the goal: column 3 then holds the kite, the bell and the drum.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "bell": {
+          "picture": "bell"
+        },
+        "drum": {
+          "picture": "drum"
+        },
+        "kite": {
+          "picture": "kite"
+        },
+        "balloon": {
+          "picture": "balloon"
+        }
+      },
+      "holds": {
+        "A3": "kite",
+        "B1": "drum",
+        "C1": "kite",
+        "C2": "balloon",
+        "C4": "drum",
+        "D3": "drum"
+      },
+      "asked": "B3"
+    },
+    "operations": {
+      "fill": {
+        "box": ["bell", "drum", "kite", "balloon"]
+      },
+      "candidates": {}
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {},
+      "candidates_at": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "candidates": {
+            "cell": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {},
+          "candidates_at": "B3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "candidates": {
+            "cell": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {},
+          "candidates_at": "B2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "candidates": {
+            "cell": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {},
+          "candidates_at": "C3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "candidates": {
+            "cell": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {},
+          "candidates_at": "C3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "candidates": {
+            "cell": "C1"
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "candidates": {
+            "cell": "E1"
+          }
+        },
+        "refused": "no-cell"
+      },
+      {
+        "move": {
+          "candidates": {}
+        },
+        "refused": "no-cell"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C3",
+            "thing": "bell"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C3": "bell"
+          },
+          "candidates_at": "C3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B3",
+            "thing": "balloon"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B3": "balloon",
+            "C3": "bell"
+          },
+          "candidates_at": "C3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-balloon"],
+    "asks": "parts",
+    "witness": {
+      "at": "B3",
+      "steps": [
+        {
+          "cell": "A1",
+          "lost": ["drum", "kite"],
+          "left": ["bell", "balloon"],
+          "by": ["row-A", "column-1"]
+        },
+        {
+          "cell": "A2",
+          "lost": ["kite", "balloon"],
+          "left": ["bell", "drum"],
+          "by": ["row-A", "column-2"]
+        },
+        {
+          "cell": "A4",
+          "lost": ["drum", "kite"],
+          "left": ["bell", "balloon"],
+          "by": ["row-A", "column-4"]
+        },
+        {
+          "cell": "A2",
+          "lost": ["bell"],
+          "left": ["drum"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["drum", "balloon"],
+          "left": ["bell", "kite"],
+          "by": ["row-B", "column-2"]
+        },
+        {
+          "cell": "B3",
+          "lost": ["drum", "kite"],
+          "left": ["bell", "balloon"],
+          "by": ["row-B", "column-3"]
+        },
+        {
+          "cell": "B4",
+          "lost": ["drum"],
+          "left": ["bell", "kite", "balloon"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C3",
+          "lost": ["drum", "kite", "balloon"],
+          "left": ["bell"],
+          "by": ["row-C"]
+        },
+        {
+          "cell": "B3",
+          "lost": ["bell"],
+          "left": ["balloon"],
+          "by": ["column-3"]
+        },
+        {
+          "cell": "B4",
+          "lost": ["balloon"],
+          "left": ["bell", "kite"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "D1",
+          "lost": ["drum", "kite"],
+          "left": ["bell", "balloon"],
+          "by": ["row-D", "column-1"]
+        },
+        {
+          "cell": "D2",
+          "lost": ["drum", "balloon"],
+          "left": ["bell", "kite"],
+          "by": ["row-D", "column-2"]
+        },
+        {
+          "cell": "D4",
+          "lost": ["drum"],
+          "left": ["bell", "kite", "balloon"],
+          "by": ["row-D"]
+        }
+      ]
+    }
+  }
+}

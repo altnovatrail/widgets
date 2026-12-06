@@ -11,6 +11,7 @@ import { punchSchema } from "./punch.js";
 import { quartersSchema } from "./quarter.js";
 import { cellPattern, colors, maxFirst, maxSide, signs } from "./sheet.js";
 import { nodePattern, sidePattern } from "./side.js";
+import { squareSchema } from "./square.js";
 import { cellThingsSchema } from "./things.js";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
@@ -90,6 +91,13 @@ export function cellsSchema(registry: Registry): Schema {
       }),
     ),
   );
+  // Each operation a scene allows only beside another, which the kind refuses without it. It is
+  // said of the scene's own operations: an option's stand beside the scene's, which may hold it.
+  const needs = Object.fromEntries(
+    registry.operations.flatMap((op) =>
+      op.needs === undefined ? [] : [[op.name, op.needs.map((other) => other.name)]],
+    ),
+  );
   const goals: Record<string, Json> = {};
   for (const goal of registry.goals) {
     goals[goal.name] = goal.schema;
@@ -119,6 +127,7 @@ export function cellsSchema(registry: Registry): Schema {
         description:
           "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
         $ref: "#/$defs/operations",
+        ...(Object.keys(needs).length === 0 ? {} : { dependentRequired: needs }),
         unevaluatedProperties: false,
       },
       options: optionsSchema.member,
@@ -220,7 +229,7 @@ export function cellsSchema(registry: Registry): Schema {
       },
       sheet: {
         description:
-          "Rows and columns of cells, the cells cut out, the walls between cells, the marks the cells, the nodes of the grid and the sides of cells carry, the things the cells hold, and the colours of quarters of cells and the quarters cut out.",
+          "Rows and columns of cells, the cells cut out, the walls between cells, the marks the cells, the nodes of the grid and the sides of cells carry, the things the cells hold, the cell asked and the frames of a sum of a square to fill, and the colours of quarters of cells and the quarters cut out.",
         type: "object",
         properties: {
           rows: {
@@ -295,6 +304,7 @@ export function cellsSchema(registry: Registry): Schema {
             unevaluatedProperties: false,
           },
           ...things.members,
+          ...squareSchema(),
           ...quarters.members,
           punches: {
             description:

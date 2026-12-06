@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.17/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.18/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -23,6 +23,11 @@
     "operations": {
       "description": "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
       "$ref": "#/$defs/operations",
+      "dependentRequired": {
+        "candidates": [
+          "fill"
+        ]
+      },
       "unevaluatedProperties": false
     },
     "options": {
@@ -647,7 +652,7 @@
           "unevaluatedProperties": false
         },
         "thing_at": {
-          "description": "The thing that lies where the statement says, one of four ways: in a cell; one step after another from a thing; between two things; or the n-th thing from an end. The key is the thing's part, thing-<id>; a state meets the goal where the cell chosen holds the thing.",
+          "description": "The thing that lies where the statement says, one of five ways: in a cell; one step after another from a thing; between two things; the n-th thing from an end; or where the row of a thing meets the column of another. The key is the thing's part, thing-<id>; a state meets the goal where the cell chosen holds the thing.",
           "type": "object",
           "unevaluatedProperties": false,
           "oneOf": [
@@ -736,6 +741,24 @@
               "required": [
                 "nth",
                 "end"
+              ]
+            },
+            {
+              "description": "The thing where the row of one thing meets the column of another, the two in no one row or column.",
+              "type": "object",
+              "properties": {
+                "row_of": {
+                  "description": "The thing whose row it is, which one cell holds.",
+                  "$ref": "#/$defs/thing-id"
+                },
+                "column_of": {
+                  "description": "The thing whose column it is, which one cell holds.",
+                  "$ref": "#/$defs/thing-id"
+                }
+              },
+              "required": [
+                "row_of",
+                "column_of"
               ]
             }
           ]
@@ -994,6 +1017,11 @@
             "folds",
             "punches"
           ],
+          "unevaluatedProperties": false
+        },
+        "latin": {
+          "description": "The thing that goes on the \"?\" of a latin square: the sheet a square of as many rows and columns as the box of fill has things, with no hole, each thing of the box once in every row and every column, the cells of a frame adding up to its sum. The key is read off the scene by the core of constraints with the derivation that tells it: the thing's part, thing-<id>, or its number where the things of the box are cards of numbers. A square no filling fits, or two fillings that differ on the \"?\", is refused. A state meets the goal where the \"?\" holds the thing, no row or column holds a thing twice and no frame filled whole adds up to another sum. The scene allows the operation fill; no parameters.",
+          "type": "object",
           "unevaluatedProperties": false
         }
       },
@@ -1651,6 +1679,32 @@
             "on"
           ],
           "unevaluatedProperties": false
+        },
+        "fill": {
+          "description": "Put a thing of Pip's box on a cell the sheet leaves empty, the \"?\" among them, in place of the one put there before; a thing twice in a row or a column is no refusal.",
+          "type": "object",
+          "properties": {
+            "box": {
+              "description": "Pip's box: the things a cell takes, 1 to 10 of the sheet's things by their IDs, each once, in the order the box shows them; the part of each is \"box-<id>\".",
+              "type": "array",
+              "items": {
+                "description": "A thing of the box.",
+                "$ref": "#/$defs/thing-id"
+              },
+              "minItems": 1,
+              "maxItems": 10,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "box"
+          ],
+          "unevaluatedProperties": false
+        },
+        "candidates": {
+          "description": "Lay in a cell the sheet leaves empty what its row and its column leave it of Pip's box, from the things given and put there: the move of a fork's option, one cell at a time, which changes nothing else; the scene allows fill; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
         }
       },
       "allOf": [
@@ -1995,6 +2049,40 @@
           }
         },
         {
+          "description": "Not card and fill together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "fill": {
+                "description": "The operation fill."
+              }
+            },
+            "required": [
+              "card",
+              "fill"
+            ]
+          }
+        },
+        {
+          "description": "Not card and candidates together: it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say.",
+          "not": {
+            "properties": {
+              "card": {
+                "description": "The operation card."
+              },
+              "candidates": {
+                "description": "The operation candidates."
+              }
+            },
+            "required": [
+              "card",
+              "candidates"
+            ]
+          }
+        },
+        {
           "description": "Not overlay and fold together: it colours the sheet, card 1, while the cards are seen as the scene gives them.",
           "not": {
             "properties": {
@@ -2212,7 +2300,7 @@
       }
     },
     "sheet": {
-      "description": "Rows and columns of cells, the cells cut out, the walls between cells, the marks the cells, the nodes of the grid and the sides of cells carry, the things the cells hold, and the colours of quarters of cells and the quarters cut out.",
+      "description": "Rows and columns of cells, the cells cut out, the walls between cells, the marks the cells, the nodes of the grid and the sides of cells carry, the things the cells hold, the cell asked and the frames of a sum of a square to fill, and the colours of quarters of cells and the quarters cut out.",
       "type": "object",
       "properties": {
         "rows": {
@@ -2360,6 +2448,49 @@
             "description": "The thing the cell holds, by its ID.",
             "$ref": "#/$defs/thing-id"
           }
+        },
+        "asked": {
+          "description": "The cell asked, the \"?\" of \"what goes here?\": an empty cell, no hole, which holds no thing. No move changes it.",
+          "$ref": "#/$defs/cell"
+        },
+        "frames": {
+          "description": "Frames of a sum, on a sheet whose things are all cards of numbers: each a dashed line round a run of cells whose numbers add up to its sum; no cell in two frames. No move changes them.",
+          "type": "array",
+          "items": {
+            "description": "A frame, its part \"frame-<id>\".",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The frame's ID, kebab-case, at most 12 characters, each once on the sheet.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "maxLength": 12
+              },
+              "cells": {
+                "description": "The frame's cells, two or more in one row or one column, each beside the next, none a hole.",
+                "type": "array",
+                "items": {
+                  "description": "A cell of the frame.",
+                  "$ref": "#/$defs/cell"
+                },
+                "minItems": 2,
+                "uniqueItems": true
+              },
+              "sum": {
+                "description": "What the numbers in the frame's cells add up to.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              }
+            },
+            "required": [
+              "id",
+              "cells",
+              "sum"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1
         },
         "quarter_colors": {
           "description": "The colours of quarters of cells, each by the quarter's name: a quarter of a cell that is no hole and carries no colour of its own, never one cut out; no move changes them.",
@@ -2689,7 +2820,13 @@
                 "mountain",
                 "snowman",
                 "island",
-                "moon"
+                "moon",
+                "glasses",
+                "shoe",
+                "backpack",
+                "ring",
+                "button",
+                "aeroplane"
               ]
             },
             "name": {
@@ -3117,6 +3254,39 @@
           ],
           "unevaluatedProperties": false
         },
+        "fill": {
+          "description": "Put a thing of the box on a cell.",
+          "type": "object",
+          "properties": {
+            "at": {
+              "description": "The cell, which the sheet leaves empty.",
+              "$ref": "#/$defs/cell"
+            },
+            "thing": {
+              "description": "The thing of the box.",
+              "$ref": "#/$defs/thing-id"
+            }
+          },
+          "required": [
+            "at",
+            "thing"
+          ],
+          "unevaluatedProperties": false
+        },
+        "candidates": {
+          "description": "Lay the candidates of the cell, in place of those of the cell before.",
+          "type": "object",
+          "properties": {
+            "cell": {
+              "description": "The cell, which the sheet leaves empty.",
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "required": [
+            "cell"
+          ],
+          "unevaluatedProperties": false
+        },
         "option": {
           "description": "A tap on an option, by its ID: the option chosen tapped again is let go.",
           "type": "string",
@@ -3347,6 +3517,30 @@
             },
             {
               "description": "No leaf chosen.",
+              "type": "null"
+            }
+          ]
+        },
+        "filled": {
+          "description": "The things put on cells, each by the cell's name with the thing's ID, the cells in reading order.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/cell"
+          },
+          "additionalProperties": {
+            "description": "The thing on the cell.",
+            "$ref": "#/$defs/thing-id"
+          }
+        },
+        "candidates_at": {
+          "description": "The cell whose candidates are laid, or null where none are.",
+          "oneOf": [
+            {
+              "description": "The cell whose candidates are laid.",
+              "$ref": "#/$defs/cell"
+            },
+            {
+              "description": "No candidates laid.",
               "type": "null"
             }
           ]

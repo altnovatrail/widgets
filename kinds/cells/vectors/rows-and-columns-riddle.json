@@ -1,0 +1,134 @@
+{
+  "description": "The riddle of the lesson of rows and columns, and its last stage: a star, a circle and a heart once in each row and each column of a square of 3 by 3, the \"?\" on B2, by spec's brief draft/lesson-rows-and-columns/. Row B gives the circle and column 2 the heart, so the star goes there. The riddle's guess is a fill of the \"?\": the heart, which fits the row, and the circle, the thing beside the \"?\", meet nothing; the star meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "star": {
+          "shape": "star",
+          "color": "yellow"
+        },
+        "circle": {
+          "shape": "circle",
+          "color": "red"
+        },
+        "heart": {
+          "shape": "heart",
+          "color": "blue"
+        }
+      },
+      "holds": {
+        "A1": "star",
+        "A3": "heart",
+        "B3": "circle",
+        "C1": "circle",
+        "C2": "heart"
+      },
+      "asked": "B2"
+    },
+    "operations": {
+      "fill": {
+        "box": ["star", "circle", "heart"]
+      },
+      "candidates": {}
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {},
+      "candidates_at": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "B2",
+            "thing": "heart"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B2": "heart"
+          },
+          "candidates_at": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B2",
+            "thing": "circle"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B2": "circle"
+          },
+          "candidates_at": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B2",
+            "thing": "star"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B2": "star"
+          },
+          "candidates_at": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-star"],
+    "asks": "parts",
+    "witness": {
+      "at": "B2",
+      "steps": [
+        {
+          "cell": "A2",
+          "lost": ["star", "heart"],
+          "left": ["circle"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B1",
+          "lost": ["star", "circle"],
+          "left": ["heart"],
+          "by": ["row-B", "column-1"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["circle", "heart"],
+          "left": ["star"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C3",
+          "lost": ["circle", "heart"],
+          "left": ["star"],
+          "by": ["row-C"]
+        }
+      ]
+    }
+  }
+}

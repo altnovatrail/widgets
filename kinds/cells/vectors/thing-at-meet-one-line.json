@@ -1,0 +1,57 @@
+{
+  "description": "The goal of a thing where the row of one thing meets the column of another is refused where the two lie in one row: they meet on the second of the two, which the statement names.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "things": {
+        "hen": {
+          "picture": "hen"
+        },
+        "frog": {
+          "picture": "frog"
+        },
+        "owl": {
+          "picture": "owl"
+        },
+        "fox": {
+          "picture": "fox"
+        },
+        "bee": {
+          "picture": "bee"
+        },
+        "duck": {
+          "picture": "duck"
+        }
+      },
+      "holds": {
+        "A1": "hen",
+        "A2": "frog",
+        "A3": "owl",
+        "B1": "fox",
+        "B2": "bee",
+        "B3": "duck"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "row_of": "fox",
+        "column_of": "duck"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/thing_at",
+        "message": "two things in one row or one column: where they meet lies one of the two"
+      }
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "description": "The task rows-and-columns-duck-snail-meet: animals in a square of 3 by 3. The goal asks which sits where the row of the duck, B3, meets the column of the snail, C2: the bee on B2, the task's key. A tap on the cow, the task's trap of the snail's row and the duck's column, meets nothing; a tap on the bee meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "hen": {
+          "picture": "hen"
+        },
+        "frog": {
+          "picture": "frog"
+        },
+        "owl": {
+          "picture": "owl"
+        },
+        "fox": {
+          "picture": "fox"
+        },
+        "bee": {
+          "picture": "bee"
+        },
+        "duck": {
+          "picture": "duck"
+        },
+        "pig": {
+          "picture": "pig"
+        },
+        "snail": {
+          "picture": "snail"
+        },
+        "cow": {
+          "picture": "cow"
+        }
+      },
+      "holds": {
+        "A1": "hen",
+        "A2": "frog",
+        "A3": "owl",
+        "B1": "fox",
+        "B2": "bee",
+        "B3": "duck",
+        "C1": "pig",
+        "C2": "snail",
+        "C3": "cow"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "row_of": "duck",
+        "column_of": "snail"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "C3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "B2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-bee"],
+    "asks": "parts",
+    "witness": {
+      "at": "B2",
+      "way": ["B3", "C2"]
+    }
+  }
+}

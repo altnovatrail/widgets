@@ -1,0 +1,169 @@
+{
+  "description": "The task rows-and-columns-farm-four: a pig, a cow, a sheep and a goat once in each row and each column of a square of 4 by 4, the \"?\" on C3. Its row gives the cow and its column the sheep, which leaves the pig and the goat; the pig goes on B3, the one gap of row B, in the column of the \"?\", so the goat goes there, the task's key. A fill of the \"?\" with the pig, the task's trap of a stop at two that fit, meets nothing; with the goat it meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "pig": {
+          "picture": "pig"
+        },
+        "cow": {
+          "picture": "cow"
+        },
+        "sheep": {
+          "picture": "sheep"
+        },
+        "goat": {
+          "picture": "goat"
+        }
+      },
+      "holds": {
+        "A3": "sheep",
+        "B1": "sheep",
+        "B2": "goat",
+        "B4": "cow",
+        "C1": "cow",
+        "D4": "pig"
+      },
+      "asked": "C3"
+    },
+    "operations": {
+      "fill": {
+        "box": ["pig", "cow", "sheep", "goat"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "C3",
+            "thing": "pig"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C3": "pig"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C3",
+            "thing": "goat"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C3": "goat"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-goat"],
+    "asks": "parts",
+    "witness": {
+      "at": "C3",
+      "steps": [
+        {
+          "cell": "A1",
+          "lost": ["cow", "sheep"],
+          "left": ["pig", "goat"],
+          "by": ["row-A", "column-1"]
+        },
+        {
+          "cell": "A2",
+          "lost": ["sheep", "goat"],
+          "left": ["pig", "cow"],
+          "by": ["row-A", "column-2"]
+        },
+        {
+          "cell": "A4",
+          "lost": ["pig", "cow", "sheep"],
+          "left": ["goat"],
+          "by": ["row-A", "column-4"]
+        },
+        {
+          "cell": "A1",
+          "lost": ["goat"],
+          "left": ["pig"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "A2",
+          "lost": ["pig"],
+          "left": ["cow"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B3",
+          "lost": ["cow", "sheep", "goat"],
+          "left": ["pig"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C2",
+          "lost": ["cow", "goat"],
+          "left": ["pig", "sheep"],
+          "by": ["row-C", "column-2"]
+        },
+        {
+          "cell": "C3",
+          "lost": ["pig", "cow", "sheep"],
+          "left": ["goat"],
+          "by": ["row-C", "column-3"]
+        },
+        {
+          "cell": "C4",
+          "lost": ["pig", "cow", "goat"],
+          "left": ["sheep"],
+          "by": ["row-C", "column-4"]
+        },
+        {
+          "cell": "C2",
+          "lost": ["sheep"],
+          "left": ["pig"],
+          "by": ["row-C"]
+        },
+        {
+          "cell": "D1",
+          "lost": ["pig", "cow", "sheep"],
+          "left": ["goat"],
+          "by": ["row-D", "column-1"]
+        },
+        {
+          "cell": "D2",
+          "lost": ["pig", "cow", "goat"],
+          "left": ["sheep"],
+          "by": ["row-D", "column-2"]
+        },
+        {
+          "cell": "D3",
+          "lost": ["pig", "sheep", "goat"],
+          "left": ["cow"],
+          "by": ["row-D"]
+        }
+      ]
+    }
+  }
+}

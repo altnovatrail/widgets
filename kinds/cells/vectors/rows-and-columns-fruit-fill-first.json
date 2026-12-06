@@ -1,0 +1,138 @@
+{
+  "description": "The task rows-and-columns-fruit-fill-first, which the lesson of rows and columns gives in its stage of tasks: a peach, a kiwi and a lemon once in each row and each column of a square of 3 by 3, the \"?\" on A1. Its row and its column give the lemon alone, so two fit; row C has one gap, the kiwi on C1, and column 1 then leaves the \"?\" the peach, the task's key, as the task's solution goes; the derivation, cell by cell in reading order, comes to it by row B and column 2. A fill of the \"?\" with the kiwi, the task's trap of a stop at two that fit, meets nothing; with the peach it meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "peach": {
+          "picture": "peach"
+        },
+        "kiwi": {
+          "picture": "kiwi"
+        },
+        "lemon": {
+          "picture": "lemon"
+        }
+      },
+      "holds": {
+        "A3": "lemon",
+        "B1": "lemon",
+        "C2": "lemon",
+        "C3": "peach"
+      },
+      "asked": "A1"
+    },
+    "operations": {
+      "fill": {
+        "box": ["peach", "kiwi", "lemon"]
+      },
+      "candidates": {}
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {},
+      "candidates_at": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "A1",
+            "thing": "kiwi"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A1": "kiwi"
+          },
+          "candidates_at": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A1",
+            "thing": "peach"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A1": "peach"
+          },
+          "candidates_at": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-peach"],
+    "asks": "parts",
+    "witness": {
+      "at": "A1",
+      "steps": [
+        {
+          "cell": "A1",
+          "lost": ["lemon"],
+          "left": ["peach", "kiwi"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "A2",
+          "lost": ["lemon"],
+          "left": ["peach", "kiwi"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["lemon"],
+          "left": ["peach", "kiwi"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "B3",
+          "lost": ["peach", "lemon"],
+          "left": ["kiwi"],
+          "by": ["row-B", "column-3"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["kiwi"],
+          "left": ["peach"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "A2",
+          "lost": ["peach"],
+          "left": ["kiwi"],
+          "by": ["column-2"]
+        },
+        {
+          "cell": "A1",
+          "lost": ["kiwi"],
+          "left": ["peach"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "C1",
+          "lost": ["peach", "lemon"],
+          "left": ["kiwi"],
+          "by": ["row-C"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "description": "A square whose row gives a thing twice is refused at the goal, before the core is asked: the things given are clues of the cells to fill, and the core would not see what they break by themselves.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "owl": {
+          "picture": "owl"
+        },
+        "fox": {
+          "picture": "fox"
+        },
+        "rabbit": {
+          "picture": "rabbit"
+        }
+      },
+      "holds": {
+        "A1": "owl",
+        "A3": "owl"
+      },
+      "asked": "B2"
+    },
+    "operations": {
+      "fill": {
+        "box": ["owl", "fox", "rabbit"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/latin",
+        "message": "row-A gives owl twice"
+      }
+    ]
+  }
+}

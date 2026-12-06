@@ -1,7 +1,8 @@
 // The goal of a thing found by where it lies: in a cell named by its row and column; one cell away
 // from a thing, then on from there, as "just above the teddy bear, then just right", or "on Lena's
 // right" where Lena faces us, which is our left; between two things in a row or a column; or the
-// n-th thing from an end of a row or a column. The key is the thing's part, read off the scene with
+// n-th thing from an end of a row or a column; or where the row of one thing meets the column of
+// another. The key is the thing's part, read off the scene with
 // no search, so it stands whether the learner may tap or only look; a state meets the goal where
 // the cell chosen holds that thing.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
@@ -26,13 +27,20 @@ export interface ThingAtOptions {
   readonly at: number;
   /**
    * The cells the statement passes on the way, in order: the thing started from and each cell a
-   * step leaves, the two things it lies between, or the things counted before it.
+   * step leaves, the two things it lies between, the things counted before it, or the thing whose
+   * row and the thing whose column meet there.
    */
   readonly way: readonly number[];
 }
 
 /** The members of each form of the goal, its first the one that names it. */
-const forms = [["cell"], ["from", "go"], ["between"], ["nth", "end"]] as const;
+const forms = [
+  ["cell"],
+  ["from", "go"],
+  ["between"],
+  ["nth", "end"],
+  ["row_of", "column_of"],
+] as const;
 
 /** The one cell that holds a thing a goal names, or undefined with an error added. */
 export function placeOf(sheet: Sheet, value: unknown, path: string, errors: SceneError[]) {
@@ -127,6 +135,26 @@ function counted(sheet: Sheet, o: Record<string, unknown>, path: string, errors:
   return { at: things[nth - 1] as number, way: things.slice(0, nth - 1) };
 }
 
+/**
+ * The cell where the row of one thing meets the column of another, each on one cell, or undefined
+ * with an error: two things in one row or one column meet on one of the two, which a statement
+ * that asks what lies there does not mean.
+ */
+function crossing(sheet: Sheet, o: Record<string, unknown>, path: string, errors: SceneError[]) {
+  const row = placeOf(sheet, o.row_of, pointer(path, "row_of"), errors);
+  const column = placeOf(sheet, o.column_of, pointer(path, "column_of"), errors);
+  if (row === undefined || column === undefined) return undefined;
+  const at = row - (row % sheet.cols) + (column % sheet.cols);
+  if (at === row || at === column) {
+    errors.push({
+      path,
+      message: "two things in one row or one column: where they meet lies one of the two",
+    });
+    return undefined;
+  }
+  return { at, way: [row, column] };
+}
+
 export const thingId = (description: string): Schema => ({ description, $ref: "#/$defs/thing-id" });
 
 /** The form of the key of every goal that asks a thing in a cell: its part, one ID. */
@@ -152,7 +180,7 @@ export const goalForm = (description: string, properties: Record<string, Schema>
 });
 
 /**
- * The thing a statement finds by where it lies, one of four ways; the key is the thing's part,
+ * The thing a statement finds by where it lies, one of five ways; the key is the thing's part,
  * "thing-<id>", read off the scene. The thing started from, or counted past, lies in one cell, the
  * cell found holds a thing, and a step never leaves the sheet or lands on a hole, else the scene is
  * refused, since its key would be no thing.
@@ -161,7 +189,7 @@ export const thingAt: Goal<ThingAtOptions> = {
   name: "thing_at",
   schema: {
     description:
-      "The thing that lies where the statement says, one of four ways: in a cell; one step after another from a thing; between two things; or the n-th thing from an end. The key is the thing's part, thing-<id>; a state meets the goal where the cell chosen holds the thing.",
+      "The thing that lies where the statement says, one of five ways: in a cell; one step after another from a thing; between two things; the n-th thing from an end; or where the row of a thing meets the column of another. The key is the thing's part, thing-<id>; a state meets the goal where the cell chosen holds the thing.",
     type: "object",
     unevaluatedProperties: false,
     oneOf: [
@@ -207,6 +235,13 @@ export const thingAt: Goal<ThingAtOptions> = {
           },
         },
       ),
+      goalForm(
+        "The thing where the row of one thing meets the column of another, the two in no one row or column.",
+        {
+          row_of: thingId("The thing whose row it is, which one cell holds."),
+          column_of: thingId("The thing whose column it is, which one cell holds."),
+        },
+      ),
     ],
   },
   key: thingKey,
@@ -216,7 +251,10 @@ export const thingAt: Goal<ThingAtOptions> = {
     const named = isObject(value) ? forms.filter(([first]) => Object.hasOwn(value, first)) : [];
     const chosen = named[0];
     if (named.length !== 1 || chosen === undefined) {
-      errors.push({ path, message: "one of cell, from and go, between, nth and end" });
+      errors.push({
+        path,
+        message: "one of cell, from and go, between, nth and end, row_of and column_of",
+      });
       return undefined;
     }
     const o = object(value, path, errors, chosen);
@@ -229,8 +267,10 @@ export const thingAt: Goal<ThingAtOptions> = {
       found = walk(sheet, o, path, errors);
     } else if (chosen[0] === "between") {
       found = between(sheet, o.between, pointer(path, "between"), errors);
-    } else {
+    } else if (chosen[0] === "nth") {
       found = counted(sheet, o, path, errors);
+    } else {
+      found = crossing(sheet, o, path, errors);
     }
     if (found === undefined || errors.length > before) return undefined;
     const held = thingIn(sheet, found.at);

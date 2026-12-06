@@ -1,0 +1,49 @@
+{
+  "description": "A square two of whose fillings differ on the \"?\" is refused at the goal: the square of the task rows-and-columns-frame-of-six-four without its frame, which leaves the \"?\" a 2 or a 3. The topic never asks \"It cannot be told\" of a square.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "one": {
+          "card": 1
+        },
+        "two": {
+          "card": 2
+        },
+        "three": {
+          "card": 3
+        },
+        "four": {
+          "card": 4
+        }
+      },
+      "holds": {
+        "A2": "four",
+        "A4": "three",
+        "C3": "one",
+        "D1": "two"
+      },
+      "asked": "B2"
+    },
+    "operations": {
+      "fill": {
+        "box": ["one", "two", "three", "four"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/latin",
+        "message": "a square that tells the thing on \"?\": two fillings that fit differ there"
+      }
+    ]
+  }
+}

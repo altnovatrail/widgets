@@ -1,0 +1,45 @@
+{
+  "description": "A square no filling fits is refused at the goal: row A leaves A3 the rabbit, and column 3 gives a rabbit on B3. The things given break no line by themselves, so the core of constraints finds it.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "owl": {
+          "picture": "owl"
+        },
+        "fox": {
+          "picture": "fox"
+        },
+        "rabbit": {
+          "picture": "rabbit"
+        }
+      },
+      "holds": {
+        "A1": "owl",
+        "A2": "fox",
+        "B3": "rabbit"
+      },
+      "asked": "B2"
+    },
+    "operations": {
+      "fill": {
+        "box": ["owl", "fox", "rabbit"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/latin",
+        "message": "a square some filling fits: no filling holds each thing once in every line"
+      }
+    ]
+  }
+}

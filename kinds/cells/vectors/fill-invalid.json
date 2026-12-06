@@ -1,0 +1,46 @@
+{
+  "description": "A fill is refused whose box names a thing the sheet lacks or a thing twice, and on a sheet with no cell to fill; the candidates on such a sheet too.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 1,
+      "things": {
+        "owl": {
+          "picture": "owl"
+        }
+      },
+      "holds": {
+        "A1": "owl"
+      }
+    },
+    "operations": {
+      "fill": {
+        "box": ["owl", "fox", "owl"]
+      },
+      "candidates": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/fill/box/1",
+        "message": "the ID of a thing of the sheet's things"
+      },
+      {
+        "path": "/operations/fill/box/2",
+        "message": "a thing twice in the box"
+      },
+      {
+        "path": "/operations/fill",
+        "message": "no cell of the sheet to fill: each holds a thing or is a hole"
+      },
+      {
+        "path": "/operations/candidates",
+        "message": "no cell of the sheet to fill: each holds a thing or is a hole"
+      }
+    ]
+  }
+}

@@ -8,9 +8,11 @@ import { thingCount } from "./count.js";
 import { counter, counterIn, counterMissed } from "./counter.js";
 import { cellsApart, cut, cutWays, nodes, parts, sides } from "./cut.js";
 import { area, cellsBeside, perimeter } from "./figure.js";
+import { candidates, fill } from "./fill.js";
 import { fold } from "./fold.js";
 import { paperHoles } from "./holes.js";
 import { knight, knightOn } from "./knight.js";
+import { latin } from "./latin.js";
 import { numberAt } from "./number.js";
 import { oddShape } from "./odd.js";
 import type { Registry } from "./operation.js";
@@ -42,7 +44,7 @@ import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 import { tangram, tangramFill } from "./tangram.js";
 
 export const registry: Registry = {
-  version: "3.17",
+  version: "3.18",
   operations: [
     fold,
     paint,
@@ -62,6 +64,8 @@ export const registry: Registry = {
     card,
     overlay,
     pile,
+    fill,
+    candidates,
   ],
   goals: [
     allPainted,
@@ -114,5 +118,6 @@ export const registry: Registry = {
     overlaySeen,
     pileAt,
     paperAs,
+    latin,
   ],
 };

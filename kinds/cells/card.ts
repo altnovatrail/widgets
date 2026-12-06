@@ -171,6 +171,8 @@ const notOnCard = (sheet: Sheet): string | undefined => {
     return "a table of numbers: a turn would lay its numbers out of order";
   if (sheet.punches !== undefined)
     return "holes punched in the sheet: a card shows colours, numbers, signs and holes";
+  if (sheet.asked !== undefined)
+    return "a cell asked on the sheet: a card shows colours, numbers, signs and holes";
   return undefined;
 };
 
@@ -195,6 +197,8 @@ const played = [
   "tangram",
   "overlay",
   "pile",
+  "fill",
+  "candidates",
 ];
 
 /** The moves tried from every state: a mirror at the left shows what one at the right does, and one

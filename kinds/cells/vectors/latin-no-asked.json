@@ -1,0 +1,45 @@
+{
+  "description": "A square whose sheet asks no cell is refused at the goal, which answers what goes on the \"?\".",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "owl": {
+          "picture": "owl"
+        },
+        "fox": {
+          "picture": "fox"
+        },
+        "rabbit": {
+          "picture": "rabbit"
+        }
+      },
+      "holds": {
+        "A1": "owl",
+        "A2": "fox",
+        "B3": "owl",
+        "C1": "rabbit"
+      }
+    },
+    "operations": {
+      "fill": {
+        "box": ["owl", "fox", "rabbit"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/latin",
+        "message": "the sheet asks no cell: the goal answers what goes on \"?\""
+      }
+    ]
+  }
+}

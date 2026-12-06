@@ -1,0 +1,130 @@
+{
+  "description": "The task rows-and-columns-clothes-meet: things in a box of 4 by 4. The goal asks what lies where the row of the dress, C2, meets the column of the crown, A3: the scarf on C3, the task's key, its way the dress and the crown. A tap on the shoe, the task's trap of a row too high, meets nothing; a tap on the scarf meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "hat": {
+          "picture": "hat"
+        },
+        "cap": {
+          "picture": "cap"
+        },
+        "crown": {
+          "picture": "crown"
+        },
+        "glasses": {
+          "picture": "glasses"
+        },
+        "socks": {
+          "picture": "socks"
+        },
+        "gloves": {
+          "picture": "gloves"
+        },
+        "shoe": {
+          "picture": "shoe"
+        },
+        "boot": {
+          "picture": "boot"
+        },
+        "t-shirt": {
+          "picture": "t-shirt"
+        },
+        "dress": {
+          "picture": "dress"
+        },
+        "scarf": {
+          "picture": "scarf"
+        },
+        "backpack": {
+          "picture": "backpack"
+        },
+        "umbrella": {
+          "picture": "umbrella"
+        },
+        "key": {
+          "picture": "key"
+        },
+        "ring": {
+          "picture": "ring"
+        },
+        "button": {
+          "picture": "button"
+        }
+      },
+      "holds": {
+        "A1": "hat",
+        "A2": "cap",
+        "A3": "crown",
+        "A4": "glasses",
+        "B1": "socks",
+        "B2": "gloves",
+        "B3": "shoe",
+        "B4": "boot",
+        "C1": "t-shirt",
+        "C2": "dress",
+        "C3": "scarf",
+        "C4": "backpack",
+        "D1": "umbrella",
+        "D2": "key",
+        "D3": "ring",
+        "D4": "button"
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "thing_at": {
+        "row_of": "dress",
+        "column_of": "crown"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": {
+            "cell": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "B3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": {
+            "cell": "C3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "chosen": "C3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-scarf"],
+    "asks": "parts",
+    "witness": {
+      "at": "C3",
+      "way": ["C2", "A3"]
+    }
+  }
+}

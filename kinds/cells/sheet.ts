@@ -7,11 +7,13 @@
 // things, each by its ID, which no move changes; a thing that blocks makes its cell a stone. A sheet
 // of rooms gives its doors in place of its walls: a wall stands on every side between two cells but
 // a door. The quarters of its cells, the triangles their diagonals cut, may carry colours or be cut
-// out, as a square card of triangles or the outline of a tangram figure is.
+// out, as a square card of triangles or the outline of a tangram figure is. A square to fill asks
+// one empty cell, its "?", and may frame runs of cells with the sum of their numbers.
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { readQuarters } from "./quarter.js";
 import { isSheetNode, isSheetSide, nodeAt, nodePattern, sideAt, sidePattern } from "./side.js";
+import { type Frame, readSquare } from "./square.js";
 import { type CellThing, readCellThings } from "./things.js";
 
 /** The colours a cell may carry, by name: the drawing gives each its tone. */
@@ -123,6 +125,10 @@ export interface Sheet {
    * has none: what a picture of paper punched and opened shows; none where none is punched.
    */
   readonly punches?: ReadonlyMap<number, SignMark>;
+  /** The cell asked, the "?", by index: an empty cell; none where the scene asks none. */
+  readonly asked?: number;
+  /** The frames of a sum, on a sheet whose things are cards of numbers; none where it has none. */
+  readonly frames?: readonly Frame[];
 }
 
 /** Whether a cell is a stone: it holds a thing that blocks. */
@@ -362,7 +368,7 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     ["rows", "cols"],
     [
       ...["holes", "walls", "doors", "marks", "node_marks", "side_marks", "numbers", "things"],
-      ...["holds", "quarter_colors", "quarter_holes", "punches"],
+      ...["holds", "quarter_colors", "quarter_holes", "punches", "asked", "frames"],
     ],
   );
   if (o === undefined) {
@@ -471,7 +477,16 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     holes,
   );
 
-  if (errors.length > before || things === undefined) {
+  const cellOf = (cell: unknown, at: string) => readCell(bare, cell, at, errors);
+  const square = readSquare(
+    { cols, holes, things: things?.things, holds: things?.holds, cellOf },
+    o.asked,
+    o.frames,
+    path,
+    errors,
+  );
+
+  if (errors.length > before || things === undefined || square === undefined) {
     return undefined;
   }
   const stones = new Set(
@@ -492,6 +507,7 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     ...(quarters.colors.size > 0 ? { quarterColors: quarters.colors } : {}),
     ...(quarters.holes.size > 0 ? { quarterHoles: quarters.holes } : {}),
     ...(punches.size > 0 ? { punches } : {}),
+    ...square,
   };
 }
 

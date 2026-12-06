@@ -1,0 +1,43 @@
+{
+  "description": "A square a cell of which holds a thing out of the box is refused at the goal: every line holds each thing of the box once, and no other.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "things": {
+        "owl": {
+          "picture": "owl"
+        },
+        "fox": {
+          "picture": "fox"
+        },
+        "bee": {
+          "picture": "bee"
+        }
+      },
+      "holds": {
+        "A1": "bee"
+      },
+      "asked": "B2"
+    },
+    "operations": {
+      "fill": {
+        "box": ["owl", "fox"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/latin",
+        "message": "A1 holds bee, no thing of the box: a line holds each thing of the box once"
+      }
+    ]
+  }
+}

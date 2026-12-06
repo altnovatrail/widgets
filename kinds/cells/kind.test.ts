@@ -565,6 +565,62 @@ describe("operations apart", () => {
   });
 });
 
+describe("an operation that needs another", () => {
+  const needy = { ...tally, needs: [{ name: "mark", why: "it counts the cells marked" }] };
+  const registryNeeds = { ...testRegistry, operations: [mark, needy, idle] };
+  const sheet = { rows: 1, cols: 1 };
+
+  test("is refused in a scene without the other, at the operation, and taken beside it", () => {
+    const needing = cellsKind(registryNeeds, 10);
+    expect(needing.read({ sheet, operations: { tally: { most: 1 } } })).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: "/operations/tally",
+          message: "the scene allows tally without mark: it counts the cells marked",
+        },
+      ],
+    });
+    const both = { tally: { most: 1 }, mark: { color: "red" } };
+    expect(needing.read({ sheet, operations: both }).ok).toBe(true);
+  });
+
+  test("is said by the schema of the scene's own operations, and of no option's", () => {
+    const schema = cellsSchema(registryNeeds);
+    expect(conventions(schema)).toEqual([]);
+    const valid = new Ajv2020({ strict: true, strictTypes: false })
+      .addSchema(schema)
+      .compile({ $ref: schemaId("1.3") });
+    expect(valid({ sheet, operations: { tally: { most: 1 } } })).toBe(false);
+    expect(valid({ sheet, operations: { tally: { most: 1 }, mark: { color: "red" } } })).toBe(true);
+    const option = {
+      sheet,
+      operations: { mark: { color: "red" } },
+      options: [
+        { id: "a", operations: { tally: { most: 1 } } },
+        { id: "b", operations: {} },
+      ],
+    };
+    expect(valid(option)).toBe(true);
+    expect(cellsKind(registryNeeds, 10).read(option).ok).toBe(true);
+    expect(cellsSchema(testRegistry).properties).not.toHaveProperty("operations.dependentRequired");
+  });
+
+  test("names another operation of the registry, with why", () => {
+    const named = (needs: { name: string; why: string }) => () =>
+      cellsKind({ ...testRegistry, operations: [mark, { ...tally, needs: [needs] }] }, 1);
+    expect(named({ name: "tally", why: "x" })).toThrow(
+      "the operation tally needs tally, no other of the kind",
+    );
+    expect(named({ name: "fold", why: "x" })).toThrow(
+      "the operation tally needs fold, no other of the kind",
+    );
+    expect(named({ name: "mark", why: "" })).toThrow(
+      "the operation tally says no why it needs mark",
+    );
+  });
+});
+
 describe("the schema", () => {
   test("of the registry is the file kinds/cells/cells.schema.json", async () => {
     const text = `${JSON.stringify(cellsSchema(registry), null, 2)}\n`;

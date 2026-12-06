@@ -211,6 +211,37 @@ describe("the goal of a thing by where it lies", () => {
     );
   });
 
+  test("finds the thing where the row of one thing meets the column of another", () => {
+    expect(key(asking(windows, { row_of: "dog", column_of: "mouse" }))).toEqual(["thing-frog"]);
+    expect(key(asking(windows, { row_of: "mouse", column_of: "dog" }))).toEqual(["thing-cat"]);
+    expect(
+      proofJson(prove(cells, asking(windows, { row_of: "duck", column_of: "bear" }), "0")),
+    ).toEqual({ key: ["thing-pig"], asks: "parts", witness: { at: "C2", way: ["C3", "A2"] } });
+  });
+
+  test("names two things that meet on one of them, a thing in no one cell and a cell with none", () => {
+    const one = "two things in one row or one column: where they meet lies one of the two";
+    for (const goal of [
+      { row_of: "dog", column_of: "frog" },
+      { row_of: "cat", column_of: "hen" },
+      { row_of: "owl", column_of: "owl" },
+    ]) {
+      expect(errors(asking(windows, goal)), JSON.stringify(goal)).toEqual([
+        { path: "/goal/thing_at", message: one },
+      ]);
+    }
+    expect(errors(asking(windows, { row_of: "dog", column_of: "bat" }))).toEqual([
+      { path: "/goal/thing_at/column_of", message: "the ID of a thing of the sheet's things" },
+    ]);
+    expect(errors(asking(windows, { row_of: "dog" }))).toEqual([
+      { path: "/goal/thing_at", message: 'the member "column_of" is missing' },
+    ]);
+    const gap = { ...windows, holds: { A1: "cat", B2: "owl" } };
+    expect(errors(asking(gap, { row_of: "owl", column_of: "cat" }))).toEqual([
+      { path: "/goal/thing_at", message: "B1 holds no thing, so the goal has no answer" },
+    ]);
+  });
+
   test("gives the way the statement passes as its witness, with no ends", () => {
     expect(
       proofJson(prove(cells, asking(windows, { from: "owl", go: ["up", "left"] }), "0")),
@@ -233,16 +264,25 @@ describe("the goal of a thing by where it lies", () => {
 
   test("names a goal of no form or of two, and one with a member more", () => {
     expect(errors(asking(windows, {}))).toEqual([
-      { path: "/goal/thing_at", message: "one of cell, from and go, between, nth and end" },
+      {
+        path: "/goal/thing_at",
+        message: "one of cell, from and go, between, nth and end, row_of and column_of",
+      },
     ]);
     expect(errors(asking(windows, { cell: "A1", nth: 1, end: "left" }))).toEqual([
-      { path: "/goal/thing_at", message: "one of cell, from and go, between, nth and end" },
+      {
+        path: "/goal/thing_at",
+        message: "one of cell, from and go, between, nth and end, row_of and column_of",
+      },
     ]);
     expect(errors(asking(windows, { cell: "A1", end: "left" }))).toEqual([
       { path: "/goal/thing_at/end", message: "no member of this name is allowed here" },
     ]);
     expect(errors(asking(windows, "A1"))).toEqual([
-      { path: "/goal/thing_at", message: "one of cell, from and go, between, nth and end" },
+      {
+        path: "/goal/thing_at",
+        message: "one of cell, from and go, between, nth and end, row_of and column_of",
+      },
     ]);
   });
 
@@ -351,6 +391,7 @@ describe("the schema of the kind", () => {
       { from: "owl", go: ["up", "left"] },
       { between: ["dog", "frog"] },
       { nth: 2, end: "top" },
+      { row_of: "dog", column_of: "duck" },
     ]) {
       expect(sceneValid(asking(windows, goal)), JSON.stringify(goal)).toBe(true);
     }
@@ -363,6 +404,8 @@ describe("the schema of the kind", () => {
       { between: ["dog"] },
       { between: ["dog", "dog"] },
       { nth: 0, end: "left" },
+      { row_of: "dog" },
+      { row_of: "dog", column_of: "duck", end: "left" },
     ]) {
       expect(sceneValid(asking(windows, goal)), JSON.stringify(goal)).toBe(false);
     }

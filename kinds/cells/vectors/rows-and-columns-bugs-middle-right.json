@@ -1,0 +1,122 @@
+{
+  "description": "The task rows-and-columns-bugs-middle-right: a bee, a snail and a ladybird once in each row and each column of a square of 3 by 3, the \"?\" on B3. Its row gives the bee and its column the snail, so the ladybird goes there, the task's key. A fill of the \"?\" with the snail, the task's trap of a row checked alone, meets nothing; with the ladybird it meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "bee": {
+          "picture": "bee"
+        },
+        "snail": {
+          "picture": "snail"
+        },
+        "ladybird": {
+          "picture": "ladybird"
+        }
+      },
+      "holds": {
+        "A1": "ladybird",
+        "A3": "snail",
+        "B1": "bee",
+        "C1": "snail"
+      },
+      "asked": "B3"
+    },
+    "operations": {
+      "fill": {
+        "box": ["bee", "snail", "ladybird"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "B3",
+            "thing": "snail"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B3": "snail"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B3",
+            "thing": "ladybird"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B3": "ladybird"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-ladybird"],
+    "asks": "parts",
+    "witness": {
+      "at": "B3",
+      "steps": [
+        {
+          "cell": "A2",
+          "lost": ["snail", "ladybird"],
+          "left": ["bee"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["bee"],
+          "left": ["snail", "ladybird"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "B3",
+          "lost": ["bee", "snail"],
+          "left": ["ladybird"],
+          "by": ["row-B", "column-3"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["ladybird"],
+          "left": ["snail"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C2",
+          "lost": ["bee", "snail"],
+          "left": ["ladybird"],
+          "by": ["row-C", "column-2"]
+        },
+        {
+          "cell": "C3",
+          "lost": ["snail", "ladybird"],
+          "left": ["bee"],
+          "by": ["row-C"]
+        }
+      ]
+    }
+  }
+}

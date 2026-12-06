@@ -1,0 +1,136 @@
+{
+  "description": "The task rows-and-columns-four-fruit-gap: an apple, a pear, a banana and a lemon once in each row and each column of a square of 4 by 4, the \"?\" on B3. Its row gives the pear and its column the banana and the pear, which leaves the apple and the lemon; the apple goes on B2, in the row of the \"?\", so the lemon goes there, the task's key. A fill of the \"?\" with the apple, the task's trap of a stop at two that fit, meets nothing; with the lemon it meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "apple": {
+          "picture": "apple"
+        },
+        "pear": {
+          "picture": "pear"
+        },
+        "banana": {
+          "picture": "banana"
+        },
+        "lemon": {
+          "picture": "lemon"
+        }
+      },
+      "holds": {
+        "A1": "apple",
+        "A3": "banana",
+        "B1": "pear",
+        "C1": "banana",
+        "C2": "lemon",
+        "C4": "pear",
+        "D2": "banana",
+        "D3": "pear",
+        "D4": "apple"
+      },
+      "asked": "B3"
+    },
+    "operations": {
+      "fill": {
+        "box": ["apple", "pear", "banana", "lemon"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "B3",
+            "thing": "apple"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B3": "apple"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B3",
+            "thing": "lemon"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B3": "lemon"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-lemon"],
+    "asks": "parts",
+    "witness": {
+      "at": "B3",
+      "steps": [
+        {
+          "cell": "A2",
+          "lost": ["apple", "banana", "lemon"],
+          "left": ["pear"],
+          "by": ["row-A", "column-2"]
+        },
+        {
+          "cell": "A4",
+          "lost": ["apple", "pear", "banana"],
+          "left": ["lemon"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["pear", "banana", "lemon"],
+          "left": ["apple"],
+          "by": ["row-B", "column-2"]
+        },
+        {
+          "cell": "B3",
+          "lost": ["apple", "pear", "banana"],
+          "left": ["lemon"],
+          "by": ["row-B", "column-3"]
+        },
+        {
+          "cell": "B4",
+          "lost": ["apple", "pear", "lemon"],
+          "left": ["banana"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C3",
+          "lost": ["pear", "banana", "lemon"],
+          "left": ["apple"],
+          "by": ["row-C"]
+        },
+        {
+          "cell": "D1",
+          "lost": ["apple", "pear", "banana"],
+          "left": ["lemon"],
+          "by": ["row-D"]
+        }
+      ]
+    }
+  }
+}

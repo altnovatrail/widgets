@@ -36,6 +36,13 @@ export interface Operation<Options = unknown> {
    */
   readonly apart?: readonly { readonly name: string; readonly why: string }[];
   /**
+   * The operations of the kind a scene allows beside this one whenever it allows this one, each by
+   * its name with why: this one's moves read the other's parameters, as the candidates of a cell
+   * are things of the box of fill. The kind refuses a scene without one at this operation, and its
+   * schema says the same of the scene's own operations.
+   */
+  readonly needs?: readonly { readonly name: string; readonly why: string }[];
+  /**
    * The parameters, read as schema.options has them, by the sheet the scene has; undefined where
    * they cannot be read, with their errors added, so the parameters themselves are never undefined.
    */

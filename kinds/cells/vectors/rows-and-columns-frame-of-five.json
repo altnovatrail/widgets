@@ -1,0 +1,156 @@
+{
+  "description": "The task rows-and-columns-frame-of-five: 1, 2 and 3 once in each row and each column of a square of 3 by 3, a 3 on B1, the \"?\" on B2, and a frame round A2 and B2 whose two numbers add up to 5. The frame holds a 2 and a 3, and row B has its 3, so the \"?\" is 2, the task's key. A fill of the \"?\" with 3, the task's trap of the frame's other square, meets nothing; with 2 it meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "one": {
+          "card": 1
+        },
+        "two": {
+          "card": 2
+        },
+        "three": {
+          "card": 3
+        }
+      },
+      "holds": {
+        "B1": "three"
+      },
+      "asked": "B2",
+      "frames": [
+        {
+          "id": "f1",
+          "cells": ["A2", "B2"],
+          "sum": 5
+        }
+      ]
+    },
+    "operations": {
+      "fill": {
+        "box": ["one", "two", "three"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "B2",
+            "thing": "three"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B2": "three"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B2",
+            "thing": "two"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B2": "two"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "at": "B2",
+      "steps": [
+        {
+          "cell": "A1",
+          "lost": [3],
+          "left": [1, 2],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "A2",
+          "lost": [1],
+          "left": [2, 3],
+          "by": ["frame-f1"]
+        },
+        {
+          "cell": "B2",
+          "lost": [1, 3],
+          "left": [2],
+          "by": ["row-B", "frame-f1"]
+        },
+        {
+          "cell": "A2",
+          "lost": [2],
+          "left": [3],
+          "by": ["column-2"]
+        },
+        {
+          "cell": "A3",
+          "lost": [3],
+          "left": [1, 2],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B3",
+          "lost": [2, 3],
+          "left": [1],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "A3",
+          "lost": [1],
+          "left": [2],
+          "by": ["column-3"]
+        },
+        {
+          "cell": "A1",
+          "lost": [2],
+          "left": [1],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "C1",
+          "lost": [1, 3],
+          "left": [2],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "C2",
+          "lost": [2, 3],
+          "left": [1],
+          "by": ["row-C", "column-2"]
+        },
+        {
+          "cell": "C3",
+          "lost": [1, 2],
+          "left": [3],
+          "by": ["row-C"]
+        }
+      ]
+    }
+  }
+}

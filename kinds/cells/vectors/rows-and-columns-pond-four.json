@@ -1,0 +1,146 @@
+{
+  "description": "The task rows-and-columns-pond-four: a duck, a frog, a fish and a turtle once in each row and each column of a square of 4 by 4, the \"?\" on B3. Its row gives the frog and the duck and its column the fish and the frog, so the turtle goes there, the task's key. A fill of the \"?\" with the fish, the task's trap of a row checked alone, meets nothing; with the turtle it meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "duck": {
+          "picture": "duck"
+        },
+        "frog": {
+          "picture": "frog"
+        },
+        "fish": {
+          "picture": "fish"
+        },
+        "turtle": {
+          "picture": "turtle"
+        }
+      },
+      "holds": {
+        "A1": "duck",
+        "A2": "frog",
+        "A3": "fish",
+        "B1": "frog",
+        "B4": "duck",
+        "C2": "turtle",
+        "D3": "frog"
+      },
+      "asked": "B3"
+    },
+    "operations": {
+      "fill": {
+        "box": ["duck", "frog", "fish", "turtle"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "B3",
+            "thing": "fish"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B3": "fish"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B3",
+            "thing": "turtle"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B3": "turtle"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-turtle"],
+    "asks": "parts",
+    "witness": {
+      "at": "B3",
+      "steps": [
+        {
+          "cell": "A4",
+          "lost": ["duck", "frog", "fish"],
+          "left": ["turtle"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["duck", "frog", "turtle"],
+          "left": ["fish"],
+          "by": ["row-B", "column-2"]
+        },
+        {
+          "cell": "B3",
+          "lost": ["duck", "frog", "fish"],
+          "left": ["turtle"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C1",
+          "lost": ["duck", "frog", "turtle"],
+          "left": ["fish"],
+          "by": ["row-C", "column-1"]
+        },
+        {
+          "cell": "C3",
+          "lost": ["frog", "fish", "turtle"],
+          "left": ["duck"],
+          "by": ["row-C", "column-3"]
+        },
+        {
+          "cell": "C4",
+          "lost": ["duck", "fish", "turtle"],
+          "left": ["frog"],
+          "by": ["row-C"]
+        },
+        {
+          "cell": "D1",
+          "lost": ["duck", "frog", "fish"],
+          "left": ["turtle"],
+          "by": ["row-D", "column-1"]
+        },
+        {
+          "cell": "D2",
+          "lost": ["frog", "fish", "turtle"],
+          "left": ["duck"],
+          "by": ["row-D", "column-2"]
+        },
+        {
+          "cell": "D4",
+          "lost": ["duck", "frog", "turtle"],
+          "left": ["fish"],
+          "by": ["row-D"]
+        }
+      ]
+    }
+  }
+}
