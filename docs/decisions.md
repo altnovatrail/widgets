@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R110.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R111.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2388,3 +2388,24 @@
 - the shapes' numbers in the scene's order of things — not the order a solution finds them, which a showing writes.
 
 — *Consequence:* `kinds/balance/scene.ts`; `kinds/balance/box.ts`; `kinds/balance/box.test.ts`; `kinds/balance/kind.ts`; `kinds/balance/schema.ts`; `kinds/balance/balance.schema.json`; `kinds/balance/chain.test.ts`; `kinds/balance/rows.test.ts`; `kinds/balance/vectors/shape-sums-lesson-*.json`; `kinds/balance/vectors/shape-sums-box-three-shapes.json`; `kinds/balance/vectors/balance-box-*.json`; `drawing/balance/sample.ts`; `drawing/balance/showing.ts`; `docs/architecture.md`.
+
+## The drawing of the building, the views and the box of `solids`
+
+**R110. The building of `solids` is drawn flat in SVG, with no camera, by `drawing/solids/building.ts`, with no DOM: seen from the front, the right and above, each cube's front a square and a row further back half a cube's edge to the right and half up; its faces in sight worked out exactly on a grid of small triangles, each shown by the nearest cube, so a tower and a cube report a box round their faces in sight and the middle of them, and a cube wholly hidden neither. A look draws the building turned so the eye's side faces the reader, its towers keeping their parts and no arrow, in a room that holds its four drawings. The views are grids of squares as the module's pictures draw them, a view asked a dashed box with "?", the eye's view drawn as a view given with its column ringed; Pip's box one line of cells at the brief's sizes, each thing drawn in its cell. Labels in English and Russian, every colour a token in either theme.**
+
+- **Oblique, not isometric.** The module's pictures draw a building in isometric projection, where a cube one place right, one row forward and one level up covers another wholly: the fork's low tower at the back left, which makes a column of Ben's picture, would not show. The fronts as squares show it, and the view from the front reads straight off them; the brief's building of two rows of three at cubes of 26 is 104 across, as its «110 across and 110 high».
+- **No arrow when turned.** From behind or from the right the front is a far edge, under the towers, and from the left an edge aside; the arrow would stand over cubes or point away, so a look draws none and the eye's view beside says the side.
+- **Exact faces in sight.** Every edge of a face lies on the grid of half an edge, so the triangles a face covers and the cube nearest the eye on each are exact, with no drawing measured; the reading of a loop is held against the middle of a part's faces in sight however the boxes overlap.
+- **A building in the box** has an arrow with no word at its front, as the task's pictures mark the front, too small a word not reading in a cell; where the task says its front is at the left, it is drawn as seen from its right, its front row the column at the left, with no arrow, since the fronts face the reader in this drawing as they do not in the module's.
+
+— *Why:* spec's brief of the lesson of views asks the building in depth with its towers and cubes as parts, each reporting the middle of its faces in sight, a cube wholly hidden with no box, the building turned by `look`, the grids, the view asked, the eye's view with its ring and Pip's box at the phone's sizes. A camera as `cells`' would turn the building under the pen's marks and move every part by a drag; a turn here is the move `look`, which the fork plays, and between looks no part moves. Worked out from the scene alone, every box is reckoned in Node, where a test holds every vector, as `cards` and `balance` are.
+
+— *Rejected:*
+- a camera as `cells`' — a drag would move the parts under the marks, and a look is a move of the kind, not a turn of the eye;
+- the module's isometric projection — it hides a cube behind a diagonal one wholly, as the fork's low tower;
+- the hidden cubes the count names, not those the drawing hides — a cube the picture hides would keep a box and a middle where nothing shows;
+- an arrow at a far edge after a look — over the towers, or hidden under them;
+- a building of the box whose front is at the left drawn from the front with no arrow — its fronts would face the reader against the task's words;
+- the panel laid in this part — its room, its taps and its marks are the drawing's next part, which lays these pieces.
+
+— *Consequence:* `drawing/solids/building.ts`; `drawing/solids/grid.ts`; `drawing/solids/box.ts`; `drawing/solids/sizes.ts`; `drawing/solids/text.ts`; `drawing/solids/style.css`; `drawing/solids/*.test.ts`; `drawing/solids/vectors.fixture.ts`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.

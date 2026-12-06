@@ -1,0 +1,96 @@
+// The words of solids in English and Russian, English for a language they lack; and its look:
+// every token in either theme, every figure the drawing lays painted.
+import { readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+import { sides } from "../../kinds/solids/scene.ts";
+import { layBox } from "./box.ts";
+import { layBuilding } from "./building.ts";
+import { layEye, layView, rings } from "./grid.ts";
+import { SIZES } from "./sizes.ts";
+import { arrowLabel, boxLabel, cubeLabel, language, rowOf, topLabel, towerLabel } from "./text.ts";
+import { SHEET, vectors } from "./vectors.fixture.ts";
+
+describe("the panel's words", () => {
+  test("say a tower by its row, its place and its cubes, as the module's alt does", () => {
+    expect(towerLabel("back", 1, 1, "en")).toBe("Back row, place 1, 1 cube");
+    expect(towerLabel("front", 3, 2, "en")).toBe("Front row, place 3, 2 cubes");
+    expect(towerLabel("back", 2, 1, "ru")).toBe("Задний ряд, место 2, 1 кубик");
+    expect(towerLabel("front", 1, 3, "ru")).toBe("Передний ряд, место 1, 3 кубика");
+    expect(towerLabel("front", 1, 4, "ru")).toBe("Передний ряд, место 1, 4 кубика");
+    expect(towerLabel("front", 1, 11, "ru")).toBe("Передний ряд, место 1, 11 кубиков");
+    expect(towerLabel("front", 1, 21, "ru")).toBe("Передний ряд, место 1, 21 кубик");
+    expect(towerLabel("front", 1, 0, "ru")).toBe("Передний ряд, место 1, 0 кубиков");
+    expect(rowOf("back-2")).toBe("back");
+    expect(rowOf("front-1")).toBe("front");
+  });
+
+  test("say a cube by its tower and its level, the arrow by the scene's word or the interface's", () => {
+    expect(cubeLabel("back", 2, 1, "en")).toBe("Back row, place 2, cube 1 from the table");
+    expect(cubeLabel("back", 2, 1, "ru")).toBe("Задний ряд, место 2, кубик 1 от стола");
+    expect(arrowLabel("Front", "ru")).toBe("Front");
+    expect(arrowLabel(undefined, "en")).toBe("Arrow at the front");
+    expect(arrowLabel(undefined, "ru")).toBe("Стрелка спереди");
+    expect(boxLabel("ru")).toBe("Коробка Пипа");
+    expect(
+      topLabel(
+        [
+          [0, 0, 1],
+          [0, 0, 0],
+        ],
+        "ru",
+      ),
+    ).toBe("Сверху: задний ряд место 3; передний ряд пусто");
+  });
+
+  test("fall back to English for a language they lack", () => {
+    expect(language("ru-RU")).toBe("ru");
+    expect(language("de")).toBe("en");
+  });
+});
+
+describe("the look", () => {
+  const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+  const tokens = (block: string) =>
+    [...block.matchAll(/(--[a-z-]+):/g)].map((m) => m[1] as string).sort();
+  const light = css.slice(css.indexOf(":root {"), css.indexOf(":root[data-theme"));
+  const dark = css.slice(css.indexOf(":root[data-theme"), css.indexOf(".floor"));
+
+  test("gives each token in the dark theme too", () => {
+    expect(tokens(dark)).toEqual(tokens(light));
+    expect(tokens(light).length).toBeGreaterThan(10);
+  });
+
+  test("paints every figure the drawing lays, of every scene vector at either size", () => {
+    const looks = new Set<string>();
+    for (const { scene } of vectors)
+      for (const [width, s] of [
+        [SHEET, SIZES.phone],
+        [640, SIZES.ipad],
+      ] as const) {
+        if (scene.rows !== null)
+          for (const eye of sides) {
+            const b = layBuilding(
+              scene.rows,
+              { cube: s.cube, eye, arrow: { sizes: s.arrow, word: "Front" } },
+              { x: 0, y: 0 },
+            );
+            for (const f of b.figures) looks.add(f.look);
+          }
+        for (const v of scene.views)
+          for (const f of layView(v, scene.rows, "Caption", ["1-1"], s, { x: 0, y: 0 }, "en")
+            .figures)
+            looks.add(f.look);
+        for (const t of layBox(scene, width, 0, s, "en")?.things ?? [])
+          for (const f of t.figures) looks.add(f.look);
+        for (const f of layBox(scene, width, 0, s, "en")?.figures ?? []) looks.add(f.look);
+      }
+    const eye = layEye([1, 2], 2, SIZES.phone, { x: 0, y: 0 }, "en");
+    for (const f of eye.figures) looks.add(f.look);
+    const box = { x: 0, y: 0, width: 52, height: 52 };
+    for (const f of rings([1, 2], [1, 3], 2, { eye: box, given: box }, SIZES.phone))
+      looks.add(f.look);
+    const classes = new Set([...looks].flatMap((look) => look.split(" ")));
+    expect(classes.size).toBeGreaterThan(15);
+    for (const name of classes) expect(css, name).toMatch(new RegExp(`\\.${name}\\b`));
+  });
+});

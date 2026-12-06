@@ -1,0 +1,132 @@
+/* The panel of solids: a building's floor and its cubes' faces in sight — the top lightest, the
+   front darker, the right darkest, every edge grey —, the arrow at its front and its word; a view's
+   squares, empty and filled, its ground and its caption, a view asked as a dashed box with "?", the
+   ring where the eye's view differs; Pip's box with its hairlines, a side's words and a card with
+   its number, in the light theme and the dark one, which init and settings choose by data-theme on
+   the root. A figure drawn small in the box has thinner edges. No font is fetched: the system's own
+   faces serve. */
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1d2433;
+  --muted: #5d6862;
+  --hair: #dadfd6;
+  --floor: #eef1f6;
+  --floor-edge: #c9d0dc;
+  --cube-top: #ffffff;
+  --cube-front: #e9edf3;
+  --cube-right: #c9d0dc;
+  --cube-edge: #5b6577;
+  --square: #ffffff;
+  --square-edge: #c9d0dc;
+  --filled: #c9d0dc;
+  --ask: #eef1f6;
+  --ring: #d23f2a;
+  --card: #ffffff;
+  --card-edge: #c4cbc2;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --muted: #a2ada7;
+  --hair: #2d3531;
+  --floor: #232b27;
+  --floor-edge: #46514b;
+  --cube-top: #d9dee6;
+  --cube-front: #a9b2bf;
+  --cube-right: #7c8696;
+  --cube-edge: #141824;
+  --square: #232b27;
+  --square-edge: #46514b;
+  --filled: #8d97a6;
+  --ask: #232b27;
+  --ring: #ff7a5f;
+  --card: #232b27;
+  --card-edge: #46514b;
+  color-scheme: dark;
+}
+.floor {
+  fill: var(--floor);
+  stroke: var(--floor-edge);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+.cube-top,
+.cube-front,
+.cube-right {
+  stroke: var(--cube-edge);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+.cube-top {
+  fill: var(--cube-top);
+}
+.cube-front {
+  fill: var(--cube-front);
+}
+.cube-right {
+  fill: var(--cube-right);
+}
+.arrow {
+  fill: var(--ink);
+}
+.arrow-words,
+.caption,
+.side-words,
+.card-number,
+.ask-sign {
+  fill: var(--ink);
+}
+.caption,
+.arrow-words {
+  font-weight: 600;
+}
+.card-number,
+.ask-sign {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.square {
+  fill: var(--square);
+  stroke: var(--square-edge);
+  stroke-width: 1.5px;
+}
+.square.filled {
+  fill: var(--filled);
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+.ground {
+  fill: var(--ink);
+}
+.ask {
+  fill: var(--ask);
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-dasharray: 6 5;
+}
+.ring {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 2.5px;
+}
+.hair {
+  fill: var(--hair);
+}
+.card {
+  fill: var(--card);
+  stroke: var(--card-edge);
+  stroke-width: 1px;
+}
+.small.cube-top,
+.small.cube-front,
+.small.cube-right,
+.small.floor,
+.small.square {
+  stroke-width: 1px;
+}
+.small.square.filled {
+  stroke-width: 1.25px;
+}
