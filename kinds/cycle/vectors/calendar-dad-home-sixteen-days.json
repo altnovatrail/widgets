@@ -1,0 +1,63 @@
+{
+  "description": "The task calendar-dad-home-sixteen-days, a task in words: yesterday was Wednesday and Pip's dad gets home 16 days after today. The sheet yesterday stands by Wednesday with the peg on it, and today is Thursday: the peg hops one day to today and sixteen more, seventeen from its start. The key is Saturday. Sixteen hops from the sheet, to Friday, are the trap wrong-start.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "thu",
+      "start": "wed",
+      "sheets": [{ "at": "wed", "tag": "yesterday" }]
+    },
+    "operations": { "hop": { "week": true } },
+    "goal": { "after": { "days": 16 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1 }, "goal": false },
+      { "move": { "hop": { "by": 7 } }, "state": { "hops": 8 }, "goal": false },
+      { "move": { "hop": { "by": 7 } }, "state": { "hops": 15 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 16 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 17 }, "goal": true }
+    ],
+    [{ "move": { "hop": { "by": 16 } }, "state": { "hops": 16 }, "goal": false }],
+    [{ "move": { "hop": { "by": 17 } }, "state": { "hops": 17 }, "goal": true }]
+  ],
+  "proof": {
+    "key": ["sat"],
+    "asks": "parts",
+    "witness": {
+      "from": "thu",
+      "by": 16,
+      "lands": [
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ],
+      "day": "sat",
+      "start": "wed",
+      "hops": 17
+    }
+  }
+}

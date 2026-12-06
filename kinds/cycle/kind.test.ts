@@ -23,13 +23,14 @@ import {
   turned,
 } from "./dial.ts";
 import { cycle, limit, workLimit } from "./index.ts";
-import { chosenOf, hopsOf, type Move, type Scene, type State } from "./kind.ts";
+import { chosenOf, type DialScene, hopsOf, type Move, onWheel, type State } from "./kind.ts";
 import { maxTurning } from "./scene.ts";
 import { cycleSchema, schemaId, version } from "./schema.ts";
 
-const read = (input: unknown): Scene => {
+const read = (input: unknown): DialScene => {
   const r = cycle.read(input);
   if (!r.ok) throw new Error(JSON.stringify(r.errors));
+  if (onWheel(r.scene)) throw new Error("a wheel, where these tests read a dial");
   return r.scene;
 };
 
@@ -40,14 +41,14 @@ const errorsOf = (input: unknown) => {
 
 const at = { version: 0, seed: "0" };
 
-const play = (scene: Scene, state: State, ...moves: Move[]) =>
+const play = (scene: DialScene, state: State, ...moves: Move[]) =>
   moves.reduce((s, move) => {
     const played = cycle.play(scene, s, move, at);
     if (!played.ok) throw new Error(played.reason);
     return played.state;
   }, state);
 
-const refusal = (scene: Scene, state: State, move: unknown) => {
+const refusal = (scene: DialScene, state: State, move: unknown) => {
   const played = cycle.play(scene, state, move as Move, at);
   return played.ok ? null : played.reason;
 };
@@ -1219,7 +1220,6 @@ describe("the schema", () => {
       { hop: { clock: "A", by: 1.5 } },
       { hop: { clock: "A-9", by: 1 } },
       { hop: { clock: "A" } },
-      { hop: { by: 1 } },
       { hop: { clock: "A", by: 1, more: 1 } },
       { hop: { clock: "A", by: 1 }, choose: "y" },
       { hop: "A" },
@@ -1249,7 +1249,6 @@ describe("the schema", () => {
       { hops: { A: "4" } },
       { hops: { "A-9": 4 } },
       { hops: [4] },
-      { hops: 4 },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }

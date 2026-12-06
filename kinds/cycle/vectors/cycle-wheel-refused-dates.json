@@ -1,0 +1,30 @@
+{
+  "description": "Dates to write on a wheel whose sheet shows none, refused at dates.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "mon",
+      "sheets": [{ "at": "mon", "tag": "today" }],
+      "dates": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/wheel/dates",
+        "message": "a sheet beside a day with its date, which the dates are counted from"
+      }
+    ]
+  }
+}

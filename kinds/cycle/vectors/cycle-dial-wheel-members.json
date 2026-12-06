@@ -1,0 +1,24 @@
+{
+  "description": "A dial that plays and asks what a wheel has: a week to hop, a choice with no clocks and a goal of days, each refused at its place.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [{ "id": "A", "time": "9:00" }, { "id": "B", "time": "10:00" }],
+      "rows": [["A", "B"]]
+    },
+    "operations": { "hop": { "week": true }, "choose": {} },
+    "goal": { "after": { "days": 2 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/operations/hop", "message": "the member \"clocks\" is missing" },
+      { "path": "/operations/hop/week", "message": "no member of this name is allowed here" },
+      { "path": "/operations/choose", "message": "the member \"among\" is missing" },
+      { "path": "/goal/after", "message": "no member of this name is allowed here" },
+      { "path": "/goal", "message": "one goal, of read, later, earlier, which" }
+    ]
+  }
+}

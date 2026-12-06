@@ -1,0 +1,26 @@
+{
+  "description": "Days the wheel refuses, each at the second: two days of one ID, and two of one name, which a task's option could not tell apart.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "tue", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Monday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "fri"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/wheel/days/2/id", "message": "an ID of one day alone" },
+      { "path": "/wheel/days/3/label", "message": "a name of one day alone" }
+    ]
+  }
+}

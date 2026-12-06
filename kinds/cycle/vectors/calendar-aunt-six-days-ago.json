@@ -1,0 +1,47 @@
+{
+  "description": "The task calendar-aunt-six-days-ago, a task in words: Aunt Rosa came 6 days ago and tomorrow will be Thursday. The sheet tomorrow stands by Thursday with the peg on it; today is Wednesday. The key is Thursday: six days counted back from today, seven hops back from the sheet, a whole week. The peg at its start stands on Thursday too and meets nothing. Six hops back from the sheet, to Friday, are the trap wrong-start, and a week on from the sheet stands on Thursday as well and meets nothing.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "wed",
+      "start": "thu",
+      "sheets": [{ "at": "thu", "tag": "tomorrow" }]
+    },
+    "operations": { "hop": {} },
+    "goal": { "before": { "days": 6 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -1 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -2 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -3 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -4 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -5 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -6 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -7 }, "goal": true }
+    ],
+    [{ "move": { "hop": { "by": 7 } }, "state": { "hops": 7 }, "goal": false }]
+  ],
+  "proof": {
+    "key": ["thu"],
+    "asks": "parts",
+    "witness": {
+      "from": "wed",
+      "by": -6,
+      "lands": ["tue", "mon", "sun", "sat", "fri", "thu"],
+      "day": "thu",
+      "start": "thu",
+      "hops": -7
+    }
+  }
+}

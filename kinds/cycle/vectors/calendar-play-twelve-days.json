@@ -1,0 +1,52 @@
+{
+  "description": "The task calendar-play-twelve-days, a task in words: today is Thursday and the school play is 12 days after today. The scene lays the wheel with the sheet the words name, today by Thursday, and the peg on it, which hops a day or a week. The key is Tuesday: a week on is Thursday again, then five days more. Eleven hops, to Monday, are the trap off-by-one; five hops reach Tuesday too and meet nothing, the days being counted, not the picture; twelve hops back, to Saturday, are the trap reversed-relation.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "thu",
+      "sheets": [{ "at": "thu", "tag": "today" }]
+    },
+    "operations": { "hop": { "week": true } },
+    "goal": { "after": { "days": 12 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 7 } }, "state": { "hops": 7 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 8 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 9 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 10 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 11 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 12 }, "goal": true }
+    ],
+    [
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 2 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 3 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 4 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 5 }, "goal": false }
+    ],
+    [{ "move": { "hop": { "by": -12 } }, "state": { "hops": -12 }, "goal": false }]
+  ],
+  "proof": {
+    "key": ["tue"],
+    "asks": "parts",
+    "witness": {
+      "from": "thu",
+      "by": 12,
+      "lands": ["fri", "sat", "sun", "mon", "tue", "wed", "thu", "fri", "sat", "sun", "mon", "tue"],
+      "day": "tue",
+      "start": "thu",
+      "hops": 12
+    }
+  }
+}

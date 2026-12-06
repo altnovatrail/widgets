@@ -6,7 +6,10 @@
 // clock in two rows or in none, a clock that turns or that a goal reads with no time to read or
 // with minutes that are neither 00 nor 30, a clock both to turn and to choose, hours of a goal
 // that pass a whole turn together, clocks to choose of which none or more than one shows the time
-// a goal asks — may still match it.
+// a goal asks — may still match it; and so may a wheel refused for an ID or a name two days share,
+// a today, a start or a sheet's day that is no day of the wheel, a start or a sheet further from
+// today than a day, a date asked that is today's, past the peg's reach of it or the other way from
+// it than the goal counts, or a goal whose day the peg that hops starts on or cannot reach.
 import type { Json } from "../../cores/kind.js";
 import {
   asked,
@@ -22,9 +25,22 @@ import {
   timePattern,
 } from "./dial.js";
 import { goalNames, maxSteps, maxTurning, minAmong, operationNames } from "./scene.js";
+import {
+  dayPattern,
+  maxDate,
+  maxHops,
+  maxId,
+  maxName,
+  maxSheets,
+  maxShort,
+  maxTag,
+  reserved,
+  weekDays,
+} from "./wheel.js";
+import { wheelGoalNames } from "./wheelScene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.1";
+export const version = "1.2";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -63,6 +79,215 @@ const counted = (description: string, steps: number): Schema => ({
   unevaluatedProperties: false,
 });
 
+/** A text of the scene, in the lesson's language, of so many characters at most. */
+const text = (description: string, max: number): Schema => ({
+  description,
+  type: "string",
+  minLength: 1,
+  maxLength: max,
+});
+
+/** The members of a sheet, and of the wheel. */
+const sheetMembers = ["at", "tag", "day"] as const;
+const wheelMembers = ["days", "today", "start", "sheets", "dates"] as const;
+
+/**
+ * A sheet that gives the members named. At a place — an item of the sheets — it names every
+ * member a sheet has and is closed, as the conventions ask of an object there.
+ */
+const sheetWith = (description: string, required: readonly string[], place: boolean): Schema => ({
+  description,
+  properties: named(place ? sheetMembers : required, "The member"),
+  required: [...required],
+  ...(place ? { unevaluatedProperties: false } : {}),
+});
+
+/** The sheet asked: one beside no day. */
+const askedSheet: Schema = {
+  description: "A sheet asked: one beside no day.",
+  not: sheetWith("A sheet beside a day.", ["at"], false),
+};
+
+/** The sheet a date is counted from. */
+const datedSheet = sheetWith("A sheet beside a day with its date.", ["at", "day"], true);
+
+/** The wheel: its days, the day it stands on, the peg's start and its sheets. */
+const wheel: Schema = {
+  description:
+    "The wheel: the seven days of the week round a circle, the day the scene stands on, the peg's start and the torn-off sheets.",
+  type: "object",
+  properties: {
+    days: {
+      description:
+        "The seven days, from the top of the wheel and on clockwise, each with an ID and a name of its own.",
+      type: "array",
+      items: {
+        description: "A day.",
+        type: "object",
+        properties: {
+          id: ref("The day's ID, which is its part.", "day"),
+          label: text(
+            "The day's name in the lesson's language, as a task's option writes it.",
+            maxName,
+          ),
+          short: text("The name written on the wheel.", maxShort),
+        },
+        required: ["id", "label", "short"],
+        unevaluatedProperties: false,
+      },
+      minItems: weekDays,
+      maxItems: weekDays,
+    },
+    today: ref("The day the scene stands on, which a goal counts from.", "day"),
+    start: ref(
+      "The day the peg starts on: today, the day before it or the day after; today where left out.",
+      "day",
+    ),
+    sheets: {
+      description: "The torn-off sheets: one beside a day at most, and one asked at most.",
+      type: "array",
+      items: {
+        description:
+          "A sheet: beside the day the task names, or, with no day to stand beside, the sheet asked, whose day is the answer.",
+        type: "object",
+        properties: {
+          at: ref(
+            "The day the sheet stands beside: today, the day before it or the day after. Left out on the sheet asked.",
+            "day",
+          ),
+          tag: text("The words on the sheet, as today or yesterday.", maxTag),
+          day: {
+            description:
+              "The date on the sheet; none where left out. The sheet asked has one, counted from the date on the sheet beside a day.",
+            type: "integer",
+            minimum: 1,
+            maximum: maxDate,
+          },
+        },
+        required: ["tag"],
+        anyOf: [
+          {
+            description: "A sheet beside a day.",
+            properties: named(["at"], "The member"),
+            required: ["at"],
+          },
+          {
+            description: "The sheet asked, with its date.",
+            properties: named(["day"], "The member"),
+            required: ["day"],
+          },
+        ],
+        unevaluatedProperties: false,
+      },
+      minItems: 1,
+      maxItems: maxSheets,
+      allOf: [
+        {
+          description: "One sheet stands beside a day, and no more.",
+          not: {
+            description: "Two sheets beside days.",
+            minItems: 2,
+            items: sheetWith("A sheet beside a day.", ["at"], true),
+          },
+        },
+        {
+          description: "One sheet is asked, and no more.",
+          not: { description: "Two sheets asked.", minItems: 2, items: askedSheet },
+        },
+        {
+          description:
+            "The date of the sheet asked is counted from the date on the sheet beside a day.",
+          if: { description: "A sheet asked among them.", contains: askedSheet },
+          // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+          then: { description: "A dated sheet beside a day among them.", contains: datedSheet },
+        },
+      ],
+    },
+    dates: {
+      description:
+        "Whether the peg and the strip write the date each hop reaches, counted from the date on the sheet beside a day; false where left out.",
+      type: "boolean",
+    },
+  },
+  required: ["days", "today"],
+  allOf: [
+    {
+      description: "The dates written are counted from the date on the sheet beside a day.",
+      if: {
+        description: "A wheel that writes dates.",
+        properties: { dates: { description: "Written.", const: true } },
+        required: ["dates"],
+      },
+      // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+      then: {
+        description: "A dated sheet beside a day among its sheets.",
+        properties: { sheets: { description: "The sheets.", contains: datedSheet } },
+        required: ["sheets"],
+      },
+    },
+  ],
+  unevaluatedProperties: false,
+};
+
+/** A goal of a wheel: a day so many days from today. */
+const days = (description: string): Schema => ({
+  description,
+  type: "object",
+  properties: {
+    days: {
+      description:
+        "The days. Left out where a sheet is asked, whose date counts them from today's.",
+      type: "integer",
+      minimum: 1,
+      maximum: maxHops,
+    },
+  },
+  unevaluatedProperties: false,
+});
+
+/** How the goals of a wheel give their days: each of them in the form given, where it is asked. */
+const counts = (description: string, form: Schema): Schema => ({
+  description,
+  properties: {
+    goal: {
+      description: "The goal.",
+      properties: {
+        ...named(goalNames, "The goal"),
+        ...Object.fromEntries(
+          wheelGoalNames.map((name) => [name, { description: `The goal ${name}.`, ...form }]),
+        ),
+      },
+      unevaluatedProperties: false,
+    },
+  },
+});
+
+/** What a mode's scene plays and asks: its members of hop and of choose, and its goals. */
+const mode = (
+  description: string,
+  what: string,
+  hop: Schema,
+  choose: Schema,
+  goals: readonly string[],
+): Schema => ({
+  description,
+  properties: {
+    operations: {
+      description: `The operations of ${what}.`,
+      properties: {
+        hop: { description: `The hop of ${what}.`, ...hop },
+        choose: { description: `The choice of ${what}.`, ...choose },
+      },
+      unevaluatedProperties: false,
+    },
+    goal: {
+      description: `The goal of ${what}.`,
+      properties: named(goals, "The goal"),
+      unevaluatedProperties: false,
+    },
+  },
+});
+
 /** The kind's scene schema, assembled from its parts. */
 export function cycleSchema(): Schema {
   return {
@@ -70,7 +295,7 @@ export function cycleSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind cycle",
     description:
-      'A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, a clock chosen by a tap — and at most one goal: the time a clock shows, the time some hours later or earlier than a clock\'s, or the clock to choose that shows a time. A clock is the part of its ID, "A"; an hour of it "A-9"; the gap from an hour to the next "A-9-10", round past 12 "A-12-1"; its hands "A-short" and "A-long". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'A scene of one of two modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, a clock chosen by a tap — and at most one goal: the time a clock shows, the time some hours later or earlier than a clock\'s, or the clock to choose that shows a time. A clock is the part of its ID, "A"; an hour of it "A-9"; the gap from an hour to the next "A-9-10", round past 12 "A-12-1"; its hands "A-short" and "A-long". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. A day is the part of its ID, "sat"; the gap from a day to the next "sat-sun"; the sheet beside a day "sheet-sat" and the sheet asked "sheet-asked"; the peg "peg"; the buttons "back", "on" and "week"; a cell of the strip of the days counted "count-1". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       dial: {
@@ -146,36 +371,40 @@ export function cycleSchema(): Schema {
         required: ["face", "clocks", "rows"],
         unevaluatedProperties: false,
       },
+      wheel,
       operations: {
         description: "The operations the scene plays, by their names; none where it plays none.",
         type: "object",
         properties: {
           hop: {
-            description:
-              "A clock that turns hops whole hours: its short hand a number for each hour, past 12 to 1 and back past 1 to 12, its long hand a whole turn, so half past stays half past; never past a whole turn from its start, either way.",
+            description: `On a dial, a clock that turns hops whole hours: its short hand a number for each hour, past 12 to 1 and back past 1 to 12, its long hand a whole turn, so half past stays half past; never past a whole turn from its start, either way. On a wheel, the peg hops whole days round it, past the last day to the first; never more than ${maxHops} days from its start, either way.`,
             type: "object",
             properties: {
               clocks: {
                 description:
-                  "The clocks that turn, in the order the solver tries them: each with a time on the hour or at half past, its hands not swapped, and none of them a clock to choose.",
+                  "On a dial, and there required: the clocks that turn, in the order the solver tries them: each with a time on the hour or at half past, its hands not swapped, and none of them a clock to choose.",
                 type: "array",
                 items: ref("A clock that turns.", "clock"),
                 minItems: 1,
                 maxItems: maxTurning,
                 uniqueItems: true,
               },
+              week: {
+                description:
+                  "On a wheel: whether a week is hopped at once, by a button of its own; false where left out.",
+                type: "boolean",
+              },
             },
-            required: ["clocks"],
             unevaluatedProperties: false,
           },
           choose: {
             description:
-              "A tap on a clock chooses it, another moving the choice, and on the one chosen lets it go.",
+              "A tap on a clock of a dial, or on a day of a wheel, chooses it, another moving the choice, and on the one chosen lets it go. On a wheel it has no member: every day is one to tap.",
             type: "object",
             properties: {
               among: {
                 description:
-                  "The clocks a tap chooses among, in the order the solver tries them, none of them a clock that turns. With a goal, one of them, and no more, shows the time the goal asks.",
+                  "On a dial, and there required: the clocks a tap chooses among, in the order the solver tries them, none of them a clock that turns. With a goal, one of them, and no more, shows the time the goal asks.",
                 type: "array",
                 items: ref("A clock to choose.", "clock"),
                 minItems: minAmong,
@@ -183,7 +412,6 @@ export function cycleSchema(): Schema {
                 uniqueItems: true,
               },
             },
-            required: ["among"],
             unevaluatedProperties: false,
           },
         },
@@ -191,7 +419,7 @@ export function cycleSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, one: a time asked. Its key is the time, or on a scene that plays choose the clock that shows it. A state meets it where the clock a goal counts its hours from stands turned by those hours, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none.",
+          "The goal, one. On a dial, a time asked: its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock a goal counts its hours from stands turned by those hours, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none. On a wheel, a day asked: its key is the day; a state meets it where the peg stands hopped from its start by the very days the goal counts, those to today and the goal's own, or, the peg at its start, where the day chosen is the day asked; a wrong day chosen meets none.",
         type: "object",
         properties: {
           read: {
@@ -227,14 +455,89 @@ export function cycleSchema(): Schema {
             required: ["time"],
             unevaluatedProperties: false,
           },
+          after: days(
+            "On a wheel: the day so many days after today, counted from today wherever the peg starts.",
+          ),
+          before: days(
+            "On a wheel: the day so many days before today, counted from today wherever the peg starts.",
+          ),
         },
         minProperties: 1,
         maxProperties: 1,
         unevaluatedProperties: false,
       },
     },
-    required: ["dial"],
+    oneOf: [
+      {
+        description: "A dial.",
+        properties: named(["dial"], "The mode"),
+        required: ["dial"],
+      },
+      {
+        description: "A wheel.",
+        properties: named(["wheel"], "The mode"),
+        required: ["wheel"],
+      },
+    ],
     allOf: [
+      {
+        description:
+          "A scene plays and asks what its mode has: a dial its clocks that turn, its clocks to choose among and a goal of a time; a wheel its week, a choice with no member and a goal of a day.",
+        if: {
+          description: "A dial.",
+          properties: named(["dial"], "The mode"),
+          required: ["dial"],
+        },
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: mode(
+          "On a dial.",
+          "a dial",
+          {
+            properties: named(["clocks"], "The member"),
+            required: ["clocks"],
+            unevaluatedProperties: false,
+          },
+          {
+            properties: named(["among"], "The member"),
+            required: ["among"],
+            unevaluatedProperties: false,
+          },
+          goalNames,
+        ),
+        else: mode(
+          "On a wheel.",
+          "a wheel",
+          { properties: named(["week"], "The member"), unevaluatedProperties: false },
+          { maxProperties: 0 },
+          wheelGoalNames,
+        ),
+      },
+      {
+        description:
+          "A goal of a wheel gives its days, or the date of the sheet asked counts them, never both.",
+        if: {
+          description: "A wheel with a sheet asked.",
+          properties: {
+            wheel: {
+              description: "The wheel.",
+              properties: {
+                ...named(wheelMembers, "The member"),
+                sheets: { description: "The sheets, one of them asked.", contains: askedSheet },
+              },
+              required: ["sheets"],
+              unevaluatedProperties: false,
+            },
+          },
+          required: ["wheel"],
+        },
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: counts("Beside a sheet asked, no days.", { maxProperties: 0 }),
+        else: counts("With no sheet asked, the days.", {
+          properties: named(["days"], "The member"),
+          required: ["days"],
+          unevaluatedProperties: false,
+        }),
+      },
       {
         description: "The goal which needs the operation choose, whose clocks it asks among.",
         not: {
@@ -280,8 +583,18 @@ export function cycleSchema(): Schema {
         type: "string",
         pattern: timePattern,
       },
+      day: {
+        description: `A day's ID: a letter, then up to ${maxId - 1} letters and digits, and no name of another part of the wheel.`,
+        type: "string",
+        pattern: dayPattern,
+        not: {
+          description: "A name of another part of the wheel, or the head of one.",
+          enum: [...reserved],
+        },
+      },
       move: {
-        description: "A hop of a clock that turns, or a tap on a clock.",
+        description:
+          "A hop of a clock that turns, a hop of the peg of a wheel, or a tap on a clock or on a day.",
         oneOf: [
           {
             description:
@@ -308,9 +621,36 @@ export function cycleSchema(): Schema {
             required: ["hop"],
           },
           {
-            description: "A tap on a clock to choose: it is chosen, and the one chosen let go.",
+            description:
+              "A hop of the peg of a wheel: it goes round by whole days, on where the count is above 0 and back where it is below.",
             type: "object",
-            properties: { choose: ref("The clock.", "clock") },
+            properties: {
+              hop: {
+                description: "The days.",
+                type: "object",
+                properties: {
+                  by: {
+                    description:
+                      "The days: a button hops 1, −1 or a week, 7, a handle any count but 0.",
+                    type: "integer",
+                    minimum: -maxHops,
+                    maximum: maxHops,
+                    not: { description: "No hop.", const: 0 },
+                  },
+                },
+                required: ["by"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["hop"],
+          },
+          {
+            description:
+              "A tap on a clock to choose, or on a day of a wheel: it is chosen, and the one chosen let go.",
+            type: "object",
+            properties: {
+              choose: ref("The clock, or the day: a day's ID is of a clock's form.", "clock"),
+            },
             required: ["choose"],
           },
         ],
@@ -320,26 +660,39 @@ export function cycleSchema(): Schema {
         type: "object",
         properties: {
           hops: {
-            description:
-              "On a scene that plays hop, each clock that turns with the whole hours it stands turned from its start, on above 0 and back below, 0 at its start.",
-            type: "object",
-            propertyNames: { description: "A clock that turns.", $ref: "#/$defs/clock" },
-            additionalProperties: {
-              description: "The hours.",
-              type: "integer",
-              minimum: -maxTurn,
-              maximum: maxTurn,
-            },
+            description: "On a scene that plays hop, how far what hops stands from its start.",
+            oneOf: [
+              {
+                description:
+                  "On a dial, each clock that turns with the whole hours it stands turned from its start, on above 0 and back below, 0 at its start.",
+                type: "object",
+                propertyNames: { description: "A clock that turns.", $ref: "#/$defs/clock" },
+                additionalProperties: {
+                  description: "The hours.",
+                  type: "integer",
+                  minimum: -maxTurn,
+                  maximum: maxTurn,
+                },
+              },
+              {
+                description:
+                  "On a wheel, the whole days the peg stands hopped from its start, on above 0 and back below, 0 at its start.",
+                type: "integer",
+                minimum: -maxHops,
+                maximum: maxHops,
+              },
+            ],
           },
           chosen: {
-            description: "On a scene that plays choose, the clock chosen, or null where none is.",
-            anyOf: [ref("The clock.", "clock"), { description: "None.", type: "null" }],
+            description:
+              "On a scene that plays choose, the clock chosen, or on a wheel the day, or null where none is.",
+            anyOf: [ref("The clock, or the day.", "clock"), { description: "None.", type: "null" }],
           },
         },
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the time the goal asks, or, on a scene that plays choose, the clock that shows it.",
+          "The key of a scene, the form of the kind solver's proof: on a dial the time the goal asks, or, on a scene that plays choose, the clock that shows it; on a wheel the day the goal asks.",
         oneOf: [
           {
             description: "A time: its hour, then its minutes.",
@@ -352,9 +705,10 @@ export function cycleSchema(): Schema {
             maxItems: 2,
           },
           {
-            description: "The clock to choose that shows the time asked, by its part.",
+            description:
+              "The clock to choose that shows the time asked, or the day of a wheel asked, by its part.",
             type: "array",
-            items: ref("The clock.", "clock"),
+            items: ref("The clock, or the day: a day's ID is of a clock's form.", "clock"),
             minItems: 1,
             maxItems: 1,
           },

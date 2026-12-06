@@ -1,0 +1,30 @@
+{
+  "description": "A goal that gives its days beside a sheet asked, whose date counts them already: refused at the days.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "fri",
+      "sheets": [{ "at": "fri", "tag": "today", "day": 6 }, { "tag": "trip", "day": 18 }]
+    },
+    "goal": { "after": { "days": 12 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/after/days",
+        "message": "no days beside a sheet asked, whose date counts them"
+      }
+    ]
+  }
+}

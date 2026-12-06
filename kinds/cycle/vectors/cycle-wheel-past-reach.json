@@ -1,0 +1,26 @@
+{
+  "description": "A goal whose day a peg that hops cannot hop to: 20 days after today from a peg that starts on yesterday, 21 days from its start, refused at the goal.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "tue",
+      "start": "mon"
+    },
+    "operations": { "hop": { "week": true } },
+    "goal": { "after": { "days": 20 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/goal/after", "message": "a day within 20 days of the peg's start" }]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "description": "A sheet asked with no date to count from: the sheet beside today shows none.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "mon",
+      "sheets": [{ "at": "mon", "tag": "today" }, { "tag": "trip", "day": 18 }]
+    },
+    "goal": { "after": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/wheel/sheets/1",
+        "message": "a sheet beside a day with its date, which the date asked is counted from"
+      }
+    ]
+  }
+}

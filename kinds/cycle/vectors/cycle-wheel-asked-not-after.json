@@ -1,0 +1,25 @@
+{
+  "description": "A sheet asked whose date lies the other way from today's than its goal counts: the 3rd asked on the 6th on a goal of days after, refused at its date.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "fri",
+      "sheets": [{ "at": "thu", "tag": "yesterday", "day": 5 }, { "tag": "trip", "day": 3 }]
+    },
+    "goal": { "after": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/wheel/sheets/1/day", "message": "a date after today's" }]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "description": "A goal that counts to the very day a peg that hops starts on: the sheet tomorrow by Tuesday with the peg on it, and the day asked one day after today. No hop would be left to make, so the scene is refused at the start.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "mon",
+      "start": "tue",
+      "sheets": [{ "at": "tue", "tag": "tomorrow" }]
+    },
+    "operations": { "hop": {} },
+    "goal": { "after": { "days": 1 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/wheel/start", "message": "a start other than the day the goal counts to" }
+    ]
+  }
+}

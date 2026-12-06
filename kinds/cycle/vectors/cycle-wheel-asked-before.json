@@ -1,0 +1,46 @@
+{
+  "description": "A sheet asked before today: the sheet tomorrow shows the 19th, a Friday, so today is the 18th, and the sheet asked the 12th, six days before today. The peg starts on today, which no sheet stands by. The key is Friday, the day before a week back.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "thu",
+      "sheets": [{ "tag": "fair", "day": 12 }, { "at": "fri", "tag": "tomorrow", "day": 19 }],
+      "dates": true
+    },
+    "operations": { "hop": {}, "choose": {} },
+    "goal": { "before": {} }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0, "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -1, "chosen": null }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -2, "chosen": null }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -3, "chosen": null }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -4, "chosen": null }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -5, "chosen": null }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -6, "chosen": null }, "goal": true }
+    ],
+    [{ "move": { "choose": "fri" }, "state": { "hops": 0, "chosen": "fri" }, "goal": true }]
+  ],
+  "proof": {
+    "key": ["fri"],
+    "asks": "parts",
+    "witness": {
+      "from": "thu",
+      "by": -6,
+      "lands": ["wed", "tue", "mon", "sun", "sat", "fri"],
+      "day": "fri",
+      "start": "thu",
+      "hops": -6
+    }
+  }
+}

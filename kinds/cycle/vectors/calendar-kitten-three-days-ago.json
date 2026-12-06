@@ -1,0 +1,44 @@
+{
+  "description": "The task calendar-kitten-three-days-ago, a task in words: yesterday was Sunday and the kitten came home 3 days before today. The sheet yesterday stands by Sunday with the peg on it; today is Monday. The key is Friday: Sunday, Saturday, Friday, counted back from today, two hops back from the sheet. Three hops back from the sheet, to Thursday, are the trap wrong-start.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "mon",
+      "start": "sun",
+      "sheets": [{ "at": "sun", "tag": "yesterday" }]
+    },
+    "operations": { "hop": {} },
+    "goal": { "before": { "days": 3 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": 0 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -1 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -2 }, "goal": true }
+    ],
+    [{ "move": { "hop": { "by": -3 } }, "state": { "hops": -3 }, "goal": false }]
+  ],
+  "proof": {
+    "key": ["fri"],
+    "asks": "parts",
+    "witness": {
+      "from": "mon",
+      "by": -3,
+      "lands": ["sun", "sat", "fri"],
+      "day": "fri",
+      "start": "sun",
+      "hops": -2
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "description": "The furthest a goal counts: the sheet tomorrow by Tuesday with the peg on it, today Monday, and the day asked 20 days after today, 19 hops from the peg's start. The key is Sunday.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "mon",
+      "start": "tue",
+      "sheets": [{ "at": "tue", "tag": "tomorrow" }]
+    },
+    "operations": { "hop": { "week": true } },
+    "goal": { "after": { "days": 20 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [{ "move": { "hop": { "by": 19 } }, "state": { "hops": 19 }, "goal": true }],
+    [{ "move": { "hop": { "by": 20 } }, "state": { "hops": 20 }, "goal": false }]
+  ],
+  "proof": {
+    "key": ["sun"],
+    "asks": "parts",
+    "witness": {
+      "from": "mon",
+      "by": 20,
+      "lands": [
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "day": "sun",
+      "start": "tue",
+      "hops": 19
+    }
+  }
+}

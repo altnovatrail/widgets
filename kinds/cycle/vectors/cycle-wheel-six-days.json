@@ -1,0 +1,23 @@
+{
+  "description": "A wheel of six days, a today that is none of its days and a sheet by none of them: the days are refused whole, and each day named is then held to nothing.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" }
+      ],
+      "today": "sun",
+      "sheets": [{ "at": "sun", "tag": "today" }]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/wheel/days", "message": "an array of exactly 7 items" }]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "description": "A peg that stands still on the very day asked: the sheet tomorrow by Tuesday with the peg on it, and the day asked one day after today. The peg hops nowhere, so no count is refused, and a tap on Tuesday meets the goal; a tap on another day meets nothing. The key is Tuesday.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "mon",
+      "start": "tue",
+      "sheets": [{ "at": "tue", "tag": "tomorrow" }]
+    },
+    "operations": { "choose": {} },
+    "goal": { "after": { "days": 1 } }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null }, "goal": false },
+  "sequences": [
+    [{ "move": { "choose": "tue" }, "state": { "chosen": "tue" }, "goal": true }],
+    [
+      { "move": { "choose": "wed" }, "state": { "chosen": "wed" }, "goal": false },
+      { "move": { "choose": "tue" }, "state": { "chosen": "tue" }, "goal": true }
+    ],
+    [{ "move": { "hop": { "by": 1 } }, "refused": "op-not-in-scene" }]
+  ],
+  "proof": {
+    "key": ["tue"],
+    "asks": "parts",
+    "witness": { "from": "mon", "by": 1, "lands": ["tue"], "day": "tue", "start": "tue", "hops": 0 }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "description": "The task calendar-yesterday-sheet-tomorrow: the sheet is from yesterday, the 20th, a Saturday, and the task asks tomorrow, one day after today. The peg starts on the sheet; today is Sunday. The key is Monday, two hops on from the sheet, to the 22nd. One hop, to today, is the trap stopped-early.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "sun",
+      "start": "sat",
+      "sheets": [{ "at": "sat", "tag": "yesterday", "day": 20 }],
+      "dates": true
+    },
+    "operations": { "hop": {} },
+    "goal": { "after": { "days": 1 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 2 }, "goal": true }
+    ],
+    [{ "move": { "hop": { "by": 2 } }, "state": { "hops": 2 }, "goal": true }]
+  ],
+  "proof": {
+    "key": ["mon"],
+    "asks": "parts",
+    "witness": { "from": "sun", "by": 1, "lands": ["mon"], "day": "mon", "start": "sat", "hops": 2 }
+  }
+}

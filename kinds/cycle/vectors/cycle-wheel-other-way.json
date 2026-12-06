@@ -1,0 +1,44 @@
+{
+  "description": "The same day the other way round and a week early: today is Monday and the day asked is 5 days before today, Wednesday. Five hops back meet the goal; two hops on stand on Wednesday too and meet nothing, and so do twelve hops back, a week more.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "mon"
+    },
+    "operations": { "hop": { "week": true } },
+    "goal": { "before": { "days": 5 } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -1 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -2 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -3 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -4 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": -5 }, "goal": true }
+    ],
+    [{ "move": { "hop": { "by": 2 } }, "state": { "hops": 2 }, "goal": false }],
+    [{ "move": { "hop": { "by": -12 } }, "state": { "hops": -12 }, "goal": false }]
+  ],
+  "proof": {
+    "key": ["wed"],
+    "asks": "parts",
+    "witness": {
+      "from": "mon",
+      "by": -5,
+      "lands": ["sun", "sat", "fri", "thu", "wed"],
+      "day": "wed",
+      "start": "mon",
+      "hops": -5
+    }
+  }
+}

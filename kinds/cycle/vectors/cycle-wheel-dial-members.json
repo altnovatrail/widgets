@@ -1,0 +1,30 @@
+{
+  "description": "A wheel that plays and asks what a dial has: clocks that turn, clocks to choose among and a goal of a time, each refused as a member the wheel does not have.",
+  "scene": {
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "mon"
+    },
+    "operations": { "hop": { "clocks": ["mon"] }, "choose": { "among": ["mon", "tue"] } },
+    "goal": { "read": { "clock": "mon" } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/operations/hop/clocks", "message": "no member of this name is allowed here" },
+      { "path": "/operations/choose/among", "message": "no member of this name is allowed here" },
+      { "path": "/goal/read", "message": "no member of this name is allowed here" },
+      { "path": "/goal", "message": "one goal, of after, before" }
+    ]
+  }
+}

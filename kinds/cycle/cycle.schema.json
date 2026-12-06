@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cycle/1.1/cycle.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cycle/1.2/cycle.schema.json",
   "title": "A scene of the widget kind cycle",
-  "description": "A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, a clock chosen by a tap — and at most one goal: the time a clock shows, the time some hours later or earlier than a clock's, or the clock to choose that shows a time. A clock is the part of its ID, \"A\"; an hour of it \"A-9\"; the gap from an hour to the next \"A-9-10\", round past 12 \"A-12-1\"; its hands \"A-short\" and \"A-long\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A scene of one of two modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, a clock chosen by a tap — and at most one goal: the time a clock shows, the time some hours later or earlier than a clock's, or the clock to choose that shows a time. A clock is the part of its ID, \"A\"; an hour of it \"A-9\"; the gap from an hour to the next \"A-9-10\", round past 12 \"A-12-1\"; its hands \"A-short\" and \"A-long\". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. A day is the part of its ID, \"sat\"; the gap from a day to the next \"sat-sun\"; the sheet beside a day \"sheet-sat\" and the sheet asked \"sheet-asked\"; the peg \"peg\"; the buttons \"back\", \"on\" and \"week\"; a cell of the strip of the days counted \"count-1\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "dial": {
@@ -103,16 +103,266 @@
       ],
       "unevaluatedProperties": false
     },
+    "wheel": {
+      "description": "The wheel: the seven days of the week round a circle, the day the scene stands on, the peg's start and the torn-off sheets.",
+      "type": "object",
+      "properties": {
+        "days": {
+          "description": "The seven days, from the top of the wheel and on clockwise, each with an ID and a name of its own.",
+          "type": "array",
+          "items": {
+            "description": "A day.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The day's ID, which is its part.",
+                "$ref": "#/$defs/day"
+              },
+              "label": {
+                "description": "The day's name in the lesson's language, as a task's option writes it.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              },
+              "short": {
+                "description": "The name written on the wheel.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "short"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 7,
+          "maxItems": 7
+        },
+        "today": {
+          "description": "The day the scene stands on, which a goal counts from.",
+          "$ref": "#/$defs/day"
+        },
+        "start": {
+          "description": "The day the peg starts on: today, the day before it or the day after; today where left out.",
+          "$ref": "#/$defs/day"
+        },
+        "sheets": {
+          "description": "The torn-off sheets: one beside a day at most, and one asked at most.",
+          "type": "array",
+          "items": {
+            "description": "A sheet: beside the day the task names, or, with no day to stand beside, the sheet asked, whose day is the answer.",
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "The day the sheet stands beside: today, the day before it or the day after. Left out on the sheet asked.",
+                "$ref": "#/$defs/day"
+              },
+              "tag": {
+                "description": "The words on the sheet, as today or yesterday.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              },
+              "day": {
+                "description": "The date on the sheet; none where left out. The sheet asked has one, counted from the date on the sheet beside a day.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 31
+              }
+            },
+            "required": [
+              "tag"
+            ],
+            "anyOf": [
+              {
+                "description": "A sheet beside a day.",
+                "properties": {
+                  "at": {
+                    "description": "The member at."
+                  }
+                },
+                "required": [
+                  "at"
+                ]
+              },
+              {
+                "description": "The sheet asked, with its date.",
+                "properties": {
+                  "day": {
+                    "description": "The member day."
+                  }
+                },
+                "required": [
+                  "day"
+                ]
+              }
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "allOf": [
+            {
+              "description": "One sheet stands beside a day, and no more.",
+              "not": {
+                "description": "Two sheets beside days.",
+                "minItems": 2,
+                "items": {
+                  "description": "A sheet beside a day.",
+                  "properties": {
+                    "at": {
+                      "description": "The member at."
+                    },
+                    "tag": {
+                      "description": "The member tag."
+                    },
+                    "day": {
+                      "description": "The member day."
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              }
+            },
+            {
+              "description": "One sheet is asked, and no more.",
+              "not": {
+                "description": "Two sheets asked.",
+                "minItems": 2,
+                "items": {
+                  "description": "A sheet asked: one beside no day.",
+                  "not": {
+                    "description": "A sheet beside a day.",
+                    "properties": {
+                      "at": {
+                        "description": "The member at."
+                      }
+                    },
+                    "required": [
+                      "at"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "description": "The date of the sheet asked is counted from the date on the sheet beside a day.",
+              "if": {
+                "description": "A sheet asked among them.",
+                "contains": {
+                  "description": "A sheet asked: one beside no day.",
+                  "not": {
+                    "description": "A sheet beside a day.",
+                    "properties": {
+                      "at": {
+                        "description": "The member at."
+                      }
+                    },
+                    "required": [
+                      "at"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "description": "A dated sheet beside a day among them.",
+                "contains": {
+                  "description": "A sheet beside a day with its date.",
+                  "properties": {
+                    "at": {
+                      "description": "The member at."
+                    },
+                    "tag": {
+                      "description": "The member tag."
+                    },
+                    "day": {
+                      "description": "The member day."
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "day"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "dates": {
+          "description": "Whether the peg and the strip write the date each hop reaches, counted from the date on the sheet beside a day; false where left out.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "days",
+        "today"
+      ],
+      "allOf": [
+        {
+          "description": "The dates written are counted from the date on the sheet beside a day.",
+          "if": {
+            "description": "A wheel that writes dates.",
+            "properties": {
+              "dates": {
+                "description": "Written.",
+                "const": true
+              }
+            },
+            "required": [
+              "dates"
+            ]
+          },
+          "then": {
+            "description": "A dated sheet beside a day among its sheets.",
+            "properties": {
+              "sheets": {
+                "description": "The sheets.",
+                "contains": {
+                  "description": "A sheet beside a day with its date.",
+                  "properties": {
+                    "at": {
+                      "description": "The member at."
+                    },
+                    "tag": {
+                      "description": "The member tag."
+                    },
+                    "day": {
+                      "description": "The member day."
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "day"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              }
+            },
+            "required": [
+              "sheets"
+            ]
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
     "operations": {
       "description": "The operations the scene plays, by their names; none where it plays none.",
       "type": "object",
       "properties": {
         "hop": {
-          "description": "A clock that turns hops whole hours: its short hand a number for each hour, past 12 to 1 and back past 1 to 12, its long hand a whole turn, so half past stays half past; never past a whole turn from its start, either way.",
+          "description": "On a dial, a clock that turns hops whole hours: its short hand a number for each hour, past 12 to 1 and back past 1 to 12, its long hand a whole turn, so half past stays half past; never past a whole turn from its start, either way. On a wheel, the peg hops whole days round it, past the last day to the first; never more than 20 days from its start, either way.",
           "type": "object",
           "properties": {
             "clocks": {
-              "description": "The clocks that turn, in the order the solver tries them: each with a time on the hour or at half past, its hands not swapped, and none of them a clock to choose.",
+              "description": "On a dial, and there required: the clocks that turn, in the order the solver tries them: each with a time on the hour or at half past, its hands not swapped, and none of them a clock to choose.",
               "type": "array",
               "items": {
                 "description": "A clock that turns.",
@@ -121,19 +371,20 @@
               "minItems": 1,
               "maxItems": 2,
               "uniqueItems": true
+            },
+            "week": {
+              "description": "On a wheel: whether a week is hopped at once, by a button of its own; false where left out.",
+              "type": "boolean"
             }
           },
-          "required": [
-            "clocks"
-          ],
           "unevaluatedProperties": false
         },
         "choose": {
-          "description": "A tap on a clock chooses it, another moving the choice, and on the one chosen lets it go.",
+          "description": "A tap on a clock of a dial, or on a day of a wheel, chooses it, another moving the choice, and on the one chosen lets it go. On a wheel it has no member: every day is one to tap.",
           "type": "object",
           "properties": {
             "among": {
-              "description": "The clocks a tap chooses among, in the order the solver tries them, none of them a clock that turns. With a goal, one of them, and no more, shows the time the goal asks.",
+              "description": "On a dial, and there required: the clocks a tap chooses among, in the order the solver tries them, none of them a clock that turns. With a goal, one of them, and no more, shows the time the goal asks.",
               "type": "array",
               "items": {
                 "description": "A clock to choose.",
@@ -144,16 +395,13 @@
               "uniqueItems": true
             }
           },
-          "required": [
-            "among"
-          ],
           "unevaluatedProperties": false
         }
       },
       "unevaluatedProperties": false
     },
     "goal": {
-      "description": "The goal, one: a time asked. Its key is the time, or on a scene that plays choose the clock that shows it. A state meets it where the clock a goal counts its hours from stands turned by those hours, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none.",
+      "description": "The goal, one. On a dial, a time asked: its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock a goal counts its hours from stands turned by those hours, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none. On a wheel, a day asked: its key is the day; a state meets it where the peg stands hopped from its start by the very days the goal counts, those to today and the goal's own, or, the peg at its start, where the day chosen is the day asked; a wrong day chosen meets none.",
       "type": "object",
       "properties": {
         "read": {
@@ -238,6 +486,32 @@
             "time"
           ],
           "unevaluatedProperties": false
+        },
+        "after": {
+          "description": "On a wheel: the day so many days after today, counted from today wherever the peg starts.",
+          "type": "object",
+          "properties": {
+            "days": {
+              "description": "The days. Left out where a sheet is asked, whose date counts them from today's.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "before": {
+          "description": "On a wheel: the day so many days before today, counted from today wherever the peg starts.",
+          "type": "object",
+          "properties": {
+            "days": {
+              "description": "The days. Left out where a sheet is asked, whose date counts them from today's.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          "unevaluatedProperties": false
         }
       },
       "minProperties": 1,
@@ -245,10 +519,261 @@
       "unevaluatedProperties": false
     }
   },
-  "required": [
-    "dial"
+  "oneOf": [
+    {
+      "description": "A dial.",
+      "properties": {
+        "dial": {
+          "description": "The mode dial."
+        }
+      },
+      "required": [
+        "dial"
+      ]
+    },
+    {
+      "description": "A wheel.",
+      "properties": {
+        "wheel": {
+          "description": "The mode wheel."
+        }
+      },
+      "required": [
+        "wheel"
+      ]
+    }
   ],
   "allOf": [
+    {
+      "description": "A scene plays and asks what its mode has: a dial its clocks that turn, its clocks to choose among and a goal of a time; a wheel its week, a choice with no member and a goal of a day.",
+      "if": {
+        "description": "A dial.",
+        "properties": {
+          "dial": {
+            "description": "The mode dial."
+          }
+        },
+        "required": [
+          "dial"
+        ]
+      },
+      "then": {
+        "description": "On a dial.",
+        "properties": {
+          "operations": {
+            "description": "The operations of a dial.",
+            "properties": {
+              "hop": {
+                "description": "The hop of a dial.",
+                "properties": {
+                  "clocks": {
+                    "description": "The member clocks."
+                  }
+                },
+                "required": [
+                  "clocks"
+                ],
+                "unevaluatedProperties": false
+              },
+              "choose": {
+                "description": "The choice of a dial.",
+                "properties": {
+                  "among": {
+                    "description": "The member among."
+                  }
+                },
+                "required": [
+                  "among"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "unevaluatedProperties": false
+          },
+          "goal": {
+            "description": "The goal of a dial.",
+            "properties": {
+              "read": {
+                "description": "The goal read."
+              },
+              "later": {
+                "description": "The goal later."
+              },
+              "earlier": {
+                "description": "The goal earlier."
+              },
+              "which": {
+                "description": "The goal which."
+              }
+            },
+            "unevaluatedProperties": false
+          }
+        }
+      },
+      "else": {
+        "description": "On a wheel.",
+        "properties": {
+          "operations": {
+            "description": "The operations of a wheel.",
+            "properties": {
+              "hop": {
+                "description": "The hop of a wheel.",
+                "properties": {
+                  "week": {
+                    "description": "The member week."
+                  }
+                },
+                "unevaluatedProperties": false
+              },
+              "choose": {
+                "description": "The choice of a wheel.",
+                "maxProperties": 0
+              }
+            },
+            "unevaluatedProperties": false
+          },
+          "goal": {
+            "description": "The goal of a wheel.",
+            "properties": {
+              "after": {
+                "description": "The goal after."
+              },
+              "before": {
+                "description": "The goal before."
+              }
+            },
+            "unevaluatedProperties": false
+          }
+        }
+      }
+    },
+    {
+      "description": "A goal of a wheel gives its days, or the date of the sheet asked counts them, never both.",
+      "if": {
+        "description": "A wheel with a sheet asked.",
+        "properties": {
+          "wheel": {
+            "description": "The wheel.",
+            "properties": {
+              "days": {
+                "description": "The member days."
+              },
+              "today": {
+                "description": "The member today."
+              },
+              "start": {
+                "description": "The member start."
+              },
+              "sheets": {
+                "description": "The sheets, one of them asked.",
+                "contains": {
+                  "description": "A sheet asked: one beside no day.",
+                  "not": {
+                    "description": "A sheet beside a day.",
+                    "properties": {
+                      "at": {
+                        "description": "The member at."
+                      }
+                    },
+                    "required": [
+                      "at"
+                    ]
+                  }
+                }
+              },
+              "dates": {
+                "description": "The member dates."
+              }
+            },
+            "required": [
+              "sheets"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "wheel"
+        ]
+      },
+      "then": {
+        "description": "Beside a sheet asked, no days.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "read": {
+                "description": "The goal read."
+              },
+              "later": {
+                "description": "The goal later."
+              },
+              "earlier": {
+                "description": "The goal earlier."
+              },
+              "which": {
+                "description": "The goal which."
+              },
+              "after": {
+                "description": "The goal after.",
+                "maxProperties": 0
+              },
+              "before": {
+                "description": "The goal before.",
+                "maxProperties": 0
+              }
+            },
+            "unevaluatedProperties": false
+          }
+        }
+      },
+      "else": {
+        "description": "With no sheet asked, the days.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "read": {
+                "description": "The goal read."
+              },
+              "later": {
+                "description": "The goal later."
+              },
+              "earlier": {
+                "description": "The goal earlier."
+              },
+              "which": {
+                "description": "The goal which."
+              },
+              "after": {
+                "description": "The goal after.",
+                "properties": {
+                  "days": {
+                    "description": "The member days."
+                  }
+                },
+                "required": [
+                  "days"
+                ],
+                "unevaluatedProperties": false
+              },
+              "before": {
+                "description": "The goal before.",
+                "properties": {
+                  "days": {
+                    "description": "The member days."
+                  }
+                },
+                "required": [
+                  "days"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "unevaluatedProperties": false
+          }
+        }
+      }
+    },
     {
       "description": "The goal which needs the operation choose, whose clocks it asks among.",
       "not": {
@@ -325,8 +850,24 @@
       "type": "string",
       "pattern": "^(1[0-2]|[1-9]):[0-5][0-9]$"
     },
+    "day": {
+      "description": "A day's ID: a letter, then up to 11 letters and digits, and no name of another part of the wheel.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9]{0,11}$",
+      "not": {
+        "description": "A name of another part of the wheel, or the head of one.",
+        "enum": [
+          "peg",
+          "back",
+          "on",
+          "week",
+          "sheet",
+          "asked"
+        ]
+      }
+    },
     "move": {
-      "description": "A hop of a clock that turns, or a tap on a clock.",
+      "description": "A hop of a clock that turns, a hop of the peg of a wheel, or a tap on a clock or on a day.",
       "oneOf": [
         {
           "description": "A hop: the clock turns by whole hours, on where the count is above 0 and back where it is below.",
@@ -363,11 +904,40 @@
           ]
         },
         {
-          "description": "A tap on a clock to choose: it is chosen, and the one chosen let go.",
+          "description": "A hop of the peg of a wheel: it goes round by whole days, on where the count is above 0 and back where it is below.",
+          "type": "object",
+          "properties": {
+            "hop": {
+              "description": "The days.",
+              "type": "object",
+              "properties": {
+                "by": {
+                  "description": "The days: a button hops 1, −1 or a week, 7, a handle any count but 0.",
+                  "type": "integer",
+                  "minimum": -20,
+                  "maximum": 20,
+                  "not": {
+                    "description": "No hop.",
+                    "const": 0
+                  }
+                }
+              },
+              "required": [
+                "by"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "hop"
+          ]
+        },
+        {
+          "description": "A tap on a clock to choose, or on a day of a wheel: it is chosen, and the one chosen let go.",
           "type": "object",
           "properties": {
             "choose": {
-              "description": "The clock.",
+              "description": "The clock, or the day: a day's ID is of a clock's form.",
               "$ref": "#/$defs/clock"
             }
           },
@@ -382,24 +952,35 @@
       "type": "object",
       "properties": {
         "hops": {
-          "description": "On a scene that plays hop, each clock that turns with the whole hours it stands turned from its start, on above 0 and back below, 0 at its start.",
-          "type": "object",
-          "propertyNames": {
-            "description": "A clock that turns.",
-            "$ref": "#/$defs/clock"
-          },
-          "additionalProperties": {
-            "description": "The hours.",
-            "type": "integer",
-            "minimum": -12,
-            "maximum": 12
-          }
+          "description": "On a scene that plays hop, how far what hops stands from its start.",
+          "oneOf": [
+            {
+              "description": "On a dial, each clock that turns with the whole hours it stands turned from its start, on above 0 and back below, 0 at its start.",
+              "type": "object",
+              "propertyNames": {
+                "description": "A clock that turns.",
+                "$ref": "#/$defs/clock"
+              },
+              "additionalProperties": {
+                "description": "The hours.",
+                "type": "integer",
+                "minimum": -12,
+                "maximum": 12
+              }
+            },
+            {
+              "description": "On a wheel, the whole days the peg stands hopped from its start, on above 0 and back below, 0 at its start.",
+              "type": "integer",
+              "minimum": -20,
+              "maximum": 20
+            }
+          ]
         },
         "chosen": {
-          "description": "On a scene that plays choose, the clock chosen, or null where none is.",
+          "description": "On a scene that plays choose, the clock chosen, or on a wheel the day, or null where none is.",
           "anyOf": [
             {
-              "description": "The clock.",
+              "description": "The clock, or the day.",
               "$ref": "#/$defs/clock"
             },
             {
@@ -411,7 +992,7 @@
       }
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the time the goal asks, or, on a scene that plays choose, the clock that shows it.",
+      "description": "The key of a scene, the form of the kind solver's proof: on a dial the time the goal asks, or, on a scene that plays choose, the clock that shows it; on a wheel the day the goal asks.",
       "oneOf": [
         {
           "description": "A time: its hour, then its minutes.",
@@ -435,10 +1016,10 @@
           "maxItems": 2
         },
         {
-          "description": "The clock to choose that shows the time asked, by its part.",
+          "description": "The clock to choose that shows the time asked, or the day of a wheel asked, by its part.",
           "type": "array",
           "items": {
-            "description": "The clock.",
+            "description": "The clock, or the day: a day's ID is of a clock's form.",
             "$ref": "#/$defs/clock"
           },
           "minItems": 1,

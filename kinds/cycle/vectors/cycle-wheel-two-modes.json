@@ -1,0 +1,24 @@
+{
+  "description": "A scene that gives both a dial and a wheel: it is read as a wheel, and the dial refused as a member the mode does not have.",
+  "scene": {
+    "dial": { "face": "numbers", "clocks": [{ "id": "A", "time": "9:00" }], "rows": [["A"]] },
+    "wheel": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "today": "mon"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/dial", "message": "no member of this name is allowed here" }]
+  }
+}
