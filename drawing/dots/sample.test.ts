@@ -92,11 +92,40 @@ describe("what a vector draws", () => {
     expect(riddle).not.toContain("choose in place of another");
   });
 
+  test("reads a lattice by its look, and a band checked by a tap, let go and several at once", () => {
+    const fork = jsonOf("dots-lesson-fork");
+    const state = (checked: string[]) => ({ checked });
+    expect(
+      drawn(
+        fork,
+        [
+          [
+            { move: { check: ["b"] }, state: state(["b"]) },
+            { move: { check: ["b"] }, state: state([]) },
+            { move: { check: ["a", "c"] }, state: state(["a", "c"]) },
+          ],
+        ],
+        state([]),
+      ),
+    ).toEqual([
+      "a lattice of pegs",
+      "goal count of square",
+      "a check by a tap",
+      "a check let go",
+      "a check of several bands",
+    ]);
+    expect(drawn(jsonOf("figure-counting-dot-paper-triangles"))).toEqual([
+      "a lattice of dots",
+      "Pip's box",
+      "goal count of triangle",
+    ]);
+  });
+
   test("is nothing for a vector the kind does not take, with no start, or not drawn", () => {
     const key = jsonOf("dots-lesson-key");
     expect(things({ scene: key, sequences: [] }).size).toBe(0);
     expect(things({ scene: {}, start: {}, sequences: [] }).size).toBe(0);
-    for (const file of ["dots-bands-cases", "dots-sticks-cases", "dots-digits-cases"]) {
+    for (const file of ["dots-sticks-cases", "dots-digits-cases"]) {
       const vector = { scene: jsonOf(file), start: {}, sequences: [] };
       expect(isDrawn(vector), file).toBe(false);
       expect(things(vector).size, file).toBe(0);
@@ -105,9 +134,10 @@ describe("what a vector draws", () => {
 });
 
 describe("what waits for its own task", () => {
-  test("leaves undrawn each member of a scene of bands, of sticks and of digits", () => {
-    expect(UNDRAWN_SCENE).toEqual(["bands", "sticks", "text"]);
+  test("leaves undrawn each member of a scene of sticks and of digits", () => {
+    expect(UNDRAWN_SCENE).toEqual(["sticks", "text"]);
     expect(isDrawn({ scene: jsonOf("dots-paper-corners") })).toBe(true);
+    expect(isDrawn({ scene: jsonOf("dots-lesson-fork") })).toBe(true);
     expect(isDrawn({ scene: "no scene" })).toBe(true);
   });
 

@@ -1,10 +1,11 @@
 // The panel of dots as SVG in the widget's document: a drawing of lines, or of squared paper, with
-// the pieces a state shades under its lines; Pip's box of numbers with its caption; the line of
-// copies; the marks over them — the number chosen, a lesson's parts and its next tap, the tutor's
-// highlights and the keys' cursor —; the learner's taps and keys as moves; and, under the panel,
-// the line that says why the rules refused a tap. What lies where and what a touch means is worked
-// out in layout.ts, copies.ts, showing.ts, gesture.ts and marks.ts; the document, its touch, keys
-// and camera are the panel's every kind shares, panelDrawing.ts; this module lays what is the
+// the pieces a state shades under its lines, or the pegs of a lattice with its bands and what the
+// bands checked lay; Pip's box of numbers with its caption; the line of copies; the marks over
+// them — the number chosen, a lesson's parts and its next tap, the tutor's highlights and the keys'
+// cursor —; the learner's taps and keys as moves; and, under the panel, the line that says why the
+// rules refused a tap. What lies where and what a touch means is worked out in layout.ts,
+// lattice.ts, copies.ts, checked.ts, showing.ts, gesture.ts and marks.ts; the document, its touch,
+// keys and camera are the panel's every kind shares, panelDrawing.ts; this module lays what is the
 // kind's own. No state moves a part: a copy kept past a full line starts another under it, and the
 // panel asks the height it then takes.
 import type { Move, Scene, State } from "../../kinds/dots/kind.js";
@@ -52,7 +53,7 @@ export class DotsDrawing extends PanelDrawing<Scene, State, Move, Layout, Target
     return targets(view.scene, l, stateLaid(l, heldOf(view.scene, view.state)).copies);
   }
 
-  // A piece takes a touch within its shape, not its box.
+  // A piece or a band takes a touch within its shape, not its box.
   protected override holds(target: Target, p: Point): boolean {
     return holds(target, p);
   }
@@ -101,6 +102,8 @@ export class DotsDrawing extends PanelDrawing<Scene, State, Move, Layout, Target
         ...l.stamps.map((stamp) => this.stamp(stamp)),
         ...(l.box === null ? [] : [this.caption("caption", l.box.caption, w.pip)]),
         ...(laid.copies?.figures ?? []).map((drawn) => this.figure(drawn)),
+        ...laid.checks.figures.map((drawn) => this.figure(drawn)),
+        ...laid.checks.steps.map((steps) => this.roomed(steps.words, steps.room)),
         ...markFigures(marks, parts, l, laid.height).map((drawn) => this.figure(drawn)),
       ],
     };

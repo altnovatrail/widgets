@@ -1,11 +1,12 @@
 // The bundle of dots in Chromium, WebKit and Firefox, opened by the test host as the platform's
 // host opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look alone
 // run —, played by touch on the parts the widget reports: every target a finger's size and every
-// piece with its outline, step 4 of the lesson's key kept by taps to the brief's state with the
-// copies in the count's order, the copies' refusals said under the panel, a touch that is no tap,
-// the presses the panel takes,
-// the keys, the tutor's camera and highlights, the settings, and the brief's sizes at a phone's
-// width with a second line of copies on the brief's panel. The scene vectors themselves are played
+// piece and band with its outline, step 4 of the lesson's key kept by taps to the brief's state
+// with the copies in the count's order, the copies' refusals said under the panel, a touch that is
+// no tap, the presses the panel takes, the keys, the tutor's camera and highlights, the settings,
+// and the brief's sizes at a phone's width with a second line of copies on the brief's panel; the
+// fork's options by their view, a band checked and let go by taps and the keys, and the fork's pegs
+// on the brief's panel. The scene vectors themselves are played
 // by the files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them.
 // Every message the widget sends is held to the protocol by the test host. The engines are those
 // the environment's ENGINES names, all three without it.
@@ -104,6 +105,11 @@ bundleInEngines("dots", (on) => {
           expect(part?.width, `${file}: piece ${piece.number}`).toBeCloseTo(piece.box.width, 1);
           expect(part?.outline?.length, `${file}: piece ${piece.number}`).toBe(
             piece.outline.length,
+          );
+        }
+        for (const b of l.lattice?.bands ?? []) {
+          expect(at.get(`band-${b.id}`)?.outline?.[0], `${file}: band ${b.id}`).toHaveLength(
+            b.corners.length,
           );
         }
       }
@@ -305,6 +311,77 @@ bundleInEngines("dots", (on) => {
         for (const id of ["piece-1", "piece-2", "piece-3", "box", "box-6", "copy-new"]) {
           expect(after.get(id), id).toEqual(before.get(id));
         }
+      } finally {
+        await frameWidth(tab, wide);
+        await settled(tab);
+      }
+    },
+  );
+
+  test(
+    "lays each option of the fork as its view gives it: A and C square, no ring; B ringed at its second side",
+    slow,
+    async () => {
+      const fork = named("dots-lesson-fork.json");
+      await open(fork.scene, { resume: { state: { checked: ["a", "c"] }, version: 1 } });
+      let frame = await widgetFrame(tab);
+      const count = (look: string) => frame.locator(`.${look}`).count();
+      await frame.locator(".steps").first().waitFor();
+      expect(await count("square-corner")).toBe(8);
+      expect(await count("breaks")).toBe(0);
+      // A's four sides of 2, C's four of one step across over one down.
+      expect(await count("steps")).toBe(12);
+      expect(await frame.locator("text.steps", { hasText: "1↔" }).count()).toBe(4);
+      const before = await parts();
+      await open(fork.scene, { resume: { state: { checked: ["b"] }, version: 1 } });
+      frame = await widgetFrame(tab);
+      await frame.locator("path.breaks").waitFor();
+      expect(await count("square-corner")).toBe(4);
+      expect(await frame.locator("text.steps").allTextContents()).toEqual(["3", "1", "3", "1"]);
+      // A check moves no part.
+      const after = await parts();
+      for (const [id, box] of before) expect(after.get(id), id).toEqual(box);
+    },
+  );
+
+  test(
+    "checks a band by a tap in its shape and lets it go by another, and says it",
+    slow,
+    async () => {
+      await open(named("figure-counting-bands-leaning-squares.json").scene);
+      const frame = await widgetFrame(tab);
+      await tapOn("band-green");
+      expect(await stateAt(1)).toEqual({ checked: ["green"], chosen: null });
+      await frame.locator("circle.breaks").waitFor();
+      expect(await status()).toBe("Band: green, checked; corner 1 ringed");
+      await tapOn("band-red");
+      expect(await stateAt(2)).toEqual({ checked: ["red"], chosen: null });
+      await tapOn("band-red");
+      expect(await stateAt(3)).toEqual({ checked: [], chosen: null });
+      await frame.locator(".steps").first().waitFor({ state: "detached" });
+      await frame.locator("main.dots > svg").focus();
+      await tab.keyboard.press("Home");
+      expect(await status()).toBe("Band: red");
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(4)).toEqual({ checked: ["red"], chosen: null });
+    },
+  );
+
+  test(
+    "lays the fork's pegs near 28 apart at a phone's width, every band a finger's target",
+    slow,
+    async () => {
+      await open(named("dots-lesson-fork.json").scene);
+      const wide = await frameWidth(tab, "298px");
+      try {
+        await quiet(tab);
+        const at = await parts();
+        const a = at.get("band-a") as Box;
+        expect(a.width / 2).toBeGreaterThan(27.5);
+        expect(a.width / 2).toBeLessThanOrEqual(29);
+        expect((at.get("band-c") as Box).width).toBeCloseTo(a.width, 0);
+        await tapOn("band-c");
+        expect(await stateAt(1)).toEqual({ checked: ["c"] });
       } finally {
         await frameWidth(tab, wide);
         await settled(tab);

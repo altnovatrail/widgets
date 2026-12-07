@@ -6,7 +6,15 @@ import { describe, expect, test } from "vitest";
 import type { State } from "../../kinds/dots/kind.ts";
 import { layout } from "./layout.ts";
 import { heldOf, shownParts, sized, stateLaid } from "./showing.ts";
-import { expectOutlines, named, PANEL, vectors, WIDTHS, within } from "./vectors.fixture.ts";
+import {
+  bandsNamed,
+  expectOutlines,
+  named,
+  PANEL,
+  vectors,
+  WIDTHS,
+  within,
+} from "./vectors.fixture.ts";
 
 describe("the lesson's key with its copies", () => {
   const scene = named("dots-lesson-key-copies");
@@ -100,7 +108,7 @@ describe("the lesson's key with its copies", () => {
       kept: [[2, 1], [7], [1, 2]],
       chosen: 4,
     } as State);
-    expect(held).toEqual({ picked: [1, 3], kept: [[1, 2]], chosen: null });
+    expect(held).toEqual({ picked: [1, 3], kept: [[1, 2]], checked: [], chosen: null });
   });
 });
 
@@ -110,10 +118,65 @@ describe("a scene that keeps no copies", () => {
     const l = layout(scene, PANEL);
     const held = heldOf(scene, { chosen: 8 });
     const laid = stateLaid(l, held);
-    expect(laid).toEqual({ shaded: [], copies: null, height: l.height });
+    expect(laid).toEqual({
+      shaded: [],
+      copies: null,
+      checks: { figures: [], steps: [] },
+      height: l.height,
+    });
     const parts = shownParts(l, held, laid, "en");
     expect(parts.at(-1)).toMatchObject({ id: "box-8", look: "chosen" });
     expect(parts.some((part) => part.id.startsWith("cop"))).toBe(false);
+  });
+});
+
+describe("the bands checked", () => {
+  const fork = bandsNamed("dots-lesson-fork");
+  const l = layout(fork, PANEL);
+  const looksAt = (checked: string[], lang: "en" | "ru" = "en") => {
+    const held = heldOf(fork, { checked });
+    const parts = shownParts(l, held, stateLaid(l, held), lang);
+    return Object.fromEntries(parts.filter((p) => p.look !== "").map((p) => [p.id, p.look]));
+  };
+
+  test("show each band checked with its square corners, and each of its sides by its steps", () => {
+    expect(looksAt(["a", "c"])).toEqual({
+      "band-a": "checked; square corners: 1, 2, 3, 4",
+      "band-a:1": "across 2",
+      "band-a:2": "down 2",
+      "band-a:3": "across 2",
+      "band-a:4": "down 2",
+      "band-c": "checked; square corners: 1, 2, 3, 4",
+      "band-c:1": "across 1, down 1",
+      "band-c:2": "across 1, down 1",
+      "band-c:3": "across 1, down 1",
+      "band-c:4": "across 1, down 1",
+    });
+  });
+
+  test("say the side ringed, and a band with no square corner, in both languages", () => {
+    expect(looksAt(["b"])["band-b:2"]).toBe("down 1, ringed");
+    expect(looksAt(["d"])["band-d"]).toBe("checked");
+    expect(looksAt(["b"], "ru")).toMatchObject({
+      "band-b": "проверена; прямые углы: 1, 2, 3, 4",
+      "band-b:1": "вбок 3",
+      "band-b:2": "вниз 1, обведена",
+    });
+    expect(looksAt(["d"], "ru")["band-d:2"]).toBe("вбок 1, вниз 1, обведена");
+  });
+
+  test("say the corner ringed of a band of equal sides", () => {
+    const scene = bandsNamed("figure-counting-bands-leaning-squares");
+    const lean = layout(scene, PANEL);
+    for (const lang of ["en", "ru"] as const) {
+      const held = heldOf(scene, { checked: ["green"], chosen: null });
+      const green = shownParts(lean, held, stateLaid(lean, held), lang).find(
+        (p) => p.id === "band-green",
+      );
+      expect(green?.look).toBe(
+        lang === "en" ? "checked; corner 1 ringed" : "проверена; угол 1 обведён",
+      );
+    }
   });
 });
 

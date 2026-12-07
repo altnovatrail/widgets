@@ -1,5 +1,6 @@
 /* The panel of dots: the lines of a drawing, 2 CSS px in the ink, with no frame, no dot and no
-   letter; a piece shaded on a tint under them; the hairlines and caption of Pip's box; the line of
+   letter; a piece shaded on a tint under them; the pegs or dots of a lattice, its bands and what a
+   check lays on them; the hairlines and caption of Pip's box; the line of
    copies, each a small drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded
    as the drawing's are; the marks over them — the number of Pip's box chosen, a lesson's parts and
    its next tap, the tutor's highlights and the keys' cursor —; the line under the panel that says
@@ -88,6 +89,63 @@ body {
 .shaded,
 .copy-shade {
   fill: var(--shade);
+}
+/* A lattice: pegs a board holds, or the dots of dot paper; each band a closed line of its colour,
+   a thing's colour of the shared look, 3 CSS px wide. */
+.peg {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.dot {
+  fill: var(--muted);
+}
+.band {
+  fill: none;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.band.red {
+  stroke: var(--thing-red);
+}
+.band.orange {
+  stroke: var(--thing-orange);
+}
+.band.yellow {
+  stroke: var(--thing-yellow);
+}
+.band.green {
+  stroke: var(--thing-green);
+}
+.band.blue {
+  stroke: var(--thing-blue);
+}
+.band.purple {
+  stroke: var(--thing-purple);
+}
+.band.pink {
+  stroke: var(--thing-pink);
+}
+/* What a check lays: a small square in each square corner, a ring round the side or the corner
+   that breaks a square, and each side's steps on a pill that hides the pegs under them. */
+.square-corner {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+}
+.breaks {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.5px;
+}
+.steps-pill {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.steps {
+  fill: var(--ink);
+  font-weight: 600;
 }
 .hair {
   fill: var(--hair);

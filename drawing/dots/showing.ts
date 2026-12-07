@@ -1,27 +1,42 @@
-// What a state of a scene of lines shows on the panel of dots, worked out with no DOM and moving
-// no part of the drawing: the pieces shaded, each its shape filled under the lines; the line of
-// copies kept, with the height the panel then asks, and the layout grown to it; and every part
-// with what it shows — a piece shaded, the number of Pip's box chosen, how many copies are kept.
+// What a state shows on the panel of dots, worked out with no DOM and moving no part of the
+// drawing: the pieces shaded, each its shape filled under the lines; the line of copies kept, with
+// the height the panel then asks, and the layout grown to it; what the bands checked lay; and
+// every part with what it shows — a piece shaded, the number of Pip's box chosen, how many copies
+// are kept, a band checked and its sides' steps.
 
+import { bandPart, type Laid, sidePart } from "../../kinds/dots/bands.js";
 import { type Copy, copiesPart } from "../../kinds/dots/copies.js";
-import { chosenOf, keptOf, pickedOf, type Scene, type State } from "../../kinds/dots/kind.js";
+import {
+  checks,
+  chosenOf,
+  keptOf,
+  pickedOf,
+  type Scene,
+  type State,
+} from "../../kinds/dots/kind.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import { type Drawn, path } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
+import { type ChecksLaid, checksLaid } from "./checked.js";
 import { type CopiesLaid, copiesLaid } from "./copies.js";
 import { type Layout, panelParts, pathOf, SIZES } from "./layout.js";
-import { copyLabel, keptLook, type Language, said } from "./text.js";
+import { checkedLook, copyLabel, keptLook, type Language, said, sideLook } from "./text.js";
 
-/** What a state holds, as the kind reads it: what is no piece, no copy and no number counts as none. */
+/**
+ * What a state holds, as the kind reads it: what is no piece, no copy, no band and no number counts
+ * as none; and what the bands checked lay, as the kind works it out.
+ */
 export interface Held {
   readonly picked: readonly number[];
   readonly kept: readonly Copy[];
+  readonly checked: readonly Laid[];
   readonly chosen: number | string | null;
 }
 
 export const heldOf = (scene: Scene, state: State): Held => ({
   picked: pickedOf(scene, state),
   kept: keptOf(scene, state),
+  checked: checks(scene, state),
   chosen: chosenOf(scene, state),
 });
 
@@ -30,6 +45,8 @@ export interface StateLaid {
   readonly shaded: readonly Drawn[];
   /** The line of copies; null where the scene keeps none. */
   readonly copies: CopiesLaid | null;
+  /** What the bands checked lay. */
+  readonly checks: ChecksLaid;
   /**
    * The height the panel asks: the layout's, or, where the scene keeps copies, which lie last, to
    * the foot of their last line and the room under it; so a layout grown to a state's copies gives
@@ -46,6 +63,7 @@ export function stateLaid(l: Layout, held: Held): StateLaid {
       .filter((piece) => held.picked.includes(piece.number))
       .map((piece) => path("shaded", pathOf(piece.shape, true))),
     copies,
+    checks: checksLaid(l, held.checked),
     height: copies === null ? l.height : copies.box.y + copies.box.height + SIZES[l.device].top,
   };
 }
@@ -61,14 +79,22 @@ export function sized(l: Layout, scene: Scene, state: State): Layout {
 
 /**
  * Every part with what it shows of the state, in the panel's order: the layout's parts, a piece
- * "shaded" and a number of the box "chosen"; then the line of copies, how many it keeps, its
- * empty copy and each copy kept, by its pieces.
+ * "shaded", a band checked with its square corners and the corner ringed, each side of it by its
+ * steps and the side ringed, and a number of the box "chosen"; then the line of copies, how many it
+ * keeps, its empty copy and each copy kept, by its pieces.
  */
 export function shownParts(l: Layout, held: Held, laid: StateLaid, lang: Language): StagePart[] {
   const w = said(lang);
   const looks = new Map<string, string>([
     ...held.picked.map((piece): [string, string] => [piecePart(piece), w.shaded]),
     ...(held.chosen === null ? [] : [[boxPart(held.chosen), w.chosen] as [string, string]]),
+    ...held.checked.flatMap((laid): [string, string][] => [
+      [bandPart(laid.band), checkedLook(laid, lang)],
+      ...laid.sides.map((side, i): [string, string] => {
+        const ringed = laid.breaks !== null && "side" in laid.breaks && laid.breaks.side === i + 1;
+        return [sidePart(laid.band, i + 1), sideLook(side, ringed, lang)];
+      }),
+    ]),
   ]);
   return [
     ...panelParts(l, lang).map((part) => ({ ...part, look: looks.get(part.id) ?? "" })),

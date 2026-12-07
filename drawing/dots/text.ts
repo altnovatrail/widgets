@@ -1,12 +1,14 @@
 // The words of the panel of dots in the interface language: the parts' labels for a screen reader
 // and the log of calls — a piece by its number, a point by its name, a stretch of a line by its two
-// points, Pip's box and its numbers, the line of copies, its empty copy and a copy by its pieces —
-// and what a part shows of the state —; the panel's name and its keys; and what it says of a tap
+// points, a band by its colour and its side by its number, Pip's box and its numbers, the line of
+// copies, its empty copy and a copy by its pieces — and what a part shows of the state, a band
+// checked and its sides' steps among it —; the panel's name and its keys; and what it says of a tap
 // the rules refuse. A point's name is said as the scene gives it. A language it lacks falls back
 // to English.
 
+import type { BandColor as Color, Laid, Look, Side } from "../../kinds/dots/bands.js";
 import type { Copy } from "../../kinds/dots/copies.js";
-import type { Language } from "../line/text.js";
+import { gearColour, type Language } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
 
@@ -29,6 +31,16 @@ const words = {
     nonePicked: "Shade the pieces of a figure first, then tap the empty copy.",
     keptAlready: "That copy is kept already.",
     refused: "That tap is not allowed.",
+    band: "Band",
+    shape: "Shape",
+    side: "side",
+    checked: "checked",
+    squareCorners: "square corners",
+    corner: "corner",
+    sideRinged: "ringed",
+    cornerRinged: "ringed",
+    across: "across",
+    down: "down",
   },
   ru: {
     piece: "Кусок",
@@ -48,6 +60,16 @@ const words = {
     nonePicked: "Сначала закрась куски фигуры, потом коснись пустой копии.",
     keptAlready: "Такая копия уже есть.",
     refused: "Так коснуться нельзя.",
+    band: "Резинка",
+    shape: "Фигура",
+    side: "сторона",
+    checked: "проверена",
+    squareCorners: "прямые углы",
+    corner: "угол",
+    sideRinged: "обведена",
+    cornerRinged: "обведён",
+    across: "вбок",
+    down: "вниз",
   },
 } as const;
 
@@ -90,3 +112,46 @@ export function copyLabel(copy: Copy, lang: Language): string {
 
 /** What the line of copies shows: how many are kept, "kept: 3". */
 export const keptLook = (count: number, lang: Language): string => `${words[lang].kept}: ${count}`;
+
+/**
+ * A band, by its colour after a colon: "Band: red" on pegs, "Shape: red" on dot paper. Both
+ * Russian nouns are feminine, as a gear is, so the colour agrees with either.
+ */
+export function bandLabel(color: Color, look: Look, lang: Language): string {
+  const w = words[lang];
+  return `${look === "pegs" ? w.band : w.shape}: ${gearColour(color, lang)}`;
+}
+
+/** A side of a band, by its number from the band's first corner: "Band: red, side 2". */
+export const sideLabel = (band: string, side: number, lang: Language): string =>
+  `${band}, ${words[lang].side} ${side}`;
+
+/**
+ * What a band checked shows to a screen reader: that it is checked, its square corners by their
+ * numbers, and the corner ringed where a corner breaks the square — "checked; square corners: 1,
+ * 2; corner 3 ringed".
+ */
+export function checkedLook(laid: Laid, lang: Language): string {
+  const w = words[lang];
+  return [
+    w.checked,
+    ...(laid.square.length === 0 ? [] : [`${w.squareCorners}: ${laid.square.join(", ")}`]),
+    ...(laid.breaks !== null && "corner" in laid.breaks
+      ? [`${w.corner} ${laid.breaks.corner} ${w.cornerRinged}`]
+      : []),
+  ].join("; ");
+}
+
+/**
+ * What a side of a band checked shows: its steps from peg to peg, "across 3", "across 1, down 1",
+ * and "ringed" where it is the side that breaks the square. The number follows its word, so no
+ * language bends the word.
+ */
+export function sideLook(side: Side, ringed: boolean, lang: Language): string {
+  const w = words[lang];
+  return [
+    ...(side.across === 0 ? [] : [`${w.across} ${side.across}`]),
+    ...(side.down === 0 ? [] : [`${w.down} ${side.down}`]),
+    ...(ringed ? [w.sideRinged] : []),
+  ].join(", ");
+}

@@ -1,14 +1,15 @@
 // The marks of the panel of dots, worked out with no DOM: which parts are marked — the number of
 // Pip's box chosen, a lesson's parts and its next tap, the tutor's highlights, the keys' cursor —
-// and the figure each mark is drawn as. A piece is marked along its shape, since the boxes of a
-// triangle's pieces overlap, and the keys' cursor on a piece is the square a finger taps; a stretch
-// of a line is marked along its band; every other part by a rectangle round its box or within it,
-// kept within the panel.
+// and the figure each mark is drawn as. A piece or a band is marked along its shape, since the
+// boxes of a triangle's pieces overlap, and the keys' cursor on either is the square a finger taps;
+// a stretch of a line and a band's side are marked along their band; every other part by a
+// rectangle round its box or within it, kept within the panel.
 
+import { bandPart } from "../../kinds/dots/bands.js";
 import type { Move, State } from "../../kinds/dots/kind.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import type { Lesson } from "../../shell/widget.js";
-import type { Box } from "../frame.js";
+import type { Box, Point } from "../frame.js";
 import { type Drawn, path, rect } from "../line/shapes.js";
 import { inPanel, type StagePart } from "../panel.js";
 import { allMarks, type Mark } from "../solver.js";
@@ -44,7 +45,7 @@ function distance(kind: string): number {
   return kind === "cursor" ? 0 : 2;
 }
 
-/** The inset of the cursor within the square a finger taps a piece in. */
+/** The inset of the cursor within the square a finger taps a piece or a band in. */
 const SQUARE_INSET = 2;
 
 /**
@@ -58,10 +59,15 @@ export function markFigures(
   height: number,
 ): Drawn[] {
   const byId = new Map(parts.map((part) => [part.id, part] as const));
-  const pieces = new Map(l.pieces.map((piece) => [piecePart(piece.number), piece] as const));
+  const shaped = new Map<string, { readonly shape: readonly Point[]; readonly square: Box }>([
+    ...l.pieces.map((piece) => [piecePart(piece.number), piece] as const),
+    ...(l.lattice?.bands ?? []).map(
+      (b) => [bandPart(b.id), { shape: b.corners, square: b.square }] as const,
+    ),
+  ]);
   return marks.flatMap((mark): Drawn[] => {
     const look = `mark ${mark.kind}`;
-    const piece = pieces.get(mark.id);
+    const piece = shaped.get(mark.id);
     if (piece !== undefined && mark.kind === "cursor") {
       const s = piece.square;
       const side = Math.max(0, s.width - 2 * SQUARE_INSET);

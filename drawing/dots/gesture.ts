@@ -1,13 +1,16 @@
 // What the learner's touch and keys mean on the panel of dots, with no DOM: a touch that starts
 // and ends on the same target is a tap there, and each target plays one move. A piece, anywhere in
 // its shape, plays pick, which shades it or lets it go, where the layout lets a finger tap every
-// piece; a number of Pip's box plays choose, where the scene plays it; the empty copy plays keep,
-// and a copy kept plays drop, which lets it go. A point, a stretch of a line, Pip's box and the
-// line of copies take no tap: they are the pen's. The arrows move a cursor along the targets in
-// the panel's order, top to bottom — the pieces, the box, the copies —, and Enter or Space taps
-// there. What the panel says after a tap is the part it acted on as it stands, or, where the rules
-// refuse the move, why.
+// piece; a band, anywhere in its shape, plays check of that band alone, which lays its sides and
+// corners in place of any band checked before, or lets it go where it is the one checked, where
+// the layout lets a finger tap every band; a number of Pip's box plays choose, where the scene
+// plays it; the empty copy plays keep, and a copy kept plays drop, which lets it go. A point, a
+// stretch of a line, a band's side, Pip's box and the line of copies take no tap: they are the
+// pen's. The arrows move a cursor along the targets in the panel's order, top to bottom — the
+// pieces or the bands, the box, the copies —, and Enter or Space taps there. What the panel says
+// after a tap is the part it acted on as it stands, or, where the rules refuse the move, why.
 
+import { bandPart } from "../../kinds/dots/bands.js";
 import { copiesPart, copyPart, newCopyPart } from "../../kinds/dots/copies.js";
 import type { Move, Scene } from "../../kinds/dots/kind.js";
 import { inside } from "../../kinds/dots/pieces.js";
@@ -19,9 +22,9 @@ import type { Layout } from "./layout.js";
 import { type Language, refusal } from "./text.js";
 
 /**
- * What a tap lands on: its part, the box the keys' cursor and the tests take it by — a piece's
- * largest upright square, a number's cell, a copy's place —, a piece's shape, which a touch lands
- * in, and the move it plays.
+ * What a tap lands on: its part, the box the keys' cursor and the tests take it by — a piece's or
+ * a band's largest upright square, a number's cell, a copy's place —, a piece's or a band's shape,
+ * which a touch lands in, and the move it plays.
  */
 export interface Target {
   readonly id: string;
@@ -32,8 +35,8 @@ export interface Target {
 
 /**
  * What a tap may land on, in the keys' order: the pieces, where the layout lets a finger tap them;
- * the numbers of Pip's box, where the scene plays choose; and the places of the line of copies, the
- * empty copy first.
+ * the bands, where it lets a finger tap them; the numbers of Pip's box, where the scene plays
+ * choose; and the places of the line of copies, the empty copy first.
  */
 export function targets(scene: Scene, l: Layout, copies: CopiesLaid | null): readonly Target[] {
   return [
@@ -43,6 +46,14 @@ export function targets(scene: Scene, l: Layout, copies: CopiesLaid | null): rea
           box: piece.square,
           shape: piece.shape,
           move: { pick: piece.number },
+        }))
+      : []),
+    ...(l.checks
+      ? (l.lattice?.bands ?? []).map((b) => ({
+          id: bandPart(b.id),
+          box: b.square,
+          shape: b.corners,
+          move: { check: [b.id] },
         }))
       : []),
     ...(scene.plays.has("choose")
@@ -60,7 +71,10 @@ export function targets(scene: Scene, l: Layout, copies: CopiesLaid | null): rea
   ];
 }
 
-/** Whether a point of the stage lies on a target: within a piece's shape, or within the box of any other. */
+/**
+ * Whether a point of the stage lies on a target: within a piece's or a band's shape, or within the
+ * box of any other.
+ */
 export const holds = (target: Target, p: Point): boolean =>
   target.shape === undefined ? inBox(p, target.box) : inside(p, target.shape);
 
@@ -78,13 +92,14 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
   if ("pick" in move) return [piecePart(move.pick)];
   if ("choose" in move) return [boxPart(move.choose)];
   if ("keep" in move) return [newCopyPart];
+  if ("check" in move) return move.check.map(bandPart);
   return "drop" in move ? [copyPart(move.drop)] : [];
 }
 
 /**
  * What the panel says after a tap: why, where the rules refused its move; else the part it acted
- * on as it stands now, by its label and its look — a piece shaded or let go, a number chosen —, or,
- * for a copy kept or let go, the line of copies and how many it keeps.
+ * on as it stands now, by its label and its look — a piece shaded or let go, a band checked, a
+ * number chosen —, or, for a copy kept or let go, the line of copies and how many it keeps.
  */
 export function tapSaid(
   target: Target,

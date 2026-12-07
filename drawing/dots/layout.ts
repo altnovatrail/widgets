@@ -1,6 +1,7 @@
 // Where the panel of dots lays a drawing of lines, in CSS pixels, from the scene and the width
 // alone, top to bottom: the drawing, its points and lines scaled alike into the room the device
-// gives it and centred, a sheet of squared paper the same drawing; past a hairline, Pip's box of
+// gives it and centred, a sheet of squared paper the same drawing, a lattice of bands lattice.ts's
+// lattice; past a hairline, Pip's box of
 // numbers, laid as line's box is; and under it the room of the line of copies, where the scene
 // keeps them. Each piece the lines cut is laid with its shape, a polygon, the largest upright
 // square it holds, where a finger taps it, and its outline as the widget protocol takes one; each
@@ -8,6 +9,7 @@
 // state changes nothing here: what it shades and chooses is showing.ts's, and the copies it keeps
 // copies.ts's. Nothing here names the DOM.
 
+import { bandPart, sidePart } from "../../kinds/dots/bands.js";
 import type { Scene } from "../../kinds/dots/kind.js";
 import { cornersOf, type Point as Named } from "../../kinds/dots/pieces.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
@@ -15,10 +17,20 @@ import { type Device, device } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { BOX_EDGE, BOX_GAP, type BoxLaid, boxHairs, boxLayout, thingCentre } from "../line/box.js";
-import { type Drawn, path, rect } from "../line/shapes.js";
+import { circle, type Drawn, path, rect } from "../line/shapes.js";
 import { thingFigures } from "../line/thing.js";
 import { band, innerSquare, withinCorners } from "./geometry.js";
-import { itemLabel, type Language, pieceLabel, pointLabel, said, stretchLabel } from "./text.js";
+import { CHECK_SIZES, type LaidLattice, layLattice } from "./lattice.js";
+import {
+  bandLabel,
+  itemLabel,
+  type Language,
+  pieceLabel,
+  pointLabel,
+  said,
+  sideLabel,
+  stretchLabel,
+} from "./text.js";
 
 /** The parts of the panel beside a piece, a number of the box and the copies, which the kind names. */
 export const pointPart = (name: string): string => `point:${name}`;
@@ -132,6 +144,13 @@ export interface Layout {
    * taps at this width. Where one does not, none is a target, and the scene is solved with the pen.
    */
   readonly picks: boolean;
+  /** The lattice of a scene of bands, its pegs and its bands; null on any other scene. */
+  readonly lattice: LaidLattice | null;
+  /**
+   * Whether a tap checks a band: the scene plays check, and every band holds a square a finger
+   * taps at this width. Where one does not, none is a target, as pieces are not.
+   */
+  readonly checks: boolean;
   /**
    * Pip's box of numbers laid as line's is, and its numbers; null where the scene has none, and
    * where its box holds sums, which stand beside digits laid with sticks and are not laid here.
@@ -140,7 +159,7 @@ export interface Layout {
   readonly items: readonly LaidItem[];
   /** The room of the line of copies; null where the scene keeps none. */
   readonly copies: CopiesRoom | null;
-  /** What no state changes, in the order it is laid: the lines and the hairlines. */
+  /** What no state changes, in the order it is laid: the lines, or the pegs and the bands, and the hairlines. */
   readonly figures: readonly Drawn[];
   /** The numbers of Pip's box, each a card in the square it is scaled to. */
   readonly stamps: readonly Stamp[];
@@ -237,10 +256,24 @@ export function layout(scene: Scene, width: number): Layout {
   const figures: Drawn[] = drawing.lines.map((line) => path("line", pathOf(line, false)));
   const stamps: Stamp[] = [];
   const { drawn } = drawing;
-  let bottom = drawn === null ? 0 : drawn.y + drawn.height;
+  const lattice = layLattice(
+    scene,
+    { room: s.room, edge: EDGE, band: BAND, check: CHECK_SIZES[on] },
+    width,
+    s.top,
+  );
+  if (lattice !== null) {
+    const { peg, dot } = CHECK_SIZES[on];
+    const look = lattice.look === "pegs" ? "peg" : "dot";
+    figures.push(
+      ...lattice.pegs.map((p) => circle(look, p.x, p.y, look === "peg" ? peg : dot)),
+      ...lattice.bands.map((b) => path(`band ${b.color}`, pathOf(b.corners, true))),
+    );
+  }
+  let bottom = lattice?.bottom ?? (drawn === null ? 0 : drawn.y + drawn.height);
   // The room between the drawing and what lies under it, and under the last section: the box
   // keeps its own.
-  const under = drawn === null ? 0 : s.gap;
+  const under = drawn === null && lattice === null ? 0 : s.gap;
   let after = s.top;
   let box: BoxLaid | null = null;
   let items: LaidItem[] = [];
@@ -280,6 +313,11 @@ export function layout(scene: Scene, width: number): Layout {
     height: bottom + after,
     ...drawing,
     picks: scene.plays.has("pick") && drawing.pieces.every((piece) => piece.square.width >= TARGET),
+    lattice,
+    checks:
+      lattice !== null &&
+      scene.plays.has("check") &&
+      lattice.bands.every((b) => b.square.width >= TARGET),
     box,
     items,
     copies,
@@ -298,10 +336,12 @@ export interface PanelPart {
 
 /**
  * Every part no state adds, in its order, with its label in the interface language: the pieces,
- * each with its outline; the points; the stretches of the lines, each with its band; Pip's box and
- * its numbers. The line of copies and its places are copies.ts's.
+ * each with its outline; the points; the stretches of the lines, each with its band; each band
+ * with its shape as its outline, and its sides, each with its band; Pip's box and its numbers. The
+ * line of copies and its places are copies.ts's.
  */
 export function panelParts(l: Layout, lang: Language): PanelPart[] {
+  const look = l.lattice?.look ?? "pegs";
   return [
     ...l.pieces.map((piece) => ({
       id: piecePart(piece.number),
@@ -320,6 +360,18 @@ export function panelParts(l: Layout, lang: Language): PanelPart[] {
       box: stretch.box,
       outline: stretch.outline,
     })),
+    ...(l.lattice?.bands ?? []).flatMap((b) => {
+      const label = bandLabel(b.color, look, lang);
+      return [
+        { id: bandPart(b.id), label, box: b.box, outline: [b.corners] },
+        ...b.sides.map((side) => ({
+          id: sidePart(b.id, side.number),
+          label: sideLabel(label, side.number, lang),
+          box: side.box,
+          outline: side.outline,
+        })),
+      ];
+    }),
     ...(l.box === null ? [] : [{ id: BOX_PART, label: said(lang).pip, box: l.box.box }]),
     ...l.items.map((item) => ({
       id: boxPart(item.number),

@@ -1,5 +1,5 @@
 // What the Node tests of the drawing of dots share: the scene vectors of lines and of squared
-// paper the kind reads, a scene, read and as JSON, by its vector's name, a scene of the tests' own, the
+// paper the kind reads, and those of bands, a scene, read and as JSON, by its vector's name, a scene of the tests' own, the
 // widths a panel is tried at, and what the test host's reading asks of every part's outline.
 import { expect } from "vitest";
 import { dots } from "../../kinds/dots/index.ts";
@@ -20,6 +20,22 @@ export const vectors = vectorsOf(folder, dots).filter(
 
 /** The scene of a vector, by its file's name without the extension. */
 export const named = (file: string): Scene => namedIn(vectors, file);
+
+/**
+ * Every vector of bands on a lattice, with the states its sequences reach and, where it plays
+ * check, every band checked at once, which no tap makes and which lays the most.
+ */
+export const bandVectors = vectorsOf(folder, dots)
+  .filter(({ scene }) => scene.bands.length > 0)
+  .map((v) => ({
+    ...v,
+    states: v.scene.plays.has("check")
+      ? [...v.states, { ...v.states[0], checked: v.scene.bands.map((b) => b.id) }]
+      : v.states,
+  }));
+
+/** The scene of a vector of bands, by its file's name without the extension. */
+export const bandsNamed = (file: string): Scene => namedIn(bandVectors, file);
 
 /** A vector's scene as JSON, as its file holds it, by the file's name without the extension. */
 export const jsonOf = (file: string): Record<string, unknown> => jsonIn(folder, file);

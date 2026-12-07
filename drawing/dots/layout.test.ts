@@ -2,7 +2,7 @@
 // brief's sizes on a phone's panel and at the test host's width; a sheet of squared paper as the
 // same drawing; Pip's box as line's and the room of the line of copies; the parts' IDs and labels;
 // a piece as a target only where every piece holds a finger's square; a piece of more corners than
-// a polygon may have; a drawing of one line, a panel too narrow, a scene that draws no point; and,
+// a polygon may have; a drawing of one line, a panel too narrow, a scene of bands; and,
 // on every scene vector of lines and paper, every part within the panel with an outline the
 // protocol takes.
 import { describe, expect, test } from "vitest";
@@ -314,7 +314,7 @@ describe("a drawing at its edges", () => {
     }
   });
 
-  test("of a scene that draws no point is nothing, and its box is laid alone", () => {
+  test("of a scene of bands is nothing: its lattice lays its bands, its box under them", () => {
     const l = layout(
       sceneOf({
         lattice: { across: 3, down: 3, look: "pegs" },
@@ -338,7 +338,17 @@ describe("a drawing at its edges", () => {
     );
     expect(l.drawn).toBeNull();
     expect([l.lines, l.pieces, l.points, l.stretches]).toEqual([[], [], [], []]);
-    expect(panelParts(l, "en").map((part) => part.id)).toEqual(["box", "box-1", "box-2"]);
+    expect(panelParts(l, "en").map((part) => part.id)).toEqual([
+      "band-a",
+      "band-a:1",
+      "band-a:2",
+      "band-a:3",
+      "band-a:4",
+      "box",
+      "box-1",
+      "box-2",
+    ]);
+    expect(l.box?.box.y).toBeGreaterThan(l.lattice?.bottom ?? 0);
     expect(l.height).toBe(l.box?.bottom);
   });
 });

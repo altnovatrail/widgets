@@ -8,7 +8,7 @@ import type { Lesson } from "../../shell/widget.ts";
 import { layout, pathOf } from "./layout.ts";
 import { markFigures, panelMarks } from "./marks.ts";
 import { heldOf, shownParts, stateLaid } from "./showing.ts";
-import { named, PANEL } from "./vectors.fixture.ts";
+import { bandsNamed, named, PANEL } from "./vectors.fixture.ts";
 
 const scene = named("dots-lesson-key-copies");
 const l = layout(scene, PANEL);
@@ -97,6 +97,36 @@ describe("the marks", () => {
     expect(figures[3]).toMatchObject({ look: "mark cursor", rx: 6 });
     // A part the panel lacks lays no mark.
     expect(figures).toHaveLength(4);
+  });
+
+  test("lay a band along its shape, the cursor within its square, and a side along its band", () => {
+    const fork = bandsNamed("dots-lesson-fork");
+    const lf = layout(fork, PANEL);
+    const heldF = heldOf(fork, { checked: [] });
+    const laidF = stateLaid(lf, heldF);
+    const c = lf.lattice?.bands[2];
+    const s = c?.square ?? { x: 0, y: 0, width: 0, height: 0 };
+    const figures = markFigures(
+      [
+        { id: "band-c", kind: "highlight" },
+        { id: "band-c", kind: "cursor" },
+        { id: "band-c:2", kind: "lesson" },
+      ],
+      shownParts(lf, heldF, laidF, "en"),
+      lf,
+      laidF.height,
+    );
+    expect(figures[0]).toEqual({
+      el: "path",
+      look: "mark highlight",
+      d: pathOf(c?.corners ?? [], true),
+    });
+    expect(figures[1]).toMatchObject({ el: "rect", x: s.x + 2, width: s.width - 4 });
+    expect(figures[2]).toEqual({
+      el: "path",
+      look: "mark lesson",
+      d: pathOf(c?.sides[1]?.outline[0] ?? [], true),
+    });
   });
 
   test("keep every rectangle within the panel", () => {

@@ -76,6 +76,32 @@
         "unevaluatedProperties": false
       },
       "class": "rewind"
+    },
+    {
+      "name": "check",
+      "description": "Check bands, as a fork's option does: each band named has its sides laid with their steps from peg to peg, a small square in each square corner and a ring round the first side or corner that keeps it from being a square, in place of any band checked before; the very bands checked, named again, are let go. A tap on a band checks that band alone. Refused on a band the scene does not have, and on a scene that does not play check. The learner can undo it.",
+      "inputSchema": {
+        "description": "The bands to check.",
+        "type": "object",
+        "properties": {
+          "bands": {
+            "description": "The bands, by the IDs the scene gives them, each once; a band's part is \"band-<id>\", its side \"band-<id>:<n>\" from 1 at its first corner.",
+            "type": "array",
+            "items": {
+              "description": "A band's ID: kebab-case, at most 12 characters.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            "minItems": 1,
+            "maxItems": 6,
+            "uniqueItems": true
+          }
+        },
+        "required": ["bands"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
     }
   ]
 }
