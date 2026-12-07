@@ -1,0 +1,79 @@
+// The words of the panel of sums in the interface language: the parts' labels for a screen reader
+// and the log of calls — a brick by its row from the bottom and its place, a circle by its place,
+// each with what the scene gives it, its number, the "?" or empty; a line by its name and its
+// circles; a sum's tag by its line and its sum; a card by its number — and what a part shows of a
+// state: a card chosen, or spent in a pool. Pip's box is named as line names it. A language it
+// lacks falls back to English.
+
+import { type Language, text } from "../line/text.js";
+
+export { type Language, language } from "../line/text.js";
+
+const words = {
+  en: {
+    brick: (row: number, place: number) => `Row ${row}, brick ${place}`,
+    circle: (n: number) => `Circle ${n}`,
+    circles: (ns: readonly number[]) => `circles ${ns.join(", ")}`,
+    lines: {
+      right: "The right side",
+      bottom: "The bottom side",
+      left: "The left side",
+      row: "The row",
+      column: "The column",
+    } as Readonly<Record<string, string>>,
+    sum: (n: number) => `sum ${n}`,
+    card: (n: number) => `Card ${n}`,
+    empty: "empty",
+    chosen: "chosen",
+    spent: "used",
+  },
+  ru: {
+    brick: (row: number, place: number) => `Ряд ${row}, кирпич ${place}`,
+    circle: (n: number) => `Круг ${n}`,
+    circles: (ns: readonly number[]) => `круги ${ns.join(", ")}`,
+    lines: {
+      right: "Правая сторона",
+      bottom: "Нижняя сторона",
+      left: "Левая сторона",
+      row: "Горизонталь",
+      column: "Вертикаль",
+    } as Readonly<Record<string, string>>,
+    sum: (n: number) => `сумма ${n}`,
+    card: (n: number) => `Карточка ${n}`,
+    empty: "пусто",
+    chosen: "выбрана",
+    spent: "использована",
+  },
+} as const;
+
+export const said = (lang: Language) => words[lang];
+
+/** Pip's box, as line names it. */
+export const boxLabel = (lang: Language): string => text(lang).box;
+
+/** What a place holds as the scene gives it: its number, the "?", or empty. */
+export const heldLabel = (holds: number | null | "?", lang: Language): string =>
+  holds === null ? words[lang].empty : String(holds);
+
+/** A brick, "Row 1, brick 2: 6". */
+export const brickLabel = (
+  row: number,
+  place: number,
+  holds: number | null | "?",
+  lang: Language,
+): string => `${words[lang].brick(row, place)}: ${heldLabel(holds, lang)}`;
+
+/** A circle, "Circle 2: ?". */
+export const circleLabel = (n: number, holds: number | null | "?", lang: Language): string =>
+  `${words[lang].circle(n)}: ${heldLabel(holds, lang)}`;
+
+/** A line's name, "The right side". */
+export const lineName = (line: string, lang: Language): string => words[lang].lines[line] ?? line;
+
+/** A line, by its name and its circles, "The right side: circles 1, 2, 3". */
+export const lineLabel = (line: string, circles: readonly number[], lang: Language): string =>
+  `${lineName(line, lang)}: ${words[lang].circles(circles)}`;
+
+/** A sum's tag, by its line and its sum, "The right side: sum 11". */
+export const tagLabel = (line: string, sum: number, lang: Language): string =>
+  `${lineName(line, lang)}: ${words[lang].sum(sum)}`;

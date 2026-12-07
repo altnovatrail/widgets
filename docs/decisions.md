@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R229.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R230.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5143,3 +5143,26 @@
 - a second function of measurement for `cipher` — the same loop of timing twice.
 
 — *Consequence:* `kinds/cipher/showings.ts`, its tests; `kinds/cipher/goals.ts`; `kinds/cipher/suppose.ts`; `kinds/cipher/index.ts`; `scripts/graphs.ts`, its tests; `justfile`; `docs/architecture.md`; `docs/measurements.md`.
+
+## The drawing of the wall and the magic figures of `sums`
+
+**R229. What the panel of `sums` lays of a wall or a magic figure is worked out with no DOM in `drawing/sums/` — `layout.ts`, `shown.ts`, `text.ts` — from the scene, the width and the state, at the brief's sizes: the wall's bricks touching, each half over the two under it; a triangle's six circles from its three corners, a cross's five in cells of three by three; a hairline along each line; each line a part whose outline is the band along its circles; a sum's tag beside its line where the scene gives each line its own; and Pip's box as `line`'s, under a hairline, in cells of the brief's size, in balanced lines where one line cannot hold the cards — nine on a phone's panel in lines of five and four —, a pool's spent card faded.**
+
+- **The band**: from the first circle's middle to the last's, past each by a circle's half, as wide as a circle and 4 more each side; it holds its circles' middles and no other circle's.
+- **The tags**: on a triangle out from its side's middle circle along the side's normal; on a cross past the line's last circle, along the line.
+- **The cross's circles** are the triangle's, 40 on a phone and 60 on an iPad, in the brief's cells of 44, and 66 on an iPad.
+- **A place to fill** keeps its dashed outline once filled, the number put there in ink, on the "?" in violet.
+- **Pip's box**: one line beside the caption where it holds the cards, else one line under it, else as few lines as hold them, each as long as the others or one shorter, the longer first.
+
+— *Why:* the brief sizes the bricks, circles and cells, and nine cards in two lines of five and four: lines as even as the count allows keep every cell at 46 by 40, a target far past 24, and lay the box as a block, not a line with one card left under it. A line's band over its circles is what the sheet reads a loop round a side against, and it holds the same circles a loop round them holds, as the brief reads the two alike. A tag out along a side's normal stands clear of the band and of every circle; a cross's lines share its middle circle, so a tag beside it would stand on the column or the row, and the line's end is the one place that is the line's alone. A filled place keeps its outline so that what the child put there stays told from what the scene gives, and the "?" stays violet so that the asked brick is found again. The cells of `line`'s box would narrow to 36 to put eight in a line beside a lone ninth; Pip's box looks as it does in `line`, its hairlines, caption and card, so the child meets one box.
+
+— *Rejected:*
+- `line`'s `boxLayout` as it is — on a phone's panel it lays nine in a line of eight at 36 and a ninth alone, below the brief's cell;
+- narrowing the cells to keep nine in one line — 32 across, below the brief's 46, and the cards' figures too small;
+- a parameter of balanced lines in `drawing/line/box.ts` — `line`'s box narrows its cells to a least of its own, which the brief of `sums` does not ask, and the shared function would carry two rules; `sums` keeps its own rule and takes the box's type and hairlines from `line`;
+- the cross's circles at 44, filling its cells — two neighbours would touch and the hairline between them vanish;
+- a tag on a cross beside its middle circle — it would stand on the other line;
+- a filled place drawn as one given — the child's number and the scene's would read alike;
+- scaling a figure down on a panel narrower than a phone's — every figure the schema takes fits 298 at the brief's sizes, and the sheet is never narrower.
+
+— *Consequence:* `drawing/sums/layout.ts`; `drawing/sums/shown.ts`; `drawing/sums/text.ts`; `drawing/sums/layout.test.ts`; `drawing/sums/shown.test.ts`; `drawing/sums/vectors.fixture.ts`; `docs/architecture.md`.

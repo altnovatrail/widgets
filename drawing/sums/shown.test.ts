@@ -1,0 +1,190 @@
+import { describe, expect, test } from "vitest";
+import type { State } from "../../kinds/sums/kind.ts";
+import { parts } from "../../kinds/sums/parts.ts";
+import type { Drawn } from "../line/shapes.ts";
+import { layout } from "./layout.ts";
+import { partsOf, shownFigures, spentCards, targetsOf } from "./shown.ts";
+import { language } from "./text.ts";
+import { named, PANEL, sceneOf, vectors, WIDTHS, within } from "./vectors.fixture.ts";
+
+const texts = (figures: readonly Drawn[]) =>
+  figures.flatMap((f) => (f.el === "text" ? [[f.look, f.text]] : []));
+
+const key = named("sums-key");
+
+describe("what a state lays", () => {
+  test("the key at its start: the numbers given in ink, the '?' in violet, every card plain", () => {
+    const l = layout(key, PANEL);
+    const { figures, stamps } = shownFigures(l, key, { filled: {}, chosen: null });
+    expect(texts(figures)).toEqual([
+      ["number", "2"],
+      ["asked-sign", "?"],
+      ["number", "7"],
+      ["number", "15"],
+    ]);
+    expect(stamps).toHaveLength(9);
+    expect(stamps.every((s) => s.look === "thing")).toBe(true);
+    expect(figures.some((f) => f.look === "chosen")).toBe(false);
+    for (const [i, s] of stamps.entries()) {
+      expect(within(s.box, l.cards[i]?.cell ?? s.box)).toBe(true);
+      expect(s.box.width).toBe(32);
+    }
+  });
+
+  test("step 2's try: 5 on the '?' in violet, 7 and 12 put in the middle row in ink", () => {
+    const l = layout(key, PANEL);
+    const state: State = {
+      filled: { "brick-1-2": 5, "brick-2-1": 7, "brick-2-2": 12 },
+      chosen: null,
+    };
+    expect(texts(shownFigures(l, key, state).figures)).toEqual([
+      ["number", "2"],
+      ["number asked", "5"],
+      ["number", "7"],
+      ["number filled", "7"],
+      ["number filled", "12"],
+      ["number", "15"],
+    ]);
+    const said = partsOf(l, key, state, "en");
+    expect(said.find((p) => p.id === "brick-2-2")).toMatchObject({
+      label: "Row 2, brick 2: empty",
+      look: "12",
+    });
+    expect(said.find((p) => p.id === "brick-1-2")).toMatchObject({
+      label: "Row 1, brick 2: ?",
+      look: "5",
+    });
+  });
+
+  test("the riddle's card chosen lies on a disc, and says so", () => {
+    const riddle = named("sums-riddle");
+    const l = layout(riddle, PANEL);
+    const state: State = { filled: {}, chosen: 5 };
+    const disc = shownFigures(l, riddle, state).figures.find((f) => f.look === "chosen");
+    const cell = l.cards.find((c) => c.id === "box-5")?.cell;
+    expect(disc).toMatchObject({
+      el: "circle",
+      cx: (cell?.x ?? 0) + 23,
+      cy: (cell?.y ?? 0) + 20,
+      r: 20,
+    });
+    const said = partsOf(l, riddle, state, "ru");
+    expect(said.find((p) => p.id === "box-5")).toMatchObject({
+      label: "Карточка 5",
+      look: "выбрана",
+    });
+    expect(said.find((p) => p.id === "box")?.label).toBe("Коробка Пипа");
+  });
+
+  test("a pool's spent cards lie faded, the first of a number first, and say so", () => {
+    const pool = named("sums-pool-cases");
+    const l = layout(pool, PANEL);
+    const one: State = { filled: { "slot-1": 5 }, chosen: null };
+    expect([...spentCards(pool, one)]).toEqual(["box-5"]);
+    const both: State = { filled: { "slot-1": 5, "slot-3": 5 }, chosen: null };
+    expect([...spentCards(pool, both)]).toEqual(["box-5", "box-5-2"]);
+    expect(shownFigures(l, pool, both).stamps.map((s) => s.look)).toEqual([
+      "thing faded",
+      "thing faded",
+      "thing",
+    ]);
+    expect(
+      partsOf(l, pool, both, "en")
+        .filter((p) => p.look === "used")
+        .map((p) => p.id),
+    ).toEqual(["box-5", "box-5-2"]);
+    // The card chosen is the first of its number not spent.
+    const chosen = shownFigures(l, pool, { filled: { "slot-1": 5 }, chosen: 5 }).figures.find(
+      (f) => f.look === "chosen",
+    );
+    const second = l.cards[1]?.cell;
+    expect(chosen).toMatchObject({ cx: (second?.x ?? 0) + 23 });
+    // A box with no pool spends nothing.
+    expect(spentCards(key, { filled: { "brick-1-2": 3 }, chosen: null }).size).toBe(0);
+  });
+});
+
+describe("the parts", () => {
+  test("the fork's circles, lines with their bands as outlines, the box and its cards, in the kind's order", () => {
+    const fork = named("sums-fork");
+    const l = layout(fork, PANEL);
+    const said = partsOf(l, fork, { filled: {}, chosen: null }, "en");
+    expect(said.map((p) => p.id)).toEqual(parts(fork).map((p) => p.id));
+    expect(said.slice(0, 2).map((p) => p.label)).toEqual(["Circle 1: 5", "Circle 2: ?"]);
+    expect(said.find((p) => p.id === "slot-3")?.label).toBe("Circle 3: empty");
+    const right = said.find((p) => p.id === "line-right");
+    expect(right?.label).toBe("The right side: circles 1, 2, 3");
+    expect(right?.outline).toEqual([l.lines[0]?.outline]);
+    expect(said.find((p) => p.id === "line-left")?.label).toBe("The left side: circles 5, 6, 1");
+    expect(said.find((p) => p.id === "box-3")?.label).toBe("Card 3");
+  });
+
+  test("a tag says its line and its sum, in either language", () => {
+    const own = named("number-puzzles-triangle-own-sums");
+    const l = layout(own, PANEL);
+    const state: State = { filled: {}, chosen: null };
+    expect(partsOf(l, own, state, "en").find((p) => p.id === "sum-left")?.label).toBe(
+      "The left side: sum 12",
+    );
+    expect(
+      partsOf(l, own, state, language("ru-RU")).find((p) => p.id === "sum-bottom")?.label,
+    ).toBe("Нижняя сторона: сумма 9");
+  });
+
+  test("a cross's lines are its row and its column", () => {
+    const cross = sceneOf({
+      magic: { shape: "cross", slots: [1, null, 2, null, 3], sums: { row: 9, column: 6 } },
+      box: [3, 4],
+    });
+    const l = layout(cross, PANEL);
+    const said = partsOf(l, cross, {}, "ru");
+    expect(said.find((p) => p.id === "line-row")?.label).toBe("Горизонталь: круги 2, 3, 4");
+    expect(said.find((p) => p.id === "line-column")?.label).toBe("Вертикаль: круги 1, 3, 5");
+    expect(said.find((p) => p.id === "sum-column")?.label).toBe("Вертикаль: сумма 6");
+    expect(said.find((p) => p.id === "slot-1")?.label).toBe("Круг 1: 1");
+  });
+
+  test("a tap acts on each place to fill, then each card", () => {
+    const l = layout(key, PANEL);
+    expect(targetsOf(l, key).map((t) => t.id)).toEqual([
+      "brick-1-2",
+      "brick-2-1",
+      "brick-2-2",
+      ...l.cards.map((c) => c.id),
+    ]);
+  });
+});
+
+describe("every vector at every state", () => {
+  test.each(vectors.map((v) => [v.file, v] as const))("%s", (_, v) => {
+    const { scene } = v;
+    const ids = parts(scene).map((p) => p.id);
+    for (const width of WIDTHS) {
+      const l = layout(scene, width);
+      const panel = { x: 0, y: 0, width, height: l.height };
+      for (const state of v.states) {
+        const at = `${v.file} ${width} ${JSON.stringify(state)}`;
+        for (const lang of ["en", "ru"] as const) {
+          const said = partsOf(l, scene, state, lang);
+          expect(
+            said.map((p) => p.id),
+            at,
+          ).toEqual(ids);
+          for (const p of said) {
+            expect(within(p.box, panel), at).toBe(true);
+            expect(p.label, at).not.toBe("");
+          }
+        }
+        const { figures, stamps } = shownFigures(l, scene, state);
+        // A number or the "?" stands on each place given or filled, and on the "?" at least.
+        expect(figures.filter((f) => f.el === "text").length, at).toBeGreaterThanOrEqual(
+          scene.places.filter((p) => p.holds !== null).length,
+        );
+        for (const [i, s] of stamps.entries()) {
+          expect(within(s.box, l.cards[i]?.cell ?? panel), at).toBe(true);
+        }
+        expect(figures.filter((f) => f.look === "chosen").length, at).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+});
