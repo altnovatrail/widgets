@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R237.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R238.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5294,3 +5294,20 @@
 - the rows across one line — a phone's panel holds no more than two or three, and a list read down is the order the topic's way `list-in-order` writes.
 
 — *Consequence:* `drawing/sums/targetLayout.ts`; `drawing/sums/targetShown.ts`; `drawing/sums/text.ts`; `drawing/sums/targetLayout.test.ts`; `drawing/sums/targetShown.test.ts`; `drawing/sums/vectors.fixture.ts`; `docs/architecture.md`.
+
+## The drawing of `cipher`
+
+**R237. The panel of `cipher` is laid with no DOM by `drawing/cipher/layout.ts` and `drawing/cipher/shown.ts`, at the brief's sizes. The key lies in one column of up to three lines, else in two filled down each column, each line its code ending at an "=" before its value's cell. The note's signs and the signs in a slot under the word are one size by the longest code, 32, 26 or 22 on a phone, in columns at least a slot and the key's longest code wide, 16 apart and nearer where four would pass the panel: four codes of three signs lie 8 apart in 288. The row under the note and the row under the word are kept whether the scene lays slots there or not. Pip's words are the shared pills, at least 80 by 36; its strips lie in cells of 92 by 40, three to a line on a phone, every strip's signs one size from 12 to 20 as the longest strip lets them, a cell widening only where the least would not hold it.**
+
+— *Why:* a key is a list read from its top, as the topic's tables are: filled down each column, its lines keep the scene's order on a phone and on an iPad alike, and the brief's loop round a line of two columns of three reads the same either way. A code's signs ending at its "=" put every value of a column in one upright, so a child's finger runs down the values as down the key's letters. One sign size for the whole note keeps a heart of one code the heart of another, and the size by the longest code is the brief's own, 32, 26 and 22; the gap that gives way is the one the brief leaves, so four codes of three keep their 22. The brief asks that no line, code or slot move from step 1 of Ключ: its steps lay three scenes, the slots, the word and the box coming in, and a drawing sees only its step's scene, so what a later step adds must lie under what stands, and the rows of slots must be there before their slots are; the row under the note also holds the codes a fork's supposition lays, where the fork's scene lays no slot. Three strips in 298 take 3 × 92 and two gaps of 6, 288, the panel's room; a strip of pairs, three codes of two, fits 92 at signs of 12, so no strip of the topic widens a cell.
+
+— *Rejected:*
+- the key filled across, row by row — the scene's order would zigzag between the columns, and a column would read as no list;
+- a code left-aligned in its line — the values of a column would stand at different places, and a code of one sign would leave its "=" far from it;
+- signs sized code by code — two hearts of two codes of the note would be two sizes;
+- the panel's height kept from step 1 for the box and the word — the drawing is never given the segment's other scenes, and the panel growing down moves nothing a mark stands on;
+- a row kept only where the scene lays slots — step 3's box would move down at step 4, and the fork's supposition would have no row;
+- strips at a fixed sign of 20, cells as wide as needed — three strips of four would not fit a phone's line, and the box of Ключ would lie in two lines;
+- the words in cells of line's box with its caption — the brief draws pills, and the caption takes a row a phone's panel has not to spare.
+
+— *Consequence:* `drawing/cipher/layout.ts`; `drawing/cipher/layout.test.ts`; `drawing/cipher/shown.ts`; `drawing/cipher/shown.test.ts`; `drawing/cipher/text.ts`; `drawing/cipher/vectors.fixture.ts`; `docs/architecture.md`.

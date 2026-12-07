@@ -1,11 +1,16 @@
 // The words of the panel of cipher in the interface language: a sign's name for a screen reader
 // and the log of calls — a shape by its colour and its shape, as the line names it, a digit by
-// itself, an arrow by the way it points, a dot, a dash, and a sign rain smudged. A language it
-// lacks falls back to English.
+// itself, an arrow by the way it points, a dot, a dash, and a sign rain smudged —; each part's
+// label — the key, a line by its code and its value, the note, a code and a sign by their places,
+// a slot by what it stands under, the word and a letter, a thing of Pip's box as the line names
+// one, a strip by its codes —; and what a part shows of a state: a slot's value or code or empty, a
+// thing chosen, a code a supposition lays under the note and the one it rings. The scene's values,
+// letters and words are the lesson's and stand as they are. A language it lacks falls back to
+// English.
 
 import { SMUDGE } from "../../kinds/cipher/goals.js";
 import type { Arrow, Sign } from "../../kinds/cipher/signs.js";
-import { type Language, thingName } from "../line/text.js";
+import { type Language, text, thingName } from "../line/text.js";
 import { codedSign } from "./signs.js";
 
 export { type Language, language } from "../line/text.js";
@@ -21,6 +26,20 @@ const words = {
     dot: "dot",
     dash: "dash",
     smudged: "smudged",
+    key: "Key",
+    line: (n: number, code: string, value: string) => `Line ${n}: ${code} = ${value}`,
+    note: "Note",
+    code: (n: number, code: string) => `Code ${n}: ${code}`,
+    sign: (code: number, n: number, name: string) => `Code ${code}, sign ${n}: ${name}`,
+    read: (n: number) => `Slot under code ${n}`,
+    word: (word: string) => `Word: ${word}`,
+    letter: (n: number, letter: string) => `Letter ${n}: ${letter}`,
+    write: (n: number) => `Slot under letter ${n}`,
+    strip: (n: number, codes: string) => `strip ${n}: ${codes}`,
+    empty: "empty",
+    chosen: "chosen",
+    supposed: (code: string) => `${code}, supposed`,
+    ringed: "ringed",
   },
   ru: {
     arrows: {
@@ -32,8 +51,24 @@ const words = {
     dot: "точка",
     dash: "тире",
     smudged: "смазан",
+    key: "Ключ",
+    line: (n: number, code: string, value: string) => `Строка ${n}: ${code} = ${value}`,
+    note: "Запись",
+    code: (n: number, code: string) => `Код ${n}: ${code}`,
+    sign: (code: number, n: number, name: string) => `Код ${code}, знак ${n}: ${name}`,
+    read: (n: number) => `Место под кодом ${n}`,
+    word: (word: string) => `Слово: ${word}`,
+    letter: (n: number, letter: string) => `Буква ${n}: ${letter}`,
+    write: (n: number) => `Место под буквой ${n}`,
+    strip: (n: number, codes: string) => `полоса ${n}: ${codes}`,
+    empty: "пусто",
+    chosen: "выбрано",
+    supposed: (code: string) => `${code}, предположение`,
+    ringed: "обведено",
   },
 } as const;
+
+export const said = (lang: Language) => words[lang];
 
 /** A sign's name: "red heart", "3", "arrow left", "dot". */
 export function signName(sign: Sign, lang: Language): string {
@@ -48,3 +83,17 @@ export function codedName(id: string, signs: ReadonlyMap<string, Sign>, lang: La
   const sign = codedSign(id, signs);
   return sign === SMUDGE ? words[lang].smudged : signName(sign, lang);
 }
+
+/** A code's signs by name from the left: "dot, dash". */
+export const codeName = (
+  code: readonly string[],
+  signs: ReadonlyMap<string, Sign>,
+  lang: Language,
+): string => code.map((id) => codedName(id, signs, lang)).join(", ");
+
+/** Pip's box, as line names it. */
+export const boxLabel = (lang: Language): string => text(lang).box;
+
+/** A thing of Pip's box as line names one: "Pip's box: SUN", a strip "Pip's box: strip 1: dot; dash". */
+export const thingLabel = (name: string, lang: Language): string =>
+  text(lang).boxThing(name, false);
