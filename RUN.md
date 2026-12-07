@@ -192,7 +192,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [x] | T239 | Переход на spec v0.30.0 | Claude | — | — |
 | [x] | T240 | `bars` в слое: вещи с частями, группы, `choose`, цели `parts` и `most-parts` | Claude | да | T79 |
 | [x] | T241 | `bars` в слое: полоса целого, забор, `add`, цель `reach` — урок `legs-and-ears` | Claude | да | T240 |
-| [ ] | T242 | `bars` в слое: головы за забором, `grow`, цель `heads` — Развилка `legs-and-ears` | Claude | да | T241 |
+| [x] | T242 | `bars` в слое: головы за забором, `grow`, цель `heads` — Развилка `legs-and-ears` | Claude | да | T241 |
 | [ ] | T243 | `bars` в слое: ряды один к одному, цели `difference`, `most`, `fewest` | Claude | да | T240 |
 | [ ] | T244 | `bars` в слое: `move`, `after`, цель `same` — урок `compare-groups`; таблица тем | Claude | да | T241, T243 |
 | [ ] | T245 | `bars`: картинки вещей тем, держатели, фигуры ноги, колеса и уха | Claude | да | T240 |
@@ -284,16 +284,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Как проверить:** как T232, с `template/cycle-calendar.engines.test.ts`.
 - **Мой шаг:** пройти урок на странице автора, шаг 4 Ключа обоими путями и Развилку — и на телефоне.
 - **Разделы:** бриф `calendar`; docs/architecture.md 3.79, 3.83; разделы T232, T234, T237; R157, R161; Д62; В52, В55; `.claude/rules/template.md`.
-
-#### T242. `bars` в слое: головы за забором, `grow`, цель `heads` — Развилка `legs-and-ears`
-
-- **Цель:** головы и ноги — 4 задачи темы и Развилка.
-- **Сделать:** по брифу, «Moves», «The goals», пункт 4: `heads` забора; `grow {in, count}`, отказ `no-heads`; цель `heads {in}`; вариант Развилки — один ход `grow`; схема — малая версия; векторы — `legs-and-ears-…`: `dogs-ducks-eight-heads`, `ducks-and-cows-heads`, `ducks-horses-heads`, `rabbits-ducks-four-animals`; раздел; запись R.
-- **Решить при планировании:** три задачи из четырёх спрашивают первый вид — `heads {in, of?}` (рекомендация) или ключ — второй вид.
-- **Как проверить:** как T240; варианты Развилки — 14, 18 и 16 ног.
-- **Разделы:** бриф `legs-and-ears`; разделы T240, T241.
-- **Выяснилось при планировании (решено исполнителем; запись R187):** `heads {in, of?}`, по умолчанию второй вид; головы — `{count, kinds}` группы забора; `grow` — операция, не рядом с `add`; выросшие — слева; В74.
-- **Сделано (2026-12-07):** `heads`, `grow`, цель `heads`, схема 1.2, 4 задачи и Развилка, раздел 3.107; `e6`; ci-lint, Node, пакет, docs-check, ревью; `just ci` — после слияния.
 
 #### T243. `bars` в слое: ряды один к одному, цели `difference`, `most`, `fewest`
 
