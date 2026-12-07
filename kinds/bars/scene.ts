@@ -1,10 +1,12 @@
 // A scene of the kind bars, in its mode of parts: things, each a picture of the line's set with
 // the strip of its parts under it — legs, wheels or ears —, in groups, each in its holder, a fence
-// hiding what the scene gives behind it; the bar of the whole, a cell for each part the statement
-// tells; the options, pills a tap chooses among; the things the scene lets join a group, add; and
-// at most one goal — parts, the parts of the things a selection takes, most-parts, the group whose
-// things have the most, or reach, how many of a thing a group takes to make the whole. The reading
-// finds no answer: what a goal asks is the kind's.
+// hiding what the scene gives behind it, or showing only the heads of two kinds of things behind
+// it; the bar of the whole, a cell for each part the statement tells; the options, pills a tap
+// chooses among; the things the scene lets join a group, add, or the heads it lets grow; and at
+// most one goal — parts, the parts of the things a selection takes, most-parts, the group whose
+// things have the most, reach, how many of a thing a group takes to make the whole, or heads, how
+// many heads are of a kind once the parts make the whole. The reading finds no answer: what a goal
+// asks is the kind's.
 import { array, integer, map, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength, type Picture, pictures } from "../line/things.js";
@@ -53,7 +55,10 @@ export const reservedGroups = ["whole", "option", "add", "grow"] as const;
 export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** The goals a scene may ask, one at most. */
-export const goalNames = ["parts", "most-parts", "reach"] as const;
+export const goalNames = ["parts", "most-parts", "reach", "heads"] as const;
+
+/** The most heads a fence shows, so that the counts of those grown, 0 to 10, are 11 states. */
+export const maxHeads = 10;
 
 /** The most parts the bar of the whole has: two lines of ten on a phone. */
 export const maxWhole = 20;
@@ -71,6 +76,16 @@ export interface Thing {
   readonly part: PartName | null;
 }
 
+/**
+ * Heads over a fence, their things unseen: each is of the plain kind at the start, and grow gives
+ * a head the grown kind's parts, more of the same part.
+ */
+export interface Heads {
+  readonly count: number;
+  readonly plain: string;
+  readonly grown: string;
+}
+
 export interface Group {
   readonly id: string;
   readonly holder: Holder | null;
@@ -82,6 +97,8 @@ export interface Group {
    * scene to the next keeps the bar and the options where they were; it changes no rule.
    */
   readonly room: number;
+  /** The heads over a fence, of two kinds; null where the group shows none. */
+  readonly heads: Heads | null;
 }
 
 /** A pair the scene lets join: things of a kind put into a group, by the move add. */
@@ -107,7 +124,8 @@ export interface Selection {
 export type Goal =
   | { readonly asks: "parts"; readonly selection: Selection }
   | { readonly asks: "most-parts" }
-  | { readonly asks: "reach"; readonly thing: string; readonly to: string };
+  | { readonly asks: "reach"; readonly thing: string; readonly to: string }
+  | { readonly asks: "heads"; readonly in: string; readonly of: string | null };
 
 export interface Scene {
   readonly things: ReadonlyMap<string, Thing>;
@@ -118,6 +136,8 @@ export interface Scene {
   readonly fill: boolean;
   /** The pairs the scene lets join, in its order; none where it plays no add. */
   readonly adds: readonly Add[];
+  /** Whether the scene lets the heads of its group of heads grow. */
+  readonly grow: boolean;
   /** The options a tap chooses among, in the scene's order; null where the scene lays none. */
   readonly options: readonly Option[] | null;
   readonly goal: Goal | null;
@@ -131,6 +151,10 @@ export const thingPart = (group: string, n: number): string => `${group}-${n}`;
  * stand unseen, counted by every goal and filling the bar all the same; what add puts there is seen.
  */
 export const hides = (group: Group): boolean => group.holder === "fence";
+
+/** The group that shows heads, or undefined where none does. */
+export const headsGroup = (groups: readonly Group[]): Group | undefined =>
+  groups.find((group) => group.heads !== null);
 
 /** A text of 1 to maxLabel characters, as the schema's lengths count them. */
 function readLabel(value: unknown, path: string, errors: SceneError[]): string | undefined {
@@ -231,13 +255,55 @@ function readItems(
   return errors.length > before ? undefined : items;
 }
 
+/**
+ * The heads of a group: how many, and the two kinds, the plain one first, each with parts of the
+ * same name, the grown one with more of them.
+ */
+function readHeads(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+): Heads | undefined {
+  const members = object(value, path, errors, ["count", "kinds"]);
+  if (members === undefined) return undefined;
+  const before = errors.length;
+  const count = integer(members.count, pointer(path, "count"), errors, 1, maxHeads);
+  const at = pointer(path, "kinds");
+  const kinds = array(members.kinds, at, errors, 2, 2);
+  if (kinds === undefined || count === undefined || errors.length > before) return undefined;
+  for (const [i, id] of kinds.entries()) {
+    if (typeof id !== "string" || (things !== undefined && !things.has(id))) {
+      errors.push({ path: pointer(at, i), message: "a thing of the scene" });
+    }
+  }
+  if (errors.length > before || things === undefined) return undefined;
+  const [plain, grown] = kinds as [string, string];
+  const p = things.get(plain);
+  const g = things.get(grown);
+  if (p?.parts == null || g?.parts == null || p.part !== g.part || g.parts <= p.parts) {
+    errors.push({
+      path: at,
+      message: "two kinds with parts of one name, the second with more of them",
+    });
+    return undefined;
+  }
+  return { count, plain, grown };
+}
+
 function readGroup(
   value: unknown,
   path: string,
   errors: SceneError[],
   things: ReadonlyMap<string, Thing> | undefined,
 ): Group | undefined {
-  const members = object(value, path, errors, ["id", "items"], ["holder", "label", "room"]);
+  const members = object(
+    value,
+    path,
+    errors,
+    ["id", "items"],
+    ["holder", "label", "room", "heads"],
+  );
   if (members === undefined) return undefined;
   const before = errors.length;
   const id = members.id;
@@ -265,7 +331,15 @@ function readGroup(
   const label =
     members.label === undefined ? null : readLabel(members.label, pointer(path, "label"), errors);
   const items = readItems(members.items, pointer(path, "items"), errors, things);
-  const own = items?.reduce((n, [, count]) => n + count, 0) ?? 0;
+  const heads =
+    members.heads === undefined
+      ? null
+      : readHeads(members.heads, pointer(path, "heads"), errors, things);
+  if (heads != null && (holder !== "fence" || (items !== undefined && items.length > 0))) {
+    const message = "heads over a fence that holds nothing else";
+    errors.push({ path: pointer(path, "heads"), message });
+  }
+  const own = (items?.reduce((n, [, count]) => n + count, 0) ?? 0) + (heads?.count ?? 0);
   const room =
     members.room === undefined
       ? own
@@ -275,11 +349,12 @@ function readGroup(
     holder === undefined ||
     label === undefined ||
     items === undefined ||
-    room === undefined
+    room === undefined ||
+    heads === undefined
   ) {
     return undefined;
   }
-  return { id: id as string, holder: holder as Holder | null, label, items, room };
+  return { id: id as string, holder: holder as Holder | null, label, items, room, heads };
 }
 
 function readGroups(
@@ -301,8 +376,14 @@ function readGroups(
       groups.push(group);
     }
   }
-  const all = groups.reduce((sum, group) => sum + group.items.reduce((n, [, c]) => n + c, 0), 0);
+  const all = groups.reduce(
+    (sum, group) => sum + group.items.reduce((n, [, c]) => n + c, group.heads?.count ?? 0),
+    0,
+  );
   if (all > maxItems) errors.push({ path, message: `at most ${maxItems} things in all` });
+  if (groups.filter((group) => group.heads !== null).length > 1) {
+    errors.push({ path, message: "heads in one group at most" });
+  }
   return errors.length > before ? undefined : groups;
 }
 
@@ -351,8 +432,11 @@ function readAdds(
     const members = object(item, at, errors, ["to", "thing"]);
     if (members === undefined) continue;
     const { to, thing } = members;
-    if (typeof to !== "string" || (groups !== undefined && !groups.some((g) => g.id === to))) {
+    const group = typeof to === "string" ? groups?.find((g) => g.id === to) : undefined;
+    if (typeof to !== "string" || (groups !== undefined && group === undefined)) {
       errors.push({ path: pointer(at, "to"), message: "a group of the scene" });
+    } else if (group?.heads != null) {
+      errors.push({ path: pointer(at, "to"), message: "a group with no heads" });
     }
     if (typeof thing !== "string" || (things !== undefined && !things.has(thing))) {
       errors.push({ path: pointer(at, "thing"), message: "a thing of the scene" });
@@ -377,17 +461,31 @@ function readAdds(
   return errors.length > before ? undefined : adds;
 }
 
-/** The operations the scene plays: add, where given; a tap on an option needs none. */
+/**
+ * The operations the scene plays: add, or grow of a scene that shows heads, not both, so that
+ * every count they reach is within the kind's limit of states; a tap on an option needs none.
+ */
 function readOperations(
   value: unknown,
   errors: SceneError[],
   things: ReadonlyMap<string, Thing> | undefined,
   groups: readonly Group[] | undefined,
-): Add[] | undefined {
-  if (value === undefined) return [];
-  const members = object(value, "/operations", errors, [], ["add"]);
+): { readonly adds: Add[]; readonly grow: boolean } | undefined {
+  if (value === undefined) return { adds: [], grow: false };
+  const path = "/operations";
+  const members = object(value, path, errors, [], ["add", "grow"]);
   if (members === undefined) return undefined;
-  return members.add === undefined ? [] : readAdds(members.add, errors, things, groups);
+  const before = errors.length;
+  const adds = members.add === undefined ? [] : readAdds(members.add, errors, things, groups);
+  const grow = members.grow !== undefined;
+  const growing = grow ? object(members.grow, pointer(path, "grow"), errors, []) : undefined;
+  if (growing !== undefined && groups !== undefined && headsGroup(groups) === undefined) {
+    errors.push({ path: pointer(path, "grow"), message: "a group of heads to grow" });
+  }
+  if (grow && members.add !== undefined) {
+    errors.push({ path, message: "add or grow, not both" });
+  }
+  return errors.length > before || adds === undefined ? undefined : { adds, grow };
 }
 
 /** The bar of the whole and whether it fills: no filling with no bar. */
@@ -429,6 +527,30 @@ function readReach(
   return { asks: "reach", thing: thing as string, to: to as string };
 }
 
+function readHeadsGoal(
+  value: unknown,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+  groups: readonly Group[] | undefined,
+): Goal | undefined {
+  const at = "/goal/heads";
+  const heads = object(value, at, errors, ["in"], ["of"]);
+  if (heads === undefined) return undefined;
+  const before = errors.length;
+  const { of, in: inGroup } = heads;
+  if (
+    typeof inGroup !== "string" ||
+    (groups !== undefined && !groups.some((group) => group.id === inGroup))
+  ) {
+    errors.push({ path: pointer(at, "in"), message: "a group of the scene" });
+  }
+  if (of !== undefined && (typeof of !== "string" || (things !== undefined && !things.has(of)))) {
+    errors.push({ path: pointer(at, "of"), message: "a thing of the scene" });
+  }
+  if (errors.length > before) return undefined;
+  return { asks: "heads", in: inGroup as string, of: (of as string | undefined) ?? null };
+}
+
 function readGoal(
   value: unknown,
   errors: SceneError[],
@@ -444,6 +566,7 @@ function readGoal(
     return undefined;
   }
   if (given[0] === "reach") return readReach(members.reach, errors, things, groups);
+  if (given[0] === "heads") return readHeadsGoal(members.heads, errors, things, groups);
   if (given[0] === "most-parts") {
     const most = object(members["most-parts"], pointer(path, "most-parts"), errors, []);
     return most === undefined ? undefined : { asks: "most-parts" };
@@ -478,8 +601,9 @@ function readGoal(
  * A scene read by the kind's schema, and refused where the schema cannot say it: a group of a
  * thing the scene does not name, two groups of one ID, more than maxItems things in all, a group's
  * room short of its own things, a filling with no bar, two options of one ID, a pair to add of a
- * group or a thing the scene lacks, given twice or past a group's kinds, and a goal that reads a
- * thing or a group the scene lacks.
+ * group or a thing the scene lacks, given twice, past a group's kinds or into a group of heads,
+ * heads of a thing the scene lacks, of kinds whose parts differ in name or do not grow, or in two
+ * groups, grow with no heads, and a goal that reads a thing or a group the scene lacks.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
@@ -492,18 +616,18 @@ export function readScene(input: unknown): Read<Scene> {
   const bar = bars === undefined ? undefined : readBar(bars, errors);
   const options =
     bars === undefined || bars.options === undefined ? null : readOptions(bars.options, errors);
-  const adds = readOperations(root.operations, errors, things, groups);
+  const operations = readOperations(root.operations, errors, things, groups);
   const goal = root.goal === undefined ? null : readGoal(root.goal, errors, things, groups);
   if (
     things === undefined ||
     groups === undefined ||
     bar === undefined ||
     options === undefined ||
-    adds === undefined ||
+    operations === undefined ||
     goal === undefined ||
     errors.length > 0
   ) {
     return { ok: false, errors };
   }
-  return { ok: true, scene: { things, groups, ...bar, adds, options, goal } };
+  return { ok: true, scene: { things, groups, ...bar, ...operations, options, goal } };
 }

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/bars/1.1/bars.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/bars/1.2/bars.schema.json",
   "title": "A scene of the widget kind bars",
-  "description": "Strips of parts: things, each a picture with the strip of its legs, wheels or ears under it, in groups side by side, each in its holder; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group; and at most one goal — the parts of the things a selection takes, the group whose things have the most, or how many of a thing a group takes to make the whole. A group is the part of its ID, \"yard\"; a thing of it by its place from 1, its kinds in the order of their IDs, \"yard-1\"; an option \"option-5\". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene's key.",
+  "description": "Strips of parts: things, each a picture with the strip of its legs, wheels or ears under it, in groups side by side, each in its holder; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group, or the heads over a fence it lets grow; and at most one goal — the parts of the things a selection takes, the group whose things have the most, how many of a thing a group takes to make the whole, or how many heads are of a kind once the parts make it. A group is the part of its ID, \"yard\"; a thing of it by its place from 1, its kinds in the order of their IDs, heads grown first, \"yard-1\"; an option \"option-5\". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene's key.",
   "type": "object",
   "properties": {
     "bars": {
@@ -277,12 +277,67 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 20
+              },
+              "heads": {
+                "description": "Heads over a fence, their things unseen, each of the plain kind at the start and the grown kind's once grow gives it more parts; one group of the scene at most shows heads, and it holds no other thing.",
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "description": "How many heads.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "kinds": {
+                    "description": "The plain kind, then the grown one: things with parts of one name, the grown one with more of them.",
+                    "type": "array",
+                    "items": {
+                      "description": "A thing of the scene.",
+                      "$ref": "#/$defs/thing"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "count",
+                  "kinds"
+                ],
+                "unevaluatedProperties": false
               }
             },
             "required": [
               "id",
               "items"
             ],
+            "if": {
+              "description": "A group that shows heads.",
+              "properties": {
+                "heads": {
+                  "description": "The heads."
+                }
+              },
+              "required": [
+                "heads"
+              ]
+            },
+            "then": {
+              "description": "Stands behind a fence and holds no other thing.",
+              "properties": {
+                "holder": {
+                  "description": "A fence.",
+                  "const": "fence"
+                },
+                "items": {
+                  "description": "Nothing.",
+                  "maxProperties": 0
+                }
+              },
+              "required": [
+                "holder"
+              ]
+            },
             "unevaluatedProperties": false
           },
           "minItems": 1,
@@ -367,12 +422,32 @@
           },
           "minItems": 1,
           "maxItems": 2
+        },
+        "grow": {
+          "description": "The heads of the group that shows them may grow, by the button under it; not beside add.",
+          "type": "object",
+          "unevaluatedProperties": false
         }
+      },
+      "not": {
+        "description": "Not add and grow together: their counts together pass the kind's limit of states.",
+        "properties": {
+          "add": {
+            "description": "The operation add."
+          },
+          "grow": {
+            "description": "The operation grow."
+          }
+        },
+        "required": [
+          "add",
+          "grow"
+        ]
       },
       "unevaluatedProperties": false
     },
     "goal": {
-      "description": "The goal, one, its answer read off the scene. Its key is the number or the group; a state meets it where the option chosen is the answer.",
+      "description": "The goal, one, its answer read off the scene. Its key is the number or the group; a state meets it where the option chosen is the answer, or, with none chosen, where the things added or the heads grown make the whole.",
       "type": "object",
       "properties": {
         "parts": {
@@ -401,6 +476,24 @@
           "required": [
             "thing",
             "to"
+          ],
+          "unevaluatedProperties": false
+        },
+        "heads": {
+          "description": "How many heads of the group are of the kind once the parts of every thing make the whole, of both kinds at least one; the grown kind where the kind is left out.",
+          "type": "object",
+          "properties": {
+            "in": {
+              "description": "The group that shows heads.",
+              "$ref": "#/$defs/group"
+            },
+            "of": {
+              "description": "One of the heads' two kinds.",
+              "$ref": "#/$defs/thing"
+            }
+          },
+          "required": [
+            "in"
           ],
           "unevaluatedProperties": false
         }
@@ -451,7 +544,7 @@
       }
     },
     "move": {
-      "description": "A tap on an option, or things put into a group.",
+      "description": "A tap on an option, things put into a group, or heads grown.",
       "oneOf": [
         {
           "description": "Things of a kind put into a group, as many as the count.",
@@ -489,6 +582,36 @@
           ]
         },
         {
+          "description": "Plain heads of a group given the grown kind's parts, as many as the count.",
+          "type": "object",
+          "properties": {
+            "grow": {
+              "description": "The group and how many.",
+              "type": "object",
+              "properties": {
+                "in": {
+                  "description": "The group that shows heads.",
+                  "$ref": "#/$defs/group"
+                },
+                "count": {
+                  "description": "How many.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              },
+              "required": [
+                "in",
+                "count"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "grow"
+          ]
+        },
+        {
           "description": "A tap on an option: it is chosen, and the one chosen let go.",
           "type": "object",
           "properties": {
@@ -510,7 +633,7 @@
       "type": "object",
       "properties": {
         "counts": {
-          "description": "On a scene that plays add, each group's count of each kind it holds or the scene lets join it.",
+          "description": "On a scene that plays add or grow, each group's count of each kind it holds, shows heads of or the scene lets join it.",
           "type": "object",
           "propertyNames": {
             "description": "A group.",
@@ -549,7 +672,7 @@
       }
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: how many parts the things a selection takes have, how many of a thing a group takes to make the whole, or the group whose things have the most, by its part.",
+      "description": "The key of a scene, the form of the kind solver's proof: how many parts the things a selection takes have, how many of a thing a group takes to make the whole, how many heads are of a kind, or the group whose things have the most, by its part.",
       "oneOf": [
         {
           "description": "How many parts.",

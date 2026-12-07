@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R187.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R188.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4278,3 +4278,21 @@
 - the candidates at the brief's 18 whatever the cell — on the fork's cells of 64 three in a line cross the ring.
 
 — *Consequence:* `drawing/cells/flatSquare.ts`; `drawing/cells/flat.ts`; `drawing/cells/flatGesture.ts`; `drawing/cells/flatDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/sample.ts`; `drawing/cells/handles.ts`; `kinds/cells/cells.handles.json`; `drawing/cells/play.engines.ts`; `kinds/cells/vectors/rows-and-columns-frame-of-five.json`, `rows-and-columns-fruit-fill-first.json`; their tests, `drawing/cells/flatSquare.test.ts`, `drawing/cells/flatGesture.test.ts`, `drawing/cells/handles.test.ts` and `drawing/cells/square.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Heads behind a fence, `grow` and `heads` of `bars`
+
+**R187. `bars` shows heads over a fence and lets them grow, schema 1.2: a group's `heads`, `{"count": 1–10, "kinds": [plain, grown]}`, two things whose parts have one name, the grown one with more, every head plain at the start, only in a fence's group that holds nothing else and no `add` joins, in one group of a scene at most; the operation `grow`, `{}`, not beside `add`, and its move `{"grow": {"in", "count"}}`, refused as `op-not-in-scene`, `not-in-scene` for a group with no heads, or `no-heads` past the plain ones; on a scene with `grow` the state's `counts`, the heads by their kinds. A group's heads stand grown first, from its left, then plain. The goal `heads {in, of?}` is how many of the group's heads are of the kind once the parts of every thing make the whole, the grown kind where `of` is left out, read off the scene by the key `value`, at least one of each kind; its witness is `reach`'s form — the things given with their parts, the heads plain, the parts left and the count in steps of the parts grown; a state meets it where the option chosen answers, or, none chosen, on a scene with `grow`, where the heads grown are the answer's. The other goals refuse what a head's unknown kind would decide: `parts` of a selection that takes a head, `most-parts` and `reach` on a scene that shows heads.**
+
+— *Why:* spec's brief of the lesson on legs and ears gives a fence's group heads of two kinds, the first kind's at the start, the move `grow {in, count}` refused past the heads, and the goal `heads {in}`, the fewest heads grown; three of the topic's four tasks of heads ask the plain kind, the ducks, and one the grown, the dogs, so a goal that names its kind, the grown one by default as the brief's, serves all four with one key in the task's own terms, where a key of the grown kind alone would make three tasks' keys differ from their answers. A list of the two kinds says which is plain by its order, as the brief does; parts of one name and more of them for the grown kind are what giving out the spare legs means. A head is a thing of its group, so the parts, the bar's filling and the goals that read things serve it as they are; grown first from the left keeps a head that grows in its place, and the fork's brief rings `fence-1` and `fence-2` as the grown ones. `grow` is an operation, as `add` is, so a scene that shows heads for the pen alone plays none, and a fork's option is a move the scene lets play. A fence's heads have 11 counts, two pairs to add 231: together, with the options' 7, they would pass the limit of 5,000 states, and no task asks both. The key read off the scene stands on the tasks of the sheet, which play no move, as `reach`'s does.
+
+— *Rejected:*
+- the key of the grown kind alone, `heads {in}` — three of the four tasks would prove a key that is not their answer;
+- the answer as a second kind of key — the forms of the key grow for what one optional member says;
+- the heads as `items` of the plain kind with a flag — a group's `items` are things the scene gives, hidden behind a fence, and their count would stand for heads unseen;
+- a group's heads in the order of their kinds' IDs — a head that grows would move, the grown ones landing first or last by their names;
+- `grow` played wherever a scene shows heads — a step for the pen alone would have a button it does not ask for;
+- `grow` beside `add` — 11 × 231 × 7 states, past the limit, for no task;
+- heads in a pen or a yard — the brief puts them over a fence, whose things are unseen;
+- the heads counted as the plain kind by the goals that read things — a key that rests on a kind the scene does not tell.
+
+— *Consequence:* `kinds/bars/`; `docs/architecture.md`; `run/QUESTIONS.md`.
