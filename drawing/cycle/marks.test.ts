@@ -1,0 +1,80 @@
+// The marks of the panel of a dial: a lesson's parts and its next tap, the tutor's highlights and
+// the keys' cursor, in that order; a clock ringed, round its rim or for the cursor within it, and
+// kept within the panel; a gap and a hand along their outline; a button and an hour by a
+// rectangle; and nothing on a part the panel lacks.
+import { describe, expect, test } from "vitest";
+import type { Drawn } from "../line/shapes.ts";
+import { layout } from "./layout.ts";
+import { markFigures, panelMarks } from "./marks.ts";
+import { heldOf, shownParts } from "./showing.ts";
+import { named, PANEL } from "./vectors.fixture.ts";
+
+describe("the key of the lesson", () => {
+  const scene = named("cycle-lesson-key");
+  const l = layout(scene, PANEL);
+  const parts = shownParts(l, heldOf(scene, { hops: { A: 0 }, chosen: null }), "en");
+  const figures = (ids: readonly [string, string][]) =>
+    markFigures(
+      ids.map(([id, kind]) => ({ id, kind })),
+      parts,
+      l,
+    );
+
+  test("lays the lesson's parts, its next tap, the highlights and the cursor, in that order", () => {
+    const step = { move: { hop: { clock: "A", by: 1 } }, state: {}, outcome: "closer" as const };
+    const lesson = {
+      step: 3,
+      parts: ["A-9"],
+      solver: { shows: ["best_path"], best: [step], next: [] },
+    } as never;
+    expect(panelMarks(lesson, ["x"], "y")).toEqual([
+      { id: "A-9", kind: "lesson" },
+      { id: "A-on", kind: "hint" },
+      { id: "x", kind: "highlight" },
+      { id: "y", kind: "cursor" },
+    ]);
+    expect(panelMarks(undefined, [], undefined)).toEqual([]);
+  });
+
+  test("rings a clock round its rim, and the keys' cursor within it", () => {
+    const y = l.clocks.find((c) => c.clock.id === "y");
+    const [around, cursor] = figures([
+      ["y", "highlight"],
+      ["y", "cursor"],
+    ]) as [Drawn, Drawn];
+    expect(around).toMatchObject({ el: "circle", look: "mark highlight", cx: y?.centre.x });
+    expect(cursor).toMatchObject({ el: "circle", look: "mark cursor" });
+    if (around.el !== "circle" || cursor.el !== "circle" || y === undefined)
+      throw new Error("rings");
+    expect(around.r).toBeGreaterThan(y.size / 2);
+    expect(cursor.r).toBeLessThan(y.size / 2);
+  });
+
+  test("keeps a ring round a clock at the panel's edge within it", () => {
+    const narrow = layout(scene, 200);
+    const a = narrow.clocks[0];
+    const [ring] = markFigures(
+      [{ id: "A", kind: "lesson" }],
+      shownParts(narrow, heldOf(scene, {}), "en"),
+      narrow,
+    );
+    if (ring?.el !== "circle" || a === undefined) throw new Error("a ring");
+    expect(ring.cx - ring.r).toBeGreaterThanOrEqual(1.5);
+    expect(ring.cx + ring.r).toBeLessThanOrEqual(narrow.width - 1.5);
+  });
+
+  test("marks a gap and a hand along their outline, a button and an hour by a rectangle, nothing past the parts", () => {
+    const drawn = figures([
+      ["A-9-10", "lesson"],
+      ["A-short", "highlight"],
+      ["A-on", "cursor"],
+      ["A-9", "lesson"],
+      ["w", "highlight"],
+    ]);
+    expect(drawn.map((d) => d.el)).toEqual(["path", "path", "rect", "rect"]);
+    const on = parts.find((p) => p.id === "A-on")?.box;
+    expect(drawn[2]).toMatchObject({ x: on?.x, y: on?.y, width: on?.width });
+    const nine = parts.find((p) => p.id === "A-9")?.box;
+    expect(drawn[3]).toMatchObject({ x: (nine?.x ?? 0) - 2, width: (nine?.width ?? 0) + 4 });
+  });
+});

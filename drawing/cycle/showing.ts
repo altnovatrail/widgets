@@ -2,12 +2,15 @@
 // gap or button: each clock's hands at the time it shows now; on a clock turned from its start,
 // the start's hands faded and the number of each hop written out from the rim beside the gap it
 // crossed, 1 first, so the page shows the start, the hops counted and the end, never the time in
-// digits; the clock chosen ringed; and every part with what it shows.
+// digits; the clock chosen ringed; and every part with what it shows. A hop moves the hands from
+// one state to the next, an hour at a time: the long hand runs a whole turn and the short one steps
+// to the next number, each hop eased at both ends, and its number is written as it lands.
 
 import { clockPart, landings, type Time, turned } from "../../kinds/cycle/dial.js";
 import { chosenOf, type DialScene, hopsOf, type State } from "../../kinds/cycle/kind.js";
+import { HOP_MS } from "../line/layout.js";
 import { circle, type Drawn } from "../line/shapes.js";
-import type { StagePart } from "../panel.js";
+import { eased, type StagePart } from "../panel.js";
 import {
   buttonParts,
   clockParts,
@@ -52,11 +55,49 @@ export function crossed(c: LaidClock, start: Time, by: number): LaidGap[] {
 }
 
 /**
+ * A state as a motion lays it at a share of its time: the hops each clock that turns has landed, and
+ * the share of an hour its hands have run on their way to the next, eased, back below 0.
+ */
+export interface Moving {
+  readonly held: Held;
+  readonly turn: ReadonlyMap<string, number>;
+}
+
+/**
+ * How long the motion from one state to the next lasts: a hop of `HOP_MS` for each hour a clock
+ * turned, one after another, as a handle or a fork turns a clock by several; none where no clock
+ * turned, as at a choice.
+ */
+export function motionOf(before: Held, after: Held): number {
+  let most = 0;
+  for (const [id, hops] of after.hops) {
+    most = Math.max(most, Math.abs(hops - (before.hops.get(id) ?? 0)));
+  }
+  return most * HOP_MS;
+}
+
+/** What the motion from one state to the next lays at a share of its time, 0 to 1. */
+export function movingAt(before: Held, after: Held, share: number): Moving {
+  const hops = new Map<string, number>();
+  const turn = new Map<string, number>();
+  for (const [id, to] of after.hops) {
+    const from = before.hops.get(id) ?? 0;
+    const way = Math.sign(to - from);
+    const count = Math.abs(to - from);
+    const run = Math.min(1, Math.max(0, share)) * count;
+    const landed = Math.min(count, Math.floor(run));
+    hops.set(id, from + way * landed);
+    turn.set(id, landed === count ? 0 : way * eased(run - landed));
+  }
+  return { held: { hops, chosen: after.chosen }, turn };
+}
+
+/**
  * What a state lays over the layout, in the order it is drawn: the ring round the clock chosen; on
  * each clock turned, its start's hands faded and its hops' numbers; each clock's hands as it shows
- * now and its hub over them.
+ * now, or on their way to the next hour while a hop runs, and its hub over them.
  */
-export function stateLaid(l: Layout, held: Held): Drawn[] {
+export function stateLaid(l: Layout, held: Held, turn?: ReadonlyMap<string, number>): Drawn[] {
   return l.clocks.flatMap((c) => {
     const start = c.clock.time;
     const chosen =
@@ -72,7 +113,8 @@ export function stateLaid(l: Layout, held: Held): Drawn[] {
             ...handFigures(c, start, true),
             ...crossed(c, start, by).map((gap, i) => hopFigure(c, gap, i + 1)),
           ];
-    return [...chosen, ...trail, ...handFigures(c, turned(start, by), false)];
+    const on = turn?.get(c.clock.id) ?? 0;
+    return [...chosen, ...trail, ...handFigures(c, turned(start, by), false, on)];
   });
 }
 

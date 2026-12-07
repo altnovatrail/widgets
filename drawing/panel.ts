@@ -1,8 +1,9 @@
 // What every kind that lays its panel as one SVG works out alike, with no DOM: a part as the panel
 // reports it, the target a touch taps, the keys' cursor over the parts a tap acts on and what a
 // screen reader is told of the part it reaches, the lesson's step that lets a part chosen go, the
-// showings a kind reads off its scene kept by the version they were made at, and a mark's
-// rectangle kept within the panel. The module with the document, panelDrawing.ts, plays them.
+// showings a kind reads off its scene kept by the version they were made at, a motion's share
+// eased, and a mark's rectangle kept within the panel. The module with the document,
+// panelDrawing.ts, plays them.
 import type { Box, Point } from "./frame.js";
 
 /** A part as a panel reports it, on the stage, before the camera puts it on the screen. */
@@ -115,6 +116,12 @@ export function keptAt<Showing>(
   version: number | undefined,
 ): Showing | undefined {
   return kept?.version === version ? kept?.shown : undefined;
+}
+
+/** A share of a motion's time, 0 to 1, eased at both ends, as `line`'s jumper hops. */
+export function eased(share: number): number {
+  const s = Math.min(1, Math.max(0, share));
+  return s * s * (3 - 2 * s);
 }
 
 /** Half the widest stroke of a mark, which keeps it inside the panel's edge. */

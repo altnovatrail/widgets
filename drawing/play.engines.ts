@@ -225,6 +225,24 @@ export async function stateAt(
     ?.state as Json;
 }
 
+/** Opens a scene with its motion on a page with the clock, paused once the widget is ready. */
+export async function openPaused(page: Tab, scene: unknown, seed = "0"): Promise<void> {
+  await page.clock.resume();
+  await page.evaluate((params) => (globalThis as unknown as Page).host.open(params), {
+    scene,
+    mode: "grown_up",
+    seed,
+    language: "en",
+    theme: "light",
+    reduced_motion: false,
+  });
+  await quiet(page);
+  // A jump of the clock fires a frame once: the frames that follow it run by runFor.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.clock.runFor(2000);
+  await stood(page);
+}
+
 /** Waits on a page with the clock until the widget's last parts stand still. */
 export async function stood(page: Tab): Promise<void> {
   await page.waitForFunction(
@@ -492,16 +510,21 @@ export function deal<T extends { readonly file: string }>(
 }
 
 /**
- * How long a vector's plays take, as a count: its moves, each waited on, and an opening for each
- * of its sequences, which waits as long, times the openings of each sequence; and the first
- * opening, where the scene is first opened as given.
+ * How long a vector's plays take, as a count: its moves, each waited on — as many taps as a move
+ * is made by, where `taps` counts them —, and an opening for each of its sequences, which waits as
+ * long, times the openings of each sequence; and the first opening, where the scene is first
+ * opened as given.
  */
-export function weightOf(
-  vector: Pick<Played<unknown, unknown>, "sequences">,
+export function weightOf<Move>(
+  vector: Pick<Played<unknown, Move>, "sequences">,
   openings = 1,
   first = false,
+  taps: (move: Move) => number = () => 1,
 ): number {
-  const moves = vector.sequences.flat().filter((step) => step.state !== undefined).length;
+  const moves = vector.sequences
+    .flat()
+    .filter((step) => step.state !== undefined)
+    .reduce((sum, step) => sum + taps(step.move), 0);
   return (moves + vector.sequences.length) * openings + (first ? 1 : 0);
 }
 
@@ -520,6 +543,11 @@ export interface Plays<Scene, Move> {
   readonly sample: readonly string[];
   /** A move as the learner makes it on the widget. */
   readonly touch: (tab: Tab, vector: Played<Scene, Move>, move: Move) => Promise<void>;
+  /**
+   * How many taps, each a move and a version of its own, the learner makes a move by, where it is
+   * more than one — a clock turned by several hours a tap an hour —; one where this is left out.
+   */
+  readonly taps?: (move: Move) => number;
   /** How each sequence of a vector's file is opened, each opening played in turn. */
   readonly openings: (file: string) => readonly Opening<Played<Scene, Move>>[];
   /** Whether the scene is first opened as given, once, before its sequences. */
@@ -538,27 +566,44 @@ export interface Plays<Scene, Move> {
 }
 
 /**
- * The plays of a kind whose panel has no motion, for the module of its plays at `beside`: how
- * long a vector's plays take, as a count — its moves, each waited on, an opening for each sequence,
- * and the first opening, which lays the scene as given —; the files of the shares,
+ * The plays of a kind whose panel is one SVG, for the module of its plays at `beside`: how long a
+ * vector's plays take, as a count — its moves, each waited on, an opening for each sequence, and
+ * the first opening, which lays the scene as given —; the files of the shares,
  * `vectors-<n>.engines.test.ts` beside the module, in order; and the plays of the share of the file
- * at a URL — each vector's scene opened as given, then its moves played by touch, at once, and each
- * state held to the vector's, in Chromium every vector, in WebKit and Firefox the sample —, which
- * give how many vectors the share plays in Chromium.
+ * at a URL — each vector's scene opened as given, then its moves played by touch with reduced
+ * motion, and each state held to the vector's, in Chromium every vector, in WebKit and Firefox the
+ * sample —, which give how many vectors the share plays in Chromium. Where the panel moves, `run`
+ * is how long the clock runs after each move as the sample is played again with its motion.
  */
 export function stillPlays<Scene, Move>(
   beside: string,
-  plays: Pick<Plays<Scene, Move>, "kind" | "vectors" | "sample" | "touch">,
+  plays: Pick<Plays<Scene, Move>, "kind" | "vectors" | "sample" | "touch" | "taps"> & {
+    readonly run?: number;
+  },
 ) {
+  const { run, ...played } = plays;
   return {
-    weight: (vector: Pick<Played<Scene, Move>, "sequences">): number => weightOf(vector, 1, true),
+    weight: (vector: Pick<Played<Scene, Move>, "sequences">): number =>
+      weightOf(vector, 1, true, plays.taps),
     shares: (): string[] => sharesBeside(beside),
     playShare: (url: string): number =>
       playShare(url, {
-        ...plays,
+        ...played,
         openings: () => [asGiven],
         first: true,
         named: (file) => `plays ${file}'s taps by touch and reports its states`,
+        ...(run === undefined
+          ? {}
+          : {
+              motion: {
+                openings: [
+                  (page: Tab, vector: Played<Scene, Move>) =>
+                    openPaused(page, vector.scene, vector.seed),
+                ],
+                run,
+                named: (file: string) => `plays ${file}'s taps with their motion`,
+              },
+            }),
       }),
   };
 }
@@ -580,9 +625,9 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
   const share = files.indexOf(basename(fileURLToPath(url)));
   if (share < 0) throw new Error(`${url} is no file of a share of the vectors`);
   const mine = (list: typeof vectors, count: (file: string) => number) =>
-    deal(list, files.length, ({ file, vector }) => weightOf(vector, count(file), plays.first))[
-      share
-    ] ?? [];
+    deal(list, files.length, ({ file, vector }) =>
+      weightOf(vector, count(file), plays.first, plays.taps),
+    )[share] ?? [];
   const sampled = vectors.filter(
     ({ file }) => sample.includes(file) && motion?.moves?.(file) !== false,
   );
@@ -629,7 +674,7 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
                 if (step.state === undefined) continue;
                 const made = `${file}: ${JSON.stringify(step.move)}`;
                 await touch(tab, vector, step.move);
-                version += 1;
+                version += plays.taps?.(step.move) ?? 1;
                 const state = await stateAt(tab, version, made);
                 await quiet(tab);
                 expect(canonicalKey(state), made).toBe(canonicalKey(step.state));
@@ -651,7 +696,7 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
                 if (step.state === undefined) continue;
                 const made = `${file}: ${JSON.stringify(step.move)}`;
                 await touch(page, vector, step.move);
-                version += 1;
+                version += plays.taps?.(step.move) ?? 1;
                 const state = await stateAt(page, version, made, POLL);
                 expect(canonicalKey(state), made).toBe(canonicalKey(step.state));
                 await page.clock.runFor(motion.run);

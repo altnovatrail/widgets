@@ -3,10 +3,13 @@
 // part it began and ended on, which stands the keys' cursor there, the keys' cursor with Enter,
 // Escape and the undo's chord, the part the learner chose for the next tap and what lets it go,
 // the camera framing the parts named, the parts on the screen, the size asked of the host and the
-// word owed to the shell once the parts stand. A kind extends it with what is its own — its layout,
-// its parts, what a tap on a part means, what it lays — and copies none of this. Nothing moves: every change lays the panel
-// anew at once. A kind whose handles lay showings it reads off its scene extends the panel that
-// keeps them by the version they were made at.
+// word owed to the shell once the parts stand, the line under the panel that says why the rules
+// refused a tap, and a motion's frames. A kind extends it with what is its own — its layout, its
+// parts, what a tap on a part means, what it lays — and copies none of this. A change is laid at
+// once, but where a kind times a motion for it: the panel then lays a frame at a time, the parts
+// reported where they stand once it ends, and tells the shell at its end. A kind whose handles lay
+// showings it reads off its scene extends the panel that keeps them by the version they were made
+// at.
 import type { Json } from "../cores/kind.js";
 import type { Size as Wanted } from "../shell/messages.js";
 import type { Change, Drawing, DrawnPart, Settings, Surface, View } from "../shell/widget.js";
@@ -116,6 +119,12 @@ export abstract class PanelDrawing<
   #press?: { readonly id: number; readonly at: Point; readonly on: Layout };
   /** The height the widget last asked the host for; -1 while it has none. */
   #asked = -1;
+  /** The line under the panel that says why the rules refused a tap, where the scene may refuse one. */
+  #bar?: HTMLElement;
+  /** The motion the panel plays: when it began on the page's clock, and how long it lasts. */
+  #motion?: { readonly began: number; readonly ms: number };
+  /** The frame asked for next, by the engine's frames and by a timer, whichever comes first. */
+  #frame?: { readonly request: number; readonly timer: ReturnType<typeof setTimeout> };
   /** Ends what the drawing listens to on its document, once it is taken away. */
   readonly #left = new AbortController();
   #resized?: ResizeObserver;
@@ -178,6 +187,27 @@ export abstract class PanelDrawing<
   /** What a kind lays under the panel, after the line a screen reader hears. */
   protected below(): readonly HTMLElement[] {
     return [];
+  }
+
+  /**
+   * Whether the rules may refuse a tap on a scene: the panel keeps a line under it, whose room
+   * stays while nothing is said, so that words said there move nothing.
+   */
+  protected refuses(_scene: Scene): boolean {
+    return false;
+  }
+
+  /**
+   * How long the motion from the view before to a new view of the same scene lasts, in
+   * milliseconds; none at 0. It is asked only where the change may be animated, never with reduced
+   * motion, and the kind reads its share by `moving` as it lays each frame.
+   */
+  protected motion(
+    _before: View<Scene, State, Move>,
+    _view: View<Scene, State, Move>,
+    _change: Change<Move>,
+  ): number {
+    return 0;
   }
 
   start(view: View<Scene, State, Move>, settings: Settings): void {
@@ -245,6 +275,7 @@ export abstract class PanelDrawing<
   leave(): void {
     this.#left.abort();
     this.#resized?.disconnect();
+    this.#cancelFrame();
   }
 
   /** Gives the panel the keys' focus, as a kind does for the drawing it lays in another's place. */
@@ -252,7 +283,7 @@ export abstract class PanelDrawing<
     this.#svg?.focus();
   }
 
-  show(view: View<Scene, State, Move>, _change: Change<Move>): void {
+  show(view: View<Scene, State, Move>, change: Change<Move>): void {
     const before = this.view;
     const scene = view.scene !== before?.scene;
     const state = scene || view.version !== before?.version;
@@ -274,6 +305,21 @@ export abstract class PanelDrawing<
       this.#chosen = undefined;
       this.owed = true;
       this.say("");
+    }
+    // A new state takes a refusal's words away; the motion of the state before ends where it
+    // would have, and the new one starts from there. A step that lays the state that stood lets it
+    // run on.
+    if (state) {
+      if (this.#bar !== undefined) this.#bar.textContent = "";
+      this.#still();
+    }
+    const ms =
+      !scene && state && change.animate && before !== undefined
+        ? this.motion(before, view, change)
+        : 0;
+    if (ms > 0) {
+      this.#motion = { began: performance.now(), ms };
+      this.#nextFrame();
     }
     this.turned(scene, state);
     this.lay();
@@ -359,6 +405,23 @@ export abstract class PanelDrawing<
     if (this.#status !== undefined) this.#status.textContent = words;
   }
 
+  /**
+   * Says why the rules refused a tap, on the line under the panel and to a screen reader, until
+   * the next state.
+   */
+  protected refuse(words: string): void {
+    if (this.#bar !== undefined) this.#bar.textContent = words;
+    this.say(words);
+  }
+
+  /** The share of its time the motion has run, 0 to 1, as the frame now is laid; none while still. */
+  protected get moving(): number | undefined {
+    const motion = this.#motion;
+    return motion === undefined
+      ? undefined
+      : Math.min(1, (performance.now() - motion.began) / motion.ms);
+  }
+
   /** What the learner chose for the next tap to act on; none while undefined. */
   protected get chosen(): Chosen | undefined {
     return this.#chosen;
@@ -397,6 +460,13 @@ export abstract class PanelDrawing<
     this.#focus = Math.max(0, Math.min(this.#focus, reach.length - 1));
     const cursor = this.doc.activeElement === svg && taps ? reach[this.#focus]?.id : undefined;
     const laid = this.draw(view, l, cursor);
+    const refuses = this.refuses(view.scene);
+    if (refuses && this.#bar === undefined) {
+      this.#bar = this.doc.createElement("p");
+      this.#bar.className = "bar-said";
+      this.#root?.append(this.#bar);
+    }
+    if (this.#bar !== undefined) this.#bar.hidden = !refuses;
     svg.setAttribute("role", taps ? "application" : "img");
     svg.setAttribute("aria-label", taps ? `${laid.label} ${laid.keys}` : laid.label);
     svg.setAttribute("width", String(l.width));
@@ -503,6 +573,36 @@ export abstract class PanelDrawing<
       return box === undefined ? [] : [box];
     });
     return named.length === 0 ? undefined : framing(l, named);
+  }
+
+  // Lays the next frame of the motion; at its end, laid as it stands, tells the shell the parts
+  // stand still. A timer stands beside the engine's frame, which a hidden frame never gets.
+  #nextFrame(): void {
+    this.#cancelFrame();
+    const next = () => {
+      this.#cancelFrame();
+      const share = this.moving;
+      if (share !== undefined && share >= 1) {
+        this.#motion = undefined;
+        this.owed = true;
+      }
+      this.lay();
+      if (this.#motion !== undefined) this.#nextFrame();
+    };
+    this.#frame = { request: requestAnimationFrame(next), timer: setTimeout(next, 50) };
+  }
+
+  #cancelFrame(): void {
+    if (this.#frame === undefined) return;
+    cancelAnimationFrame(this.#frame.request);
+    clearTimeout(this.#frame.timer);
+    this.#frame = undefined;
+  }
+
+  // Ends a motion where it stands: the next state lays from where this one would have ended.
+  #still(): void {
+    this.#motion = undefined;
+    this.#cancelFrame();
   }
 
   #width(): number {

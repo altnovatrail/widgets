@@ -2,12 +2,13 @@
 // step of taps, four hops on, the start faded and the hops numbered beside the gaps they crossed;
 // the fork's three hops back, round past 1 to 12; a whole turn; the clock chosen ringed; and, on
 // every state every scene vector of a dial reaches, every part within the panel with an outline
-// the protocol takes, the hands where the kind turns them.
+// the protocol takes, the hands where the kind turns them; and a hop's motion, an hour at a time.
 import { describe, expect, test } from "vitest";
 import { turned } from "../../kinds/cycle/dial.ts";
+import { HOP_MS } from "../line/layout.ts";
 import type { Drawn } from "../line/shapes.ts";
 import { handsAt, type Layout, layout } from "./layout.ts";
-import { crossed, heldOf, shownParts, stateLaid, timeNow } from "./showing.ts";
+import { crossed, heldOf, motionOf, movingAt, shownParts, stateLaid, timeNow } from "./showing.ts";
 import { expectOutlines, named, PANEL, vectors, WIDTHS, within } from "./vectors.fixture.ts";
 
 const looks = (drawn: readonly Drawn[], look: string) => drawn.filter((f) => f.look === look);
@@ -123,4 +124,69 @@ describe("every state of every scene vector of a dial", () => {
       }
     });
   }
+});
+
+describe("a hop's motion", () => {
+  const scene = named("cycle-lesson-key");
+  const l = layout(scene, PANEL);
+  const at = (hops: number, chosen: string | null = null) =>
+    heldOf(scene, { hops: { A: hops }, chosen });
+  const a = l.clocks[0];
+  if (a === undefined) throw new Error("clock A");
+  /** The tip of a hand as a frame lays it: the far end of its band from the hub. */
+  const tipOf = (drawn: readonly Drawn[], look: string) => {
+    const hand = looks(drawn, look)[0];
+    if (hand?.el !== "path") throw new Error(look);
+    const points = [...hand.d.matchAll(/(-?[0-9.]+) (-?[0-9.]+)/g)].map((m) => ({
+      x: Number(m[1]),
+      y: Number(m[2]),
+    }));
+    const far = points.reduce((best, p) =>
+      Math.hypot(p.x - a.centre.x, p.y - a.centre.y) >
+      Math.hypot(best.x - a.centre.x, best.y - a.centre.y)
+        ? p
+        : best,
+    );
+    return far;
+  };
+
+  test("lasts a hop's time for each hour a clock turned, and none at a choice", () => {
+    expect(motionOf(at(0), at(1))).toBe(HOP_MS);
+    expect(motionOf(at(4), at(1))).toBe(3 * HOP_MS);
+    expect(motionOf(at(0), at(0, "y"))).toBe(0);
+  });
+
+  test("runs the long hand a whole turn and the short one to the next number, eased, the number written as it lands", () => {
+    const start = movingAt(at(0), at(1), 0);
+    expect(start.held.hops.get("A")).toBe(0);
+    expect(start.turn.get("A")).toBe(0);
+    const half = movingAt(at(0), at(1), 0.5);
+    expect(half.held.hops.get("A")).toBe(0);
+    expect(half.turn.get("A")).toBeCloseTo(0.5);
+    const drawn = stateLaid(l, half.held, half.turn);
+    expect(looks(drawn, "hop")).toEqual([]);
+    // Half an hour on from half past 9: the long hand points at 12, the short one between 9 and 10.
+    const long = tipOf(drawn, "hand-long");
+    expect(Math.abs(long.x - a.centre.x)).toBeLessThan(3);
+    expect(long.y).toBeLessThan(a.centre.y);
+    const short = handsAt(a, [9, 30], 0.5).short;
+    expect(
+      Math.hypot(tipOf(drawn, "hand-short").x - short.x, tipOf(drawn, "hand-short").y - short.y),
+    ).toBeLessThan(5);
+    const end = movingAt(at(0), at(1), 1);
+    expect(end.held.hops.get("A")).toBe(1);
+    expect(end.turn.get("A")).toBe(0);
+    expect(hopsWritten(l, stateLaid(l, end.held, end.turn))).toEqual([["1", 9]]);
+  });
+
+  test("hops several hours one after another, back below 0, each eased at both ends", () => {
+    const back = movingAt(at(4), at(1), 0.5);
+    expect(back.held.hops.get("A")).toBe(3);
+    expect(back.turn.get("A")).toBeCloseTo(-0.5);
+    const early = movingAt(at(4), at(1), 0.1);
+    expect(early.held.hops.get("A")).toBe(4);
+    expect(early.turn.get("A")).toBeCloseTo(-(0.3 * 0.3 * (3 - 0.6)));
+    expect(movingAt(at(4), at(1), 2).held.hops.get("A")).toBe(1);
+    expect(movingAt(at(0), at(0, "y"), 0.5).held.chosen).toBe("y");
+  });
 });

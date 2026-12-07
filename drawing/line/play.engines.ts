@@ -1,7 +1,7 @@
 // What the engines' tests of line share: the scene vectors with a start, a move of the kind made by
 // touch on the parts the widget reports, a scene opened with its motion, and the plays of the
 // vectors, split into shares, as every kind's are in `drawing/play.engines.ts`.
-import { type Box, messages, parts as partsOf, quiet } from "../../template/harness.ts";
+import { type Box, messages, parts as partsOf } from "../../template/harness.ts";
 import type { Page } from "../../template/host.ts";
 import {
   asGiven,
@@ -9,15 +9,17 @@ import {
   centre,
   click,
   namedIn,
+  openPaused,
   type Played,
   playable,
   playShare as playShareOf,
   sharesBeside,
-  stood,
   type Tab,
   weightOf,
 } from "../play.engines.ts";
 import { isDrawn, SAMPLE } from "./sample.ts";
+
+export { openPaused };
 
 type Move = Record<string, unknown>;
 export type Vector = Played<
@@ -170,24 +172,6 @@ async function change(
     );
   });
   return click(page, (await partsOf(page)).get("leaves"));
-}
-
-/** Opens a scene with its motion on a page with the clock, paused once the widget is ready. */
-export async function openPaused(page: Tab, scene: unknown, seed = "0"): Promise<void> {
-  await page.clock.resume();
-  await page.evaluate((params) => (globalThis as unknown as Page).host.open(params), {
-    scene,
-    mode: "grown_up",
-    seed,
-    language: "en",
-    theme: "light",
-    reduced_motion: false,
-  });
-  await quiet(page);
-  // A jump of the clock fires a frame once: the frames that follow it run by runFor.
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
-  await page.clock.runFor(2000);
-  await stood(page);
 }
 
 /** How long a vector's plays take, as a count: its moves, each waited on, and an opening for each sequence. */

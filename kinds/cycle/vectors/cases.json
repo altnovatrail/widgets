@@ -1,0 +1,36 @@
+{
+  "description": "The kind's cases the test host opens first: three small clocks to choose over a large one that turns, with no goal, so that the first parts the panel reports are taps — a clock chosen, another in its place, the one chosen let go by a second tap, an hour on and an hour back. A scene with no goal has nothing to prove.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        { "id": "x", "time": "2:30" },
+        { "id": "y", "time": "1:30" },
+        { "id": "z", "time": "1:00" },
+        { "id": "A", "time": "9:00", "label": "A" }
+      ],
+      "rows": [["x", "y", "z"], ["A"]]
+    },
+    "operations": { "hop": { "clocks": ["A"] }, "choose": { "among": ["x", "y", "z"] } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": { "A": 0 }, "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": "x" }, "state": { "hops": { "A": 0 }, "chosen": "x" }, "goal": false },
+      { "move": { "choose": "y" }, "state": { "hops": { "A": 0 }, "chosen": "y" }, "goal": false },
+      { "move": { "choose": "y" }, "state": { "hops": { "A": 0 }, "chosen": null }, "goal": false },
+      {
+        "move": { "hop": { "clock": "A", "by": 1 } },
+        "state": { "hops": { "A": 1 }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "hop": { "clock": "A", "by": -1 } },
+        "state": { "hops": { "A": 0 }, "chosen": null },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": { "undecided": "no-goal" }
+}

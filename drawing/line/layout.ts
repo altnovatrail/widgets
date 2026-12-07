@@ -11,6 +11,7 @@
 import type { Line } from "../../kinds/line/line.js";
 import { type Thing, UNTOLD } from "../../kinds/line/things.js";
 import type { Box, Point } from "../frame.js";
+import { eased } from "../panel.js";
 import { type BoxLaid, boxLayout } from "./box.js";
 import { type GearSize, gearsLayout, type WaysLaid } from "./gears.js";
 import { labelOff, thingSize } from "./thing.js";
@@ -762,8 +763,7 @@ export const HOP_MS = 420;
 
 /** The point of a hop at a share of its time, 0 to 1, eased at both ends. */
 export function hopAt(curve: ReturnType<typeof hopCurve>, share: number): Point {
-  const s = Math.min(1, Math.max(0, share));
-  const t = s * s * (3 - 2 * s);
+  const t = eased(share);
   const u = 1 - t;
   return {
     x: u * u * curve.from.x + 2 * u * t * curve.control.x + t * t * curve.to.x,

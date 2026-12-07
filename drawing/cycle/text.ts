@@ -1,7 +1,8 @@
 // The words of the panel of cycle in the interface language: the parts' labels for a screen reader
 // and the log of calls — on a dial a clock by its label or its ID with the time it shows, an hour
 // of it, the gap from an hour to the next, its two hands and its two buttons; on a wheel a day, a
-// gap, a sheet, the peg, the buttons and a cell of the strip — and what a part shows of the state.
+// gap, a sheet, the peg, the buttons and a cell of the strip — and what a part shows of the state;
+// the panel's name and its keys; and what it says of a tap the rules refuse.
 // A clock's label, a day's name and a sheet's tag are said as the scene gives them. A language it
 // lacks falls back to English.
 
@@ -21,6 +22,10 @@ const words = {
     on: "1 hour on",
     now: "now",
     chosen: "chosen",
+    panel: "Clocks.",
+    keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
+    tooFar: "A whole turn from the start is as far as the clock goes.",
+    refused: "That tap is not allowed.",
   },
   ru: {
     clock: "Часы",
@@ -32,6 +37,10 @@ const words = {
     on: "на час вперёд",
     now: "сейчас",
     chosen: "выбраны",
+    panel: "Часы.",
+    keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
+    tooFar: "Дальше целого оборота от начала часы не идут.",
+    refused: "Так коснуться нельзя.",
   },
 } as const;
 
@@ -72,6 +81,13 @@ export const handLabel = (name: string, hand: "short" | "long", lang: Language):
 /** A button under a clock: "Clock A, 1 hour on". */
 export const buttonLabel = (name: string, button: "back" | "on", lang: Language): string =>
   `${clockName(name, lang)}, ${words[lang][button]}`;
+
+/**
+ * What the panel says of a tap the rules refused, by their short code: a clock turned past a whole
+ * turn from its start; any other in general words.
+ */
+export const refusal = (reason: string, lang: Language): string =>
+  reason === "too-far" ? words[lang].tooFar : words[lang].refused;
 
 /** What a clock that turns shows once turned from its start: "now 1:30". */
 export const nowLook = (time: Time, lang: Language): string =>

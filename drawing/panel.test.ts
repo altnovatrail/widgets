@@ -1,10 +1,11 @@
 // What every panel of one SVG works out alike: the target a touch taps, a lesson's step told from
 // another, the keys' cursor, what a screen reader is told of the part it reaches, the showings kept
-// by the version they were made at, and a mark kept within the panel.
+// by the version they were made at, a motion's share eased, and a mark kept within the panel.
 import { describe, expect, test } from "vitest";
 import {
   cursorSaid,
   cursorStep,
+  eased,
   hitIn,
   inBox,
   inPanel,
@@ -144,4 +145,10 @@ describe("a mark at the panel's edge", () => {
     const inside = { x: 20, y: 20, width: 40, height: 40, r: 8 };
     expect(inPanel(inside, panel)).toEqual(inside);
   });
+});
+
+test("eases a motion's share at both ends, within 0 and 1", () => {
+  expect([-1, 0, 0.5, 1, 2].map(eased)).toEqual([0, 0, 0.5, 1, 1]);
+  expect(eased(0.1)).toBeCloseTo(0.028);
+  expect(eased(0.9)).toBeCloseTo(0.972);
 });

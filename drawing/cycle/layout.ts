@@ -21,7 +21,7 @@ import {
   hourPart,
   type Time,
 } from "../../kinds/cycle/dial.js";
-import type { DialScene } from "../../kinds/cycle/kind.js";
+import { type DialScene, onPage, onWheel, type Scene } from "../../kinds/cycle/kind.js";
 import { type Device, device, reckon } from "../cards/picture.js";
 import { band } from "../dots/geometry.js";
 import { type Box, boxAround, type Point } from "../frame.js";
@@ -254,7 +254,7 @@ function faceFigures(c: LaidClock): Drawn[] {
   for (let hour = 1; hour <= 12; hour++) {
     const from = atAngle(centre, hourAngle(hour), SHARES.mark.from * size);
     const to = atAngle(centre, hourAngle(hour), SHARES.mark.to * size);
-    figures.push(bar("mark", from.x, from.y, to.x, to.y, markWidth));
+    figures.push(bar("tick", from.x, from.y, to.x, to.y, markWidth));
   }
   for (let hour = 1; hour <= 12; hour++) {
     if (!writes(c.face, hour)) continue;
@@ -277,6 +277,18 @@ function buttonFigures(boxes: Readonly<Record<Button, Box>>): Drawn[] {
       words("button-face", b.x + b.width / 2, b.y + b.height / 2, 16, text),
     ];
   });
+}
+
+/** Whether a scene is a dial's: neither a wheel's nor a page's or a strip's. */
+export const onDial = (scene: Scene): scene is DialScene => !onWheel(scene) && !onPage(scene);
+
+/**
+ * The panel of a scene the dial does not lay, a wheel's or a page's, until its own panel: bare, at
+ * a width and the room above and under a row, with no part.
+ */
+export function unlaid(width: number): Layout {
+  const on = device(width);
+  return { device: on, width, height: 2 * SIZES[on].top, clocks: [], figures: [] };
 }
 
 /** The panel laid for a dial's scene at a width. */
@@ -376,10 +388,18 @@ export function layout(scene: DialScene, width: number): Layout {
   return { device: on, width, height: top - s.lines + s.top, clocks, figures };
 }
 
-/** Where a clock's hands point at a time: each from the hub, the two swapped where the scene says. */
-export function handsAt(c: LaidClock, [hour, minutes]: Time): Record<"short" | "long", Point> {
-  const hourTurn = hourAngle((hour % 12) + minutes / 60);
-  const minuteTurn = (minutes * Math.PI) / 30;
+/**
+ * Where a clock's hands point at a time, and hours on past it — a share of an hour while a hop
+ * runs, back below 0 —: each from the hub, the two swapped where the scene says. The long hand runs
+ * a whole turn for each hour.
+ */
+export function handsAt(
+  c: LaidClock,
+  [hour, minutes]: Time,
+  turn = 0,
+): Record<"short" | "long", Point> {
+  const hourTurn = hourAngle((hour % 12) + minutes / 60 + turn);
+  const minuteTurn = (minutes * Math.PI) / 30 + 2 * Math.PI * turn;
   const [short, long] = c.clock.swapped ? [minuteTurn, hourTurn] : [hourTurn, minuteTurn];
   return {
     short: atAngle(c.centre, short, SHARES.short.length * c.size),
@@ -387,9 +407,12 @@ export function handsAt(c: LaidClock, [hour, minutes]: Time): Record<"short" | "
   };
 }
 
-/** A clock's hands at a time, and its hub over them, each look marked where it is the start's. */
-export function handFigures(c: LaidClock, time: Time, start: boolean): Drawn[] {
-  const tips = handsAt(c, time);
+/**
+ * A clock's hands at a time, and hours on past it, and its hub over them, each look marked where it
+ * is the start's.
+ */
+export function handFigures(c: LaidClock, time: Time, start: boolean, turn = 0): Drawn[] {
+  const tips = handsAt(c, time, turn);
   const { centre, size } = c;
   const faded = start ? " start" : "";
   const width = (hand: "short" | "long") => Math.max(LEAST[hand], SHARES[hand].width * size);
