@@ -1,0 +1,170 @@
+{
+  "description": "The task coins-kite-fewest-from-hand, Сам's: a kite of 7 paid exactly from a hand of 5, 2, 2, 2, 1, 1, the fewest coins 2 — 5 and 2; the options the key and its traps; four coins of 2, 2, 2 and 1 pay too.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "hand",
+          "look": "hand",
+          "coins": [5, 2, 2, 2, 1, 1]
+        }
+      ],
+      "goods": [
+        {
+          "id": "kite",
+          "picture": "kite",
+          "price": 7
+        }
+      ],
+      "tray": 6
+    },
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      }
+    ],
+    "moves": ["take", "choose"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "good": "kite"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "hand.1"
+        },
+        "state": {
+          "taken": {
+            "hand": [5]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "hand.2"
+        },
+        "state": {
+          "taken": {
+            "hand": [5, 2]
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "taken": {
+            "hand": [5, 2]
+          },
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "hand.2"
+        },
+        "state": {
+          "taken": {
+            "hand": [2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "hand.3"
+        },
+        "state": {
+          "taken": {
+            "hand": [2, 2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "hand.4"
+        },
+        "state": {
+          "taken": {
+            "hand": [2, 2, 2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "hand.5"
+        },
+        "state": {
+          "taken": {
+            "hand": [2, 2, 2, 1]
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "take": "hand.1"
+        },
+        {
+          "take": "hand.2"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "hand": [5, 2]
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

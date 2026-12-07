@@ -1,0 +1,59 @@
+{
+  "description": "The lesson's Шкатулка: the riddle's car and hand to mark with the pen, the loop round the three coins of 2; no tap plays, and nothing is asked of the widget.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "hand",
+          "look": "hand",
+          "coins": [5, 2, 2, 2]
+        }
+      ],
+      "goods": [
+        {
+          "id": "car",
+          "picture": "car",
+          "price": 6
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "hand.2"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

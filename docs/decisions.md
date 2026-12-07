@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R202.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R203.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4594,3 +4594,23 @@
 - a scene of rows laid by the layout of parts until its own comes — its things have no parts and its rows no bar, and a panel that looks right but lies wrong would pass the engines unnoticed.
 
 — *Consequence:* `drawing/bars/barsDrawing.ts`; `drawing/bars/gesture.ts`; `drawing/bars/marks.ts`; `drawing/bars/motion.ts`; `drawing/bars/shown.ts`; `drawing/bars/layout.ts`; `drawing/bars/text.ts`; `drawing/bars/sample.ts`; `drawing/bars/widget.ts`; `drawing/bars/main.ts`; `drawing/bars/style.css`; `drawing/bars/play.engines.ts`; `drawing/bars/engines.test.ts`; `drawing/bars/vectors-1.engines.test.ts`; `drawing/bars/vectors-2.engines.test.ts`; `scripts/bundle.test.ts`; `scripts/release.test.ts`; `docs/architecture.md`.
+
+## The coins, `take` and `fewest` of `tree`
+
+**R202. The mode of coins of `tree` is the member `coins`, beside which stand only `options`, `moves` and `goal`, schema 1.4: holders, 1 to 4, of an ID that is a capital letter or kebab-case of at most 8 characters, neither `tray` nor `strip`, a look, an optional label and coins of 1, 2, 5, 10 and 20 within the look's room; goods, 0 to 6, of the line's pictures and a price from 1 to 20; and `tray`, 1 to 8 slots, optional. A coin's part is its holder's ID, a dot and its place, `purse.3`, one parse with the nodes. `{"take": "purse.3"}` takes one coin of its value from its holder, refused `no-part`, `taken` or `full`; the state's `taken` keeps each holder's coins biggest first. `{"coins": {"ask": "fewest", "good": …}}`, or a `price` in place of the good, is the fewest taps that pay the price exactly, by the search core, met wherever the coins taken pay it, and stands only where the scene plays `take`. The lesson's riddle and box carry no goal; a holder's choice comes with the goals that ask it.**
+
+- **One parse of the parts.** A node's things begin with a lowercase letter, a coin's place is figures, and a holder is never `tray`, whose slots are `tray.1`: so a part reads one way whatever the mode, and the drawing and the handles need no table of the scene to tell a coin from a node.
+- **The tray optional.** The brief's count of a purse's payments, 405, is the holder's alone; with no tray a take is bounded by the coins the holders have, and the rings left show what is taken. A tray only bounds a payment where a strip gives coins without end.
+- **A tap on a ring.** The coins of a value taken are its last places in the holder, so the first coin of a value stays a coin until all are taken; a tap on any coin of that value, a ring too, takes another while one is left, as the brief refuses only a value all taken.
+
+— *Why:* spec's brief of the lesson on coins sets out the holders, the goods, the tray, `take`, the state and the goal of the fewest coins by the search core; it leaves open a holder's ID beside the tray's parts, whether a tray must stand beside `take`, how a goal names its price, which stages carry a goal, and the form of a holder's choice. Step 2 of the lesson compares the state, and the fork reads each move's outcome from the state graph, so `fewest` is the search's fewest taps on the graph the widget already holds; a scene that plays no `take` has no payment to search, as `grown` needs `grow`. A goal meets wherever the coins pay the price, so a payment of more coins is a state the lesson names, not an unmet one, and the key is the least. The riddle is a tap on a number and the box the pen's loops, with nothing checked of the widget, so they need no key. No goal of this task chooses a holder, and the topic's goals that do will say whether a holder is chosen by its frame or by an option, as `bars` answers by an option.
+
+— *Rejected:*
+- `fewest` read off the scene by counting the payments, a key for a holder only to mark — a second solver beside the graph the step and the fork read, against the brief's search;
+- a tray required beside `take` — the brief's purse of 405 payments, and a panel whose rings already show the coins taken;
+- a holder's ID of any kebab-case, `tray` among them — `tray.1` would read as a coin and as a slot;
+- `{"take": {"holder": "purse", "value": 5}}` — the brief's form names the part tapped, as the drawing reports a tap;
+- `{"choose": "holder-B"}` now — a form fixed before the goals that read it;
+- the riddle and the box played by `take` with a tray, to carry the key — the brief's riddle taps only a number, and a tap on a coin in the box would lay rings under the child's loops.
+
+— *Consequence:* `kinds/tree/`; `docs/architecture.md`; `run/QUESTIONS.md`.

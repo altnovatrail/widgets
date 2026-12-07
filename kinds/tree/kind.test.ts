@@ -359,7 +359,7 @@ describe("the reading", () => {
       { path: "/moves/1", message: "a move named once" },
     ]);
     expect(errorsOf({ ...trip, moves: [] })).toEqual([
-      { path: "/moves", message: "an array of 1 to 3 items" },
+      { path: "/moves", message: "an array of 1 to 4 items" },
     ]);
     expect(errorsOf({ ...trip, ticks: 1 })).toEqual([{ path: "/ticks", message: "true or false" }]);
     expect(read({ ...trip, ticks: true }).ticks).toBe(true);

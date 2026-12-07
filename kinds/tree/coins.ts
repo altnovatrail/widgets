@@ -1,0 +1,302 @@
+// The kind tree's mode of coins: holders of coins — an open hand, a purse, a piggy bank —, the goods
+// on the shelf with their prices, and Pip's tray. A tap on a coin takes one coin of its value from
+// its holder to the tray, step by step, a payment a branch of the tree of payments; the coins taken
+// are kept for each holder biggest first, so that one payment in any order of taps is one state,
+// the leaves of the tree joined by their meaning.
+import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
+import type { SceneError } from "../../cores/kind.js";
+import { idPattern, maxIdLength, type Picture, pictures } from "../line/things.js";
+
+/** The values a coin may have, biggest first, the order a holder's coins taken are kept in. */
+export const coinValues = [20, 10, 5, 2, 1] as const;
+
+/** How a holder looks: an open hand, a purse, a piggy bank, or no frame at all. */
+export const holderLooks = ["hand", "purse", "piggy", "none"] as const;
+export type HolderLook = (typeof holderLooks)[number];
+
+/** The most coins a holder of each look holds, as the topic's pictures hold them. */
+export const maxCoinsIn: Readonly<Record<HolderLook, number>> = {
+  hand: 6,
+  piggy: 12,
+  purse: 20,
+  none: 20,
+};
+
+/** The most coins any holder holds. */
+export const maxCoins = Math.max(...Object.values(maxCoinsIn));
+
+export const maxHolders = 4;
+export const maxGoods = 6;
+
+/** The most slots of Pip's tray: eight of them fill a phone's stage. */
+export const maxTray = 8;
+
+/** The highest price of a good, and of a price a goal names. */
+export const maxPrice = 20;
+
+/**
+ * A holder's ID: a letter of the statement, "A", or a word in kebab-case, at most maxHolderId
+ * characters, so that a coin's part, "purse.12", stays short. A coin's part is its holder's ID, a
+ * dot and its place in figures, and a node's ID is things from a lowercase letter joined by dots,
+ * so the two never read as each other.
+ */
+export const holderPattern = /^([A-Z]|[a-z][a-z0-9]*(-[a-z0-9]+)*)$/;
+export const maxHolderId = 8;
+
+/**
+ * The words a holder's ID may not be: the tray, whose slots are the parts "tray.1" …, and the
+ * strip of coin kinds, which a state names beside the holders.
+ */
+export const reservedHolders = ["tray", "strip"] as const;
+
+/** What a goal of coins asks: the fewest coins that pay a price exactly. */
+export const coinAskNames = ["fewest"] as const;
+export type CoinAsk = (typeof coinAskNames)[number];
+
+/** A holder: its ID, its look, its label, the module's words, and its coins' values in its order. */
+export interface Holder {
+  readonly id: string;
+  readonly look: HolderLook;
+  readonly label: string | null;
+  readonly coins: readonly number[];
+}
+
+/** A good on the shelf: its ID, a picture of the line's set, and its price. */
+export interface Good {
+  readonly id: string;
+  readonly picture: Picture;
+  readonly price: number;
+}
+
+/** The mode of coins: its holders, its goods, and the slots of Pip's tray, null where it has none. */
+export interface Coins {
+  readonly holders: readonly Holder[];
+  readonly goods: readonly Good[];
+  readonly tray: number | null;
+}
+
+/** A goal of coins: the price to pay, a good's or its own, and the good, null where none is named. */
+export interface CoinsGoal {
+  readonly coins: CoinAsk;
+  readonly price: number;
+  readonly good: string | null;
+  readonly ways?: undefined;
+  readonly shown?: undefined;
+}
+
+/** The coins taken, by their holder's ID, each list biggest first. */
+export type Taken = ReadonlyMap<string, readonly number[]>;
+
+/** A coin's part: its holder's ID and its place in the holder, from 1. */
+export const coinPart = (holder: string, place: number): string => `${holder}.${place}`;
+
+/** Values biggest first. */
+export const biggestFirst = (a: number, b: number): number => b - a;
+
+/** How many coins of a value a list holds. */
+export const countOf = (list: readonly number[], value: number): number =>
+  list.filter((coin) => coin === value).length;
+
+/** The money the coins taken make. */
+export const paidBy = (taken: Taken): number =>
+  [...taken.values()].flat().reduce((sum, coin) => sum + coin, 0);
+
+/** How many coins are taken. */
+export const takenCount = (taken: Taken): number =>
+  [...taken.values()].reduce((sum, list) => sum + list.length, 0);
+
+/** The holder and value of the coin a part names, or null where the part is no coin of a holder. */
+export function coinAt(
+  coins: Coins,
+  part: string,
+): { readonly holder: Holder; readonly value: number } | null {
+  const dot = part.lastIndexOf(".");
+  const place = part.slice(dot + 1);
+  if (dot < 0 || !/^[1-9]\d?$/.test(place)) return null;
+  const holder = coins.holders.find((h) => h.id === part.slice(0, dot));
+  const value = holder?.coins[Number(place) - 1];
+  return holder === undefined || value === undefined ? null : { holder, value };
+}
+
+/**
+ * The coins a state holds taken; from outside, what is no payment the holders allow — a holder the
+ * scene lacks, a list empty or not biggest first, more of a value than the holder holds, or more
+ * coins than the tray's slots — counts as nothing taken.
+ */
+export function takenOf(coins: Coins, value: unknown): Taken {
+  const none = new Map<string, readonly number[]>();
+  if (!isObject(value)) return none;
+  const taken = new Map<string, readonly number[]>();
+  for (const [id, list] of Object.entries(value)) {
+    const holder = coins.holders.find((h) => h.id === id);
+    if (holder === undefined || !Array.isArray(list) || list.length === 0) return none;
+    const ordered = list.every(
+      (coin, i) =>
+        typeof coin === "number" &&
+        countOf(list, coin) <= countOf(holder.coins, coin) &&
+        (i === 0 || (list[i - 1] as number) >= coin),
+    );
+    if (!ordered) return none;
+    taken.set(id, list as number[]);
+  }
+  return coins.tray !== null && takenCount(taken) > coins.tray ? none : taken;
+}
+
+/** The coins taken as a state writes them: the holders in the scene's order, none left empty. */
+export const takenJson = (coins: Coins, taken: Taken): { [holder: string]: number[] } =>
+  Object.fromEntries(
+    coins.holders.flatMap((holder) => {
+      const list = taken.get(holder.id);
+      return list === undefined || list.length === 0 ? [] : [[holder.id, [...list]]];
+    }),
+  );
+
+/** The parts a tap may take from: for each holder, each value not all taken, biggest first, by its first coin. */
+export function takeable(coins: Coins, taken: Taken): string[] {
+  if (coins.tray !== null && takenCount(taken) >= coins.tray) return [];
+  return coins.holders.flatMap((holder) => {
+    const list = taken.get(holder.id) ?? [];
+    return [...new Set(holder.coins)]
+      .sort(biggestFirst)
+      .filter((value) => countOf(list, value) < countOf(holder.coins, value))
+      .map((value) => coinPart(holder.id, holder.coins.indexOf(value) + 1));
+  });
+}
+
+type Label = (value: unknown, path: string, errors: SceneError[]) => string | undefined;
+
+function readHolder(item: unknown, at: string, errors: SceneError[], label: Label) {
+  const members = object(item, at, errors, ["id", "look", "coins"], ["label"]);
+  if (members === undefined) return undefined;
+  const before = errors.length;
+  const id = members.id;
+  if (
+    typeof id !== "string" ||
+    id.length > maxHolderId ||
+    !holderPattern.test(id) ||
+    (reservedHolders as readonly string[]).includes(id)
+  ) {
+    errors.push({
+      path: pointer(at, "id"),
+      message: `a holder's ID: a capital letter or kebab-case of at most ${maxHolderId} characters, neither ${reservedHolders.join(" nor ")}`,
+    });
+  }
+  const look = string(
+    members.look,
+    pointer(at, "look"),
+    errors,
+    holderLooks,
+    `one of ${holderLooks.join(", ")}`,
+  ) as HolderLook | undefined;
+  const text =
+    members.label === undefined ? null : label(members.label, pointer(at, "label"), errors);
+  const most = look === undefined ? maxCoins : maxCoinsIn[look];
+  const list = array(members.coins, pointer(at, "coins"), errors, 1, most);
+  for (const [i, coin] of (list ?? []).entries()) {
+    if (!(coinValues as readonly unknown[]).includes(coin)) {
+      errors.push({
+        path: pointer(pointer(at, "coins"), i),
+        message: `a coin's value, one of ${[...coinValues].reverse().join(", ")}`,
+      });
+    }
+  }
+  if (errors.length > before || look === undefined || text === undefined || list === undefined) {
+    return undefined;
+  }
+  return { id: id as string, look, label: text, coins: list as number[] };
+}
+
+function readGood(item: unknown, at: string, errors: SceneError[]): Good | undefined {
+  const members = object(item, at, errors, ["id", "picture", "price"]);
+  if (members === undefined) return undefined;
+  const before = errors.length;
+  const id = members.id;
+  if (typeof id !== "string" || id.length > maxIdLength || !idPattern.test(id)) {
+    errors.push({
+      path: pointer(at, "id"),
+      message: `a good's ID in kebab-case of 1 to ${maxIdLength} characters`,
+    });
+  }
+  const picture = string(
+    members.picture,
+    pointer(at, "picture"),
+    errors,
+    pictures,
+    "a picture of the set",
+  );
+  const price = integer(members.price, pointer(at, "price"), errors, 1, maxPrice);
+  return errors.length > before || picture === undefined || price === undefined
+    ? undefined
+    : { id: id as string, picture: picture as Picture, price };
+}
+
+/** The member coins: 1 to maxHolders holders of IDs of their own, 0 to maxGoods goods, and the tray. */
+export function readCoins(value: unknown, errors: SceneError[], label: Label): Coins | undefined {
+  const path = "/coins";
+  const members = object(value, path, errors, ["holders"], ["goods", "tray"]);
+  if (members === undefined) return undefined;
+  const before = errors.length;
+  const holders: Holder[] = [];
+  const items = array(members.holders, pointer(path, "holders"), errors, 1, maxHolders);
+  for (const [i, item] of (items ?? []).entries()) {
+    const at = pointer(pointer(path, "holders"), i);
+    const holder = readHolder(item, at, errors, label);
+    if (holder !== undefined && holders.some((h) => h.id === holder.id)) {
+      errors.push({ path: pointer(at, "id"), message: "a holder's ID of its own" });
+    } else if (holder !== undefined) {
+      holders.push(holder);
+    }
+  }
+  const goods: Good[] = [];
+  const shelf =
+    members.goods === undefined
+      ? []
+      : array(members.goods, pointer(path, "goods"), errors, 0, maxGoods);
+  for (const [i, item] of (shelf ?? []).entries()) {
+    const at = pointer(pointer(path, "goods"), i);
+    const good = readGood(item, at, errors);
+    if (good !== undefined && goods.some((g) => g.id === good.id)) {
+      errors.push({ path: pointer(at, "id"), message: "a good's ID of its own" });
+    } else if (good !== undefined) {
+      goods.push(good);
+    }
+  }
+  const tray =
+    members.tray === undefined
+      ? null
+      : integer(members.tray, pointer(path, "tray"), errors, 1, maxTray);
+  return errors.length > before || tray === undefined ? undefined : { holders, goods, tray };
+}
+
+/** A goal of coins: fewest, with the good whose price it pays or a price of its own, one of them. */
+export function readCoinsGoal(
+  value: unknown,
+  at: string,
+  errors: SceneError[],
+  coins: Coins | undefined,
+): CoinsGoal | undefined {
+  const members = object(value, at, errors, ["ask"], ["good", "price"]);
+  if (members === undefined) return undefined;
+  const before = errors.length;
+  const ask = string(
+    members.ask,
+    pointer(at, "ask"),
+    errors,
+    coinAskNames,
+    `one of ${coinAskNames.join(", ")}`,
+  );
+  const has = (name: string) => Object.hasOwn(members, name);
+  if (has("good") === has("price")) {
+    errors.push({ path: at, message: "the good or the price, one of them" });
+  }
+  const price = has("price")
+    ? integer(members.price, pointer(at, "price"), errors, 1, maxPrice)
+    : undefined;
+  const good = has("good") ? coins?.goods.find((g) => g.id === members.good) : undefined;
+  if (has("good") && coins !== undefined && good === undefined) {
+    errors.push({ path: pointer(at, "good"), message: "a good of the scene" });
+  }
+  if (errors.length > before || ask === undefined) return undefined;
+  if (good !== undefined) return { coins: ask as CoinAsk, price: good.price, good: good.id };
+  return price === undefined ? undefined : { coins: ask as CoinAsk, price, good: null };
+}

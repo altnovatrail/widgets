@@ -1,0 +1,109 @@
+{
+  "description": "Coins the kind refuses, with every error at its place: a holder's ID of the tray, a look of no name, a coin of 3, a hand of seven coins, two holders of one ID, a good of a price past 20 and one of a picture of no set, two goods of one ID, a tray of nine, a thing beside the coins and grow among the moves.",
+  "scene": {
+    "things": {
+      "bus": {
+        "picture": "bus"
+      }
+    },
+    "coins": {
+      "holders": [
+        {
+          "id": "tray",
+          "look": "bag",
+          "coins": [5, 3]
+        },
+        {
+          "id": "hand",
+          "look": "hand",
+          "coins": [1, 1, 1, 1, 1, 1, 1]
+        },
+        {
+          "id": "B",
+          "look": "purse",
+          "coins": [2]
+        },
+        {
+          "id": "B",
+          "look": "purse",
+          "coins": [5]
+        }
+      ],
+      "goods": [
+        {
+          "id": "kite",
+          "picture": "kite",
+          "price": 21
+        },
+        {
+          "id": "robot",
+          "picture": "spider",
+          "price": 3
+        },
+        {
+          "id": "boat",
+          "picture": "boat",
+          "price": 3
+        },
+        {
+          "id": "boat",
+          "picture": "boat",
+          "price": 4
+        }
+      ],
+      "tray": 9
+    },
+    "moves": ["grow", "take"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/things",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/coins/holders/0/id",
+        "message": "a holder's ID: a capital letter or kebab-case of at most 8 characters, neither tray nor strip"
+      },
+      {
+        "path": "/coins/holders/0/look",
+        "message": "one of hand, purse, piggy, none"
+      },
+      {
+        "path": "/coins/holders/0/coins/1",
+        "message": "a coin's value, one of 1, 2, 5, 10, 20"
+      },
+      {
+        "path": "/coins/holders/1/coins",
+        "message": "an array of 1 to 6 items"
+      },
+      {
+        "path": "/coins/holders/3/id",
+        "message": "a holder's ID of its own"
+      },
+      {
+        "path": "/coins/goods/0/price",
+        "message": "a whole number from 1 to 20"
+      },
+      {
+        "path": "/coins/goods/1/picture",
+        "message": "a picture of the set"
+      },
+      {
+        "path": "/coins/goods/3/id",
+        "message": "a good's ID of its own"
+      },
+      {
+        "path": "/coins/tray",
+        "message": "a whole number from 1 to 8"
+      },
+      {
+        "path": "/moves",
+        "message": "grow and grow-all only beside the ways' choices"
+      }
+    ]
+  }
+}

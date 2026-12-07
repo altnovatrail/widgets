@@ -7,9 +7,23 @@
 // order and every node grown, so undo brings back the tree as it stood. A goal asks how many ways
 // there are, the statement's rules kept, read off the scene whatever a move reaches, met where the
 // option chosen is that number; the one way a picture misses, read off it too, met where the option
-// chosen shows that way; or the tree grown whole, the fewest taps that grow it.
+// chosen shows that way; or the tree grown whole, the fewest taps that grow it. In the mode of
+// coins a tap on a coin takes one of its value to Pip's tray, take, and the goal asks the fewest
+// coins that pay a price exactly, the fewest taps the search finds.
 import { isObject, pointer } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
+import {
+  biggestFirst,
+  type Coins,
+  coinAt,
+  countOf,
+  paidBy,
+  type Taken,
+  takeable,
+  takenCount,
+  takenJson,
+  takenOf,
+} from "./coins.js";
 import {
   byUnits,
   type Node,
@@ -91,16 +105,18 @@ function missingOf(
 export type State = {
   readonly grown?: readonly string[];
   readonly order?: Order;
+  readonly taken?: { readonly [holder: string]: readonly number[] };
   readonly chosen?: string | null;
 };
 
 /**
  * A tap on a node, by its ID; every node of one group grown in an order, the scene's where it
- * names none; or a tap on an option, by its ID.
+ * names none; a tap on a coin, by its part; or a tap on an option, by its ID.
  */
 export type Move =
   | { readonly grow: string }
   | { readonly "grow-all": { readonly order?: Order } }
+  | { readonly take: string }
   | { readonly choose: string };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
@@ -210,19 +226,60 @@ function growAll(scene: SceneRead, state: State, value: unknown): Played<State> 
   return { ok: true, state: stateOf(scene, order as Order, new Set(all), chosenOf(scene, state)) };
 }
 
+/** A state of coins: the coins taken where the scene plays take, the option where it plays choose. */
+const coinsStateOf = (
+  scene: SceneRead,
+  coins: Coins,
+  taken: Taken,
+  chosen: string | null,
+): State => ({
+  ...(scene.take ? { taken: takenJson(coins, taken) } : {}),
+  ...(scene.choose ? { chosen } : {}),
+});
+
+/** The coins a state holds taken, as takenOf of kinds/tree/coins.ts reads them. */
+const takenIn = (coins: Coins, state: State): Taken =>
+  takenOf(coins, isObject(state) ? state.taken : undefined);
+
+/**
+ * One coin of a value taken from its holder to the tray, by a tap on any coin of that value there.
+ * Refused where the part is no coin of a holder, no-part; where every coin of its value in its
+ * holder is taken, taken; and where the tray's slots are all full, full.
+ */
+function take(scene: SceneRead, state: State, part: unknown): Played<State> {
+  const coins = scene.coins;
+  if (!scene.take || coins === null) return refuse("op-not-in-scene");
+  if (typeof part !== "string") return refuse("not-a-move");
+  const coin = coinAt(coins, part);
+  if (coin === null) return refuse("no-part");
+  const taken = takenIn(coins, state);
+  const list = taken.get(coin.holder.id) ?? [];
+  if (countOf(list, coin.value) >= countOf(coin.holder.coins, coin.value)) return refuse("taken");
+  if (coins.tray !== null && takenCount(taken) >= coins.tray) return refuse("full");
+  const next = new Map(taken).set(coin.holder.id, [...list, coin.value].sort(biggestFirst));
+  return { ok: true, state: coinsStateOf(scene, coins, next, chosenOf(scene, state)) };
+}
+
 function play(scene: SceneRead, state: State, played: Move): Played<State> {
   const m: unknown = played;
   if (!isObject(m) || Object.keys(m).length !== 1) return refuse("not-a-move");
   if (Object.hasOwn(m, "grow")) return grow(scene, state, m.grow);
   if (Object.hasOwn(m, "grow-all")) return growAll(scene, state, m["grow-all"]);
+  if (Object.hasOwn(m, "take")) return take(scene, state, m.take);
   if (!Object.hasOwn(m, "choose")) return refuse("not-a-move");
   if (!scene.choose) return refuse("op-not-in-scene");
   if (typeof m.choose !== "string") return refuse("not-a-move");
   if (scene.options?.some((option) => option.id === m.choose) !== true) {
     return refuse("no-option");
   }
-  const { order, grown } = positionOf(scene, state);
   const chosen = chosenOf(scene, state) === m.choose ? null : m.choose;
+  if (scene.coins !== null) {
+    return {
+      ok: true,
+      state: coinsStateOf(scene, scene.coins, takenIn(scene.coins, state), chosen),
+    };
+  }
+  const { order, grown } = positionOf(scene, state);
   return { ok: true, state: stateOf(scene, order, grown, chosen) };
 }
 
@@ -231,7 +288,9 @@ function play(scene: SceneRead, state: State, played: Move): Played<State> {
  * move the scene does not play, op-not-in-scene; a node the tree in the state's order lacks or has
  * not laid, no-node; one grown already, grown; a leaf, with nothing to grow, leaf; every node grown
  * where the tree in that order stands grown already, grown; an order the kind lacks, no-order; a
- * tap on an option the scene does not lay, no-option. As it reads, beyond the scene's own refusals,
+ * tap on an option the scene does not lay, no-option; of coins, a part that is no coin of a
+ * holder, no-part, a value every coin of which in its holder is taken, taken, and a tap with the
+ * tray full, full. As it reads, beyond the scene's own refusals,
  * it refuses a count with options none of which is the count; and, of the way missing, a way shown
  * that the tree does not count, ways shown that miss none or more than one, and options none or two
  * of which show the way missing.
@@ -246,7 +305,8 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
       if (!read.ok) return read;
       const scene = read.scene;
       const none = { count: null, missing: null, witness: null, answering: null };
-      if (scene.goal === null || scene.goal.ways === "grown") {
+      const goal = scene.goal;
+      if (goal === null || goal.coins !== undefined || goal.ways === "grown") {
         return { ok: true, scene: { ...scene, ...none } };
       }
       const { ways, joined, taken, missed } = waysOf(scene);
@@ -254,8 +314,8 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
       if (scene.group?.ways === "sets") witness.joined = Object.fromEntries(joined);
       if (scene.rules.length > 0) witness.taken = Object.fromEntries(taken);
       if (scene.roads !== null) witness.missed = Object.fromEntries(missed);
-      if (scene.goal.ways === "missing") {
-        const answer = missingOf(scene, scene.goal.shown ?? [], ways, joined);
+      if (goal.ways === "missing") {
+        const answer = missingOf(scene, goal.shown ?? [], ways, joined);
         if (!answer.ok) return answer;
         return { ok: true, scene: { ...scene, ...none, ...answer.found, witness } };
       }
@@ -273,14 +333,25 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
       };
     },
 
-    start: (scene: Scene): State => stateOf(scene, scene.order, new Set(scene.grown), null),
+    start: (scene: Scene): State =>
+      scene.coins === null
+        ? stateOf(scene, scene.order, new Set(scene.grown), null)
+        : coinsStateOf(scene, scene.coins, new Map(), null),
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play,
 
     // Each node laid and not grown, with children to grow, top to bottom; then every node grown in
-    // each order that changes the tree; then each option.
+    // each order that changes the tree; then each option. Of coins, each holder in the scene's
+    // order, each value not all taken, biggest first, by its first coin; then each option.
     moves(scene: Scene, state: State): readonly Move[] {
+      const options = (scene.choose ? (scene.options ?? []) : []).map(
+        (option): Move => ({ choose: option.id }),
+      );
+      if (scene.coins !== null) {
+        const parts = scene.take ? takeable(scene.coins, takenIn(scene.coins, state)) : [];
+        return [...parts.map((part): Move => ({ take: part })), ...options];
+      }
       const { order, grown } = positionOf(scene, state);
       const nodes = scene.grow
         ? [...treeIn(scene, order).values()].filter(
@@ -296,15 +367,16 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
       return [
         ...nodes.map((node): Move => ({ grow: node.id })),
         ...orders.map((name): Move => ({ "grow-all": { order: name } })),
-        ...(scene.choose ? (scene.options ?? []) : []).map(
-          (option): Move => ({ choose: option.id }),
-        ),
+        ...options,
       ];
     },
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 
     meets(scene: Scene, state: State): boolean {
+      if (scene.goal?.coins !== undefined && scene.coins !== null) {
+        return paidBy(takenIn(scene.coins, state)) === scene.goal.price;
+      }
       if (scene.goal?.ways === "grown") {
         const { order, grown } = positionOf(scene, state);
         return whole(scene, order, grown);

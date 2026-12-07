@@ -1,12 +1,12 @@
 // A scene of the kind tree in its mode of ways: the choices — each level a group of things, one
 // group a way takes two or three of, or the roads of a map —, and the tree of them laid from its
 // root, a branch for each choice, so that the tree read down its leaves is the list of ways in
-// order. A node is a branch from the root, named by its things' IDs joined by dots, "bus.kite";
+// order — or, in the mode of coins, its holders, goods and tray. A node is a branch from the root, named by its things' IDs joined by dots, "bus.kite";
 // grow lays its children, the next level's things, the group's things its branch lacks or the
 // places a road leads on to; the options are pills a tap chooses
 // among; the statement's rules, which take ways away; and at most one goal — how many ways there
-// are, or the one way a picture misses, read off the scene, or the tree grown whole. The reading
-// finds no answer: what a goal asks is the kind's.
+// are, or the one way a picture misses, read off the scene, or the tree grown whole; of coins, the
+// fewest that pay a price. The reading finds no answer: what a goal asks is the kind's.
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import {
@@ -19,6 +19,7 @@ import {
   readLook,
   type Shape,
 } from "../line/things.js";
+import { type Coins, type CoinsGoal, readCoins, readCoinsGoal } from "./coins.js";
 import {
   type Missed,
   maxRoute,
@@ -69,8 +70,11 @@ export const reservedPrefixes = ["level-", "option-"] as const;
 /** An option's ID: kebab-case, from a letter or a digit, as a number in figures, "12", is. */
 export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** What a tap may play: grow a node, grow every node in an order, or choose an option. */
-export const moveNames = ["grow", "grow-all", "choose"] as const;
+/**
+ * What a tap may play: grow a node, grow every node in an order, or choose an option; of coins,
+ * take a coin to the tray.
+ */
+export const moveNames = ["grow", "grow-all", "choose", "take"] as const;
 export type MoveName = (typeof moveNames)[number];
 
 /** What a goal of ways asks: how many ways there are, the tree grown whole, or the way missing. */
@@ -131,7 +135,14 @@ export interface Option {
 }
 
 /** What a goal of ways asks, with the ways a picture shows where it asks the one missing. */
-export type Goal = { readonly ways: AskName; readonly shown?: readonly string[] };
+export type WaysGoal = {
+  readonly ways: AskName;
+  readonly shown?: readonly string[];
+  readonly coins?: undefined;
+};
+
+/** A goal: of ways, or of coins. */
+export type Goal = WaysGoal | CoinsGoal;
 
 export interface Scene {
   readonly things: ReadonlyMap<string, Thing>;
@@ -161,6 +172,9 @@ export interface Scene {
   readonly grow: boolean;
   readonly growAll: boolean;
   readonly choose: boolean;
+  readonly take: boolean;
+  /** The mode of coins, null where the scene has the ways' choices. */
+  readonly coins: Coins | null;
   readonly goal: Goal | null;
 }
 
@@ -523,14 +537,21 @@ function readMoves(value: unknown, errors: SceneError[]): Set<MoveName> | undefi
   return errors.length > before ? undefined : moves;
 }
 
-function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
+/** A goal, one: of ways where coins is null, else of coins, of the coins read where they are. */
+function readGoal(
+  value: unknown,
+  errors: SceneError[],
+  coins: Coins | undefined | null,
+): Goal | undefined {
   const path = "/goal";
-  const members = object(value, path, errors, [], ["ways"]);
+  const members = object(value, path, errors, [], ["ways", "coins"]);
   if (members === undefined) return undefined;
-  if (!Object.hasOwn(members, "ways")) {
-    errors.push({ path, message: "one goal, of ways" });
+  const mode = coins === null ? "ways" : "coins";
+  if (Object.keys(members).join() !== mode) {
+    errors.push({ path, message: `one goal, of ${mode}` });
     return undefined;
   }
+  if (coins !== null) return readCoinsGoal(members.coins, pointer(path, "coins"), errors, coins);
   const at = pointer(path, "ways");
   const ways = object(members.ways, at, errors, ["ask"], ["shown"]);
   if (ways === undefined) return undefined;
@@ -669,6 +690,7 @@ function readChoices(
  * rules beside them, and the way missing.
  */
 export function readScene(input: unknown): Read<Scene> {
+  if (isObject(input) && Object.hasOwn(input, "coins")) return readCoinsScene(input);
   const errors: SceneError[] = [];
   const optional = ["levels", "from", "pick", "ways", "order", "roads", "start", "end", "via"];
   optional.push("rules", "grown", "ticks", "options", "moves", "goal");
@@ -689,7 +711,10 @@ export function readScene(input: unknown): Read<Scene> {
   else if (root.ticks !== undefined) errors.push({ path: "/ticks", message: "true or false" });
   const options = root.options === undefined ? null : readOptions(root.options, errors, things);
   const moves = readMoves(root.moves, errors);
-  const goal = root.goal === undefined ? null : readGoal(root.goal, errors);
+  const goal = root.goal === undefined ? null : readGoal(root.goal, errors, null);
+  if (moves?.has("take") === true) {
+    errors.push({ path: "/moves", message: "take only where the scene has coins" });
+  }
   if (roads && goal?.ways === "missing") {
     errors.push({ path: "/goal/ways/ask", message: "missing only beside the levels or one group" });
   }
@@ -734,6 +759,67 @@ export function readScene(input: unknown): Read<Scene> {
       grow: moves.has("grow"),
       growAll: moves.has("grow-all"),
       choose: moves.has("choose"),
+      take: false,
+      coins: null,
+      goal,
+    },
+  };
+}
+
+/** The tree of a scene of coins: the root alone, which no move grows. */
+const rootAlone = layTree(() => []);
+
+/**
+ * A scene of coins as its schema has it, or every error it names. Beyond the schema it refuses two
+ * holders or two goods of one ID, a goal's good the scene lacks, an option that names things, grow
+ * and grow-all, which grow the ways' tree, and the fewest coins asked of a scene that plays no
+ * take.
+ */
+function readCoinsScene(input: { readonly [member: string]: unknown }): Read<Scene> {
+  const errors: SceneError[] = [];
+  const root = object(input, "", errors, ["coins"], ["options", "moves", "goal"]) ?? input;
+  const coins = readCoins(root.coins, errors, readLabel);
+  const options = root.options === undefined ? null : readOptions(root.options, errors, new Map());
+  const moves = readMoves(root.moves, errors);
+  const goal = root.goal === undefined ? null : readGoal(root.goal, errors, coins);
+  if (moves?.has("grow") === true || moves?.has("grow-all") === true) {
+    errors.push({ path: "/moves", message: "grow and grow-all only beside the ways' choices" });
+  }
+  if (moves?.has("choose") === true && root.options === undefined) {
+    errors.push({ path: "/moves", message: "choose only where the scene lays options" });
+  }
+  if (goal?.coins === "fewest" && moves?.has("take") === false) {
+    errors.push({ path: "/goal/coins", message: "fewest only where the scene plays take" });
+  }
+  if (
+    coins === undefined ||
+    options === undefined ||
+    moves === undefined ||
+    goal === undefined ||
+    errors.length > 0
+  ) {
+    return { ok: false, errors };
+  }
+  return {
+    ok: true,
+    scene: {
+      things: new Map(),
+      levels: [],
+      group: null,
+      roads: null,
+      depth: 0,
+      order: "any",
+      trees: { any: rootAlone, after: rootAlone },
+      nodes: rootAlone,
+      grown: [],
+      ticks: false,
+      rules: [],
+      options,
+      grow: false,
+      growAll: false,
+      choose: moves.has("choose"),
+      take: moves.has("take"),
+      coins,
       goal,
     },
   };

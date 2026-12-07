@@ -1,0 +1,202 @@
+{
+  "description": "The lesson's Ключ: a boat of 8 and a purse of 5, 5, 2, 1, 1, 1, the tray of six; step 2 taps 5, 2 and 1 in any order, the state one JSON; the trays 5, 5 and 5, 1, 1, 1 the lesson names as mistakes; the numbers 2, 3, 4, 6 for the pen; the fewest coins 3.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "purse",
+          "look": "purse",
+          "coins": [5, 5, 2, 1, 1, 1]
+        }
+      ],
+      "goods": [
+        {
+          "id": "boat",
+          "picture": "boat",
+          "price": 8
+        }
+      ],
+      "tray": 6
+    },
+    "options": [
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      }
+    ],
+    "moves": ["take"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "good": "boat"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "purse.6"
+        },
+        "state": {
+          "taken": {
+            "purse": [1]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.3"
+        },
+        "state": {
+          "taken": {
+            "purse": [2, 1]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 2, 1]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [5]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 5]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "refused": "taken"
+      },
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "refused": "taken"
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [5]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.4"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 1]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.4"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 1, 1]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.4"
+        },
+        "state": {
+          "taken": {
+            "purse": [5, 1, 1, 1]
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": "purse.4"
+        },
+        "refused": "taken"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "take": "purse.1"
+        },
+        {
+          "take": "purse.3"
+        },
+        {
+          "take": "purse.4"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "purse": [5, 2, 1]
+        }
+      }
+    ]
+  }
+}

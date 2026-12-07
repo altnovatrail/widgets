@@ -88,11 +88,11 @@
       },
       {
         "path": "/moves/0",
-        "message": "one of grow, grow-all, choose"
+        "message": "one of grow, grow-all, choose, take"
       },
       {
         "path": "/moves/1",
-        "message": "one of grow, grow-all, choose"
+        "message": "one of grow, grow-all, choose, take"
       },
       {
         "path": "/goal/ways/ask",
