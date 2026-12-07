@@ -36,12 +36,14 @@ import {
   type Held,
   PIECE_SIZES,
   type PiecesLaid,
+  type PiecesTold,
   piecesFigures,
   piecesLayout,
   piecesOf,
   piecesParts,
   piecesRoom,
   piecesShown,
+  shownOver,
   span,
 } from "./flatPieces.js";
 import {
@@ -296,7 +298,7 @@ export function flatShown(
  * Every part of the panel in its order, with its box, its label in the interface language and what
  * it shows of the state: each cell by its name, its label what it holds — a thing's name, a tile of
  * its colour, "empty", "hole" —, its look that it is chosen, its number in a count and the piece
- * that covers it; each thing by the part a key names, its box its cell's; then the strip's parts,
+ * that covers it or that the tutor shows over it; each thing by the part a key names, its box its cell's; then the strip's parts,
  * the options' rows, the walkers and the pieces, as the panel holds them.
  */
 export function flatParts(
@@ -305,6 +307,7 @@ export function flatParts(
   l: FlatLayout,
   lang: Language,
   held: Held = HELD_NONE,
+  told?: PiecesTold,
 ): readonly StagePart[] {
   const { sheet } = scene;
   const w = flatWords(lang);
@@ -318,9 +321,11 @@ export function flatParts(
     return color === undefined ? w.empty : w.tile(colorName(color, lang));
   };
   const covered = coveredBy(scene, state, l.pieces);
+  const shown = shownOver(sheet, l.pieces, told);
   const cells = l.cells.map((box, i): StagePart => {
     const n = counted.get(i);
     const under = covered.get(i);
+    const faded = shown.get(i);
     return {
       id: cellName(sheet, i),
       label: holds(i),
@@ -328,6 +333,7 @@ export function flatParts(
         ...(i === chosen ? [w.chosen] : []),
         ...(n === undefined ? [] : [String(n)]),
         ...(under === undefined ? [] : [w.under(under)]),
+        ...(faded === undefined ? [] : [w.shownUnder(faded)]),
       ].join(", "),
       box,
     };
@@ -351,6 +357,6 @@ export function flatParts(
       ? []
       : optionsParts(offered, l.options, chosenRow(scene, state), lang)),
     ...walkerParts(sheet, walkersOf(scene, state), l.cells, l.thing, lang),
-    ...(l.pieces === null ? [] : piecesParts(scene, state, l.pieces, lang, held)),
+    ...(l.pieces === null ? [] : piecesParts(scene, state, l.pieces, lang, held, told)),
   ];
 }

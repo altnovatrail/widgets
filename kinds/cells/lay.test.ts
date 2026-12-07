@@ -564,6 +564,36 @@ describe("a part of the sheet laid over another", () => {
   });
 });
 
+describe("a piece laid over, to the solver", () => {
+  test("is no state of the scene's graph: the solver is given the state with none laid", () => {
+    expect(layOn.showing).toBe(true);
+    const scene = read(floor);
+    const start = cells.start(scene);
+    const over = play(scene, start, { piece: "c" }) as State;
+    expect(cells.graphState?.(scene, over)).toEqual(start);
+    // A figure laid stays the state's own.
+    const laid = cells.play(scene, over, { polyomino: { lay: { cells: ["B2", "C2"] } } }, at);
+    const figure = laid.ok ? laid.state : start;
+    expect(cells.graphState?.(scene, figure)).toEqual({ ...figure, laid_on: null });
+    expect(cells.graphState?.(scene, start)).toBe(start);
+  });
+
+  test("of a part, beside a sketched cut, is set back with the cut", () => {
+    const letters = { a: { letter: "A" }, b: { letter: "B" } };
+    const bar = {
+      sheet: { rows: 2, cols: 4, things: letters, holds: { A1: "a", A4: "b" } },
+      operations: { cut: { along: "line", sketch: true }, lay_on: {} },
+    };
+    const scene = read(bar);
+    const start = cells.start(scene);
+    const cut = cells.play(scene, start, { cut: { side: "v2:A" } }, at);
+    const parted = cut.ok ? cut.state : start;
+    const over = play(scene, parted, { part: "b", on: "a" }) as State;
+    expect(over.laid_on).toEqual({ part: "b", on: "a" });
+    expect(cells.graphState?.(scene, over)).toEqual(start);
+  });
+});
+
 describe("shape_fills", () => {
   const blue = { color: "blue" };
   /** A mat of 3 by 3 whose tiles leave the hole B2, B3 and C3, a corner of three. */

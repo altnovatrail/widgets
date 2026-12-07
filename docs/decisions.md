@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R168.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R169.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -3851,3 +3851,30 @@
 - the numbers counted from the square the scene gives first — a row grown to its left would write 4 under its third square.
 
 — *Consequence:* `kinds/dots/sticks.ts`; `kinds/dots/sticks.test.ts`; `kinds/dots/scene.ts`; `kinds/dots/kind.ts`; `kinds/dots/kind.test.ts`; `kinds/dots/schema.ts`; `kinds/dots/dots.schema.json`; `kinds/dots/vectors/matchsticks-lesson-key-notebook.json`; `kinds/dots/vectors/dots-sticks-tally.json`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The handles, the showings and the lesson of pieces of `cells`
+
+**R168. On the pieces of the flat panel of `cells` the tutor lays a piece over another, or over the hole, by a handle of its own, `lay_on {piece, on}`, and lays and lifts a figure and chooses an option by the handles they have; `show_answer` rings the pieces the key names round their slots, and `show_cover {piece?}` lays a piece faded on the hole in the way that covers the most, the answer's where none is named, changing no state. A piece laid over is a showing made a move: the solver answers at a state that holds one as at the same state with none, and the piece stays laid. A lesson's step lets the piece chosen go; what the tutor shows of the pieces their parts say.**
+
+- **The handle** of `lay_on` takes the form of a piece alone, `{piece, on}`, `on` left out for the hole; the form of a part of the sheet comes with the panel that lays parts.
+- **The solver** is given the state with `laid_on` set back to `null`, by `showing: true` of the operation, as a count from an end is.
+- **The answer** is read off the scene, the key's parts among the pieces; it is ringed 3 CSS px inside the piece's box of the tap, inside the ring of the piece chosen.
+- **The cover** lies on the cells the goal's witness lays a set's figures on, else where `layOver` of the layer lays the piece over the hole; it is drawn faded under a green dashed edge, the squares left over and bare ringed in red, on the hole as the scene gives it and over the figures the learner laid there.
+- **The marks of a piece** — a highlight, a lesson's part, the answer — stand round its slot and its letter, as the ring of the piece chosen and the keys' cursor do.
+- **A step** of a lesson lets the piece chosen and the arrow chosen go even where it lays the state that stood.
+- **The parts** of the pieces and of the cells a cover lies over say what the tutor shows, and the panel owes the shell word of each showing.
+
+— *Why:* spec's brief of the lesson of pieces, `draft/lesson-pieces/`, gives the solver two showings, "`show_answer` rings the piece the goal asks; `show_cover` lays it faded on the hole in the turn that fills it", and plays the fork's options by `lay_on`, "a showing made a move of the kind's state", whose look the panel already lays. The tutor's hand on the same move is a handle of the move's own name, as every operation has; the form of a part is left out because the panel does not lay parts yet, and a handle whose move nothing draws would tell the tutor of a lay nobody saw. A piece laid over changes nothing a goal reads and the search tries none, so the state the scene's graph holds in its place is the same with none laid: without that the fork's options had no outcome and every solver's showing after a lay was refused `no-graph`. The piece stays laid while the solver's path leads on, because the path is a move of the figures, and the lay is what the learner is looking at. `show_cover` takes a piece named because the lesson's hints of steps 2 and 3 — "lay each in your mind on the hole" — and Шкатулка ask the tutor to try a wrong piece, and the same faded lay with its rings is what tells B's square sticking out from C filling the hole; with none named it is the brief's showing of the answer. A pair of a set fills the hole only together, so each figure lies where the witness lays it, not where it alone covers the most, and a pair the witness does not lay is not shown. The cover lies over the learner's figures because a tutor shows it while they lie wrong, and under them it would hide where. The cover is drawn green and dashed, apart from the state's `laid_on`, faded with a dashed edge in the figure's colour, so that a tutor's lay in the mind never reads as the learner's move. The answer's ring stands round the slot, not round the squares, because a turn moves the squares within the slot and the ring of a showing must not follow the learner's taps; a highlight there for the same reason. A step that lays the state that stood changes no version, so the panel looks at the step itself, as the panel of `logic` does, or the fourth step's first tap would turn the piece chosen on the third. The parts say the showings because a tutor reading the parts after its own showing, and a learner hearing the panel, would otherwise get the state alone where the screen shows the answer.
+
+— *Rejected:*
+- the handle taking both forms, a piece and a part — a move of parts that the panel lays nowhere, told to the tutor as done;
+- the solver refusing at a piece laid over until undo — the fork's options have no outcome, and a tutor's hint after a lay is refused;
+- the piece laid over taken away when the solver's path is shown — the learner's lay lost to a showing;
+- `show_cover` with no argument alone — no way for the tutor to show why a wrong piece does not fit;
+- a set's pair laid each where it alone covers the most — two pieces over the same squares;
+- the cover drawn as the state's `laid_on` is — the tutor's showing and the learner's move one look;
+- the answer and a highlight round the piece's squares — a ring that moves with each turn of the piece;
+- the piece chosen kept across a lesson's step with the same state — a tap on the next step plays by the choice of the one before;
+- the parts saying the state alone while a showing stands — what the screen shows and what the parts tell differ.
+
+— *Consequence:* `kinds/cells/lay.ts`; `kinds/cells/lay.test.ts`; `kinds/cells/cells.handles.json`; `drawing/cells/handles.ts`; `drawing/cells/flatCover.ts`; `drawing/cells/flatShowing.ts`; `drawing/cells/flatPieces.ts`; `drawing/cells/flat.ts`; `drawing/cells/flatDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/sample.ts`; `drawing/cells/play.engines.ts`; their tests, `drawing/cells/flatCover.test.ts` and `drawing/cells/handles.test.ts`; `template/cells-pieces.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

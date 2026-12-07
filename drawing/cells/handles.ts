@@ -2,7 +2,8 @@
 // lesson's fork plays it, and the tap on a task's option; the solver's showings at the state now —
 // the best path, each move's outcome, the distance and the graph's layers —; and the way and the
 // answer of a goal read off the scene with no search, on a sheet seen flat, the way of an option's
-// strip tried among them; all of the class solve. And the switches
+// strip tried among them, and of a scene of pieces the pieces of the answer and a piece laid faded
+// over the hole; all of the class solve. And the switches
 // of the drawing and the eye's turn, of the class show, from the module of show handles. A new
 // operation of the registry comes with its handle here and in the file of handles, once the drawing
 // plays it: until then it stands in `UNDRAWN` of sample.ts, or, where the flat panel plays it by a
@@ -12,6 +13,7 @@ import type { Move } from "../../kinds/cells/kind.js";
 import { OPTION } from "../../kinds/cells/options.js";
 import type { Arguments } from "../../shell/widget.js";
 import { moveHandle, sceneHandle, solverHandle } from "../handles.js";
+import { pieceShown } from "./flatCover.js";
 import { type Placed, placeShown } from "./flatShowing.js";
 import { type CellsHandle, showNames, spec, turnCamera } from "./show.js";
 import type { Shown } from "./showing.js";
@@ -22,7 +24,11 @@ const showing = (name: string, shown: Shown): CellsHandle => solverHandle(spec(n
 // A showing of the scene's goal, which reaches no solver: the goal's own reading holds it. The way
 // takes the option whose strip to try, on a task's options.
 const placed = (name: string, shown: Placed): CellsHandle =>
-  sceneHandle(spec(name), (scene, args) => placeShown(scene, shown, args.option));
+  sceneHandle(spec(name), (scene, args) => {
+    // The answer of a scene of pieces is its pieces, which no cell holds, where its key names one.
+    const pieces = shown === "answer" ? pieceShown(scene, "answer") : "no-position";
+    return typeof pieces === "string" ? placeShown(scene, shown, args.option) : pieces;
+  });
 
 // A move of an operation whose move is its arguments as they are.
 const as = (operation: string) => (args: Arguments) => ({ [operation]: args }) as Move;
@@ -40,6 +46,7 @@ export const cellsHandles: readonly CellsHandle[] = [
   move("cut", as("cut")),
   move("choose", as("choose")),
   move("count_from", as("count_from")),
+  move("lay_on", as("lay_on")),
   move("rectangle", as("rectangle")),
   move("polyomino_lay", (args) => ({
     polyomino: { lay: args as { readonly [name: string]: Json } },
@@ -60,6 +67,7 @@ export const cellsHandles: readonly CellsHandle[] = [
   showing("show_graph", "graph"),
   placed("show_way", "way"),
   placed("show_answer", "answer"),
+  sceneHandle(spec("show_cover"), (scene, args) => pieceShown(scene, "cover", args.piece)),
   showNames,
   turnCamera,
 ];

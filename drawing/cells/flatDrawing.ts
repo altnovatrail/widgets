@@ -49,6 +49,8 @@ export class FlatDrawing
   #held: Held = HELD_NONE;
   /** Whether each cell's name is written in it, until clear. */
   #names = false;
+  /** The lesson's step, with the fork's option it played, that the view last shown laid. */
+  #step: string | undefined;
   /** The solver's lines, said under the panel, where a lesson's step or the tutor asks them. */
   readonly #lines: HTMLElement;
   readonly #layer = layerKeeper<State>();
@@ -69,8 +71,15 @@ export class FlatDrawing
     this.shows({ solver: { answers, shows: new Set([shown]) } }, version);
   }
 
+  // What the tutor shows of the pieces their parts say, so the shell is owed word of each showing.
+  override shows(showing: FlatShowing, version: number): void {
+    if (version === this.view?.version) this.owed = true;
+    super.shows(showing, version);
+  }
+
   override clear(): void {
     this.#names = false;
+    this.owed = true;
     super.clear();
   }
 
@@ -84,7 +93,7 @@ export class FlatDrawing
   }
 
   protected shown(view: Seen, l: FlatLayout): readonly StagePart[] {
-    return flatParts(view.scene, view.state, l, this.lang, this.#held);
+    return flatParts(view.scene, view.state, l, this.lang, this.#held, this.showing(view));
   }
 
   protected reach(view: Seen, l: FlatLayout): readonly string[] {
@@ -92,12 +101,16 @@ export class FlatDrawing
   }
 
   // Every new state — the tap that filled the arrow or laid the piece, an undo, the tutor's move
-  // — lets the arrow and the piece chosen go, and so does a new scene, whose pieces lie again as it
-  // draws them.
+  // — lets the arrow and the piece chosen go, and so does a lesson's step, which may lay the state
+  // that stood with no new version, and a new scene, whose pieces lie again as it draws them.
   protected turned(scene: boolean, state: boolean): void {
-    if (state) this.#arrow = null;
+    const lesson = this.view?.lesson;
+    const step = lesson === undefined ? "" : `${lesson.step}:${lesson.option ?? ""}`;
+    const stepped = this.#step !== undefined && step !== this.#step;
+    this.#step = step;
+    if (state || stepped) this.#arrow = null;
     if (scene) this.#held = HELD_NONE;
-    else if (state) this.#held = { ...this.#held, piece: null };
+    else if (state || stepped) this.#held = { ...this.#held, piece: null };
   }
 
   // The labels and the caption are the interface's; the boxes stay where they were.

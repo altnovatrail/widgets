@@ -51,7 +51,7 @@ export const SAMPLE: readonly string[] = [
   "paths-robot-frame-three-times.json",
   "perimeter-grid-56-d2-1.json",
   "pieces-corner-tiles-rug.json",
-  "pieces-four-squares-own-shape.json",
+  "pieces-fork.json",
   "pieces-hole.json",
   "pieces-key.json",
   "pieces-riddle.json",
@@ -87,7 +87,7 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  */
 export const UNDRAWN: readonly string[] = [
   ...["tangram", "card", "overlay", "pile"],
-  ...["fill", "candidates", "lay_on"],
+  ...["fill", "candidates"],
 ];
 export const UNDRAWN_MEMBERS: readonly string[] = [
   "quarter_colors",
@@ -103,12 +103,13 @@ interface Laid {
 
 /**
  * What the flat panel lays and the table does not: the operations it plays — by a tap, or, a count
- * from an end, which no tap makes, by its handle alone, as a lesson's fork plays it —, and the
- * members of the sheet beyond those both lay. A scene seen flat is drawn where it allows and names
- * nothing but these and what both lay; a scene on the table, where it has none of them.
+ * from an end and a piece laid over another, which no tap makes, by its handle alone, as a lesson's
+ * fork plays them —, and the members of the sheet beyond those both lay. A scene seen flat is
+ * drawn where it allows and names nothing but these and what both lay; a scene on the table, where
+ * it has none of them.
  */
 export const FLAT_ALONE: Laid = {
-  operations: ["choose", "strip", "count_from"],
+  operations: ["choose", "strip", "count_from", "lay_on"],
   members: ["things", "holds"],
 };
 
@@ -242,6 +243,13 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
       painted(sheet.marks) &&
       // A cell's tap is one move: beside a choice or a step it lays no piece.
       !(operations.includes("polyomino") && operations.some((name) => CELL_TAPS.includes(name))) &&
+      // A piece is laid over another where the scene gives pieces; the parts of its own sheet,
+      // laid where it gives none, the panel does not lay yet.
+      !(
+        operations.includes("lay_on") &&
+        !operations.includes("polyomino") &&
+        options === undefined
+      ) &&
       (options === undefined || optionsLaid(options, operations))
     );
   }

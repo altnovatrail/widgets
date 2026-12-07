@@ -169,13 +169,14 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * panel a cell that holds a thing tapped to choose it, the cell the piece steps to, the row of an
  * option, ▶ tapped for the strip's next arrow, an empty arrow of the strip tapped and then an
  * arrow of Pip's box to put it there, and a figure laid by taps on its piece and on a cell, and
- * lifted by a tap on one of its cells. A count from an end no gesture makes — a lesson's fork
- * plays it by its option, the tutor by its handle —, so it is the handle's call.
+ * lifted by a tap on one of its cells. A count from an end and a piece laid over another no gesture
+ * makes — a lesson's fork plays them by its option, the tutor by their handles —, so each is its
+ * handle's call.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];
   const inner = move[op] as Record<string, unknown>;
-  if (op === "count_from") return byHandle(page, "count_from", inner);
+  if (op === "count_from" || op === "lay_on") return byHandle(page, op, inner);
   const at = await partsOf(page);
   // A tap on an option names it by its ID alone.
   if (op === OPTION) return click(page, at.get(optionPart(String(move[op]))));

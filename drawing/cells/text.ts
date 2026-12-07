@@ -374,6 +374,10 @@ const flat = {
     over: "turned over",
     laid: "on the board",
     laidOn: (letter: string) => (letter === "" ? "laid over the hole" : `laid over ${letter}`),
+    answer: "the answer",
+    shownOn: "shown over the hole",
+    shownUnder: (letter: string) =>
+      letter === "" ? "a piece shown over it" : `the piece ${letter} shown over it`,
     pieces: (n: number, board: boolean) =>
       `${n} ${n === 1 ? "piece" : "pieces"}${board ? " under it" : ", each drawn apart"}.`,
     pieceHow: (turns: boolean) =>
@@ -416,6 +420,10 @@ const flat = {
     over: "перевёрнута",
     laid: "на доске",
     laidOn: (letter: string) => (letter === "" ? "наложена на дыру" : `наложена на ${letter}`),
+    answer: "ответ",
+    shownOn: "показана на дыре",
+    shownUnder: (letter: string) =>
+      letter === "" ? "на ней показана фигура" : `на ней показана фигура ${letter}`,
     pieces: (n: number, board: boolean) =>
       `${n} ${counted(n, "фигура", "фигуры", "фигур")}${board ? " под ним" : ", каждая отдельно"}.`,
     pieceHow: (turns: boolean) =>

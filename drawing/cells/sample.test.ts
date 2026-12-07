@@ -149,8 +149,11 @@ describe("what a vector draws", () => {
     expect(board({}, { polyomino: { cells: 2 }, strip: { from: "A1", arrows: ["right"] } })).toBe(
       true,
     );
-    // A piece laid over waits for its handle.
-    expect(board({}, { polyomino: { cells: 2 }, lay_on: {} })).toBe(false);
+    // A piece laid over another is laid, and played by its handle; the parts of the sheet itself,
+    // laid over one another where the scene gives no piece, are not laid yet.
+    expect(board({}, { polyomino: { cells: 2 }, lay_on: {} })).toBe(true);
+    expect(board({}, { cut: {}, lay_on: {} })).toBe(false);
+    expect(board({}, { lay_on: {} })).toBe(false);
     // Options are laid too where each gives the polyomino one shape and nothing else, beside a
     // scene that allows nothing of its own.
     const figure = (id: string, shapes: unknown = [["A1", "A2"]]) => ({

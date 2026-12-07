@@ -10,7 +10,7 @@
 // there, the squares left over and left bare ringed.
 
 import type { Move, Scene } from "../../kinds/cells/kind.js";
-import { LAY_ON, type LayOn, laidOn, laidOver } from "../../kinds/cells/lay.js";
+import { LAY_ON, type Lay, type LayOn, laidOn, laidOver } from "../../kinds/cells/lay.js";
 import { OPTION, optionPart } from "../../kinds/cells/options.js";
 import {
   bareCells,
@@ -465,12 +465,51 @@ function laidOnOf(
   return piece < 0 || on === -1 ? undefined : { piece, on, options };
 }
 
+/** A piece the tutor shows faded over the hole: its part, and how it lies on the sheet's grid. */
+export interface Covered extends Lay {
+  readonly part: string;
+}
+
+/**
+ * What the tutor shows of the pieces, which their parts and the cells under them say: the pieces
+ * of the answer, by their parts, and those laid faded over the hole.
+ */
+export interface PiecesTold {
+  readonly pieces?: readonly string[];
+  readonly cover?: readonly Covered[];
+}
+
 /** How far the ring of a square left over or left bare stands in from the square's sides. */
 export const LEFT = { inset: 3, r: 4 } as const;
 
 /**
- * A piece laid over, as the state has it: faded on the squares it lies on, in the way that covers
- * the most, the squares it leaves over and those it leaves bare each ringed. Over another piece it
+ * A piece laid over squares, of a look: faded on the squares it lies on, the squares it leaves over
+ * and those it leaves bare each ringed, on a grid whose corner is given.
+ */
+export function overFigures(
+  look: { readonly piece: string; readonly ring: string },
+  lay: Lay,
+  corner: Point,
+  side: number,
+): readonly Drawn[] {
+  const ring = ([r, c]: Square): Drawn =>
+    rect(
+      look.ring,
+      corner.x + c * side + LEFT.inset,
+      corner.y + r * side + LEFT.inset,
+      side - 2 * LEFT.inset,
+      side - 2 * LEFT.inset,
+      LEFT.r,
+    );
+  return [
+    ...squaresFigures(look.piece, lay.squares, corner, side),
+    ...lay.over.map(ring),
+    ...lay.bare.map(ring),
+  ];
+}
+
+/**
+ * A piece laid over, as the state has it, in the way that covers the most. Over another piece it
  * lies on that piece's own grid in its slot, where that piece is drawn as the scene draws it; over
  * the hole, on the board, and nowhere where the panel lays no board.
  */
@@ -488,20 +527,7 @@ function laidOverFigures(
   const corner =
     under === undefined ? board : cornerIn(under.slot, under.piece.ways[0] ?? [], laid.side);
   if (corner === null) return [];
-  const ring = ([r, c]: Square): Drawn =>
-    rect(
-      "flat-left",
-      corner.x + c * laid.side + LEFT.inset,
-      corner.y + r * laid.side + LEFT.inset,
-      laid.side - 2 * LEFT.inset,
-      laid.side - 2 * LEFT.inset,
-      LEFT.r,
-    );
-  return [
-    ...squaresFigures("flat-over", over.squares, corner, laid.side),
-    ...over.over.map(ring),
-    ...over.bare.map(ring),
-  ];
+  return overFigures({ piece: "flat-over", ring: "flat-left" }, over, corner, laid.side);
 }
 
 /** The cell of a figure nearest the middle of its cells, the first in reading order of several. */
@@ -603,10 +629,33 @@ export function coveredBy(
 }
 
 /**
+ * The letter of the piece the tutor shows faded over each cell of the board, by the cell's index:
+ * a square of the cover that lies on the sheet.
+ */
+export function shownOver(
+  sheet: Sheet,
+  laid: PiecesLaid | null,
+  told: PiecesTold | undefined,
+): ReadonlyMap<number, string> {
+  const letter = (part: string): string =>
+    laid?.slots.find(({ piece }) => piece.part === part)?.piece.letter ?? "";
+  return new Map(
+    (told?.cover ?? []).flatMap(({ part, squares }) =>
+      squares.flatMap(([r, c]) =>
+        r < 0 || r >= sheet.rows || c < 0 || c >= sheet.cols
+          ? []
+          : [[r * sheet.cols + c, letter(part)] as const],
+      ),
+    ),
+  );
+}
+
+/**
  * The pieces' parts, in their order: each by the part a key names, its box the box round its
  * squares as they are drawn in its slot, which follows its turn there; its label its letter and
  * how many squares it has; its look that it is chosen, how it is turned, that it lies on the
- * board, and what it is laid over.
+ * board, what it is laid over, and what the tutor shows of it: that it is the answer, or that it
+ * is shown over the hole.
  */
 export function piecesParts(
   scene: Scene,
@@ -614,6 +663,7 @@ export function piecesParts(
   laid: PiecesLaid,
   lang: Language,
   held: Held = HELD_NONE,
+  told?: PiecesTold,
 ): readonly StagePart[] {
   const w = flatWords(lang);
   const pieces = piecesIn(laid);
@@ -635,6 +685,8 @@ export function piecesParts(
         ...turnSaid(piece, kept, lang),
         ...(gone(pieces, at, figures) ? [w.laid] : []),
         ...over,
+        ...(told?.pieces?.includes(piece.part) === true ? [w.answer] : []),
+        ...(told?.cover?.some((c) => c.part === piece.part) === true ? [w.shownOn] : []),
       ].join(", "),
       box: boxOf(way, cornerIn(slot, way, laid.side), laid.side),
     };

@@ -276,6 +276,31 @@
       "class": "solve"
     },
     {
+      "name": "lay_on",
+      "description": "Lay a piece of the scene over another piece, or over the hole of the board, as a lesson's fork does with its option: the piece lies faded in the way that covers the most, turned by quarters only, and each square left over and each left bare is ringed. It answers nothing: the piece is shown, and which piece is asked stays the learner's to find; another lay takes its place. Only where the scene allows it and gives pieces, a set's figures or a task's options; refused on an ID no piece has, and over the hole of a sheet that has none. The learner can undo it.",
+      "inputSchema": {
+        "description": "The piece laid, and the piece it is laid over.",
+        "type": "object",
+        "properties": {
+          "piece": {
+            "description": "The piece laid, by its ID: a figure of the set, as its part figure-<id> names it, or an option, as option-<id>.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "on": {
+            "description": "The piece it is laid over, by its ID; left out, the hole of the board.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["piece"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "rectangle",
       "description": "Draw a rectangle along the lines of the grid by two cells at its opposite corners, in either order, as the learner would; it takes the place of the rectangle drawn before. Only where the scene allows a rectangle; refused where it would go over a hole. The learner can undo it.",
       "inputSchema": {
@@ -415,7 +440,7 @@
     },
     {
       "name": "option",
-      "description": "Choose an option of the task, as the learner's tap on its row does, the answer to which of the options leads to the goal: the row chosen is ringed, another takes its place, and the option chosen again is let go. It plays no option's strip: show_way tries one. Only where the scene has options; refused on an ID no option has. The learner can undo it.",
+      "description": "Choose an option of the task, as the learner's tap on its row or on its piece does, the answer to which of the options leads to the goal: the row or the piece chosen is ringed, another takes its place, and the option chosen again is let go. It plays no option's strip: show_way tries one. Only where the scene has options; refused on an ID no option has. The learner can undo it.",
       "inputSchema": {
         "description": "The option to choose.",
         "type": "object",
@@ -492,10 +517,28 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal that asks where a strip's figure lands, in the cell it lands on; on a task's options of strips, round the row of the option that leads to the goal. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies and no strip's end, where the count is none, and on a sheet that lies on the table.",
+      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal that asks where a strip's figure lands, in the cell it lands on; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, its slot and its letter. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_cover",
+      "description": "Show on a sheet seen from above a piece of the scene laid faded on the hole of the board, in the way that covers the most, turned as the scene lets it: the piece named, tried as the learner would lay it in the mind, each square it leaves over and each it leaves bare ringed in red; or, with none named, each piece of the answer in the way that fills the hole. It changes no state and lays nothing, and stays until clear, your next reply or the next move. Refused where the scene lays no pieces, on an ID no piece has, where the board has no hole or none is laid, and with none named where the scene has no goal or its answer is no piece.",
+      "inputSchema": {
+        "description": "The piece to lay over the hole; nothing else.",
+        "type": "object",
+        "properties": {
+          "piece": {
+            "description": "The piece's ID, a figure of the set or an option, as its part figure-<id> or option-<id> names it; left out, each piece of the answer.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
         "unevaluatedProperties": false
       },
       "class": "solve"

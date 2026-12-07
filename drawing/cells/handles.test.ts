@@ -12,6 +12,7 @@ import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/cells/cells.handles.json" with { type: "json" };
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import { OPTION } from "../../kinds/cells/options.ts";
+import type { Square } from "../../kinds/cells/polyomino.ts";
 import { registry } from "../../kinds/cells/registry.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
 import { Handles } from "../../shell/handles.ts";
@@ -205,6 +206,7 @@ describe("the handles of cells through the shell", () => {
       paper_punch: { cell: "A1" },
       choose: { cell: "A1" },
       count_from: { end: "left" },
+      lay_on: { piece: "a" },
       strip_fill: { at: 1, arrow: "up" },
       option: { id: "a" },
       turn_camera: { place: "above" },
@@ -367,6 +369,110 @@ describe("the handles of cells through the shell", () => {
     expect(answers.distance).toBe(5);
     expect(answers.best.map((stage) => stage.move)).toHaveLength(5);
     expect(answers.best[0]?.move).toEqual({ step: { to: "B1" } });
+  });
+
+  test("lay a piece over another or over the hole by its handle, and answer at that state as with none laid", async () => {
+    const cases = await opened({ scene: vector("lay-on-cases.json").scene as unknown as Json });
+    expect(await cases.call("lay_on", { piece: "b" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { laid_on: { piece: "b" } },
+    });
+    expect(await cases.call("lay_on", { piece: "c", on: "b" }, 1)).toMatchObject({
+      outcome: "done",
+      state: { laid_on: { piece: "c", on: "b" } },
+    });
+    expect(await cases.call("lay_on", { piece: "z" }, 2)).toMatchObject({
+      outcome: "refused",
+      reason: "not-a-piece",
+    });
+    // The parts of a sheet are laid by another form, which the handle does not take yet.
+    expect(await cases.call("lay_on", { part: "a", on: "b" }, 2)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    // The piece laid over is no state of the graph: the solver answers as with none laid.
+    expect(await cases.call("show_best_path", {}, 2)).toMatchObject({ outcome: "done" });
+    const answers = cases.stand().solved[0]?.answers as Answers<State, Move>;
+    expect(answers.distance).toBe(1);
+    expect(answers.best.map((stage) => stage.move)).toEqual([
+      { polyomino: { lay: { cells: ["B2", "C2", "C3", "C4"] } } },
+    ]);
+    // Its states are the graph's, as the scene starts the piece laid over.
+    expect(answers.best[0]?.state).toMatchObject({ laid_on: null });
+    const fork = await opened({ scene: vector("pieces-fork.json").scene as unknown as Json });
+    expect(await fork.call("lay_on", { piece: "d", on: "a" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { laid_on: { piece: "d", on: "a" } },
+    });
+    expect(await fork.call("show_distance", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(fork.stand().solved[0]?.answers.distance).toBe(1);
+  });
+
+  test("ring the pieces of the answer and lay a piece faded over the hole, read off the scene", async () => {
+    const shown = async (name: string, handle: string, args: Json = {}) => {
+      const widget = await opened({ scene: vector(name).scene as unknown as Json });
+      const answer = await widget.call(handle, args, 0);
+      return answer.outcome === "done" ? widget.stand().shown[0]?.showing : answer.reason;
+    };
+    // The key's set: C, which fills the hole B2, C2, C3 and C4, by the goal's witness; B tried
+    // there leaves a square over and one bare.
+    const hole: Square[] = [
+      [1, 1],
+      [2, 1],
+      [2, 2],
+      [2, 3],
+    ];
+    expect(await shown("pieces-key.json", "show_answer")).toEqual({ pieces: ["figure-c"] });
+    expect(await shown("pieces-key.json", "show_cover")).toEqual({
+      cover: [{ part: "figure-c", squares: hole, over: [], bare: [] }],
+    });
+    const b = (await shown("pieces-key.json", "show_cover", { piece: "b" })) as FlatShowing;
+    expect(b.cover?.map((c) => [c.part, c.over.length, c.bare.length])).toEqual([
+      ["figure-b", 1, 1],
+    ]);
+    expect(await shown("pieces-key.json", "show_cover", { piece: "z" })).toBe("not-a-piece");
+    expect(await shown("pieces-key.json", "show_cover", { piece: "B" })).toBe("bad-arguments");
+    // The riddle's options: B, turned half round, fills the corner; A leaves one over, one bare.
+    expect(await shown("pieces-riddle.json", "show_answer")).toEqual({ pieces: ["option-b"] });
+    const fills = (await shown("pieces-riddle.json", "show_cover")) as FlatShowing;
+    expect(fills.cover?.map((c) => [c.part, c.squares, c.over, c.bare])).toEqual([
+      [
+        "option-b",
+        [
+          [1, 1],
+          [1, 2],
+          [2, 2],
+        ],
+        [],
+        [],
+      ],
+    ]);
+    const a = (await shown("pieces-riddle.json", "show_cover", { piece: "a" })) as FlatShowing;
+    expect(a.cover?.map((c) => [c.over.length, c.bare.length])).toEqual([[1, 1]]);
+    // A pair of the set lies where the witness lays each.
+    const pair = (await shown("pieces-box-lid-pair.json", "show_cover")) as FlatShowing;
+    expect(pair.cover?.map((c) => [c.part, c.squares.length])).toEqual([
+      ["figure-c", 4],
+      ["figure-e", 2],
+    ]);
+    // The fork's pieces lie with no board: its answer is the odd piece, and nothing is laid over
+    // a hole.
+    expect(await shown("pieces-fork.json", "show_answer")).toEqual({ pieces: ["option-d"] });
+    expect(await shown("pieces-fork.json", "show_cover")).toBe("no-hole");
+    // A count of shapes names no piece; a scene with no pieces, or on the table, shows none.
+    expect(await shown("pieces-corner-tiles-rug.json", "show_answer")).toBe("no-position");
+    expect(await shown("pieces-corner-tiles-rug.json", "show_cover")).toBe("no-position");
+    expect(await shown("pieces-corner-tiles-rug.json", "show_cover", { piece: "a" })).toBe(
+      "not-a-piece",
+    );
+    expect(await shown("paths-riddle.json", "show_cover")).toBe("no-position");
+    const table = written("pieces-picture-t-gap");
+    const onTable = await opened({ scene: table as Json });
+    expect(await onTable.call("show_cover", {}, 0)).toMatchObject({ reason: "not-seen-flat" });
+    const { goal: _, ...open } = vector("pieces-key.json").scene as unknown as Record<string, Json>;
+    const loose = await opened({ scene: open });
+    expect(await loose.call("show_answer", {}, 0)).toMatchObject({ reason: "no-goal" });
+    expect(await loose.call("show_cover", { piece: "c" }, 0)).toMatchObject({ outcome: "done" });
   });
 
   test("show the solver's answers at a state that shows a count, as at the state without it", async () => {

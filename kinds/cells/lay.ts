@@ -295,6 +295,9 @@ export const layOn: Operation<LayOn> = {
     },
   },
   flat: true,
+  // The solver answers at a state with a piece laid over as at the same state with none, its
+  // states holding none; the state itself keeps the piece laid.
+  showing: true,
 
   // The pieces are the scene's, which the kind binds once the scene has read.
   read(value, sheet, path, errors) {

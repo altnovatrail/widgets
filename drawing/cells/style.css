@@ -427,7 +427,8 @@ body {
    squares are counted, the figure's edge over them; the letter under a slot and on a figure laid;
    the outline a set's piece leaves in its slot while it lies on the board; a piece laid over
    another or over the hole, faded, its edge dashed, and the ring of a square it leaves over or
-   leaves bare. */
+   leaves bare; and a piece the tutor lays over the hole, faded as well, its dashed edge in the
+   green of the solver's answer. */
 .flat-tile {
   stroke: var(--flat-cell);
   stroke-width: 1px;
@@ -446,18 +447,21 @@ body {
   fill: var(--yellow);
 }
 .flat-piece,
-.flat-over {
+.flat-over,
+.flat-cover {
   fill: var(--figure);
   stroke: var(--figure-edge);
   stroke-width: 1px;
   stroke-opacity: 0.45;
   pointer-events: none;
 }
-.flat-over {
+.flat-over,
+.flat-cover {
   fill-opacity: 0.55;
 }
 .flat-piece-edge,
 .flat-over-edge,
+.flat-cover-edge,
 .flat-piece-gone {
   fill: none;
   stroke: var(--figure-edge);
@@ -465,8 +469,13 @@ body {
   stroke-linecap: square;
   pointer-events: none;
 }
-.flat-over-edge {
+.flat-over-edge,
+.flat-cover-edge {
   stroke-dasharray: 5 4;
+}
+.flat-cover-edge {
+  stroke: var(--green);
+  stroke-width: 3px;
 }
 .flat-piece-gone {
   stroke: var(--track);

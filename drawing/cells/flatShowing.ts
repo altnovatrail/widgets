@@ -4,7 +4,8 @@
 // strips the way of the one named, tried off the goal's witness and never played, and the row of
 // the one that is the answer —, the parts a move acts on, by which the solver's best
 // path is numbered and each move's outcome marked, the tutor's highlights and a lesson's parts,
-// outlined, a run of cells in a row or a column as one, the cells' names, and the solver's lines
+// outlined, a run of cells in a row or a column as one, a piece round its slot, the cells' names,
+// the pieces of the answer ringed and a piece laid faded over the hole, and the solver's lines
 // under the panel. Every mark lies inside its part or on its sides, and none changes a box.
 import { isObject } from "../../cores/json.js";
 import { graphState, type Move, type Scene } from "../../kinds/cells/kind.js";
@@ -20,7 +21,9 @@ import type { StagePart } from "../panel.js";
 import { allMarks, barLines, type Mark, type Shown, type Tutor } from "../solver.js";
 import { FLAT_SIZES, type FlatLayout } from "./flat.js";
 import { cornerPill, pillFigures, pillHolds } from "./flatCount.js";
+import { coverFigures, slotBox } from "./flatCover.js";
 import { optionStrips, ROW_PAD } from "./flatOptions.js";
+import { type PiecesTold, piecesOf } from "./flatPieces.js";
 import { arrowPart, BOX_PART, boxArrowPart, PLAY_PART } from "./flatStrip.js";
 import { type Language, text } from "./text.js";
 
@@ -40,10 +43,11 @@ export interface Tried {
 /**
  * What the flat panel keeps of the tutor's showings at a version: the cells of the way of a goal,
  * numbered in turn from 1, and, where the way is that of an option's strip, the option tried; the
- * cells of the goal's answer, or the option that is the answer; and the solver's answers with the
- * showings asked of them.
+ * cells of the goal's answer, or the option that is the answer; the pieces of the answer, by their
+ * parts, and the pieces laid faded over the hole; and the solver's answers with the showings asked
+ * of them.
  */
-export interface FlatShowing {
+export interface FlatShowing extends PiecesTold {
   readonly way?: readonly number[];
   readonly tried?: Tried;
   readonly answer?: readonly number[];
@@ -163,14 +167,20 @@ export function joined(earlier: FlatShowing, showing: FlatShowing): FlatShowing 
 /**
  * The parts a move acts on, on the flat panel: the cell chosen or stepped to, ▶ for the strip's
  * next arrow, for an arrow put its place on the strip and the arrow of Pip's box, the row of the
- * option tapped, and the cells a figure is laid on or the cell it is lifted from; a count from an
- * end acts on no part.
+ * option tapped, the cells a figure is laid on or the cell it is lifted from, and the piece laid
+ * over another and that piece; a count from an end acts on no part.
  */
 export function moveParts(scene: Scene, move: Move): readonly string[] {
   const [name] = Object.keys(move);
   const held = (move as Record<string, unknown>)[name as string];
   if (name === OPTION) return typeof held === "string" ? [optionPart(held)] : [];
   const inner = (held ?? {}) as Record<string, unknown>;
+  if (name === "lay_on") {
+    const pieces = piecesOf(scene)?.pieces ?? [];
+    return [inner.piece, inner.on].flatMap((id) =>
+      pieces.flatMap((piece) => (piece.id !== undefined && piece.id === id ? [piece.part] : [])),
+    );
+  }
   if (name === "strip") {
     const fill = inner.fill as { readonly at?: unknown; readonly arrow?: unknown } | undefined;
     if (fill === undefined) return [PLAY_PART];
@@ -309,10 +319,12 @@ function cellsOf(scene: Scene, id: string): readonly number[] {
  * outcomes and best path, each a ring inside its cell, the path's with the places of its moves on a
  * pill, under the way's number where the cell carries one; the way of a goal, a ring inside each
  * cell with the numbers of the steps that reach it, the cell an option's strip ends on off the
- * goal in the ring of a stop, and the goal's answer, a ring inside its cells. Over what the state lays, the
- * same marks on the strip's parts, ▶, Pip's box and the options' rows, whose own figures would
- * hide them: an outline on the part's box, Pip's box a little out, the solver's rings, and the row
- * of the option tried and of the option that is the answer, ringed as the way and the answer are.
+ * goal in the ring of a stop, and the goal's answer, a ring inside its cells. Over what the state
+ * lays, a piece the tutor lays faded over the hole, over the figures laid there; and the same marks
+ * on the strip's parts, ▶, Pip's box, the options' rows and the pieces, whose own figures would hide them: an outline on the
+ * part's box, Pip's box a little out, a piece's on its slot and its letter, the solver's rings, the
+ * row of the option tried and of the option that is the answer, ringed as the way and the answer
+ * are, and a piece of the answer, ringed round its slot and its letter.
  */
 export function shownFigures(
   scene: Scene,
@@ -353,7 +365,8 @@ export function shownFigures(
       }
     }
     for (const id of ids) {
-      const box = boxes.get(id);
+      // A piece is marked round its slot and its letter, which a turn does not move.
+      const box = slotBox(l, id) ?? boxes.get(id);
       if (box === undefined || cellsOf(scene, id).length > 0) continue;
       over.push(
         outline(`mark ${kind}`, grown(box, id === BOX_PART ? OUTLINE.box : 0, l), OUTLINE.r),
@@ -406,7 +419,13 @@ export function shownFigures(
     const row = id === undefined ? undefined : boxes.get(optionPart(id));
     if (row !== undefined) over.push(outline(look, inside(row, SHOWN.row), SHOWN.r));
   }
-  return { under: [...names, ...outlines, ...rings], over };
+  for (const part of asked.showing?.pieces ?? []) {
+    const slot = slotBox(l, part);
+    if (slot !== undefined) over.push(outline("mark answer", inside(slot, SHOWN.row), SHOWN.r));
+  }
+  // A piece laid faded over the hole lies over the figures the learner laid there.
+  const cover = coverFigures(asked.showing?.cover ?? [], l);
+  return { under: [...names, ...outlines, ...rings], over: [...cover, ...over] };
 }
 
 /**
