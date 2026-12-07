@@ -1,0 +1,143 @@
+// What a state shows on the panel of dots: the pieces shaded, the copies kept with the height the
+// panel then asks, each part's look in both languages; a state from outside read as the kind reads
+// it; and, on every scene vector of lines and paper and every state its sequences reach, every
+// part within the panel at the height asked, each ID once, each outline the protocol's.
+import { describe, expect, test } from "vitest";
+import type { State } from "../../kinds/dots/kind.ts";
+import { layout } from "./layout.ts";
+import { heldOf, shownParts, stateLaid } from "./showing.ts";
+import { expectOutlines, named, PANEL, vectors, WIDTHS, within } from "./vectors.fixture.ts";
+
+describe("the lesson's key with its copies", () => {
+  const scene = named("dots-lesson-key-copies");
+  const l = layout(scene, PANEL);
+  const shown = (state: State, lang: "en" | "ru" = "en") => {
+    const held = heldOf(scene, state);
+    const laid = stateLaid(l, held);
+    return { held, laid, parts: shownParts(l, held, laid, lang) };
+  };
+
+  test("at its start shades nothing and lays the empty copy alone", () => {
+    const { laid, parts } = shown({ picked: [], kept: [], chosen: null });
+    expect(laid.shaded).toEqual([]);
+    expect(laid.copies?.places.map((place) => place.id)).toEqual(["copy-new"]);
+    expect(laid.height).toBe(l.height);
+    expect(parts.slice(-2).map((part) => [part.id, part.label, part.look])).toEqual([
+      ["copies", "Copies", "kept: 0"],
+      ["copy-new", "Empty copy", ""],
+    ]);
+    expect(parts.filter((part) => part.look !== "").map((part) => part.id)).toEqual(["copies"]);
+  });
+
+  test("shades the pieces picked, each its shape, and says so of their parts", () => {
+    const { laid, parts } = shown({ picked: [1, 3], kept: [], chosen: 6 });
+    expect(laid.shaded).toEqual([
+      { el: "path", look: "shaded", d: "M149 6 L105.67 201 L19 201 Z" },
+      { el: "path", look: "shaded", d: "M149 6 L279 201 L192.33 201 Z" },
+    ]);
+    expect(parts.filter((part) => part.look !== "").map((part) => [part.id, part.look])).toEqual([
+      ["piece-1", "shaded"],
+      ["piece-3", "shaded"],
+      ["box-6", "chosen"],
+      ["copies", "kept: 0"],
+    ]);
+    // A piece keeps its outline as a part with a look.
+    expect(parts.find((part) => part.id === "piece-3")?.outline).toEqual([l.pieces[2]?.shape]);
+  });
+
+  test("lays the six copies of the brief's state and asks a line more of height", () => {
+    const { laid, parts } = shown({
+      picked: [],
+      kept: [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]],
+      chosen: null,
+    });
+    expect(laid.height).toBe(l.height + 40);
+    expect(parts.slice(-8).map((part) => [part.id, part.label, part.look])).toEqual([
+      ["copies", "Copies", "kept: 6"],
+      ["copy-new", "Empty copy", ""],
+      ["copy:1", "Copy: piece 1", ""],
+      ["copy:2", "Copy: piece 2", ""],
+      ["copy:3", "Copy: piece 3", ""],
+      ["copy:1.2", "Copy: pieces 1, 2", ""],
+      ["copy:2.3", "Copy: pieces 2, 3", ""],
+      ["copy:1.2.3", "Copy: pieces 1, 2, 3", ""],
+    ]);
+    expect(parts.find((part) => part.id === "copies")?.box).toEqual(laid.copies?.box);
+  });
+
+  test("says it in Russian", () => {
+    const { parts } = shown({ picked: [2], kept: [[1], [1, 2]], chosen: 3 }, "ru");
+    expect(parts.filter((part) => part.look !== "").map((part) => [part.id, part.look])).toEqual([
+      ["piece-2", "закрашен"],
+      ["box-3", "выбрано"],
+      ["copies", "сохранено: 2"],
+    ]);
+    expect(parts.slice(-4).map((part) => part.label)).toEqual([
+      "Копии",
+      "Пустая копия",
+      "Копия: кусок 1",
+      "Копия: куски 1, 2",
+    ]);
+  });
+
+  test("reads a state from outside as the kind does: what is no piece, copy or number is none", () => {
+    const { held } = shown({
+      picked: [3, 9, 1, 1],
+      kept: [[2, 1], [7], [1, 2]],
+      chosen: 4,
+    } as State);
+    expect(held).toEqual({ picked: [1, 3], kept: [[1, 2]], chosen: null });
+  });
+});
+
+describe("a scene that keeps no copies", () => {
+  test("has no part of them, and asks the layout's height", () => {
+    const scene = named("dots-lesson-riddle");
+    const l = layout(scene, PANEL);
+    const held = heldOf(scene, { chosen: 8 });
+    const laid = stateLaid(l, held);
+    expect(laid).toEqual({ shaded: [], copies: null, height: l.height });
+    const parts = shownParts(l, held, laid, "en");
+    expect(parts.at(-1)).toMatchObject({ id: "box-8", look: "chosen" });
+    expect(parts.some((part) => part.id.startsWith("cop"))).toBe(false);
+  });
+});
+
+describe("every scene vector of lines and of squared paper, at every state it reaches", () => {
+  for (const { file, scene, states } of vectors) {
+    for (const width of WIDTHS) {
+      test(`${file} at ${width}: every part within the panel at the height asked`, () => {
+        const l = layout(scene, width);
+        for (const state of states) {
+          const held = heldOf(scene, state);
+          const laid = stateLaid(l, held);
+          const at = `${file} at ${width}, ${JSON.stringify(state)}`;
+          const panel = { x: 0, y: 0, width, height: laid.height };
+          expect(laid.shaded, at).toHaveLength(held.picked.length);
+          for (const lang of ["en", "ru"] as const) {
+            const parts = shownParts(l, held, laid, lang);
+            expect(new Set(parts.map((part) => part.id)).size, at).toBe(parts.length);
+            for (const part of parts) {
+              expect(within(part.box, panel), `${at} ${part.id}`).toBe(true);
+              expect(part.id, at).toMatch(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/);
+              expect(part.label.length, `${at} ${part.id}`).toBeGreaterThan(0);
+              expect(part.label.length, `${at} ${part.id}`).toBeLessThanOrEqual(200);
+            }
+            expectOutlines(parts, at);
+          }
+          // Every place of the line of copies a target of a finger, apart from the others.
+          const places = laid.copies?.places ?? [];
+          expect(places.map((place) => place.id).slice(1), at).toHaveLength(held.kept.length);
+          places.forEach((place, i) => {
+            expect(Math.min(place.box.width, place.box.height), at).toBeGreaterThanOrEqual(24);
+            expect(place.box.x, at).toBeGreaterThanOrEqual(
+              (places[i - 1]?.box.y === place.box.y
+                ? (places[i - 1]?.box.x as number) + place.box.width + 4
+                : 0) - 1e-9,
+            );
+          });
+        }
+      });
+    }
+  }
+});

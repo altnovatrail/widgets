@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R166.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R167.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -3806,3 +3806,30 @@
 - a gesture for `lay_on` now, a piece dragged over a piece — not in the brief, and one more meaning for a tap on a piece.
 
 — *Consequence:* `drawing/cells/flatPieces.ts`; `drawing/cells/flat.ts`; `drawing/cells/flatGesture.ts`; `drawing/cells/flatDrawing.ts`; `drawing/cells/flatShowing.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/sample.ts`; `drawing/cells/play.engines.ts`; `drawing/play.engines.ts`; their tests, `drawing/cells/pieces.engines.test.ts` and `drawing/cells/flat.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.
+## What the panel of `dots` lays of a drawing of lines
+
+**R166. What a scene of points and lines or of squared paper lays on the panel of `dots` is worked out with no DOM in `drawing/dots/` — `layout.ts`, `geometry.ts`, `copies.ts`, `showing.ts`, `text.ts` — from the scene, the width and the state: the drawing scaled into the room of spec's brief `draft/lesson-figure-counting/`, Pip's box as a line's, and the line of copies. The panel draws no dot at a point and no letter, and the scene has no member that asks for them. A piece is a target of a tap where every piece of the scene holds an upright square of 24 by 24 CSS px at the panel's width, and none is where one does not. A copy keeps its size however many are kept: a line of copies that is full goes on under itself and the panel grows by a line. A piece's part carries its shape as its outline, cut into polygons of 32 corners at most; a stretch's part the band 12 CSS px wide along it.**
+
+- **The room.** The box round the scene's points is scaled alike across and down into 260 by 220 on a phone and 480 by 400 on an iPad, and centred; the panel asks the height the drawing takes. A sheet of squared paper is the drawing the kind reads it into.
+- **A piece's target** is the largest upright square it holds, `innerSquare` of `geometry.ts`: the plane over the piece's box is cut into square cells, the room about a cell's middle — how far an upright square about it grows before it touches a side — is found, and a cell whose middle has less room than the best found by more than its own half side is dropped, the others cut in four, down to a sixteenth of a pixel. The room about a point changes no faster than the point moves, so no better middle is lost, and the square found is never larger than the piece holds: a piece is taken for a target only where it is one.
+- **The copies** stand in the order a child counts by, the fewer pieces first and then by their pieces, the empty copy before them all; a line holds as many places as stand 4 CSS px apart within the panel. The room a scene keeps for them is one line, whatever its drawing holds.
+- **An outline of many corners.** A piece of more than 32 corners is cut into what is left and its ears, in the scene's whole numbers, where a corner that lies on the side a cut would make is told exactly; the points are laid in pixels afterwards.
+- **The parts**: `piece-<n>`, `point:<name>`, a square of 12 about the point, `seg:<from>-<to>` in the line's order, `box`, `box-<n>`, `copies`, `copy-new` and `copy:<pieces>`; a look says a piece shaded, a number chosen and how many copies are kept.
+
+— *Why:* The brief draws a point as a dot only where the scene shows it and a letter only where the statement names corners, and no scene does: the brief's key has no letter, and the picture of each of the topic's eleven tasks of lines says it shows none ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)). A member no scene writes is a form of the schema to keep for nothing, and a later minor version adds it the day a lesson names corners. The brief takes `pick` off a scene whose least piece holds no square of 24 by 24; with the thin piece alone left without a target, a child could shade and keep every figure but those that need it, and the line of copies would read as a count that lacks them, which is worse than a drawing the pen alone marks. The brief sizes six copies of 44 by 36 to a line of 288, and the key keeps six beside the empty copy, seven places: the line has to give somewhere, and a copy that keeps its size stays the target and the picture the brief sized, where a line that grows moves nothing above it. A piece's box overlaps its neighbours' in every triangle the topic draws, so the mark of a pen is read against the shape; the protocol's schema refuses a polygon of more than 32 corners, and a message it refuses fails the widget.
+
+— *Rejected:*
+- a member of the scene that shows the points or the letters, by a minor version of the schema — no scene of the lesson or of the topic would write it;
+- a dot at every point — the pictures show none, and a dot where lines cross close by hides the thin piece between them;
+- the thin piece alone without a target — the figures that need it could not be shaded or kept, and the copies would lack them unseen;
+- a target by the piece's box or its area — a long thin piece has both and no room for a finger;
+- the largest circle within the piece — a target is a square in the brief and in the tests of the engines, and a circle of 24 holds a square of 17;
+- the square found from the sides it touches, with no search — a piece need not be convex, and the cases of three sides and of corners are many for what the search finds to an eighth of a pixel;
+- copies made smaller as they are kept — at seven places a copy is 38 by 31 and at nine under 24 high, so the line goes on under itself anyway, and every copy would change its size at each keep;
+- room for as many copies as the drawing holds figures — the room would tell the count;
+- a most count of copies, with a refusal — the kind gives no verdict, and a child keeps a set that is no figure;
+- a line of copies that scrolls sideways — the panel lies under the tracing paper, and a scroll is a touch the pen's layer takes;
+- an outline of more than 32 corners sent as it is, or the box alone for such a piece — the first fails the widget, the second reads a mark against a box that holds the piece's neighbours;
+- the ears cut in pixels — a corner on a cut's side is told by a rounding there.
+
+— *Consequence:* `drawing/dots/layout.ts`; `drawing/dots/geometry.ts`; `drawing/dots/copies.ts`; `drawing/dots/showing.ts`; `drawing/dots/text.ts`; their tests and `drawing/dots/vectors.fixture.ts`; `drawing/vectors.fixture.ts`; `drawing/logic/vectors.fixture.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.

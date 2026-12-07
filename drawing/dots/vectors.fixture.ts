@@ -1,0 +1,44 @@
+// What the Node tests of the drawing of dots share: the scene vectors of lines and of squared
+// paper the kind reads, a scene by its vector's name, a scene of the tests' own, the widths a panel
+// is tried at, and what the test host's reading asks of every part's outline.
+import { expect } from "vitest";
+import { dots } from "../../kinds/dots/index.ts";
+import type { Scene } from "../../kinds/dots/kind.ts";
+import { outlineProblems } from "../../template/outline.ts";
+import type { StagePart } from "../panel.ts";
+import { namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
+
+/** The widths every vector is laid at: the phone's panel, a phone's whole width and the test host's. */
+export const WIDTHS = [PANEL, 390, 640] as const;
+
+const folder = new URL("../../kinds/dots/vectors/", import.meta.url);
+
+/** Every vector of a drawing of lines or of squared paper, with the states its sequences reach. */
+export const vectors = vectorsOf(folder, dots).filter(
+  ({ scene }) => scene.drawing.points.length > 0,
+);
+
+/** The scene of a vector, by its file's name without the extension. */
+export const named = (file: string): Scene => namedIn(vectors, file);
+
+/** A scene of the tests' own, read by the kind. */
+export const sceneOf = (input: unknown): Scene => readBy(dots, input);
+
+/** Each outline holds what the protocol asks of one beyond its schema, and its schema's counts. */
+export function expectOutlines(
+  parts: readonly Pick<StagePart, "id" | "box" | "outline">[],
+  at: string,
+): void {
+  for (const part of parts) {
+    if (part.outline === undefined) continue;
+    expect(outlineProblems(part.id, part.box, part.outline), at).toEqual([]);
+    expect(part.outline.length, `${at} ${part.id}`).toBeLessThanOrEqual(16);
+    for (const polygon of part.outline) {
+      expect(polygon.length, `${at} ${part.id}`).toBeGreaterThanOrEqual(3);
+      expect(polygon.length, `${at} ${part.id}`).toBeLessThanOrEqual(32);
+    }
+  }
+}
+
+export { overlap, within } from "../boxes.fixture.ts";
+export { PANEL };
