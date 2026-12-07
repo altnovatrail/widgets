@@ -18,9 +18,17 @@ export type TreeLayout = Layout | CoinsLayout;
 /** Whether a layout is of the mode of coins. */
 export const isCoins = (l: TreeLayout): l is CoinsLayout => "holders" in l;
 
-/** The panel laid for a scene at a width: a tree of ways in the order the state holds, or coins. */
-export const laidFor = (scene: Scene, width: number, state: State): TreeLayout =>
-  inWays(scene) ? layout(scene, width, orderOf(scene, state)) : coinsLayout(scene, width);
+/**
+ * The panel laid for a scene at a width: a tree of ways in the order the state holds, or coins,
+ * with room for the rows of coins a showing lays, each of so many coins.
+ */
+export const laidFor = (
+  scene: Scene,
+  width: number,
+  state: State,
+  rows: readonly number[] = [],
+): TreeLayout =>
+  inWays(scene) ? layout(scene, width, orderOf(scene, state)) : coinsLayout(scene, width, rows);
 
 /** Every part the panel reports at a state, in the keys' order, in the layout's mode. */
 export const partsAt = (l: TreeLayout, scene: Scene, state: State, lang: Language): StagePart[] =>

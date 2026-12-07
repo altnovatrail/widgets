@@ -5,8 +5,10 @@
 // the tree laid whole and faded where not grown, the ways numbered, the leaves struck out and the
 // answer ringed. In the mode of coins: the shelf, the holders and their coins, the strip, the tray
 // and the options; the state over them — the coins taken, rings in their holders and coins in the
-// tray, the value tried on the hidden coins, the option and the holder chosen ringed. In both, the
-// marks over them — a lesson's parts and its next tap, the tutor's highlights, a run of
+// tray, the value tried on the hidden coins, the option and the holder chosen ringed —; the
+// solver's showings, the counting on in badges, a payment faded in the tray, the hidden coins'
+// value and the ways to pay in rows under the options, for which the panel grows at its foot. In
+// both, the marks over them — a lesson's parts and its next tap, the tutor's highlights, a run of
 // neighbouring nodes one outline, and the keys' cursor —; and the learner's taps and keys as moves.
 // A fork's option lays the tree anew in its order, every node where it stays in it. What lies
 // where, what a state and a showing lay and what a touch means are worked out in modes.ts and the
@@ -17,6 +19,7 @@ import { type Move, orderOf, type Scene, type State } from "../../kinds/tree/kin
 import type { Surface, View } from "../../shell/widget.js";
 import { markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
+import { coinsShownLaid, coinsShownSaid } from "./coinsShowings.js";
 import { reachOf, type Target, tapSaid } from "./gesture.js";
 import { outlined, panelMarks } from "./marks.js";
 import { figuresAt, isCoins, laidFor, partsAt, type TreeLayout } from "./modes.js";
@@ -38,31 +41,56 @@ export class TreeDrawing extends ShowingPanelDrawing<
     super(doc, surface, "tree", joined);
   }
 
-  // The tree is laid in the order the state holds: a fork's grow-all may lay it in the other.
+  // The tree is laid in the order the state holds: a fork's grow-all may lay it in the other. Coins
+  // keep room under the options for the rows of the ways to pay a showing lays.
   protected laidOut(scene: Scene, width: number): TreeLayout {
-    return laidFor(scene, width, this.view?.state ?? {});
+    const view = this.view;
+    const rows = view === undefined ? [] : (this.showing(view)?.rows ?? []);
+    return laidFor(
+      scene,
+      width,
+      view?.state ?? {},
+      rows.map((row) => row.length),
+    );
   }
 
   protected shown(view: Seen, l: TreeLayout): readonly StagePart[] {
     const parts = partsAt(l, view.scene, view.state, this.lang);
-    // The handles refuse every showing on a scene of coins, so none is said or laid there.
-    const showing = isCoins(l) ? undefined : this.showing(view);
-    return showing === undefined ? parts : shownSaid(parts, showing, this.lang);
+    const showing = this.showing(view);
+    if (showing === undefined) return parts;
+    return isCoins(l)
+      ? coinsShownSaid(l, view.scene, view.state, parts, showing, this.lang)
+      : shownSaid(parts, showing, this.lang);
   }
 
   protected reach(view: Seen, l: TreeLayout): readonly Target[] {
     return reachOf(l, view.scene, view.state);
   }
 
-  // A new state in another order lays the tree anew; any other keeps every node and every coin
-  // where it stands.
+  // A new state in another order lays the tree anew, and one past the rows of the ways to pay the
+  // panel of coins, which go with the showing of the state before; any other keeps every node and
+  // every coin where it stands.
   protected turned(scene: boolean, state: boolean): void {
     const view = this.view;
     const l = this.layout;
     if (!state || scene || view === undefined) return;
-    if (l === undefined || (!isCoins(l) && l.order !== orderOf(view.scene, view.state))) {
+    if (
+      l === undefined ||
+      (isCoins(l) ? l.rows.length > 0 : l.order !== orderOf(view.scene, view.state))
+    ) {
       this.relay();
     }
+  }
+
+  // The rows of the ways to pay take room under the options, which a showing of coins lays and
+  // clear takes away; nothing above them moves, and a showing that lays no other rows keeps the
+  // layout and the camera's framing as they are.
+  protected override reshown(): void {
+    const view = this.view;
+    const l = this.layout;
+    if (view === undefined || l === undefined || !isCoins(l)) return;
+    const rows = (this.showing(view)?.rows ?? []).map((row) => row.length).join(",");
+    if (rows !== l.ways.map((row) => row.length).join(",")) this.relay();
   }
 
   // The parts' labels are the interface's; the boxes stay where they were.
@@ -99,14 +127,17 @@ export class TreeDrawing extends ShowingPanelDrawing<
     const words = said(this.lang);
     const state = figuresAt(l, view.scene, view.state);
     const parts = this.shown(view, l);
-    const showing = isCoins(l) ? undefined : this.showing(view);
-    const shown =
-      showing === undefined || isCoins(l)
-        ? undefined
+    const showing = this.showing(view);
+    let shown: ReturnType<typeof coinsShownLaid> | ReturnType<typeof shownLaid> | undefined;
+    if (showing !== undefined) {
+      shown = isCoins(l)
+        ? coinsShownLaid(l, view.scene, view.state, showing)
         : shownLaid(l, view.scene, view.state, showing);
+    }
     const marks = panelMarks(view.lesson, this.highlights, cursor, shown?.marks, view.scene);
+    const rows = shown !== undefined && "rows" in shown ? shown.rows : new Map();
     const run = isCoins(l)
-      ? { marks, boxes: new Map(parts.map((part) => [part.id, part.box] as const)) }
+      ? { marks, boxes: new Map([...parts.map((part) => [part.id, part.box] as const), ...rows]) }
       : outlined(marks, markBoxes(l, parts, showing), new Set(l.nodes.keys()));
     return {
       label: isCoins(l) ? words.coins : words.panel,

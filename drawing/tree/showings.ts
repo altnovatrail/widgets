@@ -23,14 +23,35 @@ import { type Language, shownLook } from "./text.js";
 /**
  * What the tutor shows: whether the whole tree is laid, faded where the state has not grown it;
  * the ways numbered from 1, by their leaves, in the tree's order; the leaves struck out; and the
- * parts ringed — a leaf, a node to grow, an option.
+ * parts ringed — a leaf, a node to grow, an option, a holder, a coin, a row of coins. Of coins
+ * besides: the holders whose counting on is laid, by their IDs; the value laid on the hidden
+ * coins; the coins laid faded in the tray's slots past those taken, and whether the slots count
+ * the money on; and the ways to pay, a row of coins each. Each is empty where a mode lays none.
  */
 export interface Showing {
   readonly whole: boolean;
   readonly numbered: readonly string[];
   readonly struck: readonly string[];
   readonly framed: readonly string[];
+  readonly counted: readonly string[];
+  readonly value: number | null;
+  readonly faded: readonly number[];
+  readonly tally: boolean;
+  readonly rows: readonly (readonly number[])[];
 }
+
+/** A showing that lays nothing, which each showing fills in. */
+export const NOTHING: Showing = {
+  whole: false,
+  numbered: [],
+  struck: [],
+  framed: [],
+  counted: [],
+  value: null,
+  faded: [],
+  tally: false,
+  rows: [],
+};
 
 /** Whether the tree the state lays has every node named. */
 const inOrder = (scene: Scene, state: State, ids: readonly string[]): boolean => {
@@ -52,7 +73,7 @@ export function waysShown(scene: Scene, state: State): Showing | string {
   // Numbered top to bottom in the tree the state lays, whichever order the kind reads them in.
   const rows = [...scene.trees[orderOf(scene, state)].keys()];
   const numbered = [...ways].sort((a, b) => rows.indexOf(a) - rows.indexOf(b));
-  return { whole: true, numbered, struck, framed: [] };
+  return { ...NOTHING, whole: true, numbered, struck };
 }
 
 /**
@@ -74,35 +95,47 @@ export function answerShown(scene: Scene, state: State): Showing | string {
   if (goal.ways === "missing") {
     const leaf = scene.missing as string;
     if (!inOrder(scene, state, [leaf])) return "other-order";
-    return { whole: true, numbered: [], struck: [], framed: [leaf, ...option] };
+    return { ...NOTHING, whole: true, framed: [leaf, ...option] };
   }
   const grown = grownOf(scene, state);
   const still = [...scene.trees[orderOf(scene, state)].values()]
     .filter((node) => node.children.length > 0 && !grown.has(node.id))
     .map((node) => node.id);
   if (still.length === 0) return "no-answer";
-  return { whole: true, numbered: [], struck: [], framed: still };
+  return { ...NOTHING, whole: true, framed: still };
 }
 
 /** The members of two lists, each once, in the order they first come. */
 const both = (a: readonly string[], b: readonly string[]): string[] => [...new Set([...a, ...b])];
 
-/** Two showings of one version together: the tree whole where either lays it, each part once. */
+/** A list the later showing lays, else the one before. */
+const later = <T>(before: readonly T[], showing: readonly T[]): readonly T[] =>
+  showing.length > 0 ? showing : before;
+
+/**
+ * Two showings of one version together: the tree whole where either lays it, each part once; of
+ * coins, every holder counted, and the later's value, faded coins and rows where it lays them.
+ */
 export const joined = (before: Showing, showing: Showing): Showing => ({
   whole: before.whole || showing.whole,
   numbered: both(before.numbered, showing.numbered),
   struck: both(before.struck, showing.struck),
   framed: both(before.framed, showing.framed),
+  counted: both(before.counted, showing.counted),
+  value: showing.value ?? before.value,
+  faded: later(before.faded, showing.faded),
+  tally: before.tally || showing.tally,
+  rows: later(before.rows, showing.rows),
 });
 
-/** The type of a way's number in its badge, on a phone and on an iPad. */
-const BADGE = { phone: 10, ipad: 14 } as const;
+/** The type of a number in its badge, on a phone and on an iPad. */
+export const BADGE = { phone: 10, ipad: 14 } as const;
 
 /** How far a badge's ends lie out from its number, and a stroke out past its thing. */
 const PAD = 2;
 
-/** The badge of a way's number at the top right of its leaf's cell, within it. */
-function badgeOf(cell: Box, n: number, size: number): Drawn[] {
+/** The badge of a number at the top right of a box, within it: a way's at its leaf's cell. */
+export function badgeOf(cell: Box, n: number, size: number): Drawn[] {
   const text = String(n);
   const height = Math.min(cell.height, 1.4 * size);
   const width = Math.min(cell.width, Math.max(height, reckon(text) * size + 2 * PAD));

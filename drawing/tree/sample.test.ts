@@ -107,13 +107,14 @@ describe("what waits for its own task", () => {
     expect(isDrawn({ scene: "no scene" })).toBe(true);
   });
 
-  test("names the moves of coins, which the panel plays with no handle of the kind's own yet", () => {
+  test("names no move a tap plays with no handle of the kind's own", () => {
     const file = JSON.parse(
       readFileSync(new URL("../../kinds/tree/tree.handles.json", import.meta.url), "utf8"),
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
-    expect(UNHANDLED).toEqual(["take", "guess"]);
-    for (const move of UNHANDLED) expect(names, move).not.toContain(move);
-    for (const move of ["grow", "grow_all", "choose"]) expect(names, move).toContain(move);
+    expect(UNHANDLED).toEqual([]);
+    for (const move of ["grow", "grow_all", "choose", "take", "guess"]) {
+      expect(names, move).toContain(move);
+    }
   });
 });

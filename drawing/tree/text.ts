@@ -37,6 +37,7 @@ const words = {
     kind: "kind",
     tray: "tray",
     empty: "empty",
+    counted: "counted",
   },
   ru: {
     panel: "Дерево вариантов.",
@@ -60,6 +61,7 @@ const words = {
     kind: "вид",
     tray: "лоток",
     empty: "пусто",
+    counted: "счёт",
   },
 } as const;
 
@@ -150,6 +152,27 @@ export const priceLabel = (price: number, lang: Language): string =>
 
 /** A kind of the strip, "kind 5". */
 export const kindLabel = (value: number, lang: Language): string => `${words[lang].kind} ${value}`;
+
+/**
+ * What a coin or a slot says of the solver's showings of coins, after what the state says: the
+ * money counted on to it, "counted 12"; a value it shows as the answer, "answer 5"; a part ringed,
+ * "answer"; each that holds, in that order.
+ */
+export const coinsShownLook = (
+  shown: {
+    readonly counted: number | undefined;
+    readonly value: number | undefined;
+    readonly answer: boolean;
+  },
+  lang: Language,
+): string =>
+  [
+    shown.counted === undefined ? "" : `${words[lang].counted} ${shown.counted}`,
+    shown.value === undefined ? "" : `${words[lang].answer} ${shown.value}`,
+    shown.answer ? words[lang].answer : "",
+  ]
+    .filter((said) => said !== "")
+    .join(", ");
 
 /** What the hidden coins show of a value tried on them, "guess 2". */
 export const guessLabel = (value: number, lang: Language): string =>

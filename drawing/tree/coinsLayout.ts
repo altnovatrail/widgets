@@ -156,6 +156,12 @@ export interface CoinsLayout {
   readonly tray: Box | null;
   readonly slots: readonly Box[];
   readonly options: readonly LaidOption[];
+  /**
+   * The rows of the ways to pay a showing lays under the options, each its coins' boxes, and the
+   * box round each row; none while no showing lays them.
+   */
+  readonly ways: readonly (readonly Box[])[];
+  readonly rows: readonly Box[];
   /** What no state changes: the shelf, the tags, the holders' labels, the hairline, the tray, the pills. */
   readonly figures: readonly Drawn[];
   /** The goods' pictures and the strip's coins, each in the square it is scaled to. */
@@ -545,10 +551,57 @@ function layTray(
   };
 }
 
+/**
+ * The rows of the ways to pay from a top, under the options: each its coins at the tray's sizes in
+ * a centred row, closer and smaller where a row would pass the panel's edge, the rows apart enough
+ * that a ring round one keeps clear of the next. Their boxes and foot.
+ */
+function layWays(
+  counts: readonly number[],
+  width: number,
+  top: number,
+  s: CoinSizes,
+): { ways: Box[][]; rows: Box[]; bottom: number } {
+  const t = s.tray;
+  const ways: Box[][] = [];
+  const rows: Box[] = [];
+  let y = top + s.between;
+  for (const count of counts) {
+    const pitch = Math.min(t.pitch, (width - 2 * s.edge - 2 * t.pad) / count);
+    const side = (pitch * t.slot) / t.pitch;
+    const across = (count - 1) * pitch + side;
+    const left = (width - across) / 2;
+    ways.push(
+      Array.from({ length: count }, (_, i) => ({
+        x: left + i * pitch,
+        y,
+        width: side,
+        height: side,
+      })),
+    );
+    rows.push({
+      x: left - t.pad,
+      y: y - t.pad,
+      width: across + 2 * t.pad,
+      height: side + 2 * t.pad,
+    });
+    y += side + 2 * t.pad + s.holder.lines;
+  }
+  return { ways, rows, bottom: counts.length === 0 ? top : y - s.holder.lines - t.pad };
+}
+
 const NONE: Coins = { holders: [], goods: [], strip: null, tray: null };
 
-/** The panel laid for a scene of the mode of coins at a width. */
-export function coinsLayout(scene: Scene, width: number): CoinsLayout {
+/**
+ * The panel laid for a scene of the mode of coins at a width, with room under the options for the
+ * rows of the ways to pay a showing lays, each of so many coins: the panel grows at its foot alone,
+ * so no part moves.
+ */
+export function coinsLayout(
+  scene: Scene,
+  width: number,
+  rows: readonly number[] = [],
+): CoinsLayout {
   const on = device(width);
   const s = COIN_SIZES[on];
   const coins = scene.coins ?? NONE;
@@ -584,16 +637,19 @@ export function coinsLayout(scene: Scene, width: number): CoinsLayout {
   }
   const options = layOptions(scene, width, y, SIZES[on]);
   figures.push(...options.figures);
+  const ways = layWays(rows, width, options.bottom, s);
   return {
     device: on,
     width,
-    height: options.bottom + s.top,
+    height: ways.bottom + s.top,
     goods: shelf.laid,
     holders: holders.laid,
     strip: strip.laid,
     tray: tray?.frame ?? null,
     slots: tray?.slots ?? [],
     options: options.laid,
+    ways: ways.ways,
+    rows: ways.rows,
     figures,
     stamps,
   };

@@ -6,6 +6,7 @@ import {
   answerShown,
   joined,
   markBoxes,
+  NOTHING,
   type Showing,
   shownLaid,
   shownSaid,
@@ -30,10 +31,9 @@ const surely = (shown: Showing | string): Showing => {
 describe("the ways", () => {
   test("the key's six ways in the tree's order, the tree whole, none struck", () => {
     expect(waysShown(key, { grown: ["root"] })).toEqual({
+      ...NOTHING,
       whole: true,
       numbered: KEY_WAYS,
-      struck: [],
-      framed: [],
     });
   });
 
@@ -73,9 +73,9 @@ const coinsScene = {
 describe("the answer", () => {
   test("of the count: the ways and the option of the count ringed", () => {
     expect(answerShown(key, { grown: ["root"] })).toEqual({
+      ...NOTHING,
       whole: true,
       numbered: KEY_WAYS,
-      struck: [],
       framed: ["option-6"],
     });
     expect(answerShown(rule, {})).toMatchObject({ struck: ["car.drum"], framed: ["option-5"] });
@@ -84,9 +84,8 @@ describe("the answer", () => {
 
   test("of the way missing: its leaf and the option that shows it ringed, the tree whole", () => {
     expect(answerShown(named("enumeration-missing-ride"), {})).toEqual({
+      ...NOTHING,
       whole: true,
-      numbered: [],
-      struck: [],
       framed: ["dog.bus", "option-e"],
     });
   });
@@ -123,7 +122,7 @@ describe("the answer", () => {
     const ways = surely(waysShown(key, {}));
     const answer = surely(answerShown(key, {}));
     expect(joined(ways, answer)).toEqual(answer);
-    expect(joined({ whole: false, numbered: [], struck: ["a"], framed: [] }, ways)).toEqual({
+    expect(joined({ ...NOTHING, struck: ["a"] }, ways)).toEqual({
       ...ways,
       struck: ["a"],
     });
@@ -180,7 +179,7 @@ describe("what a showing lays", () => {
   test("the riddle's root alone: the whole tree faded, and a node not laid ringed round its cell by a showing alone", () => {
     const l = layout(box, PANEL);
     const parts = partsOf(l, box, { grown: [] }, "en");
-    const ring = { whole: true, numbered: [], struck: [], framed: ["frog.kite", "option-8"] };
+    const ring = { ...NOTHING, whole: true, framed: ["frog.kite", "option-8"] };
     const boxes = markBoxes(l, parts, ring);
     expect(parts.map((p) => p.id)).not.toContain("frog.kite");
     expect(boxes.get("frog.kite")).toEqual(l.nodes.get("frog.kite")?.box);
