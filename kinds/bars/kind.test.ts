@@ -6,6 +6,7 @@ import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
 import handles from "./bars.handles.json" with { type: "json" };
+import { countsOf, standing } from "./counts.ts";
 import { bars, limit, workLimit } from "./index.ts";
 import { chosenOf, type Move, type Scene, type State } from "./kind.ts";
 import { maxItems, maxOptions, maxParts, thingPart } from "./scene.ts";
@@ -74,9 +75,13 @@ describe("the reading", () => {
           ["dog", 1],
           ["hen", 2],
         ],
+        room: 3,
       },
-      { id: "pen", holder: "pen", label: null, items: [["hen", 3]] },
+      { id: "pen", holder: "pen", label: null, items: [["hen", 3]], room: 3 },
     ]);
+    expect(scene.whole).toBeNull();
+    expect(scene.fill).toBe(false);
+    expect(scene.adds).toEqual([]);
     expect(scene.options).toEqual(opts("3", "6", "10"));
     expect(scene.goal).toEqual({ asks: "parts", selection: { of: "hen", in: "pen" } });
     expect(scene.answer).toBe(6);
@@ -193,14 +198,17 @@ describe("the reading", () => {
       { path: "/bars/options/0", message: 'the member "label" is missing' },
     ]);
     expect(errorsOf({ ...farm, operations: { add: {} } })).toEqual([
-      { path: "/operations/add", message: "no member of this name is allowed here" },
+      { path: "/operations/add", message: "an array of 1 to 2 items" },
+    ]);
+    expect(errorsOf({ ...farm, operations: { grow: {} } })).toEqual([
+      { path: "/operations/grow", message: "no member of this name is allowed here" },
     ]);
     expect(errorsOf({ ...farm, operations: [] })).toEqual([
       { path: "/operations", message: "an object" },
     ]);
     expect(errorsOf({ ...farm, goal: "parts" })).toEqual([{ path: "/goal", message: "an object" }]);
     expect(errorsOf({ ...farm, goal: {} })).toEqual([
-      { path: "/goal", message: "one goal, of parts, most-parts" },
+      { path: "/goal", message: "one goal, of parts, most-parts, reach" },
     ]);
     expect(errorsOf({ ...farm, goal: { parts: { at: "pen" } } })).toEqual([
       { path: "/goal/parts/at", message: "no member of this name is allowed here" },
@@ -216,9 +224,9 @@ describe("the reading", () => {
     expect(errorsOf({ ...farm, goal: { "most-parts": { of: "hen" } } })).toEqual([
       { path: "/goal/most-parts/of", message: "no member of this name is allowed here" },
     ]);
-    expect(errorsOf({ ...farm, goal: { reach: { thing: "hen", to: "pen" } } })).toEqual([
-      { path: "/goal/reach", message: "no member of this name is allowed here" },
-      { path: "/goal", message: "one goal, of parts, most-parts" },
+    expect(errorsOf({ ...farm, goal: { count: {} } })).toEqual([
+      { path: "/goal/count", message: "no member of this name is allowed here" },
+      { path: "/goal", message: "one goal, of parts, most-parts, reach" },
     ]);
   });
 });
@@ -350,6 +358,254 @@ describe("the goal", () => {
   });
 });
 
+// The key of the lesson: a dog in the yard, ducks behind the fence, 14 socks; ducks may join.
+const key = {
+  bars: {
+    things: { dog: legs("dog", 4), duck: legs("duck", 2) },
+    groups: [
+      { id: "yard", holder: "yard", items: { dog: 1 } },
+      { id: "fence", holder: "fence", items: {}, room: 8 },
+    ],
+    whole: 14,
+    fill: true,
+  },
+  operations: { add: [{ to: "fence", thing: "duck" }] },
+  goal: { reach: { thing: "duck", to: "fence" } },
+};
+
+const withBars = (members: object) => ({ ...key, bars: { ...key.bars, ...members } });
+
+describe("the bar of the whole, add and reach", () => {
+  test("reads the bar, its filling, a group's room and the pairs to add", () => {
+    const scene = read(key);
+    expect(scene.whole).toBe(14);
+    expect(scene.fill).toBe(true);
+    expect(scene.groups.map((group) => group.room)).toEqual([1, 8]);
+    expect(scene.adds).toEqual([{ to: "fence", thing: "duck" }]);
+    expect(scene.goal).toEqual({ asks: "reach", thing: "duck", to: "fence" });
+  });
+
+  test("refuses a bar, a room, a pair or a goal of reach out of their forms", () => {
+    expect(errorsOf(withBars({ whole: 21 }))).toEqual([
+      { path: "/bars/whole", message: "a whole number from 1 to 20" },
+    ]);
+    expect(errorsOf(withBars({ fill: "yes" }))).toEqual([
+      { path: "/bars/fill", message: "true or false" },
+    ]);
+    expect(errorsOf({ ...key, bars: without(key.bars, "whole") })).toEqual([
+      { path: "/bars/fill", message: "a bar of the whole to fill" },
+    ]);
+    const fence = (members: object) =>
+      withBars({ groups: [key.bars.groups[0], { id: "fence", items: { duck: 2 }, ...members }] });
+    expect(errorsOf(fence({ room: 1 }))).toEqual([
+      { path: "/bars/groups/1/room", message: "a whole number from 2 to 20" },
+    ]);
+    expect(errorsOf(fence({ room: 21 }))).toHaveLength(1);
+    const adds = (value: unknown) => errorsOf({ ...key, operations: { add: value } });
+    expect(adds([{ to: "barn", thing: "cat" }])).toEqual([
+      { path: "/operations/add/0/to", message: "a group of the scene" },
+      { path: "/operations/add/0/thing", message: "a thing of the scene" },
+    ]);
+    expect(adds([{ to: 1, thing: null }])).toHaveLength(2);
+    expect(adds([{ to: "fence" }])).toEqual([
+      { path: "/operations/add/0", message: 'the member "thing" is missing' },
+    ]);
+    expect(adds([key.operations.add[0], key.operations.add[0]])).toEqual([
+      { path: "/operations/add/1", message: "a pair of a group and a thing of its own" },
+    ]);
+    expect(
+      adds([...key.operations.add, { to: "fence", thing: "dog" }, { to: "yard", thing: "duck" }]),
+    ).toEqual([{ path: "/operations/add", message: "an array of 1 to 2 items" }]);
+    const three = {
+      ...key,
+      bars: { ...key.bars, things: { ...key.bars.things, hen: legs("hen", 2) } },
+      operations: {
+        add: [
+          { to: "yard", thing: "duck" },
+          { to: "yard", thing: "hen" },
+        ],
+      },
+    };
+    expect(errorsOf(three)).toEqual([
+      {
+        path: "/operations/add",
+        message: "at most 2 kinds of things in a group, those added among them",
+      },
+    ]);
+    const reach = (value: unknown) => errorsOf({ ...key, goal: { reach: value } });
+    expect(reach({ thing: "cat", to: "barn" })).toEqual([
+      { path: "/goal/reach/thing", message: "a thing of the scene" },
+      { path: "/goal/reach/to", message: "a group of the scene" },
+    ]);
+    expect(reach({ thing: "duck" })).toEqual([
+      { path: "/goal/reach", message: 'the member "to" is missing' },
+    ]);
+  });
+
+  test("puts things into a group, one or several, and keeps the choice", () => {
+    const scene = read(withBars({ options: opts("5", "7") }));
+    const start = bars.start(scene);
+    expect(start).toEqual({ counts: { yard: { dog: 1 }, fence: { duck: 0 } }, chosen: null });
+    const add = (count: number): Move => ({ add: { to: "fence", thing: "duck", count } });
+    expect(play(scene, start, { choose: "7" }, add(2))).toEqual({
+      counts: { yard: { dog: 1 }, fence: { duck: 2 } },
+      chosen: "7",
+    });
+    expect(bars.moves(scene, start)).toEqual([add(1), { choose: "5" }, { choose: "7" }]);
+    expect(refusal(scene, start, add(20))).toBe("too-many");
+    expect(refusal(scene, start, { add: { to: "yard", thing: "duck", count: 1 } })).toBe(
+      "not-in-scene",
+    );
+    for (const move of [
+      add(0),
+      add(21),
+      add(1.5),
+      { add: { to: "fence", thing: "duck" } },
+      { add: { to: "fence", thing: 1, count: 1 } },
+      { add: null },
+      { add: {}, choose: "5" },
+    ]) {
+      expect(refusal(scene, start, move), JSON.stringify(move)).toBe("not-a-move");
+    }
+    const plain = read({ ...key, operations: {} });
+    expect(bars.start(plain)).toEqual({});
+    expect(refusal(plain, {}, add(1))).toBe("op-not-in-scene");
+  });
+
+  test("reads the counts of a state from outside, the scene's own for what is no count", () => {
+    const scene = read(key);
+    const counts = (state: unknown) => countsOf(scene, state);
+    const given = [
+      ["yard", [["dog", 1]]],
+      ["fence", [["duck", 0]]],
+    ];
+    expect(counts(null)).toEqual(given);
+    expect(counts({ counts: { yard: { dog: -1 }, fence: { duck: 21 } } })).toEqual(given);
+    expect(counts({ counts: { yard: 3, fence: { duck: 4, cat: 2 } } })).toEqual([
+      ["yard", [["dog", 1]]],
+      ["fence", [["duck", 4]]],
+    ]);
+    // A scene that plays no add holds what it gives, a fence that no thing joins none.
+    expect(countsOf(read({ ...key, operations: {} }), { counts: { fence: { duck: 4 } } })).toEqual([
+      ["yard", [["dog", 1]]],
+      ["fence", []],
+    ]);
+  });
+
+  test("lays the things as they stand: hidden where the scene gives them behind a fence, and the cells each fills", () => {
+    const scene = read({
+      ...key,
+      bars: {
+        ...key.bars,
+        groups: [key.bars.groups[0], { id: "fence", holder: "fence", items: { duck: 1 } }],
+      },
+    });
+    const counts = countsOf(scene, { counts: { yard: { dog: 1 }, fence: { duck: 3 } } });
+    expect(standing(scene, counts)).toEqual([
+      { part: "yard-1", thing: "dog", hidden: false, cells: [1, 4] },
+      { part: "fence-1", thing: "duck", hidden: true, cells: [5, 6] },
+      { part: "fence-2", thing: "duck", hidden: false, cells: [7, 8] },
+      { part: "fence-3", thing: "duck", hidden: false, cells: [9, 10] },
+    ]);
+    const bare = read({
+      bars: {
+        things: { cupcake: { picture: "cupcake" } },
+        groups: [{ id: "plate", items: { cupcake: 1 } }],
+      },
+    });
+    expect(standing(bare, countsOf(bare, {}))).toEqual([
+      { part: "plate-1", thing: "cupcake", hidden: false, cells: null },
+    ]);
+  });
+
+  test("reach is met by the things that make the whole, unless a wrong option is chosen", () => {
+    const scene = read(withBars({ options: opts("5", "7") }));
+    const at = (duck: number, chosen: string | null): State => ({
+      counts: { yard: { dog: 1 }, fence: { duck } },
+      chosen,
+    });
+    expect(bars.meets(scene, at(5, null))).toBe(true);
+    expect(bars.meets(scene, at(4, null))).toBe(false);
+    expect(bars.meets(scene, at(6, null))).toBe(false);
+    expect(bars.meets(scene, at(5, "7"))).toBe(false);
+    expect(bars.meets(scene, at(0, "5"))).toBe(true);
+    // A scene that plays no add is met by the option alone, whatever counts a state claims.
+    const unplayed = read({ ...withBars({ options: opts("5", "7") }), operations: {} });
+    expect(bars.meets(unplayed, at(5, null))).toBe(false);
+    expect(bars.meets(unplayed, { chosen: "5" })).toBe(true);
+  });
+
+  test("reach gives the count, with the things given, the parts left and the count in steps", () => {
+    expect(proofJson(prove(bars, key, "0"))).toEqual({
+      key: 5,
+      asks: "value",
+      witness: { things: ["yard-1"], each: [4], left: 10, steps: [2, 4, 6, 8, 10] },
+    });
+  });
+
+  test("reach refuses what no count of the thing makes", () => {
+    const refused = (scene: unknown) => errorsOf(scene).map((error) => error.message);
+    const things = { ...key.bars.things, egg: { picture: "egg" } };
+    expect(
+      refused({
+        ...key,
+        bars: { ...key.bars, things },
+        goal: { reach: { thing: "egg", to: "fence" } },
+      }),
+    ).toEqual(["a thing with parts to add"]);
+    expect(refused({ ...key, bars: without(without(key.bars, "whole"), "fill") })).toEqual([
+      "a bar of the whole to reach",
+    ]);
+    expect(refused({ ...key, operations: { add: [{ to: "yard", thing: "duck" }] } })).toEqual([
+      "a thing and a group the scene lets join, where it plays add",
+    ]);
+    expect(refused(withBars({ whole: 4 }))).toEqual([
+      "a whole that things of the kind added make, one or more",
+    ]);
+    expect(refused(withBars({ whole: 13 }))).toEqual([
+      "a whole that things of the kind added make, one or more",
+    ]);
+    const crowded = withBars({
+      things: { ...key.bars.things, egg: { picture: "egg" } },
+      groups: [{ id: "yard", items: { egg: 19 } }, key.bars.groups[1]],
+      whole: 4,
+    });
+    expect(refused({ ...crowded, operations: {} })).toEqual([
+      "a whole made within 20 things in all",
+    ]);
+    const mixed = withBars({
+      things: { ...key.bars.things, hen: legs("hen", 2) },
+      groups: [{ id: "yard", items: { dog: 1, hen: 1 } }, key.bars.groups[1]],
+    });
+    expect(
+      refused({ ...mixed, operations: {}, goal: { reach: { thing: "duck", to: "yard" } } }),
+    ).toEqual(["a group of at most 2 kinds of things, the thing among them"]);
+  });
+
+  test("two pairs to add and six options stay within the limits", () => {
+    const scene = {
+      bars: {
+        things: { duck: legs("duck", 2), hen: legs("hen", 2) },
+        groups: [
+          { id: "yard", items: {} },
+          { id: "pond", items: {} },
+        ],
+        options: opts("1", "2", "3", "4", "5", "6"),
+      },
+      operations: {
+        add: [
+          { to: "yard", thing: "hen" },
+          { to: "pond", thing: "duck" },
+        ],
+      },
+    };
+    const graph = stateGraph(bars, scene, "0");
+    expect(graph.ok && graph.graph.nodes.length).toBe(231 * 7);
+    expect(231 * 7).toBeLessThan(limit);
+    expect(graph.ok && graph.graph.work).toBeLessThan(workLimit);
+  });
+});
+
 describe("the tasks of the topic", () => {
   // The key of each task's answer slot in the module, as its option is written.
   const tasks: Readonly<Record<string, string>> = {
@@ -360,6 +616,16 @@ describe("the tasks of the topic", () => {
     "legs-and-ears-wheels-at-car-park": "14",
     "legs-and-ears-farm-four-friends": "Siti",
     "legs-and-ears-group-most-legs": "Joss",
+    "legs-and-ears-bikes-behind-fence": "7",
+    "legs-and-ears-bikes-to-shed": "3",
+    "legs-and-ears-cars-and-hidden-bikes": "3",
+    "legs-and-ears-cows-behind-fence": "3",
+    "legs-and-ears-cows-duck-more-ducks": "3",
+    "legs-and-ears-ducks-and-hidden-cows": "3",
+    "legs-and-ears-ducks-behind-fence": "4",
+    "legs-and-ears-horse-and-ducks-twenty": "3",
+    "legs-and-ears-one-car-twelve": "2",
+    "legs-and-ears-rabbits-ten-ears": "2",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -460,6 +726,28 @@ describe("the schema", () => {
     ],
     ["a fence", group({ holder: "fence" }), true, true],
     ["a group's ID of digits after a letter", group({ id: "g12" }), true, true],
+    ["the key of the lesson", key, true, true],
+    ["a bar not filled", withBars({ fill: false }), true, true],
+    ["a bar of 21", withBars({ whole: 21 }), false, false],
+    ["a filling with no bar", { ...key, bars: without(key.bars, "whole") }, false, false],
+    ["a filling of no boolean", withBars({ fill: 1 }), false, false],
+    ["a room of 0", group({ room: 0 }), false, false],
+    ["a room short of the group's things", group({ room: 2 }), true, false],
+    [
+      "a pair to add of a member more",
+      { ...key, operations: { add: [{ to: "fence", thing: "duck", count: 1 }] } },
+      false,
+      false,
+    ],
+    ["no pair to add", { ...key, operations: { add: [] } }, false, false],
+    [
+      "a pair to add of a thing the scene lacks",
+      { ...key, operations: { add: [{ to: "fence", thing: "cat" }] } },
+      true,
+      false,
+    ],
+    ["a goal of reach with no group", { ...key, goal: { reach: { thing: "duck" } } }, false, false],
+    ["a whole no count of the thing makes", withBars({ whole: 13 }), true, false],
     ["no bars", {}, false, false],
     ["a member more", { ...farm, more: 1 }, false, false],
     ["no things", { bars: without(farm.bars, "things") }, false, false],
@@ -541,10 +829,23 @@ describe("the schema", () => {
   });
 
   test("takes the moves, states and keys of the kind, and no other", () => {
-    for (const move of [{ choose: "6" }, { choose: "mina-joss" }, { choose: "siti" }]) {
+    for (const move of [
+      { choose: "6" },
+      { choose: "mina-joss" },
+      { choose: "siti" },
+      { add: { to: "fence", thing: "duck", count: 1 } },
+      { add: { to: "pond", thing: "teddy-bear", count: 20 } },
+    ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
     for (const move of [
+      { add: { to: "fence", thing: "duck", count: 0 } },
+      { add: { to: "fence", thing: "duck", count: 21 } },
+      { add: { to: "fence", thing: "duck" } },
+      { add: { to: "big-fence", thing: "duck", count: 1 } },
+      { add: { to: "fence", thing: "duck", count: 1, more: 1 } },
+      { add: { to: "fence", thing: "duck", count: 1 }, choose: "6" },
+      { add: { to: "fence", thing: "duck", count: 1 }, more: 1 },
       { choose: "Six" },
       { choose: 6 },
       { choose: null },
@@ -553,10 +854,21 @@ describe("the schema", () => {
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
     }
-    for (const state of [{}, { chosen: null }, { chosen: "6" }]) {
+    for (const state of [
+      {},
+      { chosen: null },
+      { chosen: "6" },
+      { counts: { yard: { dog: 1 }, fence: { duck: 5 } }, chosen: null },
+      { counts: { fence: { duck: 0 } } },
+    ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
     for (const state of [
+      { counts: { fence: { duck: -1 } } },
+      { counts: { fence: { duck: 21 } } },
+      { counts: { fence: 5 } },
+      { counts: { "big-fence": { duck: 1 } } },
+      { counts: { fence: { Duck: 1 } } },
       { chosen: 6 },
       { chosen: "Six" },
       { chosen: ["6"] },

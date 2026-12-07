@@ -1,0 +1,180 @@
+{
+  "description": "The task legs-and-ears-horse-and-ducks-twenty: a horse and two ducks in the meadow, more horses coming until the legs are 20. The goal reach asks how many of the thing the group takes to make the whole, 3. The scene lets them join, as a task of Сам lets the child add them; the options are the task's key and its four trap values. The things added one by one make the whole and meet the goal; a trap chosen then meets none, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        },
+        "horse": {
+          "picture": "horse",
+          "parts": 4,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "meadow",
+          "label": "Meadow",
+          "items": {
+            "duck": 2,
+            "horse": 1
+          }
+        }
+      ],
+      "whole": 20,
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "20",
+          "label": "20"
+        }
+      ]
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "meadow",
+          "thing": "horse"
+        }
+      ]
+    },
+    "goal": {
+      "reach": {
+        "thing": "horse",
+        "to": "meadow"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "meadow": {
+          "duck": 2,
+          "horse": 1
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": {
+            "to": "meadow",
+            "thing": "horse",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "meadow": {
+              "duck": 2,
+              "horse": 2
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "meadow",
+            "thing": "horse",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "meadow": {
+              "duck": 2,
+              "horse": 3
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "meadow",
+            "thing": "horse",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "meadow": {
+              "duck": 2,
+              "horse": 4
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "counts": {
+            "meadow": {
+              "duck": 2,
+              "horse": 4
+            }
+          },
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "counts": {
+            "meadow": {
+              "duck": 2,
+              "horse": 4
+            }
+          },
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "things": ["meadow-1", "meadow-2", "meadow-3"],
+      "each": [2, 2, 4],
+      "left": 12,
+      "steps": [4, 8, 12]
+    }
+  }
+}

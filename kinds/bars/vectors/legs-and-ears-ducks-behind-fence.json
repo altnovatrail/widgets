@@ -1,0 +1,216 @@
+{
+  "description": "The task legs-and-ears-ducks-behind-fence: two horses in sight, ducks hiding behind the fence, 16 legs in all. The goal reach asks how many of the thing the group takes to make the whole, 4. The scene lets them join, as a task of Сам lets the child add them; the options are the task's key and its four trap values. The things added one by one make the whole and meet the goal; a trap chosen then meets none, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        },
+        "horse": {
+          "picture": "horse",
+          "parts": 4,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "meadow",
+          "items": {
+            "horse": 2
+          }
+        },
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {}
+        }
+      ],
+      "whole": 16,
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "16",
+          "label": "16"
+        }
+      ]
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "fence",
+          "thing": "duck"
+        }
+      ]
+    },
+    "goal": {
+      "reach": {
+        "thing": "duck",
+        "to": "fence"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "meadow": {
+          "horse": 2
+        },
+        "fence": {
+          "duck": 0
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "meadow": {
+              "horse": 2
+            },
+            "fence": {
+              "duck": 1
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "meadow": {
+              "horse": 2
+            },
+            "fence": {
+              "duck": 2
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "meadow": {
+              "horse": 2
+            },
+            "fence": {
+              "duck": 3
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "meadow": {
+              "horse": 2
+            },
+            "fence": {
+              "duck": 4
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "counts": {
+            "meadow": {
+              "horse": 2
+            },
+            "fence": {
+              "duck": 4
+            }
+          },
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "counts": {
+            "meadow": {
+              "horse": 2
+            },
+            "fence": {
+              "duck": 4
+            }
+          },
+          "chosen": "4"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "things": ["meadow-1", "meadow-2"],
+      "each": [4, 4],
+      "left": 8,
+      "steps": [2, 4, 6, 8]
+    }
+  }
+}

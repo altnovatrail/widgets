@@ -1,0 +1,196 @@
+{
+  "description": "The task legs-and-ears-ducks-and-hidden-cows: three ducks on the pond by the fence, cows behind it, 18 legs in all — the scene of Сам of the lesson. The goal reach asks how many of the thing the group takes to make the whole, 3. The scene lets them join, as a task of Сам lets the child add them; the options are the task's key and its four trap values. The things added one by one make the whole and meet the goal; a trap chosen then meets none, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cow": {
+          "picture": "cow",
+          "parts": 4,
+          "part": "leg"
+        },
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "pond",
+          "holder": "pond",
+          "items": {
+            "duck": 3
+          }
+        },
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {}
+        }
+      ],
+      "whole": 18,
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "18",
+          "label": "18"
+        }
+      ]
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "fence",
+          "thing": "cow"
+        }
+      ]
+    },
+    "goal": {
+      "reach": {
+        "thing": "cow",
+        "to": "fence"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "pond": {
+          "duck": 3
+        },
+        "fence": {
+          "cow": 0
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "cow",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "pond": {
+              "duck": 3
+            },
+            "fence": {
+              "cow": 1
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "cow",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "pond": {
+              "duck": 3
+            },
+            "fence": {
+              "cow": 2
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "cow",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "pond": {
+              "duck": 3
+            },
+            "fence": {
+              "cow": 3
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "counts": {
+            "pond": {
+              "duck": 3
+            },
+            "fence": {
+              "cow": 3
+            }
+          },
+          "chosen": "12"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "counts": {
+            "pond": {
+              "duck": 3
+            },
+            "fence": {
+              "cow": 3
+            }
+          },
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "things": ["pond-1", "pond-2", "pond-3"],
+      "each": [2, 2, 2],
+      "left": 12,
+      "steps": [4, 8, 12]
+    }
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "description": "The move add on a farm that lets ducks join the pond and hens the yard, 20 things in all at most: one thing or several at a time, the choice kept as things join; and what the kind refuses — a pair the scene does not let join, past 20 things in all, a count of 0 or of no whole number, a member missing or one more. No goal: nothing to prove.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        },
+        "hen": {
+          "picture": "hen",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "yard",
+          "holder": "yard",
+          "items": {
+            "hen": 2
+          }
+        },
+        {
+          "id": "pond",
+          "holder": "pond",
+          "items": {
+            "duck": 1
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        }
+      ]
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "pond",
+          "thing": "duck"
+        },
+        {
+          "to": "yard",
+          "thing": "hen"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "yard": {
+          "hen": 2
+        },
+        "pond": {
+          "duck": 1
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "counts": {
+            "yard": {
+              "hen": 2
+            },
+            "pond": {
+              "duck": 1
+            }
+          },
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "pond",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "yard": {
+              "hen": 2
+            },
+            "pond": {
+              "duck": 2
+            }
+          },
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "yard",
+            "thing": "hen",
+            "count": 3
+          }
+        },
+        "state": {
+          "counts": {
+            "yard": {
+              "hen": 5
+            },
+            "pond": {
+              "duck": 2
+            }
+          },
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "pond",
+            "thing": "hen",
+            "count": 1
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "add": {
+            "to": "fence",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "add": {
+            "to": "yard",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "add": {
+            "to": "pond",
+            "thing": "duck",
+            "count": 14
+          }
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "add": {
+            "to": "pond",
+            "thing": "duck",
+            "count": 13
+          }
+        },
+        "state": {
+          "counts": {
+            "yard": {
+              "hen": 5
+            },
+            "pond": {
+              "duck": 15
+            }
+          },
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "pond",
+            "thing": "duck",
+            "count": 1
+          }
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "add": {
+            "to": "yard",
+            "thing": "hen",
+            "count": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "add": {
+            "to": "yard",
+            "thing": "hen",
+            "count": 1.5
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "add": {
+            "to": "yard",
+            "thing": "hen"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "add": {
+            "to": "yard",
+            "thing": "hen",
+            "count": 1,
+            "more": 1
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

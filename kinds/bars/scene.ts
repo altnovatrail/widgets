@@ -1,8 +1,10 @@
 // A scene of the kind bars, in its mode of parts: things, each a picture of the line's set with
-// the strip of its parts under it — legs, wheels or ears —, in groups, each in its holder; the
-// options, pills a tap chooses among; and at most one goal — parts, the parts of the things a
-// selection takes, or most-parts, the group whose things have the most. The reading finds no
-// answer: what a goal asks is the kind's.
+// the strip of its parts under it — legs, wheels or ears —, in groups, each in its holder, a fence
+// hiding what the scene gives behind it; the bar of the whole, a cell for each part the statement
+// tells; the options, pills a tap chooses among; the things the scene lets join a group, add; and
+// at most one goal — parts, the parts of the things a selection takes, most-parts, the group whose
+// things have the most, or reach, how many of a thing a group takes to make the whole. The reading
+// finds no answer: what a goal asks is the kind's.
 import { array, integer, map, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength, type Picture, pictures } from "../line/things.js";
@@ -51,7 +53,16 @@ export const reservedGroups = ["whole", "option", "add", "grow"] as const;
 export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** The goals a scene may ask, one at most. */
-export const goalNames = ["parts", "most-parts"] as const;
+export const goalNames = ["parts", "most-parts", "reach"] as const;
+
+/** The most parts the bar of the whole has: two lines of ten on a phone. */
+export const maxWhole = 20;
+
+/**
+ * The most pairs of a group and a thing a scene lets join, so that every count they reach is
+ * within the kind's limit of states, the options' choices beside them.
+ */
+export const maxAdds = 2;
 
 export interface Thing {
   readonly picture: Picture;
@@ -66,6 +77,17 @@ export interface Group {
   readonly label: string | null;
   /** Each kind of thing it holds, with how many, in the order of their IDs. */
   readonly items: readonly (readonly [thing: string, count: number])[];
+  /**
+   * The things the group keeps room for, at least its own, so that a group that grows from one
+   * scene to the next keeps the bar and the options where they were; it changes no rule.
+   */
+  readonly room: number;
+}
+
+/** A pair the scene lets join: things of a kind put into a group, by the move add. */
+export interface Add {
+  readonly to: string;
+  readonly thing: string;
 }
 
 export interface Option {
@@ -84,11 +106,18 @@ export interface Selection {
 
 export type Goal =
   | { readonly asks: "parts"; readonly selection: Selection }
-  | { readonly asks: "most-parts" };
+  | { readonly asks: "most-parts" }
+  | { readonly asks: "reach"; readonly thing: string; readonly to: string };
 
 export interface Scene {
   readonly things: ReadonlyMap<string, Thing>;
   readonly groups: readonly Group[];
+  /** The parts the bar of the whole has, or null where the scene lays no bar. */
+  readonly whole: number | null;
+  /** Whether the bar fills from its left by the things, group by group, as they stand. */
+  readonly fill: boolean;
+  /** The pairs the scene lets join, in its order; none where it plays no add. */
+  readonly adds: readonly Add[];
   /** The options a tap chooses among, in the scene's order; null where the scene lays none. */
   readonly options: readonly Option[] | null;
   readonly goal: Goal | null;
@@ -96,6 +125,12 @@ export interface Scene {
 
 /** The part of the n-th thing of a group, from 1. */
 export const thingPart = (group: string, n: number): string => `${group}-${n}`;
+
+/**
+ * Whether a group hides what the scene gives it: a fence, behind which the things the scene gives
+ * stand unseen, counted by every goal and filling the bar all the same; what add puts there is seen.
+ */
+export const hides = (group: Group): boolean => group.holder === "fence";
 
 /** A text of 1 to maxLabel characters, as the schema's lengths count them. */
 function readLabel(value: unknown, path: string, errors: SceneError[]): string | undefined {
@@ -202,7 +237,7 @@ function readGroup(
   errors: SceneError[],
   things: ReadonlyMap<string, Thing> | undefined,
 ): Group | undefined {
-  const members = object(value, path, errors, ["id", "items"], ["holder", "label"]);
+  const members = object(value, path, errors, ["id", "items"], ["holder", "label", "room"]);
   if (members === undefined) return undefined;
   const before = errors.length;
   const id = members.id;
@@ -230,15 +265,21 @@ function readGroup(
   const label =
     members.label === undefined ? null : readLabel(members.label, pointer(path, "label"), errors);
   const items = readItems(members.items, pointer(path, "items"), errors, things);
+  const own = items?.reduce((n, [, count]) => n + count, 0) ?? 0;
+  const room =
+    members.room === undefined
+      ? own
+      : integer(members.room, pointer(path, "room"), errors, Math.max(own, 1), maxItems);
   if (
     errors.length > before ||
     holder === undefined ||
     label === undefined ||
-    items === undefined
+    items === undefined ||
+    room === undefined
   ) {
     return undefined;
   }
-  return { id: id as string, holder: holder as Holder | null, label, items };
+  return { id: id as string, holder: holder as Holder | null, label, items, room };
 }
 
 function readGroups(
@@ -290,6 +331,104 @@ function readOptions(value: unknown, errors: SceneError[]): Option[] | undefined
   return errors.length > before ? undefined : options;
 }
 
+/**
+ * The pairs of the operation add: each a group and a thing of the scene, none twice, and none that
+ * would give a group a kind of thing past its most.
+ */
+function readAdds(
+  value: unknown,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+  groups: readonly Group[] | undefined,
+): Add[] | undefined {
+  const path = "/operations/add";
+  const items = array(value, path, errors, 1, maxAdds);
+  if (items === undefined) return undefined;
+  const before = errors.length;
+  const adds: Add[] = [];
+  for (const [i, item] of items.entries()) {
+    const at = pointer(path, i);
+    const members = object(item, at, errors, ["to", "thing"]);
+    if (members === undefined) continue;
+    const { to, thing } = members;
+    if (typeof to !== "string" || (groups !== undefined && !groups.some((g) => g.id === to))) {
+      errors.push({ path: pointer(at, "to"), message: "a group of the scene" });
+    }
+    if (typeof thing !== "string" || (things !== undefined && !things.has(thing))) {
+      errors.push({ path: pointer(at, "thing"), message: "a thing of the scene" });
+    }
+    if (typeof to !== "string" || typeof thing !== "string") continue;
+    if (adds.some((other) => other.to === to && other.thing === thing)) {
+      errors.push({ path: at, message: "a pair of a group and a thing of its own" });
+    }
+    adds.push({ to, thing });
+  }
+  if (errors.length > before) return undefined;
+  for (const group of groups ?? []) {
+    const kinds = new Set([
+      ...group.items.map(([id]) => id),
+      ...adds.filter((add) => add.to === group.id).map((add) => add.thing),
+    ]);
+    if (kinds.size > maxInGroup) {
+      const message = `at most ${maxInGroup} kinds of things in a group, those added among them`;
+      errors.push({ path, message });
+    }
+  }
+  return errors.length > before ? undefined : adds;
+}
+
+/** The operations the scene plays: add, where given; a tap on an option needs none. */
+function readOperations(
+  value: unknown,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+  groups: readonly Group[] | undefined,
+): Add[] | undefined {
+  if (value === undefined) return [];
+  const members = object(value, "/operations", errors, [], ["add"]);
+  if (members === undefined) return undefined;
+  return members.add === undefined ? [] : readAdds(members.add, errors, things, groups);
+}
+
+/** The bar of the whole and whether it fills: no filling with no bar. */
+function readBar(
+  bars: Readonly<Record<string, unknown>>,
+  errors: SceneError[],
+): { readonly whole: number | null; readonly fill: boolean } | undefined {
+  const before = errors.length;
+  const whole =
+    bars.whole === undefined ? null : integer(bars.whole, "/bars/whole", errors, 1, maxWhole);
+  if (bars.fill !== undefined && typeof bars.fill !== "boolean") {
+    errors.push({ path: "/bars/fill", message: "true or false" });
+  } else if (bars.fill !== undefined && bars.whole === undefined) {
+    errors.push({ path: "/bars/fill", message: "a bar of the whole to fill" });
+  }
+  return errors.length > before || whole === undefined
+    ? undefined
+    : { whole, fill: bars.fill === true };
+}
+
+function readReach(
+  value: unknown,
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+  groups: readonly Group[] | undefined,
+): Goal | undefined {
+  const at = "/goal/reach";
+  const reach = object(value, at, errors, ["thing", "to"]);
+  if (reach === undefined) return undefined;
+  const before = errors.length;
+  const { thing, to } = reach;
+  if (typeof thing !== "string" || (things !== undefined && !things.has(thing))) {
+    errors.push({ path: pointer(at, "thing"), message: "a thing of the scene" });
+  }
+  if (typeof to !== "string" || (groups !== undefined && !groups.some((g) => g.id === to))) {
+    errors.push({ path: pointer(at, "to"), message: "a group of the scene" });
+  }
+  if (errors.length > before) return undefined;
+  return { asks: "reach", thing: thing as string, to: to as string };
+}
+
 function readGoal(
   value: unknown,
   errors: SceneError[],
@@ -304,6 +443,7 @@ function readGoal(
     errors.push({ path, message: `one goal, of ${goalNames.join(", ")}` });
     return undefined;
   }
+  if (given[0] === "reach") return readReach(members.reach, errors, things, groups);
   if (given[0] === "most-parts") {
     const most = object(members["most-parts"], pointer(path, "most-parts"), errors, []);
     return most === undefined ? undefined : { asks: "most-parts" };
@@ -336,28 +476,34 @@ function readGoal(
 
 /**
  * A scene read by the kind's schema, and refused where the schema cannot say it: a group of a
- * thing the scene does not name, two groups of one ID, more than maxItems things in all, two
- * options of one ID, and a goal that reads a thing or a group the scene lacks.
+ * thing the scene does not name, two groups of one ID, more than maxItems things in all, a group's
+ * room short of its own things, a filling with no bar, two options of one ID, a pair to add of a
+ * group or a thing the scene lacks, given twice or past a group's kinds, and a goal that reads a
+ * thing or a group the scene lacks.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
   const root = object(input, "", errors, ["bars"], ["operations", "goal"]);
   if (root === undefined) return { ok: false, errors };
-  const bars = object(root.bars, "/bars", errors, ["things", "groups"], ["options"]);
+  const optional = ["whole", "fill", "options"];
+  const bars = object(root.bars, "/bars", errors, ["things", "groups"], optional);
   const things = bars === undefined ? undefined : readThings(bars.things, errors);
   const groups = bars === undefined ? undefined : readGroups(bars.groups, errors, things);
+  const bar = bars === undefined ? undefined : readBar(bars, errors);
   const options =
     bars === undefined || bars.options === undefined ? null : readOptions(bars.options, errors);
-  if (root.operations !== undefined) object(root.operations, "/operations", errors, []);
+  const adds = readOperations(root.operations, errors, things, groups);
   const goal = root.goal === undefined ? null : readGoal(root.goal, errors, things, groups);
   if (
     things === undefined ||
     groups === undefined ||
+    bar === undefined ||
     options === undefined ||
+    adds === undefined ||
     goal === undefined ||
     errors.length > 0
   ) {
     return { ok: false, errors };
   }
-  return { ok: true, scene: { things, groups, options, goal } };
+  return { ok: true, scene: { things, groups, ...bar, adds, options, goal } };
 }

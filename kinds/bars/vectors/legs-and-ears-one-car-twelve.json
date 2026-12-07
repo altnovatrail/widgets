@@ -1,0 +1,149 @@
+{
+  "description": "The task legs-and-ears-one-car-twelve: a car by the house, more cars driving up until the wheels are 12. The goal reach asks how many of the thing the group takes to make the whole, 2. The scene lets them join, as a task of Сам lets the child add them; the options are the task's key and its four trap values. The things added one by one make the whole and meet the goal; a trap chosen then meets none, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "car": {
+          "picture": "car",
+          "parts": 4,
+          "part": "wheel"
+        }
+      },
+      "groups": [
+        {
+          "id": "house",
+          "items": {
+            "car": 1
+          }
+        }
+      ],
+      "whole": 12,
+      "options": [
+        {
+          "id": "1",
+          "label": "1"
+        },
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        }
+      ]
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "house",
+          "thing": "car"
+        }
+      ]
+    },
+    "goal": {
+      "reach": {
+        "thing": "car",
+        "to": "house"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "house": {
+          "car": 1
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": {
+            "to": "house",
+            "thing": "car",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "house": {
+              "car": 2
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "house",
+            "thing": "car",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "house": {
+              "car": 3
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "counts": {
+            "house": {
+              "car": 3
+            }
+          },
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "counts": {
+            "house": {
+              "car": 3
+            }
+          },
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "things": ["house-1"],
+      "each": [4],
+      "left": 8,
+      "steps": [4, 8]
+    }
+  }
+}

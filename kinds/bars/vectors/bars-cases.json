@@ -1,5 +1,5 @@
 {
-  "description": "The moves on a farm of a yard and a pen, the goal the hens' legs in the pen, 6: an option chosen, another in its place, the one chosen let go by a second tap, and what the kind refuses — an option the scene does not lay, a group's ID, a choice that is no text, a move of no operation of the kind, of two members and of none.",
+  "description": "The moves on a farm of a yard and a pen, the goal the hens' legs in the pen, 6: an option chosen, another in its place, the one chosen let go by a second tap, and what the kind refuses — an option the scene does not lay, a group's ID, a choice that is no text, things added where the scene lets none join, a move of no operation of the kind, of two members and of none.",
   "scene": {
     "bars": {
       "things": {
@@ -111,6 +111,14 @@
             "to": "pen",
             "thing": "hen",
             "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "fly": {
+            "to": "pen"
           }
         },
         "refused": "not-a-move"

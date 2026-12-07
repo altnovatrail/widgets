@@ -4,7 +4,8 @@ import { barsKind } from "./kind.js";
 
 /**
  * The most states a scene's whole state graph may hold, at a build and on a device alike: the
- * value of line's. Options to choose have a state for each and one for none, seven at most.
+ * value of line's. Options to choose have a state for each and one for none, seven at most; the
+ * counts two pairs to add reach within 20 things in all, 231 at most, multiply them.
  */
 export const limit = 5_000;
 

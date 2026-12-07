@@ -3,13 +3,16 @@
 // conventions of the module format's schemas, so that a validator in Go reads it as one in
 // JavaScript does; a scene that the kind refuses for a reason a schema cannot say — a group of a
 // thing the scene does not name, two groups or two options of one ID, more than 20 things in all,
-// a goal that reads a thing or a group the scene lacks, a selection that takes no thing or one
-// with no parts, a tie of the most parts, options none of which is the answer — may still match it.
+// a group's room short of its own things, a pair to add twice, of what the scene lacks or past a
+// group's kinds, a goal that reads a thing or a group the scene lacks, a selection that takes no
+// thing or one with no parts, a tie of the most parts, a whole no count of the thing makes,
+// options none of which is the answer — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { idPattern, maxIdLength, pictures } from "../line/things.js";
 import {
   groupPattern,
   holders,
+  maxAdds,
   maxGroups,
   maxInGroup,
   maxItems,
@@ -17,6 +20,7 @@ import {
   maxLabel,
   maxOptions,
   maxParts,
+  maxWhole,
   minOptions,
   optionPattern,
   partNames,
@@ -24,7 +28,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.0";
+export const version = "1.1";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -52,7 +56,7 @@ export function barsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind bars",
     description:
-      'Strips of parts: things, each a picture with the strip of its legs, wheels or ears under it, in groups side by side, each in its holder; the options a tap chooses among; and at most one goal — the parts of the things a selection takes, or the group whose things have the most. A group is the part of its ID, "yard"; a thing of it by its place from 1, its kinds in the order of their IDs, "yard-1"; an option "option-5". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene\'s key.',
+      'Strips of parts: things, each a picture with the strip of its legs, wheels or ears under it, in groups side by side, each in its holder; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group; and at most one goal — the parts of the things a selection takes, the group whose things have the most, or how many of a thing a group takes to make the whole. A group is the part of its ID, "yard"; a thing of it by its place from 1, its kinds in the order of their IDs, "yard-1"; an option "option-5". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene\'s key.',
     type: "object",
     properties: {
       bars: {
@@ -115,12 +119,31 @@ export function barsSchema(): Schema {
                   },
                   maxProperties: maxInGroup,
                 },
+                room: {
+                  description:
+                    "The things the group keeps room for, at least its own, so that a group that grows from one scene to the next keeps the bar and the options where they were; it changes no rule. The group's own count where left out.",
+                  type: "integer",
+                  minimum: 1,
+                  maximum: maxItems,
+                },
               },
               required: ["id", "items"],
               unevaluatedProperties: false,
             },
             minItems: 1,
             maxItems: maxGroups,
+          },
+          whole: {
+            description:
+              "The bar of the whole under the groups, a cell for each part the statement tells; no bar where left out.",
+            type: "integer",
+            minimum: 1,
+            maximum: maxWhole,
+          },
+          fill: {
+            description:
+              "Whether the bar fills from its left by the things, group by group, as they stand; false, kept plain for the pen, where left out.",
+            type: "boolean",
           },
           options: {
             description:
@@ -146,12 +169,32 @@ export function barsSchema(): Schema {
           },
         },
         required: ["things", "groups"],
+        dependentRequired: { fill: ["whole"] },
         unevaluatedProperties: false,
       },
       operations: {
         description:
-          "The operations the scene plays, by their names: none yet; a tap on an option is the scene's wherever it lays options.",
+          "The operations the scene plays, by their names; a tap on an option is the scene's wherever it lays options.",
         type: "object",
+        properties: {
+          add: {
+            description:
+              "The things the scene lets join a group, each pair a button under its group; a group holds at most 2 kinds with those added.",
+            type: "array",
+            items: {
+              description: "A pair: things of a kind put into a group.",
+              type: "object",
+              properties: {
+                to: ref("The group.", "group"),
+                thing: ref("The kind of thing.", "thing"),
+              },
+              required: ["to", "thing"],
+              unevaluatedProperties: false,
+            },
+            minItems: 1,
+            maxItems: maxAdds,
+          },
+        },
         unevaluatedProperties: false,
       },
       goal: {
@@ -170,6 +213,17 @@ export function barsSchema(): Schema {
             description:
               "The group whose things have the most parts, of two groups or more, each thing with parts, and no tie.",
             type: "object",
+            unevaluatedProperties: false,
+          },
+          reach: {
+            description:
+              "How many of the thing the group takes so that the parts of every thing make the whole, one or more, within 20 things in all.",
+            type: "object",
+            properties: {
+              thing: ref("The kind of thing added, with parts.", "thing"),
+              to: ref("The group it is added to.", "group"),
+            },
+            required: ["thing", "to"],
             unevaluatedProperties: false,
           },
         },
@@ -204,8 +258,31 @@ export function barsSchema(): Schema {
         },
       },
       move: {
-        description: "A tap on an option.",
+        description: "A tap on an option, or things put into a group.",
         oneOf: [
+          {
+            description: "Things of a kind put into a group, as many as the count.",
+            type: "object",
+            properties: {
+              add: {
+                description: "The group, the kind and how many.",
+                type: "object",
+                properties: {
+                  to: ref("The group.", "group"),
+                  thing: ref("The kind of thing.", "thing"),
+                  count: {
+                    description: "How many.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxItems,
+                  },
+                },
+                required: ["to", "thing", "count"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["add"],
+          },
           {
             description: "A tap on an option: it is chosen, and the one chosen let go.",
             type: "object",
@@ -225,6 +302,23 @@ export function barsSchema(): Schema {
         description: "A member for what the scene plays.",
         type: "object",
         properties: {
+          counts: {
+            description:
+              "On a scene that plays add, each group's count of each kind it holds or the scene lets join it.",
+            type: "object",
+            propertyNames: ref("A group.", "group"),
+            additionalProperties: {
+              description: "The group's count of each kind, by the thing's ID.",
+              type: "object",
+              propertyNames: ref("A kind of thing.", "thing"),
+              additionalProperties: {
+                description: "How many of the kind.",
+                type: "integer",
+                minimum: 0,
+                maximum: maxItems,
+              },
+            },
+          },
           chosen: {
             description: "On a scene that lays options, the option chosen, or null where none is.",
             anyOf: [
@@ -241,7 +335,7 @@ export function barsSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: how many parts the things a selection takes have, or the group whose things have the most, by its part.",
+          "The key of a scene, the form of the kind solver's proof: how many parts the things a selection takes have, how many of a thing a group takes to make the whole, or the group whose things have the most, by its part.",
         oneOf: [
           {
             description: "How many parts.",

@@ -1,0 +1,149 @@
+{
+  "description": "The task legs-and-ears-rabbits-ten-ears: three rabbits in the grass, more hopping over until the ears are 10. The goal reach asks how many of the thing the group takes to make the whole, 2. The scene lets them join, as a task of Сам lets the child add them; the options are the task's key and its four trap values. The things added one by one make the whole and meet the goal; a trap chosen then meets none, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "rabbit": {
+          "picture": "rabbit",
+          "parts": 2,
+          "part": "ear"
+        }
+      },
+      "groups": [
+        {
+          "id": "grass",
+          "items": {
+            "rabbit": 3
+          }
+        }
+      ],
+      "whole": 10,
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "10",
+          "label": "10"
+        }
+      ]
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "grass",
+          "thing": "rabbit"
+        }
+      ]
+    },
+    "goal": {
+      "reach": {
+        "thing": "rabbit",
+        "to": "grass"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "grass": {
+          "rabbit": 3
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": {
+            "to": "grass",
+            "thing": "rabbit",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "grass": {
+              "rabbit": 4
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "grass",
+            "thing": "rabbit",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "grass": {
+              "rabbit": 5
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "counts": {
+            "grass": {
+              "rabbit": 5
+            }
+          },
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "counts": {
+            "grass": {
+              "rabbit": 5
+            }
+          },
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "things": ["grass-1", "grass-2", "grass-3"],
+      "each": [2, 2, 2],
+      "left": 4,
+      "steps": [2, 4]
+    }
+  }
+}
