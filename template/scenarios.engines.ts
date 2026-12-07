@@ -25,7 +25,9 @@ import {
 } from "./harness.ts";
 import type { Page } from "./host.ts";
 
-export const slow = { timeout: 60_000 };
+// A lesson played whole takes about half a minute on a free host; `just ci` runs its four
+// checks at once beside other work, which doubles that, so its limit holds four times it.
+export const slow = { timeout: 120_000 };
 
 /** The scene of a kind's scene vector, by the vector's file name without `.json`. */
 export function vectorScene(kind: string, name: string): unknown {
