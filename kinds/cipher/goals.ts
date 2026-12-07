@@ -78,7 +78,7 @@ export const linesOfLetter = (key: readonly Line[], letter: string): number[] =>
   key.flatMap((line, index) => (line.value === letter ? [index] : []));
 
 /** A problem of the core and the part each variable stands for. */
-interface Made {
+export interface Made {
   readonly problem: Problem;
   readonly at: readonly string[];
 }
@@ -118,7 +118,7 @@ export function wordProblem(scene: Coded, word: readonly string[]): Made {
 }
 
 /** A problem with constraints more, the variables and their parts kept. */
-const more = (made: Made, constraints: readonly Constraint[]): Made => ({
+export const more = (made: Made, constraints: readonly Constraint[]): Made => ({
   problem: {
     domains: made.problem.domains,
     constraints: [...made.problem.constraints, ...constraints],
@@ -133,7 +133,7 @@ function keeps(made: Made, constraints: readonly Constraint[]): boolean | undefi
 }
 
 /** Each letter of a word held by `in` to the lines of its value. */
-const lettersHeld = (scene: Coded, letters: readonly string[]): Constraint[] =>
+export const lettersHeld = (scene: Coded, letters: readonly string[]): Constraint[] =>
   held(letters.map((letter) => linesOfLetter(scene.key, letter)));
 
 /**
@@ -265,6 +265,15 @@ function wordsOf(scene: Coded): Words | undefined {
   if (note === null || box === null || !box.every((thing) => "text" in thing)) return undefined;
   return box as Words;
 }
+
+/**
+ * The note's one code no line has, by its index, which the goal mend reads mended; -1 under any
+ * other goal.
+ */
+export const mendedOf = (scene: Scene): number =>
+  scene.goal?.asks === "mend" && scene.note !== null
+    ? scene.note.findIndex((code) => linesOfCode(scene, code).length === 0)
+    : -1;
 
 /**
  * The words of the box that read the note, its code mended where one is given; undefined past the

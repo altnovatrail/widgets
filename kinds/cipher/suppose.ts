@@ -6,7 +6,7 @@
 // letter's line, the first code's constraint that breaks is the one rung. A learner makes no
 // supposition by a tap: the lesson's fork plays it by its option.
 import { constraintsLimit, force } from "../../cores/constraints.js";
-import { codePart, linePart, linesOfCode, linesOfLetter, noteProblem } from "./goals.js";
+import { codePart, linePart, linesOfLetter, mendedOf, noteProblem } from "./goals.js";
 import { type State, supposedOf } from "./kind.js";
 import { NOTE } from "./parts.js";
 import type { Scene, Thing } from "./scene.js";
@@ -57,11 +57,7 @@ export function supposition(
   );
   // On a note to mend, its one code no line has is held to the lines one sign from it, as the goal
   // reads it, so the word it says rings nothing.
-  const mended =
-    scene.goal?.asks === "mend"
-      ? note.findIndex((code) => linesOfCode(scene, code).length === 0)
-      : -1;
-  const { constraints } = noteProblem(scene, note, mended).problem;
+  const { constraints } = noteProblem(scene, note, mendedOf(scene)).problem;
   const forcing = force({ domains: lines.map((line) => [line]), constraints }, workLimit);
   if ("undecided" in forcing) return { thing, laid, ring: null };
   if (forcing.end === "broken") return { thing, laid, ring: codePart(forcing.constraint) };

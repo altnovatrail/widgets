@@ -257,10 +257,11 @@ type-page file: _install
 look folder *vectors: _install
     node scripts/look.ts shots {{ quote(folder) }} {{ vectors }}
 
-# Measure the time of whole state graphs of a kind, balance, cards, cells, dots, line or sums, in
-# Node and in Chromium, Firefox and WebKit, as docs/measurements.md records it: a few minutes, not
-# part of ci-test. Each scene's graph is built runs times in a row, and the median printed as a row
-# of its table; for sums, each of the solver's showings too, as a row of a second table.
+# Measure the time of whole state graphs of a kind, balance, cards, cells, cipher, dots, line or
+# sums, in Node and in Chromium, Firefox and WebKit, as docs/measurements.md records it: a few
+# minutes, not part of ci-test. Each scene's graph is built runs times in a row, and the median
+# printed as a row of its table; for sums and cipher, each of the solver's showings too, as a row of
+# a second table.
 graphs runs="5" kind="cells": build
     node scripts/graphs.ts {{ quote(runs) }} {{ quote(kind) }}
 

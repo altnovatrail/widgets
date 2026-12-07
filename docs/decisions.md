@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R228.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R229.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5121,3 +5121,25 @@
 - the button's words alone — a child who does not read yet sees only a frame.
 
 — *Consequence:* `drawing/boxes/pictures.ts`; `drawing/boxes/pictures.test.ts`; `drawing/line/thing.ts`; `drawing/things.css`; `drawing/holders.ts`; `drawing/holders.test.ts`; `docs/architecture.md`.
+
+## The solver's showings and the limits measured of `cipher`
+
+**R228. The solver's showings of `cipher`, of the class `solve`, are read off the scene on the core of constraints by `kinds/cipher/showings.ts` of the layer, with no DOM, and read no state, by the goal's reading — the code to mend held to the lines one sign from it, the letters of the word the goal answers held besides: `show_lookup`, `lookups`, each code of the note in order, then each letter of the word, with the lines of the key the core's derivation leaves it, which a hint reads too; `show_answer`, `answer`, each pair with one line laid faded, the word or strip the goal answers framed, and the count of `length`. Each call of the core is held to its one limit, past which a row lays nothing. `just graphs 5 cipher` measures the kind's graphs and its showings on the lesson's scenes, the topic's tasks of each goal and the largest scene of each goal on a note or a word, in Node, the three engines and the stand-in for a phone; the kind keeps the values of `line`'s limits.**
+
+- **The goal's reading.** A smudged code has every line of its length; the word the goal answers fixes it, as Развилка's circle round `key-2` asks, and a code to mend has no line until the goal mends it. Read with no goal, the smudge keeps every line it may be, which the lookup shows.
+- **The word's letters too.** The brief names the note's codes; step 4 of Ключ and the tasks on writing and counting look each letter up in the key, and `show_answer` lays each code under its letter already.
+- **The count.** `length`'s answer is a number written on the sheet; the walkthrough lays the codes under the letters and says the count.
+- **A code no line has** ends the lookup there: the derivation stops at it and never reaches the codes past it.
+- **The scene, not the state.** A showing is the solver's answer; a learner's wrong fill would change neither.
+- **Measured as the graphs are**, the kind's showings imported by their path in the build beside those of `sums`, by one function for both.
+
+— *Why:* spec's brief of the lesson of secret codes asks `show_lookup` to ring a code of the note and the line of the key it stands in, one pair at a time or all; `show_answer` to lay each letter faded under its code, or each shape under its letter, and frame the word or strip that answers; the derivation to name each code with the line it fixes, in the note's order, for `show_lookup` and a hint; and the limits — a key of six lines, a note of four codes of three signs and their slots — within a phone's limits, measured as the kind `balance`'s are. A kind computes on the cores alone, so each showing asks the core, as the goals do.
+
+— *Rejected:*
+- the derivation's steps as the lookup — a code no constraint narrows has no step, and the lookup is laid code by code from the left, as a child points;
+- each code's lines read by itself, with no goal — a smudge would ring every line under a goal that fixes it, and a code to mend none;
+- the note alone — a walkthrough of a word to write would have no lookup;
+- `show_answer` from the state's fills — a wrong fill would lay a wrong letter;
+- a second function of measurement for `cipher` — the same loop of timing twice.
+
+— *Consequence:* `kinds/cipher/showings.ts`, its tests; `kinds/cipher/goals.ts`; `kinds/cipher/suppose.ts`; `kinds/cipher/index.ts`; `scripts/graphs.ts`, its tests; `justfile`; `docs/architecture.md`; `docs/measurements.md`.

@@ -1,6 +1,6 @@
-// After just build: the time of whole state graphs of a kind, balance, cards, cells, dots, line or
-// sums, in Node and in the three engines of the browsers, Chromium also with its processor slowed
-// down as a phone's stands in; for sums, the time of the solver's showings too.
+// After just build: the time of whole state graphs of a kind, balance, cards, cells, cipher, dots,
+// line or sums, in Node and in the three engines of the browsers, Chromium also with its processor
+// slowed down as a phone's stands in; for sums and cipher, the time of the solver's showings too.
 //
 //   node scripts/graphs.ts [runs] [kind]
 //
@@ -10,7 +10,7 @@
 // in lib/ —, the given number of times in a row, five by default, and the median is printed as a
 // row of the table of docs/measurements.md. In a browser the page is served by the test host's
 // routes at an origin of its own, with no server, every other request refused: an import map from
-// the package's entry points onto lib/, the same names Node resolves. The showings of sums are no
+// the package's entry points onto lib/, the same names Node resolves. A kind's showings are no
 // entry point of the package, so they are imported by their path in lib/, which the origin serves.
 
 import { readFileSync } from "node:fs";
@@ -74,7 +74,7 @@ function numbered(n: number): unknown {
 }
 
 /** The kinds measured, by the names their entry points export them under. */
-export const kinds = ["balance", "cards", "cells", "dots", "line", "sums"] as const;
+export const kinds = ["balance", "cards", "cells", "cipher", "dots", "line", "sums"] as const;
 export type Measurable = (typeof kinds)[number];
 
 const vectorScene = (file: string, kind: Measurable = "cells"): unknown =>
@@ -350,6 +350,81 @@ function sumsScenes(): Measured[] {
 }
 
 /**
+ * The scenes of cipher measured: the lesson's riddle, the three steps of its key that play and its
+ * fork; the topic's tasks of each goal, a note to read, a key of six lines, a smudge, a code to
+ * mend, a word to write and the signs of a word counted; then the largest note, word and box a
+ * scene holds for each goal on them: a key of six lines, each a code of three signs, four codes of
+ * three signs to read, smudged or to mend, a word of four to write, both rows of slots and a box of
+ * six words or strips. No scene the schema takes passes the kind's limits.
+ */
+function cipherScenes(): Measured[] {
+  const vector = (name: string): Measured => ({
+    name: `${name.startsWith("ciphers-") ? "the task" : "the lesson's"} \`${name}\``,
+    scene: vectorScene(`${name}.json`, "cipher"),
+  });
+  const codes = (...texts: string[]) => texts.map((text) => [...text]);
+  const words = (...texts: string[]) => texts.map((text) => ({ id: text.toLowerCase(), text }));
+  const largest = {
+    signs: { a: { mark: "dot" }, b: { mark: "dash" }, c: { digit: 1 } },
+    key: ["aaa", "aab", "abb", "bbb", "ccc", "acb"].map((code, i) => ({
+      value: "ABCDEF"[i],
+      code: [...code],
+    })),
+    note: codes("aaa", "aab", "abb", "bbb"),
+    read: true,
+    word: "FACE",
+    write: true,
+  };
+  const box = (last: string) => words("ABCD", "DCBA", "FACE", "CAFE", "BEAD", last);
+  const strips = ["acbaaaabbccc", "abbaaaacbccc", "aabcccaaabbb", "aaaaababbbbb", "bbbabbaababb"];
+  return [
+    ...["cipher-riddle", "cipher-key-read", "cipher-key-encode", "cipher-key-write"].map(vector),
+    vector("cipher-fork-pot"),
+    ...[
+      "note-hen",
+      "six-line-moon",
+      "smudge-ship-pairs",
+      "mend-lamp",
+      "label-bus",
+      "bell-shapes",
+    ].map((task) => vector(`ciphers-${task}`)),
+    {
+      name: "four codes of three signs to read, a box of six words",
+      scene: { ...largest, box: box("DEAF"), goal: { decode: true } },
+    },
+    {
+      name: "four codes of three signs, each smudged, a box of six words",
+      scene: {
+        ...largest,
+        note: codes("aa?", "?bb", "c?c", "a?b"),
+        box: box("ADEF"),
+        goal: { "could-be": true },
+      },
+    },
+    {
+      name: "four codes of three signs, one to mend, a box of six words",
+      scene: {
+        ...largest,
+        note: codes("aaa", "aab", "abb", "cbc"),
+        box: box("ABCE"),
+        goal: { mend: true },
+      },
+    },
+    {
+      name: "a word of four to write, six strips of four codes of three signs",
+      scene: {
+        ...largest,
+        box: [...strips, "acbaaaabbcca"].map((strip, i) => ({
+          id: "abcdef"[i],
+          strip: codes(...(strip.match(/.../g) ?? [])),
+        })),
+        goal: { encode: true },
+      },
+    },
+  ];
+}
+
+/**
  * The scenes of the line measured: the course's largest of posts; the largest of each operation
  * within the limit of states, on the open line and on the ring, and of the three together; the
  * rows the lesson of patterns fills from Pip's box, the largest again with the longest IDs of
@@ -512,6 +587,9 @@ export function scenes(kind: Measurable = "cells"): Measured[] {
   }
   if (kind === "sums") {
     return sumsScenes();
+  }
+  if (kind === "cipher") {
+    return cipherScenes();
   }
   return [
     { name: "fold, 4 × 4 — the task `grid-56-d5-2`", scene: vectorScene("fold-4x4-a1.json") },
@@ -711,7 +789,7 @@ export async function measure({
   return timings;
 }
 
-/** A showing of sums on a scene: how many places, totals or suppositions it lays, its median time. */
+/** A showing on a scene: how many places, totals, pairs or suppositions it lays, its median time. */
 export interface ShowingTiming {
   readonly name: string;
   readonly showing: string;
@@ -719,72 +797,103 @@ export interface ShowingTiming {
   readonly ms: number;
 }
 
+/** The kinds whose solver's showings are measured. */
+export const showingKinds = ["cipher", "sums"] as const;
+export type Showing = (typeof showingKinds)[number];
+
 /**
- * The median time of each solver's showing of sums a scene has — show_steps and show_answer on a
- * wall or a magic figure, show_totals where darts are thrown, and every supposition of a number of
- * the box on the "?", a fork's options, each laid from the start —, the kind read by the package's
- * name and the showings imported from `from`, the folder of the kind's build. The function is
- * self-contained, as measure is.
+ * The median time of each solver's showing a scene has, the kind read by the package's name and
+ * the showings imported from `from`, the folder of the kind's build. Of sums: show_steps and
+ * show_answer on a wall or a magic figure, show_totals where darts are thrown. Of cipher:
+ * show_lookup and show_answer where the scene has a note or a word. Of both, every supposition of
+ * a fork's options, each laid from the start: of sums, each number of the box on the "?"; of
+ * cipher, each word of the box under the note. The function is self-contained, as measure is.
  */
 export async function measureShowings({
   measured,
   runs,
   from,
+  kind,
 }: {
   readonly measured: readonly Measured[];
   readonly runs: number;
   readonly from: string;
+  readonly kind: Showing;
 }): Promise<ShowingTiming[]> {
   type Scene = {
     readonly places: readonly { readonly id: string }[];
     readonly asked: number | null;
-    readonly box: readonly number[] | null;
+    readonly note: unknown;
+    readonly box: readonly (number | { readonly id: string; readonly text?: string })[] | null;
   };
   type Played = { ok: true; state: unknown } | { ok: false };
+  type Lay = (scene: Scene) => number | null;
   const name = "@altnovatrail/widgets";
-  const { sums } = (await import(`${name}/kinds/sums`)) as {
-    sums: {
-      read: (input: unknown) => { ok: true; scene: Scene } | { ok: false };
-      start: (scene: Scene) => unknown;
-      play: (scene: Scene, state: unknown, move: unknown, at: unknown) => Played;
-    };
+  const showing = ((await import(`${name}/kinds/${kind}`)) as Record<string, unknown>)[kind] as {
+    read: (input: unknown) => { ok: true; scene: Scene } | { ok: false };
+    start: (scene: Scene) => unknown;
+    play: (scene: Scene, state: unknown, move: unknown, at: unknown) => Played;
   };
-  const showings = (await import(`${from}showings.js`)) as {
-    solvingSteps: (scene: Scene) => readonly unknown[] | null;
-    answer: (scene: Scene) => { readonly numbers: object } | null;
-    dartTotals: (scene: Scene) => readonly unknown[] | null;
-  };
+  const showings = (await import(`${from}showings.js`)) as Record<string, Lay>;
   const { supposition } = (await import(`${from}suppose.js`)) as {
     supposition: (scene: Scene, state: unknown) => unknown;
   };
-  // Each number of the box supposed on the "?" from the start, as a fork's options lay it, the move
-  // timed with what it lays; the count is of the suppositions laid.
-  const suppose = (scene: Scene): number | null => {
-    if (scene.asked === null || scene.box === null) return null;
-    const at = scene.places[scene.asked]?.id;
-    let laid = 0;
-    for (const number of new Set(scene.box)) {
-      const move = { suppose: { at, number } };
-      const played = sums.play(scene, sums.start(scene), move, { version: 0, seed: "1" });
-      if (played.ok && supposition(scene, played.state) !== null) laid += 1;
-    }
-    return laid;
-  };
-  const lays: readonly (readonly [string, (scene: Scene) => number | null])[] = [
-    ["show_steps", (scene) => showings.solvingSteps(scene)?.length ?? null],
-    [
-      "show_answer",
-      (scene) => {
-        const laid = showings.answer(scene);
-        return laid === null ? null : Object.keys(laid.numbers).length;
-      },
-    ],
-    ["show_totals", (scene) => showings.dartTotals(scene)?.length ?? null],
-    ["suppose", suppose],
-  ];
+  // Each move supposed from the start, as a fork's options lay it, the move timed with what it
+  // lays; the count is of the suppositions laid, none where the scene has no fork.
+  const suppose =
+    (moves: (scene: Scene) => readonly unknown[] | null): Lay =>
+    (scene) => {
+      const supposed = moves(scene);
+      if (supposed === null) return null;
+      let laid = 0;
+      for (const move of supposed) {
+        const played = showing.play(scene, showing.start(scene), move, { version: 0, seed: "1" });
+        if (played.ok && supposition(scene, played.state) !== null) laid += 1;
+      }
+      return laid;
+    };
+  // What a showing lays, counted: the members of its list, or of its member named.
+  const count =
+    (key: string, member?: string): Lay =>
+    (scene) => {
+      const laid = (showings[key] as Lay)(scene) as unknown;
+      if (laid === null) return null;
+      const many = member === undefined ? laid : (laid as Record<string, unknown>)[member];
+      return Array.isArray(many) ? many.length : Object.keys(many as object).length;
+    };
+  const lays: readonly (readonly [string, Lay])[] =
+    kind === "sums"
+      ? [
+          ["show_steps", count("solvingSteps")],
+          ["show_answer", count("answer", "numbers")],
+          ["show_totals", count("dartTotals")],
+          [
+            "suppose",
+            suppose((scene) => {
+              if (scene.asked === null || scene.box === null) return null;
+              const at = scene.places[scene.asked]?.id;
+              return [...new Set(scene.box)].map((number) => ({ suppose: { at, number } }));
+            }),
+          ],
+        ]
+      : [
+          ["show_lookup", count("lookups")],
+          ["show_answer", count("answer", "laid")],
+          [
+            "suppose",
+            suppose((scene) => {
+              const words = (scene.box ?? []).flatMap((thing) =>
+                typeof thing === "object" && thing.text !== undefined ? [thing.id] : [],
+              );
+              return scene.note === null || words.length === 0
+                ? null
+                : words.map((id) => ({ suppose: id }));
+            }),
+          ],
+        ];
   const timings: ShowingTiming[] = [];
   for (const { name: scene, scene: input } of measured) {
-    const read = sums.read(input);
+    const read = showing.read(input);
     if (!read.ok) throw new Error(`the scene ${scene} is refused`);
     for (const [showing, lay] of lays) {
       const times: number[] = [];
@@ -820,9 +929,10 @@ export function showingsTable(
   return rows.join("\n");
 }
 
-/** The folder of the build of sums: a file URL in Node, the origin's path in a page. */
-export const SUMS_NODE = pathToFileURL(join(root, "lib", "kinds", "sums", "/")).href;
-export const SUMS_PAGE = "/lib/kinds/sums/";
+/** The folder of a kind's build: a file URL in Node, the origin's path in a page. */
+export const builtNode = (kind: Showing): string =>
+  pathToFileURL(join(root, "lib", "kinds", kind, "/")).href;
+export const builtPage = (kind: Showing): string => `/lib/kinds/${kind}/`;
 
 /** The page: an import map of the package's entry points of JavaScript onto its build. */
 export function page(manifest: { readonly exports: Readonly<Record<string, unknown>> }): string {
@@ -963,9 +1073,10 @@ async function main(runs: number, kind: Measurable): Promise<void> {
   const results = [node, ...engines.map(({ result }) => result)];
   console.log(`${cpus()[0]?.model ?? "an unknown processor"}, the median of ${runs} runs\n`);
   console.log(table(columns, results));
-  if (kind === "sums") {
-    const node = await measureShowings({ measured, runs, from: SUMS_NODE });
-    const pages = { measured, runs, from: SUMS_PAGE };
+  if ((showingKinds as readonly string[]).includes(kind)) {
+    const shown = kind as Showing;
+    const node = await measureShowings({ measured, runs, from: builtNode(shown), kind: shown });
+    const pages = { measured, runs, from: builtPage(shown), kind: shown };
     const engines = await inEngines(COLUMNS, (path) => respond(path), measureShowings, pages);
     console.log(`\n${showingsTable(columns, [node, ...engines.map(({ result }) => result)])}`);
   }

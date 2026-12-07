@@ -917,3 +917,77 @@ The showings:
 - The course's showings take at most 3.8 ms on the stand-in, the riddle's `show_steps`, whose derivation tries the "?" from 0 before 5 holds; `show_totals` of four darts thrown, 0.2 ms.
 - The most a showing derives is a wall of three rows with the top alone given: its derivation, 2,106,094 units as the core counts them, settles no brick, so it lays none, in 81.5 ms on the stand-in; a triangle of six circles beside a pool of ten, 18.2 ms. Each is a small part of the second a hint has and of the core's limit of work.
 - Firefox and WebKit time by the whole millisecond, so their small calls read 0 to 3.
+
+## 15. State graphs and showings of the kind `cipher`
+
+### 15.1. The code key's graphs and the solver's showings, at the limits of `line`
+
+**The measurement.** `just graphs 5 cipher`, `scripts/graphs.ts` with the kind `cipher`, on 2026-12-07, on the AMD Ryzen AI 9 365 laptop of 6.1 in the devcontainer, the only run on the machine, under the lock that holds one heavy run at a time, the load average 3.1 as it began and 2.9 as it ended: the median of five runs in a row of each scene's whole state graph, by the built package, and of each of the solver's showings the scene has, by the kind's build, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. A graph's time holds the reading of the scene, its goal's key answered on the core of constraints among it. The limits are those `kinds/cipher/index.ts` sets, the values of `line`'s: 5 000 states and work of 10 000 000; the core of constraints' one limit of work, 15 000 000. The scenes are the lesson's riddle, steps 2, 3 and 4 of its key and its fork with POT supposed; six tasks of the topic `ciphers` ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)), a note to read, a key of six lines, a smudge, a code to mend, a word to write and the signs of a word counted; then the largest of each goal on a note or a word a scene holds: a key of six lines, each a code of three signs, a note of four codes of three signs, a word of four and both rows of slots, beside a box of six words read, each code smudged or one to mend, or of six strips of four codes of three signs that write the word. A showing's row: `show_lookup` lays the pairs of a code or a letter and its lines, `show_answer` the pairs of one line, `suppose` each word of the box supposed under the note from the start, the move timed with what it lays.
+
+The graphs:
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| the lesson's `cipher-riddle` | 7 | 2,634 | 0.5 | 0.3 | 2.0 | 1.0 | 2.2 |
+| the lesson's `cipher-key-read` | 16 | 2,948 | 0.7 | 0.4 | 1.0 | 1.0 | 2.8 |
+| the lesson's `cipher-key-encode` | 64 | 34,860 | 2.8 | 1.8 | 4.0 | 2.0 | 8.1 |
+| the lesson's `cipher-key-write` | 1,024 | 1,032,064 | 55.5 | 25.7 | 56.0 | 39.0 | 151.2 |
+| the lesson's `cipher-fork-pot` | 7 | 2,634 | 0.2 | 0.1 | 0.0 | 0.0 | 0.4 |
+| the task `ciphers-note-hen` | 11 | 7,096 | 0.3 | 0.1 | 0.0 | 0.0 | 0.1 |
+| the task `ciphers-six-line-moon` | 11 | 7,166 | 0.3 | 0.1 | 0.0 | 0.0 | 0.7 |
+| the task `ciphers-smudge-ship-pairs` | 11 | 7,166 | 0.3 | 0.1 | 0.0 | 0.0 | 0.9 |
+| the task `ciphers-mend-lamp` | 11 | 7,166 | 0.3 | 0.1 | 0.0 | 0.0 | 0.7 |
+| the task `ciphers-label-bus` | 6 | 2,345 | 0.1 | 0.1 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-bell-shapes` | 1 | 0 | 0.1 | 0.0 | 0.0 | 0.0 | 0.0 |
+| four codes of three signs to read, a box of six words | 1,798 | 2,656,852 | 98.9 | 40.0 | 82.0 | 89.0 | 242.9 |
+| four codes of three signs, each smudged, a box of six words | 230 | 260,711 | 8.3 | 4.1 | 9.0 | 9.0 | 25.3 |
+| four codes of three signs, one to mend, a box of six words | 902 | 1,219,928 | 38.6 | 19.6 | 38.0 | 42.0 | 116.1 |
+| a word of four to write, six strips of four codes of three signs | 1,792 | 2,596,480 | 78.6 | 39.0 | 81.0 | 90.0 | 234.4 |
+
+The showings:
+
+| Scene | Showing | Laid | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| the lesson's `cipher-riddle` | show_lookup | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the lesson's `cipher-riddle` | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the lesson's `cipher-riddle` | suppose | 3 | 0.1 | 0.0 | 0.0 | 0.0 | 0.4 |
+| the lesson's `cipher-key-read` | show_lookup | 4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the lesson's `cipher-key-read` | show_answer | 4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
+| the lesson's `cipher-key-encode` | show_lookup | 8 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
+| the lesson's `cipher-key-encode` | show_answer | 8 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the lesson's `cipher-key-write` | show_lookup | 8 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
+| the lesson's `cipher-key-write` | show_answer | 8 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the lesson's `cipher-fork-pot` | show_lookup | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the lesson's `cipher-fork-pot` | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the lesson's `cipher-fork-pot` | suppose | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-note-hen` | show_lookup | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-note-hen` | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-note-hen` | suppose | 5 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-six-line-moon` | show_lookup | 4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-six-line-moon` | show_answer | 4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-six-line-moon` | suppose | 5 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-smudge-ship-pairs` | show_lookup | 4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-smudge-ship-pairs` | show_answer | 4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-smudge-ship-pairs` | suppose | 5 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-mend-lamp` | show_lookup | 4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-mend-lamp` | show_answer | 4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-mend-lamp` | suppose | 5 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-label-bus` | show_lookup | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-label-bus` | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-bell-shapes` | show_lookup | 4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `ciphers-bell-shapes` | show_answer | 4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| four codes of three signs to read, a box of six words | show_lookup | 8 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| four codes of three signs to read, a box of six words | show_answer | 8 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| four codes of three signs to read, a box of six words | suppose | 6 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
+| four codes of three signs, each smudged, a box of six words | show_lookup | 8 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| four codes of three signs, each smudged, a box of six words | show_answer | 8 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| four codes of three signs, each smudged, a box of six words | suppose | 6 | 0.1 | 0.0 | 0.0 | 0.0 | 0.0 |
+| four codes of three signs, one to mend, a box of six words | show_lookup | 8 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| four codes of three signs, one to mend, a box of six words | show_answer | 8 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
+| four codes of three signs, one to mend, a box of six words | suppose | 6 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
+| a word of four to write, six strips of four codes of three signs | show_lookup | 8 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a word of four to write, six strips of four codes of three signs | show_answer | 8 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+- The course's scenes take at most 1,024 states and 1,032,064 units of work, step 4 of the key, its four slots under the note and four under the word beside three strips, 151.2 ms on the stand-in for a phone; the topic's tasks, at most 11 states, under 1 ms there. The largest graph a scene holds, a note of four codes of three signs read beside six words with both rows of slots, 1,798 states and 2,656,852 units, about a quarter of the limit of work, 242.9 ms there. No scene the schema takes passes the kind's limits.
+- Each showing, the largest's among them, takes at most 0.4 ms on the stand-in, the riddle's suppositions; `show_lookup` and `show_answer` read the note and the word by the core's derivation, a few tens of units of work each.
+- Firefox and WebKit time by the whole millisecond, so their small calls read 0 to 2.

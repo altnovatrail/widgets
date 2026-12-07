@@ -4,12 +4,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import {
+  builtNode,
   kindNamed,
   measure,
   measureShowings,
   page,
   respond,
-  SUMS_NODE,
   scenes,
   showingsTable,
   table,
@@ -36,7 +36,7 @@ describe("the scenes", () => {
     expect(kindNamed("balance")).toBe("balance");
     expect(kindNamed("dots")).toBe("dots");
     expect(() => kindNamed("dice")).toThrow(
-      "the kind is one of balance, cards, cells, dots, line, sums: dice",
+      "the kind is one of balance, cards, cells, cipher, dots, line, sums: dice",
     );
   });
 });
@@ -170,7 +170,8 @@ describe("the measuring", () => {
 
   test("measures the showings of sums each scene has, by their build", graphs, async () => {
     const measured = scenes("sums").filter((s) => /`sums-key`|tariq|top alone/.test(s.name));
-    const timings = await measureShowings({ measured, runs: 1, from: SUMS_NODE });
+    const from = builtNode("sums");
+    const timings = await measureShowings({ measured, runs: 1, from, kind: "sums" });
     expect(timings.map((t) => [t.name, t.showing, t.laid])).toEqual([
       ["the key — `sums-key`", "show_steps", 3],
       ["the key — `sums-key`", "show_answer", 3],
@@ -179,9 +180,54 @@ describe("the measuring", () => {
       ["a wall of three rows, the top alone given", "show_steps", 0],
       ["a wall of three rows, the top alone given", "show_answer", 0],
     ]);
-    await expect(
-      measureShowings({ measured: [{ name: "none", scene: {} }], runs: 1, from: SUMS_NODE }),
-    ).rejects.toThrow("the scene none is refused");
+    const none = [{ name: "none", scene: {} }];
+    await expect(measureShowings({ measured: none, runs: 1, from, kind: "sums" })).rejects.toThrow(
+      "the scene none is refused",
+    );
+  });
+
+  test(
+    "measures the scenes of cipher by the kind cipher, none past its limits",
+    graphs,
+    async () => {
+      const timings = await measure({ measured: scenes("cipher"), runs: 1, kind: "cipher" });
+      expect(timings.map((t) => [t.name, t.states])).toEqual([
+        ["the lesson's `cipher-riddle`", 7],
+        ["the lesson's `cipher-key-read`", 16],
+        ["the lesson's `cipher-key-encode`", 64],
+        ["the lesson's `cipher-key-write`", 1024],
+        ["the lesson's `cipher-fork-pot`", 7],
+        ["the task `ciphers-note-hen`", 11],
+        ["the task `ciphers-six-line-moon`", 11],
+        ["the task `ciphers-smudge-ship-pairs`", 11],
+        ["the task `ciphers-mend-lamp`", 11],
+        ["the task `ciphers-label-bus`", 6],
+        ["the task `ciphers-bell-shapes`", 1],
+        ["four codes of three signs to read, a box of six words", 1798],
+        ["four codes of three signs, each smudged, a box of six words", 230],
+        ["four codes of three signs, one to mend, a box of six words", 902],
+        ["a word of four to write, six strips of four codes of three signs", 1792],
+      ]);
+    },
+  );
+
+  test("measures the showings of cipher each scene has, by their build", graphs, async () => {
+    const measured = scenes("cipher").filter((s) => /riddle|fork|bell|to write/.test(s.name));
+    const from = builtNode("cipher");
+    const timings = await measureShowings({ measured, runs: 1, from, kind: "cipher" });
+    const write = "a word of four to write, six strips of four codes of three signs";
+    expect(timings.map((t) => [t.name, t.showing, t.laid])).toEqual([
+      ["the lesson's `cipher-riddle`", "show_lookup", 3],
+      ["the lesson's `cipher-riddle`", "show_answer", 3],
+      ["the lesson's `cipher-riddle`", "suppose", 3],
+      ["the lesson's `cipher-fork-pot`", "show_lookup", 3],
+      ["the lesson's `cipher-fork-pot`", "show_answer", 3],
+      ["the lesson's `cipher-fork-pot`", "suppose", 3],
+      ["the task `ciphers-bell-shapes`", "show_lookup", 4],
+      ["the task `ciphers-bell-shapes`", "show_answer", 4],
+      [write, "show_lookup", 8],
+      [write, "show_answer", 8],
+    ]);
   });
 
   test("throws on a scene that does not decide for another reason than the limit", async () => {
