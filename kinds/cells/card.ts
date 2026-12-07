@@ -1,8 +1,9 @@
-// A card on the table: the whole sheet, square, turned a quarter the way clock hands go or seen in
-// a mirror at one of its edges, and the goal of the card as a turn or a mirror shows it. The state
-// keeps how the card lies, one of its eight ways, so the cells keep the names written on the card
-// and its marks, quarters, holes, nodes and sides move with it. Beside a task's options, each a
-// picture of the card, an option fits where its sheet shows what the card shows so laid.
+// A card on the table: the whole sheet, square, turned by quarters the way clock hands go or seen
+// in a mirror at one of its edges, where the scene may stand one, and the goal of the card as a
+// turn or a mirror shows it. The state keeps how the card lies, one of its eight ways, so the cells
+// keep the names written on the card and its marks, quarters, holes, nodes and sides move with it.
+// Beside a task's options, each a picture of the card, an option fits where its sheet shows what
+// the card shows so laid.
 import { isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played } from "../../cores/kind.js";
 import type { Goal, Operation, Schema } from "./operation.js";
@@ -45,9 +46,12 @@ function laidSide(lie: Lie, side: number): number {
   return (mirrored + lie.turn) % 4;
 }
 
+/** A move of the card: so many quarter turns clockwise, 1 to 3, or a mirror at an edge. */
+export type CardMove = { readonly turn: number } | { readonly mirror: Edge };
+
 /** The card after a move, as it lay before. */
-export function afterMove(lie: Lie, move: { turn: true } | { mirror: Edge }): Lie {
-  if ("turn" in move) return { ...lie, turn: (lie.turn + 1) % 4 };
+export function afterMove(lie: Lie, move: CardMove): Lie {
+  if ("turn" in move) return { ...lie, turn: (lie.turn + move.turn) % 4 };
   // A mirror at the left or the right changes left and right; at the top or the bottom, top and
   // bottom, a half turn of the card mirrored left and right.
   const across = move.mirror === "left" || move.mirror === "right" ? 0 : 2;
@@ -178,6 +182,27 @@ const notOnCard = (sheet: Sheet): string | undefined => {
 
 const edgeSchema = (description: string): Schema => ({ description, enum: [...edges] });
 
+/** The card's parameters: the edge the scene's mirror stands at, where the statement places one. */
+export interface CardOptions {
+  readonly mirror?: Edge;
+}
+
+/** The quarter turns one move may make; a move that leaves them out makes one. */
+const quarterTurns: readonly unknown[] = [1, 2, 3];
+
+/** A move as the rules read it, or undefined where it is neither one turn nor one mirror. */
+function readMove(move: Json): CardMove | undefined {
+  if (!isObject(move)) return undefined;
+  const members = Object.keys(move);
+  if (move.turn === "clockwise" && members.every((m) => m === "turn" || m === "quarters")) {
+    const quarters = "quarters" in move ? move.quarters : 1;
+    return quarterTurns.includes(quarters) ? { turn: quarters as number } : undefined;
+  }
+  return members.length === 1 && edges.includes(move.mirror as Edge)
+    ? { mirror: move.mirror as Edge }
+    : undefined;
+}
+
 /** The operations that play on the sheet's cells, nodes or sides, none of which a card stands beside. */
 const played = [
   "fold",
@@ -203,30 +228,61 @@ const played = [
   "lay_on",
 ];
 
-/** The moves tried from every state: a mirror at the left shows what one at the right does, and one
- * at the top what one at the bottom does. */
-const tried: readonly Json[] = [{ turn: "clockwise" }, { mirror: "right" }, { mirror: "bottom" }];
+/**
+ * The moves tried from every state: a quarter turn, as the learner turns the card, and the mirrors
+ * — one at the left shows what one at the right does, and one at the top what one at the bottom
+ * does —, or the scene's own mirror alone where it stands one.
+ */
+const tried = (options: CardOptions): readonly Json[] => [
+  { turn: "clockwise" },
+  ...(options.mirror === undefined
+    ? [{ mirror: "right" }, { mirror: "bottom" }]
+    : [{ mirror: options.mirror }]),
+];
 
-export const card: Operation<true> = {
+export const card: Operation<CardOptions> = {
   name: CARD,
   schema: {
     options: {
       description:
-        "The whole sheet as a square card on the table, turned a quarter the way clock hands go or seen in a mirror at an edge; its cells keep their names, and its marks, quarters, holes, nodes and sides move with it. The sheet holds no wall, thing or table of numbers.",
+        "The whole sheet as a square card on the table, turned by quarters the way clock hands go or seen in a mirror at an edge; its cells keep their names, and its marks, quarters, holes, nodes and sides move with it. The sheet holds no wall, thing or table of numbers.",
       type: "object",
+      properties: {
+        mirror: edgeSchema(
+          "The edge of the card the scene's mirror stands at, as the statement places it: the card is seen in that mirror alone. Where left out, it may be seen in a mirror at any edge.",
+        ),
+      },
       unevaluatedProperties: false,
     },
     move: {
-      description: "The card turned a quarter clockwise, or seen in a mirror at an edge.",
-      type: "object",
-      properties: {
-        turn: { description: "A quarter turn the way clock hands go.", const: "clockwise" },
-        mirror: edgeSchema(
-          "The edge a mirror stands at: at the left or the right, left and right change; at the top or the bottom, top and bottom.",
-        ),
-      },
-      minProperties: 1,
-      maxProperties: 1,
+      description: "The card turned clockwise by quarters, or seen in a mirror at an edge.",
+      oneOf: [
+        {
+          description: "A turn the way clock hands go.",
+          type: "object",
+          properties: {
+            turn: { description: "The way the card turns, as clock hands go.", const: "clockwise" },
+            quarters: {
+              description:
+                "Quarter turns in the one move, 2 a half turn, as a fork's option plays it; 1 where left out.",
+              type: "integer",
+              minimum: 1,
+              maximum: 3,
+            },
+          },
+          required: ["turn"],
+        },
+        {
+          description: "The card as a mirror at an edge shows it.",
+          type: "object",
+          properties: {
+            mirror: edgeSchema(
+              "The edge a mirror stands at: at the left or the right, left and right change; at the top or the bottom, top and bottom. Where the scene stands its own mirror, its edge alone.",
+            ),
+          },
+          required: ["mirror"],
+        },
+      ],
       unevaluatedProperties: false,
     },
     state: {
@@ -258,31 +314,37 @@ export const card: Operation<true> = {
     why: "it plays on the cells by the names they have upright, and a card turned would lay them elsewhere than its moves and its member of the state say",
   })),
 
+  flat: true,
+
   read(value, sheet, path, errors) {
     const before = errors.length;
-    object(value, path, errors, []);
+    const o = object(value, path, errors, [], ["mirror"]);
+    const mirror =
+      o?.mirror === undefined
+        ? undefined
+        : string(o.mirror, pointer(path, "mirror"), errors, edges, `one of ${edges.join(", ")}`);
     const not = notOnCard(sheet);
     if (not !== undefined) errors.push({ path, message: not });
-    return errors.length > before ? undefined : true;
+    if (errors.length > before) return undefined;
+    return mirror === undefined ? {} : { mirror: mirror as Edge };
   },
 
   start: (): Json => lieJson(upright),
 
-  play(_sheet, _options, state, move): Played<State> {
-    const o = isObject(move) && Object.keys(move).length === 1 ? move : undefined;
-    const valid =
-      o?.turn === "clockwise"
-        ? { turn: true as const }
-        : edges.includes(o?.mirror as Edge)
-          ? { mirror: o?.mirror as Edge }
-          : undefined;
+  play(_sheet, options, state, move): Played<State> {
+    const valid = readMove(move);
     if (valid === undefined) return { ok: false, reason: "not-a-move" };
+    if ("mirror" in valid && options.mirror !== undefined && valid.mirror !== options.mirror) {
+      return { ok: false, reason: "no-mirror" };
+    }
     const lie = lieOf(state);
     if (lie === undefined) return { ok: false, reason: "no-card" };
     return { ok: true, state: { ...state, [CARD]: lieJson(afterMove(lie, valid)) } };
   },
 
-  moves: (_sheet, _options, state) => (lieOf(state) === undefined ? [] : tried),
+  // A turn of two or three quarters in one move is a fork's option: the search turns a quarter at
+  // a time, as the learner taps, so the fewest moves count quarters.
+  moves: (_sheet, options, state) => (lieOf(state) === undefined ? [] : tried(options)),
 };
 
 /** The card as the goal asks it to lie. */
@@ -325,6 +387,13 @@ export const cardAs: Goal<CardAs> = {
         : string(o.mirror, pointer(path, "mirror"), errors, edges, `one of ${edges.join(", ")}`);
     if (!operations.has(CARD)) {
       errors.push({ path, message: "the scene allows no operation card, so the card never moves" });
+    }
+    const stands = (operations.get(CARD) as CardOptions | undefined)?.mirror;
+    if (mirror !== undefined && stands !== undefined && mirror !== stands) {
+      errors.push({
+        path: pointer(path, "mirror"),
+        message: `the scene's mirror stands at the ${stands}, and the card is seen in it alone`,
+      });
     }
     if (errors.length > before || o === undefined) return undefined;
     return {

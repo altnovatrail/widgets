@@ -1,8 +1,9 @@
-// The card, the whole sheet turned a quarter clockwise or seen in a mirror at an edge, and the goal
+// The card, the whole sheet turned by quarters clockwise or seen in a mirror at an edge, and the goal
 // of the card as a turn or a mirror shows it, by the kind as the registry assembles it: how the
 // card lies after each move, what it shows so laid against an option's sheet — its quarters,
-// numbers, holes, the marks of its nodes and sides and a sign's own turn and mirror —, the
-// refusals, the options told by their sheets, and the schema held to the reading by Ajv.
+// numbers, holes, the marks of its nodes and sides and a sign's own turn and mirror —, a turn of
+// quarters in one move, the scene's mirror, the refusals, the options told by their sheets, and
+// the schema held to the reading by Ajv.
 import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
@@ -59,9 +60,13 @@ describe("how the card lies", () => {
   test("goes round in four turns, and a mirror twice at one edge is none", () => {
     let lie = upright;
     for (let i = 1; i <= 4; i++) {
-      lie = afterMove(lie, { turn: true });
+      lie = afterMove(lie, { turn: 1 });
       expect(lie).toEqual({ turn: i % 4, mirrored: false });
     }
+    expect(afterMove({ turn: 3, mirrored: true }, { turn: 2 })).toEqual({
+      turn: 1,
+      mirrored: true,
+    });
     expect(afterMove(afterMove(upright, { mirror: "right" }), { mirror: "left" })).toEqual(upright);
     expect(afterMove(upright, { mirror: "bottom" })).toEqual({ turn: 2, mirrored: true });
   });
@@ -181,7 +186,65 @@ describe("the moves of the card", () => {
     expect(proof(scene(sunCard, { turn: 3 })).key).toBe(3);
   });
 
-  test("refuse a card with walls or a table of numbers", () => {
+  test("turn by quarters in one move, which the search never tries", () => {
+    const r = cells.read(scene(sunCard));
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    const start = cells.start(r.scene);
+    const turned = (move: Json) => {
+      const played = cells.play(r.scene, start, { card: move }, at);
+      return played.ok ? played.state.card : played.reason;
+    };
+    expect(turned({ turn: "clockwise", quarters: 2 })).toEqual({ turn: 2, mirrored: false });
+    expect(turned({ turn: "clockwise", quarters: 1 })).toEqual(turned({ turn: "clockwise" }));
+    const refused: Json[] = [
+      { turn: "clockwise", quarters: 4 },
+      { turn: "clockwise", quarters: 1.5 },
+      { turn: "clockwise", quarters: null },
+      { quarters: 2 },
+      { mirror: "top", quarters: 1 },
+    ];
+    for (const move of refused) expect(turned(move)).toBe("not-a-move");
+  });
+});
+
+describe("the scene's mirror", () => {
+  const mirrored = (edge: string, goal: unknown = { mirror: edge }) => ({
+    ...scene(sunCard, goal),
+    operations: { card: { mirror: edge } },
+  });
+
+  test("is the one the card is held to, and the one the search tries", () => {
+    const r = cells.read(mirrored("bottom"));
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    const start = cells.start(r.scene);
+    expect(cells.moves(r.scene, start)).toEqual([
+      { card: { turn: "clockwise" } },
+      { card: { mirror: "bottom" } },
+    ]);
+    expect(cells.play(r.scene, start, { card: { mirror: "top" } }, at)).toEqual({
+      ok: false,
+      reason: "no-mirror",
+    });
+    expect(proof(mirrored("bottom")).key).toBe(1);
+    expect(proof(mirrored("right", { turn: 2 })).key).toBe(2);
+  });
+
+  test("stands at an edge, and a goal's mirror stands at it", () => {
+    expect(errors(mirrored("middle", { turn: 1 }))).toEqual([
+      { path: "/operations/card/mirror", message: "one of top, right, bottom, left" },
+    ]);
+    expect(errors(mirrored("left", { mirror: "right" }))).toEqual([
+      {
+        path: "/goal/card_as/mirror",
+        message: "the scene's mirror stands at the left, and the card is seen in it alone",
+      },
+    ]);
+    expect(errors({ ...mirrored("top"), view: "flat" })).toEqual([]);
+  });
+});
+
+describe("the sheet of a card", () => {
+  test("refuses walls or a table of numbers", () => {
     expect(errors(scene({ rows: 2, cols: 2, walls: [["A1", "A2"]] }))).toEqual([
       {
         path: "/operations/card",
@@ -297,6 +360,12 @@ describe("the schema of the kind", () => {
       ),
     ).toBe(false);
     expect(sceneValid({ ...scene(sunCard), operations: { card: { turn: true } } })).toBe(false);
+    expect(sceneValid({ ...scene(sunCard), operations: { card: { mirror: "middle" } } })).toBe(
+      false,
+    );
+    expect(
+      sceneValid({ ...scene(sunCard, { mirror: "top" }), operations: { card: { mirror: "top" } } }),
+    ).toBe(true);
     expect(
       sceneValid({ sheet: { rows: 1, cols: 1, marks: { A1: { sign: "sun" } } }, operations: {} }),
     ).toBe(false);
@@ -307,6 +376,16 @@ describe("the schema of the kind", () => {
     expect(moveValid({ card: { mirror: "bottom" } })).toBe(true);
     expect(moveValid({ card: { turn: "anticlockwise" } })).toBe(false);
     expect(moveValid({ card: { turn: "clockwise", mirror: "top" } })).toBe(false);
+    expect(moveValid({ card: { turn: "clockwise", quarters: 2 } })).toBe(true);
+    for (const card of [
+      { turn: "clockwise", quarters: 4 },
+      { turn: "clockwise", quarters: 0 },
+      { quarters: 2 },
+      { mirror: "top", quarters: 1 },
+      { turn: "clockwise", quarters: 2, mirror: "top" },
+    ]) {
+      expect(moveValid({ card })).toBe(false);
+    }
     expect(stateValid({ marks: {}, card: { turn: 3, mirrored: true } })).toBe(true);
     expect(stateValid({ marks: {}, card: { turn: 4, mirrored: true } })).toBe(false);
   });

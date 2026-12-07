@@ -1,0 +1,184 @@
+{
+  "description": "A card of 2 by 2, A1 red and a sun on the middle of its top edge, with the scene's mirror at its left, to be laid as that mirror shows it. Moves the rules refuse: a mirror at the right, where no mirror stands, which shows what one at the left would; a turn of four quarters, of none and of a half that is no number; quarters with no turn and beside a mirror. A turn of three quarters in one move is the turn back, its quarters given as one the same as none; the mirror at the left lays the card as the goal asks. The fewest moves are 1, the mirror itself, and the search tries the turn and the scene's mirror alone.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      },
+      "node_marks": {
+        "v1:h0": {
+          "sign": "sun"
+        }
+      }
+    },
+    "operations": {
+      "card": {
+        "mirror": "left"
+      }
+    },
+    "goal": {
+      "card_as": {
+        "mirror": "left"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      },
+      "card": {
+        "turn": 0,
+        "mirrored": false
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "card": {
+            "mirror": "right"
+          }
+        },
+        "refused": "no-mirror"
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise",
+            "quarters": 4
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise",
+            "quarters": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise",
+            "quarters": "half"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "card": {
+            "quarters": 2
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "card": {
+            "mirror": "left",
+            "quarters": 2
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise",
+            "quarters": 3
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            }
+          },
+          "card": {
+            "turn": 3,
+            "mirrored": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise",
+            "quarters": 1
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": false
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "card": {
+            "mirror": "left"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": true
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "card": {
+            "mirror": "left"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {
+          "A1": {
+            "color": "red"
+          }
+        },
+        "card": {
+          "turn": 0,
+          "mirrored": true
+        }
+      }
+    ]
+  }
+}

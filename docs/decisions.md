@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R164.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R165.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -3752,3 +3752,25 @@
 - the tasks for practice rewritten here as scenes seen flat with a sketch — the flat panel lays no wall, no hole's edge and no option's cut yet, and those vectors feed the drawing's tests.
 
 — *Consequence:* `kinds/cells/cut.ts`; `kinds/cells/lay.ts`; `kinds/cells/part.ts`; `kinds/cells/alike.ts`; `kinds/cells/operation.ts`; `kinds/cells/kind.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cut.test.ts`; `kinds/cells/lay.test.ts`; `kinds/cells/kind.test.ts`; `kinds/cells/vectors/cutting-riddle.json`; `kinds/cells/vectors/cutting-key.json`; `kinds/cells/vectors/cutting-fork.json`; `kinds/cells/vectors/lay-on-part-cases.json`; `kinds/cells/vectors/cut-sketch-cases.json`; `kinds/cells/vectors/cut-sketch-invalid.json`; `kinds/cells/vectors/lay-on-invalid.json`; `kinds/cells/vectors/lay-on-part-invalid.json`; `docs/architecture.md`; `run/QUESTIONS.md`; `run/DEBT.md`.
+
+## A turn of quarters and the scene's mirror: the lesson of mirrors and turns of `cells`
+
+**R164. A move of the card of `cells` may turn it by quarters at once, `{"turn": "clockwise", "quarters": 2}`, 1 to 3, one where left out, which the search never tries; a mirror the statement places is a parameter of the card, `{"card": {"mirror": "bottom"}}`, the one edge the card is then seen at — a mirror elsewhere refused `no-mirror`, a goal's mirror elsewhere refused at the goal. The state stays how the card lies, `"card": {"turn", "mirrored"}`, the scene's marks as given; a dot stays a colour of a node. `card` is laid on the flat panel. The schema is 3.26.**
+
+- **A half turn in one move**, as the lesson's fork plays an option as one move: `quarters` beside the turn. The search turns a quarter at a time, as the learner taps, so the fewest moves of a card count quarters and no scene's graph or key changes.
+- **The scene's mirror on the card.** The mirror belongs to the card and stands only beside it, so it is the card's parameter: the reading refuses it with no card at all, as it refuses every parameter of an operation the scene does not allow. With a mirror the card is held to it alone, and the search tries the turn and that mirror; without one the card is held to any edge, as before.
+- **The state keeps the lie.** One way the card lies is already one JSON however it was reached: the lie keeps the mirror first and the turn after it, four quarters give back none, two mirrors at one edge none. The key's fourth step compares the lie, the scene's marks as given and no picture chosen.
+- **The dot and its part.** A dot is a colour of the node at its corner, as every dot of the topic; the part a learner taps on it is the drawing's to name.
+
+— *Why:* spec's brief of the lesson of mirrors and turns, `draft/lesson-mirror-and-turn/`, plays a fork's option "turn {quarters: 2}" as one move, places a mirror by the edge the statement names, "a member of the scene, since a task's statement places it", and checks the key's fourth step on the widget's state, the card as it lies after one quarter turn. It recommends a state that keeps the marks as they lie, "so one position is one JSON however it was reached", against "a count of turns and a flag of the mirror", "two members whose order matters"; the kind's lie fixes that order, so its reason is met without rewriting the sheet's marks.
+
+— *Rejected:*
+- the state of the marks as they lie, as the brief recommends — the quarters, the nodes' and sides' marks and the signs are the sheet's, which no state holds, every option's picture is compared with the card laid, and the change is a major version of the schema for a position the lie already writes once;
+- the move named as the brief writes it, `{"turn": {"quarters": 2}}` — a change of the move every vector and module scene of a card uses, a major version, where `quarters` beside the turn is a minor one;
+- a half turn the search tries — the fewest moves of every scene of a card would change, and a module's key with them;
+- the mirror a member of the scene beside the sheet, as the brief writes it — a member that stands only beside the card, which the reading would refuse alone; as the card's parameter it is refused with the card;
+- a scene's mirror that leaves the card free at any edge — the drawing lays a bar at one edge, and a mirror held at another would show the learner what no mirror there shows;
+- a goal's mirror at the edge across from the scene's taken as the same — the drawing lays the bar where the scene puts it, and the statement asks that one;
+- the dot a sign of the sheet's list, as the brief's part `sign-1` reads — a dot is round and no mirror changes it, and the tasks' dots are colours of nodes already.
+
+— *Consequence:* `kinds/cells/card.ts`; `kinds/cells/card.test.ts`; `kinds/cells/kind.test.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/vectors/mirror-and-turn-riddle.json`; `kinds/cells/vectors/mirror-and-turn-key.json`; `kinds/cells/vectors/mirror-and-turn-fork.json`; `kinds/cells/vectors/card-mirror-cases.json`; `kinds/cells/vectors/card-mirror-invalid.json`; `kinds/cells/vectors/card-as-mirror-elsewhere.json`; `docs/architecture.md`; `run/QUESTIONS.md`; `run/DEBT.md`.

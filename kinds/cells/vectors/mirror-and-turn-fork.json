@@ -1,0 +1,212 @@
+{
+  "description": "The fork of the lesson of mirrors and turns, by spec's brief draft/lesson-mirror-and-turn/: Pip's card of 2 by 2 seen flat, A1 red, B1 green, the others white, the scene's mirror at its right side; three pictures. B, red at the top right and green at the bottom right, is the key; A is the card turned half round, C the card in a mirror below. Each option of the fork is a move on the card: the half turn, two quarters in one move, which lays it as A shows it, and the mirror at the right, which flips it left to right as B shows it. A tap on A meets nothing, a tap on B meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "B1": {
+          "color": "green"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "card": {
+        "mirror": "right"
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "A2": {
+              "color": "green"
+            },
+            "B2": {
+              "color": "red"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "A2": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "green"
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "A1": {
+              "color": "green"
+            },
+            "B1": {
+              "color": "red"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "card_as": {
+        "mirror": "right"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "B1": {
+          "color": "green"
+        }
+      },
+      "card": {
+        "turn": 0,
+        "mirrored": false
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise",
+            "quarters": 2
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "green"
+            }
+          },
+          "card": {
+            "turn": 2,
+            "mirrored": false
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "green"
+            }
+          },
+          "card": {
+            "turn": 2,
+            "mirrored": false
+          },
+          "option": "a"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "card": {
+            "mirror": "right"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "green"
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": true
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "green"
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": true
+          },
+          "option": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A2", "B2"]
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A1", "A2", "B1", "B2"]
+        }
+      ]
+    }
+  }
+}

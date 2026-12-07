@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.25/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.26/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1068,6 +1068,7 @@
             "polyomino",
             "choose",
             "strip",
+            "card",
             "fill",
             "candidates",
             "count_from",
@@ -1092,6 +1093,7 @@
                       "polyomino",
                       "choose",
                       "strip",
+                      "card",
                       "fill",
                       "candidates",
                       "count_from",
@@ -1666,8 +1668,19 @@
           "unevaluatedProperties": false
         },
         "card": {
-          "description": "The whole sheet as a square card on the table, turned a quarter the way clock hands go or seen in a mirror at an edge; its cells keep their names, and its marks, quarters, holes, nodes and sides move with it. The sheet holds no wall, thing or table of numbers.",
+          "description": "The whole sheet as a square card on the table, turned by quarters the way clock hands go or seen in a mirror at an edge; its cells keep their names, and its marks, quarters, holes, nodes and sides move with it. The sheet holds no wall, thing or table of numbers.",
           "type": "object",
+          "properties": {
+            "mirror": {
+              "description": "The edge of the card the scene's mirror stands at, as the statement places it: the card is seen in that mirror alone. Where left out, it may be seen in a mirror at any edge.",
+              "enum": [
+                "top",
+                "right",
+                "bottom",
+                "left"
+              ]
+            }
+          },
           "unevaluatedProperties": false
         },
         "overlay": {
@@ -3458,25 +3471,46 @@
           "unevaluatedProperties": false
         },
         "card": {
-          "description": "The card turned a quarter clockwise, or seen in a mirror at an edge.",
-          "type": "object",
-          "properties": {
-            "turn": {
-              "description": "A quarter turn the way clock hands go.",
-              "const": "clockwise"
+          "description": "The card turned clockwise by quarters, or seen in a mirror at an edge.",
+          "oneOf": [
+            {
+              "description": "A turn the way clock hands go.",
+              "type": "object",
+              "properties": {
+                "turn": {
+                  "description": "The way the card turns, as clock hands go.",
+                  "const": "clockwise"
+                },
+                "quarters": {
+                  "description": "Quarter turns in the one move, 2 a half turn, as a fork's option plays it; 1 where left out.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                }
+              },
+              "required": [
+                "turn"
+              ]
             },
-            "mirror": {
-              "description": "The edge a mirror stands at: at the left or the right, left and right change; at the top or the bottom, top and bottom.",
-              "enum": [
-                "top",
-                "right",
-                "bottom",
-                "left"
+            {
+              "description": "The card as a mirror at an edge shows it.",
+              "type": "object",
+              "properties": {
+                "mirror": {
+                  "description": "The edge a mirror stands at: at the left or the right, left and right change; at the top or the bottom, top and bottom. Where the scene stands its own mirror, its edge alone.",
+                  "enum": [
+                    "top",
+                    "right",
+                    "bottom",
+                    "left"
+                  ]
+                }
+              },
+              "required": [
+                "mirror"
               ]
             }
-          },
-          "minProperties": 1,
-          "maxProperties": 1,
+          ],
           "unevaluatedProperties": false
         },
         "overlay": {

@@ -1,0 +1,35 @@
+{
+  "description": "A card whose mirror stands at no edge of it, the middle: the card is refused at its mirror, and the scene with it.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "red"
+        }
+      }
+    },
+    "operations": {
+      "card": {
+        "mirror": "middle"
+      }
+    },
+    "goal": {
+      "card_as": {
+        "turn": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/card/mirror",
+        "message": "one of top, right, bottom, left"
+      }
+    ]
+  }
+}
