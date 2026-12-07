@@ -42,7 +42,7 @@ import { counts, maxBox, maxNumber, minBox, minNumber, operationNames } from "./
 import { maxPlaces, maxRow, minRow, placePattern } from "./sticks.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.4";
+export const version = "1.5";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -464,6 +464,11 @@ export function dotsSchema(): Schema {
         maxProperties: 1,
         unevaluatedProperties: false,
       },
+      tally: {
+        description:
+          "Only true, beside a goal that asks a row of sticks: under each whole square of the run of whole squares side by side that holds the row the scene gives, the panel writes the sticks from the run's left end to the square's right side, 4, 7, 10, 13, as they are laid; a square past a gap in the run has none. The numbers are no part, and the state holds none of them. None where left out.",
+        const: true,
+      },
     },
     dependentRequired: {
       points: ["lines"],
@@ -674,6 +679,18 @@ export function dotsSchema(): Schema {
       needs("choose", "The operation choose needs the box, whose numbers it takes.", {
         scene: lacks("member", "box"),
       }),
+      never(
+        "The tally stands under the squares of a row a goal asks of sticks.",
+        "A tally beside no row asked.",
+        named("member", "tally"),
+        {
+          not: {
+            description: "A goal that asks a row.",
+            properties: counting("A count with a row.", { required: ["row"] }),
+            required: ["goal"],
+          },
+        },
+      ),
     ],
     unevaluatedProperties: false,
     $defs: {

@@ -179,6 +179,34 @@ function rowAt(lying: readonly string[]): Row | null {
 /** How many squares side by side the sticks make; null where they are no such row. */
 export const rowOf = (lying: readonly string[]): number | null => rowAt(lying)?.squares ?? null;
 
+/** A number of the tally: the cell of the square it stands under, and the sticks so far. */
+export interface Tallied {
+  readonly cell: string;
+  readonly sticks: number;
+}
+
+/**
+ * The tally of a row that grows, at the sticks that lie: under each whole square — its four sides
+ * lying — of the run of whole squares side by side that holds the row given, from the run's left
+ * end, the sticks from that end to the square's right side, 4 and then 3 more for each. A square
+ * past a gap in the run has none: every square left of it is to be whole. None where the sticks
+ * given are no row.
+ */
+export function tallyUnder(given: readonly string[], lying: readonly string[]): Tallied[] {
+  const row = rowAt(given);
+  if (row === null) return [];
+  const sticks = new Set(lying);
+  const whole = (x: number): boolean =>
+    x >= 0 && rowPlaces(x, row.y, 1).every((name) => sticks.has(name));
+  let left = row.x;
+  while (whole(left - 1)) left--;
+  const tally: Tallied[] = [];
+  for (let x = left; whole(x); x++) {
+    tally.push({ cell: cellPart(x, row.y), sticks: 3 * (x - left) + 4 });
+  }
+  return tally;
+}
+
 /**
  * Whether sticks laid can grow the row the scene gives to one of so many squares: the row is
  * shorter, and some row of that many squares that holds it has every place it still lacks among

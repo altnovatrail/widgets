@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.4/dots.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.5/dots.schema.json",
   "title": "A scene of the widget kind dots",
   "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides; Pip's box of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\", a stick or an empty place its name, \"<x>.<y>-<x>.<y>\", and a cell among sticks \"cell-<x>.<y>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -328,6 +328,10 @@
       "minProperties": 1,
       "maxProperties": 1,
       "unevaluatedProperties": false
+    },
+    "tally": {
+      "description": "Only true, beside a goal that asks a row of sticks: under each whole square of the run of whole squares side by side that holds the row the scene gives, the panel writes the sticks from the run's left end to the square's right side, 4, 7, 10, 13, as they are laid; a square past a gap in the run has none. The numbers are no part, and the state holds none of them. None where left out.",
+      "const": true
     }
   },
   "dependentRequired": {
@@ -1644,6 +1648,55 @@
           },
           "required": [
             "box"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The tally stands under the squares of a row a goal asks of sticks.",
+      "not": {
+        "description": "A tally beside no row asked.",
+        "properties": {
+          "tally": {
+            "description": "The member tally."
+          }
+        },
+        "required": [
+          "tally"
+        ],
+        "not": {
+          "description": "A goal that asks a row.",
+          "properties": {
+            "goal": {
+              "description": "The goal, a count.",
+              "properties": {
+                "count": {
+                  "description": "A count with a row.",
+                  "properties": {
+                    "of": {
+                      "description": "The member of."
+                    },
+                    "in": {
+                      "description": "The member in."
+                    },
+                    "row": {
+                      "description": "The member row."
+                    }
+                  },
+                  "unevaluatedProperties": false,
+                  "required": [
+                    "row"
+                  ]
+                }
+              },
+              "required": [
+                "count"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "goal"
           ]
         }
       }

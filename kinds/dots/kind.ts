@@ -53,7 +53,9 @@ import {
   type Sticks,
   squaresOf,
   sticksDrawing,
+  type Tallied,
   tallyOf,
+  tallyUnder,
 } from "./sticks.js";
 
 /** What a goal counts on a scene of sticks or of digits: the count, and the witness that shows it. */
@@ -181,6 +183,18 @@ export function laidPlaces(scene: Scene, state: State): string[] {
  */
 export function lyingAt(scene: Scene, state: State): string[] {
   return scene.sticks === null ? [] : [...scene.sticks.lying, ...laidPlaces(scene, state)];
+}
+
+/**
+ * The numbers the panel writes under the squares of a row at a state, where the scene asks the
+ * tally, from the left: each by the cell of its square, as kinds/dots/sticks.ts works them out
+ * from the sticks that lie; none where the scene asks none. They are a drawing of the state, no
+ * part and nothing the state holds.
+ */
+export function tallyAt(scene: Scene, state: State): Tallied[] {
+  return scene.tally && scene.sticks !== null
+    ? tallyUnder(scene.sticks.lying, lyingAt(scene, state))
+    : [];
 }
 
 /** Whether the sticks of a scene's text change place: it plays lay or move. */

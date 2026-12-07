@@ -1,6 +1,6 @@
-// After just build: the time of whole state graphs of a kind, balance, cards, cells or line, in
-// Node and in the three engines of the browsers, Chromium also with its processor slowed down as a
-// phone's stands in.
+// After just build: the time of whole state graphs of a kind, balance, cards, cells, dots or line,
+// in Node and in the three engines of the browsers, Chromium also with its processor slowed down as
+// a phone's stands in.
 //
 //   node scripts/graphs.ts [runs] [kind]
 //
@@ -73,7 +73,7 @@ function numbered(n: number): unknown {
 }
 
 /** The kinds measured, by the names their entry points export them under. */
-export const kinds = ["balance", "cards", "cells", "line"] as const;
+export const kinds = ["balance", "cards", "cells", "dots", "line"] as const;
 export type Measurable = (typeof kinds)[number];
 
 const vectorScene = (file: string, kind: Measurable = "cells"): unknown =>
@@ -82,6 +82,92 @@ const vectorScene = (file: string, kind: Measurable = "cells"): unknown =>
       scene: unknown;
     }
   ).scene;
+
+/** The places of sticks of a lattice of so many points across and down, every side or a row's. */
+function sides(across: number, down: number): string[] {
+  const places: string[] = [];
+  for (let y = 0; y < down; y++) {
+    for (let x = 0; x < across; x++) {
+      if (x + 1 < across) places.push(`${x}.${y}-${x + 1}.${y}`);
+      if (y + 1 < down) places.push(`${x}.${y}-${x}.${y + 1}`);
+    }
+  }
+  return places;
+}
+
+/** A square of sticks with room to its right for a row of so many more, laid with no box. */
+function room(more: number): unknown {
+  const first = sides(2, 2);
+  return {
+    lattice: { across: more + 2, down: 2 },
+    sticks: first,
+    empty: sides(more + 2, 2).filter((place) => !first.includes(place)),
+    operations: { lay: {} },
+    goal: { count: { of: "sticks", row: more + 1 } },
+  };
+}
+
+/**
+ * The scenes of dots measured, each read as the widget reads it, its count of figures or of squares
+ * cut first: the lesson of figure counting's riddle; the topic's most cut drawing, nine pieces,
+ * beside its box and with copies; twelve pieces counted with nothing played, a strip of cells and
+ * squares of sticks, the most sets the count reads, and the strip shaded with no box, the most a
+ * drawing plays within the limits; the key of the lesson of sticks; a row that
+ * grows by twelve empty places, and nine beside a box of four; past the limit of states, the strip
+ * of twelve shaded beside a box and a row that grows by fifteen places.
+ */
+function dotsScenes(): Measured[] {
+  const nine = vectorScene("figure-counting-squares-inside-squares.json", "dots") as Record<
+    string,
+    unknown
+  >;
+  const strip = vectorScene("dots-limit.json", "dots") as Record<string, unknown>;
+  const square = { count: { of: "square" } };
+  const boxed = {
+    ...(room(3) as Record<string, unknown>),
+    box: [10, 12, 13, 16],
+    operations: { lay: {}, choose: {} },
+  };
+  return [
+    {
+      name: "the riddle, by the choice — `dots-lesson-riddle`",
+      scene: vectorScene("dots-lesson-riddle.json", "dots"),
+    },
+    {
+      name: "nine pieces beside a box of five — the task `figure-counting-squares-inside-squares`",
+      scene: nine,
+    },
+    {
+      name: "nine pieces with copies, no box",
+      scene: {
+        points: nine.points,
+        lines: nine.lines,
+        operations: { pick: {}, keep: {} },
+        goal: square,
+      },
+    },
+    {
+      name: "twelve pieces, a strip, the count alone",
+      scene: { points: strip.points, lines: strip.lines, goal: square },
+    },
+    {
+      name: "twelve cells of sticks, the count of squares alone",
+      scene: { lattice: { across: 5, down: 4 }, sticks: sides(5, 4), goal: square },
+    },
+    {
+      name: "twelve pieces shaded, a strip, no box",
+      scene: { points: strip.points, lines: strip.lines, operations: { pick: {} }, goal: square },
+    },
+    {
+      name: "the key of sticks, six empty places — `matchsticks-lesson-key`",
+      scene: vectorScene("matchsticks-lesson-key.json", "dots"),
+    },
+    { name: "a row grown by twelve empty places", scene: room(4) },
+    { name: "nine empty places beside a box of four", scene: boxed },
+    { name: "twelve pieces shaded beside a box — `dots-limit`", scene: strip },
+    { name: "a row grown by fifteen empty places", scene: room(5) },
+  ];
+}
 
 /**
  * The scenes of cards measured: the lesson's riddle, one choice of five creatures or an option;
@@ -351,6 +437,9 @@ export function scenes(kind: Measurable = "cells"): Measured[] {
   }
   if (kind === "balance") {
     return balanceScenes();
+  }
+  if (kind === "dots") {
+    return dotsScenes();
   }
   return [
     { name: "fold, 4 × 4 — the task `grid-56-d5-2`", scene: vectorScene("fold-4x4-a1.json") },

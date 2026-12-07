@@ -24,7 +24,10 @@ describe("the scenes", () => {
     expect(kindNamed(undefined)).toBe("cells");
     expect(kindNamed("line")).toBe("line");
     expect(kindNamed("balance")).toBe("balance");
-    expect(() => kindNamed("dice")).toThrow("the kind is one of balance, cards, cells, line: dice");
+    expect(kindNamed("dots")).toBe("dots");
+    expect(() => kindNamed("dice")).toThrow(
+      "the kind is one of balance, cards, cells, dots, line: dice",
+    );
   });
 });
 
@@ -111,6 +114,26 @@ describe("the measuring", () => {
       ["off, four things of nine", "states"],
       ["swaps through six balances", "states"],
       ["off, six balances of four things of nine, IDs of 12 characters", "work"],
+    ]);
+  });
+
+  test("measures the scenes of dots by the kind dots", graphs, async () => {
+    const timings = await measure({ measured: scenes("dots"), runs: 1, kind: "dots" });
+    expect(timings.map((t) => [t.name, t.states])).toEqual([
+      ["the riddle, by the choice — `dots-lesson-riddle`", 4],
+      [
+        "nine pieces beside a box of five — the task `figure-counting-squares-inside-squares`",
+        3072,
+      ],
+      ["nine pieces with copies, no box", 2048],
+      ["twelve pieces, a strip, the count alone", 1],
+      ["twelve cells of sticks, the count of squares alone", 1],
+      ["twelve pieces shaded, a strip, no box", 4096],
+      ["the key of sticks, six empty places — `matchsticks-lesson-key`", 64],
+      ["a row grown by twelve empty places", 4096],
+      ["nine empty places beside a box of four", 2560],
+      ["twelve pieces shaded beside a box — `dots-limit`", "states"],
+      ["a row grown by fifteen empty places", "states"],
     ]);
   });
 

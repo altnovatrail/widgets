@@ -15,8 +15,10 @@ export const limit = 5_000;
 
 /**
  * The most work a scene's whole state graph may take, as the search core counts it: the value of
- * line's, measured on its rows (measurements 6.2); the topic's most cut drawing takes under half
- * of it, and is not measured of its own.
+ * line's, measured on its rows (measurements 6.2). A graph of the kind's passes the limit of states
+ * first, about a thousand of work a state; with the read of twelve pieces before it, the slowest
+ * within the limits still ends sooner than line's largest rows on the stand-in for a phone
+ * (measurements 12.1).
  */
 export const workLimit = 10_000_000;
 

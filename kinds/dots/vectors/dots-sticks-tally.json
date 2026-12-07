@@ -1,0 +1,27 @@
+{
+  "description": "The tally beside a count of squares: the tally stands under the squares of a row a goal asks of sticks; refused at the tally, by the schema too.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "0.0-0.1", "1.0-1.1", "2.0-2.1"],
+    "goal": {
+      "count": {
+        "of": "square"
+      }
+    },
+    "tally": true
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/tally",
+        "message": "a goal that asks a row of sticks, under whose squares the tally stands"
+      }
+    ]
+  }
+}

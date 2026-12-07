@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R167.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R168.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -3833,3 +3833,21 @@
 - the ears cut in pixels — a corner on a cut's side is told by a rounding there.
 
 — *Consequence:* `drawing/dots/layout.ts`; `drawing/dots/geometry.ts`; `drawing/dots/copies.ts`; `drawing/dots/showing.ts`; `drawing/dots/text.ts`; their tests and `drawing/dots/vectors.fixture.ts`; `drawing/vectors.fixture.ts`; `drawing/logic/vectors.fixture.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The tally of a row of sticks of `dots`
+
+**R167. The tally of a row of sticks is a member of a scene of `dots`, `"tally": true`, beside a goal that asks a row of sticks and nowhere else: under each whole square of the row, once every square left of it is whole too, the panel writes the sticks from the row's left end to the square's right side, as `tallyAt(scene, state)` of `kinds/dots/kind.ts` gives them, each by the cell of its square. The numbers are a drawing of the state, no part and no member of the state; the moves, the graph and the key are those of the scene without the tally. A lesson that shows the tally on one step alone lays that step on a scene of its own: the key of the lesson of sticks lays its notebook, step 4, on its scene with the tally. The schema is 1.5.**
+
+- **Where the row begins.** The numbers run from the left end of the run of whole squares side by side, in the line of cells of the row the scene gives, that holds that row: squares laid to its left count from there, and a square past a gap has none, as the brief asks every square left of it whole.
+- **What the reading refuses**: a tally that is not `true`, and one beside any goal but a row of sticks, at `/tally`, which the schema says too.
+
+— *Why:* spec's brief of the lesson of sticks, `draft/lesson-matchsticks/`, asks the tally "in a step's view", on step 4 of the key alone, but a step's view in the widget protocol carries the scene, the position, the moves, what the solver shows and parts highlighted, and no member of a kind; a member of the view would be a change of the protocol, which is spec's. A member of the scene is the kind's own, as the words on a panel are and as a strip of `cells` only shown says so in its scene, and the protocol carries it already. On one scene for the whole key the tally would stand under the two given squares at steps 1 to 3, and 4 and 7 under them tell the 13 step 3 asks before the learner says it; so step 4 lays the same scene with the tally, as the notebook of the lesson of patterns is a scene of its own, and its parts keep their IDs, so the marks of the earlier steps still name them. A row asked fixes the line of cells and the squares the numbers count, and the scene's sticks are a row there already; without a row the tally would have to guess which squares make one.
+
+— *Rejected:*
+- the numbers wherever a goal asks a row and the scene plays `lay` — steps 1 to 3 of the key would show 4 and 7, half of step 3's answer;
+- a member of a step's view, as the brief writes it — no view carries a member of a kind, and the change is the protocol's, spec's;
+- the tally under every whole square of any scene of sticks — a riddle's squares are counted another way, and a tally under them would count sticks no row asks;
+- the numbers as parts — the brief makes them none, and a tutor's ring on a number would point at a drawing, not at a stick or a cell;
+- the numbers counted from the square the scene gives first — a row grown to its left would write 4 under its third square.
+
+— *Consequence:* `kinds/dots/sticks.ts`; `kinds/dots/sticks.test.ts`; `kinds/dots/scene.ts`; `kinds/dots/kind.ts`; `kinds/dots/kind.test.ts`; `kinds/dots/schema.ts`; `kinds/dots/dots.schema.json`; `kinds/dots/vectors/matchsticks-lesson-key-notebook.json`; `kinds/dots/vectors/dots-sticks-tally.json`; `docs/architecture.md`; `run/QUESTIONS.md`.

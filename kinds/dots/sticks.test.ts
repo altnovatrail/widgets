@@ -1,9 +1,10 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import type { SceneError } from "../../cores/kind.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { maxPegs } from "./bands.ts";
 import { dots, limit, workLimit } from "./index.ts";
-import { laidPlaces, lyingAt, type Move, type Scene, type State } from "./kind.ts";
+import { laidPlaces, lyingAt, type Move, type Scene, type State, tallyAt } from "./kind.ts";
 import {
   byCodeUnits,
   cellPart,
@@ -19,6 +20,7 @@ import {
   squaresOf,
   sticksDrawing,
   tallyOf,
+  tallyUnder,
 } from "./sticks.ts";
 
 const across = (from: number, to: number, y: number): string[] =>
@@ -259,6 +261,123 @@ describe("the count of sticks", () => {
       ]),
     ).toBeNull();
     expect(rowOf([...row(1), "2.0-3.0", "2.1-3.1", "3.0-3.1"])).toBeNull();
+  });
+});
+
+describe("the tally", () => {
+  /** The places of square n of the key's row, from 1. */
+  const square = (n: number): string[] => without(row(n), ...row(n - 1));
+  const numbers = (given: readonly string[], lying: readonly string[]) =>
+    tallyUnder(given, lying).map((tallied) => tallied.sticks);
+
+  test("stands under each whole square of the row, from its left end", () => {
+    expect(tallyUnder(row(2), row(2))).toEqual([
+      { cell: "cell-0.0", sticks: 4 },
+      { cell: "cell-1.0", sticks: 7 },
+    ]);
+    expect(numbers(row(2), row(3))).toEqual([4, 7, 10]);
+    expect(numbers(row(2), row(4))).toEqual([4, 7, 10, 13]);
+    expect(numbers(row(1), row(maxRow))).toEqual(tallyOf(maxRow));
+    // A stick of a square not yet whole adds no number.
+    expect(numbers(row(2), [...row(2), "2.0-3.0", "2.1-3.1"])).toEqual([4, 7]);
+  });
+
+  test("stands under no square past a gap, every square left of it to be whole", () => {
+    expect(numbers(row(2), [...row(2), ...square(4)])).toEqual([4, 7]);
+    expect(numbers(row(2), [...row(2), ...square(4), ...square(3)])).toEqual([4, 7, 10, 13]);
+  });
+
+  test("counts from the row's left end where squares are laid to its left", () => {
+    const shifted = (names: readonly string[]) =>
+      names.map((name) =>
+        name.replace(
+          /(\d+)\.(\d+)-(\d+)\.(\d+)/,
+          (_, a, b, c, d) => `${+a + 2}.${b}-${+c + 2}.${d}`,
+        ),
+      );
+    const given = shifted(row(1));
+    expect(tallyUnder(given, given)).toEqual([{ cell: "cell-2.0", sticks: 4 }]);
+    expect(tallyUnder(given, [...given, ...row(1)])).toEqual([{ cell: "cell-2.0", sticks: 4 }]);
+    expect(tallyUnder(given, row(3))).toEqual([
+      { cell: "cell-0.0", sticks: 4 },
+      { cell: "cell-1.0", sticks: 7 },
+      { cell: "cell-2.0", sticks: 10 },
+    ]);
+  });
+
+  test("keeps to the row's own line of cells", () => {
+    const below = [...across(0, 1, 2), "0.1-0.2", "1.1-1.2"];
+    expect(numbers(row(1), [...row(1), ...below])).toEqual([4]);
+  });
+
+  test("is none where the sticks given are no row", () => {
+    expect(tallyUnder(block, block)).toEqual([]);
+  });
+
+  test("is laid at each state of the key's notebook as the squares are laid", () => {
+    const vector = JSON.parse(
+      readFileSync(
+        new URL("./vectors/matchsticks-lesson-key-notebook.json", import.meta.url),
+        "utf8",
+      ),
+    ) as { scene: unknown; sequences: { move: Move }[][] };
+    const scene = read(vector.scene);
+    expect(scene.tally).toBe(true);
+    const tallies = vector.sequences.map((sequence) => {
+      let state = dots.start(scene);
+      const laid = [tallyAt(scene, state).map((tallied) => tallied.sticks)];
+      for (const { move } of sequence) {
+        state = play(scene, state, move);
+        laid.push(tallyAt(scene, state).map((tallied) => tallied.sticks));
+      }
+      return laid;
+    });
+    const two = [4, 7];
+    const three = [4, 7, 10];
+    const four = [4, 7, 10, 13];
+    expect(tallies).toEqual([
+      [two, two, two, three, three, three, four],
+      [two, two, two, two, two, two, four],
+    ]);
+    expect(tallyAt(scene, dots.start(scene)).map((tallied) => tallied.cell)).toEqual([
+      "cell-0.0",
+      "cell-1.0",
+    ]);
+  });
+
+  test("is laid where the scene asks it alone, and on a row given whole", () => {
+    const plain = read(key);
+    expect(plain.tally).toBe(false);
+    expect(
+      tallyAt(plain, play(plain, dots.start(plain), ...square(3).map((lay) => ({ lay })))),
+    ).toEqual([]);
+    const { empty: _, ...given } = key;
+    const whole = read({ ...given, sticks: row(4), operations: { choose: {} }, tally: true });
+    expect(tallyAt(whole, dots.start(whole)).map((tallied) => tallied.sticks)).toEqual([
+      4, 7, 10, 13,
+    ]);
+  });
+
+  test("is refused where it is not true, or beside no row of sticks asked", () => {
+    const tally = (scene: object) => errorsOf(scene).filter((error) => error.path === "/tally");
+    expect(tally({ ...key, tally: false })).toEqual([
+      { path: "/tally", message: "true, or left out" },
+    ]);
+    const noRow = [
+      {
+        path: "/tally",
+        message: "a goal that asks a row of sticks, under whose squares the tally stands",
+      },
+    ];
+    expect(tally({ ...riddle, tally: true })).toEqual(noRow);
+    const { goal: _, ...bare } = key;
+    expect(tally({ ...bare, tally: true })).toEqual(noRow);
+    expect(tally({ ...key, box: [7, 8], goal: { count: { of: "sticks" } }, tally: true })).toEqual(
+      noRow,
+    );
+    // A goal not read is told its own errors, and the tally nothing.
+    const unread = errorsOf({ ...key, goal: { count: { of: "sticks", row: 0 } }, tally: true });
+    expect(unread.map((error) => error.path)).toEqual(["/goal/count/row"]);
   });
 });
 

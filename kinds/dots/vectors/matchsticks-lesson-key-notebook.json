@@ -1,0 +1,150 @@
+{
+  "description": "The fourth step of the key of the lesson on matchstick shapes, the notebook: the key's scene with the tally, under which the panel writes the sticks so far under each whole square of the row — 4 and 7 as the scene is given, 10 once square 3 is laid, 13 once square 4 is. The tally changes no move, state or key: the learner lays squares 3 and 4 by taps on their empty places to the state the lesson's step compares, and the sixth stick meets the goal. In the second sequence square 4 is laid first: no number stands under it until square 3 is whole, and the state is the same.",
+  "scene": {
+    "lattice": {
+      "across": 5,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "0.0-0.1", "1.0-1.1", "2.0-2.1"],
+    "empty": ["2.0-3.0", "3.0-4.0", "2.1-3.1", "3.1-4.1", "3.0-3.1", "4.0-4.1"],
+    "box": [10, 12, 13, 16],
+    "operations": {
+      "lay": {}
+    },
+    "goal": {
+      "count": {
+        "of": "sticks",
+        "row": 4
+      }
+    },
+    "tally": true
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "laid": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": "2.0-3.0"
+        },
+        "state": {
+          "laid": ["2.0-3.0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "2.1-3.1"
+        },
+        "state": {
+          "laid": ["2.0-3.0", "2.1-3.1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "3.0-3.1"
+        },
+        "state": {
+          "laid": ["2.0-3.0", "2.1-3.1", "3.0-3.1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "3.0-4.0"
+        },
+        "state": {
+          "laid": ["2.0-3.0", "2.1-3.1", "3.0-3.1", "3.0-4.0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "3.1-4.1"
+        },
+        "state": {
+          "laid": ["2.0-3.0", "2.1-3.1", "3.0-3.1", "3.0-4.0", "3.1-4.1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "4.0-4.1"
+        },
+        "state": {
+          "laid": ["2.0-3.0", "2.1-3.1", "3.0-3.1", "3.0-4.0", "3.1-4.1", "4.0-4.1"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": "3.0-4.0"
+        },
+        "state": {
+          "laid": ["3.0-4.0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "3.1-4.1"
+        },
+        "state": {
+          "laid": ["3.0-4.0", "3.1-4.1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "4.0-4.1"
+        },
+        "state": {
+          "laid": ["3.0-4.0", "3.1-4.1", "4.0-4.1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "3.0-3.1"
+        },
+        "state": {
+          "laid": ["3.0-3.1", "3.0-4.0", "3.1-4.1", "4.0-4.1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "2.0-3.0"
+        },
+        "state": {
+          "laid": ["2.0-3.0", "3.0-3.1", "3.0-4.0", "3.1-4.1", "4.0-4.1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "2.1-3.1"
+        },
+        "state": {
+          "laid": ["2.0-3.0", "2.1-3.1", "3.0-3.1", "3.0-4.0", "3.1-4.1", "4.0-4.1"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 13,
+    "asks": "value",
+    "witness": {
+      "tally": [4, 7, 10, 13]
+    }
+  }
+}

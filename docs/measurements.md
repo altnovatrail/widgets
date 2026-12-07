@@ -749,3 +749,28 @@ The first run, at 200,000,000, gave every other row the same end and work, at ti
 - The largest graph within the limits, 2,997 states and 4.1 million of work, takes 0.42 s on the stand-in, about 102 ns a unit of work, so a graph at the limit of work of 6 000 000 ends in about 0.61 s there: the values of `cells`' keep a graph of balances within the second a hint has.
 - Swaps through six balances stop at the limit of states in 0.73 s on the stand-in, the slowest scene: each of their states lists swaps of several things into several balances, so the search lays many states before it stops. A scene past the limit of work stops in 0.38 s.
 - Firefox and WebKit time by the whole millisecond, so their small graphs read 0 to 2.
+
+## 12. State graphs of the kind `dots`
+
+### 12.1. The read of a scene's figures and squares, and the graphs at the limits of `line`
+
+**The measurement.** `just graphs 5 dots`, `scripts/graphs.ts` with the kind `dots`, on 2026-12-07, on the AMD Ryzen AI 9 365 laptop of 6.1 in the devcontainer, the only heavy run under the lock the host's agents share but the host under other agents' tests in Node, the load average 28.5 as it began and 20.8 as it ended: the median of five runs in a row of each scene's whole state graph, by the built package, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. A scene's graph begins with its reading, so a scene that plays nothing times the read alone: as a scene with a goal of figures or squares is read, the count walks every set of its pieces. The limits are those `kinds/dots/index.ts` sets, the values of `line`'s: 5 000 states and work of 10 000 000. The scenes are the lesson of figure counting's riddle; the topic's most cut drawing, nine pieces, beside its box of five and with copies; twelve pieces, the most the count reads, as a strip of cells and as twelve cells of sticks, with nothing played, and the strip shaded with no box, the most a drawing plays within the limits; the key of the lesson of sticks; a row that grows by twelve empty places, and by nine beside a box of four; past the limit of states, the strip shaded beside a box of three and a row that grows by fifteen places.
+
+| Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|
+| the riddle, by the choice — `dots-lesson-riddle` | 4 | 921 | 0.9 | 0.5 | 1.0 | 1.0 | 2.6 |
+| nine pieces beside a box of five — the task `figure-counting-squares-inside-squares` | 3,072 | 4,150,356 | 101.1 | 64.3 | 120.0 | 75.0 | 256.9 |
+| nine pieces with copies, no box | 2,048 | 1,995,606 | 64.0 | 33.3 | 77.0 | 49.0 | 180.5 |
+| twelve pieces, a strip, the count alone | 1 | 0 | 56.9 | 29.1 | 77.0 | 42.0 | 154.6 |
+| twelve cells of sticks, the count of squares alone | 1 | 0 | 53.9 | 30.2 | 80.0 | 40.0 | 160.9 |
+| twelve pieces shaded, a strip, no box | 4,096 | 4,399,116 | 146.6 | 69.9 | 168.0 | 123.0 | 455.7 |
+| the key of sticks, six empty places — `matchsticks-lesson-key` | 64 | 19,014 | 0.7 | 0.5 | 1.0 | 1.0 | 3.2 |
+| a row grown by twelve empty places | 4,096 | 3,170,316 | 52.5 | 38.1 | 67.0 | 59.0 | 220.4 |
+| nine empty places beside a box of four | 2,560 | 2,801,729 | 40.5 | 28.9 | 65.0 | 42.0 | 160.5 |
+| twelve pieces shaded beside a box — `dots-limit` | past the limit of states | — | 86.5 | 57.5 | 139.0 | 100.0 | 338.9 |
+| a row grown by fifteen empty places | past the limit of states | — | 38.7 | 25.1 | 72.0 | 40.0 | 153.4 |
+
+- The read of twelve pieces, 4,096 sets, takes 0.15 to 0.16 s on the stand-in, a strip of cells and squares of sticks alike; the work the table counts is the graph's, and leaves the read out. The topic's most cut drawing, nine pieces, reads in a fraction of it: its whole graph beside a box of five, 3,072 states, takes 0.26 s.
+- The slowest graph within the limits is twelve pieces shaded with no box, 4,096 states and 4.4 million of work, 0.46 s on the stand-in under this load; a graph of `dots` passes the limit of states long before the limit of work, about a thousand of work a state. The largest row of `line` within the same limits took 0.81 s under a lighter load (measurements 6.2), so the kind's scenes take less than `line`'s rows and keep its limits.
+- The rows of sticks take less than the drawings: a row that grows by twelve empty places, 4,096 states, 0.22 s; the lesson's key, 64 states, 3 ms. Past the limit of states, a scene stops within 0.34 s.
+- A first run of the same scenes, but for the strip shaded with no box, at a load of 16.5 to 12.6 gave the same within a tenth: 0.26 s for the nine pieces beside their box and 0.15 s for the read of twelve.

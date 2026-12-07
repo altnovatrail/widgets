@@ -91,6 +91,8 @@ export interface Scene {
   /** The operations the scene plays. */
   readonly plays: ReadonlySet<OperationName>;
   readonly goal: Goal | null;
+  /** Whether the panel writes the tally under the squares of the row the goal asks. */
+  readonly tally: boolean;
 }
 
 /** The part of a thing of Pip's box, a number or a sum by its ID, as line names the things of its box. */
@@ -498,6 +500,33 @@ function checkThings(
 }
 
 /**
+ * The tally a scene asks: only true, and only beside a goal that asks a row of sticks, under whose
+ * squares the panel writes it as they are laid. Undefined with its error added where it is
+ * refused, or where the goal was not read, which is told its own errors; false where it is left
+ * out.
+ */
+function readTally(
+  root: Readonly<Record<string, unknown>>,
+  goal: Goal | null | undefined,
+  errors: SceneError[],
+): boolean | undefined {
+  if (!Object.hasOwn(root, "tally")) return false;
+  if (root.tally !== true) {
+    errors.push({ path: "/tally", message: "true, or left out" });
+    return undefined;
+  }
+  if (goal === undefined) return undefined;
+  if (goal?.of !== "sticks" || goal.row === null) {
+    errors.push({
+      path: "/tally",
+      message: "a goal that asks a row of sticks, under whose squares the tally stands",
+    });
+    return undefined;
+  }
+  return true;
+}
+
+/**
  * A scene read by the kind's schema, and refused where the schema cannot say it: what the drawing
  * refuses, as kinds/dots/pieces.ts lists it, the sheet of paper, as kinds/dots/paper.ts does, the
  * bands, as kinds/dots/bands.ts does, the sticks, as kinds/dots/sticks.ts does, and a text to
@@ -512,7 +541,7 @@ export function readScene(input: unknown): Read<Scene> {
     "",
     errors,
     [],
-    [...drawn, "paper", ...banded, "sticks", "empty", "text", "box", "operations", "goal"],
+    [...drawn, "paper", ...banded, "sticks", "empty", "text", "box", "operations", "goal", "tally"],
   );
   if (root === undefined) return { ok: false, errors };
   const read = readDrawn(root, errors);
@@ -527,8 +556,10 @@ export function readScene(input: unknown): Read<Scene> {
   if (plays !== undefined) checkOperations(root, plays, read?.drawing, goal, errors);
   if (read !== undefined && goal !== undefined) checkRow(read.sticks, goal, plays, errors);
   if (read !== undefined) checkThings(read.digits, goal, things, errors);
+  const tally = readTally(root, goal, errors);
   if (
     read === undefined ||
+    tally === undefined ||
     things === undefined ||
     plays === undefined ||
     goal === undefined ||
@@ -536,5 +567,5 @@ export function readScene(input: unknown): Read<Scene> {
   ) {
     return { ok: false, errors };
   }
-  return { ok: true, scene: { ...read, ...things, plays, goal } };
+  return { ok: true, scene: { ...read, ...things, plays, goal, tally } };
 }
