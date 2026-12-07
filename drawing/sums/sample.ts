@@ -38,11 +38,11 @@ export const PLAYED_AT = 640;
 export const UNDRAWN_SCENE: readonly string[] = [];
 
 /**
- * The moves the panel plays by a tap with no handle of the kind's own yet — a dart thrown —: until
- * the kind's handles file names one, a tutor makes it by no call, and the handles' tests leave out
- * every vector that plays one. The list is empty once every move has its handle.
+ * The moves the panel plays by a tap with no handle of the kind's own yet: until the kind's handles
+ * file names one, a tutor makes it by no call, and the handles' tests leave out every vector that
+ * plays one. The list is empty: every move has its handle.
  */
-export const UNHANDLED: readonly string[] = ["throw"];
+export const UNHANDLED: readonly string[] = [];
 
 /** Whether every move a vector plays has its handle, none of them named in `UNHANDLED`. */
 export const isHandled = (vector: {

@@ -124,15 +124,14 @@ describe("what waits for its own task", () => {
     expect(isDrawn({ scene: "no scene" })).toBe(true);
   });
 
-  test("names the throw, which the panel plays with no handle yet, and the handles' tests leave out a vector that plays it", () => {
+  test("names no move: each has its handle, and the handles' tests play every vector", () => {
     const file = JSON.parse(
       readFileSync(new URL("../../kinds/sums/sums.handles.json", import.meta.url), "utf8"),
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
-    expect(UNHANDLED).toEqual(["throw"]);
-    for (const move of ["fill", "choose", "suppose"]) expect(names, move).toContain(move);
-    for (const move of UNHANDLED) expect(names, move).not.toContain(move);
-    expect(isHandled(vectorOf("number-puzzles-nadia-two-darts"))).toBe(false);
+    expect(UNHANDLED).toEqual([]);
+    for (const move of ["fill", "choose", "suppose", "throw"]) expect(names, move).toContain(move);
+    expect(isHandled(vectorOf("number-puzzles-nadia-two-darts"))).toBe(true);
     expect(isHandled(vectorOf("number-puzzles-kai-two-darts"))).toBe(true);
     expect(isHandled({ sequences: [[{ move: "no move" }]] })).toBe(true);
   });

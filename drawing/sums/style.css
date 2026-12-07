@@ -197,10 +197,14 @@ body {
   opacity: 0.45;
 }
 /* The solver's showings, in its green: a number shown faded over what the state lays, a step's
-   number in a white badge at its place, the rings of the steps and the "?" framed. */
+   number in a white badge at its place, the rings of the steps and the "?" framed, and the rows of
+   the totals the darts can score. */
 .number.shown {
   fill: var(--green);
   opacity: 0.75;
+}
+.total-row.shown {
+  fill: var(--green);
 }
 .shown-badge {
   fill: var(--surface);

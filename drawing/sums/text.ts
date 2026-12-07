@@ -3,7 +3,8 @@
 // each with what the scene gives it, its number, the "?" or empty; a line by its name and its
 // circles; a sum's tag by its line and its sum; a card by its number —, what a part shows of a
 // state — a card chosen, spent in a pool, a number supposed — and of a solver's showing — a
-// place's step and number, a number shown, a part ringed, the answer framed —, the panel's name
+// place's step and number, a number shown, a part ringed, the answer framed, the totals darts can
+// score —, the panel's name
 // by its figure, what the keys do on a figure and on a target, and what the panel says of a place
 // chosen and of a tap the rules refused — a card spent, every dart thrown —; a board of a target by its label or its place, its rings with their scores, its darts
 // and its total, an option by its number. Pip's box is named as line names it. A language it
@@ -35,6 +36,7 @@ const words = {
     shown: (number: number) => `shown ${number}`,
     ringed: "ringed",
     answer: "answer",
+    totals: (rows: readonly string[]) => `totals shown: ${rows.join("; ")}`,
     panel: {
       wall: "A wall of number bricks.",
       triangle: "A magic triangle.",
@@ -81,6 +83,7 @@ const words = {
     shown: (number: number) => `показано ${number}`,
     ringed: "обведено",
     answer: "ответ",
+    totals: (rows: readonly string[]) => `показаны суммы: ${rows.join("; ")}`,
     panel: {
       wall: "Стена из числовых кирпичей.",
       triangle: "Магический треугольник.",

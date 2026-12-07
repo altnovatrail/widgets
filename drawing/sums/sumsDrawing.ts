@@ -4,7 +4,8 @@
 // disc —; the solver's showings the tutor calls — the steps and the answer —; the marks over them —
 // the rings of a showing, the part a supposition breaks at, the place chosen, a lesson's parts and
 // its next tap, the tutor's highlights and the keys' cursor —; or a target of darts — its boards,
-// rings, darts and totals, the darts thrown and still to throw, the options and the one chosen —;
+// rings, darts and totals, the darts thrown and still to throw, the options and the one chosen, and
+// the rows of the totals the tutor shows under all —;
 // and the learner's taps and keys as moves. What lies where, what a state and a showing lay and
 // what a touch means are worked out in layout.ts, targetLayout.ts, shown.ts, targetShown.ts,
 // showings.ts, gesture.ts and marks.ts; the
@@ -12,7 +13,7 @@
 // module lays what is the kind's own.
 import type { Move, Scene, State } from "../../kinds/sums/kind.js";
 import { type Supposition, supposition } from "../../kinds/sums/suppose.js";
-import type { Surface, View } from "../../shell/widget.js";
+import type { Change, Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
@@ -29,7 +30,7 @@ import {
 } from "./gesture.js";
 import { type Layout, panelLayout } from "./layout.js";
 import { markShape, panelMarks } from "./marks.js";
-import { joined, type Showing, shownLaid, shownSaid } from "./showings.js";
+import { joined, type Showing, shownLaid, shownSaid, totalsLaid } from "./showings.js";
 import { partsOf, shownFigures } from "./shown.js";
 import { shownTargets, targetParts } from "./targetShown.js";
 import { boxLabel, said } from "./text.js";
@@ -51,12 +52,26 @@ export class SumsDrawing extends ShowingPanelDrawing<
   /** The supposition of the state last laid, worked out once for it. */
   #supposed?: { readonly scene: Scene; readonly state: State; readonly laid: Supposition | null };
 
+  /** The rows of the totals the layout keeps room for under all. */
+  #rows = 0;
+
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "sums", joined);
   }
 
+  // The rows of the totals the tutor shows take room under all the panel lays.
   protected laidOut(scene: Scene, width: number): Layout {
-    return panelLayout(scene, width);
+    const view = this.view;
+    const showing = view === undefined ? undefined : this.showing(view);
+    this.#rows = showing?.totals?.rows.length ?? 0;
+    return totalsLaid(panelLayout(scene, width), showing);
+  }
+
+  // A new scene takes the tutor's showings away whatever its version, before it is laid out, so
+  // that its panel keeps no room for another scene's totals.
+  override show(view: Seen, change: Change<Move>): void {
+    if (view.scene !== this.view?.scene) this.unshown();
+    super.show(view, change);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -82,10 +97,31 @@ export class SumsDrawing extends ShowingPanelDrawing<
     return mayRefuse(scene);
   }
 
-  // The panel is laid out by its scene and width alone: a new state moves nothing. A new scene
-  // takes the tutor's showings away.
-  protected turned(scene: boolean): void {
-    if (scene) this.unshown();
+  // A new state moves nothing the panel lays out but the rows of the totals, which go with the
+  // showing of their version — a version the shell lays again keeps its own —; a new scene is laid
+  // out anew already.
+  protected turned(scene: boolean, state: boolean): void {
+    if (state && !scene) this.reshown();
+  }
+
+  // A showing's totals lay their rows under all, which clear takes away; nothing above them moves.
+  protected override reshown(): void {
+    const view = this.view;
+    if (view === undefined) return;
+    if ((this.showing(view)?.totals?.rows.length ?? 0) !== this.#rows) this.relay();
+  }
+
+  // A showing says on the parts under it what it lays, and clear takes the words away: the shell is
+  // owed word of the parts.
+  override shows(showing: Showing, version: number): void {
+    this.owed = true;
+    super.shows(showing, version);
+  }
+
+  override clear(): void {
+    const view = this.view;
+    if (view !== undefined && this.showing(view) !== undefined) this.owed = true;
+    super.clear();
   }
 
   // The labels are the interface's; the boxes stay where they were.

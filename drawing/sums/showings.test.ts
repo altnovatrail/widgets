@@ -1,17 +1,31 @@
 // The solver's showings on the panel of sums, in Node: the steps and the answer of the lesson's
-// scenes and a task's, their refusals, two showings of one version together, what each lays over the
+// scenes and a task's, the totals of a target's darts with their rows and words, their refusals,
+// two showings of one version together, what each lays over the
 // layout — a badge at each step's place, the rings and the "?" framed —, the numbers shown in place
 // of what the state lays, the parts' words in both languages, and every vector at every width.
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { sums } from "../../kinds/sums/index.ts";
 import type { Drawn } from "../line/shapes.ts";
 import { panelLayout } from "./layout.ts";
 import { markShape } from "./marks.ts";
-import { answerShown, joined, type Showing, shownLaid, shownSaid, stepsShown } from "./showings.ts";
+import {
+  answerShown,
+  joined,
+  type Showing,
+  shownLaid,
+  shownSaid,
+  stepsShown,
+  totalsLaid,
+  totalsShown,
+} from "./showings.ts";
 import { partsOf, shownFigures } from "./shown.ts";
+import type { TargetLayout } from "./targetLayout.ts";
+import { targetParts } from "./targetShown.ts";
 import { named, PANEL, sceneOf, vectors, WIDTHS, within } from "./vectors.fixture.ts";
 
 const key = named("sums-key");
+const nadia = named("number-puzzles-nadia-two-darts");
 const fork = named("sums-fork");
 const priya = named("number-puzzles-priya-wall");
 
@@ -35,6 +49,7 @@ describe("the steps", () => {
       steps: ["brick-1-2", "brick-2-1", "brick-2-2"],
       ringed: ["brick-1-1", "brick-1-2", "brick-1-3"],
       framed: [],
+      totals: null,
     });
   });
 
@@ -65,6 +80,7 @@ describe("the answer", () => {
       steps: [],
       ringed: [],
       framed: ["brick-1-2"],
+      totals: null,
     });
     expect(surely(answerShown(fork)).framed).toEqual(["slot-2"]);
     expect(surely(answerShown(priya)).numbers.get("brick-3-1")).toBe(17);
@@ -94,8 +110,93 @@ describe("two showings of one version", () => {
       steps: ["brick-1-2", "brick-2-1", "brick-2-2"],
       ringed: ["brick-1-1", "brick-1-2", "brick-1-3"],
       framed: ["brick-1-2"],
+      totals: null,
     });
     expect(joined(both, surely(stepsShown(key)))).toEqual(both);
+  });
+
+  test("the totals kept by a later showing that lays none, and taken from one that lays them", () => {
+    const totals = surely(totalsShown(nadia));
+    const after = joined(totals, { ...totals, totals: null });
+    expect(after.totals).toBe(totals.totals);
+    expect(joined({ ...totals, totals: null }, totals).totals).toBe(totals.totals);
+  });
+});
+
+describe("the totals", () => {
+  test("every total two darts make on Nadia's board, small first, each with one line of darts", () => {
+    expect(surely(totalsShown(nadia)).totals).toEqual({
+      board: "board-nadia",
+      rows: [
+        { total: 2, darts: [1, 1] },
+        { total: 5, darts: [1, 4] },
+        { total: 7, darts: [1, 6] },
+        { total: 8, darts: [4, 4] },
+        { total: 10, darts: [4, 6] },
+        { total: 12, darts: [6, 6] },
+      ],
+    });
+    expect(surely(totalsShown(nadia))).toMatchObject({ steps: [], ringed: [], framed: [] });
+  });
+
+  test("refused where the scene throws no darts", () => {
+    expect(totalsShown(key)).toBe("no-darts");
+    expect(totalsShown(named("number-puzzles-most-points"))).toBe("no-darts");
+    expect(totalsShown(named("number-puzzles-darts-score"))).toBe("no-darts");
+  });
+
+  test("lay their rows under all, the panel taller and nothing above them moved", () => {
+    for (const width of WIDTHS) {
+      const l = panelLayout(nadia, width);
+      const shown = totalsLaid(l, surely(totalsShown(nadia)));
+      const rows = (shown.target?.figures ?? []).filter((f) => f.look === "total-row shown");
+      expect(rows.map((f) => (f.el === "text" ? f.text : ""))).toEqual([
+        "1 + 1 = 2",
+        "1 + 4 = 5",
+        "1 + 6 = 7",
+        "4 + 4 = 8",
+        "4 + 6 = 10",
+        "6 + 6 = 12",
+      ]);
+      expect(shown.height).toBeGreaterThan(l.height);
+      expect(shown.figure.height).toBe(shown.height);
+      expect(shown.target?.height).toBe(shown.height);
+      expect(shown.target?.boards).toBe(l.target?.boards);
+      expect(shown.target?.options).toBe(l.target?.options);
+      for (const row of rows) {
+        if (row.el !== "text") throw new Error("a row is a text");
+        expect(row.y, String(width)).toBeGreaterThan(l.height - 8);
+        expect(row.y, String(width)).toBeLessThan(shown.height);
+      }
+    }
+  });
+
+  test("are painted in the solver's green, as every showing is", () => {
+    const look = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+    expect(look).toMatch(/\.total-row\.shown \{\s*fill: var\(--green\);/);
+  });
+
+  test("lay nothing where the showing has no totals, or the panel no target", () => {
+    const l = panelLayout(nadia, PANEL);
+    expect(totalsLaid(l, undefined)).toBe(l);
+    expect(totalsLaid(l, surely(answerShown(key)))).toBe(l);
+    const wall = panelLayout(key, PANEL);
+    expect(totalsLaid(wall, surely(totalsShown(nadia)))).toBe(wall);
+  });
+
+  test("said on the board thrown at, in both languages", () => {
+    const l = panelLayout(nadia, PANEL);
+    const totals = surely(totalsShown(nadia));
+    const look = (lang: "en" | "ru") =>
+      shownSaid(
+        targetParts(l.target as TargetLayout, nadia, sums.start(nadia), lang),
+        totals,
+        lang,
+      ).find((p) => p.id === "board-nadia")?.look;
+    expect(look("en")).toBe(
+      "totals shown: 1 + 1 = 2; 1 + 4 = 5; 1 + 6 = 7; 4 + 4 = 8; 4 + 6 = 10; 6 + 6 = 12",
+    );
+    expect(look("ru")).toMatch(/^показаны суммы: 1 \+ 1 = 2; /);
   });
 });
 

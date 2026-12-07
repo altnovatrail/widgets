@@ -145,6 +145,30 @@
       "class": "solve"
     },
     {
+      "name": "throw",
+      "description": "Throw a dart into a ring of the board a target's task throws darts at, to find what they can score, as the learner would by a tap on the ring: the dart lands there, its slot under the board left dashed. The state keeps the darts by their rings, not by when they were thrown. Refused on a scene that throws no darts, on a board or a ring the target lacks, and once every dart the task names is thrown. The learner can undo it.",
+      "inputSchema": {
+        "description": "The board and the ring.",
+        "type": "object",
+        "properties": {
+          "board": {
+            "description": "The board, by its ID: its part is \"board-<id>\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]{0,11}$"
+          },
+          "ring": {
+            "description": "The ring, from 1, the centre, out: its part is \"board-<id>-ring-<ring>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          }
+        },
+        "required": ["board", "ring"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_steps",
       "description": "Show the order the figure is filled in, read off the scene by the solver: each place to fill gets its number faded in the solver's green and a badge with its step, 1 first, a line or a pair of bricks with one place unknown first, the line or the pair of each step ringed; where no line or pair has one place unknown, the \"?\" is tried with its right number, its step ringing nothing. It covers what the learner put there, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a target, and where the figure settles no place.",
       "inputSchema": {
@@ -157,6 +181,16 @@
     {
       "name": "show_answer",
       "description": "Show the answer, read off the scene by the solver: the number of every place to fill, faded in the solver's green, and the \"?\" framed. It covers what the learner put there, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a target, and where the figure settles no place.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_totals",
+      "description": "Show every total the darts a target's task throws can score together, two in one ring allowed, read off the scene by the solver: a row for each total, small ones first, the darts' scores added and the total, \"1 + 4 = 5\", in the solver's green, under all the panel lays, so no board and no option moves. A total no row names is one the darts cannot make. It reads no dart thrown, throws nothing, and stays while the state is this one, until clear or your next reply. Refused on a scene that throws no darts, and where the solver finds no total within its limit of work.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

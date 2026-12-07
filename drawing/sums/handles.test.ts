@@ -1,7 +1,7 @@
 // The handles of sums through the shell, in Node with a panel that lays nothing: the file keeps the
-// schema of handles and leads with the shell's own, its arguments the kind's schema's; fill, choose
-// and suppose play every scene vector of a wall or a magic figure as the rules do; show_steps and
-// show_answer give the panel what they read off the scene, or are refused; the brief's hints are
+// schema of handles and leads with the shell's own, its arguments the kind's schema's; fill, choose,
+// suppose and throw play every scene vector as the rules do; show_steps, show_answer and
+// show_totals give the panel what they read off the scene, or are refused; the brief's hints are
 // highlights of parts the panel lays; and on a task's scene in child mode the shell's handles pass
 // while the kind's, of the class solve, are refused.
 import { readFileSync } from "node:fs";
@@ -47,14 +47,14 @@ const opened = (params: Record<string, unknown>) => openStand(sumsWidget, stand,
 const scene = (name: string): Json =>
   (JSON.parse(readFileSync(new URL(`${name}.json`, folder), "utf8")) as { scene: Json }).scene;
 
-// The handle that plays a move of a wall or a magic figure, its arguments the move's; a dart thrown,
-// or what is no move — two operations in one —, no handle of these makes.
+// The handle that plays a move, its arguments the move's; what is no move — two operations in one,
+// or one the kind lacks —, no handle makes.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if (typeof move !== "object" || move === null) return { name: "", args: {} };
   const m = move as { readonly [op: string]: Json };
   const [op, more] = Object.keys(m);
   if (more !== undefined) return { name: "", args: {} };
-  if (op === "fill" || op === "suppose") return { name: op, args: m[op] as Json };
+  if (op === "fill" || op === "suppose" || op === "throw") return { name: op, args: m[op] as Json };
   if (op === "choose") return { name: op, args: { number: m.choose as Json } };
   return { name: "", args: {} };
 }
@@ -88,25 +88,37 @@ describe("the arguments of the handles of sums", () => {
       minimum: chosen.minimum,
       maximum: chosen.maximum,
     });
+    const thrown = move("throw").properties as { [name: string]: Node };
+    expect(props("throw").board).toMatchObject({
+      type: "string",
+      pattern: (thrown.board as Node).pattern,
+    });
+    expect(props("throw").ring).toMatchObject({
+      type: "integer",
+      minimum: (thrown.ring as Node).minimum,
+      maximum: (thrown.ring as Node).maximum,
+    });
   });
 
-  test("are three moves and two showings, all of the class solve", () => {
+  test("are four moves and three showings, all of the class solve", () => {
     expect(sumsHandles.map((h) => [h.name, h.class])).toEqual([
       ["fill", "solve"],
       ["choose", "solve"],
       ["suppose", "solve"],
+      ["throw", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],
+      ["show_totals", "solve"],
     ]);
   });
 });
 
 describe("the handles of sums through the shell", () => {
-  test("play every scene vector whose moves have their handles as the rules do, in grown-up mode", async () => {
-    // A vector that throws a dart waits for its handle; a target's choice of an option plays here.
+  test("play every scene vector as the rules do, in grown-up mode", async () => {
     const vectors = vectorsWithStart<Scene, State, Move>(folder).filter(
       ({ vector }) => isDrawn(vector) && isHandled(vector),
     );
+    expect(vectors.some(({ vector }) => JSON.stringify(vector).includes('"throw"'))).toBe(true);
     expect(await playEveryVector(vectors, widget, handleOf)).toBeGreaterThan(60);
   });
 
@@ -116,6 +128,7 @@ describe("the handles of sums through the shell", () => {
       fill: { at: "brick-2-1", number: 8 },
       choose: { number: 17 },
       suppose: { at: "brick-3-1", number: 17 },
+      throw: { board: "a", ring: 1 },
     };
     for (const handle of sumsHandles) {
       expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({
@@ -149,6 +162,30 @@ describe("the handles of sums through the shell", () => {
     expect(key.stand().shown[1]?.showing.numbers.get("brick-1-2")).toBe(3);
   });
 
+  test("throw darts and show the totals they can score, whatever darts are thrown", async () => {
+    const nadia = await opened({ scene: scene("number-puzzles-nadia-two-darts") });
+    expect(await nadia.call("throw", { board: "nadia", ring: 3 }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { darts: { nadia: [3] }, chosen: null },
+    });
+    expect(await nadia.call("show_totals", {}, 1)).toMatchObject({ outcome: "done", version: 1 });
+    const shown = nadia.stand().shown.at(-1);
+    expect(shown?.version).toBe(1);
+    expect(shown?.showing.totals?.board).toBe("board-nadia");
+    expect(shown?.showing.totals?.rows.map((row) => row.total)).toEqual([2, 5, 7, 8, 10, 12]);
+    expect(await nadia.call("throw", { board: "nadia", ring: 1 }, 1)).toMatchObject({
+      outcome: "done",
+      version: 2,
+      state: { darts: { nadia: [1, 3] } },
+    });
+    expect(await nadia.call("choose", { number: 9 }, 2)).toMatchObject({
+      outcome: "done",
+      version: 3,
+      state: { darts: { nadia: [1, 3] }, chosen: 9 },
+    });
+  });
+
   test("refuse a showing with nothing to show, a move the rules refuse, and arguments past their schema", async () => {
     const refused = async (name: string, handle: string, reason: string, args: Json = {}) => {
       const w = await opened({ scene: scene(name) });
@@ -173,6 +210,26 @@ describe("the handles of sums through the shell", () => {
     await refused("number-puzzles-darts-score", "fill", "op-not-in-scene", {
       at: "brick-1-1",
       number: 5,
+    });
+    await refused("sums-key", "show_totals", "no-darts");
+    await refused("number-puzzles-most-points", "show_totals", "no-darts");
+    await refused("number-puzzles-darts-score", "show_totals", "no-darts");
+    await refused("number-puzzles-most-points", "throw", "op-not-in-scene", {
+      board: "aiko",
+      ring: 1,
+    });
+    await refused("number-puzzles-nadia-two-darts", "throw", "no-board", { board: "kai", ring: 1 });
+    await refused("number-puzzles-nadia-two-darts", "throw", "bad-arguments", {
+      board: "nadia",
+      ring: 4,
+    });
+    await refused("number-puzzles-nadia-two-darts", "throw", "bad-arguments", { ring: 1 });
+    const full = await opened({ scene: scene("number-puzzles-nadia-two-darts") });
+    await full.call("throw", { board: "nadia", ring: 1 }, 0);
+    await full.call("throw", { board: "nadia", ring: 1 }, 1);
+    expect(await full.call("throw", { board: "nadia", ring: 2 }, 2)).toMatchObject({
+      outcome: "refused",
+      reason: "no-dart",
     });
   });
 

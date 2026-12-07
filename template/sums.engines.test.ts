@@ -5,8 +5,11 @@
 // the very states the steps expect, no part moving; the fork's three options played out as
 // suppositions; and the task of Сам as a task's scene, its handles refused in child mode and played
 // in grown-up mode, a batch taken back by one undo and a reply stopped at its first stale call. Узнай
-// is a stage of cards. Every state is held to what the kind's rules give in Node, and every message
-// the widget sends to the protocol.
+// is a stage of cards. The topic's targets too: a total two darts cannot make, its darts thrown by a
+// tap and by the tutor's throw, the totals shown in rows under all with nothing moving, gone at the
+// next state, a dart past the two refused; and the board that scores the most, which takes a
+// highlight and no move. Every state is held to what the kind's rules give in Node, and every
+// message the widget sends to the protocol.
 import { describe, expect, test } from "vitest";
 import { sums } from "../kinds/sums/index.ts";
 import type { Move, Scene, State } from "../kinds/sums/kind.ts";
@@ -33,8 +36,14 @@ const given = {
   own: vectorScene("sums", "number-puzzles-priya-wall"),
 };
 
+// The topic's targets: which total two darts on Nadia's board cannot make, and whose darts score
+// the most.
+const nadia = vectorScene("sums", "number-puzzles-nadia-two-darts");
+const most = vectorScene("sums", "number-puzzles-most-points");
+
 const fill = (place: string, number: number): Move => ({ fill: { at: place, number } });
 const choose = (number: number): Move => ({ choose: number });
+const throwAt = (ring: number): Move => ({ throw: { board: "nadia", ring } });
 // Step 2's try of 5 under the sticker, the middle row filled from it, and step 4's fill with 3.
 const tried = [fill("brick-1-2", 5), fill("brick-2-1", 7), fill("brick-2-2", 12)];
 const filled = [fill("brick-1-2", 3), fill("brick-2-1", 5), fill("brick-2-2", 10)];
@@ -256,6 +265,84 @@ describe.each(engines())("the lesson of number puzzles on sums in %s", (engine) 
         { version: 4, state: guessed, event: { by: "learner", rewind: "undo" } },
         ...reports(scene, guessed, 4, [choose(17)]),
       ]);
+    },
+  );
+
+  test(
+    "plays a total two darts cannot make: a dart by a tap and one by the tutor's throw, the totals shown under all with nothing moving, gone at the next state, a third dart refused",
+    slow,
+    async () => {
+      const scene = sceneOf(sums, nadia);
+      await open({ scene: nadia, mode: "child" });
+      expect(await hint(["board-nadia-ring-1"], 0, 1)).toEqual(done(0));
+      for (const [i, call] of [
+        { handle: "throw", arguments: { board: "nadia", ring: 1 } },
+        { handle: "show_totals" },
+      ].entries()) {
+        const [answered] = await reply({ version: 0, batch: 2 + i }, [call]);
+        expect(answered?.result, call.handle).toEqual(barred);
+      }
+      // The learner throws into the centre; in grown-up mode the tutor throws into the outer ring
+      // and shows the totals: six rows, small ones first, under the options, which stay where they
+      // stood.
+      await tapOn("board-nadia-ring-1");
+      await mode("grown_up");
+      const before = await parts(tab());
+      const shown = await reply({ version: 1, batch: 4 }, [
+        { handle: "throw", arguments: { board: "nadia", ring: 3 } },
+        { handle: "show_totals" },
+      ]);
+      expect(shown.map((a) => a.result)).toEqual([done(2), done(2)]);
+      expect(await drawn("text.total-row")).toBe(6);
+      const after = await parts(tab());
+      for (const id of ["board-nadia", "board-nadia-ring-3", "option-2", "option-12"]) {
+        expect(after.get(id), id).toEqual(before.get(id));
+      }
+      // The learner chooses 9: the rows go with the state they were shown at. A third dart is
+      // refused, and one undo takes the choice back.
+      await tapOn("option-9");
+      expect(await drawn("text.total-row")).toBe(0);
+      const [third] = await reply({ version: 3, batch: 5 }, [
+        { handle: "throw", arguments: { board: "nadia", ring: 2 } },
+      ]);
+      expect(third?.result).toEqual({ outcome: "refused", version: 3, reason: "no-dart" });
+      await undo();
+
+      const [first] = reports(scene, sums.start(scene), 0, [throwAt(1)]);
+      const one = (first as Reported).state;
+      const [second] = reports(scene, one, 1, [throwAt(3)], "tutor");
+      const two = (second as Reported).state;
+      expect((await states()).map((m) => m.params)).toEqual([
+        first,
+        second,
+        ...reports(scene, two, 2, [choose(9)]),
+        { version: 4, state: two, event: { by: "learner", rewind: "undo" } },
+      ]);
+    },
+  );
+
+  test(
+    "highlights the board that scores the most, and refuses every move and showing of the kind there",
+    slow,
+    async () => {
+      await open({ scene: most, mode: "grown_up" });
+      expect(await hint(["board-bram"], 0, 1)).toEqual(done(0));
+      expect(await drawn("rect.mark.highlight")).toBe(1);
+      for (const [i, [call, reason]] of (
+        [
+          [{ handle: "throw", arguments: { board: "aiko", ring: 1 } }, "op-not-in-scene"],
+          [{ handle: "choose", arguments: { number: 4 } }, "op-not-in-scene"],
+          [{ handle: "show_totals" }, "no-darts"],
+          [{ handle: "show_steps" }, "no-figure"],
+          [{ handle: "show_answer" }, "no-figure"],
+        ] as const
+      ).entries()) {
+        const [answered] = await reply({ version: 0, batch: 2 + i }, [call]);
+        expect(answered?.result, call.handle).toEqual({ outcome: "refused", version: 0, reason });
+      }
+      // A board takes no tap: which scores the most is the task's option, outside the widget.
+      await tapOn("board-bram");
+      expect(await states()).toEqual([]);
     },
   );
 });
