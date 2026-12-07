@@ -1,0 +1,89 @@
+{
+  "description": "The task coins-raj-three-coins: Raj's coins of 5, 2 and 1, a hand as the solution draws them, make 8, counting on 5, 7, 8; the key 8; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "hand",
+          "look": "hand",
+          "coins": [5, 2, 1]
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "coins": {
+        "ask": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "chosen": "8"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "holders": {
+        "hand": [5, 7, 8]
+      }
+    }
+  }
+}

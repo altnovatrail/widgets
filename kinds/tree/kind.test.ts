@@ -353,7 +353,10 @@ describe("the reading", () => {
       { path: "/options/0", message: "an object" },
     ]);
     expect(errorsOf({ ...trip, options: [{ id: "Six", label: "6" }, ...opts(6)] })).toEqual([
-      { path: "/options/0/id", message: "an option's ID in kebab-case of 1 to 12 characters" },
+      {
+        path: "/options/0/id",
+        message: "an option's ID: a capital letter, or kebab-case of 1 to 12 characters",
+      },
     ]);
     expect(errorsOf({ ...trip, moves: ["grow", "grow"] })).toEqual([
       { path: "/moves/1", message: "a move named once" },

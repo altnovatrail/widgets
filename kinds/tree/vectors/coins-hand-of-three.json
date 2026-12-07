@@ -1,0 +1,89 @@
+{
+  "description": "The task coins-hand-of-three: a hand of 5, 2 and 2 holds 9, counting on 5, 7, 9; the key 9; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "hand",
+          "look": "hand",
+          "coins": [5, 2, 2]
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "coins": {
+        "ask": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "chosen": "9"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "holders": {
+        "hand": [5, 7, 9]
+      }
+    }
+  }
+}

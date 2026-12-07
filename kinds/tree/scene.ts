@@ -67,8 +67,11 @@ export const ROOT = "root";
 export const reservedIds = ["root", "group"] as const;
 export const reservedPrefixes = ["level-", "option-"] as const;
 
-/** An option's ID: kebab-case, from a letter or a digit, as a number in figures, "12", is. */
-export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/**
+ * An option's ID: kebab-case, from a letter or a digit, as a number in figures, "12", is; or a
+ * capital letter, as a holder of coins is, so that an option names the holder that answers.
+ */
+export const optionPattern = /^([A-Z]|[a-z0-9]+(-[a-z0-9]+)*)$/;
 
 /**
  * What a tap may play: grow a node, grow every node in an order, or choose an option; of coins,
@@ -501,7 +504,7 @@ function readOptions(
     if (typeof id !== "string" || id.length > maxIdLength || !optionPattern.test(id)) {
       errors.push({
         path: pointer(at, "id"),
-        message: `an option's ID in kebab-case of 1 to ${maxIdLength} characters`,
+        message: `an option's ID: a capital letter, or kebab-case of 1 to ${maxIdLength} characters`,
       });
     } else if (options.some((other) => other.id === id)) {
       errors.push({ path: pointer(at, "id"), message: "an option's ID of its own" });

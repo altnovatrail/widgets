@@ -1,0 +1,89 @@
+{
+  "description": "The task coins-purse-of-fives: a purse of three coins of 5 and two of 2 holds 19, counting on 5, 10, 15, 17, 19; the key 19; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "purse",
+          "look": "purse",
+          "coins": [5, 5, 5, 2, 2]
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "14",
+        "label": "14"
+      },
+      {
+        "id": "15",
+        "label": "15"
+      },
+      {
+        "id": "17",
+        "label": "17"
+      },
+      {
+        "id": "19",
+        "label": "19"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "coins": {
+        "ask": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "15"
+        },
+        "state": {
+          "chosen": "15"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "19"
+        },
+        "state": {
+          "chosen": "19"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "19"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 19,
+    "asks": "value",
+    "witness": {
+      "holders": {
+        "purse": [5, 10, 15, 17, 19]
+      }
+    }
+  }
+}

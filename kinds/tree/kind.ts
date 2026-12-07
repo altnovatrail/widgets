@@ -10,16 +10,22 @@
 // chosen shows that way; or the tree grown whole, the fewest taps that grow it. In the mode of
 // coins a tap on a coin or a kind of the strip takes one of its value to Pip's tray, take, and a tap
 // on a kind puts its value on the hidden coins, guess; the goal asks the fewest coins that pay a
-// price exactly, the fewest taps the search finds, or the hidden coins' value, read off the scene.
+// price exactly, the fewest taps the search finds, or, read off the scene, the hidden coins' value,
+// the money of the holders, the holder of the most or the least, a difference or change, met where
+// the option chosen answers.
 import { isObject, pointer } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import {
   biggestFirst,
   type Coins,
+  type CoinsGoal,
   coinAt,
+  counted,
   countOf,
   HIDDEN,
   hiddenValue,
+  holderPart,
+  isCounted,
   kindAt,
   paidBy,
   STRIP,
@@ -41,15 +47,17 @@ import {
 } from "./scene.js";
 
 /**
- * A scene of tree as the kind reads it, with the count of ways its goal asks, or the hidden coins'
- * value, or the leaf of the one way its picture misses, and the witness that shows it; and, where
- * the scene lays options, the one that answers — whose ID is the count or the value, or whose
+ * A scene of tree as the kind reads it, with the count of ways its goal asks, or the number its
+ * goal of coins reads off the scene, or the leaf of the one way its picture misses, or the holder of
+ * the most or the least money, by its part, and the witness that shows it; and, where the scene lays
+ * options, the one that answers — whose ID is the count or the number, or the holder's ID, or whose
  * picture shows the way missing. Null each where the goal asks none, the option where the scene
  * lays none.
  */
 export type Scene = SceneRead & {
   readonly count: number | null;
   readonly missing: string | null;
+  readonly holder: string | null;
   readonly witness: { readonly [member: string]: Json } | null;
   readonly answering: string | null;
 };
@@ -348,7 +356,39 @@ function hiddenOf(scene: SceneRead, coins: Coins, money: number): Read<Scene> {
       ...scene,
       count: found.value,
       missing: null,
+      holder: null,
       witness: { counting: [...found.counting] },
+      answering: answering?.id ?? null,
+    },
+  };
+}
+
+/**
+ * A scene whose goal is read off the holders' coins: the number it asks, or the holder of the most
+ * or the least by its part, its witness, and the option that answers — whose ID is the number in
+ * figures, or the holder's ID. Refused where the goal is no question, as counted of
+ * kinds/tree/coins.ts says, and where the scene lays options none of which answers.
+ */
+function countedOf(scene: SceneRead, coins: Coins, goal: CoinsGoal): Read<Scene> {
+  const found = counted(coins, goal);
+  if (!found.ok) return found;
+  const id = found.holder ?? String(found.value);
+  const answering = scene.options?.find((option) => option.id === id) ?? null;
+  if (scene.options !== null && answering === null) {
+    const message =
+      found.holder === null
+        ? "an option whose ID is the value, in figures"
+        : "an option whose ID is the holder's";
+    return { ok: false, errors: [{ path: "/options", message }] };
+  }
+  return {
+    ok: true,
+    scene: {
+      ...scene,
+      count: found.value,
+      missing: null,
+      holder: found.holder === null ? null : holderPart(found.holder),
+      witness: found.witness,
       answering: answering?.id ?? null,
     },
   };
@@ -391,7 +431,9 @@ function play(scene: SceneRead, state: State, played: Move): Played<State> {
  * of which is the count; of the way missing, a way shown that the tree does not count, ways shown
  * that miss none or more than one, and options none or two of which show the way missing; and of
  * the hidden coins, a money no value alike makes with the coins shown, a strip a guess cannot give
- * it from, and options none of which is the value.
+ * it from, and options none of which is the value; of a goal read off the holders' coins, two
+ * holders tied for the most or the least, a difference of no more money, coins paid short of the
+ * price, and options none of which answers.
  */
 export function treeKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -402,10 +444,13 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
       const read = readScene(input);
       if (!read.ok) return read;
       const scene = read.scene;
-      const none = { count: null, missing: null, witness: null, answering: null };
+      const none = { count: null, missing: null, holder: null, witness: null, answering: null };
       const goal = scene.goal;
       if (goal?.coins === "missing" && scene.coins !== null) {
-        return hiddenOf(scene, scene.coins, goal.price);
+        return hiddenOf(scene, scene.coins, goal.price ?? 0);
+      }
+      if (goal?.coins !== undefined && isCounted(goal.coins) && scene.coins !== null) {
+        return countedOf(scene, scene.coins, goal);
       }
       if (goal === null || goal.coins !== undefined || goal.ways === "grown") {
         return { ok: true, scene: { ...scene, ...none } };
@@ -487,7 +532,7 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
         const chosen = chosenOf(scene, state);
         return chosen === null ? guessOf(scene, state) === scene.count : chosen === scene.answering;
       }
-      if (scene.goal?.coins !== undefined && scene.coins !== null) {
+      if (scene.goal?.coins === "fewest" && scene.coins !== null) {
         return paidBy(takenIn(scene.coins, state)) === scene.goal.price;
       }
       if (scene.goal?.ways === "grown") {
@@ -498,11 +543,12 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
     },
 
     asks(scene: Scene): Ask<State> {
-      const { count, missing, witness } = scene;
+      const { count, missing, holder, witness } = scene;
       if (witness === null) return { key: "fewest" };
-      return missing === null
+      const part = missing ?? holder;
+      return part === null
         ? { key: "value", value: count ?? 0, witness }
-        : { key: "parts", parts: [missing], witness };
+        : { key: "parts", parts: [part], witness };
     },
   };
 }

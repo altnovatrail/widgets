@@ -4,9 +4,10 @@
 // kind of the strip takes a coin of it, as many as the tray holds; the coins taken are kept for each
 // holder biggest first, so that one payment in any order of taps is one state, the leaves of the
 // tree joined by their meaning. A hidden coin shows a "?", and a guess puts a kind of the strip on
-// every hidden coin at once.
+// every hidden coin at once. The goals of a total, the most or the least, a difference and change
+// are read off the holders' coins, the counting on of each, with no search.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
-import type { SceneError } from "../../cores/kind.js";
+import type { Json, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength, type Picture, pictures } from "../line/things.js";
 
 /** The values a coin may have, biggest first, the order a holder's coins taken are kept in. */
@@ -64,11 +65,46 @@ export const maxHolderId = 8;
 export const reservedHolders = ["tray", "strip"] as const;
 
 /**
- * What a goal of coins asks: the fewest coins that pay a price exactly, or the value of the hidden
- * coins, all alike, that makes the money with the coins shown.
+ * What a goal of coins asks: the fewest coins that pay a price exactly; the value of the hidden
+ * coins, all alike, that makes the money with the coins shown; the money of a holder or of all; the
+ * holder of the most or the least; how much more one holder has than another; and the change a
+ * holder's coins get back for a good.
  */
-export const coinAskNames = ["fewest", "missing"] as const;
+export const coinAskNames = [
+  "fewest",
+  "missing",
+  "total",
+  "most",
+  "least",
+  "difference",
+  "change",
+] as const;
 export type CoinAsk = (typeof coinAskNames)[number];
+
+/** The goals read off the holders' coins with no search, none of them hidden. */
+export const countedAsks = ["total", "most", "least", "difference", "change"] as const;
+
+/** Whether a goal is read off the holders' coins. */
+export const isCounted = (ask: CoinAsk): boolean =>
+  (countedAsks as readonly string[]).includes(ask);
+
+/**
+ * The members each goal of coins may name beside ask: fewest and missing a good or their money, one
+ * of them; total the holder it counts, every holder where it names none; difference the holder
+ * with more, a, and the other, b; change the good and the holder whose coins pay for it, paid.
+ */
+export const coinGoalMembers: Readonly<Record<CoinAsk, readonly string[]>> = {
+  fewest: ["good", "price"],
+  missing: ["good", "total"],
+  total: ["in"],
+  most: [],
+  least: [],
+  difference: ["a", "b"],
+  change: ["good", "paid"],
+};
+
+/** The members of a goal of coins that name a holder, in the order the goal reads them. */
+export const holderMembers = ["in", "a", "b", "paid"] as const;
 
 /** A holder: its ID, its look, its label, the module's words, and its coins' values in its order. */
 export interface Holder {
@@ -97,13 +133,15 @@ export interface Coins {
 }
 
 /**
- * A goal of coins: the money to make — the good's price, or the price named, or, of missing, the
- * total named — and the good, null where none is named.
+ * A goal of coins: the money — the good's price, or the price named, or, of missing, the total
+ * named; null where the goal names none —, the good, null where none is named, and the holders it
+ * names: total's in, difference's a then b, change's paid; none where it reads every holder.
  */
 export interface CoinsGoal {
   readonly coins: CoinAsk;
-  readonly price: number;
+  readonly price: number | null;
   readonly good: string | null;
+  readonly holders: readonly string[];
   readonly ways?: undefined;
   readonly shown?: undefined;
 }
@@ -113,6 +151,9 @@ export type Taken = ReadonlyMap<string, readonly number[]>;
 
 /** A coin's part: its holder's ID and its place in the holder, from 1. */
 export const coinPart = (holder: string, place: number): string => `${holder}.${place}`;
+
+/** A holder's part: its frame, its label and its coins, "holder-purse". */
+export const holderPart = (holder: string): string => `holder-${holder}`;
 
 /** Values biggest first. */
 export const biggestFirst = (a: number, b: number): number => b - a;
@@ -224,7 +265,70 @@ export function hiddenValue(
   const shown = all.reduce<number>((sum, coin) => (coin === HIDDEN ? sum : sum + coin), 0);
   const value = (money - shown) / hidden;
   if (hidden === 0 || !(coinValues as readonly number[]).includes(value)) return null;
-  return { value, counting: Array.from({ length: money - shown + 1 }, (_, i) => shown + i) };
+  return { value, counting: countingUp(shown, money) };
+}
+
+/** The counting up from a number to another, both of them in it: 12 to 15 is [12, 13, 14, 15]. */
+const countingUp = (from: number, to: number): number[] =>
+  Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+/** The counting on of a holder's coins, none hidden, biggest first: [5, 10, 12, 13]. */
+export function countingOn(holder: Holder): number[] {
+  const sorted = [...(holder.coins as readonly number[])].sort(biggestFirst);
+  return sorted.map((_, i) => sorted.slice(0, i + 1).reduce((sum, coin) => sum + coin, 0));
+}
+
+/** What a holder's coins, none hidden, are worth. */
+export const worth = (holder: Holder): number => countingOn(holder).at(-1) ?? 0;
+
+/**
+ * A goal read off the holders' coins: the number it asks, or the ID of the holder it asks, and its
+ * witness — the counting on of each holder it reads and, of a difference and of change, the
+ * counting up from the less money to the more —; or why it is no question.
+ */
+export type Counted =
+  | {
+      readonly ok: true;
+      readonly value: number | null;
+      readonly holder: string | null;
+      readonly witness: { readonly [member: string]: Json };
+    }
+  | { readonly ok: false; readonly errors: SceneError[] };
+
+const refused = (message: string): Counted => ({
+  ok: false,
+  errors: [{ path: "/goal/coins", message }],
+});
+
+/**
+ * A goal of a total, the most or the least, a difference or change, read off the holders' coins of
+ * a scene with none hidden, as readCoinsGoal has read it. Refused where two holders tie for the most
+ * or the least, where a has no more money than b, and where the coins paid make less than the price.
+ */
+export function counted(coins: Coins, goal: CoinsGoal): Counted {
+  const named = goal.holders.flatMap((id) => coins.holders.filter((holder) => holder.id === id));
+  const holders = named.length === 0 ? coins.holders : named;
+  const witness = {
+    holders: Object.fromEntries(holders.map((holder) => [holder.id, countingOn(holder)])),
+  };
+  const money = holders.map(worth);
+  if (goal.coins === "total") {
+    return { ok: true, value: money.reduce((sum, m) => sum + m, 0), holder: null, witness };
+  }
+  if (goal.coins === "most" || goal.coins === "least") {
+    const best = goal.coins === "most" ? Math.max(...money) : Math.min(...money);
+    if (money.filter((m) => m === best).length > 1) {
+      return refused(`one holder alone with the ${goal.coins} money`);
+    }
+    return { ok: true, value: null, holder: holders[money.indexOf(best)]?.id ?? null, witness };
+  }
+  const change = goal.coins === "change";
+  const [more = 0, less = 0] = change ? [money[0], goal.price ?? 0] : money;
+  if (change ? more < less : more <= less) {
+    return refused(change ? "coins paid that make the price at least" : "a with more money than b");
+  }
+  const counting = countingUp(less, more);
+  return { ok: true, value: more - less, holder: null, witness: { ...witness, counting } };
 }
 
 /** The message of a coin's value of no form. */
@@ -363,9 +467,71 @@ export function readCoins(value: unknown, errors: SceneError[], label: Label): C
     : { holders, goods, strip, tray };
 }
 
+/** A list's words joined by commas and a last "or". */
+const either = (words: readonly string[]): string =>
+  words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
+
 /**
- * A goal of coins: fewest, with the good whose price it pays or a price of its own, one of them; or
- * missing, with the good whose price the coins pay or the total they make, one of them.
+ * What a goal of coins may not name for what it asks: a member another ask names; of fewest and
+ * missing, both the good and the money or neither; of difference and change, a member missing; of
+ * difference, a and b one holder.
+ */
+function shapeErrors(
+  members: { readonly [name: string]: unknown },
+  at: string,
+  ask: CoinAsk,
+): SceneError[] {
+  const has = (name: string) => Object.hasOwn(members, name);
+  const allowed = coinGoalMembers[ask];
+  // A name no ask allows is the reading's own refusal, no member of this name.
+  const errors: SceneError[] = Object.keys(members).flatMap((name) => {
+    const where = coinAskNames.filter((other) => coinGoalMembers[other].includes(name));
+    return where.length === 0 || allowed.includes(name)
+      ? []
+      : [{ path: pointer(at, name), message: `${name} only where ${either(where)} asks` }];
+  });
+  if (ask === "fewest" || ask === "missing") {
+    const money = allowed[1] as string;
+    if (has("good") === has(money)) {
+      errors.push({ path: at, message: `the good or the ${money}, one of them` });
+    }
+  } else if (ask === "difference" || ask === "change") {
+    for (const name of allowed.filter((member) => !has(member))) {
+      errors.push({ path: at, message: `the member "${name}" is missing` });
+    }
+  }
+  if (ask === "difference" && has("a") && members.a === members.b) {
+    errors.push({ path: pointer(at, "b"), message: "a holder other than a" });
+  }
+  return errors;
+}
+
+/**
+ * What a scene of coins may not hold for a goal read off its holders: a hidden coin, no holder to
+ * count, or fewer than two holders to compare.
+ */
+function countedErrors(coins: Coins, at: string, goal: CoinsGoal): SceneError[] {
+  if (!isCounted(goal.coins)) return [];
+  const errors: SceneError[] = [];
+  if (hasHidden(coins)) {
+    errors.push({ path: at, message: `${goal.coins} only where no coin is hidden` });
+  }
+  const compares = goal.coins === "most" || goal.coins === "least";
+  if (compares ? coins.holders.length < 2 : coins.holders.length === 0) {
+    const holders = compares ? "two holders" : "a holder";
+    errors.push({
+      path: at,
+      message: `${goal.coins} only where the scene has ${holders} at least`,
+    });
+  }
+  return errors;
+}
+
+/**
+ * A goal of coins: fewest, with the good whose price it pays or a price of its own, one of them;
+ * missing, with the good whose price the coins pay or the total they make, one of them; total, with
+ * the holder it counts, in, or none for all; most and least; difference, with the holder of more
+ * money, a, and the other, b; change, with the good and the holder whose coins pay for it, paid.
  */
 export function readCoinsGoal(
   value: unknown,
@@ -373,7 +539,7 @@ export function readCoinsGoal(
   errors: SceneError[],
   coins: Coins | undefined,
 ): CoinsGoal | undefined {
-  const members = object(value, at, errors, ["ask"], ["good", "price", "total"]);
+  const members = object(value, at, errors, ["ask"], ["good", "price", "total", ...holderMembers]);
   if (members === undefined) return undefined;
   const before = errors.length;
   const ask = string(
@@ -382,24 +548,27 @@ export function readCoinsGoal(
     errors,
     coinAskNames,
     `one of ${coinAskNames.join(", ")}`,
-  );
+  ) as CoinAsk | undefined;
+  if (ask !== undefined) errors.push(...shapeErrors(members, at, ask));
   const has = (name: string) => Object.hasOwn(members, name);
-  const [money, other] = ask === "missing" ? ["total", "price"] : ["price", "total"];
-  if (has(other)) {
-    const where = ask === "missing" ? "fewest" : "missing";
-    errors.push({ path: pointer(at, other), message: `${other} only where ${where} asks` });
-  }
-  if (has("good") === has(money)) {
-    errors.push({ path: at, message: `the good or the ${money}, one of them` });
-  }
-  const price = has(money)
-    ? integer(members[money], pointer(at, money), errors, 1, maxPrice)
-    : undefined;
+  const money = ["price", "total"].find(has);
+  const price =
+    money === undefined
+      ? undefined
+      : integer(members[money], pointer(at, money), errors, 1, maxPrice);
   const good = has("good") ? coins?.goods.find((g) => g.id === members.good) : undefined;
   if (has("good") && coins !== undefined && good === undefined) {
     errors.push({ path: pointer(at, "good"), message: "a good of the scene" });
   }
+  const holders = holderMembers.filter(has).map((name) => {
+    const holder = coins?.holders.find((h) => h.id === members[name]);
+    if (coins !== undefined && holder === undefined) {
+      errors.push({ path: pointer(at, name), message: "a holder of the scene" });
+    }
+    return members[name] as string;
+  });
   if (errors.length > before || ask === undefined) return undefined;
-  if (good !== undefined) return { coins: ask as CoinAsk, price: good.price, good: good.id };
-  return price === undefined ? undefined : { coins: ask as CoinAsk, price, good: null };
+  const goal = { coins: ask, price: good?.price ?? price ?? null, good: good?.id ?? null, holders };
+  if (coins !== undefined) errors.push(...countedErrors(coins, at, goal));
+  return errors.length > before ? undefined : goal;
 }

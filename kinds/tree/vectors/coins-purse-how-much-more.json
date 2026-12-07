@@ -1,0 +1,100 @@
+{
+  "description": "The task coins-purse-how-much-more: purse B, 12, holds 5 more than A, 7, counting up from 7 to 12; b the purse the question names second; the key 5; the options the key and its traps.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "A",
+          "look": "purse",
+          "label": "A",
+          "coins": [5, 2]
+        },
+        {
+          "id": "B",
+          "look": "purse",
+          "label": "B",
+          "coins": [10, 1, 1]
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "19",
+        "label": "19"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "coins": {
+        "ask": "difference",
+        "a": "B",
+        "b": "A"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "chosen": "12"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "chosen": "5"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "holders": {
+        "B": [10, 11, 12],
+        "A": [5, 7]
+      },
+      "counting": [7, 8, 9, 10, 11, 12]
+    }
+  }
+}

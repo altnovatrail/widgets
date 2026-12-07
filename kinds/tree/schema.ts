@@ -13,15 +13,19 @@
 // or the places of a walk the panel lays; of coins, two holders or two goods of one ID, a goal's
 // good the scene lacks, an option that names things, a money no value of the hidden coins alike
 // makes with the coins shown, a strip a guess cannot give that value from, options none of which is
-// it — may still match it.
+// it, a goal's holder the scene lacks, a and b one holder, two holders tied for the most or the
+// least, a with no more money than b, coins paid short of the price, options none of which answers
+// a goal read off the holders — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, lookForm, lookForms, maxIdLength, maxName, pictures } from "../line/things.js";
 import {
   coinAskNames,
   coinValues,
+  countedAsks,
   HIDDEN,
   holderLooks,
+  holderMembers,
   holderPattern,
   maxCoins,
   maxCoinsIn,
@@ -58,7 +62,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.5";
+export const version = "1.6";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -243,17 +247,40 @@ const coinsHolding = (description: string, held: { readonly [name: string]: Sche
   required: ["coins"],
 });
 
-/** A scene with a goal of coins that asks what is given. */
-const asking = (description: string, ask: string): Schema => ({
+/** The members a goal of coins may name. */
+const coinGoalNames = ["ask", "good", "price", "total", ...holderMembers];
+
+/** A scene with a goal of coins that asks one of what is given. */
+const asking = (description: string, asks: readonly string[]): Schema => ({
   description,
   properties: {
-    goal: closed(`${ask}.`, ["coins"], {
-      coins: closed(`${ask}.`, ["ask", "good", "price", "total"], {
-        ask: { description: `${ask}.`, const: ask },
+    goal: closed(`${asks.join(" or ")}.`, ["coins"], {
+      coins: closed(`${asks.join(" or ")}.`, coinGoalNames, {
+        ask: { description: `${asks.join(" or ")}.`, enum: [...asks] },
       }),
     }),
   },
   required: ["goal"],
+});
+
+/** A goal of coins of the asks given: the members it requires beside ask, and those it may name. */
+const coinGoal = (
+  asks: readonly string[],
+  required: readonly string[],
+  optional: readonly string[] = [],
+): Schema => ({
+  description: `${asks.join(" or ")}${required.length > 0 ? `, with ${required.join(" and ")}` : ""}.`,
+  properties: {
+    ask: { description: `${asks.join(" or ")}.`, enum: [...asks] },
+    ...Object.fromEntries(required.map((name) => [name, { description: `${name}.` }])),
+  },
+  required: ["ask", ...required],
+  not: {
+    description: "A member another ask names.",
+    anyOf: coinGoalNames
+      .filter((name) => name !== "ask" && !required.includes(name) && !optional.includes(name))
+      .map((name) => naming(`${name}.`, [name])),
+  },
 });
 
 /** A scene of coins one of whose holders has a hidden coin. */
@@ -364,20 +391,32 @@ const coinsSchema: Schema = {
   unevaluatedProperties: false,
 };
 
-/** The key's form: a whole number of the search core, or the leaf of the way missing. */
+/**
+ * The key's form: a whole number of the search core, or read off the scene; or the leaf of the way
+ * missing, or the holder of the most or the least money, by its part.
+ */
 const keySchema: Schema = {
   description:
-    "The key of a scene, the form of the kind solver's proof: a whole number from 0 — the count of ways or the fewest taps — or unreachable; or the leaf of the one way a picture misses, by its ID.",
+    "The key of a scene, the form of the kind solver's proof: a whole number from 0 — the count of ways, the fewest taps, or a number read off the coins — or unreachable; or the leaf of the one way a picture misses, by its ID, or the holder of the most or the least money, by its part.",
   oneOf: [
     ...((searchKeySchema as Schema).oneOf as Json[]),
     {
-      description: "The leaf of the way missing.",
+      description: "The leaf of the way missing, or the holder of the most or the least money.",
       type: "array",
       items: {
         description:
-          "The leaf's ID, its things' IDs joined by dots, each one's length held by the pattern: a form of a key gives no maxLength.",
+          "The leaf's ID, its things' IDs joined by dots, or the holder's part, each one's length held by the pattern: a form of a key gives no maxLength.",
         type: "string",
-        pattern: `^${keyThing}(\\.${keyThing}){0,${maxLevels - 1}}$`,
+        anyOf: [
+          {
+            description: "A leaf.",
+            pattern: `^${keyThing}(\\.${keyThing}){0,${maxLevels - 1}}$`,
+          },
+          {
+            description: "A holder's part.",
+            pattern: `^holder-([A-Z]|[a-z]([a-z0-9-]{0,${maxHolderId - 2}}[a-z0-9])?)$`,
+          },
+        ],
       },
       minItems: 1,
       maxItems: 1,
@@ -396,7 +435,7 @@ export function treeSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind tree",
     description:
-      "Choices step by step, the mode of ways: the choices, each level a group of things, one group a way takes two or three of, or the roads of a map a walk takes from its start to its end, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. Or, in place of the things and their choices, the mode of coins: holders of coins, some hidden, goods with their prices, the strip of coin kinds and Pip's tray, a tap taking a coin to the tray or putting a kind on the hidden coins, and the goal of the fewest coins that pay a price exactly or of the hidden coins' value. The root is the part \"root\"; a node the part of its branch, its things' IDs from the root joined by dots, \"bus.kite\"; a coin the part of its holder's ID and its place, \"purse.3\"; a kind of the strip \"strip-5\"; an option \"option-6\". Under $defs, a thing's ID and look, a node's ID, a holder's ID, a coin's part, a kind's part, a move and a state of the kind, and the form of a scene's key.",
+      "Choices step by step, the mode of ways: the choices, each level a group of things, one group a way takes two or three of, or the roads of a map a walk takes from its start to its end, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. Or, in place of the things and their choices, the mode of coins: holders of coins, some hidden, goods with their prices, the strip of coin kinds and Pip's tray, a tap taking a coin to the tray or putting a kind on the hidden coins, and the goal of the fewest coins that pay a price exactly, of the hidden coins' value, or, read off the holders' coins, of their money, the holder of the most or the least, a difference or change. The root is the part \"root\"; a node the part of its branch, its things' IDs from the root joined by dots, \"bus.kite\"; a coin the part of its holder's ID and its place, \"purse.3\"; a kind of the strip \"strip-5\"; an option \"option-6\". Under $defs, a thing's ID and look, a node's ID, a holder's ID, a coin's part, a kind's part, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       things: {
@@ -498,7 +537,7 @@ export function treeSchema(): Schema {
           type: "object",
           properties: {
             id: {
-              description: `The option's ID, its part "option-<id>": kebab-case, at most ${maxIdLength} characters.`,
+              description: `The option's ID, its part "option-<id>": kebab-case, at most ${maxIdLength} characters, or a capital letter, a holder's that answers.`,
               type: "string",
               pattern: optionPattern.source,
               maxLength: maxIdLength,
@@ -528,17 +567,17 @@ export function treeSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, one: of ways, how many ways there are, read off the scene, met where the option chosen is the count, or the tree grown whole, the fewest taps that grow it; of coins, the fewest coins that pay a price exactly, or the hidden coins' value.",
+          "The goal, one: of ways, how many ways there are, read off the scene, met where the option chosen is the count, or the tree grown whole, the fewest taps that grow it; of coins, the fewest coins that pay a price exactly, the hidden coins' value, or, read off the holders' coins, their money, the holder of the most or the least, a difference or change.",
         type: "object",
         properties: {
           coins: {
             description:
-              "What the goal asks of the coins, and the money: a good's price, or of fewest a price of its own, of missing a total, one.",
+              "What the goal asks of the coins, and what it names: of fewest and missing a good's price, or of fewest a price of its own, of missing a total, one; of total the holder it counts, or none for all; of difference a and b; of change the good and the holder that pays.",
             type: "object",
             properties: {
               ask: {
                 description:
-                  "fewest, the fewest coins from the holders and the strip that pay the price exactly, the fewest taps by the search, met where the tray's money is the price, only where the scene plays take; missing, the value of the hidden coins, all alike, that makes the money with the coins shown, read off the scene, met where the option chosen is it or, with none chosen, where the guess is it, only where a holder has a hidden coin and the scene plays guess or choose.",
+                  "fewest, the fewest coins from the holders and the strip that pay the price exactly, the fewest taps by the search, met where the tray's money is the price, only where the scene plays take; missing, the value of the hidden coins, all alike, that makes the money with the coins shown, read off the scene, met where the option chosen is it or, with none chosen, where the guess is it, only where a holder has a hidden coin and the scene plays guess or choose. Read off the holders' coins, only where the scene has holders and no coin is hidden, each met where the option chosen answers, its ID the number in figures or the holder's: total, the money of the holder in, or of every holder; most and least, the holder of the most or the least money, over two holders at least, one alone; difference, how much more money a has than b; change, what all the coins of the holder paid get back for the good, they making its price at least.",
                 enum: [...coinAskNames],
               },
               good: {
@@ -549,21 +588,28 @@ export function treeSchema(): Schema {
               },
               price: price("With fewest, the price, where the goal names no good."),
               total: price("With missing, what all the coins make, where the goal names no good."),
+              in: ref(
+                "With total, the holder it counts; every holder where left out.",
+                "holder-id",
+              ),
+              a: ref("With difference, the holder with more money.", "holder-id"),
+              b: ref("With difference, the holder with less money, other than a.", "holder-id"),
+              paid: ref(
+                "With change, the holder all of whose coins pay for the good.",
+                "holder-id",
+              ),
             },
             required: ["ask"],
             oneOf: [
-              naming("The good.", ["good"]),
-              naming("The price.", ["price"]),
-              naming("The total.", ["total"]),
+              coinGoal(["fewest"], ["good"]),
+              coinGoal(["fewest"], ["price"]),
+              coinGoal(["missing"], ["good"]),
+              coinGoal(["missing"], ["total"]),
+              coinGoal(["total"], [], ["in"]),
+              coinGoal(["most", "least"], []),
+              coinGoal(["difference"], ["a", "b"]),
+              coinGoal(["change"], ["good", "paid"]),
             ],
-            if: {
-              description: "missing.",
-              properties: { ask: { description: "missing.", const: "missing" } },
-              required: ["ask"],
-            },
-            // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
-            then: { description: "No price.", not: naming("The price.", ["price"]) },
-            else: { description: "No total.", not: naming("The total.", ["total"]) },
             unevaluatedProperties: false,
           },
           ways: {
@@ -662,19 +708,38 @@ export function treeSchema(): Schema {
       },
       {
         description: "fewest only where the scene plays take.",
-        if: asking("A goal of the fewest coins.", "fewest"),
+        if: asking("A goal of the fewest coins.", ["fewest"]),
         // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
         then: playing("A scene that plays take.", ["take"]),
       },
       {
         description:
           "missing only where a holder has a hidden coin and the scene plays guess or choose, which answer it.",
-        if: asking("A goal of the hidden coins' value.", "missing"),
+        if: asking("A goal of the hidden coins' value.", ["missing"]),
         // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
         then: {
           description: "A hidden coin, and guess or choose played.",
           allOf: [hiddenHeld, playing("A scene that plays guess or choose.", ["guess", "choose"])],
         },
+      },
+      {
+        description:
+          "A goal read off the holders' coins only where the scene has holders and no coin is hidden.",
+        if: asking("A goal read off the holders' coins.", countedAsks),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "Holders, and no coin hidden.",
+          ...coinsHolding("Holders.", { holders: { description: "holders." } }),
+          not: hiddenHeld,
+        },
+      },
+      {
+        description: "most and least only over two holders at least.",
+        if: asking("A goal of the most or the least money.", ["most", "least"]),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: coinsHolding("Two holders at least.", {
+          holders: { description: "Two at least.", minItems: 2 },
+        }),
       },
       {
         description: "guess only beside a strip and a hidden coin, and never beside take.",

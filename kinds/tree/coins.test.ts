@@ -332,9 +332,9 @@ describe("the goal", () => {
     expect(goal({ coins: { ask: "fewest" } })).toEqual([
       { path: "/goal/coins", message: "the good or the price, one of them" },
     ]);
-    expect(goal({ coins: { ask: "most", good: "kite", price: 0 } })).toEqual([
-      { path: "/goal/coins/ask", message: "one of fewest, missing" },
-      { path: "/goal/coins", message: "the good or the price, one of them" },
+    const asks = "one of fewest, missing, total, most, least, difference, change";
+    expect(goal({ coins: { ask: "best", good: "kite", price: 0 } })).toEqual([
+      { path: "/goal/coins/ask", message: asks },
       { path: "/goal/coins/price", message: "a whole number from 1 to 20" },
       { path: "/goal/coins/good", message: "a good of the scene" },
     ]);
@@ -342,7 +342,7 @@ describe("the goal", () => {
       { path: "/goal/coins/good", message: "a good of the scene" },
     ]);
     expect(goal({ coins: { ask: "most", price: 0 } })).toEqual([
-      { path: "/goal/coins/ask", message: "one of fewest, missing" },
+      { path: "/goal/coins/price", message: "price only where fewest asks" },
       { path: "/goal/coins/price", message: "a whole number from 1 to 20" },
     ]);
     expect(goal({ ways: { ask: "count" } })).toEqual([
@@ -372,6 +372,159 @@ describe("the goal", () => {
     ).toEqual([
       { path: "/goal", message: "one goal, of ways" },
       { path: "/moves", message: "take only where the scene has coins" },
+    ]);
+  });
+});
+
+// Two hands to count, compare and pay from: A of 10 and 5, B of 2, 2, 1.
+const hands = {
+  coins: {
+    holders: [
+      { id: "A", look: "hand", coins: [5, 10] },
+      { id: "B", look: "hand", coins: [2, 1, 2] },
+    ],
+    goods: [{ id: "book", picture: "book", price: 12 }],
+  },
+  options: opts(3, 5, 10, 15, 20),
+  moves: ["choose"],
+};
+
+const proofOf = (goal: unknown, options: unknown = hands.options) =>
+  proofJson(prove(tree, { ...hands, options, goal: { coins: goal } }, "0"));
+
+describe("the goals read off the holders", () => {
+  test("total counts on each holder it reads, biggest first, one or all", () => {
+    expect(proofOf({ ask: "total", in: "A" })).toEqual({
+      key: 15,
+      asks: "value",
+      witness: { holders: { A: [10, 15] } },
+    });
+    expect(proofOf({ ask: "total" })).toEqual({
+      key: 20,
+      asks: "value",
+      witness: { holders: { A: [10, 15], B: [2, 4, 5] } },
+    });
+    const scene = read({ ...hands, goal: { coins: { ask: "total" } } });
+    expect(scene.answering).toBe("20");
+    expect(tree.meets(scene, { chosen: "15" })).toBe(false);
+    expect(tree.meets(scene, play(scene, tree.start(scene), { choose: "20" }))).toBe(true);
+  });
+
+  test("most and least name the holder by its part, an option of its ID answering", () => {
+    const letters = [
+      { id: "A", label: "A" },
+      { id: "B", label: "B" },
+      { id: "same", label: "They all hold the same" },
+    ];
+    expect(proofOf({ ask: "most" }, letters)).toEqual({
+      key: ["holder-A"],
+      asks: "parts",
+      witness: { holders: { A: [10, 15], B: [2, 4, 5] } },
+    });
+    expect(proofOf({ ask: "least" }, letters)).toMatchObject({ key: ["holder-B"] });
+    const scene = read({ ...hands, options: letters, goal: { coins: { ask: "least" } } });
+    expect(scene.holder).toBe("holder-B");
+    expect(tree.meets(scene, play(scene, tree.start(scene), { choose: "B" }))).toBe(true);
+    expect(tree.meets(scene, { chosen: "same" })).toBe(false);
+    expect(errorsOf({ ...hands, goal: { coins: { ask: "most" } } })).toEqual([
+      { path: "/options", message: "an option whose ID is the holder's" },
+    ]);
+    const tie = holders(
+      { id: "A", look: "hand", coins: [5] },
+      { id: "B", look: "hand", coins: [2, 2, 1] },
+      { id: "C", look: "hand", coins: [1] },
+    );
+    expect(errorsOf({ ...tie, options: letters, goal: { coins: { ask: "most" } } })).toEqual([
+      { path: "/goal/coins", message: "one holder alone with the most money" },
+    ]);
+    expect(
+      proofJson(prove(tree, { coins: tie.coins, goal: { coins: { ask: "least" } } }, "0")),
+    ).toEqual({
+      key: ["holder-C"],
+      asks: "parts",
+      witness: { holders: { A: [5], B: [2, 4, 5], C: [1] } },
+    });
+  });
+
+  test("difference and change count up from the less money to the more", () => {
+    expect(proofOf({ ask: "difference", a: "A", b: "B" })).toEqual({
+      key: 10,
+      asks: "value",
+      witness: {
+        holders: { A: [10, 15], B: [2, 4, 5] },
+        counting: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+      },
+    });
+    expect(proofOf({ ask: "change", good: "book", paid: "A" })).toEqual({
+      key: 3,
+      asks: "value",
+      witness: { holders: { A: [10, 15] }, counting: [12, 13, 14, 15] },
+    });
+    expect(errorsOf({ ...hands, goal: { coins: { ask: "difference", a: "B", b: "A" } } })).toEqual([
+      { path: "/goal/coins", message: "a with more money than b" },
+    ]);
+    expect(
+      errorsOf({ ...hands, goal: { coins: { ask: "change", good: "book", paid: "B" } } }),
+    ).toEqual([{ path: "/goal/coins", message: "coins paid that make the price at least" }]);
+    const even = holders(
+      { id: "A", look: "hand", coins: [5] },
+      { id: "B", look: "hand", coins: [5] },
+    );
+    expect(errorsOf({ ...even, goal: { coins: { ask: "difference", a: "A", b: "B" } } })).toEqual([
+      { path: "/goal/coins", message: "a with more money than b" },
+    ]);
+    const exact = {
+      ...hands,
+      options: opts(0, 3),
+      goal: { coins: { ask: "change", good: "book", paid: "A" } },
+    };
+    expect(errorsOf(exact)).toEqual([]);
+    expect(
+      proofJson(
+        prove(
+          tree,
+          {
+            ...exact,
+            coins: { ...hands.coins, goods: [{ id: "book", picture: "book", price: 15 }] },
+          },
+          "0",
+        ),
+      ),
+    ).toMatchObject({ key: 0, witness: { counting: [15] } });
+  });
+
+  test("are refused of no form, past the scene's holders, and beside a hidden coin", () => {
+    const goal = (value: unknown, input: object = hands) =>
+      errorsOf({ ...input, goal: { coins: value } });
+    expect(goal({ ask: "difference", a: "A", in: "B", good: "book" })).toEqual([
+      { path: "/goal/coins/in", message: "in only where total asks" },
+      { path: "/goal/coins/good", message: "good only where fewest, missing or change asks" },
+      { path: "/goal/coins", message: 'the member "b" is missing' },
+    ]);
+    expect(goal({ ask: "change", paid: "C" })).toEqual([
+      { path: "/goal/coins", message: 'the member "good" is missing' },
+      { path: "/goal/coins/paid", message: "a holder of the scene" },
+    ]);
+    expect(goal({ ask: "difference", a: "A", b: "A" })).toEqual([
+      { path: "/goal/coins/b", message: "a holder other than a" },
+    ]);
+    expect(goal({ ask: "total", in: 1 })).toEqual([
+      { path: "/goal/coins/in", message: "a holder of the scene" },
+    ]);
+    expect(goal({ ask: "most", of: 1 }, { coins: hands.coins })).toEqual([
+      { path: "/goal/coins/of", message: "no member of this name is allowed here" },
+    ]);
+    expect(goal({ ask: "total" }, { ...hands, options: opts(3, 5) })).toEqual([
+      { path: "/options", message: "an option whose ID is the value, in figures" },
+    ]);
+    expect(goal({ ask: "total" }, { coins: kite.coins })).toEqual([
+      { path: "/goal/coins", message: "total only where no coin is hidden" },
+    ]);
+    expect(goal({ ask: "total" }, { coins: { strip: [5, 2] } })).toEqual([
+      { path: "/goal/coins", message: "total only where the scene has a holder at least" },
+    ]);
+    expect(goal({ ask: "least" }, { coins: { holders: [hands.coins.holders[0]] } })).toEqual([
+      { path: "/goal/coins", message: "least only where the scene has two holders at least" },
     ]);
   });
 });
@@ -609,6 +762,97 @@ describe("the schema", () => {
     ["guess with no hidden coin", { coins: strip.coins, moves: ["guess"] }, false, false],
     ["guess beside levels", { ...trip, moves: ["guess"] }, false, false],
     ["a hidden coin to mark", { coins: { holders: kite.coins.holders } }, true, true],
+    ["a total of all", { ...hands, goal: { coins: { ask: "total" } } }, true, true],
+    ["a total of one", { ...hands, goal: { coins: { ask: "total", in: "A" } } }, true, true],
+    [
+      "a total with a good",
+      { ...hands, goal: { coins: { ask: "total", good: "book" } } },
+      false,
+      false,
+    ],
+    [
+      "a total beside a hidden coin",
+      { coins: kite.coins, goal: { coins: { ask: "total" } } },
+      false,
+      false,
+    ],
+    [
+      "a total of a strip alone",
+      { coins: { strip: [5] }, goal: { coins: { ask: "total" } } },
+      false,
+      false,
+    ],
+    [
+      "the most with options of letters",
+      {
+        ...hands,
+        options: [{ id: "A", label: "A" }, ...opts(3)],
+        goal: { coins: { ask: "most" } },
+      },
+      true,
+      true,
+    ],
+    [
+      "the least of one holder",
+      { coins: { holders: [hands.coins.holders[0]] }, goal: { coins: { ask: "least" } } },
+      false,
+      false,
+    ],
+    ["the most with an in", { ...hands, goal: { coins: { ask: "most", in: "A" } } }, false, false],
+    [
+      "a difference",
+      { ...hands, goal: { coins: { ask: "difference", a: "A", b: "B" } } },
+      true,
+      true,
+    ],
+    [
+      "a difference with no b",
+      { ...hands, goal: { coins: { ask: "difference", a: "A" } } },
+      false,
+      false,
+    ],
+    [
+      "a difference of one holder",
+      { ...hands, goal: { coins: { ask: "difference", a: "A", b: "A" } } },
+      true,
+      false,
+    ],
+    [
+      "a difference the wrong way",
+      { ...hands, goal: { coins: { ask: "difference", a: "B", b: "A" } } },
+      true,
+      false,
+    ],
+    [
+      "change",
+      { ...hands, goal: { coins: { ask: "change", good: "book", paid: "A" } } },
+      true,
+      true,
+    ],
+    [
+      "change with a price",
+      { ...hands, goal: { coins: { ask: "change", price: 12, paid: "A" } } },
+      false,
+      false,
+    ],
+    [
+      "change of a holder the scene lacks",
+      { ...hands, goal: { coins: { ask: "change", good: "book", paid: "C" } } },
+      true,
+      false,
+    ],
+    [
+      "change short of the price",
+      { ...hands, goal: { coins: { ask: "change", good: "book", paid: "B" } } },
+      true,
+      false,
+    ],
+    [
+      "fewest with paid",
+      { ...key, goal: { coins: { ask: "fewest", good: "boat", paid: "purse" } } },
+      false,
+      false,
+    ],
   ];
 
   test.each(samples)("%s: the schema %s, the kind %s", (_, scene, schema, kind) => {
