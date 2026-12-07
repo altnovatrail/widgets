@@ -1,19 +1,21 @@
 // What a group of things stands in, drawn behind its things as light figures in the group's box,
 // shared by every kind that lays a holder — the things of a card in their basket, box, bush, jar,
 // plate, pond or tree, a group of bars in its yard, pen, behind its fence, or in any of the others,
-// and the coins of tree in a hand, a purse or a piggy bank —, so one holder is drawn alike wherever
-// a kind lays it, and the same figures in a small square are a row's holder at its left. Each
-// figure names the look that paints it, `h-<holder>` and `h-<holder>-…`, of `drawing/holders.css`.
-// Nothing here names the DOM: the drawing lays the figures.
+// the coins of tree in a hand, a purse or a piggy bank, and the balls of boxes in their jar, box or
+// basket —, so one holder is drawn alike wherever a kind lays it, and the same figures in a small
+// square are a row's holder at its left. Each figure names the look that paints it, `h-<holder>`
+// and `h-<holder>-…`, of `drawing/holders.css`. Nothing here names the DOM: the drawing lays the
+// figures.
 
 import type { Holder as BarsHolder } from "../kinds/bars/scene.js";
+import type { Look as BagLook } from "../kinds/boxes/scene.js";
 import type { Holder as CardsHolder } from "../kinds/cards/scene.js";
 import type { HolderLook } from "../kinds/tree/coins.js";
 import type { Box } from "./frame.js";
 import { circle, type Drawn, path, rect } from "./line/shapes.js";
 
 /** Every holder a kind lays; a holder of coins with no frame, `none`, lays none. */
-export type Holder = BarsHolder | CardsHolder | Exclude<HolderLook, "none">;
+export type Holder = BarsHolder | BagLook | CardsHolder | Exclude<HolderLook, "none">;
 
 /** The sizes a holder takes from its kind's layout, in stage pixels. */
 export interface HolderSizes {

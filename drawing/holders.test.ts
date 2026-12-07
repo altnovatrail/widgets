@@ -1,9 +1,10 @@
-// Each holder a kind lays, drawn within its box by figures its own look paints: the cards' and the
-// bars' alike, a tree's trunk inside the box below its crown, a pen's rails between its posts, and
-// a fence whose planks cover its box with a "?" in its middle.
+// Each holder a kind lays, drawn within its box by figures its own look paints: the cards', the
+// bars' and the bags of boxes alike, a tree's trunk inside the box below its crown, a pen's rails
+// between its posts, and a fence whose planks cover its box with a "?" in its middle.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { holders as barsHolders } from "../kinds/bars/scene.ts";
+import { looks as bagLooks } from "../kinds/boxes/scene.ts";
 import { holders as cardsHolders } from "../kinds/cards/scene.ts";
 import { holderLooks } from "../kinds/tree/coins.ts";
 import { type Holder, holderFigures } from "./holders.ts";
@@ -13,7 +14,7 @@ const coinHolders = holderLooks.filter(
   (look): look is Exclude<typeof look, "none"> => look !== "none",
 );
 const every: readonly Holder[] = [
-  ...new Set<Holder>([...cardsHolders, ...barsHolders, ...coinHolders]),
+  ...new Set<Holder>([...cardsHolders, ...barsHolders, ...bagLooks, ...coinHolders]),
 ];
 const box = { x: 10, y: 20, width: 120, height: 70 };
 const sizes = { edge: 5, trunk: 10 };

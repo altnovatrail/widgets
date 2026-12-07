@@ -2,7 +2,8 @@
 // bead of a colour, a shape of a colour, a card with a number in figures or in dots, a picture of
 // the set, the asked "?" and an empty place, each as figures in a square of 100 by 100 whose looks
 // are classes of the style; and the size a thing is drawn at. A bead and a shape carry the mark of
-// their colour, so that two colours differ by more than their hue. Nothing here names the DOM.
+// their colour, so that two colours differ by more than their hue; a ball of boxes is a bead, its
+// marks among these. Nothing here names the DOM.
 
 import { type Color, colors, type Held, type Shape, type Thing } from "../../kinds/line/things.js";
 import { PICTURES } from "./pictures.js";
@@ -28,11 +29,24 @@ export type Paint = (typeof PAINTS)[number];
 export const paint = (p: Paint): string => `p-${p}`;
 
 /**
- * The mark each colour carries on a bead and a shape, in the colour's own mark's paint, `m-<colour>`:
- * a dot, a bar across, a bar upright, a plus, a cross, two dots, a ring, and white none — eight that
- * differ at the smallest size a bead is drawn, read without the hue.
+ * The marks a colour carries on a bead, a shape or a ball: each must be told from every other by
+ * its figure alone, without the hue, at the smallest size a bead is drawn.
  */
-export const MARKS: Readonly<Record<Color, string>> = {
+export type Mark =
+  | "dot"
+  | "bar across"
+  | "bar upright"
+  | "plus"
+  | "cross"
+  | "two dots"
+  | "ring"
+  | "slash"
+  | "three dots"
+  | "triangle"
+  | "none";
+
+/** The mark each colour of the line carries, in the colour's own mark's paint, `m-<colour>`. */
+export const MARKS: Readonly<Record<Color, Mark>> = {
   red: "dot",
   orange: "bar across",
   yellow: "bar upright",
@@ -44,9 +58,13 @@ export const MARKS: Readonly<Record<Color, string>> = {
 };
 
 /** The figures of a colour's mark about a point, at a scale of a bead's. */
-export function colourMark(color: Color, cx: number, cy: number, k: number): Drawn[] {
-  const look = `m-${color}`;
-  switch (MARKS[color]) {
+export const colourMark = (color: Color, cx: number, cy: number, k: number): Drawn[] =>
+  markFigures(MARKS[color], `m-${color}`, cx, cy, k);
+
+/** The figures of a mark about a point, at a scale of a bead's, in a look. */
+export function markFigures(mark: Mark, look: string, cx: number, cy: number, k: number): Drawn[] {
+  const at = (x: number, y: number) => `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`;
+  switch (mark) {
     case "dot":
       return [circle(look, cx, cy, 10 * k)];
     case "bar across":
@@ -67,19 +85,35 @@ export function colourMark(color: Color, cx: number, cy: number, k: number): Dra
       return [circle(look, cx - 10 * k, cy, 7 * k), circle(look, cx + 10 * k, cy, 7 * k)];
     case "ring":
       return [ring(look, cx, cy, 14 * k, 7 * k)];
-    default:
+    case "slash":
+      return [bar(look, cx - 15 * k, cy + 15 * k, cx + 15 * k, cy - 15 * k, 10 * k)];
+    case "three dots":
+      return [
+        circle(look, cx, cy - 11 * k, 7 * k),
+        circle(look, cx - 11 * k, cy + 8 * k, 7 * k),
+        circle(look, cx + 11 * k, cy + 8 * k, 7 * k),
+      ];
+    case "triangle":
+      return [
+        path(
+          look,
+          `M${at(cx, cy - 17 * k)} L${at(cx + 16 * k, cy + 11 * k)} L${at(cx - 16 * k, cy + 11 * k)} Z`,
+        ),
+      ];
+    case "none":
       return [];
   }
 }
 
+/** A bead's figures in a paint, with its shine and a mark's figures over them. */
+export const beadFigures = (body: Paint, mark: readonly Drawn[]): Drawn[] => [
+  circle(paint(body), 50, 50, 44),
+  ellipse(paint("shine"), 34, 28, 11, 7),
+  ...mark,
+];
+
 /** A bead: a ball of its colour with a shine, and its colour's mark. */
-function bead(color: Color): Drawn[] {
-  return [
-    circle(paint(color), 50, 50, 44),
-    ellipse(paint("shine"), 34, 28, 11, 7),
-    ...colourMark(color, 50, 50, 1),
-  ];
-}
+const bead = (color: Color): Drawn[] => beadFigures(color, colourMark(color, 50, 50, 1));
 
 /** Each shape's figure, and where its colour's mark lies on it and at what scale. */
 const SHAPES: Readonly<

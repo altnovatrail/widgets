@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R227.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R228.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5101,3 +5101,23 @@
 - a script of its own for the measurement, as for the core of games — the kind's graphs are measured by `just graphs`, and its showings by the same page.
 
 — *Consequence:* `kinds/sums/showings.ts`, its tests; `kinds/sums/index.ts`; `scripts/graphs.ts`, its tests; `justfile`; `docs/architecture.md`; `docs/measurements.md`.
+
+## The pictures of `boxes`
+
+**R227. The pictures of `boxes` are worked out with no DOM in `drawing/boxes/pictures.ts` before its layout. A ball is a bead of the line's — the line's eight colours their beads exactly —, and brown, black and gray take the bead in the pictures' paints `brown`, `dark` and `grey` with marks of their own, a slash, three dots and a triangle, drawn beside the line's seven by `markFigures` of `drawing/line/thing.ts`, their marks' tokens in the look of a thing, `drawing/things.css`. A ball taken and an empty slot are the empty place's dashed ring of a ball's size. The bag is the shared holder of its look, the jar, the box or the basket `cards` lays. A box on the table is a tray with round ends, its colour's ball small at its left end and a slot for each ball of its colour, at the brief's sizes, its pitch narrowed where the room asks, never below a slot's side. The button lays a hidden ball, the asked thing's "?" in its dashed violet ring, before its words.**
+
+- **The marks**: each of the eleven is told from the others by its figure at a ball of 22 CSS px, white by having none: the slash is one bar where blue's cross has two, the three dots a triangle where purple's two lie in a line, the triangle pointed where red's dot is round; each new mark stands out on its ball by 4.5 to 1 at least in either theme, white on brown and on black, dark on gray.
+- **The box's end**: the ball at its left end is 14 on a phone, 24 on an iPad, in a cell as wide as the ball and the tray's pad each side; a box of twelve on a phone's 298 CSS px takes a pitch of 23, its slots still 22.
+
+— *Why:* the brief draws a ball as the line's bead, so the colours the child met on the line's beads keep their marks, and the three the topic adds take marks of the same weight that no other colour has; one home for every mark keeps one look of a colour in every kind. A mark alone at a box's end leaves white's box with none and needs a paint that reads on the tray as well as on the ball; the colour's ball, smaller than a slot's, tells every box by hue and mark as the balls in it are told. Its cell does not fit beside twelve slots at 24 within the phone's stage, and a pitch of 23 keeps the slots of 22 the brief asks of a loop round one. The ring a ball leaves is the empty place's look the child knows from the line, and an empty slot waits for a ball the same way. A jar, a box and a basket already stand as shared holders, and a second module of bags would draw them twice. A child of the first grade may not read the button's words: the hidden ball says what it does.
+
+— *Rejected:*
+- the bags in `drawing/boxes/` — a second jar, box and basket beside the shared holders and their tests;
+- a ball of its own figure — the brief draws it as the line's bead, and two looks of a red ball would part;
+- the marks of the three in `drawing/boxes/` — the marks' figures would have two homes;
+- a square, a star or a hollow square as a new mark — at 22 CSS px a square reads as red's dot, a star as a blob and a hollow square as pink's ring;
+- the colour's mark alone at a box's end — white has none, and a mark's paint is chosen for its ball, not the tray;
+- the slots of 22 at 24 and the box's ball outside it — a box of twelve would pass the phone's stage;
+- the button's words alone — a child who does not read yet sees only a frame.
+
+— *Consequence:* `drawing/boxes/pictures.ts`; `drawing/boxes/pictures.test.ts`; `drawing/line/thing.ts`; `drawing/things.css`; `drawing/holders.ts`; `drawing/holders.test.ts`; `docs/architecture.md`.
