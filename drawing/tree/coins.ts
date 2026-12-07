@@ -22,3 +22,15 @@ export function coinFigures(coin: Coin, taken = false): readonly Drawn[] {
     words("coin-value", 50, 52, number.length === 1 ? 46 : 40, number),
   ];
 }
+
+/**
+ * The hidden coins with a value tried on them: the asked thing's dashed violet ring of a hidden
+ * coin's size, the value in it in violet, so a guess reads as a value tried, not a coin shown.
+ */
+export function guessedFigures(value: number): readonly Drawn[] {
+  const number = String(value);
+  return [
+    circle("asked", 50, 50, coinRadius(HIDDEN)),
+    words("asked-sign", 50, 52, number.length === 1 ? 46 : 38, number),
+  ];
+}

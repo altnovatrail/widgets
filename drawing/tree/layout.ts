@@ -465,9 +465,10 @@ const thingsWide = (scene: Scene, option: Option, side: number): number => {
 
 /**
  * The options as pills under a top, in centred lines: each as wide as its label and the things its
- * picture shows, at least the device's least, its type smaller where it would pass the panel.
+ * picture shows, at least the device's least, its type smaller where it would pass the panel. The
+ * mode of coins lays its options so too.
  */
-function layOptions(
+export function layOptions(
   scene: Scene,
   width: number,
   top: number,

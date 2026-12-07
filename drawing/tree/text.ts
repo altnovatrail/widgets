@@ -3,9 +3,12 @@
 // "car, drum", a leaf joined as the same way as one above, a leaf's tick cell, a group of the
 // choices by its label or its place, an option by its label and the things its picture shows — and
 // what a part shows of a state and of the solver's showings: a way numbered, a leaf struck out, the
-// answer. A label and a friend's name are said as the scene gives them. A language it lacks falls
-// back to English.
+// answer; of coins, a holder by its label, or by its look and its letter, a coin by its value or as
+// hidden, a value tried on the hidden coins, a good's tag by its price, a kind of the strip, the
+// tray and its slots. A label and a friend's name are said as the scene gives them. A language it
+// lacks falls back to English.
 
+import { type Coin, HIDDEN, type Holder } from "../../kinds/tree/coins.js";
 import type { Thing } from "../../kinds/tree/scene.js";
 import { type Language, thingName } from "../line/text.js";
 
@@ -26,6 +29,14 @@ const words = {
     way: "way",
     struck: "struck out",
     answer: "answer",
+    holders: { hand: "hand", purse: "purse", piggy: "piggy bank", none: "coins" },
+    hidden: "hidden",
+    taken: "taken",
+    guess: "guess",
+    price: "price",
+    kind: "kind",
+    tray: "tray",
+    empty: "empty",
   },
   ru: {
     panel: "Дерево вариантов.",
@@ -41,6 +52,14 @@ const words = {
     way: "вариант",
     struck: "вычеркнут",
     answer: "ответ",
+    holders: { hand: "рука", purse: "кошелёк", piggy: "копилка", none: "монеты" },
+    hidden: "скрыта",
+    taken: "взята",
+    guess: "догадка",
+    price: "цена",
+    kind: "вид",
+    tray: "лоток",
+    empty: "пусто",
   },
 } as const;
 
@@ -102,3 +121,25 @@ export const shownLook = (
   ]
     .filter((said) => said !== "")
     .join(", ");
+
+/** A holder: its label where the scene gives one, else its look, with its letter where it has one, "hand A". */
+export const holderLabel = (holder: Holder, lang: Language): string => {
+  if (holder.label !== null) return holder.label;
+  const look = words[lang].holders[holder.look];
+  return /^[A-Z]$/.test(holder.id) ? `${look} ${holder.id}` : look;
+};
+
+/** A coin: its value, or "hidden". */
+export const coinLabel = (coin: Coin, lang: Language): string =>
+  coin === HIDDEN ? words[lang].hidden : String(coin);
+
+/** A good's tag, "price 8". */
+export const priceLabel = (price: number, lang: Language): string =>
+  `${words[lang].price} ${price}`;
+
+/** A kind of the strip, "kind 5". */
+export const kindLabel = (value: number, lang: Language): string => `${words[lang].kind} ${value}`;
+
+/** What the hidden coins show of a value tried on them, "guess 2". */
+export const guessLabel = (value: number, lang: Language): string =>
+  `${words[lang].guess} ${value}`;

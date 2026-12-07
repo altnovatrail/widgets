@@ -1,13 +1,15 @@
 /* The panel of tree: the choices, each group's label in the ink over its things, a friend's name
    under its picture; a hairline; the tree — the root's dot, open until it is grown, each node's
    thing in its cell, the branches in a hairline, a leaf joined faded with its "=", the tick cells
-   white with a hairline edge —; the options as pills, the one chosen ringed; the solver's showings
-   in green; the marks over them — a lesson's parts and its next tap, the tutor's highlights and the
-   keys' cursor —; and the skeleton
-   the document shows before its first frame. A thing, a name tag and a coin take the shared look of
-   a thing. The light theme and the dark one are chosen by data-theme on the root, which init and
-   settings set. No font is fetched: the system's own faces serve. */
+   white with a hairline edge —; of coins, the shelf, the goods' tags, the holders' labels and Pip's
+   tray with its slots; the options as pills, the one chosen ringed; the solver's showings in
+   green; the marks over them — a lesson's parts and its next tap, the tutor's highlights and the
+   keys' cursor —; and the skeleton the document shows before its first frame. A thing, a name
+   tag and a coin take the shared look of a thing, a holder's frame the shared look of holders.
+   The light theme and the dark one are chosen by data-theme on the root, which init and settings
+   set. No font is fetched: the system's own faces serve. */
 @import "../things.css";
+@import "../holders.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -129,6 +131,42 @@ body {
   fill: none;
   stroke: var(--blue);
   stroke-width: 3px;
+}
+/* The mode of coins: the shelf's plank, a good's tag white with a hairline edge and its price in
+   the ink; a holder's label; Pip's tray, its frame and its slots' dashed rings. A holder's frame
+   takes the shared look of holders. */
+.shelf {
+  fill: var(--hair);
+}
+.tag {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.tag-hole {
+  fill: var(--stage);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.tag-face {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.holder-label {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.tray {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.slot {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1px;
+  stroke-dasharray: 3 2;
 }
 /* The solver's showings, in green: the tree laid whole, its branches not grown faded; a way's
    number in a white badge at its leaf; a stroke across a leaf that is no way; the answer ringed. */

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { type Coin, coinValues, HIDDEN } from "../../kinds/tree/coins.ts";
 import { bounds, VIEW } from "../line/shapes.ts";
-import { coinFigures, coinRadius } from "./coins.ts";
+import { coinFigures, coinRadius, guessedFigures } from "./coins.ts";
 
 const every: readonly Coin[] = [...coinValues, HIDDEN];
 
@@ -31,6 +31,19 @@ describe("a coin", () => {
     expect(coinFigures(HIDDEN).map((f) => f.look)).toEqual(["asked", "asked-sign"]);
     const sign = coinFigures(HIDDEN)[1];
     expect(sign?.el === "text" && sign.text).toBe("?");
+  });
+
+  test("hidden with a value tried on it shows the value in violet in the hidden coin's ring", () => {
+    for (const value of coinValues) {
+      const [ring, number] = guessedFigures(value);
+      expect(ring).toEqual({ el: "circle", look: "asked", cx: 50, cy: 50, r: coinRadius(HIDDEN) });
+      expect(number?.el === "text" && [number.look, number.text]).toEqual([
+        "asked-sign",
+        String(value),
+      ]);
+      const b = bounds(number as NonNullable<typeof number>);
+      expect(b.x1 - 50, `${value}`).toBeLessThan(coinRadius(HIDDEN));
+    }
   });
 
   test("taken leaves an empty ring of its size in its holder", () => {

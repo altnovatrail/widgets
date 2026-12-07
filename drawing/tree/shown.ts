@@ -83,20 +83,21 @@ export function shownFigures(
     else if (scene.ticks) figures.push(rect("tick", x, y, width, height, 4));
   }
   const o = l.options.find((laidOption) => laidOption.option.id === chosenOf(scene, state));
-  if (o !== undefined) {
-    const { x, y, width, height } = o.box;
-    figures.push(
-      rect(
-        "option-chosen",
-        x - CHOSEN_OUT,
-        y - CHOSEN_OUT,
-        width + 2 * CHOSEN_OUT,
-        height + 2 * CHOSEN_OUT,
-        height / 2 + CHOSEN_OUT,
-      ),
-    );
-  }
+  if (o !== undefined) figures.push(chosenRing(o.box, o.box.height / 2));
   return { figures, stamps };
+}
+
+/** The ring round a part chosen, out from its box, its corners a radius round the box's. */
+export function chosenRing(box: Box, radius: number): Drawn {
+  const { x, y, width, height } = box;
+  return rect(
+    "option-chosen",
+    x - CHOSEN_OUT,
+    y - CHOSEN_OUT,
+    width + 2 * CHOSEN_OUT,
+    height + 2 * CHOSEN_OUT,
+    radius + CHOSEN_OUT,
+  );
 }
 
 /**

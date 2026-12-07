@@ -261,11 +261,11 @@ const coinsStateOf = (
 });
 
 /** The coins a state holds taken, as takenOf of kinds/tree/coins.ts reads them. */
-const takenIn = (coins: Coins, state: State): Taken =>
+export const takenIn = (coins: Coins, state: State): Taken =>
   takenOf(coins, isObject(state) ? state.taken : undefined);
 
 /** The value a state puts on the hidden coins; one the strip lacks, or a scene with no guess, none. */
-function guessOf(scene: SceneRead, state: State): number | null {
+export function guessOf(scene: SceneRead, state: State): number | null {
   const value: unknown = isObject(state) ? state.guess : undefined;
   return scene.guess && typeof value === "number" && scene.coins?.strip?.includes(value) === true
     ? value

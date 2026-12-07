@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R220.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R221.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4956,3 +4956,24 @@
 - the label as the key of `most` — the mapping of a part to a text option is the format's, and a label may repeat where a part cannot.
 
 — *Consequence:* `kinds/sums/`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The drawing of coins of `tree`
+
+**R220. What the panel of `tree` lays of a scene of coins is worked out with no DOM in `drawing/tree/` — `coinsLayout.ts`, `coinsShown.ts`, `text.ts` — from the scene, the width and the state, at the brief's sizes: the shelf, the holders, the strip, a hairline and the tray, then the options as the mode of ways lays them. A coin's box is 32 on a phone and 48 on an iPad, filled by the disc of 10 and 20, the others smaller about its middle. Holders stand as many a line as leave each three coins a line, or all of its coins; a holder's coins lie in the scene's order in balanced lines, and its frame is fitted round them by the shared holders' figures. The tray lays every coin taken, from the holders and the strip, biggest first.**
+
+- **A guess** is the value in violet in the hidden coin's dashed violet ring.
+- **The option chosen** is ringed, and so is the holder whose ID it is.
+- **Sizes the brief leaves open**: on an iPad a tag 52 by 34 and the strip's kinds 64 apart, the phone's scaled as the coins are.
+- **What a tap acts on** is left to the panel that takes the taps.
+
+— *Why:* the brief sets "a coin 32 CSS px, 36 apart" and "larger for 10 and 20": with every disc 32, the larger would pass 36 and touch, so the largest disc is the coin's size and a part's box stays one size for every value, which a mark and a tap read alike. The brief's "four holders two by two, each 145 wide, three coins a line" is the rule for any count: four in one line of a phone leave a coin a line. A coin's part is its place, `purse.3`, so the coins keep the scene's order and a coin taken leaves its ring where it lay; balanced lines keep a holder's shape even, and a frame fitted by the figures that draw it keeps a finger, a clasp or a snout off a coin at every size. The tray is "where the coins taken lie, biggest first", and the counting on, "5, 7, 8", reads it from the left whatever holder or the strip a coin came from. A guess is a value tried, not a coin shown: drawn as a coin it would read as one the statement gives. A holder's choice is an option of its ID, so the child sees it on the holder too.
+
+— *Rejected:*
+- every disc 32 and 10 and 20 larger — two coins of 10 side by side would touch at a pitch of 36;
+- the coins of a holder regrouped by value — a part would no longer be its place in the scene;
+- the tray in the state's order, holder after holder — the payment would not read biggest first across a holder and the strip;
+- the holders all in one line, or always one a line — four would leave a coin a line on a phone, and one a line makes a panel of two hands twice as tall;
+- a guess laid as a brass coin of its value — it would read as a coin shown;
+- the frame's insets fixed by look and device — a hand's fingers and a piggy bank's corners grow with the frame, and a purse of twenty would pass them.
+
+— *Consequence:* `drawing/tree/coinsLayout.ts`; `drawing/tree/coinsShown.ts`; `drawing/tree/coins.ts`; `drawing/tree/text.ts`; `drawing/tree/layout.ts`; `drawing/tree/shown.ts`; `drawing/tree/style.css`; `drawing/tree/vectors.fixture.ts`; `kinds/tree/kind.ts`; their tests, `drawing/tree/coinsLayout.test.ts`, `drawing/tree/coinsShown.test.ts` and `drawing/tree/coins.test.ts`; `docs/architecture.md`.
