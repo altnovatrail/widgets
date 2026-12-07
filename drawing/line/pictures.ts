@@ -7,8 +7,9 @@
 // lessons of positions and paths hold, and the berries, the food, the sky's stickers, the sea's
 // animals, the clothes, a cupboard's things, the trees and a map's landmarks of the sheets of
 // positions, paths and rows and columns, with the cherry and the nut of a cake and a bar to share,
-// the log of a walk and the star and the envelope that mark a date — each flat, the repository's
-// own figures in a square of 100 by 100, painted by the paints of the style: no font, no file and
+// the log of a walk, the star and the envelope that mark a date, and the chestnut, the flower and
+// the saucer of the rows of the topic of comparing groups — each flat, the repository's own
+// figures in a square of 100 by 100, painted by the paints of the style: no font, no file and
 // nothing fetched. Nothing here names the DOM.
 
 import type { Picture } from "../../kinds/line/things.js";
@@ -1809,5 +1810,32 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
     d("grey", "M6 24 L50 60 L94 24 L94 30 L50 66 L6 30 Z"),
     c("red", 50, 62, 8),
     c("shine", 47, 59, 2.5),
+  ],
+  // A horse chestnut: a glossy round body, a little point at its top and a pale patch at its base,
+  // as the nut is pale at its top and ends in a point below.
+  chestnut: [
+    d(
+      "brown",
+      "M50 12 Q56 16 60 18 Q90 26 90 56 Q90 90 50 92 Q10 90 10 56 Q10 26 40 18 Q44 16 50 12 Z",
+    ),
+    d("tan", "M16 68 Q50 56 84 68 Q78 88 50 90 Q22 88 16 68 Z"),
+    e("shine", 32, 38, 7, 12),
+  ],
+  // A flower as a child draws one: five round petals about a yellow middle on a stem with a leaf,
+  // as the tulip is a cup, the rose a round head and the sunflower a ring of yellow.
+  flower: [
+    b("green", 50, 46, 50, 96, 5),
+    d("green", "M50 84 Q66 62 88 68 Q76 90 50 86 Z"),
+    ...[0, 72, 144, 216, 288].map((a) => c("pink", ...at(50, 32, 17, a), 13)),
+    c("yellow", 50, 32, 10),
+  ],
+  // A saucer a cup stands on, seen from a little above: a white dish with a blue rim, its well in
+  // the middle and its foot below.
+  saucer: [
+    r("white", 38, 72, 24, 12, 4),
+    e("blue", 50, 60, 46, 20),
+    e("white", 50, 58, 42, 16),
+    e("grey", 50, 58, 20, 7),
+    e("white", 50, 59, 17, 5.5),
   ],
 };

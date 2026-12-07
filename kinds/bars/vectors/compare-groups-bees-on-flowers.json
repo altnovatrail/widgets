@@ -1,5 +1,5 @@
 {
-  "description": "The task compare-groups-bees-on-flowers: four bees and seven flowers, the rows aligned, a tulip of the line's set for each flower; the flowers outnumber the bees by 3, those with no bee. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "description": "The task compare-groups-bees-on-flowers: four bees and seven flowers, the rows aligned; the flowers outnumber the bees by 3, those with no bee. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
   "scene": {
     "bars": {
       "things": {
@@ -7,7 +7,7 @@
           "picture": "bee"
         },
         "flower": {
-          "picture": "tulip"
+          "picture": "flower"
         }
       },
       "groups": [

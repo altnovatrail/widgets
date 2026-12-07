@@ -14,7 +14,7 @@ import { suppose } from "./suppose.js";
 import { gears, turn } from "./turn.js";
 
 export const registry: Registry = {
-  version: "1.18",
+  version: "1.19",
   operations: [post, cut, jump, fill, choose, suppose, change, turn],
   goals: [counters, every, pattern, order, ends, gears],
 };

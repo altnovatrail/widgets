@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/bars/1.4/bars.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/bars/1.5/bars.schema.json",
   "title": "A scene of the widget kind bars",
   "description": "Strips of parts and rows of things: things, each a picture, in groups, each in its holder — side by side, each thing with the strip of its legs, wheels or ears under it, or, in the mode of rows, a row for each group or each kind, so that things pair one to one; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group, or the heads over a fence it lets grow, and the ways things may go from a row to another; and at most one goal — the parts of the things a selection takes, the group whose things have the most parts, how many of a thing a group takes to make the whole, how many heads are of a kind once the parts make it, by how many one selection outnumbers another, or the group that holds the most or the fewest things — both after the moves the statement tells —, or the fewest moves that make two groups hold as many. A group is the part of its ID, \"yard\"; a thing of it by its place from 1, its kinds in the order of their IDs, heads grown first, \"yard-1\"; an option \"option-5\". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene's key.",
   "type": "object",
@@ -194,7 +194,10 @@
                   "nut",
                   "log",
                   "star",
-                  "envelope"
+                  "envelope",
+                  "chestnut",
+                  "flower",
+                  "saucer"
                 ]
               },
               "parts": {

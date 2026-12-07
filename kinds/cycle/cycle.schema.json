@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cycle/1.5/cycle.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cycle/1.6/cycle.schema.json",
   "title": "A scene of the widget kind cycle",
   "description": "A scene of one of four modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, a clock chosen by a tap — and at most one goal: the time a clock shows, the time some hours later or earlier than a clock's, the clock to choose that shows a time, the whole hours from a clock's time to another's, or the time on the \"?\" that closes a row of clocks. A clock is the part of its ID, \"A\"; an hour of it \"A-9\"; the gap from an hour to the next \"A-9-10\", round past 12 \"A-12-1\"; its hands \"A-short\" and \"A-long\". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. A day is the part of its ID, \"sat\"; the gap from a day to the next \"sat-sun\"; the sheet beside a day \"sheet-sat\" and the sheet asked \"sheet-asked\"; the peg \"peg\"; the buttons \"back\", \"on\" and \"week\"; a cell of the strip of the days counted \"count-1\". A page: the dates of a month in rows of weeks under the seven days, with a peg, the operation — the peg hopped from date to date — and at most one goal: the day of the week of a date, or the date so many days after a date. A strip: a few dates in a row, with the peg, its hop and the goal of the date after a date. A date is the part of its number, \"18\"; the heading of a column \"head-thu\"; a row of weeks of a page \"week-3\"; the peg and the buttons as on a wheel. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1649,7 +1649,10 @@
             "nut",
             "log",
             "star",
-            "envelope"
+            "envelope",
+            "chestnut",
+            "flower",
+            "saucer"
           ]
         },
         {

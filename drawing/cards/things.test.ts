@@ -7,12 +7,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { cards } from "../../kinds/cards/index.ts";
 import type { Scene, State } from "../../kinds/cards/kind.ts";
-import { holders } from "../../kinds/cards/scene.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { examples, type Layout, layout, ROOM, TARGET } from "./layout.ts";
 import { describe as said, thingLabel } from "./picture.ts";
 import { chosenOf, markBox, numberBadge, numbersOf, panelParts, pipTagged } from "./showing.ts";
-import { holderFigures, holdersInLine, perLine, THING_SIZES, thingDrawn } from "./things.ts";
+import { holderSizes, holdersInLine, perLine, THING_SIZES, thingDrawn } from "./things.ts";
 
 /** The sheet of a phone of 390 CSS px, beside the tool bar. */
 const SHEET = 306;
@@ -130,35 +129,17 @@ describe("a group of things", () => {
     }
   });
 
-  test("with no holder and no label lays its things on no backdrop's figures", () => {
+  test("with no holder and no label lays its things on no backdrop, a holder's rim by the device", () => {
     const l = layout(scene("count-objects-hens-pigs-legs.json"), SHEET);
     expect(l.groups[0]?.holder).toBeNull();
     expect(l.groups[0]?.heading).toEqual([]);
-    expect(holderFigures(null, { x: 0, y: 0, width: 10, height: 10 }, "phone")).toEqual([]);
+    expect(holderSizes("phone")).toEqual({ edge: 3, trunk: THING_SIZES.phone.trunk });
+    expect(holderSizes("ipad")).toEqual({ edge: 5, trunk: THING_SIZES.ipad.trunk });
   });
 
   test("stands in a second line of holders where three would take fewer than three to a line", () => {
     expect(holdersInLine(3, 200, "phone")).toBe(2);
     expect(holdersInLine(4, 100, "phone")).toBe(1);
-  });
-
-  test("draws each holder within its box, a tree's trunk below its crown", () => {
-    const box = { x: 10, y: 20, width: 120, height: 70 };
-    for (const holder of holders) {
-      const figures = holderFigures(holder, box, "ipad");
-      expect(figures.length, holder).toBeGreaterThan(0);
-      expect(
-        figures.every((f) => f.look.startsWith(`h-${holder}`)),
-        holder,
-      ).toBe(true);
-      for (const f of figures) {
-        if (f.el !== "rect") continue;
-        expect(f.x, holder).toBeGreaterThanOrEqual(box.x);
-        expect(f.y + f.height, holder).toBeLessThanOrEqual(box.y + box.height);
-      }
-    }
-    const crown = holderFigures("tree", box, "phone").find((f) => f.look === "h-tree");
-    expect(crown?.el === "rect" && crown.height).toBe(box.height - THING_SIZES.phone.trunk);
   });
 });
 

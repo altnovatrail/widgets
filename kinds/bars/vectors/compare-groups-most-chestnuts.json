@@ -1,10 +1,10 @@
 {
-  "description": "The task compare-groups-most-chestnuts: four children's baskets of 4, 7, 3 and 6 chestnuts, a nut of the line's set for each: Ben picks the most, by his group's part. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "description": "The task compare-groups-most-chestnuts: four children's baskets of 4, 7, 3 and 6 chestnuts: Ben picks the most, by his group's part. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
   "scene": {
     "bars": {
       "things": {
         "chestnut": {
-          "picture": "nut"
+          "picture": "chestnut"
         }
       },
       "groups": [

@@ -14,6 +14,7 @@ import { type Card, type Half, isGap } from "../../kinds/cards/scene.js";
 import { halfId } from "../../kinds/cards/tiles.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
+import { holderFigures } from "../holders.js";
 import { placed } from "../line/thing.js";
 import type { Aimed, StagePart } from "../panel.js";
 import { type Laid, PanelDrawing } from "../panelDrawing.js";
@@ -42,7 +43,7 @@ import {
   tilesShown,
 } from "./showing.js";
 import { refusal, text } from "./text.js";
-import { holderFigures, THING_SIZES, thingDrawn } from "./things.js";
+import { holderSizes, THING_SIZES, thingDrawn } from "./things.js";
 import { halfFigures, split, type TileLaid, tileCorner } from "./tiles.js";
 
 type Seen = View<Scene, State, Move>;
@@ -200,7 +201,9 @@ export class CardsDrawing
       if (group.backdrop !== null && group.holder !== null) {
         const back = this.el("g", `holder ${group.holder}`, {});
         back.append(
-          ...holderFigures(group.holder, group.backdrop, l.device).map((d) => this.figure(d)),
+          ...holderFigures(group.holder, group.backdrop, holderSizes(l.device)).map((d) =>
+            this.figure(d),
+          ),
         );
         out.push(back);
       }

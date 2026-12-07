@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of the lesson compare-groups, and its Шкатулка: six cups spread over the width and seven saucers close together under them, over two fifths of it; are there more cups or more saucers? The options are the brief's words, the answer the group of saucers. The line's set has no saucer: a button stands in for it under the thing's own ID.",
+  "description": "The riddle of the lesson compare-groups, and its Шкатулка: six cups spread over the width and seven saucers close together under them, over two fifths of it; are there more cups or more saucers? The options are the brief's words, the answer the group of saucers.",
   "scene": {
     "bars": {
       "things": {
@@ -7,7 +7,7 @@
           "picture": "cup"
         },
         "saucer": {
-          "picture": "button"
+          "picture": "saucer"
         }
       },
       "groups": [

@@ -1,13 +1,13 @@
 // What the panel of cards lays for a scene of things, worked out from the scene and the width
 // alone: a thing's card at a size of its own, the picture of the line's set it names,
-// how many cards a line of a holder takes, how many holders stand side by side, and each holder's
-// light backdrop — a basket, a box, a bush, a jar, a plate, a pond or a tree — as figures in its
-// box. Nothing here names the DOM: the drawing lays the figures.
+// how many cards a line of a holder takes, how many holders stand side by side, and the sizes of
+// each holder's light backdrop, which `drawing/holders.ts` draws as figures in its box. Nothing
+// here names the DOM: the drawing lays the figures.
 
 import type { Card, Group, Holder } from "../../kinds/cards/scene.js";
 import { pictures } from "../../kinds/line/things.js";
-import type { Box } from "../frame.js";
-import { type Drawn, path, rect } from "../line/shapes.js";
+import type { HolderSizes } from "../holders.js";
+import type { Drawn } from "../line/shapes.js";
 import { thingFigures } from "../line/thing.js";
 import type { Device } from "./picture.js";
 
@@ -88,59 +88,8 @@ export function holdersInLine(count: number, width: number, on: Device): number 
 export const below = (holder: Holder | null, on: Device): number =>
   holder === "tree" ? THING_SIZES[on].trunk : 0;
 
-const round = (value: number): number => Math.round(value * 10) / 10;
-
-/**
- * A holder's backdrop behind its things, as figures in stage pixels painted by the look's classes
- * `h-<holder>` and `h-<holder>-edge`: a basket wider at its rim, a box with its lid's edge, a
- * green bush, a jar with its lid, a plate with its rim, a pond and a tree's crown with its trunk
- * below; none where the group names no holder.
- */
-export function holderFigures(holder: Holder | null, box: Box, on: Device): readonly Drawn[] {
-  if (holder === null) return [];
-  const { x, y, width: w, height: h } = box;
-  const edge = on === "phone" ? 3 : 5;
-  // Soft corners, not round ends: a holder of lines of things keeps its corners behind its cards.
-  const soft = Math.min(16, Math.min(w, h) / 4);
-  switch (holder) {
-    case "basket": {
-      const inset = round(Math.min(w * 0.06, 10));
-      return [
-        path(
-          "h-basket",
-          `M${round(x)} ${round(y)} L${round(x + w)} ${round(y)} L${round(x + w - inset)} ${round(y + h)} L${round(x + inset)} ${round(y + h)} Z`,
-        ),
-        rect("h-basket-edge", x, y, w, edge, edge / 2),
-      ];
-    }
-    case "box":
-      return [rect("h-box", x, y, w, h, 2), rect("h-box-edge", x, y, w, edge, 2)];
-    case "bush":
-      return [rect("h-bush", x, y, w, h, soft)];
-    case "jar":
-      return [rect("h-jar", x, y, w, h, Math.min(12, soft)), rect("h-jar-edge", x, y, w, edge, 2)];
-    case "plate":
-      return [
-        rect("h-plate", x, y, w, h, soft),
-        rect(
-          "h-plate-edge",
-          x + edge,
-          y + edge,
-          w - 2 * edge,
-          h - 2 * edge,
-          Math.max(0, soft - edge),
-        ),
-      ];
-    case "pond":
-      return [rect("h-pond", x, y, w, h, soft)];
-    case "tree": {
-      const trunk = THING_SIZES[on].trunk;
-      const crown = h - trunk;
-      const stem = Math.max(6, round(w * 0.14));
-      return [
-        rect("h-tree-edge", x + (w - stem) / 2, y + crown - edge, stem, trunk + edge, 1),
-        rect("h-tree", x, y, w, crown, Math.min(16, Math.min(w, crown) / 4)),
-      ];
-    }
-  }
-}
+/** The sizes of a holder's figures on a device: its rim, lid or edge, and a tree's trunk. */
+export const holderSizes = (on: Device): HolderSizes => ({
+  edge: on === "phone" ? 3 : 5,
+  trunk: THING_SIZES[on].trunk,
+});
