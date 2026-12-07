@@ -54,6 +54,16 @@ describe("the bar filled", () => {
     expect(stepsOf(l, notebook).get(16)).toBe(12);
   });
 
+  test("but for the cells still to fill while the bar fills, and their counts in steps", () => {
+    const l = laid(notebook, ducks(5));
+    const figures = drawn(shownFigures(l, notebook, null, new Set([9, 10, 11, 12, 13, 14])));
+    expect(figures.filter((f) => f.look.startsWith("tint"))).toHaveLength(8);
+    expect(figures.filter((f) => f.look === "step").map((f) => f.el === "text" && f.text)).toEqual([
+      "2",
+      "4",
+    ]);
+  });
+
   test("not where the scene keeps the bar plain for the pen", () => {
     const key = named("bars-lesson-key");
     const l = laid(key);

@@ -1,8 +1,9 @@
 // The words of the panel of bars in the interface language: the parts' labels for a screen reader
 // and the log of calls — a group by its label or its holder, a thing with its parts, one behind a
 // fence, a head over it, the bar of the whole and each of its cells by the part it counts, a cell
-// past its end, the gap between two cells, the buttons that add a thing or grow a head — and the
-// panel's name. A group's label and an option's are said as the scene gives them. A language it
+// past its end, the gap between two cells, the buttons that add a thing or grow a head —, the
+// panel's name and its keys, what it says after a tap that adds or grows, and why the rules
+// refused one. A group's label and an option's are said as the scene gives them. A language it
 // lacks falls back to English.
 
 import type { Holder, PartName } from "../../kinds/bars/scene.js";
@@ -17,6 +18,14 @@ type Noun = readonly [one: string, few: string];
 const words = {
   en: {
     panel: "Things and their parts.",
+    keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
+    refused: "That tap is not allowed.",
+    "too-many": "Twenty things are as many as the panel holds.",
+    "no-heads": "Every head has grown already.",
+    inGroup: "things",
+    grown: "grown",
+    filled: "Filled",
+    of: "of",
     group: "Group",
     hidden: "behind the fence",
     head: "head",
@@ -49,6 +58,14 @@ const words = {
   },
   ru: {
     panel: "Вещи и их части.",
+    keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
+    refused: "Так коснуться нельзя.",
+    "too-many": "Больше двадцати вещей не поместится.",
+    "no-heads": "Все головы уже выросли.",
+    inGroup: "вещей",
+    grown: "выросло",
+    filled: "Заполнено",
+    of: "из",
     group: "Группа",
     hidden: "за забором",
     head: "голова",
@@ -148,3 +165,25 @@ export const addLabel = (picture: Picture, lang: Language): string =>
 /** The button that grows a head: "grow: +2 legs". */
 export const growLabel = (more: number, part: PartName, lang: Language): string =>
   `${words[lang].grow}: +${partsSaid(more, part, lang)}`;
+
+/** Why the rules refused a tap, by their short code: past twenty things, every head grown. */
+export function refusal(reason: string, lang: Language): string {
+  if (reason === "too-many" || reason === "no-heads") return words[lang][reason];
+  return words[lang].refused;
+}
+
+/**
+ * What a group holds after a tap that adds or grows, and how far the bar is filled where it fills:
+ * "Fence, things: 5. Filled: 14 of 14." or "Fence, grown: 2. Filled: 16 of 16.".
+ */
+export function heldSaid(
+  group: string,
+  held: { readonly grown: boolean; readonly count: number },
+  bar: { readonly filled: number; readonly whole: number } | null,
+  lang: Language,
+): string {
+  const w = words[lang];
+  const said = `${group}, ${held.grown ? w.grown : w.inGroup}: ${held.count}.`;
+  if (bar === null) return said;
+  return `${said} ${w.filled}: ${bar.filled} ${w.of} ${bar.whole}.`;
+}

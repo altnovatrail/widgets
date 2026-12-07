@@ -33,6 +33,7 @@ describe("a kind's bundle", () => {
   test("is built for each folder of drawing/ with its entry", () => {
     expect(kinds()).toEqual([
       "balance",
+      "bars",
       "cards",
       "cells",
       "cycle",

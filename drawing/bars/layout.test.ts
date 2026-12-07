@@ -11,13 +11,16 @@ import type { Scene } from "../../kinds/bars/kind.ts";
 import type { Box } from "../frame.ts";
 import { jsonIn } from "../vectors.fixture.ts";
 import {
+  bareLayout,
   barGrid,
   type Figure,
   HEADS_FENCE,
   inParts,
   type Layout,
   layout,
+  oneMore,
   SIZES,
+  STRIP_APART,
   type Stamp,
   TARGET,
 } from "./layout.ts";
@@ -68,10 +71,13 @@ describe("the key of the lesson", () => {
     expect(groupIn(l, "fence").box).toEqual({ x: 40, y: 8, width: 256, height: 54 });
     const dog = l.things[0];
     expect(dog?.picture).toEqual({ x: 2, y: 12, width: 32, height: 32 });
-    // The dog's strip of four cells of 8 by 12 under its picture.
+    // The dog's strip of four cells 12 high under its picture, 7 wide so that two dogs' strips
+    // side by side stay apart at the pitch of 32; a duck's two cells the brief's 8.
     expect(dog?.strip).toEqual(
-      [0, 1, 2, 3].map((k) => ({ x: 2 + 8 * k, y: 46, width: 8, height: 12 })),
+      [0, 1, 2, 3].map((k) => ({ x: 4 + 7 * k, y: 46, width: 7, height: 12 })),
     );
+    const duck = laid(named("bars-lesson-notebook"), PANEL, ducks(1)).things[1];
+    expect(duck?.strip.map((c) => c.width)).toEqual([8, 8]);
     // The bar of 14 in one line at a pitch of 21, each cell 19 by 24.
     const bar = l.bar;
     expect(bar?.cells.map((c) => c.box.x)).toEqual(
@@ -196,6 +202,20 @@ describe("the bar", () => {
     expect(three.height).toBe(l.height);
   });
 
+  test("keeps past its end the room of one thing more of what is added or grown, none where nothing is", () => {
+    expect(oneMore(named("bars-lesson-notebook"))).toBe(2);
+    expect(oneMore(named("bars-lesson-key"))).toBe(2);
+    expect(oneMore(named("bars-lesson-fork"))).toBe(2);
+    expect(oneMore(named("legs-and-ears-cows-behind-fence"))).toBe(4);
+    expect(oneMore(named("legs-and-ears-cows-in-field"))).toBe(0);
+    // The riddle's bar of 12 and a hen's two socks past it in one line on a phone, no line under
+    // it kept empty; the key's 14 and a duck's two need the line under it.
+    const riddle = laid(named("bars-lesson-riddle"), PANEL);
+    const key = laid(named("bars-lesson-key"), PANEL);
+    const under = (l: Layout) => (l.options[0]?.box.y ?? 0) - (l.bar?.box.y ?? 0);
+    expect(under(key) - under(riddle)).toBeGreaterThan(SIZES.phone.bar.cell);
+  });
+
   test("of 16 on an iPad is one line", () => {
     const l = laid(named("bars-lesson-fork"), 640);
     expect(cellIn(l, 16).box.y).toBe(cellIn(l, 1).box.y);
@@ -267,6 +287,37 @@ describe("a fence that things join, with things given behind it", () => {
     expect(stamps(l).filter((s) => s.figures === PICTURES.duck)).toHaveLength(2);
     // A hidden thing's part is its whole slot under the fence.
     expect(l.things[0]?.box.width).toBe(SIZES.phone.pitch);
+  });
+});
+
+describe("strips side by side", () => {
+  test("stay apart at every width, however many parts a thing has", () => {
+    for (const { file, scene, states } of vectors) {
+      for (const width of WIDTHS) {
+        for (const state of states) {
+          const l = layout(scene, width, countsOf(scene, state));
+          const strips = l.things
+            .filter((t) => t.strip.length > 0)
+            .map((t) => ({ y: t.strip[0]?.y, left: t.strip[0]?.x ?? 0, right: t.strip.at(-1) }));
+          for (const a of strips) {
+            for (const b of strips) {
+              if (a === b || a.y !== b.y || b.left < a.left) continue;
+              const end = (a.right?.x ?? 0) + (a.right?.width ?? 0);
+              expect(b.left - end, file).toBeGreaterThanOrEqual(STRIP_APART - 0.01);
+            }
+          }
+        }
+      }
+    }
+  });
+});
+
+describe("a scene of rows", () => {
+  test("lays a bare panel until its own layout comes: nothing to tap", () => {
+    const l = bareLayout(PANEL);
+    expect(l).toMatchObject({ device: "phone", width: PANEL, groups: [], targets: [], bar: null });
+    expect(l.height).toBe(2 * SIZES.phone.top + SIZES.phone.thing);
+    expect(bareLayout(640).device).toBe("ipad");
   });
 });
 

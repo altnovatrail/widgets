@@ -74,15 +74,23 @@ export function stepsOf(l: Layout, scene: Scene): ReadonlyMap<number, number> {
   return steps;
 }
 
-/** What a state lays over the layout: the bar's tints and its counts in steps, the ring chosen. */
-export function shownFigures(l: Layout, scene: Scene, chosen: string | null): Figure[] {
+/**
+ * What a state lays over the layout: the bar's tints and its counts in steps, the ring chosen. While
+ * the bar fills, the cells `unfilled` names are laid as yet empty, and so are their counts in steps.
+ */
+export function shownFigures(
+  l: Layout,
+  scene: Scene,
+  chosen: string | null,
+  unfilled: ReadonlySet<number> = new Set(),
+): Figure[] {
   const s = SIZES[l.device];
   const figures: Figure[] = [];
   const cells = new Map((l.bar?.cells ?? []).map((c) => [c.n, c]));
   const groups = new Map(l.groups.map((g) => [g.group.id, g.n]));
   for (const [n, t] of filling(l, scene)) {
     const c = cells.get(n);
-    if (c === undefined) continue;
+    if (c === undefined || unfilled.has(n)) continue;
     const look = `tint tint-${groups.get(t.standing.group) ?? 1}${c.over ? " over" : ""}`;
     figures.push(
       rect(
@@ -97,7 +105,8 @@ export function shownFigures(l: Layout, scene: Scene, chosen: string | null): Fi
   }
   for (const [n, count] of stepsOf(l, scene)) {
     const c = cells.get(n);
-    if (c !== undefined) figures.push(words("step", c.step.x, c.step.y, s.bar.step, String(count)));
+    if (c !== undefined && !unfilled.has(n))
+      figures.push(words("step", c.step.x, c.step.y, s.bar.step, String(count)));
   }
   const o = l.options.find((laid) => laid.option.id === chosen);
   if (o !== undefined) {

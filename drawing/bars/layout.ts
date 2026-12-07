@@ -12,7 +12,7 @@
 import { type Counts, type Standing, standing } from "../../kinds/bars/counts.js";
 import {
   type Group,
-  maxParts,
+  headsGroup,
   type Option,
   type PartName,
   type Scene,
@@ -141,6 +141,12 @@ export function barGrid(whole: number, on: Device): { perLine: number; pitch: nu
 /** How far down a head's square the fence over it begins: the face and its eyes seen over it. */
 export const HEADS_FENCE = 0.6;
 
+/**
+ * The least room between the strips of two things side by side: a strip of four parts at the
+ * phone's pitch of 32 takes cells narrower than the brief's 8, so that two strips never read as one.
+ */
+export const STRIP_APART = 4;
+
 /** The least side of a target a finger taps. */
 export const TARGET = 24;
 
@@ -236,6 +242,26 @@ export const WHOLE_PART = "whole";
 /** Whether a scene lays the mode of parts, which this panel lays: no rows. */
 export const inParts = (scene: Scene): boolean => scene.rows === null;
 
+/**
+ * The bare panel a scene of rows lays until its own layout comes: no group, bar or option and no
+ * target, at the height of a line of things.
+ */
+export function bareLayout(width: number): Layout {
+  const on = device(width);
+  const s = SIZES[on];
+  return {
+    device: on,
+    width,
+    height: 2 * s.top + s.thing,
+    groups: [],
+    things: [],
+    bar: null,
+    options: [],
+    targets: [],
+    figures: [],
+  };
+}
+
 /** A button's room under a group, and whether the scene plays it there or only keeps its room. */
 interface Kept {
   readonly move: ButtonMove;
@@ -276,8 +302,31 @@ function buttonsOf(scene: Scene, group: Group): Kept[] {
   return kept;
 }
 
+/** The part of the button that puts a thing into a group. */
+export const addPart = (to: string, thing: string): string => `add-${to}-${thing}`;
+/** The part of the button that grows a group's heads. */
+export const growPart = (group: string): string => `grow-${group}`;
+
 const buttonId = (move: ButtonMove): string =>
-  "add" in move ? `add-${move.add.to}-${move.add.thing}` : `grow-${move.grow.in}`;
+  "add" in move ? addPart(move.add.to, move.add.thing) : growPart(move.grow.in);
+
+/**
+ * The parts one thing more brings to the bar, of what the scene lets join or grow or its goal adds
+ * or grows by: the room the bar keeps past its end, so that a thing too many, on the step of taps
+ * of a lesson's key, runs into it and moves nothing. None where nothing is added or grown.
+ */
+export function oneMore(scene: Scene): number {
+  const parts = (id: string): number => scene.things.get(id)?.parts ?? 0;
+  const goal = scene.goal;
+  const added = [
+    ...scene.adds.map((add) => parts(add.thing)),
+    ...(goal?.asks === "reach" ? [parts(goal.thing)] : []),
+  ];
+  const heads = headsGroup(scene.groups)?.heads ?? null;
+  const grows = heads !== null && (scene.grow || goal?.asks === "heads");
+  const grown = grows ? [parts(heads.grown) - parts(heads.plain)] : [];
+  return Math.max(0, ...added, ...grown);
+}
 
 /** How a fence lies: over all its group, hiding it; behind things the scene lets join it; or heads. */
 type FenceWay = "closed" | "open" | "heads";
@@ -337,30 +386,29 @@ function buttonFigures(scene: Scene, b: LaidButton): Figure[] {
   ];
 }
 
-/** A thing's picture, or a head, and the strip of its parts under it, each cell with its figure. */
-function thingFigures(t: LaidThing): Figure[] {
-  const { thing, standing: s } = t;
-  const picture = s.head ? HEAD_FIGURES : PICTURES[thing.picture];
-  const part = thing.part;
-  return [
-    stamp(t.picture, picture),
-    ...t.strip.flatMap((cell): Figure[] => [
-      rect("strip", cell.x, cell.y, cell.width, cell.height, 1),
-      ...(part === null
-        ? []
-        : [
-            stamp(
-              {
-                x: cell.x,
-                y: cell.y + (cell.height - cell.width) / 2,
-                width: cell.width,
-                height: cell.width,
-              },
-              PART_FIGURES[part],
-            ),
-          ]),
-    ]),
-  ];
+/** A thing's picture, or a head. */
+const pictureFigure = (t: LaidThing): Figure =>
+  stamp(t.picture, t.standing.head ? HEAD_FIGURES : PICTURES[t.thing.picture]);
+
+/** The strip of a thing's parts under its picture, each cell with its part's figure. */
+function stripFigures(t: LaidThing): Figure[] {
+  const part = t.thing.part;
+  return t.strip.flatMap((cell): Figure[] => [
+    rect("strip", cell.x, cell.y, cell.width, cell.height, 1),
+    ...(part === null
+      ? []
+      : [
+          stamp(
+            {
+              x: cell.x,
+              y: cell.y + (cell.height - cell.width) / 2,
+              width: cell.width,
+              height: cell.width,
+            },
+            PART_FIGURES[part],
+          ),
+        ]),
+  ]);
 }
 
 /** The bar's cells in lines, each line from the same left, and the gaps between neighbours. */
@@ -377,7 +425,7 @@ function barOf(scene: Scene, things: readonly Standing[], on: Device, width: num
   const filled = scene.fill
     ? Math.max(whole, ...things.map(({ cells }) => (cells === null ? 0 : cells[1])))
     : whole;
-  const kept = Math.ceil((whole + maxParts) / grid.perLine);
+  const kept = Math.ceil((whole + oneMore(scene)) / grid.perLine);
   const lines = Math.max(kept, Math.ceil(filled / grid.perLine));
   const cells: LaidCell[] = Array.from({ length: filled }, (_, i) => {
     const line = Math.floor(i / grid.perLine);
@@ -564,11 +612,12 @@ export function layout(scene: Scene, width: number, counts: Counts): Layout {
           height: s.thing,
         };
         const count = thing.parts ?? 0;
-        const stripLeft = picture.x + (s.thing - count * s.strip.width) / 2;
+        const cellWidth = Math.min(s.strip.width, (pitch - STRIP_APART) / Math.max(1, count));
+        const stripLeft = picture.x + (s.thing - count * cellWidth) / 2;
         const strip = Array.from({ length: count }, (_, k) => ({
-          x: stripLeft + k * s.strip.width,
+          x: stripLeft + k * cellWidth,
           y: picture.y + s.thing + s.strip.gap,
-          width: s.strip.width,
+          width: cellWidth,
           height: s.strip.height,
         }));
         const slot: Box = {
@@ -595,15 +644,23 @@ export function layout(scene: Scene, width: number, counts: Counts): Layout {
           if (way === "open") front.push(...holderFigures("fence", t.box, s.holder));
           continue;
         }
-        back.push(...thingFigures(t));
+        back.push(pictureFigure(t));
+        if (way !== "heads") back.push(...stripFigures(t));
       }
       if (way === "heads") {
-        // The fence's planks from three fifths of a head down, each line's heads seen over them.
+        // The fence's planks from three fifths of a head down to the foot of each line, the heads
+        // seen over them and the strips laid on them, as many legs as each head has.
         for (let row = 0; row < p.rows; row++) {
           const y = boxTop + s.pad.y + row * (slotHeight + s.rowGap) + HEADS_FENCE * s.thing;
-          const band = { x: box.x, y, width: box.width, height: (1 - HEADS_FENCE) * s.thing };
+          const band = {
+            x: box.x,
+            y,
+            width: box.width,
+            height: slotHeight - HEADS_FENCE * s.thing,
+          };
           front.push(...planksOnly(band, s));
         }
+        for (const t of laid) if (!t.standing.hidden) front.push(...stripFigures(t));
       }
       if (label !== null && p.group.label !== null) {
         front.push(words("group-label", label.x, label.y, label.size, p.group.label));
