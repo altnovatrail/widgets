@@ -1,17 +1,19 @@
 // The bundle of cycle in Chromium, WebKit and Firefox, opened by the test host as the platform's
 // host opens it — its own origin, the iframe's sandbox, the CSP that lets its script and look alone
 // run —, played by touch on the parts the widget reports: every target a finger's size and every
-// gap and hand with its outline, step 4 of the lesson's key turned by taps to the brief's state
-// with the start faded and the hops numbered and no hour moved, a refusal said under the panel, a
-// clock chosen and let go, the presses the panel takes, the keys, the tutor's camera and
-// highlights, the settings, the brief's sizes on a phone's panel, and a hop's motion run by
-// Playwright's clock. The scene vectors themselves are played by the files of their shares,
-// `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every message the widget sends is
-// held to the protocol by the test host. The engines are those the environment's ENGINES names, all
-// three without it.
+// gap with its outline, a wheel's as a dial's; step 4 of the lesson's key turned by taps to the
+// brief's state with the start faded and the hops numbered and no hour moved, a refusal said under
+// the panel, a clock chosen and let go, the presses the panel takes, the keys, the tutor's camera
+// and highlights, the settings, the brief's sizes on a phone's panel, and a hop's motion run by
+// Playwright's clock. The wheel's own tests are wheel.engines.test.ts. The scene vectors
+// themselves are played by the files of their shares, `vectors-<n>.engines.test.ts`, as
+// play.engines.ts splits them. Every message the widget sends is held to the protocol by the test
+// host. The engines are those the environment's ENGINES names, all three without it.
 
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { cycle } from "../../kinds/cycle/index.ts";
+import { onWheel, type Scene } from "../../kinds/cycle/kind.ts";
+import { gapPart } from "../../kinds/cycle/wheel.ts";
 import {
   type Box,
   conformance,
@@ -37,10 +39,11 @@ import {
   stood,
   type Tab,
 } from "../play.engines.ts";
-import { targets } from "./gesture.ts";
+import { type Target, targets, wheelTargets } from "./gesture.ts";
 import { layout, onDial } from "./layout.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
 import { SAMPLE } from "./sample.ts";
+import { wheelLayout } from "./wheel.ts";
 
 test("splits the plays of the scene vectors into shares, each file numbered in turn", () => {
   const files = shares();
@@ -49,7 +52,23 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
   const hop = { move: { hop: { clock: "A", by: 4 } }, state: {} };
   // A hop of four hours is four taps, each waited on.
   expect(weight({ sequences: [[hop, { move: { choose: "x" } }], []] })).toBe(7);
+  // A peg's ten days on are a tap of «+7» and three of «+1» where the scene has «+7», else ten.
+  const ten = [[{ move: { hop: { by: 10 } }, state: {} }]];
+  expect(weight({ scene: { operations: { hop: { week: true } } }, sequences: ten })).toBe(6);
+  expect(weight({ scene: { operations: { hop: {} } }, sequences: ten })).toBe(12);
 });
+
+/** The targets of a scene at the test host's width, and its gaps, each reported with its outline. */
+function laidAt640(scene: Scene): { reach: readonly Target[]; gaps: string[] } {
+  if (onWheel(scene)) {
+    const l = wheelLayout(scene, 640);
+    return { reach: wheelTargets(scene, l), gaps: l.gaps.map((g) => gapPart(scene.wheel, g.from)) };
+  }
+  if (!onDial(scene)) return { reach: [], gaps: [] };
+  const l = layout(scene, 640);
+  const parted = l.clocks.filter((clock) => clock.parted);
+  return { reach: targets(l), gaps: parted.map((c) => `${c.clock.id}-12-1`) };
+}
 
 const slow = { timeout: 60_000 };
 /** A test that opens every scene vector the engine plays, one after another. */
@@ -79,23 +98,22 @@ bundleInEngines("cycle", (on) => {
   });
 
   test(
-    "gives every clock to choose and every button 24 by 24, every gap and hand its outline, on every scene vector the engine plays",
+    "gives every clock or day to choose and every button 24 by 24, every gap its outline, on every scene vector the engine plays",
     everyVector,
     async () => {
       for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
         const ready = await open(vector.scene, { seed: vector.seed });
         expect(ready.result, file).toMatchObject({ kind: "cycle", version: 0 });
         const read = cycle.read(vector.scene);
-        if (!read.ok || !onDial(read.scene)) throw new Error(`${file} is no dial`);
-        const l = layout(read.scene, 640);
+        if (!read.ok) throw new Error(`${file} is no scene`);
+        const { reach, gaps } = laidAt640(read.scene);
         const at = await parts();
-        for (const t of targets(l)) {
+        for (const t of reach) {
           expect(at.get(t.id)?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
           expect(at.get(t.id)?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
         }
-        for (const c of l.clocks.filter((clock) => clock.parted)) {
-          const gap = at.get(`${c.clock.id}-12-1`);
-          expect(gap?.outline?.[0]?.length, `${file}: ${c.clock.id}`).toBe(4);
+        for (const gap of gaps) {
+          expect(at.get(gap)?.outline?.[0]?.length, `${file}: ${gap}`).toBe(4);
         }
       }
     },

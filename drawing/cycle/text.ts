@@ -84,10 +84,13 @@ export const buttonLabel = (name: string, button: "back" | "on", lang: Language)
 
 /**
  * What the panel says of a tap the rules refused, by their short code: a clock turned past a whole
- * turn from its start; any other in general words.
+ * turn from its start, or the peg hopped past twenty days from its start; any other in general
+ * words.
  */
-export const refusal = (reason: string, lang: Language): string =>
-  reason === "too-far" ? words[lang].tooFar : words[lang].refused;
+export function refusal(reason: string, lang: Language, peg = false): string {
+  if (reason !== "too-far") return words[lang].refused;
+  return peg ? wheelWords[lang].tooFar : words[lang].tooFar;
+}
 
 /** What a clock that turns shows once turned from its start: "now 1:30". */
 export const nowLook = (time: Time, lang: Language): string =>
@@ -106,6 +109,8 @@ const wheelWords = {
     forward: "on",
     backward: "back",
     chosen: "chosen",
+    panel: "Days of the week.",
+    tooFar: "Twenty days from the start is as far as the peg goes.",
   },
   ru: {
     sheet: "Листок",
@@ -117,6 +122,8 @@ const wheelWords = {
     forward: "вперёд",
     backward: "назад",
     chosen: "выбран",
+    panel: "Дни недели.",
+    tooFar: "Дальше двадцати дней от начала колышек не идёт.",
   },
 } as const;
 

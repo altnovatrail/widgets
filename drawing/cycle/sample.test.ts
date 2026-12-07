@@ -75,7 +75,7 @@ describe("what a vector draws", () => {
     const key = vectorOf("cycle-lesson-key");
     expect(things({ scene: key.scene, sequences: [] }).size).toBe(0);
     expect(things({ scene: {}, start: {}, sequences: [] }).size).toBe(0);
-    for (const file of ["cycle-wheel-cases", "cycle-page-cases", "cycle-strip-cases"]) {
+    for (const file of ["cycle-page-cases", "cycle-strip-cases"]) {
       const vector = vectorOf(file);
       expect(isDrawn(vector), file).toBe(false);
       expect(things(vector).size, file).toBe(0);
@@ -83,10 +83,63 @@ describe("what a vector draws", () => {
   });
 });
 
+describe("a wheel", () => {
+  test("reads the wheel, its sheet asked, its dates, its buttons, a day to choose and the goal", () => {
+    expect([...things({ ...vectorOf("cycle-wheel-asked-before"), sequences: [] })]).toEqual([
+      "a wheel",
+      "a sheet asked",
+      "dates on the wheel",
+      "the buttons",
+      "a day to choose",
+      "goal before",
+    ]);
+    expect([...things({ ...vectorOf("cycle-wheel-key"), sequences: [] })]).toContain(
+      "the buttons with «+7»",
+    );
+  });
+
+  test("names the peg's taps and a day's, «+7» only where the scene has it", () => {
+    const key = vectorOf("cycle-wheel-key");
+    const hop = (by: number) => ({ move: { hop: { by } }, state: {} });
+    const played = [
+      ...things({
+        ...key,
+        sequences: [
+          [
+            hop(1),
+            hop(-1),
+            hop(3),
+            hop(7),
+            { move: { choose: "tue" }, state: { chosen: "tue" } },
+            { move: { choose: "mon" }, state: { chosen: "mon" } },
+            { move: { choose: "mon" }, state: { chosen: null } },
+          ],
+        ],
+      }),
+    ];
+    for (const tap of [
+      "a peg's hop on",
+      "a peg's hop back",
+      "a peg's hop of several days",
+      "a week on",
+      "a day chosen",
+      "a day chosen in place of another",
+      "a day let go",
+    ]) {
+      expect(played, tap).toContain(tap);
+    }
+    // With no «+7», a week is seven taps of «+1».
+    const aunt = things(vectorOf("calendar-aunt-six-days-ago"));
+    expect([...aunt]).not.toContain("a week on");
+    expect([...aunt]).toContain("a peg's hop of several days");
+  });
+});
+
 describe("what waits for its own task", () => {
-  test("leaves undrawn the wheel, a month's page and a strip of dates", () => {
-    expect(UNDRAWN_SCENE).toEqual(["wheel", "page", "strip"]);
+  test("leaves undrawn a month's page and a strip of dates", () => {
+    expect(UNDRAWN_SCENE).toEqual(["page", "strip"]);
     expect(isDrawn(vectorOf("cycle-lesson-key"))).toBe(true);
+    expect(isDrawn(vectorOf("cycle-wheel-key"))).toBe(true);
     expect(isDrawn({ scene: "no scene" })).toBe(true);
   });
 

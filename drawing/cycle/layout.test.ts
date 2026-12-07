@@ -355,7 +355,7 @@ describe("every scene vector of a dial", () => {
   }
 });
 
-test("lays a bare panel for a scene of a wheel, a page or a strip, which waits for its own", () => {
+test("lays a bare panel for a scene of a page or a strip, which waits for its own, and lays no wheel", () => {
   expect(onDial(named("cycle-lesson-key"))).toBe(true);
   for (const file of ["cycle-wheel-cases", "cycle-page-cases", "cycle-strip-cases"]) {
     expect(onDial(dialOf(jsonIn(folder, file))), file).toBe(false);

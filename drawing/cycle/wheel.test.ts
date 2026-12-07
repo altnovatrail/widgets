@@ -23,6 +23,8 @@ import {
 import {
   hopBox,
   keepsRoom,
+  laysWheel,
+  pegAround,
   STRIP_CELLS,
   WHEEL,
   WHEEL_SIZES,
@@ -291,4 +293,30 @@ describe("every scene vector of a wheel", () => {
       });
     }
   }
+});
+
+test("lays the peg's way round through each day's peg, inside every pill, and tells a wheel's panel from a dial's", () => {
+  for (const file of ["cycle-wheel-key", "calendar-trip-second-sheet"]) {
+    const l = wheelLayout(namedWheel(file), PANEL);
+    expect(laysWheel(l)).toBe(true);
+    for (const d of l.days) {
+      const at = pegAround(l, d.angle);
+      expect(at.x, `${file} ${d.day.id}`).toBeCloseTo(d.peg.x);
+      expect(at.y, `${file} ${d.day.id}`).toBeCloseTo(d.peg.y);
+    }
+    // The peg is a disc: no point of a pill lies within its radius.
+    for (let k = 0; k < 56; k++) {
+      const at = pegAround(l, (k * Math.PI) / 28);
+      for (const { box: b, day } of l.days) {
+        const x = Math.min(Math.max(at.x, b.x), b.x + b.width);
+        const y = Math.min(Math.max(at.y, b.y), b.y + b.height);
+        expect(Math.hypot(at.x - x, at.y - y), `${file} ${k} ${day.id}`).toBeGreaterThan(
+          l.peg.across / 2,
+        );
+      }
+    }
+  }
+  expect(laysWheel({ device: "phone", width: 298, height: 16, clocks: [], figures: [] })).toBe(
+    false,
+  );
 });

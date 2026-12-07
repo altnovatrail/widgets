@@ -7,7 +7,8 @@
 import { isObject } from "../../cores/json.js";
 import { faceOf } from "../../kinds/cycle/dial.js";
 import { cycle } from "../../kinds/cycle/index.js";
-import { onDial } from "./layout.js";
+import { type DialScene, onPage, onWheel } from "../../kinds/cycle/kind.js";
+import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -18,12 +19,15 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/cycle/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "calendar-trip-second-sheet.json",
   "clocks-bean-soak-earlier.json",
   "clocks-fish-half-past-two.json",
   "clocks-lamb-feeds-row.json",
   "clocks-ship-at-sea-ticks.json",
   "cycle-lesson-key.json",
   "cycle-swapped.json",
+  "cycle-wheel-asked-before.json",
+  "cycle-wheel-key.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -31,10 +35,10 @@ export const PLAYED_AT = 640;
 
 /**
  * The members of the scene the panel does not draw yet: until it does, the engines and the sample
- * leave out every vector whose scene names one — the wheel of days, a month's page and a strip of
- * dates, which lay a bare panel. The list is empty once the panel draws them.
+ * leave out every vector whose scene names one — a month's page and a strip of dates, which lay a
+ * bare panel. The list is empty once the panel draws them.
  */
-export const UNDRAWN_SCENE: readonly string[] = ["wheel", "page", "strip"];
+export const UNDRAWN_SCENE: readonly string[] = ["page", "strip"];
 
 /**
  * The moves the panel plays by a tap with no handle of the kind's own yet: until the kind's handles
@@ -48,30 +52,31 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
     (name) => !UNDRAWN_SCENE.includes(name),
   );
 
-/** What a tap plays to a state, read off the move and the state before it. */
-function played(move: Record<string, unknown>, before: Record<string, unknown>, state: unknown) {
+/**
+ * What a tap plays to a state, read off the move and the state before it; a wheel's taps — the
+ * peg's, «+7» where the scene has it, and a day's — apart from a dial's.
+ */
+function played(
+  move: Record<string, unknown>,
+  before: Record<string, unknown>,
+  state: unknown,
+  peg: { readonly week: boolean } | null,
+) {
   const now = isObject(state) ? state : {};
   if (isObject(move.hop)) {
     const by = typeof move.hop.by === "number" ? move.hop.by : 0;
-    return Math.abs(by) > 1 ? "a hop of several hours" : `a hop ${by > 0 ? "on" : "back"}`;
+    const way = by > 0 ? "on" : "back";
+    if (peg === null) return Math.abs(by) > 1 ? "a hop of several hours" : `a hop ${way}`;
+    if (peg.week && by >= 7) return "a week on";
+    return Math.abs(by) > 1 ? "a peg's hop of several days" : `a peg's hop ${way}`;
   }
-  if (now.chosen === null) return "a choice let go";
-  return (before.chosen ?? null) === null ? "choose" : "choose in place of another";
+  const choice = peg === null ? "choose" : "a day chosen";
+  if (now.chosen === null) return peg === null ? "a choice let go" : "a day let go";
+  return (before.chosen ?? null) === null ? choice : `${choice} in place of another`;
 }
 
-/**
- * What a vector draws and plays, each thing a few words: each face, a "?", hands swapped, a label,
- * a clock to choose and one that turns; the goal by what it asks; and each tap it plays to a
- * state — a hop on, back or of several hours, a choice, a choice in place of another and one let
- * go. A vector the kind does not take, with no start, or whose scene the panel does not draw draws
- * nothing.
- */
-export function things(vector: Sampled): ReadonlySet<string> {
-  const found = new Set<string>();
-  if (vector.start === undefined || !isDrawn(vector)) return found;
-  const read = cycle.read(vector.scene);
-  if (!read.ok || !onDial(read.scene)) return found;
-  const scene = read.scene;
+/** What a scene of a dial draws: each face, a "?", hands swapped, a label, the clocks to choose and to turn. */
+function dialThings(scene: DialScene, found: Set<string>): void {
   for (const clock of scene.dial.clocks) {
     found.add(`face ${faceOf(scene.dial, clock)}`);
     if (clock.time === null) found.add('a "?"');
@@ -80,13 +85,41 @@ export function things(vector: Sampled): ReadonlySet<string> {
   }
   if (scene.among !== null) found.add("a clock to choose");
   if (scene.turning !== null) found.add("a clock that turns");
+}
+
+/** What a scene of a wheel draws: the wheel, its sheet asked, its dates, a peg that hops and «+7». */
+function wheelThings(scene: WheelScene, found: Set<string>): void {
+  found.add("a wheel");
+  if (scene.wheel.sheets.some((sheet) => sheet.at === null)) found.add("a sheet asked");
+  if (scene.wheel.dates) found.add("dates on the wheel");
+  if (scene.hop !== null) found.add(scene.hop.week ? "the buttons with «+7»" : "the buttons");
+  if (scene.choose) found.add("a day to choose");
+}
+
+/**
+ * What a vector draws and plays, each thing a few words: on a dial each face, a "?", hands
+ * swapped, a label, a clock to choose and one that turns; on a wheel the wheel, a sheet asked,
+ * dates, its buttons and a day to choose; the goal by what it asks; and each tap it plays to a
+ * state — a hop on, back or of several hours or days, a week on, a choice, a choice in place of
+ * another and one let go. A vector the kind does not take, with no start, or whose scene the panel
+ * does not draw draws nothing.
+ */
+export function things(vector: Sampled): ReadonlySet<string> {
+  const found = new Set<string>();
+  if (vector.start === undefined || !isDrawn(vector)) return found;
+  const read = cycle.read(vector.scene);
+  if (!read.ok || onPage(read.scene)) return found;
+  const scene = read.scene;
+  const peg = onWheel(scene) ? { week: scene.hop?.week === true } : null;
+  if (onWheel(scene)) wheelThings(scene, found);
+  else dialThings(scene, found);
   if (scene.goal !== null) found.add(`goal ${scene.goal.asks}`);
   for (const sequence of vector.sequences) {
     const start = isObject(vector.start) ? vector.start.state : undefined;
     let before: Record<string, unknown> = isObject(start) ? start : {};
     for (const step of sequence) {
       if (step.state === undefined || !isObject(step.move)) continue;
-      found.add(played(step.move, before, step.state));
+      found.add(played(step.move, before, step.state, peg));
       before = isObject(step.state) ? step.state : {};
     }
   }

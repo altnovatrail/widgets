@@ -5,9 +5,10 @@
 // it; the three rings out from the days where a hop's number is written, a lap of seven each; and,
 // under the wheel, the buttons and the strip of the days counted. A scene that plays the hop, or
 // asks a day, keeps the room of the buttons and the strip whatever it plays, so that the key's
-// steps of the pen, laid with no hop, lay every day where its step of taps does. The state changes
-// nothing here: where the peg stands, what is chosen, the hops' numbers and the strip's cells are
-// wheelShowing.ts's. Nothing here names the DOM.
+// steps of the pen, laid with no hop, lay every day where its step of taps does. The peg's way
+// round, which a hop runs along, keeps inside every pill. The state changes nothing here: where
+// the peg stands, what is chosen, the hops' numbers and the strip's cells are wheelShowing.ts's.
+// Nothing here names the DOM.
 
 import {
   buttonParts as buttonPart,
@@ -25,7 +26,7 @@ import { type Device, device, reckon } from "../cards/picture.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { GAP_LEAST, turnedFrame } from "../line/layout.js";
 import { circle, type Drawn, rect, words } from "../line/shapes.js";
-import { atAngle, BUTTON, EDGE, type PanelPart, TARGET } from "./layout.js";
+import { atAngle, BUTTON, EDGE, type Layout, type PanelPart, TARGET } from "./layout.js";
 import {
   type Language,
   sheetLabel,
@@ -128,6 +129,12 @@ export interface WheelLayout {
   /** What no state changes, in the order it is laid: the ring, the pills, the sheets, the buttons. */
   readonly figures: readonly Drawn[];
 }
+
+/** The panel laid for a scene of cycle: a dial's, bare where it lays neither, or a wheel's. */
+export type PanelLayout = Layout | WheelLayout;
+
+/** Whether the panel is laid for a wheel. */
+export const laysWheel = (l: PanelLayout): l is WheelLayout => "days" in l;
 
 /** How far a box reaches from its middle along a direction: its half-width across that line. */
 const reach = (u: Point, width: number, height: number): number =>
@@ -353,6 +360,24 @@ export function gapCrossed(scene: WheelScene, l: WheelLayout, landing: string, o
 /** The peg's box where it stands beside a day. */
 export const pegBox = (l: WheelLayout, day: string): Box =>
   boxAt(laidDay(l, day).peg, l.peg.across, l.peg.across);
+
+/**
+ * Where the peg stands at an angle of its way round the wheel, from the top, clockwise: beside a
+ * day where it stands by it, and between two days as far from the middle as their pegs' share of
+ * the way gives, so its way passes inside the corners of the wide pills at the top and the bottom,
+ * which a way kept off the pill at its own angle would cut; and a lift further in, towards the
+ * wheel's middle, as it hops.
+ */
+export function pegAround(l: WheelLayout, angle: number, lift = 0): Point {
+  const place = (angle * weekDays) / (2 * Math.PI);
+  const before = Math.floor(place);
+  const share = place - before;
+  const out = (at: number): number => {
+    const peg = (l.days[((at % weekDays) + weekDays) % weekDays] as LaidDay).peg;
+    return Math.hypot(peg.x - l.centre.x, peg.y - l.centre.y);
+  };
+  return atAngle(l.centre, angle, out(before) * (1 - share) + out(before + 1) * share - lift);
+}
 
 /**
  * The parts of the wheel no state moves, in the order the keys walk them: the days, the gaps and

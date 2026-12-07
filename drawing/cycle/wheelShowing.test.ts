@@ -4,10 +4,12 @@
 // yesterday, a hop onto today drawn and not numbered, and back counted back; the furthest a peg
 // hops, its 21st day on the third ring and past the strip; dates on the peg and in the strip; the
 // day chosen ringed; and, on every state every scene vector of a wheel reaches, every part within
-// the panel, the peg inside the ring by its day, and a number for each hop that leaves today.
+// the panel, the peg inside the ring by its day, and a number for each hop that leaves today; and
+// the peg's motion — a day a hop, a week once round in one motion, bent towards the middle.
 import { describe, expect, test } from "vitest";
 import { dayAfter, toToday } from "../../kinds/cycle/wheel.ts";
 import type { Box } from "../frame.ts";
+import { HOP_MS } from "../line/layout.ts";
 import type { Drawn } from "../line/shapes.ts";
 import { jsonIn } from "../vectors.fixture.ts";
 import {
@@ -20,8 +22,17 @@ import {
   wheels,
   within,
 } from "./vectors.fixture.ts";
-import { wheelLayout } from "./wheel.ts";
-import { cellsLaid, hopsLaid, wheelHeldOf, wheelLaid, wheelShownParts } from "./wheelShowing.ts";
+import { pegAround, wheelLayout } from "./wheel.ts";
+import {
+  cellsLaid,
+  hopsLaid,
+  legsOf,
+  wheelHeldOf,
+  wheelLaid,
+  wheelMotionOf,
+  wheelMovingAt,
+  wheelShownParts,
+} from "./wheelShowing.ts";
 
 const folder = new URL("../../kinds/cycle/vectors/", import.meta.url);
 
@@ -251,4 +262,69 @@ describe("every state of every scene vector of a wheel", () => {
       }
     });
   }
+});
+
+describe("the peg's motion", () => {
+  const scene = namedWheel("cycle-wheel-key");
+  const l = wheelLayout(scene, PANEL);
+  const at = (hops: number, chosen: string | null = null) => ({ hops, chosen });
+  const from = (a: { x: number; y: number }) => Math.hypot(a.x - l.centre.x, a.y - l.centre.y);
+  const sat = l.days[5];
+  const sun = l.days[6];
+  if (sat === undefined || sun === undefined) throw new Error("the days");
+
+  test("runs a lap for each whole week, then a hop for each day, each a hop's time; none at a choice", () => {
+    expect(legsOf(0, 10)).toEqual([7, 1, 1, 1]);
+    expect(legsOf(10, 2)).toEqual([-7, -1]);
+    expect(legsOf(3, 3)).toEqual([]);
+    expect(wheelMotionOf(at(0), at(7))).toBe(HOP_MS);
+    expect(wheelMotionOf(at(0), at(10))).toBe(4 * HOP_MS);
+    expect(wheelMotionOf(at(0), at(0, "tue"))).toBe(0);
+  });
+
+  test("hops a day along its way inside the pills, bent towards the middle, the number written as it lands", () => {
+    const start = wheelMovingAt(scene, l, at(0), at(1), 0);
+    expect(start.held.hops).toBe(0);
+    expect(start.peg?.x).toBeCloseTo(sat.peg.x);
+    expect(start.peg?.y).toBeCloseTo(sat.peg.y);
+    const half = wheelMovingAt(scene, l, at(0), at(1), 0.5);
+    expect(half.held.hops).toBe(0);
+    const middle = pegAround(l, (sat.angle + sun.angle) / 2);
+    expect(from(half.peg ?? middle)).toBeCloseTo(from(middle) - l.peg.across);
+    const drawn = wheelLaid(scene, l, half.held, half.peg);
+    expect(looks(drawn, "peg start")).toHaveLength(1);
+    expect(looks(drawn, "hop")).toEqual([]);
+    expect(looks(drawn, "peg")[0]).toMatchObject({ cx: half.peg?.x, cy: half.peg?.y });
+    const end = wheelMovingAt(scene, l, at(0), at(1), 1);
+    expect(end).toEqual({ held: at(1) });
+    expect(texts(wheelLaid(scene, l, end.held), "hop")).toEqual(["1"]);
+  });
+
+  test("runs a week once round in one motion, its seven numbers written together as it lands", () => {
+    const half = wheelMovingAt(scene, l, at(0), at(7), 0.5);
+    expect(half.held.hops).toBe(0);
+    // Half way round from Saturday, on the wheel's other side.
+    expect(half.peg?.x ?? 0).toBeGreaterThan(l.centre.x);
+    expect(looks(wheelLaid(scene, l, half.held, half.peg), "hop")).toEqual([]);
+    const end = wheelMovingAt(scene, l, at(0), at(7), 1);
+    expect(texts(wheelLaid(scene, l, end.held), "hop")).toEqual([
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+    ]);
+  });
+
+  test("lands a lap before the days left, back below 0, and keeps the choice it moves to", () => {
+    expect(wheelMovingAt(scene, l, at(0), at(10), 0.3).held.hops).toBe(7);
+    expect(wheelMovingAt(scene, l, at(0), at(10), 0.6).held.hops).toBe(8);
+    const back = wheelMovingAt(scene, l, at(0), at(-2), 0.75);
+    expect(back.held.hops).toBe(-1);
+    expect(back.peg).toBeDefined();
+    expect(wheelMovingAt(scene, l, at(0), at(10), 2).held.hops).toBe(10);
+    expect(wheelMovingAt(scene, l, at(0), at(0, "tue"), 0.5)).toEqual({ held: at(0, "tue") });
+  });
 });

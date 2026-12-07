@@ -1,8 +1,9 @@
 /* The panel of cycle: each clock a round face with a hairline rim, a clock to choose on a tint, its
    hours' ticks inside the rim and its numbers in the ink, a "?" at its hub; its label under it and
    the two buttons of a clock that turns; the hands, the short one thick and the long one thin, the
-   start's faded, the hub over them; each hop's number out from the rim, in violet; the ring round
-   the clock chosen; the marks over them — a lesson's parts and its next tap, the tutor's highlights
+   start's faded, the hub over them; each hop's number out from the rim, in violet; the wheel of
+   days with its sheets, Pip's peg and the strip; the ring round the clock or the day chosen; the
+   marks over them — a lesson's parts and its next tap, the tutor's highlights
    and the keys' cursor —; the line under the panel that says why a tap was refused; and the
    skeleton the document shows before its first frame. The light theme and the dark one are chosen
    by data-theme on the root, which init and settings set. No font is fetched: the system's own
@@ -16,6 +17,7 @@
   --tint: #eef3fb;
   --button: #eef0ea;
   --violet: #6844d4;
+  --on-violet: #ffffff;
   --blue: #0071e3;
   --red: #d23f2a;
   --amber: #d9881a;
@@ -33,6 +35,7 @@
   --tint: #1f2b3a;
   --button: #2a322e;
   --violet: #a98cff;
+  --on-violet: #1a201d;
   --blue: #4f9bff;
   --red: #ff7a5f;
   --amber: #ffb04a;
@@ -123,7 +126,47 @@ body {
   fill: var(--violet);
   font-weight: 700;
 }
-/* The ring round the clock chosen. */
+/* The wheel of days: a hairline ring through the days' pills, a day to choose on a tint; a
+   torn-off sheet, its tag muted over its date; Pip's peg, a violet disc, its start faded, the date
+   it writes on it; the strip's cells of the days counted, each day's short name over its count. */
+.wheel-ring {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.day,
+.sheet,
+.count {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.day.choosable {
+  fill: var(--tint);
+}
+.sheet,
+.count {
+  stroke-width: 1px;
+}
+.day-name,
+.sheet-date,
+.count-day,
+.count-number {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.sheet-tag {
+  fill: var(--muted);
+  font-weight: 600;
+}
+.peg {
+  fill: var(--violet);
+}
+.peg-date {
+  fill: var(--on-violet);
+  font-weight: 700;
+}
+/* The ring round the clock or the day chosen. */
 .chosen {
   fill: none;
   stroke: var(--blue);

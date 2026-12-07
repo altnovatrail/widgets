@@ -1,13 +1,16 @@
-// What the learner's touch and keys mean on the panel of a dial: the targets in the keys' order, a
-// clock to choose and the two buttons of a clock that turns, each with its move; a lesson's next
-// tap on the part its move acts on; what the panel says after a tap and at a refusal; and every
-// target a finger's size on every scene vector of a dial at every width.
+// What the learner's touch and keys mean on the panel of cycle: the targets in the keys' order — on
+// a dial a clock to choose and the two buttons of a clock that turns, on a wheel the days to choose
+// and «−1», «+1» and «+7» —, each with its move; a lesson's next tap on the part its move acts on;
+// what the panel says after a tap and at a refusal; and every target a finger's size on every
+// scene vector of a dial and of a wheel at every width.
 import { describe, expect, test } from "vitest";
 import { tapIn } from "../panel.ts";
-import { movedParts, tapSaid, targets } from "./gesture.ts";
+import { movedParts, tapSaid, targets, wheelTargets } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { heldOf, shownParts } from "./showing.ts";
-import { named, PANEL, vectors, WIDTHS } from "./vectors.fixture.ts";
+import { named, namedWheel, PANEL, vectors, WIDTHS, wheels } from "./vectors.fixture.ts";
+import { wheelLayout } from "./wheel.ts";
+import { wheelHeldOf, wheelShownParts } from "./wheelShowing.ts";
 
 describe("the key of the lesson", () => {
   const scene = named("cycle-lesson-key");
@@ -52,12 +55,97 @@ describe("the key of the lesson", () => {
     expect(movedParts({ move: { choose: "y" } })).toEqual(["y"]);
     expect(movedParts({ move: { hop: { clock: "A", by: 4 } } })).toEqual(["A-on"]);
     expect(movedParts({ move: { hop: { clock: "T", by: -3 } } })).toEqual(["T-back"]);
-    expect(movedParts({ move: { hop: { by: 1 } } })).toEqual([]);
+  });
+});
+
+describe("the key of the wheel", () => {
+  const scene = namedWheel("cycle-wheel-key");
+  const l = wheelLayout(scene, PANEL);
+
+  test("taps the days from the top, clockwise, then «−1», «+1» and «+7»", () => {
+    const list = wheelTargets(scene, l);
+    expect(list.map((t) => [t.id, t.move])).toEqual([
+      ["mon", { choose: "mon" }],
+      ["tue", { choose: "tue" }],
+      ["wed", { choose: "wed" }],
+      ["thu", { choose: "thu" }],
+      ["fri", { choose: "fri" }],
+      ["sat", { choose: "sat" }],
+      ["sun", { choose: "sun" }],
+      ["back", { hop: { by: -1 } }],
+      ["on", { hop: { by: 1 } }],
+      ["week", { hop: { by: 7 } }],
+    ]);
+    const tue = l.days[1]?.box ?? { x: 0, y: 0, width: 0, height: 0 };
+    const middle = { x: tue.x + tue.width / 2, y: tue.y + tue.height / 2 };
+    expect(tapIn(list, middle, middle)?.id).toBe("tue");
+    // A gap and the peg are the pen's: a touch there taps nothing.
+    const peg = l.days[5]?.peg ?? { x: 0, y: 0 };
+    expect(tapIn(list, peg, peg)).toBeUndefined();
+  });
+
+  test("says the peg after a hop, the day after a choice, or why the rules refused the hop", () => {
+    const [week, on] = [9, 8].map((i) => wheelTargets(scene, l)[i]);
+    if (week === undefined || on === undefined) throw new Error("buttons");
+    const hopped = wheelShownParts(scene, l, wheelHeldOf(scene, { hops: 10, chosen: null }), "en");
+    expect(tapSaid(on, hopped, undefined, "en")).toBe("Pip's peg, Tuesday");
+    const tue = wheelTargets(scene, l)[1];
+    if (tue === undefined) throw new Error("tue");
+    const chosen = wheelShownParts(scene, l, wheelHeldOf(scene, { hops: 0, chosen: "tue" }), "ru");
+    expect(tapSaid(tue, chosen, undefined, "ru")).toBe("Tuesday, выбран");
+    expect(tapSaid(week, hopped, "too-far", "en")).toBe(
+      "Twenty days from the start is as far as the peg goes.",
+    );
+    expect(tapSaid(week, hopped, "too-far", "ru")).toBe(
+      "Дальше двадцати дней от начала колышек не идёт.",
+    );
+    expect(tapSaid(tue, chosen, "no-day", "en")).toBe("That tap is not allowed.");
+  });
+
+  test("marks for a lesson's next tap the day chosen, «+7» for a week where the scene has it, else the button of a day", () => {
+    expect(movedParts({ move: { choose: "tue" } })).toEqual(["tue"]);
+    expect(movedParts({ move: { hop: { by: 1 } } }, true)).toEqual(["on"]);
+    expect(movedParts({ move: { hop: { by: 3 } } }, true)).toEqual(["on"]);
+    expect(movedParts({ move: { hop: { by: -1 } } }, true)).toEqual(["back"]);
+    expect(movedParts({ move: { hop: { by: -7 } } }, true)).toEqual(["back"]);
+    expect(movedParts({ move: { hop: { by: 7 } } }, true)).toEqual(["week"]);
+    expect(movedParts({ move: { hop: { by: 10 } } }, true)).toEqual(["week"]);
+    expect(movedParts({ move: { hop: { by: 7 } } })).toEqual(["on"]);
+  });
+
+  test("gives no day to tap where the scene plays no choose, and no button where it plays no hop", () => {
+    const fork = namedWheel("cycle-wheel-fork");
+    expect(wheelTargets(fork, wheelLayout(fork, PANEL)).map((t) => t.id)).toEqual(["back", "on"]);
+    const riddle = namedWheel("cycle-wheel-riddle");
+    expect(wheelTargets(riddle, wheelLayout(riddle, PANEL)).map((t) => t.id)).toEqual([
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun",
+    ]);
+    const look = namedWheel("cycle-wheel-look");
+    expect(wheelTargets(look, wheelLayout(look, PANEL))).toEqual([]);
   });
 });
 
 test("gives no target on a clock only to look at, nor on a scene that plays nothing", () => {
   expect(targets(layout(named("clocks-lamb-feeds-row"), PANEL))).toEqual([]);
+});
+
+describe("every scene vector of a wheel", () => {
+  for (const { file, scene } of wheels) {
+    test(`${file}: every target a finger's size, at every width`, () => {
+      for (const width of WIDTHS) {
+        for (const t of wheelTargets(scene, wheelLayout(scene, width))) {
+          expect(t.box.width, `${file} at ${width}: ${t.id}`).toBeGreaterThanOrEqual(24);
+          expect(t.box.height, `${file} at ${width}: ${t.id}`).toBeGreaterThanOrEqual(24);
+        }
+      }
+    });
+  }
 });
 
 describe("every scene vector of a dial", () => {

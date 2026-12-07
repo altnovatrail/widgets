@@ -283,8 +283,8 @@ function buttonFigures(boxes: Readonly<Record<Button, Box>>): Drawn[] {
 export const onDial = (scene: Scene): scene is DialScene => !onWheel(scene) && !onPage(scene);
 
 /**
- * The panel of a scene the dial does not lay, a wheel's or a page's, until its own panel: bare, at
- * a width and the room above and under a row, with no part.
+ * The panel of a scene neither the dial nor the wheel lays, a page's or a strip's, until its own
+ * panel: bare, at a width and the room above and under a row, with no part.
  */
 export function unlaid(width: number): Layout {
   const on = device(width);

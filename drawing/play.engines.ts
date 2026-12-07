@@ -515,16 +515,16 @@ export function deal<T extends { readonly file: string }>(
  * long, times the openings of each sequence; and the first opening, where the scene is first
  * opened as given.
  */
-export function weightOf<Move>(
-  vector: Pick<Played<unknown, Move>, "sequences">,
+export function weightOf<Scene, Move>(
+  vector: Pick<Played<Scene, Move>, "sequences"> & { readonly scene?: Scene },
   openings = 1,
   first = false,
-  taps: (move: Move) => number = () => 1,
+  taps: (move: Move, scene?: Scene) => number = () => 1,
 ): number {
   const moves = vector.sequences
     .flat()
     .filter((step) => step.state !== undefined)
-    .reduce((sum, step) => sum + taps(step.move), 0);
+    .reduce((sum, step) => sum + taps(step.move, vector.scene), 0);
   return (moves + vector.sequences.length) * openings + (first ? 1 : 0);
 }
 
@@ -545,9 +545,10 @@ export interface Plays<Scene, Move> {
   readonly touch: (tab: Tab, vector: Played<Scene, Move>, move: Move) => Promise<void>;
   /**
    * How many taps, each a move and a version of its own, the learner makes a move by, where it is
-   * more than one — a clock turned by several hours a tap an hour —; one where this is left out.
+   * more than one — a clock turned by several hours a tap an hour, a peg by weeks and days, as its
+   * scene has the buttons —; one where this is left out.
    */
-  readonly taps?: (move: Move) => number;
+  readonly taps?: (move: Move, scene?: Scene) => number;
   /** How each sequence of a vector's file is opened, each opening played in turn. */
   readonly openings: (file: string) => readonly Opening<Played<Scene, Move>>[];
   /** Whether the scene is first opened as given, once, before its sequences. */
@@ -583,7 +584,7 @@ export function stillPlays<Scene, Move>(
 ) {
   const { run, ...played } = plays;
   return {
-    weight: (vector: Pick<Played<Scene, Move>, "sequences">): number =>
+    weight: (vector: Pick<Played<Scene, Move>, "sequences"> & { readonly scene?: Scene }): number =>
       weightOf(vector, 1, true, plays.taps),
     shares: (): string[] => sharesBeside(beside),
     playShare: (url: string): number =>
@@ -674,7 +675,7 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
                 if (step.state === undefined) continue;
                 const made = `${file}: ${JSON.stringify(step.move)}`;
                 await touch(tab, vector, step.move);
-                version += plays.taps?.(step.move) ?? 1;
+                version += plays.taps?.(step.move, vector.scene) ?? 1;
                 const state = await stateAt(tab, version, made);
                 await quiet(tab);
                 expect(canonicalKey(state), made).toBe(canonicalKey(step.state));
@@ -696,7 +697,7 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
                 if (step.state === undefined) continue;
                 const made = `${file}: ${JSON.stringify(step.move)}`;
                 await touch(page, vector, step.move);
-                version += plays.taps?.(step.move) ?? 1;
+                version += plays.taps?.(step.move, vector.scene) ?? 1;
                 const state = await stateAt(page, version, made, POLL);
                 expect(canonicalKey(state), made).toBe(canonicalKey(step.state));
                 await page.clock.runFor(motion.run);

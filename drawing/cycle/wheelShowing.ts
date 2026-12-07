@@ -4,7 +4,10 @@
 // from today, on a ring of its lap — 1 to 7 on the first, 8 to 14 on the second, past them on the
 // third —, a hop that lands on today drawn and not numbered; the strip of the days counted, a cell
 // for each day from today to the peg, either way, with the day's short name and its count, or its
-// date where the wheel writes dates; the day chosen ringed; and every part with what it shows.
+// date where the wheel writes dates; the day chosen ringed; and every part with what it shows. A
+// hop moves the peg from one state to the next along its way inside the pills, bent towards the
+// wheel's middle, each hop eased at both ends and its number written as it lands: a whole week
+// once round in one motion, its seven numbers at once, a day a hop of its own.
 
 import {
   countPart,
@@ -15,18 +18,21 @@ import {
   landings,
   pegPart,
   toToday,
+  weekDays,
 } from "../../kinds/cycle/wheel.js";
 import { dayChosen, pegOf } from "../../kinds/cycle/wheelPlay.js";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
 import { reckon } from "../cards/picture.js";
-import type { Box } from "../frame.js";
+import type { Box, Point } from "../frame.js";
+import { HOP_MS } from "../line/layout.js";
 import { circle, type Drawn, rect, words } from "../line/shapes.js";
-import type { StagePart } from "../panel.js";
+import { eased, type StagePart } from "../panel.js";
 import { countLabel, type Language, wheelSaid } from "./text.js";
 import {
   gapCrossed,
   hopBox,
   laidDay,
+  pegAround,
   pegBox,
   STRIP_CELLS,
   type WheelLayout,
@@ -144,14 +150,21 @@ function chosenRing(l: WheelLayout, day: string): Drawn {
 /**
  * What a state lays over the layout, in the order it is drawn: the ring round the day chosen; the
  * start's peg faded where the peg has hopped; the hops' numbers; the peg, and its date where the
- * wheel writes dates; the strip's cells.
+ * wheel writes dates; the strip's cells. While a hop runs, the peg is laid where it flies, and its
+ * start faded from the first hop's leaving.
  */
-export function wheelLaid(scene: WheelScene, l: WheelLayout, held: WheelHeld): Drawn[] {
+export function wheelLaid(
+  scene: WheelScene,
+  l: WheelLayout,
+  held: WheelHeld,
+  flying?: Point,
+): Drawn[] {
   const { wheel } = scene;
   const chosen = held.chosen === null ? [] : [chosenRing(l, held.chosen)];
   const r = l.peg.across / 2;
   const startPeg = laidDay(l, wheel.start).peg;
-  const faded = held.hops === 0 ? [] : [circle("peg start", startPeg.x, startPeg.y, r)];
+  const left = held.hops !== 0 || flying !== undefined;
+  const faded = left ? [circle("peg start", startPeg.x, startPeg.y, r)] : [];
   const numbers = hopsLaid(scene, l, held).map((hop) =>
     words(
       "hop",
@@ -161,7 +174,7 @@ export function wheelLaid(scene: WheelScene, l: WheelLayout, held: WheelHeld): D
       `${hop.count}`,
     ),
   );
-  const at = laidDay(l, dayAfter(wheel, wheel.start, held.hops)).peg;
+  const at = flying ?? laidDay(l, dayAfter(wheel, wheel.start, held.hops)).peg;
   const date = wheel.dates ? dateAt(wheel, held.hops) : null;
   const peg = [
     circle("peg", at.x, at.y, r),
@@ -169,6 +182,57 @@ export function wheelLaid(scene: WheelScene, l: WheelLayout, held: WheelHeld): D
   ];
   const cells = cellsLaid(scene, l, held).flatMap((cell) => cellFigures(scene, cell));
   return [...chosen, ...faded, ...numbers, ...peg, ...cells];
+}
+
+/**
+ * The legs a peg's motion from one state to the next runs, in turn, each signed: once round for
+ * each whole week, then a hop for each day left — so «+7» is one motion, and a handle's ten days on
+ * a lap and three hops, as a child taps them.
+ */
+export function legsOf(from: number, to: number): number[] {
+  const way = Math.sign(to - from);
+  const days = Math.abs(to - from);
+  const laps = Math.floor(days / weekDays);
+  return [
+    ...Array.from({ length: laps }, () => way * weekDays),
+    ...Array.from({ length: days - laps * weekDays }, () => way),
+  ];
+}
+
+/** How long the motion from one state to the next lasts: a hop's time for each leg; none at a choice. */
+export const wheelMotionOf = (before: WheelHeld, after: WheelHeld): number =>
+  legsOf(before.hops, after.hops).length * HOP_MS;
+
+/** A state as a motion lays it at a share of its time: the legs landed, and the peg in flight. */
+export interface WheelMoving {
+  readonly held: WheelHeld;
+  /** Where the peg flies now; none once the last leg has landed. */
+  readonly peg?: Point;
+}
+
+/**
+ * What the motion from one state to the next lays at a share of its time, 0 to 1: the hops of the
+ * legs landed, and the peg on its way along the leg it runs, eased, lifted towards the wheel's
+ * middle by its size across at the leg's half.
+ */
+export function wheelMovingAt(
+  scene: WheelScene,
+  l: WheelLayout,
+  before: WheelHeld,
+  after: WheelHeld,
+  share: number,
+): WheelMoving {
+  const legs = legsOf(before.hops, after.hops);
+  const run = Math.min(1, Math.max(0, share)) * legs.length;
+  const landed = Math.min(legs.length, Math.floor(run));
+  const hops = legs.slice(0, landed).reduce((sum, leg) => sum + leg, before.hops);
+  const held = { hops, chosen: after.chosen };
+  const leg = legs[landed];
+  if (leg === undefined) return { held };
+  const p = eased(run - landed);
+  const from = laidDay(l, dayAfter(scene.wheel, scene.wheel.start, hops)).angle;
+  const angle = from + (p * leg * 2 * Math.PI) / weekDays;
+  return { held, peg: pegAround(l, angle, Math.sin(Math.PI * p) * l.peg.across) };
 }
 
 /**
