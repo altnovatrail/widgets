@@ -1,0 +1,122 @@
+{
+  "description": "Ada's note, its second pair circle, circle no letter's, mended by one shape to circle, triangle, A: LAMP, of LUMP, PALM, DAMP, LAP and LAMP.",
+  "scene": {
+    "signs": {
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "triangle-purple": {
+        "shape": "triangle",
+        "color": "purple"
+      },
+      "square-green": {
+        "shape": "square",
+        "color": "green"
+      },
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      }
+    },
+    "key": [
+      {
+        "value": "L",
+        "code": ["star-yellow", "star-yellow"]
+      },
+      {
+        "value": "A",
+        "code": ["circle-blue", "triangle-purple"]
+      },
+      {
+        "value": "M",
+        "code": ["square-green", "triangle-purple"]
+      },
+      {
+        "value": "P",
+        "code": ["triangle-purple", "star-yellow"]
+      },
+      {
+        "value": "U",
+        "code": ["square-green", "star-yellow"]
+      },
+      {
+        "value": "D",
+        "code": ["star-yellow", "heart-red"]
+      }
+    ],
+    "note": [
+      ["star-yellow", "star-yellow"],
+      ["circle-blue", "circle-blue"],
+      ["square-green", "triangle-purple"],
+      ["triangle-purple", "star-yellow"]
+    ],
+    "box": [
+      {
+        "id": "lump",
+        "text": "LUMP"
+      },
+      {
+        "id": "palm",
+        "text": "PALM"
+      },
+      {
+        "id": "damp",
+        "text": "DAMP"
+      },
+      {
+        "id": "lap",
+        "text": "LAP"
+      },
+      {
+        "id": "lamp",
+        "text": "LAMP"
+      }
+    ],
+    "goal": {
+      "mend": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-lamp"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3", "key-4"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-2", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-2", "key-4", "key-5", "key-6"],
+          "left": ["key-3"]
+        },
+        {
+          "at": "note-4",
+          "lost": ["key-1", "key-2", "key-3", "key-5", "key-6"],
+          "left": ["key-4"]
+        }
+      ],
+      "mended": "note-2"
+    }
+  }
+}

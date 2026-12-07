@@ -1,0 +1,71 @@
+{
+  "description": "mend on Ilya's note with its fourth pair wrong too: two codes no line has are refused at the goal.",
+  "scene": {
+    "signs": {
+      "circle-red": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "square-blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      }
+    },
+    "key": [
+      {
+        "value": "S",
+        "code": ["circle-red", "square-blue"]
+      },
+      {
+        "value": "T",
+        "code": ["star-yellow", "triangle-green"]
+      },
+      {
+        "value": "O",
+        "code": ["triangle-green", "triangle-green"]
+      },
+      {
+        "value": "P",
+        "code": ["star-yellow", "square-blue"]
+      }
+    ],
+    "note": [
+      ["circle-red", "square-blue"],
+      ["star-yellow", "triangle-green"],
+      ["triangle-green", "circle-red"],
+      ["square-blue", "square-blue"]
+    ],
+    "box": [
+      {
+        "id": "stop",
+        "text": "STOP"
+      },
+      {
+        "id": "shop",
+        "text": "SHOP"
+      }
+    ],
+    "goal": {
+      "mend": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/mend",
+        "message": "a note with one code no line of the key has: note-3, note-4 are none"
+      }
+    ]
+  }
+}

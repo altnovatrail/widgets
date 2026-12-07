@@ -14,10 +14,11 @@ import {
   writesWord,
 } from "./goals.ts";
 import { cipher, limit, workLimit } from "./index.ts";
-import { chosenOf, filledOf, type Move, type Scene, type State } from "./kind.ts";
+import { chosenOf, filledOf, type Move, type Scene, type State, supposedOf } from "./kind.ts";
 import { parts } from "./parts.ts";
 import { cipherSchema, schemaId, version } from "./schema.ts";
 import { readSigns } from "./signs.ts";
+import { supposition } from "./suppose.ts";
 
 const read = (input: unknown): Scene => {
   const r = cipher.read(input);
@@ -358,8 +359,8 @@ describe("the problem of the core", () => {
   const scene = read(key);
 
   test("holds each code to the lines of its code and each letter to the line of its value", () => {
-    expect(scene.note?.map((code) => linesOfCode(scene.key, code))).toEqual([[0], [1], [2], [3]]);
-    expect(linesOfCode(scene.key, ["heart-red", "heart-pink"])).toEqual([]);
+    expect(scene.note?.map((code) => linesOfCode(scene, code))).toEqual([[0], [1], [2], [3]]);
+    expect(linesOfCode(scene, ["heart-red", "heart-pink"])).toEqual([]);
     expect(scene.word?.map((letter) => linesOfLetter(scene.key, letter))).toEqual([
       [2],
       [3],
@@ -369,7 +370,20 @@ describe("the problem of the core", () => {
     const made = noteProblem(scene, note);
     expect(made.at).toEqual(["note-1", "note-2", "note-3", "note-4"]);
     expect(made.problem.domains[0]).toEqual([0, 1, 2, 3, 4, 5]);
-    expect(made.problem.constraints[2]).toEqual({ kind: "in", variable: 2, values: [2] });
+    // Each sign by its place among the scene's signs: the green triangle the third.
+    expect(made.problem.constraints[2]).toEqual({
+      kind: "match",
+      variable: 2,
+      rows: [[0], [1], [2], [3], [4], [5]],
+      pattern: [2],
+      most: 0,
+    });
+    // A smudged sign is like any; a code mended differs from a line by one sign.
+    expect(linesOfCode(scene, ["?"])).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(noteProblem(scene, [["heart-red", "?"]], 0).problem.constraints[0]).toMatchObject({
+      pattern: [0, null],
+      most: 1,
+    });
   });
 
   test("reads a word of the box where each letter's line is in its code's domain", () => {
@@ -471,7 +485,7 @@ describe("the goals read and write", () => {
       { path: "/goal/read", message: "true" },
     ]);
     expect(errorsOf({ ...keyRead, goal: { read: true, write: true } })).toEqual([
-      { path: "/goal", message: "one goal, decode, encode, read, write, length" },
+      { path: "/goal", message: "one goal, decode, encode, read, write, length, could-be, mend" },
     ]);
     expect(errorsOf({ ...keyRead, goal: { fill: true } })).toEqual([
       { path: "/goal/fill", message: "no member of this name is allowed here" },
@@ -560,11 +574,241 @@ describe("the goal length", () => {
   });
 });
 
+// Развилка: a key of five lines, the note triangle, a smudge, heart; Pip's box TOP, NOT and POT.
+const fork = {
+  signs: {
+    "heart-red": shape("heart", "red"),
+    "circle-blue": shape("circle", "blue"),
+    "triangle-green": shape("triangle", "green"),
+    "star-yellow": shape("star", "yellow"),
+    "square-purple": shape("square", "purple"),
+  },
+  key: [
+    { value: "T", code: ["heart-red"] },
+    { value: "O", code: ["circle-blue"] },
+    { value: "P", code: ["triangle-green"] },
+    { value: "N", code: ["star-yellow"] },
+    { value: "S", code: ["square-purple"] },
+  ],
+  note: [["triangle-green"], ["?"], ["heart-red"]],
+  box: words("TOP", "NOT", "POT"),
+  goal: { "could-be": true },
+};
+
+// Ilya's note: its third pair, triangle and red circle, no line's; triangle, triangle is O.
+const mend = {
+  signs: {
+    "circle-red": shape("circle", "red"),
+    "square-blue": shape("square", "blue"),
+    "star-yellow": shape("star", "yellow"),
+    "triangle-green": shape("triangle", "green"),
+  },
+  key: [
+    { value: "S", code: ["circle-red", "square-blue"] },
+    { value: "T", code: ["star-yellow", "triangle-green"] },
+    { value: "O", code: ["triangle-green", "triangle-green"] },
+    { value: "P", code: ["star-yellow", "square-blue"] },
+  ],
+  note: [
+    ["circle-red", "square-blue"],
+    ["star-yellow", "triangle-green"],
+    ["triangle-green", "circle-red"],
+    ["star-yellow", "square-blue"],
+  ],
+  box: words("POTS", "STOP"),
+  goal: { mend: true },
+};
+
+describe("the smudged sign", () => {
+  test("is read in a note alone, like any sign of its place", () => {
+    const scene = read(fork);
+    expect(scene.note?.[1]).toEqual(["?"]);
+    expect(linesOfCode(scene, ["?"])).toEqual([0, 1, 2, 3, 4]);
+    expect(readsNote(scene, scene.note ?? [], "POT")).toBe(true);
+    expect(readsNote(scene, scene.note ?? [], "PST")).toBe(true);
+    expect(readsNote(scene, scene.note ?? [], "TOP")).toBe(false);
+    expect(errorsOf({ ...fork, note: [["?", "blot"]] })).toEqual([
+      {
+        path: "/note/0/1",
+        message: 'the ID of a sign of the scene\'s signs, or "?" for a smudged one',
+      },
+    ]);
+    expect(errorsOf({ ...fork, key: [{ value: "T", code: ["?"] }] })).toEqual([
+      { path: "/key/0/code/0", message: "the ID of a sign of the scene's signs" },
+    ]);
+    expect(errorsOf({ ...fork, goal: { decode: true } })).toEqual([
+      { path: "/goal/decode", message: "a note the key reads one way: two readings differ" },
+    ]);
+  });
+});
+
+describe("the supposition", () => {
+  const scene = read(fork);
+  const start = cipher.start(scene);
+
+  test("lays a word of the box under the note, keeping the choice, the next move taking it away", () => {
+    const top = play(scene, start, { suppose: "top" });
+    expect(top).toEqual({ chosen: null, supposed: "top" });
+    expect(supposedOf(scene, top)).toBe("top");
+    expect(play(scene, top, { suppose: "pot" })).toEqual({ chosen: null, supposed: "pot" });
+    expect(play(scene, top, { choose: "pot" })).toEqual({ chosen: "pot" });
+    const chosen = play(scene, start, { choose: "not" }, { suppose: "pot" });
+    expect(chosen).toEqual({ chosen: "not", supposed: "pot" });
+    expect(cipher.meets(scene, play(scene, start, { suppose: "pot" }))).toBe(false);
+    const filled = read({ ...key, box: words("FISH") });
+    const once = play(filled, cipher.start(filled), fill("read-1", "key-1"), { suppose: "fish" });
+    expect(play(filled, once, fill("read-2", "key-2"))).toEqual({
+      read: { 1: "key-1", 2: "key-2" },
+      written: {},
+      chosen: null,
+    });
+  });
+
+  test("refuses a thing the box lacks, a strip, a scene with no note and what is no word's ID", () => {
+    expect(refusal(scene, start, { suppose: "pit" })).toBe("no-thing");
+    expect(refusal(scene, start, { suppose: 1 })).toBe("not-a-move");
+    const strips = read(key);
+    expect(refusal(strips, cipher.start(strips), { suppose: "a" })).toBe("not-a-word");
+    const bare = read({ ...without(riddle, "note", "goal") });
+    expect(refusal(bare, cipher.start(bare), { suppose: "sun" })).toBe("no-note");
+    expect(supposedOf(scene, { chosen: null, supposed: "pit" })).toBeNull();
+    expect(supposedOf(scene, 1 as unknown as State)).toBeNull();
+  });
+
+  test("is listed from the start alone, each word but the one supposed", () => {
+    const supposing = (state: State) => cipher.moves(scene, state).filter((m) => "suppose" in m);
+    expect(supposing(start)).toEqual([{ suppose: "top" }, { suppose: "not" }, { suppose: "pot" }]);
+    expect(supposing(play(scene, start, { suppose: "not" }))).toEqual([
+      { suppose: "top" },
+      { suppose: "pot" },
+    ]);
+    expect(supposing(play(scene, start, { choose: "top" }))).toEqual([]);
+    expect(cipher.moves(read(key), cipher.start(read(key))).some((m) => "suppose" in m)).toBe(
+      false,
+    );
+  });
+
+  test("lays each letter's line faded and rings the first code it does not fit, by the core's forcing", () => {
+    const of = (word: string, at = scene) =>
+      supposition(at, play(at, cipher.start(at), { suppose: word.toLowerCase() }));
+    expect(supposition(scene, start)).toBeNull();
+    expect(of("TOP")).toEqual({
+      thing: "top",
+      laid: [
+        { at: "note-1", line: "key-1" },
+        { at: "note-2", line: "key-2" },
+        { at: "note-3", line: "key-3" },
+      ],
+      ring: "note-1",
+    });
+    expect(of("NOT")).toMatchObject({ ring: "note-1" });
+    expect(of("POT")).toMatchObject({ ring: null });
+    // A letter the key lacks lays nothing and is rung; a word too short rings the code past it, and
+    // one too long the whole note.
+    const others = read({ ...fork, box: words("POT", "PXT", "PO", "POTS") });
+    expect(of("PXT", others)).toEqual({
+      thing: "pxt",
+      laid: [
+        { at: "note-1", line: "key-3" },
+        { at: "note-3", line: "key-1" },
+      ],
+      ring: "note-2",
+    });
+    expect(of("PO", others)).toMatchObject({ ring: "note-3" });
+    expect(of("POTS", others)).toMatchObject({ ring: "note" });
+    // On a note to mend, its stray code is held as the goal mends it: STOP rings nothing.
+    const mended = read(mend);
+    expect(of("STOP", mended)).toMatchObject({ ring: null });
+    expect(of("POTS", mended)).toMatchObject({ ring: "note-1" });
+    // Past the core's limit of work it lays the lines and rings nothing.
+    const top = play(scene, start, { suppose: "top" });
+    expect(supposition(scene, top, 0)).toMatchObject({ thing: "top", ring: null });
+  });
+});
+
+describe("the goal could-be", () => {
+  test("is the one word of the box a smudged note could say, its letters held besides", () => {
+    expect(proofJson(prove(cipher, fork, "0"))).toMatchObject({
+      key: ["box-pot"],
+      asks: "parts",
+      witness: {
+        lines: ["key-3", "key-2", "key-1"],
+        steps: [{}, { at: "note-2", left: ["key-2"] }, {}],
+      },
+    });
+    const scene = read(fork);
+    expect(cipher.meets(scene, play(scene, cipher.start(scene), { choose: "pot" }))).toBe(true);
+  });
+
+  test("refuses a box with no such word or two, a note with no smudge and no box of words", () => {
+    expect(errorsOf({ ...fork, box: words("TOP", "NOT") })).toEqual([
+      { path: "/box", message: "a box that holds one word the note could say: none" },
+    ]);
+    expect(errorsOf({ ...fork, box: words("POT", "PST") })).toEqual([
+      { path: "/box", message: "a box that holds one word the note could say: POT, PST" },
+    ]);
+    const message = "a note with a smudged sign and Pip's box of words, one of which it could say";
+    for (const scene of [
+      { ...fork, note: [["triangle-green"], ["circle-blue"], ["heart-red"]] },
+      { ...fork, box: [{ id: "a", strip: [["heart-red"]] }] },
+      without(fork, "note"),
+    ]) {
+      expect(errorsOf(scene)).toEqual([{ path: "/goal/could-be", message }]);
+    }
+  });
+});
+
+describe("the goal mend", () => {
+  test("is the word the note says, its one stray code relaxed by one sign on the core", () => {
+    const scene = read(mend);
+    expect(linesOfCode(scene, ["triangle-green", "circle-red"])).toEqual([]);
+    expect(readsNote(scene, mend.note, "STOP")).toBe(false);
+    expect(readsNote(scene, mend.note, "STOP", 2)).toBe(true);
+    expect(proofJson(prove(cipher, mend, "0"))).toMatchObject({
+      key: ["box-stop"],
+      asks: "parts",
+      witness: {
+        lines: ["key-1", "key-2", "key-3", "key-4"],
+        steps: [{}, {}, { at: "note-3", left: ["key-3"] }, {}],
+        mended: "note-3",
+      },
+    });
+    expect(cipher.meets(scene, play(scene, cipher.start(scene), { choose: "stop" }))).toBe(true);
+  });
+
+  test("refuses no stray code or two, a code no line is one sign from, two mends and the box", () => {
+    expect(errorsOf({ ...mend, note: mend.note.slice(0, 2) })).toEqual([
+      {
+        path: "/goal/mend",
+        message: "a note with one code no line of the key has: every code is a line's",
+      },
+    ]);
+    const far = [...mend.note.slice(0, 2), ["square-blue", "circle-red"]];
+    expect(errorsOf({ ...mend, note: far, box: words("STO") })).toEqual([
+      { path: "/goal/mend", message: "a code one sign from a line of the key: note-3 is none" },
+    ]);
+    // Star, circle is one sign from T and from P.
+    const two = [["star-yellow", "circle-red"]];
+    expect(errorsOf({ ...mend, note: two, box: words("T") })).toEqual([
+      {
+        path: "/goal/mend",
+        message: "a note the key reads one way once mended: two readings differ",
+      },
+    ]);
+    expect(errorsOf({ ...mend, box: words("POTS") })).toEqual([
+      { path: "/box", message: "a box that holds one word the mended note says, STOP" },
+    ]);
+    expect(errorsOf(without(mend, "box"))).toEqual([
+      { path: "/goal/mend", message: "a note and Pip's box of words, one of which it says mended" },
+    ]);
+  });
+});
+
 describe("the kind's vectors", () => {
   const dir = new URL("./vectors/", import.meta.url);
   const tasks = readdirSync(dir).filter((file) => file.startsWith("ciphers-"));
 
-  test("hold the tasks of the topic on reading, writing and counting, each its task's key", () => {
+  test("hold the tasks of the topic on reading, writing, counting, smudges and mends, each its task's key", () => {
     const keys = tasks.map((file) => {
       const vector = JSON.parse(readFileSync(new URL(file, dir), "utf8"));
       return [file, vector.proof.key];
@@ -584,12 +828,20 @@ describe("the kind's vectors", () => {
       "ciphers-duck-shapes.json": 8,
       "ciphers-bell-shapes.json": 9,
       "ciphers-pen-card-shapes.json": 7,
+      "ciphers-smudge-pig.json": ["box-pig"],
+      "ciphers-rain-smudge-star.json": ["box-star"],
+      "ciphers-smudge-ship-pairs.json": ["box-ship"],
+      "ciphers-wet-note-net.json": ["box-net"],
+      "ciphers-mend-hut-gran.json": ["box-hut"],
+      "ciphers-mend-lamp.json": ["box-lamp"],
+      "ciphers-mend-stop.json": ["box-stop"],
     });
   });
 });
 
 describe("the limits", () => {
-  // Four codes of three signs, each a line's, a word of four, two rows of slots and a box of six.
+  // Four codes of three signs, each a line's, a word of four, two rows of slots and a box of six
+  // words: each slot filled or not times each choice, and each word supposed from the start.
   const largest = {
     signs: { a: { mark: "dot" }, b: { mark: "dash" }, c: { digit: 1 } },
     key: [
@@ -615,9 +867,9 @@ describe("the limits", () => {
 
   test("hold the largest note, word and box within half the work", () => {
     const graph = stateGraph(cipher, largest, "0");
-    expect(graph.ok && graph.graph.nodes.length).toBe(256 * 7);
+    expect(graph.ok && graph.graph.nodes.length).toBe(256 * 7 + 6);
     expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 2);
-    expect(256 * 7).toBeLessThan(limit);
+    expect(256 * 7 + 6).toBeLessThan(limit);
     expect(proofJson(prove(cipher, largest, "0"))).toMatchObject({ key: ["box-abcd"] });
   });
 });
@@ -732,6 +984,25 @@ describe("the schema", () => {
     ["length false", { ...countAll, goal: { length: false } }, false, false],
     ["length of a sign no ID names", { ...countAll, goal: { length: { of: "x" } } }, true, false],
     ["a box with no strip that writes the word", { ...encodeGoal, box: [strips[1]] }, true, false],
+    ["Развилка", fork, true, true],
+    ["a note to mend", mend, true, true],
+    ["a smudge in a strip", { ...encodeGoal, box: [{ id: "a", strip: [["?"]] }] }, false, false],
+    ["a smudge in the key", { ...fork, key: [{ value: "T", code: ["?"] }] }, false, false],
+    [
+      "could-be beside no smudge",
+      { ...fork, note: [["triangle-green"], ["circle-blue"]] },
+      false,
+      false,
+    ],
+    ["could-be beside strips", { ...fork, box: strips }, false, false],
+    ["mend beside no box", without(mend, "box"), false, false],
+    ["two words a smudged note could say", { ...fork, box: words("POT", "PST") }, true, false],
+    [
+      "a note to mend with two stray codes",
+      { ...mend, note: [["heart-red", "heart-red"], ...mend.note.slice(2)] },
+      true,
+      false,
+    ],
   ];
 
   test.each(samples)("%s: the schema %s, the kind %s", (_, scene, schema, kind) => {
@@ -751,6 +1022,13 @@ describe("the schema", () => {
     expect(moveValid(fill("write-4", "key-6"))).toBe(true);
     expect(moveValid(fill("word-1", "key-1"))).toBe(false);
     expect(moveValid({ choose: "a", fill: { at: "read-1", line: "key-1" } })).toBe(false);
+    const forked = read(fork);
+    for (const move of cipher.moves(forked, cipher.start(forked))) {
+      expect(moveValid(move)).toBe(true);
+    }
+    expect(moveValid({ suppose: "POT" })).toBe(false);
+    expect(stateValid(play(forked, cipher.start(forked), { suppose: "pot" }))).toBe(true);
+    expect(stateValid({ chosen: null, supposed: 1 })).toBe(false);
     expect(keyValid(["box-sun"])).toBe(true);
     expect(keyValid([1, 2, 3, 4])).toBe(true);
     expect(keyValid([7])).toBe(false);

@@ -32,6 +32,8 @@ export const untoldKeySchema: Json = {
  * A constraint on the variables, each by its index in the problem's domains:
  * - `in`, the variable takes one of the values, `out`, none of them: Mei is at the right end, Kim
  *   is not first;
+ * - `match`, the variable takes a value whose row is like the pattern, as `matches` reads it: a
+ *   code drawn read against a key's lines, a smudged sign of it any, a wrong code mended by one;
  * - `distinct`, no two of the variables take one value: names on places, a row of a square;
  * - `pool`, the variables take values of the list, none more often than the list holds it: cards
  *   each to use once, two cards of one number among them;
@@ -45,6 +47,16 @@ export const untoldKeySchema: Json = {
  */
 export type Constraint =
   | { readonly kind: "in" | "out"; readonly variable: number; readonly values: readonly number[] }
+  | {
+      readonly kind: "match";
+      readonly variable: number;
+      /** Each value's row, by the value: a value with no row is like no pattern. */
+      readonly rows: readonly (readonly number[])[];
+      /** The row a value's is held to; null at a place any member matches. */
+      readonly pattern: readonly (number | null)[];
+      /** How many places of the pattern, at most, a row may differ at. */
+      readonly most: number;
+    }
   | { readonly kind: "distinct"; readonly variables: readonly number[] }
   | {
       readonly kind: "pool";
@@ -63,6 +75,23 @@ export type Constraint =
       readonly relation: "equal" | "less";
       readonly total: number;
     };
+
+/**
+ * Whether a row is like the pattern: as long as it, and differing from it at most places at most,
+ * a null of the pattern differing from no member. No row is like none.
+ */
+export function matches(
+  row: readonly number[] | undefined,
+  pattern: readonly (number | null)[],
+  most: number,
+): boolean {
+  if (row?.length !== pattern.length) return false;
+  let differ = 0;
+  pattern.forEach((member, place) => {
+    if (member !== null && member !== row[place]) differ += 1;
+  });
+  return differ <= most;
+}
 
 /** A variable of a constraint `linear` and its factor, a safe integer other than 0. */
 export interface Term {
@@ -200,6 +229,24 @@ function watched(problem: Problem): (readonly Check[])[] {
         const among = new Set(constraint.values);
         const inside = constraint.kind === "in";
         watch[at]?.push({ work: 1, holds: (values) => among.has(values[at] as number) === inside });
+        break;
+      }
+      case "match": {
+        const at = variable(constraint.variable);
+        const { rows, pattern, most } = constraint;
+        const whole = (value: unknown): boolean => Number.isSafeInteger(value);
+        if (
+          !rows.every((row) => row.every(whole)) ||
+          !pattern.every((member) => member === null || whole(member)) ||
+          !whole(most) ||
+          most < 0
+        ) {
+          throw new RangeError("the rows and pattern of match are safe integers, its most from 0");
+        }
+        watch[at]?.push({
+          work: 1,
+          holds: (values) => matches(rows[values[at] as number], pattern, most),
+        });
         break;
       }
       case "distinct": {
@@ -560,17 +607,18 @@ export type Forced =
   | { readonly undecided: "limit"; readonly work: number };
 
 // The constraints that say which values a variable may take, not which one it takes: a card of a
-// pool, a value kept in or out. The others give a variable its value.
+// pool, a value kept in or out, a row like a pattern. The others give a variable its value.
 const allows = (constraint: Constraint): boolean =>
   constraint.kind === "in" ||
   constraint.kind === "out" ||
+  constraint.kind === "match" ||
   constraint.kind === "distinct" ||
   constraint.kind === "pool";
 
 /**
  * What the values fixed — each variable with one value in its domain, a supposition among them —
  * force, step by step, as a child fills a figure from a number tried. A constraint that is not
- * `in`, `out`, `distinct` or `pool` and leaves one variable with more than one value, every other
+ * `in`, `out`, `match`, `distinct` or `pool` and leaves one variable with more than one value, every other
  * it names having one, gives it its value where exactly one value of its domain meets it and the
  * constraints of what values it may take let it, as the side of a triangle with one empty circle
  * gives the circle its number while a card is left for it; each step is the first such, in the
@@ -769,6 +817,9 @@ function holds(
     case "out":
       budget.count();
       return constraint.values.includes(value) === (constraint.kind === "in");
+    case "match":
+      budget.count();
+      return matches(constraint.rows[value], constraint.pattern, constraint.most);
     case "less":
     case "next":
     case "adjacent":
@@ -947,6 +998,7 @@ function members(constraint: Constraint): readonly number[] {
   switch (constraint.kind) {
     case "in":
     case "out":
+    case "match":
       return [constraint.variable];
     case "distinct":
     case "pool":

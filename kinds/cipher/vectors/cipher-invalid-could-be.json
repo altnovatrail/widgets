@@ -1,0 +1,78 @@
+{
+  "description": "could-be beside a note with no smudged sign is refused at the goal, by the schema too.",
+  "scene": {
+    "signs": {
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "square-purple": {
+        "shape": "square",
+        "color": "purple"
+      }
+    },
+    "key": [
+      {
+        "value": "T",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "O",
+        "code": ["circle-blue"]
+      },
+      {
+        "value": "P",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "N",
+        "code": ["star-yellow"]
+      },
+      {
+        "value": "S",
+        "code": ["square-purple"]
+      }
+    ],
+    "note": [["triangle-green"], ["circle-blue"], ["heart-red"]],
+    "box": [
+      {
+        "id": "top",
+        "text": "TOP"
+      },
+      {
+        "id": "not",
+        "text": "NOT"
+      },
+      {
+        "id": "pot",
+        "text": "POT"
+      }
+    ],
+    "goal": {
+      "could-be": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/could-be",
+        "message": "a note with a smudged sign and Pip's box of words, one of which it could say"
+      }
+    ]
+  }
+}

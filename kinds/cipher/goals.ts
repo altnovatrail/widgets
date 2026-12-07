@@ -1,16 +1,19 @@
 // The goals of a code key, each answered on the core of constraints, never by a search of the
 // kind's own: a note is a problem of a variable for each code, its values the key's lines, and for
-// each code a constraint `in` of the lines whose code is the one drawn, the clue the code's part;
-// a word to write is one of a variable for each letter, held by `in` to the lines of its value. A
-// word of Pip's box reads the note where, each letter held besides to the lines of its value, the
-// problem keeps a solution; a strip of the box writes the word where, each letter held besides to
-// the lines of its code, the word's problem keeps one. The core's derivation names each code or
-// letter with the line it fixes, in order, which a hint and a walkthrough show; the signs a word's
-// code takes are counted off the lines it fixes.
+// each code a constraint `match` of the lines whose code is like the one drawn, a smudged sign
+// like any, the clue the code's part; a word to write is one of a variable for each letter, held
+// by `in` to the lines of its value. A word of Pip's box reads the note where, each letter held
+// besides to the lines of its value, the problem keeps a solution; a strip of the box writes the
+// word where, each letter held besides to the lines of its code, the word's problem keeps one. A
+// note mended is the same problem with its one code no line has let differ from a line by one
+// sign, the core's `match` relaxed, never a change of signs the kind tries. The core's derivation
+// names each code or letter with the line it fixes, in order, which a hint and a walkthrough show;
+// the signs a word's code takes are counted off the lines it fixes.
 import {
   type Constraint,
   constraintsLimit,
   derive,
+  matches,
   type Problem,
   type Step,
   solve,
@@ -34,13 +37,41 @@ export const thingPart = (id: string): string => `box-${id}`;
 /** What the goals read of a scene: all but its goal. */
 export type Coded = Omit<Scene, "goal">;
 
-/** The lines, by their index, whose code is the one drawn, sign for sign. */
-export const linesOfCode = (key: readonly Line[], code: readonly string[]): number[] =>
-  key.flatMap((line, index) =>
-    line.code.length === code.length && line.code.every((sign, i) => sign === code[i])
-      ? [index]
-      : [],
-  );
+/** A sign of a note's code that a smudge hides: any sign of its place. */
+export const SMUDGE = "?";
+
+/** A code as the core's row: each sign by its place among the scene's signs, a smudge null. */
+function rowOf(scene: Coded, code: readonly string[]): (number | null)[] {
+  const ids = [...scene.signs.keys()];
+  return code.map((sign) => (sign === SMUDGE ? null : ids.indexOf(sign)));
+}
+
+/** The key's codes as the core's rows, by the line: a line's code has no smudge. */
+const keyRows = (scene: Coded): number[][] =>
+  scene.key.map((line) => rowOf(scene, line.code) as number[]);
+
+/**
+ * A code drawn as the constraint of its variable: the lines whose code is like it, sign for sign,
+ * a smudged sign like any, and with `most` 1, a code mended, those that differ from it by one sign.
+ */
+export const codeHeld = (
+  scene: Coded,
+  variable: number,
+  code: readonly string[],
+  most = 0,
+): Constraint => ({
+  kind: "match",
+  variable,
+  rows: keyRows(scene),
+  pattern: rowOf(scene, code),
+  most,
+});
+
+/** The lines, by their index, whose code is like the one drawn, as the core's `match` reads it. */
+export const linesOfCode = (scene: Coded, code: readonly string[]): number[] => {
+  const pattern = rowOf(scene, code);
+  return keyRows(scene).flatMap((row, index) => (matches(row, pattern, 0) ? [index] : []));
+};
 
 /** The lines, by their index, whose value is the letter. */
 export const linesOfLetter = (key: readonly Line[], letter: string): number[] =>
@@ -59,12 +90,17 @@ const allLines = (key: readonly Line[]): number[] => key.map((_, index) => index
 const held = (lines: readonly (readonly number[])[]): Constraint[] =>
   lines.map((values, variable) => ({ kind: "in", variable, values }));
 
-/** The note as a problem: a variable for each code, held to the lines of its code. */
-export function noteProblem(scene: Coded, note: readonly (readonly string[])[]): Made {
+/**
+ * The note as a problem: a variable for each code, held to the lines of its code; the code mended,
+ * by its index, to the lines one sign from it.
+ */
+export function noteProblem(scene: Coded, note: readonly (readonly string[])[], mended = -1): Made {
   return {
     problem: {
       domains: note.map(() => allLines(scene.key)),
-      constraints: held(note.map((code) => linesOfCode(scene.key, code))),
+      constraints: note.map((code, index) =>
+        codeHeld(scene, index, code, index === mended ? 1 : 0),
+      ),
     },
     at: note.map((_, index) => codePart(index)),
   };
@@ -81,35 +117,39 @@ export function wordProblem(scene: Coded, word: readonly string[]): Made {
   };
 }
 
-/**
- * Whether a problem, each variable held besides to its lines, keeps a solution; undefined past the
- * core's limit.
- */
-function keeps(made: Made, lines: readonly (readonly number[])[]): boolean | undefined {
-  const { problem } = made;
-  const solved = solve(
-    { domains: problem.domains, constraints: [...problem.constraints, ...held(lines)] },
-    constraintsLimit,
-  );
+/** A problem with constraints more, the variables and their parts kept. */
+const more = (made: Made, constraints: readonly Constraint[]): Made => ({
+  problem: {
+    domains: made.problem.domains,
+    constraints: [...made.problem.constraints, ...constraints],
+  },
+  at: made.at,
+});
+
+/** Whether a problem with constraints more keeps a solution; undefined past the core's limit. */
+function keeps(made: Made, constraints: readonly Constraint[]): boolean | undefined {
+  const solved = solve(more(made, constraints).problem, constraintsLimit);
   return "undecided" in solved ? undefined : solved.outcome !== "none";
 }
 
+/** Each letter of a word held by `in` to the lines of its value. */
+const lettersHeld = (scene: Coded, letters: readonly string[]): Constraint[] =>
+  held(letters.map((letter) => linesOfLetter(scene.key, letter)));
+
 /**
- * Whether a word of the box reads the note: as many letters as codes, and the note's problem,
- * each letter held besides to the lines of its value, keeps a solution; undefined past the core's
- * limit.
+ * Whether a word of the box reads the note, its code mended where one is given: as many letters as
+ * codes, and the note's problem, each letter held besides to the lines of its value, keeps a
+ * solution; undefined past the core's limit.
  */
 export function readsNote(
   scene: Coded,
   note: readonly (readonly string[])[],
   text: string,
+  mended = -1,
 ): boolean | undefined {
   const letters = [...text];
   if (letters.length !== note.length) return false;
-  return keeps(
-    noteProblem(scene, note),
-    letters.map((letter) => linesOfLetter(scene.key, letter)),
-  );
+  return keeps(noteProblem(scene, note, mended), lettersHeld(scene, letters));
 }
 
 /**
@@ -125,7 +165,7 @@ export function writesWord(
   if (strip.length !== word.length) return false;
   return keeps(
     wordProblem(scene, word),
-    strip.map((code) => linesOfCode(scene.key, code)),
+    strip.map((code, letter) => codeHeld(scene, letter, code)),
   );
 }
 
@@ -180,14 +220,15 @@ function noteFault(fault: Exclude<Derivation, { lines: unknown }>): string {
 
 /**
  * The goal of a scene, with its key read off the scene by the core and the witness that shows it:
- * decode, the word of Pip's box the note says; encode, the strip of the box that writes the word;
- * read, every slot under the note filled with the line of its code; write, every slot under the
- * word filled with the line of its letter; length, how many signs the word's code takes, or how
- * many of one sign.
+ * decode, the word of Pip's box the note says; could-be, the word of the box a note with a smudged
+ * sign could say; mend, the word of the box the note says once its one code no line has is mended
+ * by a sign; encode, the strip of the box that writes the word; read, every slot under the note
+ * filled with the line of its code; write, every slot under the word filled with the line of its
+ * letter; length, how many signs the word's code takes, or how many of one sign.
  */
 export type Goal =
   | {
-      readonly asks: "decode" | "encode";
+      readonly asks: "decode" | "could-be" | "mend" | "encode";
       /** The word of the box the note says, or the strip that writes the word, by its ID. */
       readonly thing: string;
       readonly witness: { readonly [member: string]: Json };
@@ -206,35 +247,153 @@ export type Goal =
     };
 
 /** The names of the goals, one of which a scene's goal gives. */
-export const goalNames = ["decode", "encode", "read", "write", "length"] as const;
+export const goalNames = [
+  "decode",
+  "encode",
+  "read",
+  "write",
+  "length",
+  "could-be",
+  "mend",
+] as const;
 
-/** The word of the box the note says, or undefined with its error added. */
-function readDecode(scene: Coded, errors: SceneError[]): Goal | undefined {
-  const path = "/goal/decode";
+type Words = readonly (Thing & { readonly text: string })[];
+
+/** The words of Pip's box, where the scene has a note and a box all of words; else undefined. */
+function wordsOf(scene: Coded): Words | undefined {
   const { note, box } = scene;
-  if (note === null || box === null || !box.every((thing) => "text" in thing)) {
-    errors.push({ path, message: "a note and Pip's box of words, one of which it says" });
-    return undefined;
-  }
-  const read = derivation(noteProblem(scene, note));
-  if (!("lines" in read)) {
-    errors.push({ path, message: noteFault(read) });
-    return undefined;
-  }
-  const reading = read.lines.map((line) => (scene.key[line] as Line).value).join("");
-  const words = box as readonly (Thing & { readonly text: string })[];
-  const reads = words.map((thing) => readsNote(scene, note, thing.text));
+  if (note === null || box === null || !box.every((thing) => "text" in thing)) return undefined;
+  return box as Words;
+}
+
+/**
+ * The words of the box that read the note, its code mended where one is given; undefined past the
+ * core's limit, with its error added.
+ */
+function readers(
+  scene: Coded,
+  words: Words,
+  mended: number,
+  path: string,
+  errors: SceneError[],
+): Words | undefined {
+  const note = scene.note as readonly (readonly string[])[];
+  const reads = words.map((thing) => readsNote(scene, note, thing.text, mended));
   if (reads.includes(undefined)) {
     errors.push({ path, message: "a box the core of constraints reads within its limit" });
     return undefined;
   }
-  const saying = words.filter((_, index) => reads[index] === true);
+  return words.filter((_, index) => reads[index] === true);
+}
+
+/** The values of the lines a derivation fixes, as one word. */
+const readingOf = (scene: Coded, lines: readonly number[]): string =>
+  lines.map((line) => (scene.key[line] as Line).value).join("");
+
+/** The word of the box the note says, or undefined with its error added. */
+function readDecode(scene: Coded, errors: SceneError[]): Goal | undefined {
+  const path = "/goal/decode";
+  const words = wordsOf(scene);
+  if (words === undefined) {
+    errors.push({ path, message: "a note and Pip's box of words, one of which it says" });
+    return undefined;
+  }
+  const read = derivation(noteProblem(scene, scene.note as readonly (readonly string[])[]));
+  if (!("lines" in read)) {
+    errors.push({ path, message: noteFault(read) });
+    return undefined;
+  }
+  const saying = readers(scene, words, -1, path, errors);
+  if (saying === undefined) return undefined;
   const thing = saying[0];
   if (thing === undefined || saying.length > 1) {
-    errors.push({ path: "/box", message: `a box that holds one word the note says, ${reading}` });
+    const message = `a box that holds one word the note says, ${readingOf(scene, read.lines)}`;
+    errors.push({ path: "/box", message });
     return undefined;
   }
   return { asks: "decode", thing: thing.id, witness: read.witness };
+}
+
+/**
+ * The word of the box a note with a smudged sign could say, or undefined with its error added: the
+ * one word that reads it, its witness the note's derivation with that word's letters held besides.
+ */
+function readCouldBe(scene: Coded, errors: SceneError[]): Goal | undefined {
+  const path = "/goal/could-be";
+  const words = wordsOf(scene);
+  const note = scene.note;
+  if (words === undefined || note?.some((code) => code.includes(SMUDGE)) !== true) {
+    const message = "a note with a smudged sign and Pip's box of words, one of which it could say";
+    errors.push({ path, message });
+    return undefined;
+  }
+  const saying = readers(scene, words, -1, path, errors);
+  if (saying === undefined) return undefined;
+  const thing = saying[0];
+  if (thing === undefined || saying.length > 1) {
+    const found = saying.map((word) => word.text).join(", ") || "none";
+    errors.push({
+      path: "/box",
+      message: `a box that holds one word the note could say: ${found}`,
+    });
+    return undefined;
+  }
+  const read = derivation(more(noteProblem(scene, note), lettersHeld(scene, [...thing.text])));
+  // The word's letters fix each code's line, so only the core's limit leaves one unfixed.
+  if ("lines" in read) return { asks: "could-be", thing: thing.id, witness: read.witness };
+  errors.push({ path, message: "a note the core of constraints reads within its limit" });
+  return undefined;
+}
+
+/** Why a note mended gives no one reading, by how its derivation ends. */
+function mendFault(fault: Exclude<Derivation, { lines: unknown }>): string {
+  if (fault.fault === "undecided") return "a note the core of constraints reads within its limit";
+  if (fault.fault === "open")
+    return "a note the key reads one way once mended: two readings differ";
+  return `a code one sign from a line of the key: ${fault.at} is none`;
+}
+
+/**
+ * The word of the box the note says once its one code no line has is mended to the lines one sign
+ * from it, or undefined with its error added. Its witness is the mended note's derivation, with the
+ * code mended by its part.
+ */
+function readMend(scene: Coded, errors: SceneError[]): Goal | undefined {
+  const path = "/goal/mend";
+  const words = wordsOf(scene);
+  if (words === undefined) {
+    errors.push({ path, message: "a note and Pip's box of words, one of which it says mended" });
+    return undefined;
+  }
+  const note = scene.note as readonly (readonly string[])[];
+  const stray = note.flatMap((code, index) =>
+    linesOfCode(scene, code).length === 0 ? [index] : [],
+  );
+  const mended = stray[0];
+  if (mended === undefined || stray.length > 1) {
+    const none =
+      stray.length === 0 ? "every code is a line's" : `${stray.map(codePart).join(", ")} are none`;
+    errors.push({ path, message: `a note with one code no line of the key has: ${none}` });
+    return undefined;
+  }
+  const read = derivation(noteProblem(scene, note, mended));
+  if (!("lines" in read)) {
+    errors.push({ path, message: mendFault(read) });
+    return undefined;
+  }
+  const saying = readers(scene, words, mended, path, errors);
+  if (saying === undefined) return undefined;
+  const thing = saying[0];
+  if (thing === undefined || saying.length > 1) {
+    const reading = readingOf(scene, read.lines);
+    errors.push({
+      path: "/box",
+      message: `a box that holds one word the mended note says, ${reading}`,
+    });
+    return undefined;
+  }
+  const witness = { ...read.witness, mended: codePart(mended) };
+  return { asks: "mend", thing: thing.id, witness };
 }
 
 /**
@@ -350,5 +509,7 @@ export function readGoal(value: unknown, scene: Coded, errors: SceneError[]): Go
     return undefined;
   }
   if (asks === "decode") return readDecode(scene, errors);
+  if (asks === "could-be") return readCouldBe(scene, errors);
+  if (asks === "mend") return readMend(scene, errors);
   return asks === "encode" ? readEncode(scene, errors) : readSlots(scene, asks, errors);
 }

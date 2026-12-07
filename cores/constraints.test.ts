@@ -4,6 +4,7 @@ import {
   type Derived,
   derive,
   force,
+  matches,
   type Problem,
   type Solution,
   type Solved,
@@ -805,6 +806,72 @@ describe("pool", () => {
     expect(() => solve(pool(1, [1.5], [1]), LIMIT)).toThrow(
       "the values of a pool are safe integers",
     );
+  });
+});
+
+describe("match", () => {
+  // A key of three lines, each a code of signs by their numbers: 0 and 1, 1 and 1, 2 alone.
+  const rows = [[0, 1], [1, 1], [2]];
+  const code = (pattern: (number | null)[], most = 0): Problem => ({
+    domains: [[0, 1, 2]],
+    constraints: [{ kind: "match", variable: 0, rows, pattern, most }],
+  });
+  const values = (problem: Problem) =>
+    found(solve(problem, LIMIT, true)).solutions.map(([value]) => value);
+
+  test("reads a row like a pattern: as long, differing at most places at most, a null at none", () => {
+    expect(matches([0, 1], [0, 1], 0)).toBe(true);
+    expect(matches([0, 1], [0, 2], 0)).toBe(false);
+    expect(matches([0, 1], [3, 2], 1)).toBe(false);
+    expect(matches([0, 1], [0, 2], 1)).toBe(true);
+    expect(matches([0, 1], [null, 1], 0)).toBe(true);
+    expect(matches([0, 1], [0], 1)).toBe(false);
+    expect(matches(undefined, [0], 1)).toBe(false);
+  });
+
+  test("takes the values whose row is like the pattern: a code, a smudged sign, a code mended by one", () => {
+    expect(values(code([0, 1]))).toEqual([0]);
+    expect(values(code([null, 1]))).toEqual([0, 1]);
+    expect(values(code([null]))).toEqual([2]);
+    expect(values(code([2, 1]))).toEqual([]);
+    expect(values(code([2, 1], 1))).toEqual([0, 1]);
+    // A value past the rows is like no pattern.
+    expect(values({ ...code([2]), domains: [[2, 3]] })).toEqual([2]);
+  });
+
+  test("derives the values a code leaves, and is one of what a variable may take to force", () => {
+    const smudged = derived(derive(code([null, 1]), LIMIT));
+    expect([smudged.steps.map(line), smudged.end]).toEqual([["0:0|1 by 0"], "open"]);
+    const mended = derived(derive(code([0, 2], 1), LIMIT));
+    expect([mended.steps.map(line), mended.end]).toEqual([["0:0 by 0"], "solved"]);
+    // A supposition fixes each value; the first code it breaks is rung, a value past the rows too.
+    const supposed = (value: number): Problem => ({
+      domains: [[2], [value]],
+      constraints: [
+        { kind: "match", variable: 0, rows, pattern: [2], most: 0 },
+        { kind: "match", variable: 1, rows, pattern: [null, 1], most: 0 },
+      ],
+    });
+    expect(force(supposed(1), LIMIT)).toMatchObject({ steps: [], end: "held" });
+    expect(force(supposed(2), LIMIT)).toMatchObject({ steps: [], end: "broken", constraint: 1 });
+    expect(force(supposed(3), LIMIT)).toMatchObject({ steps: [], end: "broken", constraint: 1 });
+  });
+
+  test("refuses rows, a pattern or a most that are no safe integers, and a most under 0", () => {
+    const fault = "the rows and pattern of match are safe integers, its most from 0";
+    const fractional: Constraint = {
+      kind: "match",
+      variable: 0,
+      rows: [[0.5]],
+      pattern: [0],
+      most: 0,
+    };
+    expect(() => solve({ ...code([0]), constraints: [fractional] }, LIMIT)).toThrow(fault);
+    for (const pattern of [[0.5], [Number.NaN]]) {
+      expect(() => solve(code(pattern), LIMIT)).toThrow(fault);
+    }
+    expect(() => solve(code([0], -1), LIMIT)).toThrow(fault);
+    expect(() => solve(code([0], 0.5), LIMIT)).toThrow(fault);
   });
 });
 

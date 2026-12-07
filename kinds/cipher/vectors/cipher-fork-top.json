@@ -1,0 +1,131 @@
+{
+  "description": "Развилка, the option TOP: triangle, smudge, heart supposed TOP lays heart, circle, triangle faded, the first code rung; NOT in its place; POT chosen meets could-be, the supposition gone.",
+  "scene": {
+    "signs": {
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "square-purple": {
+        "shape": "square",
+        "color": "purple"
+      }
+    },
+    "key": [
+      {
+        "value": "T",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "O",
+        "code": ["circle-blue"]
+      },
+      {
+        "value": "P",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "N",
+        "code": ["star-yellow"]
+      },
+      {
+        "value": "S",
+        "code": ["square-purple"]
+      }
+    ],
+    "note": [["triangle-green"], ["?"], ["heart-red"]],
+    "box": [
+      {
+        "id": "top",
+        "text": "TOP"
+      },
+      {
+        "id": "not",
+        "text": "NOT"
+      },
+      {
+        "id": "pot",
+        "text": "POT"
+      }
+    ],
+    "goal": {
+      "could-be": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": "top"
+        },
+        "state": {
+          "chosen": null,
+          "supposed": "top"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": "not"
+        },
+        "state": {
+          "chosen": null,
+          "supposed": "not"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "pot"
+        },
+        "state": {
+          "chosen": "pot"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-pot"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-3", "key-2", "key-1"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-1", "key-2", "key-4", "key-5"],
+          "left": ["key-3"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-2", "key-3", "key-4", "key-5"],
+          "left": ["key-1"]
+        }
+      ]
+    }
+  }
+}

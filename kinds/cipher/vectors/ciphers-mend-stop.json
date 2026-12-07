@@ -1,0 +1,118 @@
+{
+  "description": "Ilya's note, its third pair triangle, circle no letter's, mended by one shape to triangle, triangle, O: STOP, of POTS, STOP, STEP, SHOP and TOP.",
+  "scene": {
+    "signs": {
+      "circle-red": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "square-blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      }
+    },
+    "key": [
+      {
+        "value": "S",
+        "code": ["circle-red", "square-blue"]
+      },
+      {
+        "value": "T",
+        "code": ["star-yellow", "triangle-green"]
+      },
+      {
+        "value": "H",
+        "code": ["square-blue", "square-blue"]
+      },
+      {
+        "value": "O",
+        "code": ["triangle-green", "triangle-green"]
+      },
+      {
+        "value": "E",
+        "code": ["circle-red", "star-yellow"]
+      },
+      {
+        "value": "P",
+        "code": ["star-yellow", "square-blue"]
+      }
+    ],
+    "note": [
+      ["circle-red", "square-blue"],
+      ["star-yellow", "triangle-green"],
+      ["triangle-green", "circle-red"],
+      ["star-yellow", "square-blue"]
+    ],
+    "box": [
+      {
+        "id": "pots",
+        "text": "POTS"
+      },
+      {
+        "id": "stop",
+        "text": "STOP"
+      },
+      {
+        "id": "step",
+        "text": "STEP"
+      },
+      {
+        "id": "shop",
+        "text": "SHOP"
+      },
+      {
+        "id": "top",
+        "text": "TOP"
+      }
+    ],
+    "goal": {
+      "mend": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-stop"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-4", "key-6"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-2", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5", "key-6"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-2", "key-3", "key-5", "key-6"],
+          "left": ["key-4"]
+        },
+        {
+          "at": "note-4",
+          "lost": ["key-1", "key-2", "key-3", "key-4", "key-5"],
+          "left": ["key-6"]
+        }
+      ],
+      "mended": "note-3"
+    }
+  }
+}

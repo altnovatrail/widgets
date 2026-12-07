@@ -1,0 +1,112 @@
+{
+  "description": "Amara's note, triangle, a smudge, square, heart: STAR, of STAR, RATS, ARTS, STAY and TAR.",
+  "scene": {
+    "signs": {
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "diamond-orange": {
+        "shape": "diamond",
+        "color": "orange"
+      },
+      "square-blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "moon-purple": {
+        "shape": "moon",
+        "color": "purple"
+      }
+    },
+    "key": [
+      {
+        "value": "S",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "T",
+        "code": ["diamond-orange"]
+      },
+      {
+        "value": "A",
+        "code": ["square-blue"]
+      },
+      {
+        "value": "R",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "Y",
+        "code": ["moon-purple"]
+      }
+    ],
+    "note": [["triangle-green"], ["?"], ["square-blue"], ["heart-red"]],
+    "box": [
+      {
+        "id": "star",
+        "text": "STAR"
+      },
+      {
+        "id": "rats",
+        "text": "RATS"
+      },
+      {
+        "id": "arts",
+        "text": "ARTS"
+      },
+      {
+        "id": "stay",
+        "text": "STAY"
+      },
+      {
+        "id": "tar",
+        "text": "TAR"
+      }
+    ],
+    "goal": {
+      "could-be": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-star"],
+    "asks": "parts",
+    "witness": {
+      "lines": ["key-1", "key-2", "key-3", "key-4"],
+      "steps": [
+        {
+          "at": "note-1",
+          "lost": ["key-2", "key-3", "key-4", "key-5"],
+          "left": ["key-1"]
+        },
+        {
+          "at": "note-2",
+          "lost": ["key-1", "key-3", "key-4", "key-5"],
+          "left": ["key-2"]
+        },
+        {
+          "at": "note-3",
+          "lost": ["key-1", "key-2", "key-4", "key-5"],
+          "left": ["key-3"]
+        },
+        {
+          "at": "note-4",
+          "lost": ["key-1", "key-2", "key-3", "key-5"],
+          "left": ["key-4"]
+        }
+      ]
+    }
+  }
+}

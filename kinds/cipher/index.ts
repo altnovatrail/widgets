@@ -5,7 +5,8 @@ import { cipherKind } from "./kind.js";
 /**
  * The most states a scene's whole state graph may hold, at a build and on a device alike: the
  * value of line's. The graph is each slot filled with its one line or not and the choice of each
- * thing of the box, at most two to the power of eight slots times seven, far within it.
+ * thing of the box, at most two to the power of eight slots times seven, and from the start each
+ * word of the box supposed, six more, far within it.
  */
 export const limit = 5_000;
 

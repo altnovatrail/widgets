@@ -1,11 +1,12 @@
 // A scene of the kind cipher, the code key: the signs it draws; the key, lines each a value — a
-// letter or a digit of the lesson's language — and its code of signs; a note of codes to read and
-// a word to write by it, each with slots under it where the scene lays them; Pip's box of words or
-// strips; and at most one goal, answered on the core of constraints as the scene is read.
+// letter or a digit of the lesson's language — and its code of signs; a note of codes to read, a
+// sign of a code smudged where rain hid it, and a word to write by it, each with slots under it
+// where the scene lays them; Pip's box of words or strips; and at most one goal, answered on the
+// core of constraints as the scene is read.
 import { array, isObject, object, pointer } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
-import { type Goal, readGoal } from "./goals.js";
+import { type Goal, readGoal, SMUDGE } from "./goals.js";
 import { readSigns, type Sign } from "./signs.js";
 
 /** The most lines of a key: two columns of three on a phone. */
@@ -38,7 +39,10 @@ export interface Scene {
   readonly signs: ReadonlyMap<string, Sign>;
   /** The key's lines in the scene's order, each the part "key-<n>" from 1. */
   readonly key: readonly Line[];
-  /** The note's codes in order, each its signs by their IDs; null where the scene has no note. */
+  /**
+   * The note's codes in order, each its signs by their IDs, a smudged sign "?"; null where the
+   * scene has no note.
+   */
   readonly note: readonly (readonly string[])[] | null;
   /** The word to write, its letters in order, each a line's value; null where it has none. */
   readonly word: readonly string[] | null;
@@ -51,19 +55,26 @@ export interface Scene {
   readonly goal: Goal | null;
 }
 
-/** A code of signs the scene names, 1 to maxCode, or undefined with its errors added. */
+/**
+ * A code of signs the scene names, 1 to maxCode, or undefined with its errors added; in a note, a
+ * sign may be smudged, "?".
+ */
 function readCode(
   value: unknown,
   path: string,
   signs: ReadonlyMap<string, Sign>,
   errors: SceneError[],
+  smudged = false,
 ): string[] | undefined {
   const items = array(value, path, errors, 1, maxCode);
   if (items === undefined) return undefined;
   const before = errors.length;
   items.forEach((item, i) => {
-    if (typeof item !== "string" || !signs.has(item)) {
-      errors.push({ path: pointer(path, i), message: "the ID of a sign of the scene's signs" });
+    if (typeof item !== "string" || !(signs.has(item) || (smudged && item === SMUDGE))) {
+      const message = smudged
+        ? `the ID of a sign of the scene's signs, or "${SMUDGE}" for a smudged one`
+        : "the ID of a sign of the scene's signs";
+      errors.push({ path: pointer(path, i), message });
     }
   });
   return errors.length > before ? undefined : (items as string[]);
@@ -101,17 +112,20 @@ function readKey(
   return errors.length > before ? undefined : lines;
 }
 
-/** Codes in order, 1 to maxCodes, as a note or a strip gives them. */
+/** Codes in order, 1 to maxCodes, as a note, a sign of it maybe smudged, or a strip gives them. */
 function readCodes(
   value: unknown,
   path: string,
   signs: ReadonlyMap<string, Sign>,
   errors: SceneError[],
+  smudged = false,
 ): string[][] | undefined {
   const items = array(value, path, errors, 1, maxCodes);
   if (items === undefined) return undefined;
   const before = errors.length;
-  const codes = items.map((item, i) => readCode(item, pointer(path, i), signs, errors) ?? []);
+  const codes = items.map(
+    (item, i) => readCode(item, pointer(path, i), signs, errors, smudged) ?? [],
+  );
   return errors.length > before ? undefined : codes;
 }
 
@@ -229,8 +243,10 @@ function readBox(
  * sign named by no ID of the scene's signs, two signs alike, two lines of one value or one code, a
  * word with a letter the key has no line for, two things of the box of one ID or alike, a box of
  * words and strips together, and a goal the scene cannot answer: a note the key reads no way or
- * more than one, a box that holds no word or two the note says, or no strip or two that write the
- * word, a sign to count the scene's signs lack.
+ * more than one, a box that holds no word or two the note says, or could say where a sign of it is
+ * smudged, or says once its one code no line has is mended, a note with no such code or two, a
+ * code no line is one sign from, or no strip or two that write the word, a sign to count the
+ * scene's signs lack.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
@@ -242,7 +258,8 @@ export function readScene(input: unknown): Read<Scene> {
   const signs = readSigns(input.signs, errors);
   if (signs === undefined) return { ok: false, errors };
   const key = readKey(input.key, signs, errors);
-  const note = input.note === undefined ? null : readCodes(input.note, "/note", signs, errors);
+  const note =
+    input.note === undefined ? null : readCodes(input.note, "/note", signs, errors, true);
   const word = input.word === undefined ? null : readWord(input.word, key, errors);
   const read = readSlots(input, "read", errors);
   const write = readSlots(input, "write", errors);

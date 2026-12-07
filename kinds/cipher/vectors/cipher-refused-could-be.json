@@ -1,0 +1,74 @@
+{
+  "description": "Развилка with POT and PST: S, the square, could stand under the smudge too, so the box holds two words the note could say and is refused.",
+  "scene": {
+    "signs": {
+      "heart-red": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "circle-blue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "triangle-green": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "star-yellow": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "square-purple": {
+        "shape": "square",
+        "color": "purple"
+      }
+    },
+    "key": [
+      {
+        "value": "T",
+        "code": ["heart-red"]
+      },
+      {
+        "value": "O",
+        "code": ["circle-blue"]
+      },
+      {
+        "value": "P",
+        "code": ["triangle-green"]
+      },
+      {
+        "value": "N",
+        "code": ["star-yellow"]
+      },
+      {
+        "value": "S",
+        "code": ["square-purple"]
+      }
+    ],
+    "note": [["triangle-green"], ["?"], ["heart-red"]],
+    "box": [
+      {
+        "id": "pot",
+        "text": "POT"
+      },
+      {
+        "id": "pst",
+        "text": "PST"
+      }
+    ],
+    "goal": {
+      "could-be": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box that holds one word the note could say: POT, PST"
+      }
+    ]
+  }
+}
