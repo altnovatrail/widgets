@@ -1,0 +1,59 @@
+{
+  "description": "A tree the kind refuses: three levels of four, three and three, 36 leaves grown whole, past the panel's 24.",
+  "scene": {
+    "things": {
+      "bus": {
+        "picture": "bus"
+      },
+      "car": {
+        "picture": "car"
+      },
+      "ship": {
+        "picture": "ship"
+      },
+      "boat": {
+        "picture": "boat"
+      },
+      "kite": {
+        "picture": "kite"
+      },
+      "drum": {
+        "picture": "drum"
+      },
+      "bell": {
+        "picture": "bell"
+      },
+      "hat": {
+        "picture": "hat"
+      },
+      "cap": {
+        "picture": "cap"
+      },
+      "scarf": {
+        "picture": "scarf"
+      }
+    },
+    "levels": [
+      {
+        "things": ["bus", "car", "ship", "boat"]
+      },
+      {
+        "things": ["kite", "drum", "bell"]
+      },
+      {
+        "things": ["hat", "cap", "scarf"]
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/levels",
+        "message": "a tree of at most 24 leaves grown whole"
+      }
+    ]
+  }
+}

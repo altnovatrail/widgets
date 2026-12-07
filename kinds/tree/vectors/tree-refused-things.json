@@ -1,0 +1,42 @@
+{
+  "description": "Things the kind refuses: a level's thing the scene does not name, and a thing two levels lay.",
+  "scene": {
+    "things": {
+      "bus": {
+        "picture": "bus"
+      },
+      "car": {
+        "picture": "car"
+      },
+      "kite": {
+        "picture": "kite"
+      },
+      "drum": {
+        "picture": "drum"
+      }
+    },
+    "levels": [
+      {
+        "things": ["bus", "car", "boat"]
+      },
+      {
+        "things": ["kite", "bus"]
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/levels/0/things/2",
+        "message": "a thing of the scene"
+      },
+      {
+        "path": "/levels/1/things/1",
+        "message": "a thing no level lays before"
+      }
+    ]
+  }
+}

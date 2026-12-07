@@ -107,7 +107,14 @@
     },
     "./kinds/solids/solids.schema.json": "./kinds/solids/solids.schema.json",
     "./kinds/solids/solids.handles.json": "./kinds/solids/solids.handles.json",
-    "./kinds/solids/vectors/*": "./kinds/solids/vectors/*"
+    "./kinds/solids/vectors/*": "./kinds/solids/vectors/*",
+    "./kinds/tree": {
+      "types": "./lib/kinds/tree/index.d.ts",
+      "default": "./lib/kinds/tree/index.js"
+    },
+    "./kinds/tree/tree.schema.json": "./kinds/tree/tree.schema.json",
+    "./kinds/tree/tree.handles.json": "./kinds/tree/tree.handles.json",
+    "./kinds/tree/vectors/*": "./kinds/tree/vectors/*"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

@@ -1,0 +1,607 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/tree/1.0/tree.schema.json",
+  "title": "A scene of the widget kind tree",
+  "description": "Choices step by step, the mode of ways: the choices, each level a group of things, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node or choose an option; and at most one goal — how many ways there are, or the tree grown whole. The root is the part \"root\"; a node the part of its branch, its things' IDs from the root joined by dots, \"bus.kite\"; an option \"option-6\". Under $defs, a thing's ID and look, a node's ID, a move and a state of the kind, and the form of a scene's key.",
+  "type": "object",
+  "properties": {
+    "things": {
+      "description": "The things of the choices, 1 to 12, each by an ID of its own, with how it looks; each stands in one level.",
+      "type": "object",
+      "propertyNames": {
+        "description": "A thing's ID.",
+        "$ref": "#/$defs/thing-id"
+      },
+      "additionalProperties": {
+        "description": "How the thing looks.",
+        "$ref": "#/$defs/thing",
+        "unevaluatedProperties": false
+      },
+      "minProperties": 1,
+      "maxProperties": 12
+    },
+    "levels": {
+      "description": "The levels of the choices, from the first a branch takes, 3 at most: a way is one thing of each, and the tree grown whole has 24 leaves at most.",
+      "type": "array",
+      "items": {
+        "description": "A level: its things, left to right, and its label.",
+        "type": "object",
+        "properties": {
+          "label": {
+            "description": "The level's name above its things, in the module's language; none where left out.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "things": {
+            "description": "The level's things, by their IDs, 1 to 4, in the order their branches stand.",
+            "type": "array",
+            "items": {
+              "description": "A thing of the scene.",
+              "$ref": "#/$defs/thing-id"
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "things"
+        ],
+        "unevaluatedProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 3
+    },
+    "grown": {
+      "description": "The nodes grown at the start, each a node whose parent is grown too, none a leaf: [\"root\"] where left out, [] for the root alone.",
+      "type": "array",
+      "items": {
+        "description": "A node.",
+        "$ref": "#/$defs/node-id"
+      },
+      "uniqueItems": true
+    },
+    "ticks": {
+      "description": "Whether a tick cell stands beside each leaf, for the pen's ticks and crosses; none where left out. It changes no rule.",
+      "type": "boolean"
+    },
+    "options": {
+      "description": "The options a tap chooses among, pills under the tree, in the order the solver tries them. With a goal that counts, one of them has the count for its ID, in figures.",
+      "type": "array",
+      "items": {
+        "description": "An option.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The option's ID, its part \"option-<id>\": kebab-case, at most 12 characters.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "label": {
+            "description": "The words on the pill, in the lesson's language.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "unevaluatedProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 6
+    },
+    "moves": {
+      "description": "What a tap plays: grow, a tap on a node laid lays its children; choose, a tap on an option; none where left out, a scene only to look at and mark with the pen.",
+      "type": "array",
+      "items": {
+        "description": "A move.",
+        "enum": [
+          "grow",
+          "choose"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "goal": {
+      "description": "The goal, one: how many ways there are, read off the scene, met where the option chosen is the count; or the tree grown whole, the fewest taps that grow it.",
+      "type": "object",
+      "properties": {
+        "ways": {
+          "description": "What the goal asks of the ways.",
+          "type": "object",
+          "properties": {
+            "ask": {
+              "description": "count, how many ways, one thing of each level; grown, every node with children grown, only where the scene plays grow.",
+              "enum": [
+                "count",
+                "grown"
+              ]
+            }
+          },
+          "required": [
+            "ask"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "ways"
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+  "required": [
+    "things",
+    "levels"
+  ],
+  "allOf": [
+    {
+      "description": "choose only where the scene lays options.",
+      "if": {
+        "description": "A scene that plays choose.",
+        "properties": {
+          "moves": {
+            "description": "With choose.",
+            "contains": {
+              "description": "choose.",
+              "const": "choose"
+            }
+          }
+        },
+        "required": [
+          "moves"
+        ]
+      },
+      "then": {
+        "description": "Options.",
+        "properties": {
+          "options": {
+            "description": "The options."
+          }
+        },
+        "required": [
+          "options"
+        ]
+      }
+    },
+    {
+      "description": "grown asked only where the scene plays grow.",
+      "if": {
+        "description": "A goal of the tree grown whole.",
+        "properties": {
+          "goal": {
+            "description": "grown.",
+            "properties": {
+              "ways": {
+                "description": "grown.",
+                "properties": {
+                  "ask": {
+                    "description": "grown.",
+                    "const": "grown"
+                  }
+                },
+                "required": [
+                  "ask"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "ways"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "A scene that plays grow.",
+        "properties": {
+          "moves": {
+            "description": "With grow.",
+            "contains": {
+              "description": "grow.",
+              "const": "grow"
+            }
+          }
+        },
+        "required": [
+          "moves"
+        ]
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "thing-id": {
+      "description": "A thing's ID: kebab-case, at most 12 characters, and none of the words other parts are or begin with.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 12,
+      "not": {
+        "description": "A word another part is or begins with.",
+        "anyOf": [
+          {
+            "description": "The root or the group.",
+            "enum": [
+              "root",
+              "group"
+            ]
+          },
+          {
+            "description": "A level's group or an option.",
+            "pattern": "^(level|option)-"
+          }
+        ]
+      }
+    },
+    "thing": {
+      "description": "How a thing looks: a picture of the line's set, with a name where it is a friend; a name tag alone; a shape of a colour; or a bead, a colour alone.",
+      "oneOf": [
+        {
+          "description": "A bead of a colour.",
+          "type": "object",
+          "properties": {
+            "bead": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "bead"
+          ]
+        },
+        {
+          "description": "A shape of a colour.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "description": "The shape.",
+              "enum": [
+                "circle",
+                "square",
+                "triangle",
+                "diamond",
+                "star",
+                "moon",
+                "heart"
+              ]
+            },
+            "color": {
+              "description": "The colour.",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "pink",
+                "white"
+              ]
+            }
+          },
+          "required": [
+            "shape",
+            "color"
+          ]
+        },
+        {
+          "description": "A picture of the set, with a name where it is a child or an animal of a queue.",
+          "type": "object",
+          "properties": {
+            "picture": {
+              "description": "The picture.",
+              "enum": [
+                "balloon",
+                "bell",
+                "bicycle",
+                "boat",
+                "bus",
+                "car",
+                "drum",
+                "flag",
+                "gift",
+                "helicopter",
+                "kite",
+                "robot",
+                "ship",
+                "teddy-bear",
+                "tractor",
+                "trophy",
+                "trumpet",
+                "dress",
+                "t-shirt",
+                "lemon",
+                "pear",
+                "maple-leaf",
+                "rock",
+                "shell",
+                "house",
+                "tent",
+                "juice-box",
+                "girl",
+                "boy",
+                "bear",
+                "camel",
+                "chick",
+                "cow",
+                "crab",
+                "duck",
+                "elephant",
+                "fox",
+                "frog",
+                "giraffe",
+                "goat",
+                "grasshopper",
+                "hedgehog",
+                "kangaroo",
+                "koala",
+                "monkey",
+                "owl",
+                "panda",
+                "pig",
+                "rabbit",
+                "sheep",
+                "tiger",
+                "zebra",
+                "egg",
+                "cake",
+                "pie",
+                "apple",
+                "banana",
+                "peach",
+                "strawberry",
+                "hat",
+                "boot",
+                "scarf",
+                "rocket",
+                "nesting-doll",
+                "guitar",
+                "basketball",
+                "brick",
+                "cat",
+                "mouse",
+                "alarm-clock",
+                "paperclip",
+                "key",
+                "pencil",
+                "crayon",
+                "ruler",
+                "carrot",
+                "pineapple",
+                "teapot",
+                "cup",
+                "spoon",
+                "basket",
+                "melon",
+                "potato",
+                "cucumber",
+                "onion",
+                "book",
+                "notebook",
+                "green-apple",
+                "kiwi",
+                "mango",
+                "watermelon",
+                "tomato",
+                "croissant",
+                "doughnut",
+                "rose",
+                "football",
+                "volleyball",
+                "tennis-ball",
+                "scooter",
+                "bee",
+                "bird",
+                "butterfly",
+                "fish",
+                "hen",
+                "horse",
+                "parrot",
+                "swan",
+                "cupcake",
+                "lollipop",
+                "umbrella",
+                "cap",
+                "yo-yo",
+                "turtle",
+                "tulip",
+                "sunflower",
+                "castle",
+                "island",
+                "mountain",
+                "aubergine",
+                "broccoli",
+                "corn",
+                "garlic",
+                "mushroom",
+                "pepper",
+                "bread",
+                "clover",
+                "cactus",
+                "penguin",
+                "snail",
+                "blueberries",
+                "cherries",
+                "coconut",
+                "grapes",
+                "biscuit",
+                "cheese",
+                "honey",
+                "milk",
+                "pizza",
+                "cloud",
+                "fir-tree",
+                "rainbow",
+                "snowflake",
+                "sun",
+                "dog",
+                "dolphin",
+                "octopus",
+                "whale",
+                "gloves",
+                "socks",
+                "lion",
+                "bucket",
+                "candle",
+                "crown",
+                "lantern",
+                "lorry",
+                "ladybird",
+                "palm-tree",
+                "puzzle-piece",
+                "tree",
+                "snowman",
+                "moon",
+                "glasses",
+                "shoe",
+                "backpack",
+                "ring",
+                "button",
+                "aeroplane",
+                "cherry",
+                "nut",
+                "log",
+                "star",
+                "envelope",
+                "chestnut",
+                "flower",
+                "saucer"
+              ]
+            },
+            "name": {
+              "description": "The name under the picture, in the module's language, as \"Eva\", not only spaces; none where left out.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "picture"
+          ]
+        },
+        {
+          "description": "A name tag, where the task gives the thing no picture.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "The name on the tag, in the module's language, as \"Ada\", not only spaces.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "maxProperties": 1
+        }
+      ]
+    },
+    "node-id": {
+      "description": "A node's ID, its part: \"root\", or the things of its branch from the root joined by dots, at most 3.",
+      "type": "string",
+      "pattern": "^(root|[a-z][a-z0-9]*(-[a-z0-9]+)*(\\.[a-z][a-z0-9]*(-[a-z0-9]+)*){0,2})$",
+      "maxLength": 38
+    },
+    "move": {
+      "description": "A tap on a node, which grows it, or on an option, which chooses it.",
+      "oneOf": [
+        {
+          "description": "A tap on a node laid and not grown: its children are laid.",
+          "type": "object",
+          "properties": {
+            "grow": {
+              "description": "The node, by its ID.",
+              "$ref": "#/$defs/node-id"
+            }
+          },
+          "required": [
+            "grow"
+          ]
+        },
+        {
+          "description": "A tap on an option: it is chosen, and the one chosen let go.",
+          "type": "object",
+          "properties": {
+            "choose": {
+              "description": "The option, by its ID.",
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "maxLength": 12
+            }
+          },
+          "required": [
+            "choose"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "description": "A member for what the scene plays.",
+      "type": "object",
+      "properties": {
+        "grown": {
+          "description": "On a scene that plays grow, the nodes grown, sorted by UTF-16 code units, so that two orders of taps give one JSON.",
+          "type": "array",
+          "items": {
+            "description": "A node.",
+            "$ref": "#/$defs/node-id"
+          },
+          "uniqueItems": true
+        },
+        "chosen": {
+          "description": "On a scene that plays choose, the option chosen, or null where none is.",
+          "anyOf": [
+            {
+              "description": "The option, by its ID.",
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number, whatever the goal asks — the fewest moves, a count, a maximum or a minimum —, or unreachable, where no state meets the goal.",
+      "oneOf": [
+        {
+          "description": "What the goal asks, a whole number.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "description": "No state of the scene's state graph meets the goal.",
+          "const": "unreachable"
+        }
+      ]
+    }
+  }
+}

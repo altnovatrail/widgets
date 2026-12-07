@@ -40,6 +40,7 @@ describe("the manifest", () => {
         "line",
         "logic",
         "solids",
+        "tree",
       ]),
     ).toEqual([]);
   });
@@ -74,6 +75,7 @@ describe("the manifest", () => {
         "line",
         "logic",
         "solids",
+        "tree",
       ]),
     ).toEqual([
       'exports["./kinds/dial"] is undefined, not {"types":"./lib/kinds/dial/index.d.ts","default":"./lib/kinds/dial/index.js"}',
@@ -365,6 +367,14 @@ describe("the consumer", () => {
       vectors: () => ["clocks-fish-half-past-two.json", "clocks-train-half-past-six.json"],
     };
     expect(await consumerProblems(["cycle"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give the kind tree, and prove its keys of a count and of the fewest taps", async () => {
+    const two = {
+      ...tree,
+      vectors: () => ["enumeration-pet-photos.json", "tree-lesson-key-grown.json"],
+    };
+    expect(await consumerProblems(["tree"], two)).toEqual([]);
   });
 
   test("an entry point that does not load, a kind without its limits, a schema without $id and a kind with no handle or no vector are problems", async () => {

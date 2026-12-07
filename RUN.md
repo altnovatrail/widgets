@@ -320,6 +320,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Решить при планировании:** режим — член сцены одного вида (рекомендация) или вид на режим; 24 листа — отказ или пределы (6 562 состояния).
 - **Как проверить:** `just ci-lint`; тесты Node `kinds/tree/`; ключи задач; `just build`, `scripts/package.test.ts`, `scripts/graphs.test.ts`; `docs-check-repo`.
 - **Разделы:** бриф `enumeration`; docs/architecture.md 3.3, 3.103; R26, R47, R56, R183; `.claude/rules/layer.md`.
+- **Выяснилось при планировании (решено исполнителем; запись R195):** один вид, режим — по членам сцены (`levels`, `coins`); больше 24 листьев — отказ, пределы — как у `line`; `choose` по ID варианта, как `bars`; В80.
+- **Сделано (2026-12-07):** `kinds/tree/` — слой путей, схема 1.0, 17 векторов, пакет; ветка `e6`; `ci-lint`, тесты Node, `package`/`graphs`, `docs-check-repo` (полный `just ci` — на `e6` после слияния).
 
 #### T253. `tree` в слое: одна группа, склеенные листья, `grow-all`
 

@@ -1,0 +1,142 @@
+{
+  "description": "The task enumeration-paper-masks: a mask of a cat, a fox or a bear, red, blue or green, each colour a bead, 9 masks; the options the key and its traps, the tree grown whole before the key is chosen.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "fox": {
+        "picture": "fox"
+      },
+      "bear": {
+        "picture": "bear"
+      },
+      "red": {
+        "bead": "red"
+      },
+      "blue": {
+        "bead": "blue"
+      },
+      "green": {
+        "bead": "green"
+      }
+    },
+    "levels": [
+      {
+        "label": "Animal",
+        "things": ["cat", "fox", "bear"]
+      },
+      {
+        "label": "Colour",
+        "things": ["red", "blue", "green"]
+      }
+    ],
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      },
+      {
+        "id": "18",
+        "label": "18"
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "bear"
+        },
+        "state": {
+          "grown": ["bear", "root"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "cat"
+        },
+        "state": {
+          "grown": ["bear", "cat", "root"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "fox"
+        },
+        "state": {
+          "grown": ["bear", "cat", "fox", "root"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "grown": ["bear", "cat", "fox", "root"],
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "grown": ["bear", "cat", "fox", "root"],
+          "chosen": "9"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "cat.red",
+        "cat.blue",
+        "cat.green",
+        "fox.red",
+        "fox.blue",
+        "fox.green",
+        "bear.red",
+        "bear.blue",
+        "bear.green"
+      ]
+    }
+  }
+}
