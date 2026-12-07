@@ -1,0 +1,295 @@
+// A scene of the kind boxes: a bag of balls by colours — a jar, a box or a basket —, a table under
+// it with a box for each colour, the options a tap chooses among, what a tap plays and at most one
+// goal, what the child wants from the bag. A ball taken out of the bag goes to its colour's box, so
+// the table is the handful taken, whatever came first. The reading finds no answer: what a goal
+// asks is the kind's.
+import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
+import type { Read, SceneError } from "../../cores/kind.js";
+import { colors as lineColors, maxIdLength } from "../line/things.js";
+
+/** How the bag looks; it changes no rule. */
+export const looks = ["jar", "box", "basket"] as const;
+export type Look = (typeof looks)[number];
+
+/** The colours of a ball: the line's eight, and the three the topic's balls add. */
+export const colors = [...lineColors, "brown", "black", "gray"] as const;
+export type Color = (typeof colors)[number];
+
+/** The most colours of a bag, the most balls of one colour and the most balls in all. */
+export const maxColors = 3;
+export const maxCount = 12;
+export const maxBalls = 24;
+
+/** The fewest and the most options a tap chooses among: a phone's line of pills. */
+export const minOptions = 2;
+export const maxOptions = 6;
+
+/** The longest label of an option, in characters. */
+export const maxLabel = 24;
+
+/** An option's ID: kebab-case, from a letter or a digit, as a number in figures, "12", is. */
+export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** What a tap may play: take a ball of a colour out, or choose an option. */
+export const moveNames = ["out", "choose"] as const;
+export type MoveName = (typeof moveNames)[number];
+
+/** The goals: the most balls the table can hold without what is wanted. */
+export const goalNames = ["unlucky"] as const;
+export type GoalName = (typeof goalNames)[number];
+
+/** The balls of one colour in the bag. */
+export interface Balls {
+  readonly color: Color;
+  readonly count: number;
+}
+
+export interface Option {
+  readonly id: string;
+  readonly label: string;
+}
+
+/**
+ * What the child wants on the table: k balls of the colour `of`, or of any one colour where of is
+ * null; or one ball of each colour `each` names, every colour of the bag for `"each": true`.
+ */
+export type Want =
+  | { readonly k: number; readonly of: Color | null }
+  | { readonly each: readonly Color[] };
+
+export type Goal = { readonly unlucky: Want };
+
+export interface Scene {
+  readonly look: Look;
+  /** The bag's balls, a colour each, in the scene's order, which every list of colours keeps. */
+  readonly balls: readonly Balls[];
+  readonly options: readonly Option[] | null;
+  readonly out: boolean;
+  readonly choose: boolean;
+  readonly goal: Goal | null;
+}
+
+/** The parts of the bag and the table, by the colour's name. */
+export const rowPart = (color: string): string => `in-${color}`;
+export const boxPart = (color: string): string => `box-${color}`;
+/** A ball of a row or a slot of a box, counted from 1 at the left. */
+export const placePart = (part: string, place: number): string => `${part}.${place}`;
+/** An option's part. */
+export const optionPart = (id: string): string => `option-${id}`;
+
+/** A text of 1 to maxLabel characters, as the schema's lengths count them. */
+function readLabel(value: unknown, path: string, errors: SceneError[]): string | undefined {
+  const length = typeof value === "string" ? [...value].length : 0;
+  if (typeof value !== "string" || length < 1 || length > maxLabel) {
+    errors.push({ path, message: `a text of 1 to ${maxLabel} characters` });
+    return undefined;
+  }
+  return value;
+}
+
+const colorMessage = `one of ${colors.join(", ")}`;
+
+/** The bag: its look and its balls, each colour once, at most maxBalls in all. */
+function readBag(value: unknown, errors: SceneError[]): Pick<Scene, "look" | "balls"> | undefined {
+  const path = "/bag";
+  const before = errors.length;
+  const members = object(value, path, errors, ["look", "balls"]);
+  if (members === undefined) return undefined;
+  const look = string(
+    members.look,
+    pointer(path, "look"),
+    errors,
+    looks,
+    `one of ${looks.join(", ")}`,
+  );
+  const at = pointer(path, "balls");
+  const items = array(members.balls, at, errors, 1, maxColors);
+  const balls: Balls[] = [];
+  for (const [i, item] of (items ?? []).entries()) {
+    const where = pointer(at, i);
+    const ball = object(item, where, errors, ["color", "count"]);
+    if (ball === undefined) continue;
+    const color = string(ball.color, pointer(where, "color"), errors, colors, colorMessage);
+    const count = integer(ball.count, pointer(where, "count"), errors, 1, maxCount);
+    if (color !== undefined && balls.some((other) => other.color === color)) {
+      errors.push({ path: pointer(where, "color"), message: "a colour no other balls have" });
+    } else if (color !== undefined && count !== undefined) {
+      balls.push({ color: color as Color, count });
+    }
+  }
+  if (errors.length === before && balls.reduce((sum, ball) => sum + ball.count, 0) > maxBalls) {
+    errors.push({ path: at, message: `at most ${maxBalls} balls in all` });
+  }
+  return errors.length > before || look === undefined ? undefined : { look: look as Look, balls };
+}
+
+function readOptions(value: unknown, errors: SceneError[]): Option[] | undefined {
+  const path = "/options";
+  const items = array(value, path, errors, minOptions, maxOptions);
+  if (items === undefined) return undefined;
+  const before = errors.length;
+  const options: Option[] = [];
+  for (const [i, item] of items.entries()) {
+    const at = pointer(path, i);
+    const members = object(item, at, errors, ["id", "label"]);
+    if (members === undefined) continue;
+    const id = members.id;
+    if (typeof id !== "string" || id.length > maxIdLength || !optionPattern.test(id)) {
+      errors.push({
+        path: pointer(at, "id"),
+        message: `an option's ID in kebab-case of 1 to ${maxIdLength} characters`,
+      });
+    } else if (options.some((other) => other.id === id)) {
+      errors.push({ path: pointer(at, "id"), message: "an option's ID of its own" });
+    }
+    const label = readLabel(members.label, pointer(at, "label"), errors);
+    if (typeof id === "string" && label !== undefined) options.push({ id, label });
+  }
+  return errors.length > before ? undefined : options;
+}
+
+/** What a tap plays, each named once; none where left out. */
+function readMoves(value: unknown, errors: SceneError[]): Set<MoveName> | undefined {
+  if (value === undefined) return new Set();
+  const path = "/moves";
+  const items = array(value, path, errors, 1, moveNames.length);
+  if (items === undefined) return undefined;
+  const before = errors.length;
+  const moves = new Set<MoveName>();
+  for (const [i, item] of items.entries()) {
+    const at = pointer(path, i);
+    const name = string(item, at, errors, moveNames, `one of ${moveNames.join(", ")}`);
+    if (name !== undefined && moves.has(name as MoveName)) {
+      errors.push({ path: at, message: "a move named once" });
+    } else if (name !== undefined) {
+      moves.add(name as MoveName);
+    }
+  }
+  return errors.length > before ? undefined : moves;
+}
+
+/** A colour the bag holds, by its name. */
+function bagColor(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  bag: readonly Balls[] | undefined,
+): Color | undefined {
+  const color = string(value, path, errors, colors, colorMessage);
+  if (color === undefined) return undefined;
+  if (bag !== undefined && !bag.some((ball) => ball.color === color)) {
+    errors.push({ path, message: "a colour of the bag" });
+    return undefined;
+  }
+  return color as Color;
+}
+
+/**
+ * What the child wants, the members of a goal: k with an optional of, or each alone, true or 1 to
+ * maxColors colours of the bag, each once.
+ */
+export function readWant(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  bag: readonly Balls[] | undefined,
+): Want | undefined {
+  const before = errors.length;
+  const members = object(value, path, errors, [], ["k", "of", "each"]);
+  if (members === undefined) return undefined;
+  if (Object.hasOwn(members, "each")) {
+    if (Object.hasOwn(members, "k") || Object.hasOwn(members, "of")) {
+      errors.push({ path, message: "each alone, or k with an optional of" });
+      return undefined;
+    }
+    const at = pointer(path, "each");
+    // With no bag read, every colour is none, which every table would hold: the bag's own errors
+    // refuse the scene.
+    if (members.each === true) {
+      return errors.length > before || bag === undefined
+        ? undefined
+        : { each: bag.map((ball) => ball.color) };
+    }
+    if (!Array.isArray(members.each)) {
+      errors.push({ path: at, message: "true, or a list of colours of the bag" });
+      return undefined;
+    }
+    const items = array(members.each, at, errors, 1, maxColors) ?? [];
+    const each: Color[] = [];
+    for (const [i, item] of items.entries()) {
+      const color = bagColor(item, pointer(at, i), errors, bag);
+      if (color !== undefined && each.includes(color)) {
+        errors.push({ path: pointer(at, i), message: "a colour named once" });
+      } else if (color !== undefined) {
+        each.push(color);
+      }
+    }
+    return errors.length > before ? undefined : { each };
+  }
+  if (!Object.hasOwn(members, "k")) {
+    errors.push({ path, message: "each alone, or k with an optional of" });
+    return undefined;
+  }
+  const k = integer(members.k, pointer(path, "k"), errors, 1, maxCount);
+  const of =
+    members.of === undefined ? null : bagColor(members.of, pointer(path, "of"), errors, bag);
+  return errors.length > before || k === undefined || of === undefined ? undefined : { k, of };
+}
+
+function readGoal(
+  value: unknown,
+  errors: SceneError[],
+  bag: readonly Balls[] | undefined,
+): Goal | undefined {
+  const path = "/goal";
+  const before = errors.length;
+  const members = object(value, path, errors, [], [...goalNames]);
+  if (members === undefined || errors.length > before) return undefined;
+  if (!Object.hasOwn(members, "unlucky")) {
+    errors.push({ path, message: "one goal, unlucky" });
+    return undefined;
+  }
+  const want = readWant(members.unlucky, pointer(path, "unlucky"), errors, bag);
+  return want === undefined ? undefined : { unlucky: want };
+}
+
+/**
+ * A scene of boxes as its schema has it, or every error it names. Beyond the schema it refuses a
+ * colour two balls of the bag have, more than maxBalls balls in all, a colour of a goal the bag
+ * lacks, two options of one ID, choose on a scene with no options, and unlucky on a scene that
+ * does not play out, whose table no tap fills.
+ */
+export function readScene(input: unknown): Read<Scene> {
+  const errors: SceneError[] = [];
+  if (!isObject(input)) return { ok: false, errors: [{ path: "", message: "an object" }] };
+  object(input, "", errors, ["bag"], ["options", "moves", "goal"]);
+  const bag = Object.hasOwn(input, "bag") ? readBag(input.bag, errors) : undefined;
+  const options = input.options === undefined ? null : readOptions(input.options, errors);
+  const moves = readMoves(input.moves, errors);
+  const goal = input.goal === undefined ? null : readGoal(input.goal, errors, bag?.balls);
+  if (moves?.has("choose") === true && input.options === undefined) {
+    errors.push({ path: "/moves", message: "choose only where the scene lays options" });
+  }
+  if (goal !== null && goal !== undefined && moves !== undefined && !moves.has("out")) {
+    errors.push({ path: "/goal/unlucky", message: "unlucky only where the scene plays out" });
+  }
+  if (
+    bag === undefined ||
+    options === undefined ||
+    moves === undefined ||
+    goal === undefined ||
+    errors.length > 0
+  ) {
+    return { ok: false, errors };
+  }
+  return {
+    ok: true,
+    scene: {
+      ...bag,
+      options,
+      out: moves.has("out"),
+      choose: moves.has("choose"),
+      goal,
+    },
+  };
+}

@@ -1,0 +1,48 @@
+{
+  "description": "A bag only to look at and mark with the pen: options and no move; a tap refused.",
+  "scene": {
+    "bag": {
+      "look": "jar",
+      "balls": [
+        {
+          "color": "pink",
+          "count": 12
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "pink"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

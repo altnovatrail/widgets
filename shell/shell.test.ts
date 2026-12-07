@@ -10,6 +10,8 @@ import { balance } from "../kinds/balance/index.ts";
 import { version as balanceVersion } from "../kinds/balance/schema.ts";
 import { bars } from "../kinds/bars/index.ts";
 import { version as barsVersion } from "../kinds/bars/schema.ts";
+import { boxes } from "../kinds/boxes/index.ts";
+import { version as boxesVersion } from "../kinds/boxes/schema.ts";
 import { cards } from "../kinds/cards/index.ts";
 import { version as cardsVersion } from "../kinds/cards/schema.ts";
 import { cells } from "../kinds/cells/index.ts";
@@ -1183,6 +1185,7 @@ describe("the seed", () => {
 const kinds: Readonly<Record<string, { rules: Kind<any, Json, Json>; version: string }>> = {
   balance: { rules: balance, version: balanceVersion },
   bars: { rules: bars, version: barsVersion },
+  boxes: { rules: boxes, version: boxesVersion },
   cards: { rules: cards, version: cardsVersion },
   cells: { rules: cells, version: registry.version },
   cycle: { rules: cycle, version: cycleVersion },

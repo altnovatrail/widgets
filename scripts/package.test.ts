@@ -32,6 +32,7 @@ describe("the manifest", () => {
       manifestProblems(manifest, [
         "balance",
         "bars",
+        "boxes",
         "cards",
         "cells",
         "cycle",
@@ -66,6 +67,7 @@ describe("the manifest", () => {
       manifestProblems(manifest, [
         "balance",
         "bars",
+        "boxes",
         "cards",
         "cells",
         "cycle",
@@ -359,6 +361,11 @@ describe("the consumer", () => {
       vectors: () => ["legs-and-ears-bikes-at-gate.json", "legs-and-ears-group-most-legs.json"],
     };
     expect(await consumerProblems(["bars"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give boxes, and prove its key of the unluckiest handful", async () => {
+    const two = { ...tree, vectors: () => ["boxes-unlucky-key.json", "boxes-unlucky-never.json"] };
+    expect(await consumerProblems(["boxes"], two)).toEqual([]);
   });
 
   test("the tree's entry points give cycle, and prove its keys of a time and of a clock", async () => {

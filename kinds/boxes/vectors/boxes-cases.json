@@ -1,0 +1,120 @@
+{
+  "description": "The moves and their refusals on a basket of the three colours the topic adds, with no options and no goal: a colour the bag lacks, none left of one, what is no move, a choice on a scene that plays none.",
+  "scene": {
+    "bag": {
+      "look": "basket",
+      "balls": [
+        {
+          "color": "brown",
+          "count": 1
+        },
+        {
+          "color": "black",
+          "count": 2
+        },
+        {
+          "color": "gray",
+          "count": 3
+        }
+      ]
+    },
+    "moves": ["out"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "brown"
+        },
+        "state": {
+          "out": {
+            "brown": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "brown"
+        },
+        "refused": "none-left"
+      },
+      {
+        "move": {
+          "out": "black"
+        },
+        "state": {
+          "out": {
+            "brown": 1,
+            "black": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "blue"
+        },
+        "refused": "no-colour"
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "refused": "no-colour"
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ],
+    [
+      {
+        "move": {
+          "out": 3
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "out": "gray",
+          "choose": "1"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "fly": "gray"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": "gray",
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "out": "gray"
+        },
+        "state": {
+          "out": {
+            "gray": 1
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -10,6 +10,7 @@ import { proofJson, prove } from "../cores/search.ts";
 import { conventions } from "../scripts/schema-conventions.ts";
 import { balance } from "./balance/index.ts";
 import { bars } from "./bars/index.ts";
+import { boxes } from "./boxes/index.ts";
 import { cards } from "./cards/index.ts";
 import { cells } from "./cells/index.ts";
 import { cycle } from "./cycle/index.ts";
@@ -24,6 +25,7 @@ import { tree } from "./tree/index.ts";
 const kinds: Readonly<Record<string, Kind<any, Json, Json>>> = {
   balance,
   bars,
+  boxes,
   cards,
   cells,
   cycle,

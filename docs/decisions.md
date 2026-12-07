@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R211.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R212.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4781,3 +4781,25 @@
 - a clock — a build and a device would part on the same game.
 
 — *Consequence:* `cores/games.ts`; `cores/games.test.ts`; `scripts/bag.ts`; `scripts/games.ts`; `scripts/games.test.ts`; `scripts/games.engines.test.ts`; `justfile`; `.claude/rules/cores.md`; `.claude/rules/typescript.md`; `docs/architecture.md`; `docs/measurements.md`; `docs/README.md`; each kind on the core.
+
+## The kind `boxes`
+
+**R211. The kind `boxes` is a bag of balls and a table with a box for each colour, read by `kinds/boxes/scene.ts` with no registry: `bag`, its `look`, `jar`, `box` or `basket`, and its `balls`, 1 to 3 colours each once, `{"color", "count"}`, 1 to 12 of a colour and at most 24 in all, a colour one of the line's eight or brown, black and gray, the kind's own list `colors`; `options`, 2 to 6 pills as `tree`'s; `moves`, `out` and `choose`, none where left out, `choose` only beside options; `goal`, at most one. `{"out": "red"}` takes a ball of the colour the child names to its box, refused `no-colour` or `none-left`; `{"choose": "7"}` chooses by the option's ID. The state has `out`, the counts out in the scene's order of colours, none out left out, where the scene plays `out`, and `chosen` where it plays `choose`. A goal's members are `{"k", "of"?}` or `{"each": true | [colours]}`, read by `readWant`; `{"unlucky": …}`, only where the scene plays `out`, is met where the table lacks what is wanted, its key the most balls out so, `max` of the core of enumeration. The parts are `bag`, `in-red`, `in-red.1`, `box-red`, `box-red.1` and `option-7`, by `parts`. The limits are `line`'s; the schema is 1.0, its key the search core's form. The topic's two tasks the brief does not name ask no goal of their own: two balls not the same colour, from a bag of two colours, is `each: true`; the most balls before two match is two of one colour, `k: 2`.**
+
+- **The member `color`.** The brief writes `colour`; every kind's schema names a colour `color`, so an author writes one word in every scene.
+- **Three colours in the kind.** Brown, black and gray are balls only; the line's list stays its own, so the line's schema and drawing take no colour its rows do not use, and the kind's list is the line's and the three, as `dots` derives its bands' colours from the line's.
+- **`unlucky` beside `out`.** Its key is a maximum over the states the taps reach: on a scene that plays no `out` only the start is reached and the key would be 0, so the kind refuses it, as `tree` refuses its grown tree where no tap grows. The bag's draw, which reaches the handful too, comes with the goal `sure`.
+- **The limits.** The brief's largest bag, three colours of eight, has 729 states; a choice among six options makes 5,103, past `line`'s limit of states, and such a scene does not decide; five options, 4,374, decide within half the work. No task or stage of the topic comes near it, and a limit of the kind's own would be measured for one corner.
+
+— *Why:* spec's brief of the lesson "Sure to get" sets out the bag, the table, the moves, the state, the parts and the goals; the draw against the child and `sure` stand on the core of games and come apart. The choice by the option's ID, and a state member only for what the scene plays, are `tree`'s, `bars`' and `cards`' forms, so the drawing maps a part to its option and a check compares no member no move changes. The unluckiest handful is a maximum of a state's balls out over the states that lack what is wanted: the core of enumeration reads it off the graph, so that the key of `sure`, on the core of games, is held to it plus one, the two cores checking each other. What a goal wants is one reader, so `sure` takes the same members.
+
+— *Rejected:*
+- `{"choose": "option-7"}`, by the part, as the brief writes — the other kinds choose by the ID;
+- `out` and `chosen` in every state, as the brief's example — members no move of the scene changes;
+- the member `colour` — one word for a colour across the kinds' schemas;
+- brown, black and gray added to the line's colours — the line's schema and drawing would take colours none of its tasks asks;
+- `unlucky` read off the scene by arithmetic, the key `value` — the brief asks the core of enumeration, so the two cores hold each other;
+- a goal of its own for two different colours, k colours of any — no task asks it of a bag of three colours;
+- a limit of states of the kind's own, 6,000 — measured work for a corner no task reaches.
+
+— *Consequence:* `kinds/boxes/`; `kinds/vectors.test.ts`; `package.json`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `shell/shell.test.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.

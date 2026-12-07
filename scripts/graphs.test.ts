@@ -156,6 +156,7 @@ describe("the page", () => {
       "@altnovatrail/widgets/cores/random": "/lib/cores/random.js",
       "@altnovatrail/widgets/kinds/balance": "/lib/kinds/balance/index.js",
       "@altnovatrail/widgets/kinds/bars": "/lib/kinds/bars/index.js",
+      "@altnovatrail/widgets/kinds/boxes": "/lib/kinds/boxes/index.js",
       "@altnovatrail/widgets/kinds/cards": "/lib/kinds/cards/index.js",
       "@altnovatrail/widgets/kinds/cells": "/lib/kinds/cells/index.js",
       "@altnovatrail/widgets/kinds/cycle": "/lib/kinds/cycle/index.js",

@@ -52,6 +52,13 @@
     "./kinds/bars/bars.schema.json": "./kinds/bars/bars.schema.json",
     "./kinds/bars/bars.handles.json": "./kinds/bars/bars.handles.json",
     "./kinds/bars/vectors/*": "./kinds/bars/vectors/*",
+    "./kinds/boxes": {
+      "types": "./lib/kinds/boxes/index.d.ts",
+      "default": "./lib/kinds/boxes/index.js"
+    },
+    "./kinds/boxes/boxes.schema.json": "./kinds/boxes/boxes.schema.json",
+    "./kinds/boxes/boxes.handles.json": "./kinds/boxes/boxes.handles.json",
+    "./kinds/boxes/vectors/*": "./kinds/boxes/vectors/*",
     "./kinds/cards": {
       "types": "./lib/kinds/cards/index.d.ts",
       "default": "./lib/kinds/cards/index.js"
