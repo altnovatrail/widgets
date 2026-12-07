@@ -190,7 +190,7 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 | [ ] | T237 | `cycle`: панель страницы и полосы — `hop` по датам, «+7» рядом ниже, телефон, движки | Claude | да | T234, T236 |
 | [ ] | T238 | `cycle`: ручки, показы и урок `calendar` на тестовом хосте | Claude | да | T232, T237 |
 | [x] | T239 | Переход на spec v0.30.0 | Claude | — | — |
-| [ ] | T240 | `bars` в слое: вещи с частями, группы, `choose`, цели `parts` и `most-parts` | Claude | да | T79 |
+| [x] | T240 | `bars` в слое: вещи с частями, группы, `choose`, цели `parts` и `most-parts` | Claude | да | T79 |
 | [ ] | T241 | `bars` в слое: полоса целого, забор, `add`, цель `reach` — урок `legs-and-ears` | Claude | да | T240 |
 | [ ] | T242 | `bars` в слое: головы за забором, `grow`, цель `heads` — Развилка `legs-and-ears` | Claude | да | T241 |
 | [ ] | T243 | `bars` в слое: ряды один к одному, цели `difference`, `most`, `fewest` | Claude | да | T240 |
@@ -299,17 +299,6 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Как проверить:** как T232, с `template/cycle-calendar.engines.test.ts`.
 - **Мой шаг:** пройти урок на странице автора, шаг 4 Ключа обоими путями и Развилку — и на телефоне.
 - **Разделы:** бриф `calendar`; docs/architecture.md 3.79, 3.83; разделы T232, T234, T237; R157, R161; Д62; В52, В55; `.claude/rules/template.md`.
-
-#### T240. `bars` в слое: вещи с частями, группы, `choose`, цели `parts` и `most-parts`
-
-- **Цель:** новый вид `bars` в слое, режим частей: вещи с частями в группах, счёт частей, группа, где их больше.
-- **Дробление T107 и T108 (2026-12-07):** по брифам `legs-and-ears` и `compare-groups` на spec v0.30.0, 41 задача; слой — по тому, на чём стоит ответ, как `dots`: части (T240), `reach` (T241), головы (T242), ряды (T243), `move` и `same` (T244). Рисунок дробится сразу — брифы на теге, — цепочкой на режим, как `cycle`: картинки (T245), части (T246–T248), ряды (T249–T251); части рисуются, пока строится слой рядов. Прыгуна в темах нет: он — `line`, `kinds/line/jump.ts`. Связь брифа `compare-groups` читает `canvas`. Новое — разделами в конце docs/architecture.md; `layer.md` (4,9 из 6 КБ), `drawing.md` (5,6), `template.md` (4,9) не растить.
-- **Сделать:** `kinds/bars/`, сцена без реестра, по брифу `legs-and-ears`, «The scene», «The parts», «Moves», «The goals»: `things` — `picture`, `parts` 1–4, `part`; `groups` — `id`, `holder`, `label`, `items`; `options`; `choose`, состояние брифа; цели `parts {of?, in?}`, `most-parts`, ничья — отказ; схема 1.0; пакет; векторы — 7 задач (ссылка — в описании эпика) `legs-and-ears-…`: `bikes-at-gate`, `cows-in-field`, `rabbit-ears`, `ducks-and-cats-path`, `wheels-at-car-park`, `farm-four-friends`, `group-most-legs`; отказы; раздел вида; запись R.
-- **Решить при планировании:** `picture` — фигуры вида, как в брифе, или набор `line`, нужный `compare-groups` (рекомендация); держатели обеих тем — одним списком схемы 1.0; выбор `of`, `in` — одной формой с `difference` T243.
-- **Как проверить:** `just ci-lint`; тесты Node `kinds/bars/`; ключи задач модуля; `just build`, `scripts/package.test.ts`, `scripts/graphs.test.ts`; `docs-check-repo`.
-- **Разделы:** бриф `legs-and-ears`; docs/architecture.md 3.3; R26, R48, R56; `.claude/rules/layer.md`.
-- **Выяснилось при планировании (решено исполнителем; запись R183):** набор `line`; держатели — один список; выборка `{of?, in?}`; В72.
-- **Сделано (2026-12-07):** `kinds/bars/`, 17 векторов; `e6`; ci-lint, Node, пакет, docs-check, ревью; `just ci` — после слияния.
 
 #### T241. `bars` в слое: полоса целого, забор, `add`, цель `reach` — урок `legs-and-ears`
 
