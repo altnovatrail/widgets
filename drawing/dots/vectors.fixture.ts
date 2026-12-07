@@ -1,12 +1,12 @@
 // What the Node tests of the drawing of dots share: the scene vectors of lines and of squared
-// paper the kind reads, a scene by its vector's name, a scene of the tests' own, the widths a panel
-// is tried at, and what the test host's reading asks of every part's outline.
+// paper the kind reads, a scene, read and as JSON, by its vector's name, a scene of the tests' own, the
+// widths a panel is tried at, and what the test host's reading asks of every part's outline.
 import { expect } from "vitest";
 import { dots } from "../../kinds/dots/index.ts";
 import type { Scene } from "../../kinds/dots/kind.ts";
 import { outlineProblems } from "../../template/outline.ts";
 import type { StagePart } from "../panel.ts";
-import { namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
+import { jsonIn, namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
 
 /** The widths every vector is laid at: the phone's panel, a phone's whole width and the test host's. */
 export const WIDTHS = [PANEL, 390, 640] as const;
@@ -20,6 +20,9 @@ export const vectors = vectorsOf(folder, dots).filter(
 
 /** The scene of a vector, by its file's name without the extension. */
 export const named = (file: string): Scene => namedIn(vectors, file);
+
+/** A vector's scene as JSON, as its file holds it, by the file's name without the extension. */
+export const jsonOf = (file: string): Record<string, unknown> => jsonIn(folder, file);
 
 /** A scene of the tests' own, read by the kind. */
 export const sceneOf = (input: unknown): Scene => readBy(dots, input);

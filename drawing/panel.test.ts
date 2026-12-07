@@ -1,8 +1,50 @@
-// What every panel of one SVG works out alike: the keys' cursor, what a screen reader is told of
-// the part it reaches, the showings kept by the version they were made at, and a mark kept within
-// the panel.
+// What every panel of one SVG works out alike: the target a touch taps, the keys' cursor, what a
+// screen reader is told of the part it reaches, the showings kept by the version they were made at,
+// and a mark kept within the panel.
 import { describe, expect, test } from "vitest";
-import { cursorSaid, cursorStep, inPanel, type Kept, keptAt, keptWith } from "./panel.ts";
+import {
+  cursorSaid,
+  cursorStep,
+  inBox,
+  inPanel,
+  type Kept,
+  keptAt,
+  keptWith,
+  tappedOn,
+} from "./panel.ts";
+
+describe("a touch", () => {
+  const box = { x: 10, y: 10, width: 20, height: 20 };
+  const targets = [
+    { id: "a", box },
+    { id: "b", box: { x: 40, y: 10, width: 20, height: 20 } },
+  ];
+  const holds = (t: (typeof targets)[number], p: { x: number; y: number }) => inBox(p, t.box);
+
+  test("lies in a box on its edges and within, and not past them", () => {
+    expect(inBox({ x: 10, y: 30 }, box)).toBe(true);
+    expect(inBox({ x: 20, y: 20 }, box)).toBe(true);
+    expect(inBox({ x: 9.9, y: 20 }, box)).toBe(false);
+    expect(inBox({ x: 20, y: 30.1 }, box)).toBe(false);
+  });
+
+  test("taps the target it was pressed and lifted on, and none it began or ended off", () => {
+    expect(tappedOn(targets, { x: 12, y: 12 }, { x: 28, y: 28 }, holds)?.id).toBe("a");
+    expect(tappedOn(targets, { x: 45, y: 20 }, { x: 50, y: 20 }, holds)?.id).toBe("b");
+    expect(tappedOn(targets, { x: 12, y: 12 }, { x: 50, y: 20 }, holds)).toBeUndefined();
+    expect(tappedOn(targets, { x: 0, y: 0 }, { x: 20, y: 20 }, holds)).toBeUndefined();
+    expect(tappedOn(targets, { x: 20, y: 20 }, { x: 35, y: 20 }, holds)).toBeUndefined();
+  });
+
+  test("taps the target it began on where it is lifted on the edge two share", () => {
+    const side = [
+      { id: "a", box },
+      { id: "b", box: { x: 30, y: 10, width: 20, height: 20 } },
+    ];
+    expect(tappedOn(side, { x: 40, y: 20 }, { x: 30, y: 20 }, holds)?.id).toBe("b");
+    expect(tappedOn(side, { x: 20, y: 20 }, { x: 30, y: 20 }, holds)?.id).toBe("a");
+  });
+});
 
 describe("the keys' cursor", () => {
   test("moves along what a tap acts on, stopping at its ends", () => {

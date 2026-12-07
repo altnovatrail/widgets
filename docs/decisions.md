@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R171.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R172.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -3921,3 +3921,28 @@
 - the peg drawn only where the scene plays `hop` — the key's steps of the pen would lose where Pip stands.
 
 — *Consequence:* `drawing/cycle/wheel.ts`; `drawing/cycle/wheelShowing.ts`; `drawing/cycle/text.ts`; `drawing/cycle/wheel.test.ts`; `drawing/cycle/wheelShowing.test.ts`; `drawing/cycle/vectors.fixture.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The panel of `dots` in the widget's document
+
+**R171. The panel of `dots` that lays a drawing of lines or of squared paper is one panel's drawing, `drawing/dots/dotsDrawing.ts`, on `PanelDrawing`; what a touch means is `drawing/dots/gesture.ts`, its marks `drawing/dots/marks.ts`. Each target is one tap and one move — a piece, anywhere in its shape, `pick`; a number of Pip's box `choose`; the empty copy `keep`; a copy `drop` — and the panel holds nothing chosen. A refusal of the copies is said on a line under the panel, whose room stays while the scene keeps copies. The panel is laid at the height its state's copies take. The bundle `dots.html` comes in a release; a scene of bands, of sticks or of digits waits for its own panel by `UNDRAWN_SCENE`, and the moves for their handles by `UNHANDLED`, of `drawing/dots/sample.ts`.**
+
+- **The touch.** A tap is a touch that began and ended on one target, `tappedOn` of `drawing/panel.ts`; only a tap moves the keys' cursor. A piece holds a touch within its shape, any other target within its box.
+- **The keys** walk the targets top to bottom: the pieces where a finger taps them, the numbers where the scene plays `choose`, the empty copy and the copies in their order; where a move takes a target away, `PanelDrawing` keeps the cursor on the last one left. A screen reader hears the part after a tap as it stands, and the line of copies after a copy kept or let go.
+- **The marks.** The number chosen lies within its cell; what points at a part runs along a piece's shape and a stretch's band, 2 CSS px round any other part; the cursor on a piece stands within the square it is tapped in.
+- **The height.** `sized` of `drawing/dots/showing.ts` gives the layout the height of the state's lines of copies, and the height a state asks is the foot of its last line of copies and the room under it, so a layout grown already gives the same.
+
+— *Why:* The brief's moves are one tap each, and step 4 shades pieces — a state — before the tap on the empty copy keeps them; with nothing chosen by the panel alone, a lesson's step that lays the state that stood leaves no choice of the step before, and a drag cannot leave the cursor where no ring stands. The boxes of a triangle's pieces overlap, so a tap read against a box would shade the neighbour where the finger rests in it; the square a piece holds is where the cursor and the tests take it, never the only place it is tapped. The copies are the one tap the rules refuse, and a refusal a child cannot see reads as a panel that took nothing, so the words stand under the panel; a line that came and went would change the panel's height under the finger. The panel's touch, camera and size all read the layout's width and height, so one layout with the state's height keeps them in step, where a height of the state's beside the layout would be read by some and missed by others.
+
+— *Rejected:*
+- a piece tapped in its square alone — a finger on a corner of a large piece would tap nothing;
+- a piece tapped by its box — the boxes overlap, and a tap would shade the piece beside;
+- the pieces chosen by the panel and kept as a copy by a second tap — the brief keeps the pieces shaded in the state, which a step compares, and a choice of the panel's would outlive a lesson's step;
+- a refusal said to a screen reader alone — the child sees no answer to the tap;
+- a refusal written in the SVG over the copies — it would cover a copy or need room the brief does not size;
+- a line that shows only while it speaks — the panel would grow and shrink under the finger;
+- the layout of the scene alone, with one line of copies — a second line would lie past the SVG;
+- a height of the state's asked of `PanelDrawing` beside the layout — its fit, its camera and its touch read the layout's size, and each would need it;
+- the handles of the four moves now — they are the kind's handles' own, with the showings, and the tutor makes no move until then;
+- the hit and the tap of `logic` copied — the second panel that needs them takes them from `drawing/panel.ts`.
+
+— *Consequence:* `drawing/dots/dotsDrawing.ts`; `drawing/dots/gesture.ts`; `drawing/dots/gesture.test.ts`; `drawing/dots/marks.ts`; `drawing/dots/marks.test.ts`; `drawing/dots/showing.ts`; `drawing/dots/showing.test.ts`; `drawing/dots/text.ts`; `drawing/dots/style.css`; `drawing/dots/main.ts`; `drawing/dots/widget.ts`; `drawing/dots/widget.test.ts`; `drawing/dots/sample.ts`; `drawing/dots/sample.test.ts`; `drawing/dots/play.engines.ts`; `drawing/dots/engines.test.ts`; `drawing/dots/vectors-1.engines.test.ts`; `drawing/dots/vectors-2.engines.test.ts`; `drawing/dots/vectors.fixture.ts`; `drawing/panel.ts`; `drawing/panel.test.ts`; `drawing/panelDrawing.ts`; `scripts/bundle.test.ts`; `scripts/release.test.ts`; `.claude/rules/drawing.md`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.

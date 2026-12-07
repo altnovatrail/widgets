@@ -1,7 +1,7 @@
 // What a state of a scene of lines shows on the panel of dots, worked out with no DOM and moving
 // no part of the drawing: the pieces shaded, each its shape filled under the lines; the line of
-// copies kept, with the height the panel then asks; and every part with what it shows — a piece
-// shaded, the number of Pip's box chosen, how many copies are kept.
+// copies kept, with the height the panel then asks, and the layout grown to it; and every part
+// with what it shows — a piece shaded, the number of Pip's box chosen, how many copies are kept.
 
 import { type Copy, copiesPart } from "../../kinds/dots/copies.js";
 import { chosenOf, keptOf, pickedOf, type Scene, type State } from "../../kinds/dots/kind.js";
@@ -9,7 +9,7 @@ import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import { type Drawn, path } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { type CopiesLaid, copiesLaid } from "./copies.js";
-import { type Layout, panelParts, pathOf } from "./layout.js";
+import { type Layout, panelParts, pathOf, SIZES } from "./layout.js";
 import { copyLabel, keptLook, type Language, said } from "./text.js";
 
 /** What a state holds, as the kind reads it: what is no piece, no copy and no number counts as none. */
@@ -30,7 +30,11 @@ export interface StateLaid {
   readonly shaded: readonly Drawn[];
   /** The line of copies; null where the scene keeps none. */
   readonly copies: CopiesLaid | null;
-  /** The height the panel asks: the layout's, and a line more for each line of copies past the first. */
+  /**
+   * The height the panel asks: the layout's, or, where the scene keeps copies, which lie last, to
+   * the foot of their last line and the room under it; so a layout grown to a state's copies gives
+   * the same.
+   */
   readonly height: number;
 }
 
@@ -42,8 +46,17 @@ export function stateLaid(l: Layout, held: Held): StateLaid {
       .filter((piece) => held.picked.includes(piece.number))
       .map((piece) => path("shaded", pathOf(piece.shape, true))),
     copies,
-    height: l.height + (copies?.grows ?? 0),
+    height: copies === null ? l.height : copies.box.y + copies.box.height + SIZES[l.device].top,
   };
+}
+
+/**
+ * The layout grown, or shrunk back, to the height a state's copies take; the same layout where its
+ * height is that already, so a state that keeps the line's count lays the panel as it stood.
+ */
+export function sized(l: Layout, scene: Scene, state: State): Layout {
+  const { height } = stateLaid(l, heldOf(scene, state));
+  return height === l.height ? l : { ...l, height };
 }
 
 /**

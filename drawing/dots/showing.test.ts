@@ -1,11 +1,11 @@
 // What a state shows on the panel of dots: the pieces shaded, the copies kept with the height the
-// panel then asks, each part's look in both languages; a state from outside read as the kind reads
+// panel then asks and the layout grown to it, each part's look in both languages; a state from outside read as the kind reads
 // it; and, on every scene vector of lines and paper and every state its sequences reach, every
 // part within the panel at the height asked, each ID once, each outline the protocol's.
 import { describe, expect, test } from "vitest";
 import type { State } from "../../kinds/dots/kind.ts";
 import { layout } from "./layout.ts";
-import { heldOf, shownParts, stateLaid } from "./showing.ts";
+import { heldOf, shownParts, sized, stateLaid } from "./showing.ts";
 import { expectOutlines, named, PANEL, vectors, WIDTHS, within } from "./vectors.fixture.ts";
 
 describe("the lesson's key with its copies", () => {
@@ -63,6 +63,20 @@ describe("the lesson's key with its copies", () => {
       ["copy:1.2.3", "Copy: pieces 1, 2, 3", ""],
     ]);
     expect(parts.find((part) => part.id === "copies")?.box).toEqual(laid.copies?.box);
+  });
+
+  test("grows the layout to the height its copies take, and back, laid on the grown one alike", () => {
+    const six = { picked: [], kept: [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]], chosen: null };
+    const none = { picked: [], kept: [], chosen: null };
+    expect(sized(l, scene, none)).toBe(l);
+    const grown = sized(l, scene, six);
+    expect(grown).toEqual({ ...l, height: l.height + 40 });
+    expect(sized(grown, scene, six)).toBe(grown);
+    expect(stateLaid(grown, heldOf(scene, six)).height).toBe(grown.height);
+    expect(sized(grown, scene, none).height).toBe(l.height);
+    const drawing = named("dots-lesson-key");
+    const bare = layout(drawing, PANEL);
+    expect(sized(bare, drawing, { picked: [1], chosen: null })).toBe(bare);
   });
 
   test("says it in Russian", () => {

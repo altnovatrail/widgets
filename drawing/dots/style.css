@@ -1,0 +1,209 @@
+/* The panel of dots: the lines of a drawing, 2 CSS px in the ink, with no frame, no dot and no
+   letter; a piece shaded on a tint under them; the hairlines and caption of Pip's box; the line of
+   copies, each a small drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded
+   as the drawing's are; the marks over them — the number of Pip's box chosen, a lesson's parts and
+   its next tap, the tutor's highlights and the keys' cursor —; the line under the panel that says
+   why a tap was refused; and the skeleton the document shows before its first frame. A number of
+   the box is painted by the shared look of a thing, in the light theme and the dark one, which
+   init and settings choose by data-theme on the root; the look of a thing reads the surface, the
+   track and the violet here beside the ink. No font is fetched: the system's own faces serve. */
+@import "../things.css";
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --muted: #5d6862;
+  --hair: #dadfd6;
+  --track: #8a948e;
+  --frame: #8a948e;
+  --shade: rgba(0, 113, 227, 0.22);
+  --violet: #6844d4;
+  --blue: #0071e3;
+  --red: #d23f2a;
+  --amber: #d9881a;
+  --green: #1d7a52;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --muted: #a2ada7;
+  --hair: #2d3531;
+  --track: #7d8882;
+  --frame: #7d8882;
+  --shade: rgba(79, 155, 255, 0.3);
+  --violet: #a98cff;
+  --blue: #4f9bff;
+  --red: #ff7a5f;
+  --amber: #ffb04a;
+  --green: #3fae7a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* Before init the theme is unknown, so the host's page shows through. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms; the
+   keys' cursor is its own mark, so the panel shows no outline of focus, a click's either, which
+   Chromium draws round an SVG it focuses by the pointer. */
+.dots {
+  display: block;
+}
+.dots svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.dots svg:focus {
+  outline: none;
+}
+/* The drawing: each line one stroke through its points, its joins round; a piece shaded under it. */
+.line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.shaded,
+.copy-shade {
+  fill: var(--shade);
+}
+.hair {
+  fill: var(--hair);
+}
+.caption {
+  fill: var(--muted);
+  font-weight: 600;
+}
+/* A copy: the drawing small in its frame; the empty copy, which a tap keeps the pieces shaded on,
+   framed in dashes. */
+.copy {
+  fill: var(--surface);
+  stroke: var(--frame);
+  stroke-width: 1.5px;
+}
+.copy.empty {
+  stroke-dasharray: 4 3;
+}
+.copy-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The marks on a part: the number of Pip's box chosen ringed in blue within its cell; what points
+   at the part — a lesson's mark, its next tap, the tutor's highlight —, along a piece's shape, a
+   stretch's band or round any other part, told apart by colour and dashes, the highlight's shifted
+   into the gaps of the lesson's; and the keys' cursor, within the square a piece is tapped in. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.mark.chosen {
+  stroke: var(--blue);
+  stroke-width: 3;
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+  stroke-dashoffset: 5;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+/* Why the rules refused a tap, under the panel, in a line whose room stays while nothing is said. */
+.bar-said {
+  min-height: 1.6em;
+  margin: 0;
+  padding: 0 12px 6px;
+  color: var(--red);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.bar-said[hidden] {
+  display: none;
+}
+/* What the panel says to a screen reader alone. */
+.status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* What the document shows before the first frame is laid: shapes that suit either theme. */
+.skeleton {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  row-gap: 12px;
+  padding: 12px;
+  height: 100vh;
+}
+.skeleton .bar-shape,
+.skeleton .sheet-shape {
+  background: var(--skeleton);
+  border-radius: 12px;
+}
+.skeleton .bar-shape {
+  width: 35%;
+}
+.skeleton .sheet-shape {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
+}

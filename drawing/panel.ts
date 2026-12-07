@@ -1,6 +1,6 @@
 // What every kind that lays its panel as one SVG works out alike, with no DOM: a part as the panel
-// reports it, the keys' cursor over the parts a tap acts on and what a screen reader is told of the
-// part it reaches, the showings a kind reads off its scene kept by the version they were made at,
+// reports it, the target a touch taps, the keys' cursor over the parts a tap acts on and what a
+// screen reader is told of the part it reaches, the showings a kind reads off its scene kept by the version they were made at,
 // and a mark's rectangle kept within the panel. The module with the document, panelDrawing.ts,
 // plays them.
 import type { Box, Point } from "./frame.js";
@@ -28,6 +28,24 @@ export function cursorStep(count: number, focus: number, key: string): number | 
   if (key === "Home") return 0;
   if (key === "End") return count - 1;
   return undefined;
+}
+
+/** Whether a point of the stage lies in a box, its edges too. */
+export const inBox = (p: Point, b: Box): boolean =>
+  p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
+
+/**
+ * The target a touch taps, pressed at one point of the stage and lifted at another: the first that
+ * holds both, so a touch lifted on the edge two targets share taps the one it began on; none where
+ * no target holds both, as a drag across the panel taps nothing.
+ */
+export function tappedOn<T>(
+  targets: readonly T[],
+  from: Point,
+  to: Point,
+  holds: (target: T, p: Point) => boolean,
+): T | undefined {
+  return targets.find((t) => holds(t, to) && holds(t, from));
 }
 
 /** What a screen reader is told of the part the keys' cursor reaches: its label, and its look. */

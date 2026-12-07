@@ -344,6 +344,8 @@ export abstract class PanelDrawing<
     if (this.#left.signal.aborted) return;
     const reach = this.reach(view, l);
     const taps = reach.length > 0;
+    // A move may take a target away, as a copy let go does: the cursor stays on the last one left.
+    this.#focus = Math.max(0, Math.min(this.#focus, reach.length - 1));
     const cursor = this.doc.activeElement === svg && taps ? reach[this.#focus] : undefined;
     const laid = this.draw(view, l, cursor);
     svg.setAttribute("role", taps ? "application" : "img");

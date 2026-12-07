@@ -285,6 +285,8 @@ A task starts with «Выполни задачу T01 из RUN.md» in a new sess
 - **Сделать:** `dotsDrawing.ts` на `PanelDrawing`, `widget.ts`, `main.ts`, `style.css` — контур фокуса снят и с `svg:focus` (Д58 не повторять); касания: кусок — `pick`, число — `choose`, пустая копия — `keep`, копия — `drop`; отказы — на полосе; курсор клавиш; части с `outline`; телефон; бандл в выпуске; `sample.ts`: сцены резинок, палочек и цифр — в `UNDRAWN_SCENE`, ходы без ручки — в `UNHANDLED`, до своих задач; движки, доли векторов по весу; общее с другими панелями — в `drawing/panel.ts` и `drawing/play.engines.ts`; раздел; запись R.
 - **Как проверить:** `just ci-lint`; `just build`, `scripts/bundle.test.ts`, `scripts/release.test.ts`; тесты в Node; файлы движков `drawing/dots/` и `template/engines.test.ts` в трёх движках: каждый вектор линий и бумаги касанием до его состояния, цель касания 24 CSS px и больше; `just look` в обеих темах и на `--phone` — `dots-lesson-riddle`, `dots-lesson-key-copies`, `figure-counting-two-lines-cross`; `docs-check-repo`.
 - **Разделы:** бриф `figure-counting`; раздел T221; R116, R142, R144, R155; Д58; `.claude/rules/drawing.md`, `engines.md`.
+- **Выяснилось при планировании (решено исполнителем; запись R171):** касание — один ход, своего выбора панель не держит; кусок берёт касание всей фигурой; отказы копий — строкой под панелью (В63); высота растёт по строкам копий; резинки, палочки, цифры — в `UNDRAWN_SCENE`, ходы — в `UNHANDLED` до T224.
+- **Сделано (2026-12-07):** панель линий и бумаги `dots`, бандл в выпуске; ветка `e6`; `just ci-lint`, тесты Node, движки `drawing/dots/` и `dots` в `template/`, `docs-check-repo`; полный `just ci` — на `e6`.
 
 #### T223. `dots`: панель резинок — колышки, резинки, что кладёт `check`, телефон, движки
 

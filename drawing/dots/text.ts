@@ -1,8 +1,9 @@
 // The words of the panel of dots in the interface language: the parts' labels for a screen reader
 // and the log of calls — a piece by its number, a point by its name, a stretch of a line by its two
 // points, Pip's box and its numbers, the line of copies, its empty copy and a copy by its pieces —
-// and what a part shows of the state. A point's name is said as the scene gives it. A language it
-// lacks falls back to English.
+// and what a part shows of the state —; the panel's name and its keys; and what it says of a tap
+// the rules refuse. A point's name is said as the scene gives it. A language it lacks falls back
+// to English.
 
 import type { Copy } from "../../kinds/dots/copies.js";
 import type { Language } from "../line/text.js";
@@ -23,6 +24,11 @@ const words = {
     shaded: "shaded",
     chosen: "chosen",
     kept: "kept",
+    panel: "Figures in a drawing.",
+    keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
+    nonePicked: "Shade the pieces of a figure first, then tap the empty copy.",
+    keptAlready: "That copy is kept already.",
+    refused: "That tap is not allowed.",
   },
   ru: {
     piece: "Кусок",
@@ -37,8 +43,23 @@ const words = {
     shaded: "закрашен",
     chosen: "выбрано",
     kept: "сохранено",
+    panel: "Фигуры на рисунке.",
+    keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
+    nonePicked: "Сначала закрась куски фигуры, потом коснись пустой копии.",
+    keptAlready: "Такая копия уже есть.",
+    refused: "Так коснуться нельзя.",
   },
 } as const;
+
+/**
+ * What the panel says of a tap the rules refused, by their short code: a copy kept of no piece
+ * shaded, or of pieces kept already; any other in general words.
+ */
+export function refusal(reason: string, lang: Language): string {
+  const w = words[lang];
+  if (reason === "none-picked") return w.nonePicked;
+  return reason === "kept" ? w.keptAlready : w.refused;
+}
 
 /** The panel's words that are no part's label, in a language. */
 export const said = (lang: Language) => words[lang];
