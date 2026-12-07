@@ -200,8 +200,8 @@ body {
   stroke-width: 3px;
 }
 /* The solver's showings, in its green: a thing of the answer faded, its picture and its strip; the
-   running count at a thing's corner in a badge, the count in steps under a cell; a part of the
-   answer ringed. */
+   running count at a thing's corner in a badge, the count in steps under a cell; a line between a
+   thing and its pair; a part of the answer and a thing left over ringed. */
 .faded {
   opacity: 0.4;
 }
@@ -215,7 +215,14 @@ body {
   fill: var(--green);
   font-weight: 700;
 }
-.mark.answer {
+.shown-pair {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+.mark.answer,
+.mark.over {
   stroke: var(--green);
 }
 /* The marks on a part: what points at the part — a lesson's mark, its next tap, the tutor's

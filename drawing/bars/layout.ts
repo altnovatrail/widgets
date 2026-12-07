@@ -200,6 +200,10 @@ export interface Spare {
   readonly count: number;
 }
 
+/** How many slots past its things a group keeps for the spares given. */
+export const spareIn = (spares: readonly Spare[], group: string): number =>
+  spares.reduce((sum, spare) => sum + (spare.group === group ? spare.count : 0), 0);
+
 /** A cell of the bar, by its number from 1; past the bar's end where the things make more. */
 export interface LaidCell {
   readonly n: number;
@@ -568,7 +572,7 @@ export function layout(
   scene: Scene,
   width: number,
   counts: Counts,
-  spare: Spare | null = null,
+  spares: readonly Spare[] = [],
 ): Layout {
   const on = device(width);
   const s = SIZES[on];
@@ -581,7 +585,7 @@ export function layout(
   const pitch = Math.min(s.pitch, room);
   const planned = scene.groups.map((group, i): Planned => {
     const things = stood.filter((t) => t.group === group.id);
-    const more = spare?.group === group.id ? spare.count : 0;
+    const more = spareIn(spares, group.id);
     const slots = Math.max(group.room, things.length + more, 1);
     const cols = Math.min(slots, perLine);
     const buttons = buttonsOf(scene, group);

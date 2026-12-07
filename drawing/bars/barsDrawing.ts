@@ -54,8 +54,8 @@ export class BarsDrawing extends ShowingPanelDrawing<
   // answer's faded things while they stand.
   protected laidOut(scene: Scene, width: number): Layout {
     const view = this.view;
-    const spare = view === undefined ? null : spareOf(this.showing(view));
-    return panelLayout(scene, width, countsOf(scene, view?.state ?? {}), spare);
+    const spares = view === undefined ? [] : spareOf(this.showing(view));
+    return panelLayout(scene, width, countsOf(scene, view?.state ?? {}), spares);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {

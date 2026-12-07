@@ -109,13 +109,12 @@ describe("what a vector draws", () => {
 });
 
 describe("what waits for its own task", () => {
-  test("is the move between rows, which a tap plays and no handle makes yet", () => {
+  test("is nothing: every move a tap plays has its handle", () => {
     const file = JSON.parse(
       readFileSync(new URL("../../kinds/bars/bars.handles.json", import.meta.url), "utf8"),
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
-    expect(UNHANDLED).toEqual(["move"]);
-    for (const move of ["add", "grow", "choose"]) expect(names, move).toContain(move);
-    for (const move of UNHANDLED) expect(names, move).not.toContain(move);
+    expect(UNHANDLED).toEqual([]);
+    for (const move of ["add", "grow", "move", "choose"]) expect(names, move).toContain(move);
   });
 });

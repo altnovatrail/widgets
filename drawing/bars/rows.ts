@@ -28,6 +28,7 @@ import {
   pictureFigure,
   SIZES,
   type Spare,
+  spareIn,
   targetsOf,
 } from "./layout.js";
 
@@ -179,8 +180,16 @@ interface Row {
   readonly span: number | null;
 }
 
-/** A row for each group, its things as they stand, each place a thing left, its room kept. */
-function groupRows(scene: Scene, counts: Counts, stood: readonly Standing[]): Row[] {
+/**
+ * A row for each group, its things as they stand, each place a thing left, its room kept, and the
+ * slots past them it keeps for the solver's faded things.
+ */
+function groupRows(
+  scene: Scene,
+  counts: Counts,
+  stood: readonly Standing[],
+  spares: readonly Spare[],
+): Row[] {
   return scene.groups.map((group) => {
     const things = stood.filter((st) => st.group === group.id);
     const left = leftOf(scene, counts, group.id);
@@ -189,7 +198,12 @@ function groupRows(scene: Scene, counts: Counts, stood: readonly Standing[]): Ro
       holder: group.holder,
       label: group.label,
       things,
-      places: Math.max(group.room, givenTotal(group), things.length + left, 1),
+      places: Math.max(
+        group.room,
+        givenTotal(group),
+        things.length + left + spareIn(spares, group.id),
+        1,
+      ),
       left,
       span: scene.rows === "spread" && group.span !== null ? group.span.num / group.span.den : null,
     };
@@ -376,15 +390,21 @@ const keepsButtons = (scene: Scene): boolean =>
 
 /**
  * The panel laid for a scene of the mode of rows at a width and the counts of a state: the rows top
- * down, a line of buttons under them where kept, and the options.
+ * down, a line of buttons under them where kept, and the options; a row of a group keeps slots past
+ * its things and the places they left for the solver's faded things, its spares.
  */
-export function rowsLayout(scene: Scene, width: number, counts: Counts): Layout {
+export function rowsLayout(
+  scene: Scene,
+  width: number,
+  counts: Counts,
+  spares: readonly Spare[] = [],
+): Layout {
   const g = gridOf(width);
   const { s, on } = g;
   const stood = standing(scene, counts);
   const came = cameOf(scene, counts, stood);
   const byKind = scene.by === "kind";
-  const rows = byKind ? kindRows(scene, counts, stood) : groupRows(scene, counts, stood);
+  const rows = byKind ? kindRows(scene, counts, stood) : groupRows(scene, counts, stood, spares);
   const back: Figure[] = [];
   const pictures: Figure[] = [];
   const front: Figure[] = [];
@@ -521,16 +541,16 @@ export function rowsLayout(scene: Scene, width: number, counts: Counts): Layout 
 }
 
 /**
- * The panel laid for a scene at a width and the counts of a state, in its mode: rows, or parts with
+ * The panel laid for a scene at a width and the counts of a state, in its mode, rows or parts, with
  * the slots a group keeps for the solver's faded things.
  */
 export const panelLayout = (
   scene: Scene,
   width: number,
   counts: Counts,
-  spare: Spare | null = null,
+  spares: readonly Spare[] = [],
 ): Layout =>
-  inRows(scene) ? rowsLayout(scene, width, counts) : layout(scene, width, counts, spare);
+  inRows(scene) ? rowsLayout(scene, width, counts, spares) : layout(scene, width, counts, spares);
 
 /**
  * A thing a tap has chosen to move, on a disc of the marks' violet under its picture, laid again

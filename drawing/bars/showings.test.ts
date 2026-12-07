@@ -1,5 +1,5 @@
-// The solver's showings on the panel of bars, in Node: the count in steps of each goal of the mode
-// of parts — at the things counted and under the bar's cells —, the answer — the things to add
+// The solver's showings on the panel of bars over the mode of parts, in Node: the count in steps of
+// each goal — at the things counted and under the bar's cells —, the answer — the things to add
 // faded in their group, the heads grown ringed, the group and the option that answer —, their
 // refusals, two of one version together, the slots a group keeps for its faded things, every
 // figure within the panel on every vector at every width and state, and the parts' words in both
@@ -98,17 +98,15 @@ describe("the answer", () => {
   test("of the key: five ducks faded behind the fence, the option 5 ringed", () => {
     expect(answerShown(key, {})).toEqual({
       ...NOTHING,
-      faded: { group: "fence", thing: "duck", count: 5 },
+      faded: [{ group: "fence", thing: "duck", count: 5 }],
       framed: ["option-5"],
     });
   });
 
   test("of the notebook: only the ducks the fence still lacks, none once it holds five or more", () => {
-    expect(showing(answerShown(notebook, ducks(2))).faded).toEqual({
-      group: "fence",
-      thing: "duck",
-      count: 3,
-    });
+    expect(showing(answerShown(notebook, ducks(2))).faded).toEqual([
+      { group: "fence", thing: "duck", count: 3 },
+    ]);
     for (const count of [5, 6]) {
       expect(answerShown(notebook, ducks(count))).toEqual({ ...NOTHING, framed: ["option-5"] });
     }
@@ -131,10 +129,10 @@ describe("the answer", () => {
     ]);
   });
 
-  test("is refused with no goal, where it lays nothing, and on a scene of rows", () => {
+  test("is refused with no goal and where it lays nothing, a row's difference with no option", () => {
     expect(answerShown(named("bars-no-goal"), {})).toBe("no-goal");
     expect(answerShown(named("bars-read-off"), {})).toBe("no-answer");
-    expect(answerShown(rows, {})).toBe("no-answer");
+    expect(answerShown(sceneOf(jsonIn(folder, "bars-compare-fork")), {})).toBe("no-answer");
   });
 });
 
@@ -143,7 +141,7 @@ test("two showings of one version lie together, each part once, the later's fade
   const both = joined(showing(stepsShown(key)), showing(answerShown(key, {})));
   expect(both).toEqual({
     ...showing(stepsShown(key)),
-    faded: { group: "fence", thing: "duck", count: 5 },
+    faded: [{ group: "fence", thing: "duck", count: 5 }],
     framed: ["option-5"],
   });
   expect(joined(both, showing(answerShown(key, {})))).toEqual(both);

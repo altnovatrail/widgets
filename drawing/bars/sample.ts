@@ -41,7 +41,7 @@ export const PLAYED_AT = 640;
  * The moves the panel plays by a tap with no handle of the kind's own yet: until the kind's handles
  * file names one, a tutor makes it by no call. The list is empty once every move has its handle.
  */
-export const UNHANDLED: readonly string[] = ["move"];
+export const UNHANDLED: readonly string[] = [];
 
 /** What a tap plays to a state, read off the move and the state before it. */
 function played(move: Record<string, unknown>, before: Record<string, unknown>, state: unknown) {

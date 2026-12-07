@@ -1,9 +1,10 @@
 // The handles of bars through the shell, in Node with a panel that lays nothing: the file keeps the
-// schema of handles and leads with the shell's own, its arguments the kind's schema's; the three
-// moves play every scene vector of the mode of parts as the rules do; the count in steps and the
-// answer give the panel what they read off the scene, or are refused; a hint is a highlight of a
-// part the panel lays, by the brief of the lesson of legs and ears; and on a task's scene in child
-// mode the shell's handles pass while the kind's, of the class solve, are refused.
+// schema of handles and leads with the shell's own, its arguments the kind's schema's; the four
+// moves play every scene vector of either mode as the rules do; the count in steps, the answer, the
+// pairs of two rows and a row numbered give the panel what they read off the scene, or are refused;
+// a hint is a highlight of a part the panel lays, by the briefs of the lessons of legs and ears and
+// of comparing groups; and on a task's scene in child mode the shell's handles and the kind's of
+// the class show pass while the kind's of the class solve are refused.
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/bars/bars.handles.json" with { type: "json" };
@@ -19,11 +20,12 @@ import {
   Stand,
   vectorsWithStart,
 } from "../handles.fixture.ts";
-import { barsHandles, spec } from "./handles.ts";
+import { barsHandles } from "./handles.ts";
 import { panelLayout } from "./rows.ts";
-import { answerShown, type Showing, stepsShown } from "./showings.ts";
+import * as show from "./show.ts";
+import { answerShown, pairsShown, type Showing, stepsShown } from "./showings.ts";
 import { partsOf as shownParts } from "./shown.ts";
-import { named, vectors } from "./vectors.fixture.ts";
+import { named, namedRows, rowVectors, vectors } from "./vectors.fixture.ts";
 import { barsWidget } from "./widget.ts";
 
 type Node = { readonly [keyword: string]: unknown };
@@ -41,18 +43,19 @@ const scene = (name: string): Json =>
     .scene ?? null) as Json;
 
 // The handle that plays a move, its arguments the move's as the vector writes them, which may be
-// what no schema takes; a move of things between rows has no handle yet.
+// what no schema takes.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if (typeof move !== "object" || move === null || Object.keys(move).length !== 1) {
     return { name: "", args: {} };
   }
   if ("add" in move) return { name: "add", args: move.add as unknown as Json };
   if ("grow" in move) return { name: "grow", args: move.grow as unknown as Json };
+  if ("move" in move) return { name: "move", args: move.move as unknown as Json };
   if ("choose" in move) return { name: "choose", args: { option: move.choose } };
   return { name: "", args: {} };
 }
 
-fileOfHandles("bars", file, new Handles(widget()).list(), barsHandles, { spec });
+fileOfHandles("bars", file, new Handles(widget()).list(), barsHandles, show);
 
 describe("the arguments of the handles of bars", () => {
   const specs = file.handles as readonly unknown[] as readonly HandleSpec[];
@@ -68,7 +71,7 @@ describe("the arguments of the handles of bars", () => {
 
   test("name a group, a thing and an option by the kind's schema, a count within its limits", () => {
     const group = schema.$defs.group;
-    for (const named of [props("add").to, props("grow").in]) {
+    for (const named of [props("add").to, props("grow").in, props("move").from, props("move").to]) {
       expect(named).toMatchObject({
         type: "string",
         pattern: group.pattern,
@@ -76,7 +79,25 @@ describe("the arguments of the handles of bars", () => {
         not: { enum: group.not.enum },
       });
     }
-    expect(props("add").thing).toMatchObject({ pattern: schema.$defs.thing.pattern });
+    for (const thing of [
+      props("add").thing,
+      props("move").thing,
+      props("show_count").row,
+      (props("show_pairs").rows as { items: Node }).items,
+    ]) {
+      expect(thing).toMatchObject({
+        pattern: schema.$defs.thing.pattern,
+        maxLength: schema.$defs.thing.maxLength,
+      });
+    }
+    expect(schema.$defs.thing.pattern).toBe("^[a-z][a-z0-9]*(-[a-z0-9]+)*$");
+    expect("fence").toMatch(new RegExp(schema.$defs.group.pattern));
+    const moved = schema.$defs.moved.properties as unknown as { [name: string]: Node };
+    expect(props("move").count).toMatchObject({
+      type: "integer",
+      minimum: moved.count?.minimum,
+      maximum: moved.count?.maximum,
+    });
     for (const [name, member] of [
       ["add", "count"],
       ["grow", "count"],
@@ -108,6 +129,17 @@ describe("the arguments of the handles of bars", () => {
       for (const option of s.options ?? []) {
         expect(handles.fits("choose", { option: option.id }), name).toBe(true);
       }
+      for (const way of s.ways) {
+        for (const thing of s.things.keys()) {
+          const args = { from: way.from, to: way.to, count: 20, thing };
+          expect(handles.fits("move", args), name).toBe(true);
+        }
+      }
+      if (s.rows !== null) {
+        const rows = s.by === "kind" ? [...s.things.keys()] : s.groups.map((g) => g.id);
+        for (const row of rows) expect(handles.fits("show_count", { row }), name).toBe(true);
+        expect(handles.fits("show_pairs", { rows: rows.slice(0, 2) }), name).toBe(true);
+      }
     }
     const past: [string, unknown][] = [
       ["add", { to: "fence", thing: "duck", count: 0 }],
@@ -124,30 +156,45 @@ describe("the arguments of the handles of bars", () => {
       ["choose", {}],
       ["show_steps", { group: "fence" }],
       ["show_answer", { option: "5" }],
+      ["move", { from: "a", to: "b" }],
+      ["move", { from: "a", to: "b", count: 21 }],
+      ["move", { from: "add", to: "b", count: 1 }],
+      ["move", { from: "a", to: "b", count: 1, thing: "Bird" }],
+      ["show_pairs", { rows: ["a"] }],
+      ["show_pairs", { rows: ["a", "a"] }],
+      ["show_pairs", { rows: ["a", "b", "c"] }],
+      ["show_count", {}],
+      ["show_count", { row: "A" }],
     ];
     for (const [handle, args] of past) {
       expect(handles.fits(handle, args as Json), `${handle} ${JSON.stringify(args)}`).toBe(false);
     }
   });
 
-  test("are three moves and two showings, all of the class solve", () => {
+  test("are four moves and three showings of the class solve, and a row numbered of the class show", () => {
     expect(barsHandles.map((h) => [h.name, h.class])).toEqual([
       ["add", "solve"],
       ["grow", "solve"],
+      ["move", "solve"],
       ["choose", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],
+      ["show_pairs", "solve"],
+      ["show_count", "show"],
     ]);
   });
 });
 
 describe("the handles of bars through the shell", () => {
-  test("play every scene vector of the mode of parts as the rules do, in grown-up mode", async () => {
-    const parts = vectorsWithStart<Scene, State, Move>(folder).filter(({ name }) =>
-      vectors.some((v) => v.file === name),
+  test("play every scene vector of either mode as the rules do, in grown-up mode", async () => {
+    const all = vectorsWithStart<Scene, State, Move>(folder);
+    expect(all.filter(({ name }) => vectors.some((v) => v.file === name)).length).toBeGreaterThan(
+      25,
     );
-    expect(parts.length).toBeGreaterThan(25);
-    expect(await playEveryVector(parts, widget, handleOf)).toBeGreaterThan(100);
+    expect(
+      all.filter(({ name }) => rowVectors.some((v) => v.file === name)).length,
+    ).toBeGreaterThan(25);
+    expect(await playEveryVector(all, widget, handleOf)).toBeGreaterThan(150);
   }, 60_000);
 
   test("show the count in steps and the answer of the key, each at the version it is made at, and add the ducks to the lesson's state", async () => {
@@ -177,7 +224,7 @@ describe("the handles of bars through the shell", () => {
     });
     expect(await notebook.call("show_answer", {}, 2)).toMatchObject({ outcome: "done" });
     expect(notebook.stand().shown.at(-1)?.showing).toMatchObject({
-      faded: null,
+      faded: [],
       framed: ["option-5"],
     });
   });
@@ -205,7 +252,26 @@ describe("the handles of bars through the shell", () => {
     await refused("bars-no-goal", "show_steps", "no-goal");
     await refused("bars-no-goal", "show_answer", "no-goal");
     await refused("bars-compare-key", "show_steps", "no-steps");
-    await refused("bars-compare-key", "show_answer", "no-answer");
+    await refused("bars-compare-fork", "show_answer", "no-answer");
+    await refused("bars-lesson-key", "show_pairs", "no-rows");
+    await refused("bars-lesson-key", "show_count", "no-rows", { row: "yard" });
+    await refused("compare-groups-most-chestnuts", "show_pairs", "name-rows");
+    await refused("bars-compare-key", "show_pairs", "no-row", { rows: ["guests", "plates"] });
+    await refused("bars-compare-key", "show_count", "no-row", { row: "plates" });
+    await refused("bars-rows-kinds", "show_count", "no-row", { row: "a" });
+    await refused("bars-compare-fork", "move", "none-left", { from: "a", to: "b", count: 7 });
+    await refused("bars-compare-fork", "move", "not-in-scene", {
+      from: "a",
+      to: "b",
+      count: 1,
+      thing: "duck",
+    });
+    await refused("compare-groups-ducks-swim-across", "move", "not-in-scene", {
+      from: "a",
+      to: "b",
+      count: 1,
+    });
+    await refused("bars-compare-key", "move", "op-not-in-scene", { from: "a", to: "b", count: 1 });
     await refused("bars-read-off", "show_answer", "no-answer");
     await refused("bars-lesson-key", "add", "op-not-in-scene", {
       to: "fence",
@@ -230,7 +296,7 @@ describe("the handles of bars through the shell", () => {
     await refused("bars-lesson-key", "choose", "bad-arguments", { option: "Six" });
   });
 
-  test("lay the brief's hints as highlights of parts the panel lays, and refuse one it does not lay", async () => {
+  test("lay the briefs' hints as highlights of parts the panel lays, and refuse one it does not lay", async () => {
     for (const [name, parts] of [
       ["bars-lesson-key", ["yard-1"]],
       ["bars-lesson-key", ["5"]],
@@ -245,6 +311,19 @@ describe("the handles of bars through the shell", () => {
       });
       expect(w.stand().highlighted.at(-1)).toEqual(parts);
     }
+    for (const [name, parts] of [
+      ["bars-compare-key", ["guests-1"]],
+      ["bars-compare-key", ["guests-5"]],
+      ["bars-compare-key", ["guests"]],
+      ["bars-compare-notebook", ["add-cupcakes-cupcake"]],
+      ["bars-compare-fork", ["a"]],
+      ["bars-compare-riddle", ["cups-1"]],
+    ] as const) {
+      const w = await opened({ scene: scene(name) });
+      expect(await w.call("highlight", { parts: [...parts] }, 0), name).toMatchObject({
+        outcome: "done",
+      });
+    }
     // The key's first steps keep the button's room but lay no button.
     const key = await opened({ scene: scene("bars-lesson-key") });
     expect(await key.call("highlight", { parts: ["add-fence-duck"] }, 0)).toMatchObject({
@@ -253,7 +332,7 @@ describe("the handles of bars through the shell", () => {
     });
   });
 
-  test("on the task of Сам in child mode pass the shell's handles and refuse the kind's", async () => {
+  test("on the task of Сам in child mode pass the shell's handles and refuse the kind's of the class solve", async () => {
     const task = await opened({
       scene: scene("legs-and-ears-ducks-and-hidden-cows"),
       mode: "child",
@@ -261,9 +340,10 @@ describe("the handles of bars through the shell", () => {
     const args: { [handle: string]: Json } = {
       add: { to: "fence", thing: "cow", count: 1 },
       grow: { in: "fence", count: 1 },
+      move: { from: "fence", to: "pond", count: 1 },
       choose: { option: "3" },
     };
-    for (const handle of barsHandles) {
+    for (const handle of barsHandles.filter((h) => h.class === "solve")) {
       expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({
         outcome: "refused",
         version: 0,
@@ -275,6 +355,56 @@ describe("the handles of bars through the shell", () => {
       version: 0,
     });
     expect(task.stand().shown).toEqual([]);
+    const ducks = await opened({ scene: scene("compare-groups-ducks-swim-across"), mode: "child" });
+    expect(await ducks.call("show_pairs", {}, 0)).toMatchObject({ reason: "not-allowed" });
+    expect(await ducks.call("show_count", { row: "b" }, 0)).toMatchObject({ outcome: "done" });
+    expect(ducks.stand().shown.at(-1)?.showing.counts).toHaveLength(9);
+  });
+
+  test("move the fork's birds, pair the rows, number one, and show the notebook's answer", async () => {
+    const fork = await opened({ scene: scene("bars-compare-fork") });
+    expect(await fork.call("show_pairs", {}, 0)).toMatchObject({ outcome: "done" });
+    expect(fork.stand().shown.at(-1)?.showing).toMatchObject({
+      pairs: [1, 2, 3, 4].map((n) => [`b-${n}`, `a-${n}`]),
+      over: ["a-5", "a-6"],
+    });
+    expect(
+      await fork.call("move", { from: "a", to: "b", count: 2, thing: "bird" }, 0),
+    ).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { counts: { a: { bird: 4 }, b: { bird: 6 } } },
+    });
+    expect(await fork.call("show_pairs", { rows: ["a", "b"] }, 1)).toMatchObject({
+      outcome: "done",
+    });
+    expect(fork.stand().shown.at(-1)).toEqual({
+      showing: pairsShown(
+        namedRows("bars-compare-fork"),
+        { counts: { a: { bird: 4 }, b: { bird: 6 } } },
+        ["a", "b"],
+      ),
+      version: 1,
+    });
+    expect(fork.stand().shown.at(-1)?.showing.over).toEqual(["b-5", "b-6"]);
+    expect(await fork.call("move", { from: "b", to: "a", count: 1 }, 1)).toMatchObject({
+      outcome: "done",
+      version: 2,
+      state: { counts: { a: { bird: 5 }, b: { bird: 5 } } },
+    });
+    expect(await fork.call("show_count", { row: "a" }, 2)).toMatchObject({ outcome: "done" });
+    expect(
+      fork
+        .stand()
+        .shown.at(-1)
+        ?.showing.counts.map((c) => c.count),
+    ).toEqual([1, 2, 3, 4, 5]);
+    const notebook = await opened({ scene: scene("bars-compare-notebook") });
+    expect(await notebook.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
+    expect(notebook.stand().shown.at(-1)?.showing).toMatchObject({
+      faded: [{ group: "cupcakes", thing: "cupcake", count: 3 }],
+      framed: ["option-3"],
+    });
   });
 
   test("play, show and take back in a lesson's segment in child mode", async () => {

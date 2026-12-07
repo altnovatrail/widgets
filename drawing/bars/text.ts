@@ -42,6 +42,8 @@ const words = {
     counted: "counted",
     step: "step",
     answer: "answer",
+    paired: "paired",
+    leftOver: "left over",
     came: { added: "added", moved: "moved" } satisfies Record<Came, string>,
     more: "{n} more",
     parts: {
@@ -88,6 +90,8 @@ const words = {
     counted: "счёт",
     step: "шаг",
     answer: "ответ",
+    paired: "в паре",
+    leftOver: "без пары",
     came: { added: "из добавленных", moved: "из перенесённых" } satisfies Record<Came, string>,
     more: "ещё {n}",
     parts: {
@@ -219,3 +223,7 @@ export const answerLook = (more: number, lang: Language): string =>
   more === 0
     ? words[lang].answer
     : `${words[lang].answer}, ${words[lang].more.replace("{n}", String(more))}`;
+
+/** What a thing the solver pairs says: "paired"; one left over with no pair, "left over". */
+export const pairLook = (over: boolean, lang: Language): string =>
+  over ? words[lang].leftOver : words[lang].paired;
