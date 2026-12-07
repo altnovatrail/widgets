@@ -799,3 +799,54 @@ The first run, at 200,000,000, gave every other row the same end and work, at ti
 - On a phone a text keeps its taps up to four digits, or three digits beside two signs: no text of six symbols does, and a sum of five does only with three digits. Every scene of the lesson and of the topic — at most five symbols, three of them digits — keeps them, the sum of five at a step of 40, its bands exactly 24.
 - On an iPad every text the kind reads keeps its taps but a number of eight digits; a sum of eight symbols does at a step of 40.
 - A text that does not keep its taps is laid whole within the panel, at a step down to 20 on a phone, its sticks 16 long, and marked with the pen alone.
+
+## 13. The core of games
+
+### 13.1. A bag's whole game, its proof and the bag's answer, at the core's limits
+
+**The measurement.** `just games`, `scripts/games.ts`, on 2026-12-07, on the AMD Ryzen AI 9 365 laptop of 6.1 in the devcontainer, the only run on the machine, under the lock that holds one heavy run at a time, the load average 0.5 as the first run began and 0.8 at the end of the second: the median of five runs in a row of each bag's game — its whole graph, its proof and the bag's answer to the first draw — in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. Node and each browser run the same module: a bag of balls of the script's own, `scripts/bag.ts`, bundled with the core. The bags are the twenty tasks of the course's topic of being sure to get ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)), each proving its task's key; the largest bag a scene of grade 1 holds, three colours of eight, 24 balls, with two goals it meets and one it never does, which the bag keeps to the last ball; then bags of more colours and balls than any scene. Two runs one after the other: the first with limits of 1,000,000 states and 100,000,000 units of work, to time a unit of work; the second with the limits of 20,000 states and 15,000,000 units that `cores/games.ts` sets, below.
+
+The second run, at the core's limits:
+
+| Bag | Ends | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|---|
+| sure-to-get-basket-green-game | 7 | 35 | 7,647 | 0.2 | 0.2 | 1.0 | 0.0 | 1.3 |
+| sure-to-get-basket-pink-and-grey | 5 | 25 | 5,146 | 0.1 | 0.2 | 0.0 | 0.0 | 0.8 |
+| sure-to-get-basket-red-and-yellow | 11 | 105 | 30,290 | 0.7 | 0.5 | 1.0 | 1.0 | 2.1 |
+| sure-to-get-basket-three-green-bibs | 13 | 175 | 55,011 | 0.6 | 0.6 | 1.0 | 1.0 | 2.3 |
+| sure-to-get-basket-two-black | 6 | 20 | 4,128 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sure-to-get-basket-yellow-for-dog | 2 | 12 | 2,186 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sure-to-get-box-green-and-yellow | 7 | 28 | 5,951 | 0.1 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sure-to-get-box-pair-for-catch | 3 | 25 | 5,350 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sure-to-get-box-stops-at-match | 3 | 24 | 4,891 | 0.1 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sure-to-get-box-three-colours-pair | 4 | 64 | 17,780 | 0.2 | 0.1 | 0.0 | 0.0 | 0.2 |
+| sure-to-get-box-two-different-colours | 4 | 12 | 2,317 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sure-to-get-box-two-red-never | unreachable | 14 | 2,560 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sure-to-get-drawer-black-sock | 5 | 20 | 4,048 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| sure-to-get-jar-orange-pumpkin | 9 | 36 | 7,777 | 0.1 | 0.0 | 0.0 | 0.0 | 0.6 |
+| sure-to-get-jar-three-colours-each | 10 | 84 | 23,588 | 0.3 | 0.2 | 0.0 | 0.0 | 1.1 |
+| sure-to-get-jar-two-green | 9 | 72 | 19,845 | 0.1 | 0.2 | 0.0 | 0.0 | 0.8 |
+| sure-to-get-pot-of-pencils | 10 | 30 | 6,295 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
+| sure-to-get-tin-pink-button | 4 | 36 | 8,978 | 0.1 | 0.0 | 0.0 | 0.0 | 0.1 |
+| sure-to-get-tin-three-sweets | 5 | 49 | 10,682 | 0.1 | 0.0 | 0.0 | 0.0 | 0.1 |
+| sure-to-get-toy-box-two-pink | 7 | 40 | 10,301 | 0.1 | 0.1 | 0.0 | 0.0 | 0.0 |
+| 3 colours of 8, 1 of each | 17 | 729 | 237,658 | 2.2 | 1.5 | 4.0 | 2.0 | 7.6 |
+| 3 colours of 8, 3 of one | 7 | 729 | 237,658 | 2.4 | 1.3 | 4.0 | 2.0 | 8.7 |
+| 3 colours of 8, 9 red, never | unreachable | 729 | 237,658 | 2.6 | 1.2 | 3.0 | 1.0 | 6.9 |
+| 4 colours of 8, 9 red, never | unreachable | 6,561 | 2,949,296 | 24.5 | 15.6 | 57.0 | 22.0 | 93.1 |
+| 6 colours of 4, 5 red, never | unreachable | 15,625 | 10,059,382 | 90.1 | 55.3 | 166.0 | 76.0 | 339.8 |
+| 4 colours of 12, 13 red, never | past the limit of states | — | 8,976,909 | 68.6 | 40.2 | 123.0 | 49.0 | 250.6 |
+| 9 colours of 2, 3 red, never | past the limit of work | — | 15,000,242 | 157.1 | 92.2 | 278.0 | 127.0 | 586.3 |
+
+The first run gave every bag within the limits the same end, states and work, at times within a few milliseconds of these; the two bags past them:
+
+| Bag | Ends | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
+|---|---|---|---|---|---|---|---|---|
+| 4 colours of 12, 13 red, never | unreachable | 28,561 | 13,522,540 | 114.4 | 64.4 | 192.0 | 90.0 | 366.3 |
+| 9 colours of 2, 3 red, never | unreachable | 19,683 | 16,846,471 | 176.4 | 108.6 | 312.0 | 157.0 | 644.9 |
+
+- The course's bags take at most 175 states and 55,011 units of work, the three green bibs among fourteen, 2.3 ms on the stand-in for a phone; the largest bag a scene holds, 729 states and 237,658 units whatever its goal, at most 15 ms there.
+- A unit of work takes 27 to 63 ns on the stand-in over the games of 100,000 units and more, the slowest the bag of three colours of eight that never meets its goal, 15.0 ms in the first run and 6.9 ms in the second, where a small game's fixed cost weighs; over the games of a million units and more, 27 to 38 ns. At 63 ns a unit, the limit of 15,000,000 ends within 0.95 s on the stand-in; at the limit itself the bag of nine colours of two stops in 0.59 s there.
+- The largest game measured within the limit of work is six colours of four, 15,625 states, 0.34 s on the stand-in; the limit of 20,000 states stops four colours of twelve, 28,561 states, at 8,976,909 units, in 0.25 s there.
+- Every bag ends at the same states and work in Node and in each engine, which `scripts/games.engines.test.ts` holds.
+- Firefox and WebKit time by the whole millisecond, so their small games read 0 or 1.

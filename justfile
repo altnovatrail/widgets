@@ -272,6 +272,14 @@ graphs runs="5" kind="cells": build
 constraints runs="5" limit="": _install
     node scripts/constraints.ts {{ quote(runs) }} {{ quote(limit) }}
 
+# Measure the time of the core of games — a bag's whole game, its proof and the bag's answer — on
+# the bags of the course's tasks and on larger ones, in Node and in Chromium, Firefox and WebKit, as
+# docs/measurements.md records it: a few minutes, not part of ci-test. Each bag's game is solved runs
+# times in a row within the core's limits, or the limits named, and the median is printed as a row
+# of its table.
+games runs="5" states="" work="": _install
+    node scripts/games.ts {{ quote(runs) }} {{ quote(states) }} {{ quote(work) }}
+
 # Compare the frames of a fold of the sheet of 4 × 4 with A1 painted, on the table in the dark
 # theme, as the widget's canvas draws them, with the prototype's, pixel by pixel in Chromium, as
 # docs/measurements.md records it: the share of pixels that differ in each frame is printed, and the

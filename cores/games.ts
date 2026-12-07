@@ -5,7 +5,7 @@
 // to the goal against every answer, or "unreachable"; the answer the adversary plays, ties broken
 // by the kind's order of answers, never at random, so a draw is the same at a module's build and on
 // every device; and the line of moves and answers from a state to the goal. It counts its work as
-// the search core does and stops past the limits its caller gives.
+// the search core does and stops past the limits its caller gives, gameLimits for every kind.
 import { canonicalKey } from "./key.js";
 import type { GameStep, Json, ProofJson } from "./kind.js";
 import { moveWork } from "./search.js";
@@ -34,6 +34,13 @@ export interface GameLimits {
   readonly states: number;
   readonly work: number;
 }
+
+/**
+ * The core's limits, which every kind on it gives, at a module's build and on the device alike: a
+ * game within them is laid and solved within a second on the stand-in for a phone. A change of
+ * them, or of the count of work, proves every scene of a game again.
+ */
+export const gameLimits: GameLimits = { states: 20_000, work: 15_000_000 };
 
 /** The fewest moves to the goal against every answer, or "unreachable" where the adversary keeps it. */
 export type GameValue = number | "unreachable";
@@ -74,7 +81,13 @@ export interface GameGraph<State, Move> {
 
 export type GameResult<State, Move> =
   | { readonly ok: true; readonly graph: GameGraph<State, Move> }
-  | { readonly ok: false; readonly undecided: "limit"; readonly passes: "states" | "work" };
+  | {
+      readonly ok: false;
+      readonly undecided: "limit";
+      readonly passes: "states" | "work";
+      /** The work counted where the graph stopped, the same on every run. */
+      readonly work: number;
+    };
 
 /** The moves and answers from a state to the goal on the unluckiest line, and where it ends. */
 export interface GameLine<State> {
@@ -142,13 +155,13 @@ export function gameGraph<State extends Json, Move extends Json>(
       const moves = game.moves(node.state);
       work += moves.length * weight;
       if (work > limits.work) {
-        return { ok: false, undecided: "limit", passes: "work" };
+        return { ok: false, undecided: "limit", passes: "work", work };
       }
       for (const move of moves) {
         const outcomes = game.answers(node.state, move);
         work += outcomes.length * weight;
         if (work > limits.work) {
-          return { ok: false, undecided: "limit", passes: "work" };
+          return { ok: false, undecided: "limit", passes: "work", work };
         }
         const answers: { answer: Json; to: number }[] = [];
         for (const outcome of outcomes) {
@@ -156,7 +169,7 @@ export function gameGraph<State extends Json, Move extends Json>(
           let to = byKey.get(key);
           if (to === undefined) {
             if (nodes.length >= limits.states) {
-              return { ok: false, undecided: "limit", passes: "states" };
+              return { ok: false, undecided: "limit", passes: "states", work };
             }
             to = add(outcome.state, key, layers.length);
             found.push(to);

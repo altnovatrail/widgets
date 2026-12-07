@@ -1,49 +1,13 @@
 import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
+import { bagGame as bag, type Draw, draw, type Out } from "../scripts/bag.ts";
 import { type Game, type GameGraph, gameGraph, gameProof, line, reply } from "./games.ts";
 import { canonicalKey } from "./key.ts";
 import type { Json } from "./kind.ts";
 import { moveWork } from "./search.ts";
 
-// A bag for the tests alone: balls of a few colours, drawn one at a time without looking, the bag
-// giving the colour the child least wants. The state is how many of each colour are out, the
-// colours in the scene's order, a colour with none out left out. The goal is k balls of a colour
-// named, k of one colour, any, or one of each colour.
-interface Bag {
-  readonly balls: readonly (readonly [string, number])[];
-  readonly goal: { readonly k: number; readonly of?: string } | { readonly each: true };
-}
-type Out = { readonly [colour: string]: number };
-type Draw = { readonly draw: 1 };
-
-const draw: Draw = { draw: 1 };
 const big = { states: 10_000, work: Number.MAX_SAFE_INTEGER };
-
-function bag(scene: Bag): Game<Out, Draw> {
-  return {
-    moves: () => [draw],
-    answers: (state) =>
-      scene.balls
-        .filter(([colour, count]) => (state[colour] ?? 0) < count)
-        .map(([colour]) => ({
-          answer: colour,
-          state: Object.fromEntries(
-            scene.balls
-              .map(([c]): [string, number] => [c, (state[c] ?? 0) + (c === colour ? 1 : 0)])
-              .filter(([, n]) => n > 0),
-          ),
-        })),
-    meets: (state) => {
-      const goal = scene.goal;
-      if ("each" in goal) {
-        return scene.balls.every(([colour]) => (state[colour] ?? 0) > 0);
-      }
-      const counts = goal.of === undefined ? Object.values(state) : [state[goal.of] ?? 0];
-      return counts.some((n) => n >= goal.k);
-    },
-  };
-}
 
 function solved<State extends Json, Move extends Json>(
   game: Game<State, Move>,
@@ -122,7 +86,7 @@ describe("the value of a bag and the bag's line", () => {
         ["red", 2],
         ["blue", 1],
       ],
-      goal: { each: true },
+      goal: { each: ["red", "blue"] },
     });
     expect(gameProof(solved(each, {}))).toMatchObject({
       key: 3,
@@ -295,10 +259,12 @@ describe("the limits", () => {
   test("count each move listed and each answer given, by its state's key", () => {
     expect(solved(one, {}).work).toBe(work);
     expect(gameGraph(one, {}, { states: 2, work })).toMatchObject({ ok: true });
+    // The work stops where it passes the limit: once the last state's move is listed.
     expect(gameGraph(one, {}, { states: 2, work: work - 1 })).toEqual({
       ok: false,
       undecided: "limit",
       passes: "work",
+      work,
     });
     // Within the limit once the start's move is listed, past it once its answer is given.
     const listed = canonicalKey({}).length + moveWork;
@@ -306,11 +272,10 @@ describe("the limits", () => {
   });
 
   test("stop the graph past the states, and past the work before the answers are asked for", () => {
-    expect(gameGraph(key, {}, { states: 59, work: big.work })).toEqual({
-      ok: false,
-      undecided: "limit",
-      passes: "states",
-    });
+    const stopped = gameGraph(key, {}, { states: 59, work: big.work });
+    expect(stopped).toMatchObject({ ok: false, undecided: "limit", passes: "states" });
+    // Short of the whole graph's work: the last state's move is never listed.
+    expect(!stopped.ok && stopped.work).toBeLessThan(solved(key, {}).work);
     expect(gameGraph(key, {}, { states: 60, work: big.work })).toMatchObject({ ok: true });
     let asked = 0;
     const counted: Game<Out, Draw> = {
