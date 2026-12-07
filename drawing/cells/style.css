@@ -44,6 +44,12 @@
   --track: #8a948e;
   --chosen: #0071e3;
   --finger-edge: #6b4a2f;
+  /* The tones a copy of the sheet tints its parts apart in, paler than any paint, so a part reads
+     as paper and not as a tile. */
+  --part-0: #fde2c2;
+  --part-1: #cfe3f7;
+  --part-2: #d6efd2;
+  --part-3: #e8dcf6;
   /* The flap turning over a line on the canvas: its lines, its shade turned from the light and how
      much the paper under it darkens. On the light stage the prototype's flap greys to the tone of
      the paper it shades and of the table's shadow it left, and its lines fade: here it keeps nearer
@@ -94,6 +100,10 @@
   --track: #7d8882;
   --chosen: #4f9bff;
   --finger-edge: #4a3320;
+  --part-0: #5a4630;
+  --part-1: #2e4660;
+  --part-2: #33503a;
+  --part-3: #4a3d5e;
   --flap-line: #a9b2c3;
   --flap-dim: 0.82;
   --flap-under: 0.16;
@@ -495,6 +505,40 @@ body {
   fill: none;
   stroke: var(--red);
   stroke-width: 3px;
+  pointer-events: none;
+}
+/* The copy of an option's cut: its cells tinted by their parts on a hairline, the cut a thick line
+   in the ink; and a side the learner cut on the sheet, a slit through to the stage, edged as the
+   sheet's cells are. */
+.flat-copy {
+  stroke: var(--flat-hair);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+.flat-copy.part-0 {
+  fill: var(--part-0);
+}
+.flat-copy.part-1 {
+  fill: var(--part-1);
+}
+.flat-copy.part-2 {
+  fill: var(--part-2);
+}
+.flat-copy.part-3 {
+  fill: var(--part-3);
+}
+.flat-copy-cut {
+  fill: var(--ink);
+  pointer-events: none;
+}
+.flat-slit {
+  fill: var(--stage);
+  pointer-events: none;
+}
+.flat-slit-edge {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1.5px;
   pointer-events: none;
 }
 :focus-visible {

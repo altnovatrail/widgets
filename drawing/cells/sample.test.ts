@@ -154,6 +154,10 @@ describe("what a vector draws", () => {
     expect(board({}, { polyomino: { cells: 2 }, lay_on: {} })).toBe(true);
     expect(board({}, { cut: {}, lay_on: {} })).toBe(false);
     expect(board({}, { lay_on: {} })).toBe(false);
+    // A cut is laid, and its sides tapped, where no cell's own tap would take the same touch.
+    expect(board({}, { cut: { sketch: true } })).toBe(true);
+    expect(board({}, { cut: {}, polyomino: { cells: 2 } })).toBe(false);
+    expect(seen({ sheet, operations: { cut: {}, choose: {} } })).toBe(false);
     // Options are laid too where each gives the polyomino one shape and nothing else, beside a
     // scene that allows nothing of its own.
     const figure = (id: string, shapes: unknown = [["A1", "A2"]]) => ({
@@ -168,6 +172,11 @@ describe("what a vector draws", () => {
     expect(pieces([figure("a"), option("b")])).toBe(false);
     expect(pieces([figure("a"), figure("b")], { polyomino: { cells: 2 } })).toBe(false);
     expect(pieces([option("a"), option("b")], { polyomino: { cells: 2 } })).toBe(true);
+    // Options are laid where each sets a cut and nothing else, beside a scene's own cut too.
+    const cut = (id: string) => ({ id, operations: { cut: { sides: ["v1:A"] } } });
+    expect(pieces([cut("a"), cut("b")])).toBe(true);
+    expect(pieces([cut("a"), cut("b")], { cut: { sketch: true } })).toBe(true);
+    expect(pieces([cut("a"), option("b")])).toBe(false);
     // The same sheet on the table shows none of its things, and the table lays no option.
     expect(isDrawn({ scene: strip(["up"]) })).toBe(false);
     expect(isDrawn({ scene: { sheet, operations: { count_from: {} } } })).toBe(false);

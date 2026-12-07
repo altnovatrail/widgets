@@ -169,9 +169,9 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * panel a cell that holds a thing tapped to choose it, the cell the piece steps to, the row of an
  * option, ▶ tapped for the strip's next arrow, an empty arrow of the strip tapped and then an
  * arrow of Pip's box to put it there, and a figure laid by taps on its piece and on a cell, and
- * lifted by a tap on one of its cells. A count from an end and a piece laid over another no gesture
- * makes — a lesson's fork plays them by its option, the tutor by their handles —, so each is its
- * handle's call.
+ * lifted by a tap on one of its cells, and a side tapped to cut it. A count from an end and a piece
+ * laid over another no gesture makes — a lesson's fork plays them by its option, the tutor by their
+ * handles —, so each is its handle's call.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];
@@ -207,6 +207,8 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     return click(page, at.get(boxArrowPart(fill.arrow)));
   }
   if (op === "cut") {
+    // On the flat panel a side is a part of its own, tapped.
+    if (isFlat(scene)) return click(page, at.get(inner.side as string));
     // "v2:B" lies between B2 and B3, "h1:3" between A3 and B3.
     const [line, place] = (inner.side as string).split(":") as [string, string];
     const k = Number(line.slice(1));

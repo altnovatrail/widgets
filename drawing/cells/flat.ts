@@ -1,15 +1,17 @@
 // The flat panel of cells, as a lesson lays a sheet under the learner's marks, worked out with no
 // DOM from the scene and the width alone: the sheet from straight above at the panel's top, its
-// cells square on a hairline grid with no names of rows or columns, a thing in each cell that
-// holds one, a band on each side a wall stands on; under it the strip of arrows with ▶ and Pip's
-// box, where the scene plays a strip, and the strips of a task's options, one under another; a
-// cell the scene paints is a tile, and under a board of pieces the pieces lie apart, each in its
-// slot. A cell's side follows the sheet and the width; no state moves a part but a walker, so a
-// mark keeps its place and the panel its height. What a state lays over it — the arrows put, the
-// walkers, the figures laid, a count's numbers, the ring of the cell or of the option chosen — and
-// every part with its box and label are worked out here too; the strip's own in flatStrip.ts, the
-// options' in flatOptions.ts, a walker's in flatFigure.ts, a wall's in flatWalls.ts, a count's in
-// flatCount.ts, a thing's in flatThings.ts, a piece's in flatPieces.ts.
+// cells square on a hairline grid with no names of rows or columns, a thing in each cell that holds
+// one, a band on each side a wall stands on; under it the strip of arrows with ▶ and Pip's box,
+// where the scene plays a strip, and the strips of a task's options, one under another, or the
+// small copies of the sheet with an option's cut each; a cell the scene paints is a tile, and under
+// a board of pieces the pieces lie apart, each in its slot. A cell's side follows the sheet and the
+// width; no state moves a part but a walker, so a mark keeps its place and the panel its height.
+// What a state lays over it — the arrows put, the walkers, the figures laid, the slits of the sides
+// cut, a part laid over another, a count's numbers, the ring of the cell or of the option chosen —
+// and every part with its box and label are worked out here too; the strip's own in flatStrip.ts,
+// the options' in flatOptions.ts, the cuts' in flatCuts.ts, a walker's in flatFigure.ts, a wall's
+// in flatWalls.ts, a count's in flatCount.ts, a thing's in flatThings.ts, a piece's in
+// flatPieces.ts.
 import { chosenOf } from "../../kinds/cells/choose.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { cellName, type State } from "../../kinds/cells/sheet.js";
@@ -18,6 +20,19 @@ import type { Box } from "../frame.js";
 import { type Drawn, rect } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { countedAt, countFigures } from "./flatCount.js";
+import {
+  type CopiesLaid,
+  copiesFigures,
+  copiesLayout,
+  copiesParts,
+  copiesShown,
+  copiesStamps,
+  optionCuts,
+  partLaidLook,
+  partOverFigures,
+  sidesParts,
+  slitFigures,
+} from "./flatCuts.js";
 import { walkerParts, walkerStamps, walkersOf } from "./flatFigure.js";
 import {
   chosenRow,
@@ -149,6 +164,8 @@ export interface FlatLayout {
   readonly strip: StripLaid | null;
   /** The rows of the options' strips under them, where every option of the scene sets a strip. */
   readonly options: OptionsLaid | null;
+  /** The copies of the sheet under it, where every option of the scene sets a cut. */
+  readonly copies: CopiesLaid | null;
   /** The pieces under them all, where the scene has pieces. */
   readonly pieces: PiecesLaid | null;
   /**
@@ -202,10 +219,21 @@ export function flatLayout(scene: Scene, width: number): FlatLayout {
     offered === undefined
       ? undefined
       : { offered, laid: optionsLayout(offered, width, above + s.gap, s.option, s.edge) };
-  // Pip's box keeps its own room under it; the sheet, a strip with no box and the options' rows
-  // take the panel's.
+  // The copies of an option's cut lie under the sheet, where the options set cuts, not strips.
+  const cut = optionCuts(scene);
+  const copies =
+    cut === undefined
+      ? null
+      : copiesLayout(cut, scene.sheet, width, above + s.gap, width - 2 * s.edge, on);
+  // Pip's box keeps its own room under it; the sheet, a strip with no box, the options' rows and
+  // the copies take the panel's.
   const plain = strip?.box?.bottom ?? (strip?.bottom ?? under) + s.bottom;
-  const rowed = told === undefined ? plain : told.laid.bottom + s.bottom;
+  const rowed =
+    told !== undefined
+      ? told.laid.bottom + s.bottom
+      : copies === null
+        ? plain
+        : copies.bottom + s.bottom;
   const laid =
     set === undefined
       ? null
@@ -220,6 +248,7 @@ export function flatLayout(scene: Scene, width: number): FlatLayout {
     cells,
     strip,
     options: told?.laid ?? null,
+    copies,
     pieces: laid,
     figures: [
       ...ground,
@@ -227,12 +256,14 @@ export function flatLayout(scene: Scene, width: number): FlatLayout {
       ...wallFigures(scene.sheet, cells, sheet),
       ...(played === undefined ? [] : stripFigures(played.options, played.strip)),
       ...(told === undefined ? [] : optionsFigures(told.offered, told.laid)),
+      ...(copies === null ? [] : copiesFigures(scene.sheet, copies)),
       ...(laid === null ? [] : piecesFigures(laid)),
     ],
     stamps: [
       ...thingStamps(scene.sheet, cells, thing),
       ...(played === undefined ? [] : stripStamps(played.options, played.strip)),
       ...(told === undefined ? [] : optionsStamps(told.offered, told.laid)),
+      ...(copies === null ? [] : copiesStamps(scene.sheet, copies)),
     ],
   };
 }
@@ -250,8 +281,9 @@ export interface FlatShown {
   /** The arrows put on the strip, ▶ and the walkers. */
   readonly stamps: readonly Stamp[];
   /**
-   * The ring of the option chosen, the pieces in their slots and on the board, a count's numbers
-   * and the ring of the cell chosen.
+   * The slits of the sides cut, the ring of the option chosen, the pieces in their slots and on the
+   * board, a part of the sheet laid over another, a count's numbers and the ring of the cell
+   * chosen.
    */
   readonly figures: readonly Drawn[];
 }
@@ -275,8 +307,11 @@ export function flatShown(
       ...walkerStamps(sheet, walkersOf(scene, state), l.cells, l.thing),
     ],
     figures: [
+      ...slitFigures(sheet, state, l.cells),
       ...(l.options === null ? [] : optionsShown(chosenRow(scene, state), l.options)),
+      ...(l.copies === null ? [] : copiesShown(scene, state, l.copies)),
       ...(l.pieces === null ? [] : piecesShown(scene, state, l.pieces, l.cells, held)),
+      ...partOverFigures(scene, state, l.cells),
       ...countFigures(countedAt(sheet, state), l.cells, FLAT_SIZES[l.device].number),
       ...(chosen === undefined
         ? []
@@ -298,8 +333,10 @@ export function flatShown(
  * Every part of the panel in its order, with its box, its label in the interface language and what
  * it shows of the state: each cell by its name, its label what it holds — a thing's name, a tile of
  * its colour, "empty", "hole" —, its look that it is chosen, its number in a count and the piece
- * that covers it or that the tutor shows over it; each thing by the part a key names, its box its cell's; then the strip's parts,
- * the options' rows, the walkers and the pieces, as the panel holds them.
+ * that covers it or that the tutor shows over it; each thing by the part a key names, its box its
+ * cell's, its look what its part is laid over; each side a tap cuts, by its name, its look that it
+ * is cut; then the strip's parts, the options' rows or copies, the walkers and the pieces, as the
+ * panel holds them.
  */
 export function flatParts(
   scene: Scene,
@@ -338,11 +375,12 @@ export function flatParts(
       box,
     };
   });
+  const laidOn = partLaidLook(scene, state, lang);
   const things = laidThings(sheet, l.cells).map(
     (t): StagePart => ({
       id: t.part,
       label: flatThingName(t.thing, lang),
-      look: "",
+      look: laidOn.get(t.part) ?? "",
       box: t.box,
       ...(t.outline === undefined ? {} : { outline: t.outline }),
     }),
@@ -352,10 +390,12 @@ export function flatParts(
   return [
     ...cells,
     ...things,
+    ...sidesParts(scene, state, l.cells, lang),
     ...(strip === undefined ? [] : stripParts(strip.options, strip.at, strip.laid, lang)),
     ...(offered === undefined || l.options === null
       ? []
       : optionsParts(offered, l.options, chosenRow(scene, state), lang)),
+    ...(l.copies === null ? [] : copiesParts(scene, state, l.copies, lang)),
     ...walkerParts(sheet, walkersOf(scene, state), l.cells, l.thing, lang),
     ...(l.pieces === null ? [] : piecesParts(scene, state, l.pieces, lang, held, told)),
   ];

@@ -24,6 +24,7 @@ export const SAMPLE: readonly string[] = [
   "cut-cases.json",
   "cut-gaps-56-d2-1.json",
   "cut-grid-56-d4-1.json",
+  "cutting-key.json",
   "cutting-paper-three-parts.json",
   "cutting-toffee-tray-biggest.json",
   "cutting-ways-zigzag-shape.json",
@@ -114,22 +115,22 @@ export const FLAT_ALONE: Laid = {
 };
 
 /**
- * What both drawings lay: the piece that steps and the figures of a polyomino, and of a sheet its
- * size, its holes, its walls, the doors of its rooms and its cells' marks — of which the flat panel
- * lays the paint alone, a tile.
+ * What both drawings lay: the piece that steps, the figures of a polyomino and a cut, and of a
+ * sheet its size, its holes, its walls, the doors of its rooms and its cells' marks — of which the
+ * flat panel lays the paint alone, a tile.
  */
 const BOTH: Laid = {
-  operations: ["step", "polyomino"],
+  operations: ["step", "polyomino", "cut"],
   members: ["rows", "cols", "holes", "walls", "doors", "marks"],
 };
 
 /**
  * The operations an option of a scene seen flat may set for the flat panel to lay it — a strip, a
- * row under the sheet, or a polyomino of one shape, a piece in its slot —, every option of a scene
- * the same one and nothing else: an option of another operation, or one that shows a sheet, no
- * drawing lays yet, and the table lays no option at all.
+ * row under the sheet, a polyomino of one shape, a piece in its slot, or a cut, a small copy of the
+ * sheet —, every option of a scene the same one and nothing else: an option of another operation,
+ * or one that shows a sheet, no drawing lays yet, and the table lays no option at all.
  */
-export const FLAT_OPTIONS: readonly string[] = ["strip", "polyomino"];
+export const FLAT_OPTIONS: readonly string[] = ["strip", "polyomino", "cut"];
 
 /**
  * The moves the drawing plays by a tap that have no handle yet, by the member that names each: an
@@ -182,9 +183,9 @@ const onePiece = (option: Record<string, unknown>): boolean => {
 };
 
 /**
- * Whether the flat panel lays every option: each sets a strip, a row; or each gives the polyomino
- * one shape, a piece, beside a scene that allows nothing of its own but a piece laid over, whose
- * own pieces the panel would lay in their place.
+ * Whether the flat panel lays every option: each sets a strip, a row, or a cut, a copy of the
+ * sheet; or each gives the polyomino one shape, a piece, beside a scene that allows nothing of its
+ * own but a piece laid over, whose own pieces the panel would lay in their place.
  */
 function optionsLaid(
   options: readonly Record<string, unknown>[],
@@ -243,8 +244,15 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
       painted(sheet.marks) &&
       // A cell's tap is one move: beside a choice or a step it lays no piece.
       !(operations.includes("polyomino") && operations.some((name) => CELL_TAPS.includes(name))) &&
-      // A piece is laid over another where the scene gives pieces; the parts of its own sheet,
-      // laid where it gives none, the panel does not lay yet.
+      // A tap near a side cuts it wherever the scene allows a cut, so beside a cell's own tap the
+      // panel lays no cut.
+      !(
+        operations.includes("cut") &&
+        operations.some((name) => [...CELL_TAPS, "polyomino"].includes(name))
+      ) &&
+      // A piece is laid over another where the scene gives pieces. The parts of its own sheet, laid
+      // where it gives none, the panel lays, but neither a tap nor the handle, which takes a piece
+      // alone, plays their lay yet.
       !(
         operations.includes("lay_on") &&
         !operations.includes("polyomino") &&

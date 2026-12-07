@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R176.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R177.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4042,3 +4042,27 @@
 - the answer's number ringed outside its cell — on the ring of a highlight and on the cell beside it.
 
 — *Consequence:* `kinds/dots/dots.handles.json`; `drawing/dots/handles.ts`; `drawing/dots/handles.test.ts`; `drawing/dots/shown.ts`; `drawing/dots/shown.test.ts`; `drawing/dots/copies.ts`; `drawing/dots/layout.ts`; `drawing/dots/showing.ts`; `drawing/dots/marks.ts`; `drawing/dots/marks.test.ts`; `drawing/dots/text.ts`; `drawing/dots/style.css`; `drawing/dots/dotsDrawing.ts`; `drawing/dots/widget.ts`; `drawing/dots/sample.ts`; `drawing/dots/sample.test.ts`; `drawing/dots/engines.test.ts`; `template/scenarios.engines.ts`; `template/dots.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## The panel of cutting of `cells`
+
+**R176. On the flat panel of `cells` the options that each set a cut lie under the sheet as small copies of it, in lines as even as the room allows, each with its things small, its parts tinted apart, its cut a thick line and its letter under it, the copy and its letter the option's part and a tap's target; where the scene allows a cut, each side a cut may part is a part by its name and a target, the band 24 CSS px across it, ahead of every other target, and a tap there is the move `cut {side}`; a side cut is a slit through the sheet to the stage, edged along its length, nothing moved. A part of the sheet laid over another lies faded on the sheet where it covers that part the most, as a piece laid over does. The tasks the lesson gives for practice keep their vectors on the table; the panel lays them seen flat with a sketch in the tests of Node and in the engines.**
+
+- **The copies**, `drawing/cells/flatCuts.ts`: a cell of 20 CSS px on a phone and 28 on a wider panel, less only where one copy would pass the room; the letter's room 22 and 28; a copy's box 6 out of it, boxes 20 apart and lines 12 apart, so the key's two copies of the bar take the brief's 204 on a phone. Four tones tell parts apart, by the order the kind reads them in. Each copy draws the sheet's holes and walls as the sheet does.
+- **The sides** are the kind's sides between two cells, neither a hole and no wall on it, in the kind's order; a side's band runs the side's length, 0.6 of a cell across on a cell under 40, so a cell keeps its middle for no side, and two bands meet only in the 12 by 12 at a node's corner, where the first in order takes the tap. A side cut already is refused by the rules and said in the table's words.
+- **The slit** is a tenth of a cell wide, at least 3 CSS px, running half its width past each end inside the sheet and flush at its border, so slits that meet join; its edges, along its length alone, lie under every gap.
+- **A part laid over**: its squares, as `laidOver` of the layer gives them on the sheet's grid, faded under a dashed edge, each square left over and each left bare ringed in red; the thing that names it says what it is laid over, "laid over A". It is drawn, but `isDrawn` of `sample.ts` keeps a scene that lays parts out of the shares while no tap and no handle plays the move.
+- **The sample** takes `cutting-key`, which draws an option's cut, the scene's own cut and its taps.
+
+— *Why:* spec's brief of the lesson of cutting, `draft/lesson-cutting/`, draws each cut of the options as "a small copy of the sheet with its cut drawn as a thick line, its two parts tinted apart, its letter under it", at 20 a cell in two rows of two on a phone and 28 in one row on an iPad, and asks every target 24 by 24, a side "within 10 CSS px of it, off the cells' middles". A band of 20 across a side would be no target of 24, so it is 24, which still leaves a cell's middle to no side. The sides lead the targets because a tap near a side is a cut wherever the scene allows one, and the parts of the sheet are named by their things, which no tap touches. Even lines keep the copies a grid the child compares row by row, where three and one would leave a copy alone. The gap of 20 keeps a loop the pen draws round one copy off its neighbour, which the reading of the sheet takes it by. A slit in the stage's tone, edged as the sheet, is how the table draws a cut, and the brief asks "a slit, as the table draws a cut"; moving the parts apart would move a cell's box and its taps with them. The tasks for practice feed the table's tests as they are, and a module adds the view and a sketch to each, which changes no key: a test that lays each so covers what a module will send, and no vector is written twice.
+
+— *Rejected:*
+- a side's target by nearness inside its cells, as the table reads a tap — a target is a box the widget reports and the engines tap, and a cell's square is the part of the cell;
+- a band of 20 across a side, as the brief measures — a target under 24;
+- the cells before the sides among the targets — a tap near a side would choose, step or lay; a scene seen flat that allows a cut beside a tap on a cell is left undrawn instead, as none of the topic asks both;
+- the copies three and one on a phone — the brief's two and two, and one copy alone on a line;
+- the copies at a gap of 12, as the pieces' slots — a loop round one copy reads round two;
+- the parts of the sheet tinted after a cut — the brief tints the copies alone, and `show_parts` is the solver's showing;
+- the four tasks for practice rewritten as scenes seen flat with a sketch — the table's tests lose them, and the key's proof is the same;
+- new vectors of the four seen flat beside them — twice the same task for a test that lays a scene.
+
+— *Consequence:* `kinds/cells/cut.ts`; `drawing/cells/flatCuts.ts`; `drawing/cells/flat.ts`; `drawing/cells/flatGesture.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/sample.ts`; `drawing/cells/play.engines.ts`; their tests, `drawing/cells/flatCuts.test.ts`, `drawing/cells/sample.test.ts` and `drawing/cells/cutting.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.

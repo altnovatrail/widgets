@@ -389,6 +389,10 @@ const flat = {
     framed: (n: number, frame: number) => `arrow ${n} of frame ${frame}`,
     times: (n: number, arrows: string) => `${n} times: ${arrows}`,
     option: (letter: string, arrows: string) => `option ${letter}: ${arrows}`,
+    cutOption: (letter: string, parts: number) =>
+      `${letter}, ${parts} ${parts === 1 ? "part" : "parts"}`,
+    side: (a: string, b: string) => `side between ${a} and ${b}`,
+    cut: "cut",
     box: "Pip's box",
     play: "Next arrow",
     idle: "no arrow to play",
@@ -436,6 +440,10 @@ const flat = {
     // A frame repeats its arrows 2 to 9 times: 2–4 раза, 5–9 раз.
     times: (n: number, arrows: string) => `${n} ${n < 5 ? "раза" : "раз"}: ${arrows}`,
     option: (letter: string, arrows: string) => `вариант ${letter}: ${arrows}`,
+    cutOption: (letter: string, parts: number) =>
+      `${letter}, ${parts} ${counted(parts, "часть", "части", "частей")}`,
+    side: (a: string, b: string) => `сторона между ${a} и ${b}`,
+    cut: "разрезана",
     box: "Коробка Пипа",
     play: "Следующая стрелка",
     idle: "нет стрелки",

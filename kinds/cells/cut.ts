@@ -201,6 +201,12 @@ export const cutSketched = (operations: ReadonlyMap<string, unknown>): boolean =
 export const goalCut = (operations: ReadonlyMap<string, unknown>): CutOptions | undefined =>
   cutSketched(operations) ? undefined : (operations.get("cut") as CutOptions | undefined);
 
+/**
+ * The names of the sides between two cells of a sheet, in the order the kind counts them, which the
+ * scene's and an option's `sides` index.
+ */
+export const sidesBetween = (sheet: Sheet): readonly string[] => innerOf(sheet).names;
+
 /** The sides a scene's cut has cut before the first move, by their index. */
 export const givenCuts = (options: CutOptions | undefined): ReadonlySet<number> =>
   new Set(options?.sides ?? []);
