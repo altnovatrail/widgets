@@ -3,11 +3,14 @@
 // its shape, plays pick, which shades it or lets it go, where the layout lets a finger tap every
 // piece; a band, anywhere in its shape, plays check of that band alone, which lays its sides and
 // corners in place of any band checked before, or lets it go where it is the one checked, where
-// the layout lets a finger tap every band; a number of Pip's box plays choose, where the scene
+// the layout lets a finger tap every band; an empty place of sticks, anywhere in its band, plays
+// lay, where the layout lets a finger tap every place, and a place laid says why it is refused; a
+// number of Pip's box plays choose, where the scene
 // plays it; the empty copy plays keep, and a copy kept plays drop, which lets it go. A point, a
-// stretch of a line, a band's side, Pip's box and the line of copies take no tap: they are the
-// pen's. The arrows move a cursor along the targets in the panel's order, top to bottom — the
-// pieces or the bands, the box, the copies —, and Enter or Space taps there. What the panel says
+// stretch of a line, a band's side, a stick the scene gives, a cell, Pip's box and the line of
+// copies take no tap: they are the pen's. The arrows move a cursor along the targets in the
+// panel's order, top to bottom — the pieces, the bands or the empty places, the box, the copies —,
+// and Enter or Space taps there. What the panel says
 // after a tap is the part it acted on as it stands, or, where the rules refuse the move, why.
 
 import { bandPart } from "../../kinds/dots/bands.js";
@@ -23,8 +26,8 @@ import { type Language, refusal } from "./text.js";
 
 /**
  * What a tap lands on: its part, the box the keys' cursor and the tests take it by — a piece's or
- * a band's largest upright square, a number's cell, a copy's place —, a piece's or a band's shape,
- * which a touch lands in, and the move it plays.
+ * a band's largest upright square, a place's band's box, a number's cell, a copy's place —, a
+ * piece's or a band's shape, or a place's band, which a touch lands in, and the move it plays.
  */
 export interface Target {
   readonly id: string;
@@ -35,7 +38,8 @@ export interface Target {
 
 /**
  * What a tap may land on, in the keys' order: the pieces, where the layout lets a finger tap them;
- * the bands, where it lets a finger tap them; the numbers of Pip's box, where the scene plays
+ * the bands, where it lets a finger tap them; the empty places of sticks, laid or not, top to
+ * bottom and left to right, where it lets a finger tap them; the numbers of Pip's box, where the scene plays
  * choose; and the places of the line of copies, the empty copy first.
  */
 export function targets(scene: Scene, l: Layout, copies: CopiesLaid | null): readonly Target[] {
@@ -55,6 +59,17 @@ export function targets(scene: Scene, l: Layout, copies: CopiesLaid | null): rea
           shape: b.corners,
           move: { check: [b.id] },
         }))
+      : []),
+    // A place laid stays a target, so a tap there says why no stick is laid twice.
+    ...(l.lays
+      ? (l.sticks?.places ?? [])
+          .filter((place) => !place.given)
+          .map((place) => ({
+            id: place.name,
+            box: place.box,
+            shape: place.band,
+            move: { lay: place.name },
+          }))
       : []),
     ...(scene.plays.has("choose")
       ? l.items.map((item) => ({
@@ -93,6 +108,7 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
   if ("choose" in move) return [boxPart(move.choose)];
   if ("keep" in move) return [newCopyPart];
   if ("check" in move) return move.check.map(bandPart);
+  if ("lay" in move) return [move.lay];
   return "drop" in move ? [copyPart(move.drop)] : [];
 }
 

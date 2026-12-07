@@ -24,6 +24,7 @@ type Move =
   | { keep: Record<string, never> }
   | { drop: number[] }
   | { check: string[] }
+  | { lay: string }
   | { choose: number };
 export type Vector = Played<unknown, Move>;
 
@@ -35,11 +36,15 @@ export const vectors = playable<Vector>(
 /** The scene vector of a file. */
 export const named = namedIn(vectors);
 
-/** The part a move is a tap on: a piece, the empty copy, a copy kept, a band, a number of Pip's box. */
+/**
+ * The part a move is a tap on: a piece, the empty copy, a copy kept, a band, an empty place of
+ * sticks by its name, a number of Pip's box.
+ */
 export function partOf(move: Move): string {
   if ("pick" in move) return piecePart(move.pick);
   if ("keep" in move) return newCopyPart;
   if ("check" in move) return bandPart(move.check[0] as string);
+  if ("lay" in move) return move.lay;
   return "drop" in move ? copyPart(move.drop) : boxPart(move.choose);
 }
 

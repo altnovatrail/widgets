@@ -6,7 +6,8 @@
 // no tap, the presses the panel takes, the keys, the tutor's camera and highlights, the solver's
 // figures and answer the tutor shows and what lets them go, the settings, and the brief's sizes at a phone's width with a second line of copies on the brief's panel; the
 // fork's options by their view, a band checked and let go by taps and the keys, and the fork's pegs
-// on the brief's panel. The scene vectors themselves are played
+// on the brief's panel; the key of sticks laid by taps with its tally, a place laid refused, the
+// empty places walked by the keys, and the brief's sticks on its panel. The scene vectors themselves are played
 // by the files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them.
 // Every message the widget sends is held to the protocol by the test host. The engines are those
 // the environment's ENGINES names, all three without it.
@@ -111,6 +112,9 @@ bundleInEngines("dots", (on) => {
           expect(at.get(`band-${b.id}`)?.outline?.[0], `${file}: band ${b.id}`).toHaveLength(
             b.corners.length,
           );
+        }
+        for (const p of l.sticks?.places ?? []) {
+          expect(at.get(p.name)?.outline?.[0], `${file}: place ${p.name}`).toHaveLength(8);
         }
       }
     },
@@ -433,6 +437,88 @@ bundleInEngines("dots", (on) => {
         await frameWidth(tab, wide);
         await settled(tab);
       }
+    },
+  );
+
+  test(
+    "lays squares 3 and 4 of the key's step 4 by taps on their empty places, to the brief's state, the tally written under each square, a place laid refused and nothing moved",
+    slow,
+    async () => {
+      await open(named("matchsticks-lesson-key-notebook.json").scene);
+      const frame = await widgetFrame(tab);
+      const tally = () => frame.locator("text.tally").allTextContents();
+      expect(await tally()).toEqual(["4", "7"]);
+      expect(await frame.locator("rect.empty-place").count()).toBe(6);
+      await settled(tab);
+      const before = await parts();
+      const six = ["2.0-3.0", "2.1-3.1", "3.0-3.1", "3.0-4.0", "3.1-4.1", "4.0-4.1"];
+      for (const [i, place] of six.entries()) {
+        await tapOn(place);
+        await stateAt(i + 1);
+      }
+      expect(await stateAt(6)).toEqual({ laid: six });
+      expect(await status()).toBe("Place 4.0-4.1, stick laid");
+      await expect.poll(tally).toEqual(["4", "7", "10", "13"]);
+      expect(await frame.locator("rect.empty-place").count()).toBe(0);
+      expect(await frame.locator("circle.stick-head").count()).toBe(13);
+      await tapOn("3.0-4.0");
+      await expect.poll(said).toBe("A stick lies there already.");
+      expect(await states()).toHaveLength(6);
+      await settled(tab);
+      const after = await parts();
+      for (const [id, box] of before) expect(after.get(id), id).toEqual(box);
+      // The undo is a new state: the refusal's line goes, and square 4's number with it.
+      await frame
+        .locator("body")
+        .dispatchEvent("keydown", { key: "z", code: "KeyZ", ctrlKey: true });
+      await stateAt(7);
+      await expect.poll(said).toBe("");
+      await expect.poll(tally).toEqual(["4", "7", "10"]);
+    },
+  );
+
+  test(
+    "walks the empty places by the keys, top to bottom, and lays one by Enter",
+    slow,
+    async () => {
+      await open(named("matchsticks-lesson-key.json").scene);
+      const frame = await widgetFrame(tab);
+      await frame.locator("main.dots > svg").focus();
+      await tab.keyboard.press("Home");
+      expect(await status()).toBe("Place 2.0-3.0, empty");
+      expect(await frame.locator("path.mark.cursor").count()).toBe(1);
+      await tab.keyboard.press("ArrowRight");
+      await tab.keyboard.press("ArrowRight");
+      expect(await status()).toBe("Place 3.0-3.1, empty");
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(1)).toEqual({ laid: ["3.0-3.1"] });
+    },
+  );
+
+  test(
+    "lays the brief's sticks on its panel of 298: the key's step 64, bands 24 by 48, the riddle's step 96",
+    slow,
+    async () => {
+      /** The parts of a scene opened and laid on the brief's panel. */
+      const narrow = async (file: string) => {
+        await open(named(file).scene);
+        const wide = await frameWidth(tab, "298px");
+        try {
+          await quiet(tab);
+          return await parts();
+        } finally {
+          await frameWidth(tab, wide);
+          await settled(tab);
+        }
+      };
+      const key = await narrow("matchsticks-lesson-key.json");
+      const upright = key.get("1.0-1.1") as Box;
+      expect(upright.width).toBeCloseTo(24, 0);
+      expect(upright.height).toBeCloseTo(48, 0);
+      expect((key.get("cell-1.0") as Box).width).toBeCloseTo(40, 0);
+      const riddle = await narrow("matchsticks-lesson-riddle.json");
+      expect((riddle.get("cell-0.0") as Box).width).toBeCloseTo(72, 0);
+      expect((riddle.get("0.0-1.0") as Box).width).toBeCloseTo(80, 0);
     },
   );
 

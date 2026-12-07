@@ -1,6 +1,7 @@
 // The words of the panel of dots in the interface language: the parts' labels for a screen reader
 // and the log of calls — a piece by its number, a point by its name, a stretch of a line by its two
-// points, a band by its colour and its side by its number, Pip's box and its numbers, the line of
+// points, a band by its colour and its side by its number, a stick, an empty place and a cell of
+// a lattice of sticks, Pip's box and its numbers, the line of
 // copies, its empty copy and a copy by its pieces, the line of figures the tutor shows — and what a
 // part shows of the state, a band checked and its sides' steps among it, and of the tutor's showing,
 // the answer and the figures shown —; the panel's name and its keys; and what it says of a tap
@@ -45,6 +46,13 @@ const words = {
     answer: "answer",
     shown: "Figures shown",
     figures: "figures",
+    stick: "Stick",
+    place: "Place",
+    cell: "Cell",
+    vacant: "empty",
+    laid: "stick laid",
+    sticksPanel: "Sticks laid on a table.",
+    taken: "A stick lies there already.",
   },
   ru: {
     piece: "Кусок",
@@ -77,16 +85,24 @@ const words = {
     answer: "ответ",
     shown: "Показанные фигуры",
     figures: "фигуры",
+    stick: "Палочка",
+    place: "Место",
+    cell: "Клетка",
+    vacant: "пусто",
+    laid: "палочка положена",
+    sticksPanel: "Палочки на столе.",
+    taken: "Здесь уже лежит палочка.",
   },
 } as const;
 
 /**
  * What the panel says of a tap the rules refused, by their short code: a copy kept of no piece
- * shaded, or of pieces kept already; any other in general words.
+ * shaded, or of pieces kept already, and a stick laid where one lies; any other in general words.
  */
 export function refusal(reason: string, lang: Language): string {
   const w = words[lang];
   if (reason === "none-picked") return w.nonePicked;
+  if (reason === "taken") return w.taken;
   return reason === "kept" ? w.keptAlready : w.refused;
 }
 
@@ -103,6 +119,21 @@ export const pointLabel = (name: string, lang: Language): string => `${words[lan
 /** A stretch of a line, by the points it joins: "Line T–P". */
 export const stretchLabel = (from: string, to: string, lang: Language): string =>
   `${words[lang].stretch} ${from}–${to}`;
+
+/**
+ * A place of a lattice of sticks by its name as the scene gives it: "Stick 0.0-1.0" where the scene
+ * lays one, "Place 2.0-3.0" where it leaves the place empty, whatever lies there since.
+ */
+export const placeLabel = (name: string, given: boolean, lang: Language): string =>
+  `${given ? words[lang].stick : words[lang].place} ${name}`;
+
+/** A cell of a lattice of sticks by its part's top left point: "Cell 1.0". */
+export const cellLabel = (id: string, lang: Language): string =>
+  `${words[lang].cell} ${id.slice("cell-".length)}`;
+
+/** What an empty place shows: "empty", or "stick laid" once a stick lies there. */
+export const placeLook = (laid: boolean, lang: Language): string =>
+  laid ? words[lang].laid : words[lang].vacant;
 
 /** A number of Pip's box: "Pip's box: 6". */
 export const itemLabel = (number: number, lang: Language): string =>

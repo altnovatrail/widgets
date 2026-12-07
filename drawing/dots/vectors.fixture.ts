@@ -1,5 +1,5 @@
 // What the Node tests of the drawing of dots share: the scene vectors of lines and of squared
-// paper the kind reads, and those of bands, a scene, read and as JSON, by its vector's name, a scene of the tests' own, the
+// paper the kind reads, those of bands and those of sticks, a scene, read and as JSON, by its vector's name, a scene of the tests' own, the
 // widths a panel is tried at, and what the test host's reading asks of every part's outline.
 import { expect } from "vitest";
 import { dots } from "../../kinds/dots/index.ts";
@@ -36,6 +36,12 @@ export const bandVectors = vectorsOf(folder, dots)
 
 /** The scene of a vector of bands, by its file's name without the extension. */
 export const bandsNamed = (file: string): Scene => namedIn(bandVectors, file);
+
+/** Every vector of sticks on a lattice, with the states its sequences reach. */
+export const stickVectors = vectorsOf(folder, dots).filter(({ scene }) => scene.sticks !== null);
+
+/** The scene of a vector of sticks, by its file's name without the extension. */
+export const sticksNamed = (file: string): Scene => namedIn(stickVectors, file);
 
 /** A vector's scene as JSON, as its file holds it, by the file's name without the extension. */
 export const jsonOf = (file: string): Record<string, unknown> => jsonIn(folder, file);

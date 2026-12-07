@@ -1,7 +1,7 @@
 // Where the panel of dots lays a drawing of lines, in CSS pixels, from the scene and the width
 // alone, top to bottom: the drawing, its points and lines scaled alike into the room the device
 // gives it and centred, a sheet of squared paper the same drawing, a lattice of bands lattice.ts's
-// lattice; past a hairline, Pip's box of
+// lattice, a lattice of sticks sticks.ts's; past a hairline, Pip's box of
 // numbers, laid as line's box is; and under it the room of the line of copies, where the scene
 // keeps them. Each piece the lines cut is laid with its shape, a polygon, the largest upright
 // square it holds, where a finger taps it, and its outline as the widget protocol takes one; each
@@ -21,11 +21,14 @@ import { circle, type Drawn, path, rect } from "../line/shapes.js";
 import { thingFigures } from "../line/thing.js";
 import { band, innerSquare, withinCorners } from "./geometry.js";
 import { CHECK_SIZES, type LaidLattice, layLattice } from "./lattice.js";
+import { type LaidSticks, laySticks, laysOn, placeFigures, STICK_SIZES } from "./sticks.js";
 import {
   bandLabel,
+  cellLabel,
   itemLabel,
   type Language,
   pieceLabel,
+  placeLabel,
   pointLabel,
   said,
   sideLabel,
@@ -156,6 +159,13 @@ export interface Layout {
    * taps at this width. Where one does not, none is a target, as pieces are not.
    */
   readonly checks: boolean;
+  /** The lattice of a scene of sticks, its places and its cells; null on any other scene. */
+  readonly sticks: LaidSticks | null;
+  /**
+   * Whether a tap lays a stick: the scene plays lay, and every place's band holds a finger's
+   * length at this width. Where one does not, none is a target, as pieces are not.
+   */
+  readonly lays: boolean;
   /**
    * Pip's box of numbers laid as line's is, and its numbers; null where the scene has none, and
    * where its box holds sums, which stand beside digits laid with sticks and are not laid here.
@@ -164,7 +174,10 @@ export interface Layout {
   readonly items: readonly LaidItem[];
   /** The room of the line of copies; null where the scene keeps none. */
   readonly copies: CopiesRoom | null;
-  /** What no state changes, in the order it is laid: the lines, or the pegs and the bands, and the hairlines. */
+  /**
+   * What no state changes, in the order it is laid: the lines, or the pegs and the bands, or the
+   * sticks the scene gives, and the hairlines.
+   */
   readonly figures: readonly Drawn[];
   /** The numbers of Pip's box, each a card in the square it is scaled to. */
   readonly stamps: readonly Stamp[];
@@ -275,10 +288,21 @@ export function layout(scene: Scene, width: number): Layout {
       ...lattice.bands.map((b) => path(`band ${b.color}`, pathOf(b.corners, true))),
     );
   }
-  let bottom = lattice?.bottom ?? (drawn === null ? 0 : drawn.y + drawn.height);
+  const sticks = laySticks(
+    scene,
+    { room: s.room, edge: EDGE, sizes: STICK_SIZES[on] },
+    width,
+    s.top,
+  );
+  if (sticks !== null) {
+    figures.push(
+      ...sticks.places.filter((p) => p.given).flatMap((p) => placeFigures(sticks, p, true)),
+    );
+  }
+  let bottom = lattice?.bottom ?? sticks?.bottom ?? (drawn === null ? 0 : drawn.y + drawn.height);
   // The room between the drawing and what lies under it, and under the last section: the box
   // keeps its own.
-  const under = drawn === null && lattice === null ? 0 : s.gap;
+  const under = drawn === null && lattice === null && sticks === null ? 0 : s.gap;
   let after = s.top;
   let box: BoxLaid | null = null;
   let items: LaidItem[] = [];
@@ -324,6 +348,8 @@ export function layout(scene: Scene, width: number): Layout {
       lattice !== null &&
       scene.plays.has("check") &&
       lattice.bands.every((b) => b.square.width >= TARGET),
+    sticks,
+    lays: sticks !== null && scene.plays.has("lay") && laysOn(sticks),
     box,
     items,
     copies,
@@ -343,7 +369,8 @@ export interface PanelPart {
 /**
  * Every part no state adds, in its order, with its label in the interface language: the pieces,
  * each with its outline; the points; the stretches of the lines, each with its band; each band
- * with its shape as its outline, and its sides, each with its band; Pip's box and its numbers. The
+ * with its shape as its outline, and its sides, each with its band; each stick and empty place by
+ * its name, with its band as its outline, and each cell of the lattice; Pip's box and its numbers. The
  * line of copies and its places are copies.ts's.
  */
 export function panelParts(l: Layout, lang: Language): PanelPart[] {
@@ -378,6 +405,17 @@ export function panelParts(l: Layout, lang: Language): PanelPart[] {
         })),
       ];
     }),
+    ...(l.sticks?.places ?? []).map((place) => ({
+      id: place.name,
+      label: placeLabel(place.name, place.given, lang),
+      box: place.box,
+      outline: [place.band],
+    })),
+    ...(l.sticks?.cells ?? []).map((cell) => ({
+      id: cell.id,
+      label: cellLabel(cell.id, lang),
+      box: cell.box,
+    })),
     ...(l.box === null ? [] : [{ id: BOX_PART, label: said(lang).pip, box: l.box.box }]),
     ...l.items.map((item) => ({
       id: boxPart(item.number),

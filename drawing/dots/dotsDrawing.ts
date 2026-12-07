@@ -1,10 +1,10 @@
 // The panel of dots as SVG in the widget's document: a drawing of lines, or of squared paper, with
 // the pieces a state shades under its lines, or the pegs of a lattice with its bands and what the
-// bands checked lay; Pip's box of numbers with its caption; the line of copies; the line of figures
+// bands checked lay, or sticks on a lattice with its empty places and the tally; Pip's box of numbers with its caption; the line of copies; the line of figures
 // the tutor shows under it, and the answer framed or ringed; the marks over them — the number
 // chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
 // learner's taps and keys as moves; and, under the panel, the line that says why the rules refused
-// a tap. What lies where and what a touch means is worked out in layout.ts, lattice.ts, copies.ts,
+// a tap. What lies where and what a touch means is worked out in layout.ts, lattice.ts, sticks.ts, copies.ts,
 // checked.ts, showing.ts, shown.ts, gesture.ts and marks.ts; the document, its touch, keys, camera
 // and the showings kept by their version are the panel's every kind shares, panelDrawing.ts; this
 // module lays what is the kind's own. No state and no showing moves a part: a copy kept past a full
@@ -33,18 +33,14 @@ export class DotsDrawing extends ShowingPanelDrawing<
   never,
   Showing
 > {
-  /** The line under the panel that says why the rules refused a tap, until the next state. */
-  readonly #bar: HTMLElement;
-
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "dots", joined);
-    this.#bar = doc.createElement("p");
-    this.#bar.className = "bar-said";
   }
 
-  // The line lies under the panel, so a refusal said moves no part.
-  protected override below(): readonly HTMLElement[] {
-    return [this.#bar];
+  // The copies refuse a tap, and so does a place a stick is laid on already, where a tap lays one:
+  // a lattice too wide for a finger keeps no line.
+  protected override refuses(scene: Scene): boolean {
+    return scene.plays.has("keep") || (this.layout?.lays ?? false);
   }
 
   // The panel laid for the view's state and the tutor's showing where the scene is the view's: its
@@ -77,11 +73,9 @@ export class DotsDrawing extends ShowingPanelDrawing<
   }
 
   // A new scene takes the tutor's showings away whatever its version: two scenes that start alike
-  // lay one state, and the first one's figures are not the second's. A new scene or state takes a
-  // refusal's line away.
-  protected turned(scene: boolean, state: boolean): void {
+  // lay one state, and the first one's figures are not the second's.
+  protected turned(scene: boolean, _state: boolean): void {
     if (scene) this.unshown();
-    if (scene || state) this.#bar.textContent = "";
   }
 
   // The panel is laid at the height its state's copies and the tutor's figures take, so a new
@@ -117,7 +111,7 @@ export class DotsDrawing extends ShowingPanelDrawing<
   protected entered(_view: Seen, _l: Layout, target: Target): void {
     const taken = this.surface.play(target.move);
     const refused = taken.ok ? undefined : taken.reason;
-    this.#bar.textContent = refused === undefined ? "" : refusal(refused, this.lang);
+    if (refused !== undefined) this.refuse(refusal(refused, this.lang));
     const view = this.view;
     const l = this.layout;
     const parts = view === undefined || l === undefined ? [] : this.shown(view, l);
@@ -132,13 +126,11 @@ export class DotsDrawing extends ShowingPanelDrawing<
     const told = this.#told(view, l, laid.height);
     const marks = panelMarks(held, told?.marks ?? [], view.lesson, this.highlights, cursor);
     const parts = shownParts(l, held, laid, this.lang, told);
-    // Only the copies refuse a tap: a scene that keeps none keeps no room for the line.
-    this.#bar.hidden = !view.scene.plays.has("keep");
     return {
-      label: w.panel,
+      label: l.sticks === null ? w.panel : w.sticksPanel,
       keys: w.keys,
       figures: [
-        ...[...laid.shaded, ...l.figures].map((drawn) => this.figure(drawn)),
+        ...[...laid.shaded, ...l.figures, ...laid.sticks].map((drawn) => this.figure(drawn)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
         ...(l.box === null ? [] : [this.caption("caption", l.box.caption, w.pip)]),
         ...(laid.copies?.figures ?? []).map((drawn) => this.figure(drawn)),

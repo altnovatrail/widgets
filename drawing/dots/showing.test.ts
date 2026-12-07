@@ -108,7 +108,14 @@ describe("the lesson's key with its copies", () => {
       kept: [[2, 1], [7], [1, 2]],
       chosen: 4,
     } as State);
-    expect(held).toEqual({ picked: [1, 3], kept: [[1, 2]], checked: [], chosen: null });
+    expect(held).toEqual({
+      picked: [1, 3],
+      kept: [[1, 2]],
+      checked: [],
+      laid: [],
+      tally: [],
+      chosen: null,
+    });
   });
 });
 
@@ -120,6 +127,7 @@ describe("a scene that keeps no copies", () => {
     const laid = stateLaid(l, held);
     expect(laid).toEqual({
       shaded: [],
+      sticks: [],
       copies: null,
       checks: { figures: [], steps: [] },
       height: l.height,

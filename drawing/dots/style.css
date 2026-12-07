@@ -1,6 +1,6 @@
 /* The panel of dots: the lines of a drawing, 2 CSS px in the ink, with no frame, no dot and no
    letter; a piece shaded on a tint under them; the pegs or dots of a lattice, its bands and what a
-   check lays on them; the hairlines and caption of Pip's box; the line of copies, each a small
+   check lays on them; sticks, empty places and the tally; the hairlines and caption of Pip's box; the line of copies, each a small
    drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded as the drawing's
    are; the figures the tutor shows, copies in the solver's green; the marks over them — the number
    of Pip's box chosen, the answer framed or ringed in the solver's green, a lesson's parts and its
@@ -24,6 +24,9 @@
   --red: #d23f2a;
   --amber: #d9881a;
   --green: #1d7a52;
+  --wood: #c99a5b;
+  --wood-edge: #8f6634;
+  --head: #c8432b;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
@@ -42,6 +45,9 @@
   --red: #ff7a5f;
   --amber: #ffb04a;
   --green: #3fae7a;
+  --wood: #d8b27a;
+  --wood-edge: #f0d7ad;
+  --head: #ff7a5f;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -146,6 +152,26 @@ body {
 }
 .steps {
   fill: var(--ink);
+  font-weight: 600;
+}
+/* Sticks on a lattice: a stick of wood with its head, an empty place the dashed outline of one,
+   and the tally's numbers small under the squares. */
+.stick {
+  fill: var(--wood);
+  stroke: var(--wood-edge);
+  stroke-width: 1px;
+}
+.stick-head {
+  fill: var(--head);
+}
+.empty-place {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+.tally {
+  fill: var(--muted);
   font-weight: 600;
 }
 .hair {

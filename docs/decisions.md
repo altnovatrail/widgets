@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R178.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R179.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -3934,7 +3934,7 @@
 
 ## The panel of `dots` in the widget's document
 
-**R171. The panel of `dots` that lays a drawing of lines or of squared paper is one panel's drawing, `drawing/dots/dotsDrawing.ts`, on `PanelDrawing`; what a touch means is `drawing/dots/gesture.ts`, its marks `drawing/dots/marks.ts`. Each target is one tap and one move — a piece, anywhere in its shape, `pick`; a number of Pip's box `choose`; the empty copy `keep`; a copy `drop` — and the panel holds nothing chosen. A refusal of the copies is said on a line under the panel, whose room stays while the scene keeps copies. The panel is laid at the height its state's copies take. The bundle `dots.html` comes in a release; a scene of sticks or of digits waits for its own panel by `UNDRAWN_SCENE`, and the moves for their handles by `UNHANDLED`, of `drawing/dots/sample.ts`.**
+**R171. The panel of `dots` that lays a drawing of lines or of squared paper is one panel's drawing, `drawing/dots/dotsDrawing.ts`, on `PanelDrawing`; what a touch means is `drawing/dots/gesture.ts`, its marks `drawing/dots/marks.ts`. Each target is one tap and one move — a piece, anywhere in its shape, `pick`; a number of Pip's box `choose`; the empty copy `keep`; a copy `drop` — and the panel holds nothing chosen. A refusal of the copies is said on the line under the panel that `PanelDrawing` keeps, whose room stays while the scene keeps copies. The panel is laid at the height its state's copies take. The bundle `dots.html` comes in a release; a scene of digits waits for its own panel by `UNDRAWN_SCENE`, and the moves for their handles by `UNHANDLED`, of `drawing/dots/sample.ts`.**
 
 - **The touch.** A tap is a touch that began and ended on one target, `tappedOn` of `drawing/panel.ts`; only a tap moves the keys' cursor. A piece holds a touch within its shape, any other target within its box.
 - **The keys** walk the targets top to bottom: the pieces where a finger taps them, the numbers where the scene plays `choose`, the empty copy and the copies in their order; where a move takes a target away, `PanelDrawing` keeps the cursor on the last one left. A screen reader hears the part after a tap as it stands, and the line of copies after a copy kept or let go.
@@ -4037,7 +4037,7 @@
 - one showing at a time — the tutor that shows the small figures and then those of two pieces in one reply shows the count's order growing;
 - a part for each copy shown — a figure of 24 pieces would pass the protocol's 64 characters of a part's ID, and the line's part says every figure;
 - `choose {number}` as the brief writes it — the box of a scene of digits holds sums by their IDs, which the same move chooses;
-- the moves of sticks given handles now — their panel is not drawn, and their handles come with it;
+- the moves of sticks given handles now — their handles come with the lesson of sticks, beside its showings;
 - a handle of a state's distance, a move's outcome or the best path — a figure kept out of the count's order would read as a step back;
 - the answer's number ringed outside its cell — on the ring of a highlight and on the cell beside it.
 
@@ -4086,3 +4086,24 @@
 - the shares tapping «+1» a day alone — «+7» would be played by no vector, and its motion by none of the sample.
 
 — *Consequence:* `drawing/cycle/cycleDrawing.ts`; `drawing/cycle/gesture.ts`; `drawing/cycle/gesture.test.ts`; `drawing/cycle/marks.ts`; `drawing/cycle/marks.test.ts`; `drawing/cycle/wheel.ts`; `drawing/cycle/wheel.test.ts`; `drawing/cycle/wheelShowing.ts`; `drawing/cycle/wheelShowing.test.ts`; `drawing/cycle/layout.ts`; `drawing/cycle/layout.test.ts`; `drawing/cycle/text.ts`; `drawing/cycle/style.css`; `drawing/cycle/sample.ts`; `drawing/cycle/sample.test.ts`; `drawing/cycle/play.engines.ts`; `drawing/cycle/engines.test.ts`; `drawing/cycle/wheel.engines.test.ts`; `drawing/play.engines.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The panel of sticks of `dots`
+
+**R178. The panel of `dots` lays a scene of sticks, `drawing/dots/sticks.ts`: no point drawn, the step the largest whole four within the room for a drawing and the device's most, `STICK_SIZES` there, each stick a bar of wood with a red head at its right end or its top, each empty place the dashed outline of one. Each stick and empty place is a part by its name, its outline the band 24 CSS px across it and 8 shorter than the step at each end, its corners cut along the diagonals through its points; each cell `cell-<x>.<y>`, its box inset by a band's half. A tap in an empty place's band plays `lay` there; the empty places are targets, all or none, where every band is 24 CSS px long — a step of 40 —, and a place laid stays one, its tap refused `taken` on the line under the panel. The tally's numbers lie under their squares, in room the lattice keeps. The panel's refusals of the copies and of a stick laid go on the line `PanelDrawing` keeps for every kind.**
+
+- **The phone.** At 298 CSS px a lattice of 7 points across and 6 down keeps its taps; every scene of the lesson and of the topic, at most 5 across and 3 down, does. A wider one is laid smaller, its places parts the pen marks, and none a target.
+- **The words**: "Stick 1.0-1.1", "Place 2.0-3.0", its look "empty" or "stick laid", "Cell 1.0", in English and Russian; "A stick lies there already." for `taken`.
+
+— *Why:* The brief sizes the key at a step of 64 and the riddle at 96 on a phone, and 112 on an iPad: a step of whole fours within the room and a device's most gives each exactly. A band of the brief's 24 by the stick less 4 at each end meets its neighbour across it in a corner of 4 by 4, where the brief sends a touch to the nearer stick; cut along the diagonals, each band is that rule as a shape, which the host reads a mark against with no rule of its own. A band of 24 px holds a finger at a step of 40; bands are all alike, so all or none is the rule of pieces and bands again, and a scene too wide for a phone is still marked with the pen, as a drawing of thin pieces is. A place laid kept a target lets the child who taps a stick laid hear why nothing happened, since the kind takes no stick back; a stick the scene gives is no target, as no move acts on it. The tally is the state's drawing, so the lattice keeps its room and no number moves a part. One line of refusals for every panel keeps its room and its going alike.
+
+— *Rejected:*
+- a target of a band shorter than 24 CSS px on a wide lattice — below a finger;
+- the lattice wider than the panel, scrolled or framed by the camera — the sheet's panel does not scroll, and the camera is the tutor's;
+- the lattice narrowed in the schema to what a phone lays — a scene for an iPad would lose it, and reading a scene would depend on a device;
+- a band that is a plain rectangle, a touch in the corner of two decided by the order of the parts — the host's reading of a mark would differ from the panel's tap;
+- the stick laid no target — a tap on it would say nothing, where the kind refuses it;
+- the sticks the scene gives targets refused alike — the keys would walk past every stick to reach a place;
+- the tally laid where it fits, growing the panel as squares come whole — the box under it would move;
+- the panel's own line of refusals kept — two lines that drift.
+
+— *Consequence:* `drawing/dots/sticks.ts`; `drawing/dots/sticks.test.ts`; `drawing/dots/layout.ts`; `drawing/dots/showing.ts`; `drawing/dots/showing.test.ts`; `drawing/dots/gesture.ts`; `drawing/dots/gesture.test.ts`; `drawing/dots/text.ts`; `drawing/dots/style.css`; `drawing/dots/dotsDrawing.ts`; `drawing/dots/sample.ts`; `drawing/dots/sample.test.ts`; `drawing/dots/play.engines.ts`; `drawing/dots/engines.test.ts`; `drawing/dots/vectors.fixture.ts`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.
