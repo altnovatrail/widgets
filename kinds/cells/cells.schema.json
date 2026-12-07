@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.24/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.25/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1064,6 +1064,7 @@
           "description": "An operation the flat panel lays.",
           "enum": [
             "step",
+            "cut",
             "polyomino",
             "choose",
             "strip",
@@ -1087,6 +1088,7 @@
                     "description": "An operation the flat panel lays.",
                     "enum": [
                       "step",
+                      "cut",
                       "polyomino",
                       "choose",
                       "strip",
@@ -1333,6 +1335,10 @@
               },
               "minItems": 1,
               "uniqueItems": true
+            },
+            "sketch": {
+              "description": "The cut is a sketch, the learner's own drawing on the sheet, as in a notebook: the state keeps the sides cut, no goal reads them — a goal reads the sheet as one that cuts nothing — and the solver tries no cut, so a sheet of any size takes it, beside any goal that asks no cut. Left out where a goal reads the cut.",
+              "const": true
             }
           },
           "unevaluatedProperties": false
@@ -1860,7 +1866,7 @@
           "unevaluatedProperties": false
         },
         "lay_on": {
-          "description": "Lay a piece over another piece, or over the cells to fill, the board's hole, in the way that covers the most, turned and turned over only as its polyomino lets it: the move of a fork's option, which shows the squares left over and left bare and changes nothing else. The pieces are the figures of the set of the scene's operation polyomino, or, where it gives none, the figures of the scene's options, each of which gives the polyomino one shape; no parameters.",
+          "description": "Lay a piece over another piece, or over the cells to fill, the board's hole, in the way that covers the most, turned and turned over only as its polyomino lets it: the move of a fork's option, which shows the squares left over and left bare and changes nothing else. The pieces are the figures of the set of the scene's operation polyomino, or, where it gives none, the figures of the scene's options, each of which gives the polyomino one shape; on a scene with no polyomino and no options, the parts of the sheet, each named by a thing that one cell holds, its letter — the cells joined to that cell across sides that no cut, wall or hole parts —, one laid over another, turned by quarters and never turned over; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         }
@@ -3558,24 +3564,51 @@
           "unevaluatedProperties": false
         },
         "lay_on": {
-          "description": "Lay the piece, in place of the piece laid before.",
-          "type": "object",
-          "properties": {
-            "piece": {
-              "description": "The piece laid, by its ID: a figure of the set, or an option.",
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-              "maxLength": 12
+          "description": "Lay the piece, or the part of the sheet, in place of the one laid before.",
+          "oneOf": [
+            {
+              "description": "A piece laid over a piece or, with none named, over the hole.",
+              "type": "object",
+              "properties": {
+                "piece": {
+                  "description": "The piece laid, by its ID: a figure of the set, or an option.",
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "maxLength": 12
+                },
+                "on": {
+                  "description": "The piece it is laid over, by its ID; where left out, the cells to fill, the board's hole.",
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "maxLength": 12
+                }
+              },
+              "required": [
+                "piece"
+              ]
             },
-            "on": {
-              "description": "The piece it is laid over, by its ID; where left out, the cells to fill, the board's hole.",
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-              "maxLength": 12
+            {
+              "description": "A part of the sheet laid over another part, on a scene that gives no piece.",
+              "type": "object",
+              "properties": {
+                "part": {
+                  "description": "The part laid, by the ID of the thing one of its cells holds, its letter.",
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "maxLength": 12
+                },
+                "on": {
+                  "description": "The part it is laid over, by the ID of the thing one of its cells holds.",
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "maxLength": 12
+                }
+              },
+              "required": [
+                "part",
+                "on"
+              ]
             }
-          },
-          "required": [
-            "piece"
           ],
           "unevaluatedProperties": false
         },
@@ -3894,6 +3927,28 @@
               },
               "required": [
                 "piece"
+              ]
+            },
+            {
+              "description": "The part of the sheet laid, and the part it lies over.",
+              "type": "object",
+              "properties": {
+                "part": {
+                  "description": "The part laid, by the ID of the thing one of its cells holds, its letter.",
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "maxLength": 12
+                },
+                "on": {
+                  "description": "The part it is laid over, by the ID of the thing one of its cells holds.",
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "maxLength": 12
+                }
+              },
+              "required": [
+                "part",
+                "on"
               ]
             },
             {

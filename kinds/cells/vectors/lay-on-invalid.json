@@ -19,7 +19,7 @@
     "errors": [
       {
         "path": "/operations/lay_on",
-        "message": "the scene gives no piece to lay: a set of its operation polyomino, or options that each give the polyomino one shape"
+        "message": "the scene gives no piece to lay: a set of its operation polyomino, options that each give the polyomino one shape, or, with no polyomino, two things of the sheet, each in one cell, which name their parts"
       }
     ]
   }

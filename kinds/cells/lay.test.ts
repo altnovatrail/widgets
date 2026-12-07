@@ -10,7 +10,7 @@ import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { shapeFills } from "./fills.ts";
 import { cells } from "./index.ts";
 import type { Move, Scene } from "./kind.ts";
-import { type LayOn, laidOn, laidOver, layOn, layOver } from "./lay.ts";
+import { type LayOn, laidOn, laidOver, layOn, layOver, partLaidOn } from "./lay.ts";
 import { forms, type Square } from "./polyomino.ts";
 import { registry } from "./registry.ts";
 import type { State } from "./sheet.ts";
@@ -247,6 +247,8 @@ describe("lay_on", () => {
       { piece: 1, on: "a" },
       { on: "a" },
       { piece: "a", on: "b", turn: 1 },
+      // A scene of pieces lays no part of its sheet.
+      { part: "a", on: "b" },
       {},
       "a",
       null,
@@ -314,7 +316,7 @@ describe("lay_on", () => {
   test("names a scene with no piece to lay, an option that is no piece and a parameter", () => {
     const at = "/operations/lay_on";
     const none =
-      "the scene gives no piece to lay: a set of its operation polyomino, or options that each give the polyomino one shape";
+      "the scene gives no piece to lay: a set of its operation polyomino, options that each give the polyomino one shape, or, with no polyomino, two things of the sheet, each in one cell, which name their parts";
     expect(errors({ sheet: { rows: 2, cols: 2 }, operations: { lay_on: {} } })).toEqual([
       { path: at, message: none },
     ]);
@@ -381,6 +383,184 @@ describe("lay_on", () => {
     expect(errors({ ...fork, operations: { card: {}, lay_on: {} } }).map((e) => e.path)).toContain(
       "/operations/card",
     );
+  });
+});
+
+describe("a part of the sheet laid over another", () => {
+  const letters = { a: { letter: "A" }, b: { letter: "B" }, c: { letter: "C" } };
+  /** A mat of 3 by 3 in three parts: A a corner of three, B the corner turned half round, C a row. */
+  const mat = {
+    sheet: {
+      rows: 3,
+      cols: 3,
+      walls: [
+        ["A2", "A3"],
+        ["A2", "B2"],
+        ["B1", "B2"],
+        ["B1", "C1"],
+        ["B2", "C2"],
+        ["B3", "C3"],
+      ],
+      things: letters,
+      holds: { A1: "a", A3: "b", C1: "c" },
+    },
+    operations: { lay_on: {} },
+  };
+  /** A bar of 2 by 4 with a letter at each end, cut along whole lines. */
+  const bar = {
+    sheet: { rows: 2, cols: 4, things: letters, holds: { A1: "a", A4: "b" } },
+    operations: { cut: { along: "line" }, lay_on: {} },
+  };
+  const cut = (scene: Scene, state: State, side: string): State => {
+    const played = cells.play(scene, state, { cut: { side } }, at);
+    if (!played.ok) throw new Error(played.reason);
+    return played.state;
+  };
+
+  test("is named by the thing one of its cells holds, on a scene that gives no piece", () => {
+    const scene = read(mat);
+    expect(bound(scene).pieces.size).toBe(0);
+    expect([...(bound(scene).parts ?? [])]).toEqual([
+      ["a", 0],
+      ["b", 2],
+      ["c", 6],
+    ]);
+    // A thing two cells hold names no part, and a scene of pieces lays none.
+    const twice = { ...mat.sheet, holds: { ...mat.sheet.holds, C2: "c" } };
+    expect([...(bound(read({ ...mat, sheet: twice })).parts ?? [])].map(([id]) => id)).toEqual([
+      "a",
+      "b",
+    ]);
+    expect(bound(read({ ...fork, sheet: mat.sheet })).parts).toBeUndefined();
+    expect(
+      bound(read({ ...floor, sheet: { ...floor.sheet, things: letters, holds: { A1: "a" } } }))
+        .parts,
+    ).toBeUndefined();
+  });
+
+  test("lies on the sheet in the turn that covers the most, another in its place", () => {
+    const scene = read(mat);
+    const start = cells.start(scene);
+    expect(start).toEqual({ marks: {}, laid_on: null });
+    expect(partLaidOn(scene.sheet, bound(scene), start)).toBeUndefined();
+    expect(laidOver(scene.sheet, bound(scene), start)).toBeUndefined();
+    // B turned half round covers A.
+    const b = play(scene, start, { part: "b", on: "a" }) as State;
+    expect(b).toEqual({ marks: {}, laid_on: { part: "b", on: "a" } });
+    expect(partLaidOn(scene.sheet, bound(scene), b)).toEqual({ part: "b", on: "a" });
+    expect(laidOn(bound(scene), b)).toBeUndefined();
+    expect(laidOver(scene.sheet, bound(scene), b)).toEqual({
+      squares: squares("0,0 0,1 1,0"),
+      over: [],
+      bare: [],
+    });
+    // The row lies along A's top as it is drawn, one square left over and B1 left bare.
+    const c = play(scene, b, { part: "c", on: "a" }) as State;
+    expect(c.laid_on).toEqual({ part: "c", on: "a" });
+    expect(laidOver(scene.sheet, bound(scene), c)).toEqual({
+      squares: squares("0,0 0,1 0,2"),
+      over: squares("0,2"),
+      bare: squares("1,0"),
+    });
+    expect(play(scene, c, { part: "c", on: "a" })).toBe(c);
+    // A over the row keeps on the sheet: standing in its corner turned, never hanging under it.
+    const a = play(scene, c, { part: "a", on: "c" }) as State;
+    const lay = laidOver(scene.sheet, bound(scene), a);
+    expect(lay?.bare).toHaveLength(1);
+    expect(lay?.squares.every(([r, col]) => r >= 0 && r < 3 && col >= 0 && col < 3)).toBe(true);
+  });
+
+  test("is never turned over", () => {
+    // An S and a Z of four squares, side by side on a sheet of 2 by 6.
+    const scene = read({
+      sheet: {
+        rows: 2,
+        cols: 6,
+        holes: ["A1", "B3", "A6", "B4"],
+        walls: [["A3", "A4"]],
+        things: letters,
+        holds: { A2: "a", A4: "b" },
+      },
+      operations: { lay_on: {} },
+    });
+    const laid = play(scene, cells.start(scene), { part: "b", on: "a" }) as State;
+    expect(laidOver(scene.sheet, bound(scene), laid)?.over.length).toBeGreaterThan(0);
+  });
+
+  test("is read as the state's cuts leave the sheet", () => {
+    const scene = read(bar);
+    const start = cells.start(scene);
+    expect(start).toEqual({ marks: {}, cut: [], laid_on: null });
+    // Uncut, both letters lie in one part.
+    expect(play(scene, start, { part: "b", on: "a" })).toBe("same-part");
+    const halves = cut(scene, start, "v2:A");
+    const laid = play(scene, halves, { part: "b", on: "a" }) as State;
+    expect(laid).toEqual({ marks: {}, cut: ["v2:A", "v2:B"], laid_on: { part: "b", on: "a" } });
+    expect(laidOver(scene.sheet, bound(scene), laid)?.squares).toEqual(squares("0,0 0,1 1,0 1,1"));
+    // A cut more, and the part laid is the part the letter now lies in.
+    const quarters = cut(scene, laid, "h1:1");
+    expect(quarters.laid_on).toEqual({ part: "b", on: "a" });
+    expect(laidOver(scene.sheet, bound(scene), quarters)?.squares).toEqual(squares("0,0 0,1"));
+    // A state whose cuts the rules never make is read as the sheet uncut, where nothing is laid.
+    const outside = { ...laid, cut: ["v9:A"] };
+    expect(partLaidOn(scene.sheet, bound(scene), outside)).toBeUndefined();
+    expect(laidOver(scene.sheet, bound(scene), outside)).toBeUndefined();
+  });
+
+  test("refuses what names no part, a move of another shape and a part over itself", () => {
+    const scene = read(mat);
+    const start = cells.start(scene);
+    for (const move of [
+      { part: "d", on: "a" },
+      { part: "b", on: "d" },
+      { part: "b" },
+      { part: 1, on: "a" },
+      { piece: "b", on: "a" },
+      { part: "b", on: "a", turn: 1 },
+      {},
+      "b",
+      null,
+    ]) {
+      expect(play(scene, start, move), JSON.stringify(move)).toBe("not-a-part");
+    }
+    expect(play(scene, start, { part: "a", on: "a" })).toBe("same-part");
+    // A state from outside that names none is laid over anew.
+    for (const held of ["b", { part: "d", on: "a" }, { piece: "b", on: "a" }] as Json[]) {
+      const outside = { marks: {}, laid_on: held };
+      expect(partLaidOn(scene.sheet, bound(scene), outside)).toBeUndefined();
+      expect(laidOver(scene.sheet, bound(scene), outside)).toBeUndefined();
+      expect(play(scene, outside, { part: "b", on: "a" })).toMatchObject({
+        laid_on: { part: "b", on: "a" },
+      });
+    }
+  });
+
+  test("is no move the search tries, and a thing on two cells alone gives no part to lay", () => {
+    const graph = stateGraph(cells, mat, "0");
+    expect(graph.ok && graph.graph.nodes.length).toBe(1);
+    expect(proof(mat)).toEqual({ undecided: "no-goal" });
+    const twice = { ...mat.sheet, things: { c: letters.c }, holds: { C1: "c", C2: "c" } };
+    const none = {
+      path: "/operations/lay_on",
+      message: expect.stringMatching(/^the scene gives no piece/),
+    };
+    expect(errors({ ...mat, sheet: twice })).toEqual([none]);
+    // One thing names one part, with none to lay it over; and beside a polyomino that gives no
+    // set, the things name no parts at all.
+    expect(errors({ ...mat, sheet: { ...mat.sheet, holds: { A1: "a" } } })).toEqual([none]);
+    expect(errors({ ...mat, operations: { ...shape("A1 A2"), lay_on: {} } })).toEqual([none]);
+  });
+
+  test("is refused where every thing lies in one part and no cut could part them", () => {
+    expect(errors({ sheet: bar.sheet, operations: { lay_on: {} } })).toEqual([
+      {
+        path: "/operations/lay_on",
+        message:
+          "the things that name parts lie in one part of the sheet, and the scene allows no cut to part them, so no part is laid over another",
+      },
+    ]);
+    expect(errors(bar)).toEqual([]);
+    expect(errors({ ...bar, operations: { cut: { sketch: true }, lay_on: {} } })).toEqual([]);
   });
 });
 
@@ -541,6 +721,35 @@ describe("the schema of the kind", () => {
       expect(stateValid({ marks: {}, laid_on: laid })).toBe(false);
     }
     expect(moveValid({ lay_on: null })).toBe(false);
+  });
+
+  test("takes a move and a state of a part of the sheet laid over another, each named", () => {
+    const laid = { part: "b", on: "a" };
+    expect(moveValid({ lay_on: laid })).toBe(true);
+    expect(stateValid({ marks: {}, laid_on: laid })).toBe(true);
+    for (const other of [
+      { part: "b" },
+      { part: "b", on: null },
+      { part: "B", on: "a" },
+      { part: "b", piece: "c", on: "a" },
+      { part: "b", on: "a", turn: 1 },
+    ]) {
+      expect(moveValid({ lay_on: other }), JSON.stringify(other)).toBe(false);
+      expect(stateValid({ marks: {}, laid_on: other }), JSON.stringify(other)).toBe(false);
+    }
+    const mat = {
+      sheet: {
+        rows: 1,
+        cols: 2,
+        things: { a: { letter: "A" }, b: { letter: "B" } },
+        holds: { A1: "a", A2: "b" },
+      },
+      view: "flat",
+      operations: { cut: { sketch: true }, lay_on: {} },
+    };
+    expect(sceneValid(mat)).toBe(true);
+    expect(errors(mat)).toEqual([]);
+    expect(sceneValid({ ...mat, operations: { cut: { sketch: false } } })).toBe(false);
   });
 
   test("takes the goal of the piece that fills the hole and refuses a parameter", () => {

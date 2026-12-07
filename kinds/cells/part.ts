@@ -3,18 +3,21 @@
 // sides that no cut, wall or hole parts, so a sheet whose walls are a statement's thick lines has
 // its parts as the statement draws them. No move changes the walls, so the parts are read once,
 // off the scene; a scene that cuts is refused, since a cut only parts more and the key would be
-// the sheet uncut or cut all over, whatever the statement asks. A part's letter is a thing in one
-// of its cells.
+// the sheet uncut or cut all over, whatever the statement asks; a cut that is a sketch stands
+// beside them, since no goal reads it. A part's letter is a thing in one of its cells.
 import { object, pointer } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
-import { type Parts, partsOf } from "./cut.js";
+import { cutSketched, type Parts, partsOf } from "./cut.js";
 import type { Goal } from "./operation.js";
 import { placeOf, thingId } from "./position.js";
 import type { Sheet } from "./sheet.js";
 
-/** Adds an error where the scene allows a cut, which would change the parts the goal reads. */
+/**
+ * Adds an error where the scene allows a cut, which would change the parts the goal reads; a
+ * sketch changes none of them.
+ */
 function noCut(operations: ReadonlyMap<string, unknown>, path: string, errors: SceneError[]): void {
-  if (operations.has("cut")) {
+  if (operations.has("cut") && !cutSketched(operations)) {
     errors.push({
       path,
       message:

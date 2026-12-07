@@ -72,6 +72,12 @@ export interface Operation<Options = unknown> {
    */
   readonly showing?: true;
   /**
+   * Whether the operation is such a showing by its parameters, where only some scenes make it one,
+   * as a cut that is a sketch: the kind then sets its member back for the solver as it does a
+   * showing's, and gives the search none of the moves the operation lists.
+   */
+  shows?(options: Options): boolean;
+  /**
    * The parameters, read as schema.options has them, by the sheet the scene has; undefined where
    * they cannot be read, with their errors added, so the parameters themselves are never undefined.
    */

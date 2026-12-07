@@ -1,6 +1,8 @@
 // A piece laid over another piece, or over the board's hole, to see whether it covers it: the move
 // of a fork's option, a showing made a move, "which piece shall Pip lay on A?". The pieces are a
-// task's set of figures, or the figures of its options, each drawn apart with its letter. The state
+// task's set of figures, or the figures of its options, each drawn apart with its letter; where the
+// scene gives neither, they are the parts of the sheet itself, as a mat cut into three, each named
+// by the thing one of its cells holds, its letter, and read as the state's cuts leave them. The state
 // keeps which piece lies over what, another in its place, and changes nothing else; the panel lays
 // the piece faded in the way that covers the most, and rings the squares left over and left bare,
 // which follow from the scene and are read here, never kept. It brings no goal closer: whether the
@@ -8,9 +10,11 @@
 import { isObject, object } from "../../cores/json.js";
 import type { Json, Played } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
+import { cutsOf, partsOf } from "./cut.js";
 import type { Operation, Schema } from "./operation.js";
-import { bareCells, type PolyominoOptions, type Square } from "./polyomino.js";
+import { bareCells, forms, type PolyominoOptions, type Square } from "./polyomino.js";
 import type { Sheet, State } from "./sheet.js";
+import { cellsOf } from "./things.js";
 
 /** The names of the operation and of the member of the state it keeps. */
 export const LAY_ON = "lay_on";
@@ -22,12 +26,17 @@ export const LAID_ON = "laid_on";
  */
 export type Piece = readonly (readonly Square[])[];
 
-/** What the operation reads of the scene: the pieces and the board's hole. */
+/** What the operation reads of the scene: the pieces and the board's hole, or the sheet's parts. */
 export interface LayOn {
   /** The pieces by their IDs, in the scene's order: a set's figures, or the options' own. */
   readonly pieces: ReadonlyMap<string, Piece>;
   /** The cells to fill, the board's hole, as squares of the sheet in reading order. */
   readonly hole: readonly Square[];
+  /**
+   * Where the scene gives no piece and so lays the parts of its sheet: the cell of each thing that
+   * one cell holds, by the thing's ID in the sheet's order, which names the part the cell lies in.
+   */
+  readonly parts?: ReadonlyMap<string, number>;
 }
 
 /** A piece laid over squares: where it lies and what does not match, each in reading order. */
@@ -125,12 +134,80 @@ export function laidOn(
   return typeof on === "string" && options.pieces.has(on) ? { piece, on } : undefined;
 }
 
+/** The things that name a part of the sheet, each by its ID with the one cell that holds it. */
+function partCells(sheet: Sheet): Map<string, number> {
+  const parts = new Map<string, number>();
+  for (const id of sheet.things?.keys() ?? []) {
+    const cells = cellsOf(sheet, id);
+    if (cells.length === 1) parts.set(id, cells[0] as number);
+  }
+  return parts;
+}
+
+/**
+ * The squares of the two parts of the sheet that two things name, the part laid and the part it is
+ * laid over, as the state's cuts leave the sheet — the cells joined to the thing's cell across
+ * sides that no cut, wall or hole parts —, or why they are none: a name that is no thing in one
+ * cell, or two things of one part.
+ */
+function partsNamed(
+  sheet: Sheet,
+  options: LayOn,
+  state: State,
+  part: unknown,
+  on: unknown,
+):
+  | { readonly laid: readonly Square[]; readonly under: readonly Square[] }
+  | "not-a-part"
+  | "same-part" {
+  const [a, b] = [part, on].map((id) =>
+    typeof id === "string" ? options.parts?.get(id) : undefined,
+  );
+  if (a === undefined || b === undefined) return "not-a-part";
+  // A state from outside whose cuts the rules never make is read as the sheet uncut.
+  const { of } = partsOf(sheet, cutsOf(sheet, state) ?? new Set<number>());
+  if (of[a] === of[b]) return "same-part";
+  const squaresOf = (cell: number): Square[] =>
+    of.flatMap((p, at): Square[] =>
+      p === of[cell] ? [[Math.floor(at / sheet.cols), at % sheet.cols]] : [],
+    );
+  return { laid: squaresOf(a), under: squaresOf(b) };
+}
+
+/**
+ * The part of the sheet a state lays and the part it is laid over, each by the thing it holds, or
+ * undefined where it lays none: a member that names no thing in one cell, or two things of one
+ * part as the state's cuts leave the sheet, counts as none, as a state from outside may hold.
+ */
+export function partLaidOn(
+  sheet: Sheet,
+  options: LayOn,
+  state: State,
+): { readonly part: string; readonly on: string } | undefined {
+  const held = state[LAID_ON];
+  if (!isObject(held)) return undefined;
+  const { part, on } = held;
+  return typeof partsNamed(sheet, options, state, part, on) === "string"
+    ? undefined
+    : { part: part as string, on: on as string };
+}
+
 /**
  * How the piece a state lays lies: over another piece, on that piece's own grid, its corner the
- * square 0, 0, as the scene draws it; over the hole, on the sheet, a square off it past its sides.
- * Undefined where the state lays none.
+ * square 0, 0, as the scene draws it; over the hole, on the sheet, a square off it past its sides;
+ * a part of the sheet over another part, on the sheet too, turned by quarters and never turned
+ * over. Undefined where the state lays none.
  */
 export function laidOver(sheet: Sheet, options: LayOn, state: State): Lay | undefined {
+  if (options.parts !== undefined) {
+    const held = state[LAID_ON];
+    const named = isObject(held)
+      ? partsNamed(sheet, options, state, held.part, held.on)
+      : "not-a-part";
+    return typeof named === "string"
+      ? undefined
+      : layOver(forms(named.laid, true, false), named.under, holeOf(sheet).off);
+  }
   const laid = laidOn(options, state);
   if (laid === undefined) return undefined;
   const piece = options.pieces.get(laid.piece) as Piece;
@@ -161,17 +238,47 @@ const laySchema = (description: string): Schema => ({
   required: ["piece"],
 });
 
+const partSchema = (description: string): Schema => ({
+  description,
+  type: "object",
+  properties: {
+    part: id("The part laid, by the ID of the thing one of its cells holds, its letter."),
+    on: id("The part it is laid over, by the ID of the thing one of its cells holds."),
+  },
+  required: ["part", "on"],
+});
+
+/** A part of the sheet laid over another, in place of the one laid before, or refused. */
+function playPart(
+  sheet: Sheet,
+  options: LayOn,
+  state: State,
+  move: { readonly [member: string]: Json },
+): Played<State> {
+  const { part, on } = move;
+  const known = Object.keys(move).every((member) => member === "part" || member === "on");
+  const named = known ? partsNamed(sheet, options, state, part, on) : "not-a-part";
+  if (typeof named === "string") return refuse(named);
+  const now = partLaidOn(sheet, options, state);
+  if (now !== undefined && now.part === part && now.on === on) return { ok: true, state };
+  return { ok: true, state: { ...state, [LAID_ON]: { part: part as string, on: on as string } } };
+}
+
 export const layOn: Operation<LayOn> = {
   name: LAY_ON,
   schema: {
     options: {
       description:
-        "Lay a piece over another piece, or over the cells to fill, the board's hole, in the way that covers the most, turned and turned over only as its polyomino lets it: the move of a fork's option, which shows the squares left over and left bare and changes nothing else. The pieces are the figures of the set of the scene's operation polyomino, or, where it gives none, the figures of the scene's options, each of which gives the polyomino one shape; no parameters.",
+        "Lay a piece over another piece, or over the cells to fill, the board's hole, in the way that covers the most, turned and turned over only as its polyomino lets it: the move of a fork's option, which shows the squares left over and left bare and changes nothing else. The pieces are the figures of the set of the scene's operation polyomino, or, where it gives none, the figures of the scene's options, each of which gives the polyomino one shape; on a scene with no polyomino and no options, the parts of the sheet, each named by a thing that one cell holds, its letter — the cells joined to that cell across sides that no cut, wall or hole parts —, one laid over another, turned by quarters and never turned over; no parameters.",
       type: "object",
       unevaluatedProperties: false,
     },
     move: {
-      ...laySchema("Lay the piece, in place of the piece laid before."),
+      description: "Lay the piece, or the part of the sheet, in place of the one laid before.",
+      oneOf: [
+        laySchema("A piece laid over a piece or, with none named, over the hole."),
+        partSchema("A part of the sheet laid over another part, on a scene that gives no piece."),
+      ],
       unevaluatedProperties: false,
     },
     state: {
@@ -180,6 +287,7 @@ export const layOn: Operation<LayOn> = {
         description: "The piece laid and what it is laid over, or null where none is laid.",
         oneOf: [
           laySchema("The piece laid, and the piece it lies over or, with none, the hole."),
+          partSchema("The part of the sheet laid, and the part it lies over."),
           { description: "No piece laid.", type: "null" },
         ],
         unevaluatedProperties: false,
@@ -210,20 +318,42 @@ export const layOn: Operation<LayOn> = {
         });
       }
     }
-    if (errors.length === before && pieces.size === 0) {
+    if (errors.length > before) return undefined;
+    if (pieces.size > 0) return { ...options, pieces };
+    // With no polyomino and no options, the sheet's own parts are laid, one over another.
+    const parts = scene.operations.has("polyomino")
+      ? new Map<string, number>()
+      : partCells(scene.sheet);
+    if (parts.size < 2) {
       errors.push({
         path,
         message:
-          "the scene gives no piece to lay: a set of its operation polyomino, or options that each give the polyomino one shape",
+          "the scene gives no piece to lay: a set of its operation polyomino, options that each give the polyomino one shape, or, with no polyomino, two things of the sheet, each in one cell, which name their parts",
       });
+      return undefined;
     }
-    return errors.length > before ? undefined : { ...options, pieces };
+    // Things of one part are parted by a cut alone.
+    const { of } = partsOf(scene.sheet, new Set<number>());
+    const [first] = parts.values();
+    if (
+      !scene.operations.has("cut") &&
+      [...parts.values()].every((cell) => of[cell] === of[first as number])
+    ) {
+      errors.push({
+        path,
+        message:
+          "the things that name parts lie in one part of the sheet, and the scene allows no cut to part them, so no part is laid over another",
+      });
+      return undefined;
+    }
+    return { ...options, pieces, parts };
   },
 
   start: (): Json => null,
 
-  play(_sheet, options, state, move) {
+  play(sheet, options, state, move) {
     const o = isObject(move) ? move : {};
+    if (options.parts !== undefined) return playPart(sheet, options, state, o);
     const { piece, on } = o;
     const named = (value: unknown): value is string =>
       typeof value === "string" && options.pieces.has(value);

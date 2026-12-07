@@ -9,11 +9,12 @@
 import { integer, object, pointer } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import {
-  type CutOptions,
   cutBetweenParts,
   cutOfParts,
   cutsOf,
   givenCuts,
+  goalCut,
+  noSketch,
   type Parts,
   partsOf,
 } from "./cut.js";
@@ -150,7 +151,8 @@ function readAlike(
     });
   }
   if (errors.length > before || parts === undefined) return undefined;
-  const cut = operations.get("cut") as CutOptions | undefined;
+  // A sketch is no cut of the goal's: the parts are the walls' own.
+  const cut = goalCut(operations);
   return { parts, ...flags, cuts: cut !== undefined, given: givenCuts(cut) };
 }
 
@@ -198,7 +200,14 @@ export const partsAlike: Goal<Alike> = {
   schema: alikeSchema(
     `Met where ${alikeWords}. Beside a task's options, the option whose cut, the sides its operation cut gives, makes such parts is the key; else the key is the fewest cuts.`,
   ),
-  read: readAlike,
+  // The goal asks cuts, an option's or the learner's own, so a sketch, which it would not read,
+  // is refused: the scene's, and an option's too.
+  read(value, sheet, path, errors, operations) {
+    const before = errors.length;
+    const goal = readAlike(value, sheet, path, errors, operations);
+    noSketch(operations, path, errors);
+    return errors.length > before ? undefined : goal;
+  },
   meets: meetsAlike,
   fits(sheet, goal) {
     const parts = partsOf(sheet, goal.given);

@@ -1,0 +1,222 @@
+{
+  "description": "The key of the lesson of cutting, by spec's brief draft/lesson-cutting/: a chocolate bar, a sheet of 3 by 4 seen flat, nuts on A2 and C2, and four cuts as a task's options — A the left two columns and the right two, B row A with B1 and B2 and the rest, C row A with B1 to B3 and the rest, D rows A and B of columns 1 to 3 and the rest. The goal asks the cut that gives two parts of one shape, turned but not turned over, a nut on each: A's blocks hold both nuts in one, C's parts have seven squares and five, D's six and six are a block and a step; B's parts, one turned half round, hold a nut each, the key. The scene's own cut is a sketch, the learner's drawing on the bar, which no goal reads and the solver never tries: the bar's seventeen sides would pass the limit of states. The first sequence is the fourth step, the bar cut as B by a tap on each side its line runs along, to the state the step compares, the sides in the sheet's order; it meets nothing, the answer being circled with the pen, and the tap on B then meets the goal, the sides staying cut. The second holds what a cut refuses: a side cut already, a side on the bar's edge and a move with no side.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "things": {
+        "nut": {
+          "picture": "nut"
+        }
+      },
+      "holds": {
+        "A2": "nut",
+        "C2": "nut"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "cut": {
+        "sketch": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": ["v2:A", "v2:B", "v2:C"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": ["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": ["v3:B", "h1:4", "h2:1", "h2:2", "h2:3"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": ["v3:A", "v3:B", "h2:1", "h2:2", "h2:3"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "parts_alike": {
+        "parts": 2,
+        "flip": false,
+        "things": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": [],
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "h1:3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["h1:3"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["h1:3", "h1:4"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:B"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:B", "h1:3", "h1:4"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:B", "h1:3", "h1:4", "h2:1"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"],
+          "option": "b"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v1:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:A"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v1:A"
+          }
+        },
+        "refused": "cut"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v0:A"
+          }
+        },
+        "refused": "not-between"
+      },
+      {
+        "move": {
+          "cut": {}
+        },
+        "refused": "not-between"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "parts": [["A1", "A2", "B1", "B2", "C1", "C2"], ["A3", "A4", "B3", "B4", "C3", "C4"]],
+          "unlike": "things"
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "parts": [["A1", "A2", "A3", "A4", "B1", "B2"], ["B3", "B4", "C1", "C2", "C3", "C4"]]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "parts": [["A1", "A2", "A3", "A4", "B1", "B2", "B3"], ["B4", "C1", "C2", "C3", "C4"]],
+          "unlike": "cells"
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "parts": [["A1", "A2", "A3", "B1", "B2", "B3"], ["A4", "B4", "C1", "C2", "C3", "C4"]],
+          "unlike": "shape"
+        }
+      ]
+    }
+  }
+}

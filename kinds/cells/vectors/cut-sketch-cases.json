@@ -1,0 +1,83 @@
+{
+  "description": "A cut that is a sketch beside goals that read the sheet uncut: a tray of toffee, 2 by 4, cut along its thick lines, walls of the sheet, into a row of 3, a bent piece of 4 and a single square, as the task cutting-toffee-tray-biggest has it, and the learner's own cut beside the goal of the largest part, which a cut that a goal reads may not stand beside. The key is 4, read off the walls, its graph the scene's start alone; a side cut by the learner stays in the state and changes neither the goal nor the key, a side on a wall is refused, and so is a side cut twice.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 4,
+      "walls": [["A1", "A2"], ["A2", "B2"], ["A3", "B3"], ["A4", "B4"], ["B3", "B4"]]
+    },
+    "operations": {
+      "cut": {
+        "sketch": true
+      }
+    },
+    "goal": {
+      "largest_part": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": []
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "h1:1"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v1:A"
+          }
+        },
+        "refused": "wall"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        "refused": "cut"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "marks": {},
+        "cut": []
+      }
+    ]
+  }
+}

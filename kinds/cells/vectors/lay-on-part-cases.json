@@ -1,0 +1,129 @@
+{
+  "description": "A part of the sheet laid over another as the state's cuts leave them: a bar of 2 by 4 with a letter at each end, A on A1 and B on A4, a cut along whole lines and lay_on, and no goal. Uncut, both letters lie in one part, so B over A is refused; cut down the middle, B's half lies over A's and covers it; cut along the row too, the same lay names the parts the letters now lie in, two squares each, and A over B stands in its place. A letter the sheet lacks is refused. The second thing C lies on two cells and names no part.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 4,
+      "things": {
+        "a": {
+          "letter": "A"
+        },
+        "b": {
+          "letter": "B"
+        },
+        "c": {
+          "letter": "C"
+        }
+      },
+      "holds": {
+        "A1": "a",
+        "A4": "b",
+        "B2": "c",
+        "B3": "c"
+      }
+    },
+    "operations": {
+      "cut": {
+        "along": "line"
+      },
+      "lay_on": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": [],
+      "laid_on": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay_on": {
+            "part": "b",
+            "on": "a"
+          }
+        },
+        "refused": "same-part"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "v2:B"],
+          "laid_on": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "b",
+            "on": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "v2:B"],
+          "laid_on": {
+            "part": "b",
+            "on": "a"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "v2:B", "h1:1", "h1:2", "h1:3", "h1:4"],
+          "laid_on": {
+            "part": "b",
+            "on": "a"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "a",
+            "on": "b"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "v2:B", "h1:1", "h1:2", "h1:3", "h1:4"],
+          "laid_on": {
+            "part": "a",
+            "on": "b"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "c",
+            "on": "a"
+          }
+        },
+        "refused": "not-a-part"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

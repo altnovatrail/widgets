@@ -1,0 +1,149 @@
+{
+  "description": "The fork of the lesson of cutting, by spec's brief draft/lesson-cutting/: Pip's mat, a sheet of 3 by 3 seen flat, cut along its thick lines, walls of the sheet, into three parts, each with its letter, a thing on its first cell — A on A1, A2 and B1, B on A3, B2 and B3, C on row C. Each option of the fork is the move lay_on given two parts of the sheet by the things they hold, which keeps the part and the part it is laid over and changes nothing else: B over A, which it covers turned half round; then C over A in its place, which lies along A's top with one square left over and B1 left bare; the same again is the state itself. The scene has no goal: the part like A is circled with the pen, on its letter. A part the sheet lacks, laid or laid over, a part over itself, a piece, which the scene has none of, and a part with nothing named to lie over are refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "walls": [["A2", "A3"], ["A2", "B2"], ["B1", "B2"], ["B1", "C1"], ["B2", "C2"], ["B3", "C3"]],
+      "things": {
+        "a": {
+          "letter": "A"
+        },
+        "b": {
+          "letter": "B"
+        },
+        "c": {
+          "letter": "C"
+        }
+      },
+      "holds": {
+        "A1": "a",
+        "A3": "b",
+        "C1": "c"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "lay_on": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "laid_on": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay_on": {
+            "part": "b",
+            "on": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "part": "b",
+            "on": "a"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "c",
+            "on": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "part": "c",
+            "on": "a"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "c",
+            "on": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "part": "c",
+            "on": "a"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay_on": {
+            "part": "d",
+            "on": "a"
+          }
+        },
+        "refused": "not-a-part"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "b",
+            "on": "d"
+          }
+        },
+        "refused": "not-a-part"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "a",
+            "on": "a"
+          }
+        },
+        "refused": "same-part"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "b",
+            "on": "a"
+          }
+        },
+        "refused": "not-a-part"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "b"
+          }
+        },
+        "refused": "not-a-part"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "b",
+            "on": "a",
+            "turn": 1
+          }
+        },
+        "refused": "not-a-part"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

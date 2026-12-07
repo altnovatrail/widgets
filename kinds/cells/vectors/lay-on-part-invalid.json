@@ -1,0 +1,35 @@
+{
+  "description": "A scene that would lay the parts of its sheet and can part none is refused at the operation: a bar of 2 by 4 with a letter at each end and no wall, both letters in one part, and no cut allowed to part them, so no part could be laid over another.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 4,
+      "things": {
+        "a": {
+          "letter": "A"
+        },
+        "b": {
+          "letter": "B"
+        }
+      },
+      "holds": {
+        "A1": "a",
+        "A4": "b"
+      }
+    },
+    "operations": {
+      "lay_on": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/lay_on",
+        "message": "the things that name parts lie in one part of the sheet, and the scene allows no cut to part them, so no part is laid over another"
+      }
+    ]
+  }
+}

@@ -81,14 +81,16 @@ export type Move = { readonly [operation: string]: Json };
 
 /**
  * The state a scene's graph holds in place of a state: the same with the member of each operation
- * whose move is a showing made a move set back as the scene starts it, since the search tries no
- * such move and no goal reads the member; the state itself where it holds no showing.
+ * whose move is a showing made a move, always or by the scene's parameters, set back as the scene
+ * starts it, since the search tries no such move and no goal reads the member; the state itself
+ * where it holds no showing.
  */
 export function graphState(scene: Scene, state: State): State {
   let plain: { [member: string]: Json } | undefined;
   for (const { op, options } of scene.operations) {
     const member = op.schema.state?.member;
-    if (op.showing !== true || member === undefined || op.start === undefined) continue;
+    const shown = op.showing === true || op.shows?.(options) === true;
+    if (!shown || member === undefined || op.start === undefined) continue;
     const held = state[member];
     const start = op.start(scene.sheet, options);
     if (held === undefined || canonicalKey(held) === canonicalKey(start)) continue;
@@ -125,7 +127,7 @@ function check(registry: Registry): void {
         `the operation ${op.name} keeps a second member of the state and starts it, or neither`,
       );
     }
-    if (op.showing === true && state === undefined) {
+    if ((op.showing === true || op.shows !== undefined) && state === undefined) {
       throw new Error(`the operation ${op.name} is a showing and keeps no member of the state`);
     }
     for (const member of [state?.member, state?.beside?.member]) {
@@ -609,8 +611,12 @@ export function cellsKind(
 
     moves(scene: Scene, state: State): readonly Move[] {
       return [
+        // A showing by the scene's parameters is none of the search's: its states are no states
+        // of the graph, whatever the operation lists.
         ...scene.operations.flatMap(({ op, options }) =>
-          op.moves(scene.sheet, options, state).map((move): Move => ({ [op.name]: move })),
+          op.shows?.(options) === true
+            ? []
+            : op.moves(scene.sheet, options, state).map((move): Move => ({ [op.name]: move })),
         ),
         ...(scene.options === undefined ? [] : optionMoves(scene.options)).map(
           (id): Move => ({ [OPTION]: id }),

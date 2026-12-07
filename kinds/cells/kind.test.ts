@@ -267,6 +267,32 @@ describe("a registry", () => {
     expect(() => cellsKind({ ...testRegistry, operations: [shown] }, 1)).toThrow(/idle.*showing/);
     const kept = { ...tally, showing: true as const };
     expect(() => cellsKind({ ...testRegistry, operations: [kept] }, 1)).not.toThrow();
+    // One that is a showing by its parameters keeps a member too.
+    const some = { ...idle, shows: () => false };
+    expect(() => cellsKind({ ...testRegistry, operations: [some] }, 1)).toThrow(/idle.*showing/);
+  });
+
+  test("sets back the member of an operation that is a showing by the scene's parameters alone", () => {
+    const shown: Operation<number> = { ...tally, shows: (most) => most > 4 };
+    const showing = cellsKind({ ...testRegistry, operations: [shown] }, 10);
+    const states = [5, 4].map((most) => {
+      const r = showing.read({ sheet: { rows: 1, cols: 1 }, operations: { tally: { most } } });
+      if (!r.ok) throw new Error(JSON.stringify(r.errors));
+      const start = showing.start(r.scene);
+      const counted = { ...start, count: 3 };
+      return { start, counted, graph: showing.graphState?.(r.scene, counted) };
+    });
+    expect(states[0]?.graph).toEqual(states[0]?.start);
+    expect(states[1]?.graph).toBe(states[1]?.counted);
+    // The search is given no move of it, though the operation lists one, and the move still plays.
+    const moves = [5, 4].map((most) => {
+      const r = showing.read({ sheet: { rows: 1, cols: 1 }, operations: { tally: { most } } });
+      if (!r.ok) throw new Error(JSON.stringify(r.errors));
+      const start = showing.start(r.scene);
+      expect(showing.play(r.scene, start, { tally: {} }, { version: 0, seed: "0" }).ok).toBe(true);
+      return showing.moves(r.scene, start);
+    });
+    expect(moves).toEqual([[], [{ tally: {} }]]);
   });
 
   test("gives the solver a state with a showing's member as the scene starts it, and any other state itself", () => {
@@ -745,9 +771,10 @@ describe("a scene seen flat", () => {
     });
   });
 
-  test("lays the step, the figures, the tap, the strip, the fill, the candidates, the count from an end and a piece laid over of the kind", () => {
+  test("lays the step, the cut, the figures, the tap, the strip, the fill, the candidates, the count from an end and a piece laid over of the kind", () => {
     expect(registry.operations.filter((op) => op.flat === true).map((op) => op.name)).toEqual([
       "step",
+      "cut",
       "polyomino",
       "choose",
       "strip",
