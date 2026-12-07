@@ -336,7 +336,7 @@ function sumsScenes(): Measured[] {
     { name: 'a cross of five circles, the "?" beside a pool of ten', scene: magic("cross", 5) },
     {
       name: "four boards of four darts compared",
-      scene: { targets: ["a", "b", "c", "d"].map(board), goal: { most: true } },
+      scene: { targets: ["a", "b", "c", "d"].map((id, i) => board(id, i)), goal: { most: true } },
     },
     {
       name: "four darts thrown into three rings, six options",
