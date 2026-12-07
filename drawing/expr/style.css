@@ -67,7 +67,7 @@ body {
   -webkit-user-select: none;
   user-select: none;
 }
-.expr svg:focus-visible {
+.expr svg:focus {
   outline: none;
 }
 .tile {

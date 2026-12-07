@@ -7,21 +7,15 @@
 import type { Card } from "../../kinds/expr/chain.js";
 import file from "../../kinds/expr/expr.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/expr/kind.js";
-import type { Handle, HandleSpec } from "../../shell/widget.js";
-import { moveHandle, sceneHandle } from "../handles.js";
+import type { Handle } from "../../shell/widget.js";
+import { moveHandle, sceneHandle, specIn } from "../handles.js";
 import { answerShown, runShown, type Showing, type Showings, turnedShown } from "./answer.js";
 
 /** A handle of expr, which acts with a panel that lays the solver's showings. */
 export type ExprHandle = Handle<Scene, State, Move, Showings>;
 
 /** The handle of a name, as the file of expr's handles lists it. */
-export function spec(name: string): HandleSpec {
-  // The file is JSON by the schema of handles, which its test holds; TypeScript reads it as a union.
-  const listed = file.handles as readonly unknown[] as readonly HandleSpec[];
-  const found = listed.find((handle) => handle.name === name);
-  if (found === undefined) throw new Error(`the file of handles of expr has no handle ${name}`);
-  return found;
-}
+export const spec = specIn("expr", file);
 
 /** A showing's handle: what it lays, read off the scene, or why it is refused. */
 const showing = (name: string, of: (scene: Scene) => Showing | string): ExprHandle =>

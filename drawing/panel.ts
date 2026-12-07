@@ -1,8 +1,8 @@
 // What every kind that lays its panel as one SVG works out alike, with no DOM: a part as the panel
 // reports it, the target a touch taps, the keys' cursor over the parts a tap acts on and what a
-// screen reader is told of the part it reaches, the showings a kind reads off its scene kept by the version they were made at,
-// and a mark's rectangle kept within the panel. The module with the document, panelDrawing.ts,
-// plays them.
+// screen reader is told of the part it reaches, the lesson's step that lets a part chosen go, the
+// showings a kind reads off its scene kept by the version they were made at, and a mark's
+// rectangle kept within the panel. The module with the document, panelDrawing.ts, plays them.
 import type { Box, Point } from "./frame.js";
 
 /** A part as a panel reports it, on the stage, before the camera puts it on the screen. */
@@ -46,6 +46,37 @@ export function tappedOn<T>(
   holds: (target: T, p: Point) => boolean,
 ): T | undefined {
   return targets.find((t) => holds(t, to) && holds(t, from));
+}
+
+/** A part a tap acts on, by its ID, with its box on the stage. */
+export interface Aimed {
+  readonly id: string;
+  readonly box: Box;
+}
+
+/** Whether a point of the stage lies on a target by its box. */
+export const inAimed = (target: Aimed, p: Point): boolean => inBox(p, target.box);
+
+/** The target under a point of the stage by their boxes, the first in their order where two overlap. */
+export const hitIn = <T extends Aimed>(targets: readonly T[], p: Point): T | undefined =>
+  targets.find((t) => inAimed(t, p));
+
+/** The target a touch taps by their boxes, as `tappedOn` reads it. */
+export const tapIn = <T extends Aimed>(
+  targets: readonly T[],
+  from: Point,
+  to: Point,
+): T | undefined => tappedOn(targets, from, to, inAimed);
+
+/**
+ * A lesson's step as a panel tells one from another: its place with the fork's option its view
+ * played; empty outside a lesson. A step may lay the state that stood, with no new version, so a
+ * part chosen goes when this changes too.
+ */
+export function lessonStep(
+  lesson: { readonly step: number; readonly option?: number } | undefined,
+): string {
+  return lesson === undefined ? "" : `${lesson.step}:${lesson.option ?? ""}`;
 }
 
 /** What a screen reader is told of the part the keys' cursor reaches: its label, and its look. */

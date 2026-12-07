@@ -11,6 +11,7 @@
 import type { Move, Scene } from "../../kinds/logic/kind.js";
 import { boxPart, type WordId } from "../../kinds/logic/scene.js";
 import type { Box, Point } from "../frame.js";
+import { hitIn, tapIn } from "../panel.js";
 import { type Layout, slotPart } from "./layout.js";
 
 /** What a tap lands on: a slot a tap fills, by the member it stands for, or an item of Pip's box. */
@@ -32,13 +33,9 @@ export function targets(scene: Scene, l: Layout): readonly Target[] {
   ];
 }
 
-const inside = (p: Point, b: Box): boolean =>
-  p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
-
 /** The target under a point of the stage, if any. */
-export function hit(scene: Scene, l: Layout, p: Point): Target | undefined {
-  return targets(scene, l).find((t) => inside(p, t.box));
-}
+export const hit = (scene: Scene, l: Layout, p: Point): Target | undefined =>
+  hitIn(targets(scene, l), p);
 
 /**
  * Why an item of the box goes in no slot: the words of an option answer and are no member, and a
@@ -79,8 +76,6 @@ export function tap(
   to: Point,
   slot: string | null,
 ): Tap | undefined {
-  const target = hit(scene, l, to);
-  return target !== undefined && hit(scene, l, from)?.id === target.id
-    ? tapOn(scene, target, slot)
-    : undefined;
+  const target = tapIn(targets(scene, l), from, to);
+  return target === undefined ? undefined : tapOn(scene, target, slot);
 }

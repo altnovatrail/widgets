@@ -10,8 +10,8 @@ import type { Move, Scene, State } from "../../kinds/solids/kind.js";
 import type { Side } from "../../kinds/solids/scene.js";
 import file from "../../kinds/solids/solids.handles.json" with { type: "json" };
 import type { From } from "../../kinds/solids/views.js";
-import type { Arguments, Handle, HandleSpec } from "../../shell/widget.js";
-import { moveHandle, sceneHandle } from "../handles.js";
+import type { Arguments, Handle } from "../../shell/widget.js";
+import { moveHandle, sceneHandle, specIn } from "../handles.js";
 import { answerShown, makersShown, type Showing, type Showings } from "./answer.js";
 import { countShown, hiddenShown } from "./counting.js";
 
@@ -19,14 +19,7 @@ import { countShown, hiddenShown } from "./counting.js";
 export type SolidsHandle = Handle<Scene, State, Move, Showings>;
 
 /** The handle of a name, as the file of solids' handles lists it. */
-export function spec(name: string): HandleSpec {
-  // The file is JSON by the schema of handles, which its test holds; TypeScript reads it as a union.
-  const found = (file.handles as readonly unknown[] as readonly HandleSpec[]).find(
-    (handle) => handle.name === name,
-  );
-  if (found === undefined) throw new Error(`the file of handles of solids has no handle ${name}`);
-  return found;
-}
+export const spec = specIn("solids", file);
 
 /**
  * A showing's handle: what it lays, read off the scene and the side the building is drawn from, or

@@ -1,9 +1,10 @@
 // The drawing every kind that lays its panel as one SVG shares, in the widget's document: the
-// panel's element and the line a screen reader hears, a touch as a tap from where it began to where
-// it ended, the keys' cursor with Enter, Escape and the undo's chord, the camera framing the parts
-// named, the parts on the screen, the size asked of the host and the word owed to the shell once
-// the parts stand. A kind extends it with what is its own — its layout, its parts, what a tap and a
-// key mean, what it lays — and copies none of this. Nothing moves: every change lays the panel
+// panel's element and the line a screen reader hears, a press of the main button as a tap on the
+// part it began and ended on, which stands the keys' cursor there, the keys' cursor with Enter,
+// Escape and the undo's chord, the part the learner chose for the next tap and what lets it go,
+// the camera framing the parts named, the parts on the screen, the size asked of the host and the
+// word owed to the shell once the parts stand. A kind extends it with what is its own — its layout,
+// its parts, what a tap on a part means, what it lays — and copies none of this. Nothing moves: every change lays the panel
 // anew at once. A kind whose handles lay showings it reads off its scene extends the panel that
 // keeps them by the version they were made at.
 import type { Json } from "../cores/kind.js";
@@ -27,7 +28,18 @@ import { LABEL } from "./line/layout.js";
 import { attributes, type Drawn } from "./line/shapes.js";
 import { type Language, language } from "./line/text.js";
 import { placed } from "./line/thing.js";
-import { cursorSaid, cursorStep, type Kept, keptAt, keptWith, type StagePart } from "./panel.js";
+import {
+  type Aimed,
+  cursorSaid,
+  cursorStep,
+  inAimed,
+  type Kept,
+  keptAt,
+  keptWith,
+  lessonStep,
+  type StagePart,
+  tappedOn,
+} from "./panel.js";
 import type { Mark } from "./solver.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -69,6 +81,8 @@ export abstract class PanelDrawing<
   State extends Json,
   Move extends Json,
   Layout extends Size,
+  Target extends Aimed,
+  Chosen = never,
 > implements Drawing<Scene, State, Move>
 {
   protected readonly doc: Document;
@@ -89,8 +103,15 @@ export abstract class PanelDrawing<
   #cameraParts: readonly string[] = [];
   #focus = 0;
   /**
-   * A touch's start on the layout it began on: a new scene or width lays the parts anew under the
-   * finger, so a touch that ends on another layout taps nothing.
+   * What the learner chose for the next tap to act on, the kind's own; none while undefined. A tap,
+   * Escape, a new scene or state and a lesson's step let it go.
+   */
+  #chosen?: Chosen;
+  /** The lesson's step the view last shown laid, as `lessonStep` tells steps apart. */
+  #step = "";
+  /**
+   * A press of the main button on the layout it began on: a new scene or width lays the parts anew
+   * under the finger, so a touch that ends on another layout taps nothing.
    */
   #press?: { readonly id: number; readonly at: Point; readonly on: Layout };
   /** The height the widget last asked the host for; -1 while it has none. */
@@ -112,8 +133,8 @@ export abstract class PanelDrawing<
   /** Every part the panel reports, on the stage, with what it shows of the state. */
   protected abstract shown(view: View<Scene, State, Move>, l: Layout): readonly StagePart[];
 
-  /** The parts a tap or Enter acts on, in the order the keys' cursor walks them. */
-  protected abstract reach(view: View<Scene, State, Move>, l: Layout): readonly string[];
+  /** The parts a tap or Enter acts on, with their boxes, in the order the keys' cursor walks them. */
+  protected abstract reach(view: View<Scene, State, Move>, l: Layout): readonly Target[];
 
   /**
    * A view came with another scene, or with another state: what the kind lets go of its own. The
@@ -121,19 +142,8 @@ export abstract class PanelDrawing<
    */
   protected abstract turned(scene: boolean, state: boolean): void;
 
-  /** A touch that began at one point of the stage ended at another, on the layout it began on. */
-  protected abstract tapped(
-    view: View<Scene, State, Move>,
-    l: Layout,
-    from: Point,
-    to: Point,
-  ): void;
-
-  /** Enter or Space, the cursor at a place among the parts a tap acts on. */
-  protected abstract entered(view: View<Scene, State, Move>, l: Layout, focus: number): void;
-
-  /** Escape: lets go what the learner has chosen, and says whether anything was. */
-  protected abstract escaped(): boolean;
+  /** A tap on a part a tap acts on, or Enter or Space with the keys' cursor on it. */
+  protected abstract entered(view: View<Scene, State, Move>, l: Layout, target: Target): void;
 
   /** What the panel lays for the state now, the part the keys' cursor stands on named. */
   protected abstract draw(
@@ -153,6 +163,16 @@ export abstract class PanelDrawing<
    */
   protected spoken(): void {
     // Nothing for a kind whose panel is laid anew with the words at every change.
+  }
+
+  /** Whether a point of the stage lies on a part a tap acts on: within its box, or a kind's shape. */
+  protected holds(target: Target, p: Point): boolean {
+    return inAimed(target, p);
+  }
+
+  /** A touch that tapped no part, off every one or across two: the part chosen stays chosen. */
+  protected missed(): void {
+    // Nothing, for a kind whose part chosen outlives a touch that is no tap.
   }
 
   /** What a kind lays under the panel, after the line a screen reader hears. */
@@ -177,9 +197,11 @@ export abstract class PanelDrawing<
     this.#status = status;
     svg.addEventListener("pointerdown", (event) => this.#down(event));
     svg.addEventListener("pointerup", (event) => this.#up(event));
-    svg.addEventListener("pointercancel", () => {
-      this.#press = undefined;
-    });
+    // A press ends at its own pointer's cancel alone, and once its pointer leaves the panel, so a
+    // release that falls off it never comes back as a tap. A finger that slides off taps nothing
+    // either way: its press ends as it leaves, or at a release off every part.
+    svg.addEventListener("pointercancel", (event) => this.#end(event));
+    svg.addEventListener("pointerleave", (event) => this.#end(event));
     svg.addEventListener("keydown", (event) => this.#key(event));
     svg.addEventListener("focus", () => this.lay());
     svg.addEventListener("blur", () => this.lay());
@@ -197,6 +219,7 @@ export abstract class PanelDrawing<
       { signal: this.#left.signal },
     );
     this.view = view;
+    this.#step = lessonStep(view.lesson);
     this.lang = language(settings.language);
     this.layout = this.laidOut(view.scene, this.#width());
     this.settings(settings);
@@ -232,6 +255,10 @@ export abstract class PanelDrawing<
   show(view: View<Scene, State, Move>, _change: Change<Move>): void {
     const before = this.view;
     const scene = view.scene !== before?.scene;
+    const state = scene || view.version !== before?.version;
+    const step = lessonStep(view.lesson);
+    const stepped = step !== this.#step;
+    this.#step = step;
     this.view = view;
     if (scene) {
       this.#focus = 0;
@@ -239,7 +266,16 @@ export abstract class PanelDrawing<
       this.#cameraParts = [];
       this.relay();
     }
-    this.turned(scene, scene || view.version !== before?.version);
+    // Every new state — the tap's own move, an undo, the tutor's move — and a lesson's step, which
+    // may lay the state that stood with no new version, let the part chosen go, and the words that
+    // named it: the next tap is the new view's. A part's look may say it is chosen, so the shell
+    // is owed word.
+    if ((state || stepped) && this.#chosen !== undefined) {
+      this.#chosen = undefined;
+      this.owed = true;
+      this.say("");
+    }
+    this.turned(scene, state);
     this.lay();
   }
 
@@ -323,13 +359,26 @@ export abstract class PanelDrawing<
     if (this.#status !== undefined) this.#status.textContent = words;
   }
 
-  /** Stands the keys' cursor on a part, where a tap acts on it. */
-  protected focusOn(id: string | undefined): void {
-    const view = this.view;
-    const l = this.layout;
-    if (id === undefined || view === undefined || l === undefined) return;
-    const at = this.reach(view, l).indexOf(id);
-    if (at >= 0) this.#focus = at;
+  /** What the learner chose for the next tap to act on; none while undefined. */
+  protected get chosen(): Chosen | undefined {
+    return this.#chosen;
+  }
+
+  protected set chosen(chosen: Chosen | undefined) {
+    this.#chosen = chosen;
+  }
+
+  /**
+   * Lets the part chosen go, and the words that named it, the shell owed the parts' looks; says
+   * whether one was chosen.
+   */
+  protected letGo(): boolean {
+    if (this.#chosen === undefined) return false;
+    this.#chosen = undefined;
+    this.owed = true;
+    this.say("");
+    this.lay();
+    return true;
   }
 
   /**
@@ -346,7 +395,7 @@ export abstract class PanelDrawing<
     const taps = reach.length > 0;
     // A move may take a target away, as a copy let go does: the cursor stays on the last one left.
     this.#focus = Math.max(0, Math.min(this.#focus, reach.length - 1));
-    const cursor = this.doc.activeElement === svg && taps ? reach[this.#focus] : undefined;
+    const cursor = this.doc.activeElement === svg && taps ? reach[this.#focus]?.id : undefined;
     const laid = this.draw(view, l, cursor);
     svg.setAttribute("role", taps ? "application" : "img");
     svg.setAttribute("aria-label", taps ? `${laid.label} ${laid.keys}` : laid.label);
@@ -470,12 +519,15 @@ export abstract class PanelDrawing<
     return onStage(this.#fit(l), { x: event.clientX - r.left, y: event.clientY - r.top });
   }
 
+  // A press of the main button alone: the right one opens the browser's menu, the middle one
+  // scrolls.
   #down(event: PointerEvent): void {
     const l = this.layout;
-    if (!event.isPrimary || l === undefined) return;
+    if (!event.isPrimary || event.button !== 0 || l === undefined) return;
     this.#press = { id: event.pointerId, at: this.#point(event, l), on: l };
   }
 
+  // The keys' cursor goes where a tap landed, and stays where a touch was none.
   #up(event: PointerEvent): void {
     const press = this.#press;
     const l = this.layout;
@@ -483,8 +535,21 @@ export abstract class PanelDrawing<
     // Another finger lifted keeps the press of the one that taps.
     if (press === undefined || press.id !== event.pointerId) return;
     this.#press = undefined;
-    if (l === undefined || press.on !== l || view === undefined) return;
-    this.tapped(view, l, press.at, this.#point(event, l));
+    if (l === undefined || view === undefined) return;
+    const reach = this.reach(view, l);
+    const to = this.#point(event, l);
+    const target =
+      press.on === l ? tappedOn(reach, press.at, to, (t, p) => this.holds(t, p)) : undefined;
+    if (target === undefined) {
+      this.missed();
+      return;
+    }
+    this.#focus = reach.indexOf(target);
+    this.entered(view, l, target);
+  }
+
+  #end(event: PointerEvent): void {
+    if (this.#press?.id === event.pointerId) this.#press = undefined;
   }
 
   #key(event: KeyboardEvent): void {
@@ -497,13 +562,14 @@ export abstract class PanelDrawing<
     if (to !== undefined) {
       event.preventDefault();
       this.#focus = to;
-      const id = reach[to];
+      const id = reach[to]?.id;
       this.say(cursorSaid(this.shown(view, l).find((p) => p.id === id)));
       this.lay();
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      if (!event.repeat) this.entered(view, l, this.#focus);
-    } else if (event.key === "Escape" && this.escaped()) {
+      const target = reach[this.#focus];
+      if (!event.repeat && target !== undefined) this.entered(view, l, target);
+    } else if (event.key === "Escape" && this.letGo()) {
       event.preventDefault();
     }
   }
@@ -519,9 +585,11 @@ export abstract class ShowingPanelDrawing<
     State extends Json,
     Move extends Json,
     Layout extends Size,
+    Target extends Aimed,
+    Chosen,
     Showing,
   >
-  extends PanelDrawing<Scene, State, Move, Layout>
+  extends PanelDrawing<Scene, State, Move, Layout, Target, Chosen>
   implements SceneShowings<Showing>
 {
   readonly #joined: (before: Showing, showing: Showing) => Showing;

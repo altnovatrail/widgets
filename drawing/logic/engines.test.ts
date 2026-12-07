@@ -23,8 +23,8 @@ import {
 import {
   bundleInEngines,
   byHandle,
+  choosing,
   click,
-  focusOutline,
   laysSettings,
   openSegment,
   playedIn,
@@ -117,8 +117,7 @@ bundleInEngines("logic", (on) => {
       expect(await status()).toBe(
         "Slot: drum: tap a name or a thing of Pip's box to put it there.",
       );
-      // The panel the click focused shows its own cursor, and no outline of the engine's.
-      expect(await focusOutline(tab)).toBe("none");
+      // The panel the click focused shows its own cursor.
       expect(await frame.locator("rect.mark.cursor").count()).toBe(1);
       await tapOn("box-kit");
       expect(await stateAt(1)).toEqual({ pairs: { kit: "drum" }, chosen: null });
@@ -141,51 +140,13 @@ bundleInEngines("logic", (on) => {
     },
   );
 
-  test("keeps the keys' cursor where it stood after a touch that is no tap", slow, async () => {
-    await open(named("logic-lesson-key.json").scene);
-    const frame = await widgetFrame(tab);
-    await frame.locator("main.logic > svg").focus();
-    await tab.keyboard.press("ArrowRight");
-    expect(await status()).toBe("Slot: kite, empty");
-    // Pressed on a cell of the table and lifted on an item of the box: no tap, and no cursor there.
-    const at = await parts();
-    const cell = at.get("cell:kit:drum") as Box;
-    const item = at.get("box-remy") as Box;
-    await tab.mouse.move(cell.x + cell.width / 2, cell.y + cell.height / 2);
-    await tab.mouse.down();
-    await tab.mouse.move(item.x + item.width / 2, item.y + item.height / 2);
-    await tab.mouse.up();
-    await tab.keyboard.press("Enter");
-    await frame.locator("rect.mark.picked").waitFor();
-    await expect
-      .poll(status)
-      .toBe("Slot: kite: tap a name or a thing of Pip's box to put it there.");
-    expect(await states()).toHaveLength(0);
+  choosing(on, {
+    panel: "logic",
+    scene: named("logic-lesson-key.json").scene,
+    part: "slot:drum",
+    mark: "rect.mark.picked",
+    next: { part: "box-kit", state: { pairs: {}, chosen: "kit" } },
   });
-
-  test(
-    "lets the slot chosen go at a lesson's step that lays the state that stood",
-    slow,
-    async () => {
-      await openSegment(tab, {
-        scenes: { key: named("logic-lesson-key.json").scene },
-        steps: [
-          { scene: "key", moves: [] },
-          { scene: "key", moves: [] },
-        ],
-      });
-      const frame = await widgetFrame(tab);
-      await tapOn("slot:drum");
-      await frame.locator("rect.mark.picked").waitFor();
-      await viewStep(tab, 1);
-      await frame.locator("rect.mark.picked").waitFor({ state: "detached" });
-      // The tap on a name is the new step's choice, not a fill of the slot the old one chose.
-      await tapOn("box-kit");
-      await expect
-        .poll(async () => (await states()).at(-1)?.params)
-        .toMatchObject({ state: { pairs: {}, chosen: "kit" } });
-    },
-  );
 
   test(
     "puts no words of an option in a slot and says so; lets the slot go by a second tap; chooses the words",

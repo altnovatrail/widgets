@@ -1,15 +1,18 @@
-// What every panel of one SVG works out alike: the target a touch taps, the keys' cursor, what a
-// screen reader is told of the part it reaches, the showings kept by the version they were made at,
-// and a mark kept within the panel.
+// What every panel of one SVG works out alike: the target a touch taps, a lesson's step told from
+// another, the keys' cursor, what a screen reader is told of the part it reaches, the showings kept
+// by the version they were made at, and a mark kept within the panel.
 import { describe, expect, test } from "vitest";
 import {
   cursorSaid,
   cursorStep,
+  hitIn,
   inBox,
   inPanel,
   type Kept,
   keptAt,
   keptWith,
+  lessonStep,
+  tapIn,
   tappedOn,
 } from "./panel.ts";
 
@@ -43,6 +46,26 @@ describe("a touch", () => {
     ];
     expect(tappedOn(side, { x: 40, y: 20 }, { x: 30, y: 20 }, holds)?.id).toBe("b");
     expect(tappedOn(side, { x: 20, y: 20 }, { x: 30, y: 20 }, holds)?.id).toBe("a");
+  });
+
+  test("by the boxes alone: hits the first target where two overlap, and taps as tappedOn", () => {
+    const over = [
+      { id: "a", box: { x: 0, y: 0, width: 40, height: 40 } },
+      { id: "b", box: { x: 30, y: 0, width: 40, height: 40 } },
+    ];
+    expect(hitIn(over, { x: 35, y: 10 })?.id).toBe("a");
+    expect(hitIn(over, { x: 60, y: 10 })?.id).toBe("b");
+    expect(hitIn(over, { x: 60, y: 50 })).toBeUndefined();
+    expect(tapIn(targets, { x: 12, y: 12 }, { x: 28, y: 28 })?.id).toBe("a");
+    expect(tapIn(targets, { x: 12, y: 12 }, { x: 50, y: 20 })).toBeUndefined();
+  });
+});
+
+describe("a lesson's step", () => {
+  test("tells steps apart by their place and the fork's option, and is empty outside a lesson", () => {
+    expect(lessonStep(undefined)).toBe("");
+    expect(lessonStep({ step: 2 })).toBe("2:");
+    expect(lessonStep({ step: 2, option: 0 })).toBe("2:0");
   });
 });
 

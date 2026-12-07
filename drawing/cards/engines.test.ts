@@ -17,7 +17,14 @@ import {
   settled,
   widgetFrame,
 } from "../../template/harness.ts";
-import { bundleInEngines, click, laysSettings, playedIn, type Tab } from "../play.engines.ts";
+import {
+  bundleInEngines,
+  choosing,
+  click,
+  laysSettings,
+  playedIn,
+  type Tab,
+} from "../play.engines.ts";
 import { acted, ROOM, TARGET } from "./layout.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
 import { SAMPLE } from "./sample.ts";
@@ -42,6 +49,14 @@ bundleInEngines("cards", (on) => {
   });
 
   const { open, parts, stateAt, status, call } = on;
+
+  choosing(on, {
+    panel: "cards",
+    scene: named("lesson-dominoes-key.json").scene,
+    part: "gap",
+    mark: "g.tile.picked",
+    next: { part: "C", state: { chosen: ["C"] } },
+  });
   const states = async () => (await sentBy(tab)).filter((m) => m.method === "state");
   const width = (to: string) =>
     tab.locator("#widget iframe").evaluate((el: { style: { width: string } }, to: string) => {

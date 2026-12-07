@@ -13,12 +13,12 @@ import type { Move, Scene, State } from "../../kinds/cards/kind.js";
 import { type Card, type Half, isGap } from "../../kinds/cards/scene.js";
 import { halfId } from "../../kinds/cards/tiles.js";
 import type { Surface, View } from "../../shell/widget.js";
-import type { Box, Point } from "../frame.js";
+import type { Box } from "../frame.js";
 import { placed } from "../line/thing.js";
-import type { StagePart } from "../panel.js";
+import type { Aimed, StagePart } from "../panel.js";
 import { type Laid, PanelDrawing } from "../panelDrawing.js";
 import { layerKeeper, type Mark } from "../solver.js";
-import { type Acted, act, keyAct, tapOn, targets } from "./gesture.js";
+import { type Acted, act, aimed } from "./gesture.js";
 import { type LaidCard, type Layout, layout, partBoxes, type Text } from "./layout.js";
 import { creature, type Shape } from "./picture.js";
 import {
@@ -47,13 +47,17 @@ import { halfFigures, split, type TileLaid, tileCorner } from "./tiles.js";
 
 type Seen = View<Scene, State, Move>;
 
-export class CardsDrawing extends PanelDrawing<Scene, State, Move, Layout> implements Showings {
+/** The gap chosen for a tile of the box, by its ID. */
+type Chosen = string;
+
+export class CardsDrawing
+  extends PanelDrawing<Scene, State, Move, Layout, Aimed, Chosen>
+  implements Showings
+{
   readonly #solver: HTMLElement;
   /** The answer the tutor shows, until clear or another scene. */
   #answer?: AnswerShown;
   readonly #layer = layerKeeper<State>();
-  /** The gap chosen for a tile of the box, by its ID; none while none is. */
-  #gap?: string;
   /**
    * The gap to stay chosen once the tile's move just played is shown: every other new state, an
    * undo or a reset among them, lets it go.
@@ -87,45 +91,31 @@ export class CardsDrawing extends PanelDrawing<Scene, State, Move, Layout> imple
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
-    return panelParts(view.scene, view.state, l, this.lang, this.#gap);
+    return panelParts(view.scene, view.state, l, this.lang, this.chosen);
   }
 
   protected override boxes(_view: Seen, l: Layout): ReadonlyMap<string, Box> {
     return partBoxes(l);
   }
 
-  protected reach(view: Seen): readonly string[] {
-    return targets(view.scene);
+  protected reach(view: Seen, l: Layout): readonly Aimed[] {
+    return aimed(view.scene, l);
   }
 
+  // The tile's move just played keeps the gap chosen, which the new state let go.
   protected turned(scene: boolean): void {
-    // A gap let go by the new state takes its word with it.
-    if (this.#gap !== undefined && this.#keep === undefined) this.say("");
-    this.#gap = scene ? undefined : this.#keep;
+    if (!scene && this.#keep !== undefined) this.chosen = this.#keep;
     this.#keep = undefined;
     if (scene) this.#answer = undefined;
   }
 
-  protected tapped(view: Seen, l: Layout, from: Point, to: Point): void {
-    const id = tapOn(l, from, to);
-    // A tap off every target lets the gap go.
-    if (id === undefined) {
-      this.#letGo();
-      return;
-    }
-    this.focusOn(id);
-    this.#act(act(view.scene, view.state, this.#gap, id));
+  // A tap off every target lets the gap go.
+  protected override missed(): void {
+    this.letGo();
   }
 
-  protected entered(view: Seen, _l: Layout, focus: number): void {
-    const acted = keyAct(view.scene, view.state, this.#gap, focus);
-    if (acted !== undefined) this.#act(acted);
-  }
-
-  protected escaped(): boolean {
-    const chosen = this.#gap !== undefined;
-    this.#letGo();
-    return chosen;
+  protected entered(view: Seen, _l: Layout, target: Aimed): void {
+    this.#act(act(view.scene, view.state, this.chosen, target.id));
   }
 
   #play(move: Move): void {
@@ -144,8 +134,8 @@ export class CardsDrawing extends PanelDrawing<Scene, State, Move, Layout> imple
       return;
     }
     if (acted.move === undefined) {
-      this.#gap = acted.gap ?? undefined;
-      this.say(this.#gap === undefined ? "" : said.gapChosen);
+      this.chosen = acted.gap ?? undefined;
+      this.say(this.chosen === undefined ? "" : said.gapChosen);
       this.owed = true;
       this.lay();
       return;
@@ -153,15 +143,6 @@ export class CardsDrawing extends PanelDrawing<Scene, State, Move, Layout> imple
     this.#keep = acted.gap ?? undefined;
     this.#play(acted.move);
     this.#keep = undefined;
-  }
-
-  // Lets the gap chosen go, where one is.
-  #letGo(): void {
-    if (this.#gap === undefined) return;
-    this.#gap = undefined;
-    this.say("");
-    this.owed = true;
-    this.lay();
   }
 
   protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
@@ -405,7 +386,7 @@ export class CardsDrawing extends PanelDrawing<Scene, State, Move, Layout> imple
   ): SVGElement {
     const corner = tileCorner(half);
     const gap = isGap(card);
-    const picked = this.#gap === laid.id;
+    const picked = this.chosen === laid.id;
     const g = this.el(
       "g",
       [

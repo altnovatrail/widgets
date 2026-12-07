@@ -7,7 +7,8 @@
 // here names the DOM.
 import { lying, type Move, type Scene, type State } from "../../kinds/cards/kind.js";
 import type { Point } from "../frame.js";
-import { acted, hit, type Layout } from "./layout.js";
+import { type Aimed, tapIn } from "../panel.js";
+import { acted, type Layout, partBoxes } from "./layout.js";
 
 /**
  * What a tap acts on, in the scene's order: the cards a tap chooses, the gaps and the tiles of the
@@ -19,6 +20,18 @@ export function targets(scene: Scene): readonly string[] {
     ...scene.groups.flatMap((g) => g.cards.map((c) => c.id)).filter((id) => on.has(id)),
     ...scene.options.filter((o) => on.has(o.id)).map((o) => o.id),
   ];
+}
+
+/**
+ * What a tap acts on with its box on the stage, in the scene's order: none on a heading, a hairline
+ * or the table, nor on a card or an option a tap does not act on.
+ */
+export function aimed(scene: Scene, l: Layout): readonly Aimed[] {
+  const boxes = partBoxes(l);
+  return targets(scene).flatMap((id) => {
+    const box = boxes.get(id);
+    return box === undefined ? [] : [{ id, box }];
+  });
 }
 
 /**
@@ -65,18 +78,5 @@ export function act(scene: Scene, state: State, gap: string | undefined, id: str
 }
 
 /** What a touch pressed at one point of the stage and lifted at another acts on; none off a target. */
-export function tapOn(l: Layout, from: Point, to: Point): string | undefined {
-  const id = hit(l, to);
-  return id !== undefined && hit(l, from) === id ? id : undefined;
-}
-
-/** What Enter or Space at the cursor does: the tap on what it stands on. */
-export function keyAct(
-  scene: Scene,
-  state: State,
-  gap: string | undefined,
-  focus: number,
-): Acted | undefined {
-  const id = targets(scene)[focus];
-  return id === undefined ? undefined : act(scene, state, gap, id);
-}
+export const tapOn = (scene: Scene, l: Layout, from: Point, to: Point): string | undefined =>
+  tapIn(aimed(scene, l), from, to)?.id;

@@ -379,7 +379,7 @@ body {
 .mark.answer {
   stroke: var(--green);
 }
-.cards svg:focus-visible {
+.cards svg:focus {
   outline: none;
 }
 /* What the panel says to a screen reader alone, and the solver's lines a lesson's step asks. */

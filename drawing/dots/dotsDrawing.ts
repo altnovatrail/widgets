@@ -12,7 +12,7 @@ import type { Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, PanelDrawing } from "../panelDrawing.js";
-import { type Target, tap, tapSaid, targets } from "./gesture.js";
+import { holds, type Target, tapSaid, targets } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
 import { markFigures, panelMarks } from "./marks.js";
 import { heldOf, shownParts, sized, stateLaid } from "./showing.js";
@@ -20,7 +20,7 @@ import { refusal, said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
-export class DotsDrawing extends PanelDrawing<Scene, State, Move, Layout> {
+export class DotsDrawing extends PanelDrawing<Scene, State, Move, Layout, Target> {
   /** The line under the panel that says why the rules refused a tap, until the next state. */
   readonly #bar: HTMLElement;
 
@@ -48,12 +48,13 @@ export class DotsDrawing extends PanelDrawing<Scene, State, Move, Layout> {
     return shownParts(l, held, stateLaid(l, held), this.lang);
   }
 
-  protected reach(view: Seen, l: Layout): readonly string[] {
-    return this.#targets(view, l).map((t) => t.id);
+  protected reach(view: Seen, l: Layout): readonly Target[] {
+    return targets(view.scene, l, stateLaid(l, heldOf(view.scene, view.state)).copies);
   }
 
-  #targets(view: Seen, l: Layout): readonly Target[] {
-    return targets(view.scene, l, stateLaid(l, heldOf(view.scene, view.state)).copies);
+  // A piece takes a touch within its shape, not its box.
+  protected override holds(target: Target, p: Point): boolean {
+    return holds(target, p);
   }
 
   // A new state lays the panel at the height its copies take and takes a refusal's line away; a
@@ -71,27 +72,9 @@ export class DotsDrawing extends PanelDrawing<Scene, State, Move, Layout> {
     this.owed = true;
   }
 
-  // The keys' cursor goes where a tap landed, and stays where a touch was none.
-  protected tapped(view: Seen, l: Layout, from: Point, to: Point): void {
-    const target = tap(this.#targets(view, l), from, to);
-    if (target === undefined) return;
-    this.focusOn(target.id);
-    this.#tap(target);
-  }
-
-  protected entered(view: Seen, l: Layout, focus: number): void {
-    const target = this.#targets(view, l)[focus];
-    if (target !== undefined) this.#tap(target);
-  }
-
-  // The panel holds nothing chosen: every tap is a move.
-  protected escaped(): boolean {
-    return false;
-  }
-
-  // A tap's move played, and what the panel says of it: why, on the line under the panel too,
-  // where the rules refused it.
-  #tap(target: Target): void {
+  // A tap's move played — the panel holds nothing chosen: every tap is a move —, and what the panel
+  // says of it: why, on the line under the panel too, where the rules refused it.
+  protected entered(_view: Seen, _l: Layout, target: Target): void {
     const taken = this.surface.play(target.move);
     const refused = taken.ok ? undefined : taken.reason;
     this.#bar.textContent = refused === undefined ? "" : refusal(refused, this.lang);

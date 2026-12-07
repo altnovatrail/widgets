@@ -3,6 +3,7 @@
 // run —, played by touch on the parts the widget reports: every target a finger's size and every
 // piece with its outline, step 4 of the lesson's key kept by taps to the brief's state with the
 // copies in the count's order, the copies' refusals said under the panel, a touch that is no tap,
+// the presses the panel takes,
 // the keys, the tutor's camera and highlights, the settings, and the brief's sizes at a phone's
 // width with a second line of copies on the brief's panel. The scene vectors themselves are played
 // by the files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them.
@@ -27,6 +28,7 @@ import {
   frameWidth,
   laysSettings,
   playedIn,
+  pressing,
   type Tab,
 } from "../play.engines.ts";
 import { targets } from "./gesture.ts";
@@ -69,6 +71,13 @@ bundleInEngines("dots", (on) => {
     await tapOn("copy-new");
     return stateAt(version + pieces.length);
   };
+
+  pressing(on, {
+    panel: "dots",
+    scene: named("dots-lesson-key-copies.json").scene,
+    part: "piece-2",
+    mark: null,
+  });
 
   test(
     "gives every piece, number and copy a tap makes a move on 24 by 24, every piece its outline, on every scene vector the engine plays",

@@ -61,7 +61,7 @@ export function targets(scene: Scene, l: Layout, copies: CopiesLaid | null): rea
 }
 
 /** Whether a point of the stage lies on a target: within a piece's shape, or within the box of any other. */
-const holds = (target: Target, p: Point): boolean =>
+export const holds = (target: Target, p: Point): boolean =>
   target.shape === undefined ? inBox(p, target.box) : inside(p, target.shape);
 
 /** The target under a point of the stage, if any. */

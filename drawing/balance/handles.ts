@@ -6,22 +6,15 @@
 // answer. The kind has no handle of the class show of its own: the shell's highlight shows a part.
 import file from "../../kinds/balance/balance.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
-import type { Handle, HandleSpec } from "../../shell/widget.js";
-import { moveHandle, sceneHandle } from "../handles.js";
+import type { Handle } from "../../shell/widget.js";
+import { moveHandle, sceneHandle, specIn } from "../handles.js";
 import { answerShown, type Showing, type Showings, stepsShown, valuesShown } from "./answer.js";
 
 /** A handle of balance, which acts with a panel that lays the solver's showings. */
 export type BalanceHandle = Handle<Scene, State, Move, Showings>;
 
 /** The handle of a name, as the file of balance's handles lists it. */
-export function spec(name: string): HandleSpec {
-  // The file is JSON by the schema of handles, which its test holds; TypeScript reads it as a union.
-  const found = (file.handles as readonly unknown[] as readonly HandleSpec[]).find(
-    (handle) => handle.name === name,
-  );
-  if (found === undefined) throw new Error(`the file of handles of balance has no handle ${name}`);
-  return found;
-}
+export const spec = specIn("balance", file);
 
 /** A showing's handle: what it lays, read off the scene, or why it is refused. */
 const showing = (name: string, of: (scene: Scene) => Showing | string): BalanceHandle =>

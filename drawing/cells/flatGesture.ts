@@ -17,6 +17,7 @@ import { OPTION, optionPart } from "../../kinds/cells/options.js";
 import type { Direction } from "../../kinds/cells/path.js";
 import { cellName, type State } from "../../kinds/cells/sheet.js";
 import type { Box, Point } from "../frame.js";
+import { hitIn, tapIn } from "../panel.js";
 import type { Mark } from "../solver.js";
 import { type FlatLayout, RING } from "./flat.js";
 import { stepOf } from "./flatFigure.js";
@@ -96,17 +97,13 @@ export function targets(scene: Scene, l: FlatLayout): readonly Target[] {
   return [...cells, ...written, ...play, ...boxed, ...rows];
 }
 
-const inside = (p: Point, b: Box): boolean =>
-  p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
-
 /** Whether the scene has an arrow of the strip for the learner to write, which a tap chooses. */
 export const writes = (scene: Scene, l: FlatLayout): boolean =>
   targets(scene, l).some((t) => "arrow" in t);
 
 /** The target under a point of the stage, if any. */
-export function hit(scene: Scene, l: FlatLayout, p: Point): Target | undefined {
-  return targets(scene, l).find((t) => inside(p, t.box));
-}
+export const hit = (scene: Scene, l: FlatLayout, p: Point): Target | undefined =>
+  hitIn(targets(scene, l), p);
 
 /**
  * What a tap does: the move it plays, if any, the arrow of the strip left chosen after it, by its
@@ -170,10 +167,8 @@ export function tap(
   arrow: number | null,
   holding?: Holding,
 ): Tap | undefined {
-  const target = hit(scene, l, to);
-  return target !== undefined && hit(scene, l, from)?.id === target.id
-    ? tapOn(target, arrow, piecesAt(scene, l, holding))
-    : undefined;
+  const target = tapIn(targets(scene, l), from, to);
+  return target === undefined ? undefined : tapOn(target, arrow, piecesAt(scene, l, holding));
 }
 
 /** How far the keys' cursor stands out from its part, and its corners' radius, in CSS px. */

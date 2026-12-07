@@ -80,7 +80,7 @@ body {
   -webkit-user-select: none;
   user-select: none;
 }
-.balance svg:focus-visible {
+.balance svg:focus {
   outline: none;
 }
 .stand,

@@ -20,7 +20,14 @@ import {
   settled,
   widgetFrame,
 } from "../../template/harness.ts";
-import { bundleInEngines, click, laysSettings, playedIn, type Tab } from "../play.engines.ts";
+import {
+  bundleInEngines,
+  choosing,
+  click,
+  laysSettings,
+  playedIn,
+  type Tab,
+} from "../play.engines.ts";
 import { targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
@@ -44,6 +51,14 @@ bundleInEngines("balance", (on) => {
   });
 
   const { open, parts, stateAt, status, call } = on;
+
+  choosing(on, {
+    panel: "balance",
+    scene: named("shape-sums-lesson-key.json").scene,
+    part: "row-2-left-1",
+    mark: "rect.mark.picked",
+    next: { part: "number-4", state: { chosen: 4, values: {}, taken: {} } },
+  });
   const states = async () => (await sentBy(tab)).filter((m) => m.method === "state");
   const tapOn = async (id: string) => click(tab, (await parts()).get(id));
   const width = (to: string) =>

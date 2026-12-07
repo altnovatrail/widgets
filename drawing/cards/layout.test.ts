@@ -9,7 +9,8 @@ import type { Scene } from "../../kinds/cards/kind.ts";
 import { parts } from "../../kinds/cards/parts.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
-import { examples, hit, layout, partBoxes, ROOM, TARGET, tableCards } from "./layout.ts";
+import { tapOn } from "./gesture.ts";
+import { examples, type Layout, layout, partBoxes, ROOM, TARGET, tableCards } from "./layout.ts";
 import { CARD_SIZES, reckon } from "./picture.ts";
 
 const folder = new URL("../../kinds/cards/vectors/", import.meta.url);
@@ -269,15 +270,17 @@ describe("every scene vector", () => {
 
 describe("a touch", () => {
   const centre = (b: Box) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+  /** What a tap at a point chooses. */
+  const hit = (scene: Scene, l: Layout, p: { x: number; y: number }) => tapOn(scene, l, p, p);
 
   test("chooses the card or the option a tap chooses, and nothing else", () => {
     const scene = named("riddle.json");
     const l = layout(scene, PAGE_WIDTH);
     const boxes = partBoxes(l);
-    expect(hit(l, centre(boxes.get("C") as Box))).toBe("C");
-    expect(hit(l, centre(boxes.get("unsure") as Box))).toBe("unsure");
-    expect(hit(l, centre(boxes.get("b1") as Box))).toBeUndefined();
-    expect(hit(l, { x: 1, y: 1 })).toBeUndefined();
+    expect(hit(scene, l, centre(boxes.get("C") as Box))).toBe("C");
+    expect(hit(scene, l, centre(boxes.get("unsure") as Box))).toBe("unsure");
+    expect(hit(scene, l, centre(boxes.get("b1") as Box))).toBeUndefined();
+    expect(hit(scene, l, { x: 1, y: 1 })).toBeUndefined();
   });
 
   test("chooses nothing on a scene only for the pen, an option nor a cell", () => {
@@ -288,9 +291,10 @@ describe("a touch", () => {
     });
     const l = layout(scene, PAGE_WIDTH);
     const boxes = partBoxes(l);
-    expect(hit(l, centre(boxes.get("A") as Box))).toBeUndefined();
-    expect(hit(l, centre(boxes.get("o") as Box))).toBeUndefined();
-    const key = layout(named("key.json"), PAGE_WIDTH);
-    expect(hit(key, centre(partBoxes(key).get("cell:A:horns") as Box))).toBeUndefined();
+    expect(hit(scene, l, centre(boxes.get("A") as Box))).toBeUndefined();
+    expect(hit(scene, l, centre(boxes.get("o") as Box))).toBeUndefined();
+    const key = named("key.json");
+    const k = layout(key, PAGE_WIDTH);
+    expect(hit(key, k, centre(partBoxes(k).get("cell:A:horns") as Box))).toBeUndefined();
   });
 });

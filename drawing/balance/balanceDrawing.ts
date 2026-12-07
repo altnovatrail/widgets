@@ -12,7 +12,7 @@
 // shares, panelDrawing.ts; this module lays what is the kind's own.
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
-import type { Box, Point } from "../frame.js";
+import type { Box } from "../frame.js";
 import type { Drawn } from "../line/shapes.js";
 import { placed as placedAt } from "../line/thing.js";
 import type { StagePart } from "../panel.js";
@@ -25,7 +25,7 @@ import {
   shownItems,
   shownRow,
 } from "./answer.js";
-import { hit, type Tap, tap, tapOn, targets } from "./gesture.js";
+import { type Target, tapOn, targets } from "./gesture.js";
 import { type Layout, layout, placed } from "./layout.js";
 import { rowFigures, type Shown, shownFigures } from "./picture.js";
 import { drawnItems, type RowsHeld, rowMarks, rowStrokes, rowsHeldOf } from "./rowShowing.js";
@@ -34,15 +34,13 @@ import { said, tapSaid } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
+/** The place of the row chosen, from 1, or on rows of shapes the shape chosen, every copy of it. */
+type Chosen = { readonly place: number | null; readonly shape: string | null };
+
 export class BalanceDrawing
-  extends ShowingPanelDrawing<Scene, State, Move, Layout, Showing>
+  extends ShowingPanelDrawing<Scene, State, Move, Layout, Target, Chosen, Showing>
   implements Showings
 {
-  /** The place of the row chosen, from 1, until a new state or a tap lets it go. */
-  #place: number | null = null;
-  /** On rows of shapes, the shape chosen, every copy of it, until a new state or a tap lets it go. */
-  #shape: string | null = null;
-
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "balance", joined);
   }
@@ -57,17 +55,14 @@ export class BalanceDrawing
     return shownParts(view.scene, view.state, l, this.lang);
   }
 
-  protected reach(view: Seen, l: Layout): readonly string[] {
-    return targets(view.scene, l).map((t) => t.id);
+  protected reach(view: Seen, l: Layout): readonly Target[] {
+    return targets(view.scene, l);
   }
 
   // A new scene, and every new state — the tap that filled the place, an undo, the tutor's move —,
-  // lets the place chosen go, and the shape chosen.
+  // takes the tutor's showings away.
   protected turned(_scene: boolean, state: boolean): void {
-    if (!state) return;
-    this.#place = null;
-    this.#shape = null;
-    this.unshown();
+    if (state) this.unshown();
   }
 
   protected override spoken(): void {
@@ -75,27 +70,13 @@ export class BalanceDrawing
     this.owed = true;
   }
 
-  protected tapped(view: Seen, l: Layout, from: Point, to: Point): void {
-    this.focusOn(hit(view.scene, l, to)?.id);
-    this.#tap(tap(view.scene, l, from, to, this.#place, this.#shape));
-  }
-
-  protected entered(view: Seen, l: Layout, focus: number): void {
-    const target = targets(view.scene, l)[focus];
-    if (target !== undefined) this.#tap(tapOn(view.scene, target, this.#place, this.#shape));
-  }
-
-  protected escaped(): boolean {
-    if (this.#place === null && this.#shape === null) return false;
-    this.#tap({ place: null, shape: null });
-    return true;
-  }
-
-  // A tap on a target: its move played, or the place it chooses and what the panel says of it.
-  #tap(next: Tap | undefined): void {
-    if (next === undefined) return;
-    this.#place = next.place;
-    this.#shape = next.shape ?? null;
+  // A tap on a target: its move played, or the place or the shape it chooses and what the panel
+  // says of it.
+  protected entered(view: Seen, _l: Layout, target: Target): void {
+    const { place = null, shape = null } = this.chosen ?? {};
+    const next = tapOn(view.scene, target, place, shape);
+    const chosen = { place: next.place, shape: next.shape ?? null };
+    this.chosen = chosen.place === null && chosen.shape === null ? undefined : chosen;
     const taken = next.move === undefined ? undefined : this.surface.play(next.move);
     this.say(tapSaid(next, taken?.ok ?? true, this.lang));
     this.lay();
@@ -107,10 +88,11 @@ export class BalanceDrawing
     const held = heldOf(scene, view.state);
     const showing = this.showing(view);
     const rowsHeld = l.rows === null ? undefined : rowsHeldOf(scene, view.state);
+    const { place = null, shape = null } = this.chosen ?? {};
     const marks = [
       ...(showing === undefined ? [] : showingMarks(showing)),
-      ...(l.rows === null ? [] : rowMarks(l.rows, rowsHeld as RowsHeld, this.#shape)),
-      ...panelMarks(scene, held, this.#place, view.lesson, this.highlights, cursor),
+      ...(l.rows === null ? [] : rowMarks(l.rows, rowsHeld as RowsHeld, shape)),
+      ...panelMarks(scene, held, place, view.lesson, this.highlights, cursor),
     ];
     const [label, keys] = l.rows === null ? [w.panel, w.keys] : [w.rows, w.rowKeys];
     const out: SVGElement[] = l.figures.map((drawn) => this.figure(drawn));

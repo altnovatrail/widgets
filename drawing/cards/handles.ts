@@ -5,22 +5,15 @@
 // its own: the shell's highlight shows a part.
 import file from "../../kinds/cards/cards.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
-import type { Handle, HandleSpec } from "../../shell/widget.js";
-import { moveHandle } from "../handles.js";
+import type { Handle } from "../../shell/widget.js";
+import { moveHandle, specIn } from "../handles.js";
 import { answerShown, type Showings } from "./showing.js";
 
 /** A handle of cards, which acts with a panel that lays the kind's showings. */
 export type CardsHandle = Handle<Scene, State, Move, Showings>;
 
 /** The handle of a name, as the file of cards' handles lists it. */
-export function spec(name: string): HandleSpec {
-  // The file is JSON by the schema of handles, which its test holds; TypeScript reads it as a union.
-  const found = (file.handles as readonly unknown[] as readonly HandleSpec[]).find(
-    (handle) => handle.name === name,
-  );
-  if (found === undefined) throw new Error(`the file of handles of cards has no handle ${name}`);
-  return found;
-}
+export const spec = specIn("cards", file);
 
 /**
  * Lays the count an option names, as a tap on the option does: the tutor names the option, which

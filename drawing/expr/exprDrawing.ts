@@ -9,7 +9,6 @@
 // own.
 import type { Move, Scene, State } from "../../kinds/expr/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
-import type { Point } from "../frame.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import {
@@ -20,20 +19,20 @@ import {
   showingMarks,
   shownOn,
 } from "./answer.js";
-import { hit, type Tap, tap, tapOn, targets } from "./gesture.js";
+import { type Target, tapOn, targets } from "./gesture.js";
 import { captionOf, type Layout, layout } from "./layout.js";
 import { heldOf, inPanel, markBox, panelMarks, partBoxes, shownParts, written } from "./showing.js";
 import { said, tapSaid } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
+/** The place to fill chosen, by its part. */
+type Chosen = string;
+
 export class ExprDrawing
-  extends ShowingPanelDrawing<Scene, State, Move, Layout, Showing>
+  extends ShowingPanelDrawing<Scene, State, Move, Layout, Target, Chosen, Showing>
   implements Showings
 {
-  /** The place to fill chosen, by its part, until a new state or a tap lets it go. */
-  #place: string | null = null;
-
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "expr", joined);
   }
@@ -46,14 +45,12 @@ export class ExprDrawing
     return shownParts(view.scene, view.state, l, this.lang);
   }
 
-  protected reach(view: Seen, l: Layout): readonly string[] {
-    return targets(view.scene, l).map((t) => t.id);
+  protected reach(view: Seen, l: Layout): readonly Target[] {
+    return targets(view.scene, l);
   }
 
-  // A new scene, and every new state — the tap that filled the place, an undo, the tutor's move —,
-  // lets the place chosen go.
-  protected turned(scene: boolean, state: boolean): void {
-    if (state) this.#place = null;
+  // A new scene takes the tutor's showings away.
+  protected turned(scene: boolean): void {
     if (scene) this.unshown();
   }
 
@@ -62,28 +59,10 @@ export class ExprDrawing
     this.owed = true;
   }
 
-  protected tapped(view: Seen, l: Layout, from: Point, to: Point): void {
-    this.focusOn(hit(view.scene, l, to)?.id);
-    this.#tap(view, l, tap(view.scene, l, from, to, this.#place));
-  }
-
-  protected entered(view: Seen, l: Layout, focus: number): void {
-    const target = targets(view.scene, l)[focus];
-    if (target !== undefined) this.#tap(view, l, tapOn(view.scene, target, this.#place));
-  }
-
-  protected escaped(): boolean {
-    const view = this.view;
-    const l = this.layout;
-    if (this.#place === null || view === undefined || l === undefined) return false;
-    this.#tap(view, l, { place: null });
-    return true;
-  }
-
   // A tap on a target: its move played, or the place it chooses and what the panel says of it.
-  #tap(view: Seen, l: Layout, next: Tap | undefined): void {
-    if (next === undefined) return;
-    this.#place = next.place;
+  protected entered(view: Seen, l: Layout, target: Target): void {
+    const next = tapOn(view.scene, target, this.chosen ?? null);
+    this.chosen = next.place ?? undefined;
     const taken = next.move === undefined ? undefined : this.surface.play(next.move);
     const label = this.shown(view, l).find((p) => p.id === next.place)?.label ?? "";
     this.say(tapSaid(next, label, taken?.ok ?? true, this.lang));
@@ -95,9 +74,10 @@ export class ExprDrawing
     const scene = view.scene;
     const held = heldOf(scene, view.state);
     const showing = this.showing(view);
+    const place = this.chosen ?? null;
     const marks = [
-      ...showingMarks(scene, showing, held.filled, this.#place),
-      ...panelMarks(held, this.#place, view.lesson, this.highlights, cursor),
+      ...showingMarks(scene, showing, held.filled, place),
+      ...panelMarks(held, place, view.lesson, this.highlights, cursor),
     ];
     const out: SVGElement[] = l.figures.map((drawn) => this.figure(drawn));
     const caption = captionOf(l);

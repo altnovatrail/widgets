@@ -20,6 +20,7 @@ import {
   bundleInEngines,
   click,
   drag,
+  focusOutline,
   laysSettings,
   type Message,
   POLL,
@@ -130,6 +131,8 @@ bundleInEngines("line", (on) => {
       expect(await status()).toBe("Place 9: empty. Now tap a thing of Pip's box.");
       const frame = await widgetFrame(tab);
       expect(await frame.locator("svg circle.picked").count()).toBe(1);
+      // A press takes the pointer and focuses no stage, so no outline of the engine's stands.
+      expect(await focusOutline(tab)).toBe("");
       await click(tab, (await parts()).get("box-blue"));
       expect(await stateAt(1)).toEqual({ posts: [], filled: { "9": "blue" } });
       expect(await frame.locator("svg circle.picked").count()).toBe(0);

@@ -11,6 +11,7 @@ import type { Card } from "../../kinds/expr/chain.js";
 import type { Move } from "../../kinds/expr/kind.js";
 import type { Place, Scene } from "../../kinds/expr/scene.js";
 import type { Box, Point } from "../frame.js";
+import { hitIn, tapIn } from "../panel.js";
 import type { Layout } from "./layout.js";
 
 /** What a tap lands on: a place to fill, by its part, or a card of Pip's box. */
@@ -41,13 +42,9 @@ export function targets(scene: Scene, l: Layout): readonly Target[] {
   ];
 }
 
-const inside = (p: Point, b: Box): boolean =>
-  p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
-
 /** The target under a point of the stage, if any. */
-export function hit(scene: Scene, l: Layout, p: Point): Target | undefined {
-  return targets(scene, l).find((t) => inside(p, t.box));
-}
+export const hit = (scene: Scene, l: Layout, p: Point): Target | undefined =>
+  hitIn(targets(scene, l), p);
 
 /**
  * What a tap does: the move it plays, if any, the place left chosen after it, and, where the tap
@@ -78,8 +75,6 @@ export function tap(
   to: Point,
   place: string | null,
 ): Tap | undefined {
-  const target = hit(scene, l, to);
-  return target !== undefined && hit(scene, l, from)?.id === target.id
-    ? tapOn(scene, target, place)
-    : undefined;
+  const target = tapIn(targets(scene, l), from, to);
+  return target === undefined ? undefined : tapOn(scene, target, place);
 }

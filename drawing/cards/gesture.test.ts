@@ -7,7 +7,7 @@ import { cards } from "../../kinds/cards/index.ts";
 import type { Scene, State } from "../../kinds/cards/kind.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
-import { act, keyAct, tapOn, targets } from "./gesture.ts";
+import { type Acted, act, tapOn, targets } from "./gesture.ts";
 import { layout, partBoxes } from "./layout.ts";
 
 const scene = (file: string): Scene => {
@@ -36,10 +36,15 @@ const tap = (
   from: { x: number; y: number },
   to: { x: number; y: number },
 ) => {
-  const id = tapOn(l, from, to);
+  const id = tapOn(s, l, from, to);
   return id === undefined ? undefined : act(s, none, undefined, id).move;
 };
-const keyMove = (s: Scene, focus: number) => keyAct(s, none, undefined, focus)?.move;
+/** What Enter does with the keys' cursor at a place among the targets, with a gap chosen or none. */
+const keyAct = (s: Scene, gap: string | undefined, focus: number): Acted | undefined => {
+  const id = targets(s)[focus];
+  return id === undefined ? undefined : act(s, none, gap, id);
+};
+const keyMove = (s: Scene, focus: number) => keyAct(s, undefined, focus)?.move;
 
 describe("a tap", () => {
   const l = layout(riddle, PAGE_WIDTH);
@@ -125,11 +130,11 @@ describe("a tap on tiles", () => {
 
   test("goes by keys along the gap and the box's tiles, in the scene's order", () => {
     expect(targets(dominoes)).toEqual(["gap", "A", "B", "C", "D", "E"]);
-    expect(keyAct(dominoes, none, undefined, 0)).toEqual({ gap: "gap" });
-    expect(keyAct(dominoes, none, "gap", 3)).toEqual({
+    expect(keyAct(dominoes, undefined, 0)).toEqual({ gap: "gap" });
+    expect(keyAct(dominoes, "gap", 3)).toEqual({
       move: { place: { at: "gap", card: "C" } },
       gap: "gap",
     });
-    expect(keyAct(dominoes, none, undefined, 9)).toBeUndefined();
+    expect(keyAct(dominoes, undefined, 9)).toBeUndefined();
   });
 });

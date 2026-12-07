@@ -9,6 +9,7 @@
 // Enter or Space taps there. Nothing here names the DOM.
 import type { Move, Scene } from "../../kinds/balance/kind.js";
 import type { Box, Point } from "../frame.js";
+import { hitIn, tapIn } from "../panel.js";
 import type { Layout } from "./layout.js";
 import { type RowTarget, rowTapOn, rowTargets } from "./rowGesture.js";
 
@@ -37,13 +38,9 @@ export function targets(scene: Scene, l: Layout): readonly Target[] {
   ];
 }
 
-const inside = (p: Point, b: Box): boolean =>
-  p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
-
 /** The target under a point of the stage, if any. */
-export function hit(scene: Scene, l: Layout, p: Point): Target | undefined {
-  return targets(scene, l).find((t) => inside(p, t.box));
-}
+export const hit = (scene: Scene, l: Layout, p: Point): Target | undefined =>
+  hitIn(targets(scene, l), p);
 
 /**
  * What a tap does: the move it plays, if any, the place left chosen after it, on rows the shape
@@ -87,8 +84,6 @@ export function tap(
   place: number | null,
   shape: string | null = null,
 ): Tap | undefined {
-  const target = hit(scene, l, to);
-  return target !== undefined && hit(scene, l, from)?.id === target.id
-    ? tapOn(scene, target, place, shape)
-    : undefined;
+  const target = tapIn(targets(scene, l), from, to);
+  return target === undefined ? undefined : tapOn(scene, target, place, shape);
 }

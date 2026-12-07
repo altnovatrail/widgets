@@ -23,16 +23,19 @@ import {
   settled,
   widgetFrame,
 } from "../../template/harness.ts";
-import type { Page } from "../../template/host.ts";
 import {
   bundleInEngines,
+  choosing,
   click,
+  focusOutline,
   frameWidth,
   laysSettings,
+  openSegment,
   POLL,
   playedIn,
   type Tab,
   undoKeys,
+  viewStep,
 } from "../play.engines.ts";
 import { PANEL } from "./flat.fixture.ts";
 import { flatLayout } from "./flat.ts";
@@ -58,6 +61,14 @@ bundleInEngines("cells", (on) => {
   const width = (to: string) => frameWidth(tab, to);
   const key = () => named("positions-key.json").scene;
   const riddle = () => named("positions-riddle.json").scene;
+
+  choosing(on, {
+    panel: "flat",
+    scene: key(),
+    part: "arrow-1",
+    mark: "rect.mark.picked",
+    next: { part: "box-down", state: null },
+  });
 
   test(
     "lays a scene seen flat as one panel of SVG in place of the canvas, at the height of its sheet, a box for each cell and thing",
@@ -131,15 +142,7 @@ bundleInEngines("cells", (on) => {
       expect(await stateAt(1)).toEqual({ marks: {}, chosen: "A3" });
       await frame.locator("rect.flat-chosen").waitFor();
       // The panel the click focused shows its own cursor, and no outline of the engine's.
-      const outline = await frame.evaluate(() => {
-        const page = globalThis as unknown as {
-          getComputedStyle(element: unknown): { outlineStyle: string };
-          document: { activeElement: { tagName: string } | null };
-        };
-        const focused = page.document.activeElement;
-        return focused?.tagName === "svg" ? page.getComputedStyle(focused).outlineStyle : "";
-      });
-      expect(outline).toBe("none");
+      expect(await focusOutline(tab)).toBe("none");
       expect(await frame.locator("rect.mark.cursor").count()).toBe(1);
       await tapOn("A1");
       expect(await stateAt(2)).toEqual({ marks: {}, chosen: "A1" });
@@ -370,38 +373,29 @@ bundleInEngines("cells", (on) => {
     slow,
     async () => {
       const tower = named("positions-fork.json").scene;
-      const ready = (await tab.evaluate(
-        (params) => (globalThis as unknown as Page).host.open(params),
+      const ready = await openSegment(
+        tab,
         {
-          mode: "child",
-          seed: "0",
-          language: "en",
-          theme: "light",
-          reduced_motion: true,
-          segment: {
-            scenes: { tower },
-            steps: [
-              {
-                scene: "tower",
-                moves: [],
-                parts: ["E1"],
-                solver: ["distance"],
-                fork: [{ option: 0, move: { count_from: { end: "bottom" } } }],
-              },
-            ],
-          },
+          scenes: { tower },
+          steps: [
+            {
+              scene: "tower",
+              moves: [],
+              parts: ["E1"],
+              solver: ["distance"],
+              fork: [{ option: 0, move: { count_from: { end: "bottom" } } }],
+            },
+          ],
         },
-      )) as { result?: unknown };
+        { mode: "child" },
+      );
       expect(ready.result).toMatchObject({ kind: "cells", version: 0 });
-      await quiet(tab);
       const frame = await widgetFrame(tab);
       const said = "No move here gives the answer: it is read off the sheet.";
       expect(await frame.locator("rect.mark.lesson").count()).toBe(1);
       expect(await frame.locator("p.solver").textContent()).toBe(said);
       const at = await parts();
-      await tab.evaluate(() =>
-        (globalThis as unknown as Page).host.notify("view", { step: 0, option: 0 }),
-      );
+      await viewStep(tab, 0, 0);
       await frame.locator("rect.count-pill").first().waitFor();
       expect(await frame.locator("text.count-number").allTextContents()).toEqual([
         "1",
@@ -709,26 +703,11 @@ bundleInEngines("cells", (on) => {
     "lays the flat panel and the table in turn as a lesson's views bring scenes of either, each drawing gone with its listening",
     slow,
     async () => {
-      const lay = async (method: "open" | "view", params: Record<string, unknown>) => {
-        await tab.evaluate(
-          async ({ method, params }) => {
-            const { host } = globalThis as unknown as Page;
-            if (method === "open") await host.open(params);
-            else host.notify(method, params);
-          },
-          { method, params },
-        );
-        await quiet(tab);
-      };
       const last = async () => (await sent("state")).at(-1)?.params;
       const choose = (cell: string) => ({ choose: { cell } });
-      await lay("open", {
-        mode: "child",
-        seed: "0",
-        language: "en",
-        theme: "light",
-        reduced_motion: true,
-        segment: {
+      await openSegment(
+        tab,
+        {
           scenes: { row: riddle(), paper: named("fold-4x4-a1.json").scene },
           steps: [
             { scene: "row", moves: [] },
@@ -736,7 +715,8 @@ bundleInEngines("cells", (on) => {
             { scene: "row", moves: [choose("A4")] },
           ],
         },
-      });
+        { mode: "child" },
+      );
       const frame = await widgetFrame(tab);
       expect(await frame.locator("main.flat > svg").count()).toBe(1);
       const sizes = (await sent("size")).length;
@@ -750,7 +730,7 @@ bundleInEngines("cells", (on) => {
       // The table in place of the panel, at its own ratio, its tabs to fold by; a learner at the
       // keys stays at them.
       await frame.locator("main.flat > svg").focus();
-      await lay("view", { step: 1 });
+      await viewStep(tab, 1);
       expect(await frame.locator("main.flat").count()).toBe(0);
       expect(await frame.locator("main.cells canvas").count()).toBe(1);
       expect(await frame.locator("button.view").isVisible()).toBe(true);
@@ -762,7 +742,7 @@ bundleInEngines("cells", (on) => {
       await quiet(tab);
       expect(await last()).toMatchObject({ version: 2, event: { by: "learner" } });
       // The panel again, at its step's position, and its own taps.
-      await lay("view", { step: 2 });
+      await viewStep(tab, 2);
       expect(await frame.locator("canvas").count()).toBe(0);
       await frame.locator("rect.flat-chosen").waitFor();
       expect(await focused()).toBe("svg");

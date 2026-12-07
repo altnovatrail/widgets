@@ -11,11 +11,10 @@
 // panel asks its height while it stands.
 import type { Move, Scene, State } from "../../kinds/logic/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
-import type { Point } from "../frame.js";
 import { words } from "../line/shapes.js";
 import { inPanel, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
-import { hit, type Tap, tap, tapOn, targets } from "./gesture.js";
+import { type Target, tapOn, targets } from "./gesture.js";
 import { captionOf, type Layout, layout, slotPart, type Written } from "./layout.js";
 import { heldOf, markBox, panelMarks, shownParts, stateLaid } from "./showing.js";
 import { said, tapSaid } from "./text.js";
@@ -23,14 +22,13 @@ import { latest, type Showing, type Showings, toldLaid } from "./told.js";
 
 type Seen = View<Scene, State, Move>;
 
+/** The slot chosen, by the member it stands for. */
+type Chosen = string;
+
 export class LogicDrawing
-  extends ShowingPanelDrawing<Scene, State, Move, Layout, Showing>
+  extends ShowingPanelDrawing<Scene, State, Move, Layout, Target, Chosen, Showing>
   implements Showings
 {
-  /** The slot chosen, by the member it stands for, until a new state or a tap lets it go. */
-  #slot: string | null = null;
-  /** The lesson's step, with the fork's option it played, that the view last shown laid. */
-  #step = "";
   /** The line of a step the tutor shows, said under the panel. */
   readonly #line: HTMLElement;
 
@@ -54,18 +52,12 @@ export class LogicDrawing
     return shownParts(view.scene, view.state, l, this.lang);
   }
 
-  protected reach(view: Seen, l: Layout): readonly string[] {
-    return targets(view.scene, l).map((t) => t.id);
+  protected reach(view: Seen, l: Layout): readonly Target[] {
+    return targets(view.scene, l);
   }
 
-  // A new scene, every new state — the tap that filled the slot, an undo, the tutor's move — and a
-  // lesson's step, which may lay the state that stood with no new version, let the slot chosen go;
-  // a new scene takes the tutor's showings away, whatever its version.
-  protected turned(scene: boolean, state: boolean): void {
-    const lesson = this.view?.lesson;
-    const step = lesson === undefined ? "" : `${lesson.step}:${lesson.option ?? ""}`;
-    if (state || step !== this.#step) this.#slot = null;
-    this.#step = step;
+  // A new scene takes the tutor's showings away, whatever its version.
+  protected turned(scene: boolean): void {
     if (scene) this.unshown();
   }
 
@@ -74,30 +66,10 @@ export class LogicDrawing
     this.owed = true;
   }
 
-  // The keys' cursor goes where a tap landed, and stays where a touch was none.
-  protected tapped(view: Seen, l: Layout, from: Point, to: Point): void {
-    const next = tap(view.scene, l, from, to, this.#slot);
-    if (next === undefined) return;
-    this.focusOn(hit(view.scene, l, to)?.id);
-    this.#tap(view, l, next);
-  }
-
-  protected entered(view: Seen, l: Layout, focus: number): void {
-    const target = targets(view.scene, l)[focus];
-    if (target !== undefined) this.#tap(view, l, tapOn(view.scene, target, this.#slot));
-  }
-
-  protected escaped(): boolean {
-    const view = this.view;
-    const l = this.layout;
-    if (this.#slot === null || view === undefined || l === undefined) return false;
-    this.#tap(view, l, { slot: null });
-    return true;
-  }
-
   // A tap on a target: its move played, or the slot it chooses and what the panel says of it.
-  #tap(view: Seen, l: Layout, next: Tap): void {
-    this.#slot = next.slot;
+  protected entered(view: Seen, l: Layout, target: Target): void {
+    const next = tapOn(view.scene, target, this.chosen ?? null);
+    this.chosen = next.slot ?? undefined;
     const taken = next.move === undefined ? undefined : this.surface.play(next.move);
     const chosen = next.slot === null ? undefined : slotPart(next.slot);
     const label = this.shown(view, l).find((p) => p.id === chosen)?.label ?? "";
@@ -118,7 +90,7 @@ export class LogicDrawing
     const over = stateLaid(scene, held, l, this.lang, told.covered);
     const marks = [
       ...told.marks,
-      ...panelMarks(scene, held, l, this.#slot, view.lesson, this.highlights, cursor),
+      ...panelMarks(scene, held, l, this.chosen ?? null, view.lesson, this.highlights, cursor),
     ];
     this.#line.textContent = told.line ?? "";
     this.#line.hidden = told.line === null;

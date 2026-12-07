@@ -13,17 +13,14 @@
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Answers, Surface, View } from "../../shell/widget.js";
-import type { Point } from "../frame.js";
 import { cursorSaid, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { type FlatLayout, flatLayout, flatParts, flatShown } from "./flat.js";
 import {
   flatMarks,
-  hit,
   markBox,
   piecesAt,
-  type Tap,
-  tap,
+  type Target,
   tapOn,
   targets,
   writes,
@@ -36,21 +33,17 @@ import { flatPanelSaid, flatTapSaid, flatWords } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
+/** The arrow of the strip chosen, by its place, or the piece chosen, by its slot. */
+type Chosen = { readonly arrow: number | null; readonly piece: number | null };
+
 export class FlatDrawing
-  extends ShowingPanelDrawing<Scene, State, Move, FlatLayout, FlatShowing>
+  extends ShowingPanelDrawing<Scene, State, Move, FlatLayout, Target, Chosen, FlatShowing>
   implements Omit<Showings, "turn">
 {
-  /** The arrow of the strip chosen, by its place, until a new state or a tap lets it go. */
-  #arrow: number | null = null;
-  /**
-   * The piece chosen, until a new state, and how each piece lies in its slot, until a new scene:
-   * the panel's own, which no state keeps.
-   */
-  #held: Held = HELD_NONE;
+  /** How each piece lies in its slot, until a new scene: the panel's own, which no state keeps. */
+  #ways: Held["ways"] = HELD_NONE.ways;
   /** Whether each cell's name is written in it, until clear. */
   #names = false;
-  /** The lesson's step, with the fork's option it played, that the view last shown laid. */
-  #step: string | undefined;
   /** The solver's lines, said under the panel, where a lesson's step or the tutor asks them. */
   readonly #lines: HTMLElement;
   readonly #layer = layerKeeper<State>();
@@ -93,24 +86,16 @@ export class FlatDrawing
   }
 
   protected shown(view: Seen, l: FlatLayout): readonly StagePart[] {
-    return flatParts(view.scene, view.state, l, this.lang, this.#held, this.showing(view));
+    return flatParts(view.scene, view.state, l, this.lang, this.#held(), this.showing(view));
   }
 
-  protected reach(view: Seen, l: FlatLayout): readonly string[] {
-    return targets(view.scene, l).map((t) => t.id);
+  protected reach(view: Seen, l: FlatLayout): readonly Target[] {
+    return targets(view.scene, l);
   }
 
-  // Every new state — the tap that filled the arrow or laid the piece, an undo, the tutor's move
-  // — lets the arrow and the piece chosen go, and so does a lesson's step, which may lay the state
-  // that stood with no new version, and a new scene, whose pieces lie again as it draws them.
-  protected turned(scene: boolean, state: boolean): void {
-    const lesson = this.view?.lesson;
-    const step = lesson === undefined ? "" : `${lesson.step}:${lesson.option ?? ""}`;
-    const stepped = this.#step !== undefined && step !== this.#step;
-    this.#step = step;
-    if (state || stepped) this.#arrow = null;
-    if (scene) this.#held = HELD_NONE;
-    else if (state || stepped) this.#held = { ...this.#held, piece: null };
+  // A new scene lays its pieces again as it draws them.
+  protected turned(scene: boolean): void {
+    if (scene) this.#ways = HELD_NONE.ways;
   }
 
   // The labels and the caption are the interface's; the boxes stay where they were.
@@ -118,39 +103,21 @@ export class FlatDrawing
     this.owed = true;
   }
 
-  protected tapped(view: Seen, l: FlatLayout, from: Point, to: Point): void {
-    this.focusOn(hit(view.scene, l, to)?.id);
-    this.#tap(view, l, tap(view.scene, l, from, to, this.#arrow, this.#holding(view)));
-  }
-
-  protected entered(view: Seen, l: FlatLayout, focus: number): void {
-    const target = targets(view.scene, l)[focus];
-    if (target === undefined) return;
-    this.#tap(view, l, tapOn(target, this.#arrow, piecesAt(view.scene, l, this.#holding(view))));
-  }
-
-  protected escaped(): boolean {
-    if (this.#arrow === null && this.#held.piece === null) return false;
-    // The shell is owed the part of a piece let go, which says it is chosen no more.
-    if (this.#held.piece !== null) this.owed = true;
-    this.#arrow = null;
-    this.#held = { ...this.#held, piece: null };
-    this.say("");
-    this.lay();
-    return true;
-  }
-
-  #holding(view: Seen): { readonly state: State; readonly held: Held } {
-    return { state: view.state, held: this.#held };
+  // What the panel holds of the pieces: the piece chosen and how each lies in its slot.
+  #held(): Held {
+    return { piece: this.chosen?.piece ?? null, ways: this.#ways };
   }
 
   // A tap on a target: its move played, or the arrow or the piece it chooses, or the piece turned
   // in its slot — the shell is owed the piece's part, its look and its box —, and what the panel
   // says of it.
-  #tap(view: Seen, l: FlatLayout, next: Tap | undefined): void {
-    if (next === undefined) return;
-    this.#arrow = next.arrow;
-    if (next.held !== undefined) this.#held = next.held;
+  protected entered(view: Seen, l: FlatLayout, target: Target): void {
+    const holding = { state: view.state, held: this.#held() };
+    const next = tapOn(target, this.chosen?.arrow ?? null, piecesAt(view.scene, l, holding));
+    const slot = next.held === undefined ? holding.held.piece : next.held.piece;
+    if (next.held !== undefined) this.#ways = next.held.ways;
+    this.chosen =
+      next.arrow === null && slot === null ? undefined : { arrow: next.arrow, piece: slot };
     if (next.said === "turned" || next.said === "piece") this.owed = true;
     const taken = next.move === undefined ? undefined : this.surface.play(next.move);
     const refused = taken === undefined || taken.ok ? undefined : taken.reason;
@@ -172,8 +139,9 @@ export class FlatDrawing
   protected draw(view: Seen, l: FlatLayout, cursor: string | undefined): Laid {
     const w = flatWords(this.lang);
     const { scene, state } = view;
-    const over = flatShown(scene, state, l, this.#held);
-    const picked = this.#held.piece === null ? undefined : l.pieces?.slots[this.#held.piece];
+    const held = this.#held();
+    const over = flatShown(scene, state, l, held);
+    const picked = held.piece === null ? undefined : l.pieces?.slots[held.piece];
     const box = l.strip?.box ?? null;
     const asked = {
       lesson: view.lesson,
@@ -209,7 +177,7 @@ export class FlatDrawing
         ...over.figures.map((drawn) => this.figure(drawn)),
         ...shown.over.map((drawn) => this.figure(drawn)),
         ...this.marked(
-          flatMarks(this.#arrow, cursor, picked?.piece.part),
+          flatMarks(this.chosen?.arrow ?? null, cursor, picked?.piece.part),
           this.boxes(view, l),
           (mark, part) => markBox(mark, part, l),
         ),

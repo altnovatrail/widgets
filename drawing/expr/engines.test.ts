@@ -21,7 +21,14 @@ import {
   settled,
   widgetFrame,
 } from "../../template/harness.ts";
-import { bundleInEngines, click, laysSettings, playedIn, type Tab } from "../play.engines.ts";
+import {
+  bundleInEngines,
+  choosing,
+  click,
+  laysSettings,
+  playedIn,
+  type Tab,
+} from "../play.engines.ts";
 import { targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
@@ -45,6 +52,14 @@ bundleInEngines("expr", (on) => {
   });
 
   const { open, parts, stateAt, status, call } = on;
+
+  choosing(on, {
+    panel: "expr",
+    scene: named("expr-lesson-key-turned.json").scene,
+    part: "turn-op-2",
+    mark: "rect.mark.picked",
+    next: { part: "box-add-3", state: { filled: {}, chosen: "+3" } },
+  });
   const states = async () => (await sentBy(tab)).filter((m) => m.method === "state");
   const tapOn = async (id: string) => click(tab, (await parts()).get(id));
   const width = (to: string) =>

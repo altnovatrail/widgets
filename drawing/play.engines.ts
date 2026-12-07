@@ -158,15 +158,25 @@ async function opened(tab: Tab, params: Record<string, unknown>): Promise<Messag
 
 /**
  * Opens a lesson's segment — its scenes by name and its steps — at its first step, with reduced
- * motion, and waits until the widget is quiet.
+ * motion and the options given, a mode among them, and waits until the widget is quiet.
  */
-export async function openSegment(tab: Tab, segment: Record<string, unknown>): Promise<Message> {
-  return opened(tab, { segment });
+export async function openSegment(
+  tab: Tab,
+  segment: Record<string, unknown>,
+  options: Record<string, unknown> = {},
+): Promise<Message> {
+  return opened(tab, { ...options, segment });
 }
 
-/** Lays the view of a lesson's step, as the host notifies it, and waits until the widget is quiet. */
-export async function viewStep(tab: Tab, step: number): Promise<void> {
-  await tab.evaluate((step) => (globalThis as unknown as Page).host.notify("view", { step }), step);
+/**
+ * Lays the view of a lesson's step, with the fork's option it plays where one is named, as the host
+ * notifies it, and waits until the widget is quiet.
+ */
+export async function viewStep(tab: Tab, step: number, option?: number): Promise<void> {
+  await tab.evaluate(
+    (view) => (globalThis as unknown as Page).host.notify("view", view),
+    option === undefined ? { step } : { step, option },
+  );
   await quiet(tab);
 }
 
@@ -329,6 +339,125 @@ export async function focusOutline(tab: Tab): Promise<string> {
     };
     const focused = page.document.activeElement;
     return focused?.tagName === "svg" ? page.getComputedStyle(focused).outlineStyle : "";
+  });
+}
+
+/** A panel of one SVG and a part a tap acts on, as `pressing` plays it. */
+export interface Presses {
+  /** The class of the panel's element, `main.<panel>`. */
+  readonly panel: string;
+  readonly scene: unknown;
+  /**
+   * The part, and a selector of what the panel lays once it is tapped; null where the tap plays a
+   * move, read by the state the widget sends.
+   */
+  readonly part: string;
+  readonly mark: string | null;
+}
+
+/** A panel of one SVG with a part a tap chooses for the next tap, as `choosing` plays it. */
+export interface Chooses extends Presses {
+  /** A scene where a tap on the part chooses it and plays no move. */
+  readonly scene: unknown;
+  /** The part a tap chooses, and a selector of what the panel lays for it while it is chosen. */
+  readonly part: string;
+  readonly mark: string;
+  /**
+   * Another part a tap acts on, past the first in the keys' order, and the state a tap on it with
+   * nothing chosen plays to, null where it plays none.
+   */
+  readonly next: { readonly part: string; readonly state: Json | null };
+}
+
+/**
+ * The tests of a panel of one SVG with a part chosen, in each engine of `bundleInEngines`: the keys'
+ * cursor stays where it stood after a touch that is no tap; a lesson's step that lays the state
+ * that stood lets the part chosen go, so the next tap is the new step's; a click leaves no outline
+ * of the engine's round the panel; and the presses `pressing` takes.
+ */
+export function choosing(on: OnHost, c: Chooses): void {
+  const slow = { timeout: 60_000 };
+  const svg = async () => (await widgetFrame(on.tab)).locator(`main.${c.panel} > svg`);
+  const mark = async () => (await widgetFrame(on.tab)).locator(c.mark).first();
+  const states = async () => (await sentBy(on.tab)).filter((m) => m.method === "state");
+
+  test("keeps the keys' cursor where it stood after a touch that is no tap", slow, async () => {
+    await on.open(c.scene);
+    await (await svg()).focus();
+    await on.tab.keyboard.press("Home");
+    const first = await on.status();
+    const at = await on.parts();
+    // Pressed on the part chosen and lifted on another: no tap, so no cursor there.
+    await drag(on.tab, at.get(c.part), at.get(c.next.part));
+    await on.tab.keyboard.press("ArrowRight");
+    await on.tab.keyboard.press("ArrowLeft");
+    expect(await on.status()).toBe(first);
+    expect(await (await mark()).count()).toBe(0);
+    expect(await states()).toHaveLength(0);
+  });
+
+  test(
+    "lets the part chosen go at a lesson's step that lays the state that stood, and leaves no outline of the engine's after a click",
+    slow,
+    async () => {
+      const step = { scene: "s", moves: [] };
+      await openSegment(on.tab, { scenes: { s: c.scene }, steps: [step, step] });
+      await click(on.tab, (await on.parts()).get(c.part));
+      await (await mark()).waitFor();
+      expect(await focusOutline(on.tab)).toBe("none");
+      await viewStep(on.tab, 1);
+      await (await mark()).waitFor({ state: "detached" });
+      // The tap is the new step's own, not one the old step's choice reads.
+      const before = (await states()).length;
+      await click(on.tab, (await on.parts()).get(c.next.part));
+      await quiet(on.tab);
+      if (c.next.state === null) expect(await states()).toHaveLength(before);
+      else
+        await expect.poll(async () => (await states()).at(-1)?.params?.state).toEqual(c.next.state);
+    },
+  );
+
+  pressing(on, c);
+}
+
+/**
+ * The test of a panel of one SVG, in each engine of `bundleInEngines`: a press taps the part only
+ * where it is the main button's, and not once its own pointer's cancel or its leaving the panel
+ * ended it; another finger's cancel keeps it.
+ */
+export function pressing(on: OnHost, c: Presses): void {
+  test("takes a press of the main button alone, ends it at its own pointer's cancel and as it leaves the panel, and keeps it at another finger's cancel", {
+    timeout: 60_000,
+  }, async () => {
+    await on.open(c.scene);
+    const frame = await widgetFrame(on.tab);
+    const panel = frame.locator(`main.${c.panel} > svg`);
+    const mark = c.mark;
+    const tapped = async () =>
+      mark === null
+        ? (await sentBy(on.tab)).filter((m) => m.method === "state").length
+        : await frame.locator(mark).count();
+    const box = (await on.tab.locator("#widget iframe").boundingBox()) as Box;
+    const p = pointIn((await on.parts()).get(c.part));
+    const at = { clientX: p.x - box.x, clientY: p.y - box.y };
+    const press = (type: string, pointerId: number, button = 0) =>
+      panel.dispatchEvent(type, { ...at, pointerId, isPrimary: pointerId === 1, button });
+    for (const button of [2, 1]) {
+      await press("pointerdown", 1, button);
+      await press("pointerup", 1, button);
+    }
+    for (const end of ["pointercancel", "pointerleave"]) {
+      await press("pointerdown", 1);
+      await press(end, 1);
+      await press("pointerup", 1);
+    }
+    await quiet(on.tab);
+    expect(await tapped()).toBe(0);
+    await press("pointerdown", 1);
+    await press("pointerdown", 2);
+    await press("pointercancel", 2);
+    await press("pointerup", 1);
+    await expect.poll(tapped).toBeGreaterThan(0);
   });
 }
 

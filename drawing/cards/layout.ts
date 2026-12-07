@@ -807,16 +807,3 @@ export function partBoxes(l: Layout): ReadonlyMap<string, Box> {
   }
   return boxes;
 }
-
-const holds = (b: Box, p: Point) =>
-  p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
-
-/**
- * What a touch at a point of the stage chooses: the card or the option a tap chooses whose box
- * holds it; none on one a tap does not choose, a heading, a hairline or the table.
- */
-export function hit(l: Layout, p: Point): string | undefined {
-  for (const c of l.cards) if (c.choosable && holds(c.box, p)) return c.id;
-  for (const o of l.options) if (o.choosable && holds(o.box, p)) return o.id;
-  return undefined;
-}

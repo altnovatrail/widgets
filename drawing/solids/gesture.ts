@@ -11,6 +11,7 @@
 import type { Move } from "../../kinds/solids/kind.js";
 import { maxTower, type Scene } from "../../kinds/solids/scene.js";
 import type { Box, Point } from "../frame.js";
+import { tapIn } from "../panel.js";
 import type { Layout } from "./layout.js";
 
 /** What a tap lands on, by its part. */
@@ -43,14 +44,6 @@ export function targets(scene: Scene, l: Layout): readonly Target[] {
     out.push({ id: t.id, box: t.box, thing: t.thing, number });
   }
   return out;
-}
-
-const inside = (p: Point, b: Box): boolean =>
-  p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
-
-/** The target under a point of the panel, if any. */
-export function hit(scene: Scene, l: Layout, p: Point): Target | undefined {
-  return targets(scene, l).find((t) => inside(p, t.box));
 }
 
 /**
@@ -89,8 +82,6 @@ export function tap(
   to: Point,
   square: string | null,
 ): Tap | undefined {
-  const target = hit(scene, l, to);
-  return target !== undefined && hit(scene, l, from)?.id === target.id
-    ? tapOn(scene, target, square)
-    : undefined;
+  const target = tapIn(targets(scene, l), from, to);
+  return target === undefined ? undefined : tapOn(scene, target, square);
 }
