@@ -1,0 +1,309 @@
+// A square to fill on the flat panel of cells, worked out with no DOM: Pip's box of things under the
+// sheet, laid as the box of arrows is; each frame of a sum dashed round its run of cells, its sum on
+// a pill in its top left corner; and what a state lays — the things put on cells, the "?" in its
+// cell, large while nothing lies there and small in its top right corner once a thing or the
+// candidates do, and the candidates of one cell, ringed: the one thing left faded at a thing's side,
+// or the things left small, up to three in a line, more in a square of rows. A thing put on a cell
+// hides the candidates laid there, which its ring still marks. Nothing here moves a box.
+import {
+  candidatesOf,
+  FILL,
+  type FillOptions,
+  filledOf,
+  leftAt,
+  toFill,
+} from "../../kinds/cells/fill.js";
+import type { Scene } from "../../kinds/cells/kind.js";
+import type { Sheet, State } from "../../kinds/cells/sheet.js";
+import { type Frame, framePart } from "../../kinds/cells/square.js";
+import type { CellThing } from "../../kinds/cells/things.js";
+import type { Device } from "../cards/picture.js";
+import type { Box } from "../frame.js";
+import { type BoxLaid, boxHairs, boxLayout } from "../line/box.js";
+import { type Drawn, rect, words } from "../line/shapes.js";
+import type { StagePart } from "../panel.js";
+import { cornerPill, pillFigures } from "./flatCount.js";
+import { BOX_PART } from "./flatStrip.js";
+import { cellThingFigures, inMiddle, type Stamp } from "./flatThings.js";
+import { flatThingName, flatWords, type Language } from "./text.js";
+
+/** Pip's box of things, where the scene fills its cells; none where it does not. */
+export const fillOf = (scene: Scene): FillOptions | undefined =>
+  scene.operations.find(({ op }) => op.name === FILL)?.options as FillOptions | undefined;
+
+/** The part of each thing of Pip's box; the box's own is the box of arrows' part. */
+export const boxThingPart = (id: string): string => `box-${id}`;
+
+/**
+ * The side of a candidate laid small, in CSS px, on each device: of up to three in a line, and of
+ * more, in a square of rows.
+ */
+export const CANDIDATE_SIZES: Readonly<
+  Record<Device, { readonly few: number; readonly many: number }>
+> = {
+  phone: { few: 18, many: 14 },
+  ipad: { few: 24, many: 18 },
+};
+
+/**
+ * The room between two candidates laid small, and how far they keep from the cell's sides, inside
+ * its ring, in CSS px.
+ */
+export const CANDIDATE_GAP = 2;
+export const CANDIDATE_INSET = 7;
+
+/** How far the ring of a cell's candidates stands in from its sides, and its corners' radius. */
+export const CANDIDATES_RING = { inset: 5, r: 6 } as const;
+
+/** How far a frame's dashed line stands in from the cells it goes round, and its corners' radius. */
+export const FRAME_INSET = 3;
+const FRAME_R = 6;
+
+/** The "?" small in a cell's top right corner, as a share of the cell's side. */
+const ASKED_SMALL = 1 / 3;
+
+/** Pip's box of things laid from a height down, a cell for each thing; none where the scene fills none. */
+export function fillBoxLayout(scene: Scene, width: number, top: number): BoxLaid | null {
+  const options = fillOf(scene);
+  return options === undefined ? null : boxLayout(options.box.length, width, top);
+}
+
+/** The box round a frame's cells, a run in one row or one column. */
+function frameBox(frame: Frame, cells: readonly Box[]): Box | undefined {
+  const boxes = frame.cells.flatMap((cell) => (cells[cell] === undefined ? [] : [cells[cell]]));
+  const [first, last] = [boxes[0], boxes[boxes.length - 1]];
+  if (first === undefined || last === undefined) return undefined;
+  return {
+    x: first.x,
+    y: first.y,
+    width: last.x + last.width - first.x,
+    height: last.y + last.height - first.y,
+  };
+}
+
+/**
+ * What a square draws that no state changes, back to front: each frame dashed round its cells, the
+ * sum on a pill in its first cell's top left corner, of a type's size; the hairlines of Pip's box.
+ */
+export function squareFigures(
+  sheet: Sheet,
+  cells: readonly Box[],
+  box: BoxLaid | null,
+  size: number,
+): readonly Drawn[] {
+  const frames = (sheet.frames ?? []).flatMap((frame) => {
+    const round = frameBox(frame, cells);
+    const first = cells[frame.cells[0] ?? -1];
+    if (round === undefined || first === undefined) return [];
+    const sum = String(frame.sum);
+    return [
+      rect(
+        "flat-frame",
+        round.x + FRAME_INSET,
+        round.y + FRAME_INSET,
+        round.width - 2 * FRAME_INSET,
+        round.height - 2 * FRAME_INSET,
+        FRAME_R,
+      ),
+      ...pillFigures("sum", cornerPill(first, sum, size, "left"), sum, size),
+    ];
+  });
+  return [...frames, ...(box === null ? [] : boxHairs(box, "flat-hair"))];
+}
+
+const thingStamp = (thing: CellThing, box: Box, look = "thing"): Stamp => ({
+  look,
+  box,
+  figures: cellThingFigures(thing),
+});
+
+/** The things of Pip's box, each in the middle of its cell at the box's side. */
+export function boxStamps(sheet: Sheet, scene: Scene, box: BoxLaid | null): readonly Stamp[] {
+  const ids = fillOf(scene)?.box ?? [];
+  return ids.flatMap((id, i) => {
+    const thing = sheet.things?.get(id);
+    const cell = box?.cells[i];
+    return thing === undefined || cell === undefined || box === null
+      ? []
+      : [thingStamp(thing, inMiddle(cell, box.size))];
+  });
+}
+
+/** Where a cell's candidates lie in it: a box for each thing left, in the box's order. */
+export function candidateBoxes(
+  cell: Box,
+  count: number,
+  thing: number,
+  on: Device,
+): readonly Box[] {
+  if (count === 0) return [];
+  if (count === 1) return [inMiddle(cell, thing)];
+  const columns = count <= 3 ? count : Math.ceil(Math.sqrt(count));
+  const rows = Math.ceil(count / columns);
+  const asked = count <= 3 ? CANDIDATE_SIZES[on].few : CANDIDATE_SIZES[on].many;
+  const fits = (room: number, n: number) => Math.floor((room - (n - 1) * CANDIDATE_GAP) / n);
+  const side = Math.max(
+    1,
+    Math.min(
+      asked,
+      fits(cell.width - 2 * CANDIDATE_INSET, columns),
+      fits(cell.height - 2 * CANDIDATE_INSET, rows),
+    ),
+  );
+  const step = side + CANDIDATE_GAP;
+  const [wide, high] = [columns * step - CANDIDATE_GAP, rows * step - CANDIDATE_GAP];
+  const x0 = cell.x + (cell.width - wide) / 2;
+  const y0 = cell.y + (cell.height - high) / 2;
+  return Array.from({ length: count }, (_, i) => ({
+    x: x0 + (i % columns) * step,
+    y: y0 + Math.floor(i / columns) * step,
+    width: side,
+    height: side,
+  }));
+}
+
+/** What a state of a square shows: the cell whose candidates it lays, and those things. */
+export interface SquareAt {
+  readonly filled: ReadonlyMap<number, string>;
+  /** The cell whose candidates are laid, with the things its lines leave it; none where none is. */
+  readonly candidates?: { readonly cell: number; readonly left: readonly string[] };
+}
+
+/** What a state shows of the square of a scene; none where the scene fills no cell. */
+export function squareAt(scene: Scene, state: State): SquareAt | undefined {
+  const options = fillOf(scene);
+  if (options === undefined) return undefined;
+  const { sheet } = scene;
+  const filled = filledOf(sheet, options.box, state);
+  const cell = candidatesOf(sheet, state);
+  return cell === undefined
+    ? { filled }
+    : { filled, candidates: { cell, left: leftAt(sheet, options.box, state, cell) } };
+}
+
+/**
+ * What a state lays of a square, back to front: its stamps — the things put, each at a thing's side
+ * in the middle of its cell, the candidates of a cell that holds none, and the "?" — and its
+ * figures, the ring of the cell whose candidates are laid. The "?" is large in its cell while the
+ * cell is bare, and small in its top right corner where a thing or the candidates lie.
+ */
+export function squareShown(
+  scene: Scene,
+  at: SquareAt | undefined,
+  cells: readonly Box[],
+  thing: number,
+  on: Device,
+): { readonly stamps: readonly Stamp[]; readonly figures: readonly Drawn[] } {
+  const { sheet } = scene;
+  if (at === undefined) return { stamps: [], figures: [] };
+  const put = [...at.filled].flatMap(([cell, id]) => {
+    const look = sheet.things?.get(id);
+    const box = cells[cell];
+    return look === undefined || box === undefined ? [] : [thingStamp(look, inMiddle(box, thing))];
+  });
+  const laid = at.candidates;
+  const ringed = laid === undefined ? undefined : cells[laid.cell];
+  const shownAt = laid === undefined || at.filled.has(laid.cell) ? undefined : ringed;
+  const candidates =
+    laid === undefined || shownAt === undefined
+      ? []
+      : candidateBoxes(shownAt, laid.left.length, thing, on).flatMap((box, i) => {
+          const look = sheet.things?.get(laid.left[i] ?? "");
+          const faded = laid.left.length === 1 ? " one" : "";
+          return look === undefined ? [] : [thingStamp(look, box, `thing flat-candidate${faded}`)];
+        });
+  const asked = sheet.asked === undefined ? undefined : cells[sheet.asked];
+  const bare =
+    sheet.asked !== undefined && !at.filled.has(sheet.asked) && laid?.cell !== sheet.asked;
+  const small = asked === undefined ? 0 : Math.round(asked.width * ASKED_SMALL);
+  const mark =
+    asked === undefined
+      ? []
+      : [
+          {
+            look: "flat-asked",
+            box: bare
+              ? inMiddle(asked, thing)
+              : { x: asked.x + asked.width - small, y: asked.y, width: small, height: small },
+            figures: [words("letter", 50, 53, 64, "?")],
+          },
+        ];
+  const ring =
+    ringed === undefined
+      ? []
+      : [
+          rect(
+            "flat-candidates",
+            ringed.x + CANDIDATES_RING.inset,
+            ringed.y + CANDIDATES_RING.inset,
+            ringed.width - 2 * CANDIDATES_RING.inset,
+            ringed.height - 2 * CANDIDATES_RING.inset,
+            CANDIDATES_RING.r,
+          ),
+        ];
+  return { stamps: [...put, ...candidates, ...mark], figures: ring };
+}
+
+/**
+ * The label of a cell of a square, where the square says more of it than the sheet: the "?", and a
+ * thing put there, after it on the "?"; none for any other cell.
+ */
+export function squareLabel(
+  sheet: Sheet,
+  at: SquareAt | undefined,
+  cell: number,
+  lang: Language,
+): string | undefined {
+  if (at === undefined || !toFill(sheet, cell)) return undefined;
+  const w = flatWords(lang);
+  const id = at.filled.get(cell);
+  const look = id === undefined ? undefined : sheet.things?.get(id);
+  const put = look === undefined ? undefined : w.filled(flatThingName(look, lang));
+  if (cell !== sheet.asked) return put;
+  return put === undefined ? w.asked : `${w.asked}, ${put}`;
+}
+
+/**
+ * What a cell's look says of the candidates laid in it: the things left, or that none is; nothing
+ * once a thing is put there, which hides them.
+ */
+export function candidatesLook(
+  sheet: Sheet,
+  at: SquareAt | undefined,
+  cell: number,
+  lang: Language,
+): string | undefined {
+  const laid = at?.candidates;
+  if (laid === undefined || laid.cell !== cell || at?.filled.has(cell) === true) return undefined;
+  const names = laid.left.flatMap((id) => {
+    const look = sheet.things?.get(id);
+    return look === undefined ? [] : [flatThingName(look, lang)];
+  });
+  return flatWords(lang).candidates(names);
+}
+
+/** The parts of a square in their order: each frame, Pip's box and each of its things. */
+export function squareParts(
+  scene: Scene,
+  cells: readonly Box[],
+  box: BoxLaid | null,
+  lang: Language,
+): readonly StagePart[] {
+  const { sheet } = scene;
+  const w = flatWords(lang);
+  const frames = (sheet.frames ?? []).flatMap((frame): StagePart[] => {
+    const round = frameBox(frame, cells);
+    return round === undefined
+      ? []
+      : [{ id: framePart(frame.id), label: w.frame(frame.sum), look: "", box: round }];
+  });
+  if (box === null) return frames;
+  const things = (fillOf(scene)?.box ?? []).flatMap((id, i): StagePart[] => {
+    const look = sheet.things?.get(id);
+    const cell = box.cells[i];
+    return look === undefined || cell === undefined
+      ? []
+      : [{ id: boxThingPart(id), label: flatThingName(look, lang), look: "", box: cell }];
+  });
+  return [...frames, { id: BOX_PART, label: w.box, look: "", box: box.box }, ...things];
+}

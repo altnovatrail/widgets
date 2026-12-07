@@ -275,11 +275,9 @@ describe("the targets of the flat panel", () => {
     expect(ids(both, flatLayout(both, PANEL))).toEqual(["strip-play", "option-a", "option-b"]);
   });
 
-  test("are none on a sheet only to look at, or one with a count alone", () => {
-    for (const file of ["positions-fork", "rows-and-columns-key"]) {
-      const scene = named(file);
-      expect(targets(scene, flatLayout(scene, PANEL)), file).toEqual([]);
-    }
+  test("are none on a sheet with a count alone", () => {
+    const scene = named("positions-fork");
+    expect(targets(scene, flatLayout(scene, PANEL))).toEqual([]);
   });
 
   test("lie where their parts do", () => {

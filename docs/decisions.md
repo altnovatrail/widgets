@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R186.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R187.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4255,3 +4255,26 @@
 - a choice of a wrong option ignored once the counts make the whole — a wrong answer chosen is a wrong answer, as on `cycle`.
 
 — *Consequence:* `kinds/bars/`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The panel of a square to fill of `cells`
+
+**R186. On the flat panel of `cells` a square to fill lays its "?" in the ink, at a thing's side while its cell is bare and small in its top right corner once a thing or the candidates lie there; each frame of a sum dashed round its run of cells, its sum on a pill in the first cell's corner; Pip's box of things under the sheet, laid as the box of arrows; and the things put as given things. A tap on a cell the sheet leaves empty chooses it, a tap on a thing of the box then puts it there, `fill`. The candidates of the cell `candidates_at` names are laid in it — the one thing left faded at a thing's side, two or three small in a line, more in rows —, the cell ringed in the marks' violet, and no tap makes them: a lesson's fork plays them, and the tutor by the handle `candidates {cell}`, written now beside `fill {at, thing}`. Two of the topic's tasks are seen flat so that the engines play a frame and a task's square.**
+
+- **Sizes.** The candidates are 18 CSS px in a line and 14 in rows on a phone, the brief's, 24 and 18 on a wider panel, each smaller where the cell's room 7 CSS px inside its sides is less; their ring is 5 CSS px inside, inside the ring of the cell chosen at 2.
+- **A thing put on the candidates' cell** hides them and keeps the ring, its look no longer saying them: the learner's thing is what the cell holds now.
+- **Not beside** a piece's step, whose tap a cell's is, nor a count from an end, whose number takes the corner of the small "?": `isDrawn` leaves such a scene out.
+- **Labels.** "?", "rabbit, filled", "?, rabbit, filled"; the candidates in the cell's look, "can take: bell, balloon", "nothing can go here"; a frame "frame, sum 5"; in Russian too.
+- **The cell chosen** is the drawing's, as an arrow of the strip chosen is: no state keeps it, a new state and Escape let it go.
+
+— *Why:* spec's brief of the lesson of rows and columns, `draft/lesson-rows-and-columns/`, lays "the '?' in the lesson's text colour in its cell", "a frame of a sum … dashed round its cells with the sum small in its top left corner", "Pip's box under the square, laid as the lesson of positions lays its box of arrows", the fill "a tap on an empty cell or the '?', then a thing of the box", and for `candidates` "one thing faded at the cell's size, or the things left small, up to three in a line or four two by two, the cell ringed in the marks' violet … 18 px three in a line or 14 px two by two". The "?" kept small once the cell holds something tells which cell is asked after the fill and under the fork's candidates. A pill is how the panel writes a count's number already, and reads in either theme. The candidates are "the move of a fork's option", which the brief makes a move as it made the count from an end one; a gesture would give the learner what the lesson's showing `show_candidates`, of the class `solve`, keeps from a child. The engines play a move with no gesture by its handle, so the two handles of the brief come with the drawing, which no other way lays the fork's three scenes in the engines; the solver's showings stay with the lesson on the test host. At 64 a cell leaves 50 inside the ring, so three in a line are 15 there; the brief's 18 holds at 72.
+
+— *Rejected:*
+- a tap for the candidates — the second tap on the cell chosen, or a long press — it shows what goes in a cell to the child, the showing the brief keeps for the tutor;
+- `candidates` in `UNDRAWN` until the handles come, as the count from an end stood — the three scenes of the lesson allow it, so none of them would be played;
+- the candidates drawn over a thing put there — two things in one cell, faded and not, read as neither;
+- the "?" gone once the cell is filled — the cell asked is no longer told apart, and the brief's step 4 and its hints point at it;
+- the frame's sum as bare text in the corner — it crosses the cell's hairline and the thing's edge in a small cell;
+- Pip's box in cells of 40, the brief's — the box of arrows of the lesson of positions is the line's box, 46 at most, and two boxes of one panel would differ;
+- the candidates at the brief's 18 whatever the cell — on the fork's cells of 64 three in a line cross the ring.
+
+— *Consequence:* `drawing/cells/flatSquare.ts`; `drawing/cells/flat.ts`; `drawing/cells/flatGesture.ts`; `drawing/cells/flatDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/sample.ts`; `drawing/cells/handles.ts`; `kinds/cells/cells.handles.json`; `drawing/cells/play.engines.ts`; `kinds/cells/vectors/rows-and-columns-frame-of-five.json`, `rows-and-columns-fruit-fill-first.json`; their tests, `drawing/cells/flatSquare.test.ts`, `drawing/cells/flatGesture.test.ts`, `drawing/cells/handles.test.ts` and `drawing/cells/square.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

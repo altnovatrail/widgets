@@ -6,17 +6,21 @@
 // on the one chosen lets it go. On a strip to fill, a tap on an arrow the learner writes chooses
 // that arrow, and on the one chosen lets it go; a tap on an arrow of Pip's box then puts that arrow
 // there, the move fill, and with no arrow chosen plays nothing and says what to tap first. A tap on
-// ▶ does the next arrow, and where it has none the rules say why. On a board of pieces a tap on a
-// piece chooses it, on the one chosen turns it, and a tap on a cell lays it there or lifts the
-// figure that covers the cell, as flatPieces.ts reads them. Where the scene allows a cut, a tap
-// near a side between two cells cuts it, and the rules say why where they refuse it; a tap on the
-// copy of an option's cut, or on the picture of an option, chooses the option. A tap on ⟳ turns the
-// card a quarter the way clock hands go, and a tap on the mirror shows the card as the mirror does.
-// A tap near a line the paper folds along folds its narrower part over, and a tap on a cell of the
-// paper punches it. A cell no move acts on, an arrow the scene gives and a frame take no tap: they
-// are the pen's to mark. The arrows of the keyboard move a cursor along
-// the targets, in order, and Enter or Space taps there. The marks round the arrow or the piece
-// chosen and the cursor's part are worked out here too.
+// ▶ does the next arrow, and where it has none the rules say why. On a square to fill a tap on a
+// cell the sheet leaves empty chooses it, and on the one chosen lets it go; a tap on a thing of
+// Pip's box then puts that thing there, the move fill, and with no cell chosen plays nothing and
+// says what to tap first. On a board of pieces a tap on a piece chooses it, on the one chosen
+// turns it, and a tap on a cell lays it there or lifts the figure that covers the cell, as
+// flatPieces.ts reads them. Where the scene allows a cut, a tap near a side between two cells cuts
+// it, and the rules say why where they refuse it; a tap on the copy of an option's cut, or on the
+// picture of an option, chooses the option. A tap on ⟳ turns the card a quarter the way clock
+// hands go, and a tap on the mirror shows the card as the mirror does. A tap near a line the paper
+// folds along folds its narrower part over, and a tap on a cell of the paper punches it. A cell no
+// move acts on, an arrow the scene gives, a frame of the strip and a frame of a sum take no tap:
+// they are the pen's to mark. The arrows of the keyboard move a cursor along the targets, in
+// order, and Enter or Space taps there. The marks round the arrow, the cell or the piece chosen and
+// the cursor's part are worked out here too.
+import { toFill } from "../../kinds/cells/fill.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import { OPTION, optionPart } from "../../kinds/cells/options.js";
 import type { Direction } from "../../kinds/cells/path.js";
@@ -30,12 +34,14 @@ import { sidesAt } from "./flatCuts.js";
 import { stepOf } from "./flatFigure.js";
 import { foldTapped, linesAt, paperAt, punchable, punchTapped } from "./flatPaper.js";
 import { chosenRing, type Held, type PiecesAt, pieceTapped, placeTapped } from "./flatPieces.js";
+import { boxThingPart, fillOf } from "./flatSquare.js";
 import { arrowPart, boxArrowPart, PLAY_PART, stripOf } from "./flatStrip.js";
 import type { TapSaid } from "./text.js";
 
 /**
  * What a tap lands on, by its part: a side a cut may part, by its name, a cell that holds a thing,
- * a cell the piece may step to, an arrow of the strip the learner writes, by its item's place from
+ * a cell the piece may step to, a cell of a square to fill, by its name, a thing of Pip's box, by
+ * its ID, an arrow of the strip the learner writes, by its item's place from
  * 1, ▶, an arrow of Pip's box, the row of an option, by the option's ID, a cell of a board that
  * pieces are laid on, by its index, a piece, by its place among the pieces, or a part whose move
  * the target holds — ⟳ and the mirror of the card, a line the paper folds along, a cell of the
@@ -45,6 +51,8 @@ export type Target = { readonly id: string; readonly box: Box } & (
   | { readonly side: string }
   | { readonly cell: string }
   | { readonly step: string }
+  | { readonly blank: string }
+  | { readonly put: string }
   | { readonly place: number }
   | { readonly piece: number }
   | { readonly option: string }
@@ -60,7 +68,8 @@ export type Target = { readonly id: string; readonly box: Box } & (
  * a tap near a side or a line acts on it whatever the cell under it does; the cells that hold a
  * thing, in reading order, where the scene plays choose, or, where it steps a piece and plays no
  * choose, every cell but a hole, as where pieces are laid on it, or each cell of the paper while it
- * is folded; the mirror and ⟳ of the card; then, where it plays a strip, the arrows the learner
+ * is folded; where it fills a square and steps no piece, each cell the sheet leaves empty; the
+ * mirror and ⟳ of the card; the things of Pip's box; then, where it plays a strip, the arrows the learner
  * writes, ▶, and the arrows of Pip's box, ▶ never on a strip only shown; then the rows of the
  * options, the copies of their cuts or their pictures; then the pieces, each by its slot and its
  * letter. With no state the paper takes no tap.
@@ -82,10 +91,23 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
           const step = cellName(sheet, at);
           return sheet.holes.has(at) ? [] : [{ id: step, box, step }];
         });
+  // A cell of a square to fill is chosen by a tap, where the piece's step does not take the tap.
+  const fills = fillOf(scene);
+  const blanks =
+    fills === undefined || stepped.length > 0
+      ? []
+      : l.cells.flatMap((box, at): Target[] => {
+          const blank = cellName(sheet, at);
+          return toFill(sheet, at) ? [{ id: blank, box, blank }] : [];
+        });
+  const puts = (fills?.box ?? []).flatMap((put, i): Target[] => {
+    const box = l.fillBox?.cells[i];
+    return box === undefined ? [] : [{ id: boxThingPart(put), box, put }];
+  });
   // A cell's tap on a board of pieces lays the piece chosen or lifts a figure, where no other move
   // of the scene takes it.
   const places =
-    l.pieces?.lays === true && chosen.length + stepped.length === 0
+    l.pieces?.lays === true && chosen.length + stepped.length + blanks.length === 0
       ? l.cells.flatMap((box, place): Target[] =>
           sheet.holes.has(place) ? [] : [{ id: cellName(sheet, place), box, place }],
         )
@@ -135,7 +157,10 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
       ({ piece, box }, at): Target => ({ id: piece.part, box, piece: at }),
     ),
   ];
-  const cells = [...sides, ...folds, ...chosen, ...stepped, ...places, ...punches, ...card];
+  const cells = [
+    ...[...sides, ...folds, ...chosen, ...blanks, ...stepped, ...places, ...punches],
+    ...[...card, ...puts],
+  ];
   const options = stripOf(scene);
   const laid = l.strip;
   if (options === undefined || laid === null) return [...cells, ...rows];
@@ -154,31 +179,43 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
 export const writes = (scene: Scene, l: FlatLayout): boolean =>
   targets(scene, l).some((t) => "arrow" in t);
 
+/** Whether the scene has a cell of a square for the learner to fill, which a tap chooses. */
+export const fills = (scene: Scene, l: FlatLayout): boolean =>
+  targets(scene, l).some((t) => "blank" in t);
+
 /** The target under a point of the stage, if any, at a state where one is given. */
 export const hit = (scene: Scene, l: FlatLayout, p: Point, state?: State): Target | undefined =>
   hitIn(targets(scene, l, state), p);
 
 /**
  * What a tap does: the move it plays, if any, the arrow of the strip left chosen after it, by its
- * place, and, where the tap plays nothing, what the panel says — that an arrow or a piece is
+ * place, the cell of a square left chosen, by its name, and, where the tap plays nothing, what the
+ * panel says — that an arrow, a cell or a piece is
  * chosen, that one has to be chosen first, how a piece is turned, or that it passes the board —;
  * of a tap of the pieces, what the panel holds of them after it, and the part it speaks of.
  */
 export interface Tap {
   readonly move?: Move;
   readonly arrow: number | null;
+  readonly blank?: string;
   readonly said?: TapSaid;
   readonly held?: Held;
   readonly about?: string;
 }
 
 /**
- * What a tap on a target does, with an arrow of the strip chosen, by its place, or none. A move
- * lets the arrow chosen go, a cell's as the strip's, as every new state does. A tap on a piece or
+ * What a tap on a target does, with an arrow of the strip chosen, by its place, or none, and a cell
+ * of a square chosen, by its name, or none. A move lets the arrow or the cell chosen go, as every
+ * new state does. A tap on a piece or
  * on a cell of its board is read by the scene, the state and what the panel holds of the pieces,
  * and does nothing where they are not given.
  */
-export function tapOn(target: Target, arrow: number | null, at?: PiecesAt): Tap {
+export function tapOn(
+  target: Target,
+  arrow: number | null,
+  at?: PiecesAt,
+  blank: string | null = null,
+): Tap {
   if ("piece" in target || "place" in target) {
     if (at === undefined) return { arrow };
     return {
@@ -192,6 +229,16 @@ export function tapOn(target: Target, arrow: number | null, at?: PiecesAt): Tap 
   if ("step" in target) return { move: { step: { to: target.step } }, arrow: null };
   if ("option" in target) return { move: { [OPTION]: target.option }, arrow: null };
   if ("play" in target) return { move: { strip: {} }, arrow: null };
+  if ("blank" in target) {
+    return target.blank === blank
+      ? { arrow: null }
+      : { arrow: null, blank: target.blank, said: "fill-picked" };
+  }
+  if ("put" in target) {
+    return blank === null
+      ? { arrow: null, said: "fill-first" }
+      : { move: { fill: { at: blank, thing: target.put } }, arrow: null };
+  }
   if ("arrow" in target) {
     return target.arrow === arrow ? { arrow: null } : { arrow: target.arrow, said: "picked" };
   }
@@ -221,9 +268,12 @@ export function tap(
   to: Point,
   arrow: number | null,
   holding?: Holding,
+  blank: string | null = null,
 ): Tap | undefined {
   const target = tapIn(targets(scene, l, holding?.state), from, to);
-  return target === undefined ? undefined : tapOn(target, arrow, piecesAt(scene, l, holding));
+  return target === undefined
+    ? undefined
+    : tapOn(target, arrow, piecesAt(scene, l, holding), blank);
 }
 
 /** How far the keys' cursor stands out from its part, and its corners' radius, in CSS px. */
@@ -231,16 +281,17 @@ export const MARK = { out: 2, r: 8 } as const;
 
 /**
  * The marks the panel lays over its parts, the last over the others: the arrow of the strip
- * chosen, the piece chosen, by its part, and the part the keys' cursor stands on.
+ * chosen, the part chosen — a piece, or a cell of a square to fill —, by its ID, and the part the
+ * keys' cursor stands on.
  */
 export function flatMarks(
   arrow: number | null,
   cursor: string | undefined,
-  piece?: string,
+  picked?: string,
 ): readonly Mark[] {
   return [
     ...(arrow === null ? [] : [{ id: arrowPart(arrow), kind: "picked" }]),
-    ...(piece === undefined ? [] : [{ id: piece, kind: "picked" }]),
+    ...(picked === undefined ? [] : [{ id: picked, kind: "picked" }]),
     ...(cursor === undefined ? [] : [{ id: cursor, kind: "cursor" }]),
   ];
 }

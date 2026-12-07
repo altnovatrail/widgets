@@ -426,10 +426,17 @@ const flat = {
     idle: "no arrow to play",
     finger: "Pip's finger",
     panel: (rows: number, cols: number) => `A sheet of ${rows} by ${cols} cells, seen from above.`,
-    keys: (writes: boolean, lays = false) =>
-      `The arrow keys move among the parts a tap acts on; Enter or Space taps there${writes || lays ? `, Escape lets the ${[...(writes ? ["arrow"] : []), ...(lays ? ["piece"] : [])].join(" or the ")} chosen go` : ""}.`,
+    keys: (writes: boolean, lays = false, fills = false) =>
+      `The arrow keys move among the parts a tap acts on; Enter or Space taps there${writes || lays || fills ? `, Escape lets the ${[...(writes ? ["arrow"] : []), ...(lays ? ["piece"] : []), ...(fills ? ["cell"] : [])].join(" or the ")} chosen go` : ""}.`,
     picked: "tap an arrow of Pip's box to put it there.",
     first: "Tap an empty arrow of the strip first.",
+    asked: "?",
+    filled: (thing: string) => `${thing}, filled`,
+    candidates: (things: readonly string[]) =>
+      things.length === 0 ? "nothing can go here" : `can take: ${things.join(", ")}`,
+    frame: (sum: number) => `frame, sum ${sum}`,
+    fillPicked: "tap a thing of Pip's box to put it here.",
+    fillFirst: "Tap a cell to fill first.",
     refused: "That tap is not allowed.",
     why: {
       empty: "An arrow is still empty.",
@@ -505,10 +512,17 @@ const flat = {
     idle: "нет стрелки",
     finger: "Палец Пипа",
     panel: (rows: number, cols: number) => `Лист клеток ${rows} на ${cols}, вид сверху.`,
-    keys: (writes: boolean, lays = false) =>
-      `Стрелки ведут по частям, которых можно коснуться; Enter или пробел касается там${writes || lays ? `, Escape снимает выбор ${[...(writes ? ["стрелки"] : []), ...(lays ? ["фигуры"] : [])].join(" или ")}` : ""}.`,
+    keys: (writes: boolean, lays = false, fills = false) =>
+      `Стрелки ведут по частям, которых можно коснуться; Enter или пробел касается там${writes || lays || fills ? `, Escape снимает выбор ${[...(writes ? ["стрелки"] : []), ...(lays ? ["фигуры"] : []), ...(fills ? ["клетки"] : [])].join(" или ")}` : ""}.`,
     picked: "коснитесь стрелки в коробке Пипа, чтобы поставить её сюда.",
     first: "Сначала коснитесь пустой стрелки полосы.",
+    asked: "?",
+    filled: (thing: string) => `заполнено: ${thing}`,
+    candidates: (things: readonly string[]) =>
+      things.length === 0 ? "сюда ничего не подходит" : `подходит: ${things.join(", ")}`,
+    frame: (sum: number) => `рамка, сумма ${sum}`,
+    fillPicked: "коснитесь вещи в коробке Пипа, чтобы поставить её сюда.",
+    fillFirst: "Сначала коснитесь клетки, которую заполнить.",
     refused: "Так коснуться нельзя.",
     why: {
       empty: "Есть ещё пустая стрелка.",
@@ -547,11 +561,21 @@ export function flatPanelSaid(
 }
 
 /** What a tap on the flat panel says where it plays no move. */
-export type TapSaid = "picked" | "first" | "piece" | "turned" | "piece-first" | "off";
+export type TapSaid =
+  | "picked"
+  | "first"
+  | "piece"
+  | "turned"
+  | "piece-first"
+  | "off"
+  | "fill-picked"
+  | "fill-first";
 
 /**
  * What the flat panel says to a screen reader after a tap: of an arrow of the strip chosen, its
  * label and how to fill it; of an arrow of the box tapped with none chosen, what to tap first; of a
+ * cell of a square chosen, its label and how to fill it, and of a thing of Pip's box tapped with no
+ * cell chosen, what to tap first; of a
  * piece chosen, its label and how to lay it, of a piece turned, how it lies now, of a cell tapped
  * with no piece chosen, what to tap first, and of a piece that would pass the board's sides, that
  * it does; of a move the rules refuse, why — of the strip's next arrow in the panel's own words,
@@ -574,6 +598,8 @@ export function flatTapSaid(
     return Object.hasOwn(why, refused) ? (why[refused] ?? said.refused) : said.refused;
   }
   if (tap.said === "picked") return `${label}: ${said.picked}`;
+  if (tap.said === "fill-picked") return `${label}: ${said.fillPicked}`;
+  if (tap.said === "fill-first") return said.fillFirst;
   if (tap.said === "piece") return `${label}: ${said.pieceHow(turns)}`;
   if (tap.said === "turned") return label;
   if (tap.said === "piece-first") return said.pieceFirst;

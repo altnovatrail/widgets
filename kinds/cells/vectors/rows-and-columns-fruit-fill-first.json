@@ -1,5 +1,5 @@
 {
-  "description": "The task rows-and-columns-fruit-fill-first, which the lesson of rows and columns gives in its stage of tasks: a peach, a kiwi and a lemon once in each row and each column of a square of 3 by 3, the \"?\" on A1. Its row and its column give the lemon alone, so two fit; row C has one gap, the kiwi on C1, and column 1 then leaves the \"?\" the peach, the task's key, as the task's solution goes; the derivation, cell by cell in reading order, comes to it by row B and column 2. A fill of the \"?\" with the kiwi, the task's trap of a stop at two that fit, meets nothing; with the peach it meets the goal.",
+  "description": "The task rows-and-columns-fruit-fill-first, which the lesson of rows and columns gives in its stage of tasks: a peach, a kiwi and a lemon once in each row and each column of a square of 3 by 3, the \"?\" on A1. Its row and its column give the lemon alone, so two fit; row C has one gap, the kiwi on C1, and column 1 then leaves the \"?\" the peach, the task's key, as the task's solution goes; the derivation, cell by cell in reading order, comes to it by row B and column 2. A fill of the \"?\" with the kiwi, the task's trap of a stop at two that fit, meets nothing; with the peach it meets the goal. Seen flat, as the lesson lays it.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -23,6 +23,7 @@
       },
       "asked": "A1"
     },
+    "view": "flat",
     "operations": {
       "fill": {
         "box": ["peach", "kiwi", "lemon"]

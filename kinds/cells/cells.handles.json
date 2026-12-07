@@ -259,6 +259,48 @@
       "class": "solve"
     },
     {
+      "name": "fill",
+      "description": "Put a thing of Pip's box on a cell the sheet leaves empty, the \"?\" among them, as the learner's two taps do, on the cell and then on the thing, in place of the thing put there before. It gives no verdict: a thing twice in a row or a column is put all the same. Only where the scene allows filling, with Pip's box under the sheet, parts box-<id>; refused off the sheet, on a hole and on a cell the sheet gives a thing, and for a thing Pip's box lacks. The learner can undo it.",
+      "inputSchema": {
+        "description": "The cell and the thing put there.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The cell, named by its row's letter from the top and its column's number from the left, as \"B2\".",
+            "type": "string",
+            "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6])$"
+          },
+          "thing": {
+            "description": "The thing, by its ID, one of those in Pip's box, as its part box-<id> names it.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["at", "thing"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "candidates",
+      "description": "Lay in a cell the sheet leaves empty what its row and its column leave it of Pip's box, as a lesson's fork does with its option: the one thing left faded, or the things left small, the cell ringed; a thing put on the cell hides them. It answers nothing, but shows what can still go there, which the cell's look says too; another cell's candidates take their place. Only where the scene allows them, beside filling; refused off the sheet, on a hole and on a cell the sheet gives a thing. The learner can undo it.",
+      "inputSchema": {
+        "description": "The cell whose candidates to lay.",
+        "type": "object",
+        "properties": {
+          "cell": {
+            "description": "The cell, named by its row's letter from the top and its column's number from the left, as \"C3\".",
+            "type": "string",
+            "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6])$"
+          }
+        },
+        "required": ["cell"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "count_from",
       "description": "Count the things of a sheet of one row or one column from an end, as a lesson's fork does: 1, 2, … is written beside the things from that end, empty cells not counted, in place of a count from the other end. It shows a count and answers nothing: no cell is chosen. Only where the scene allows the count; refused for an end the sheet's line has not, as left on a column. The learner can undo it.",
       "inputSchema": {

@@ -33,6 +33,7 @@ import {
 } from "../play.engines.ts";
 import { MIRROR_PART, TURN_PART } from "./flatCard.ts";
 import { layTaps, piecesOf, turnSaid } from "./flatPieces.ts";
+import { boxThingPart } from "./flatSquare.ts";
 import { arrowPart, boxArrowPart, PLAY_PART } from "./flatStrip.ts";
 import { isDrawn, isFlat, SAMPLE } from "./sample.ts";
 import { TAB, tabsShown, type Vec2 } from "./table.ts";
@@ -169,17 +170,20 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * one corner to the other, a rectangle of one cell out to a cell beside and back; and on the flat
  * panel a cell that holds a thing tapped to choose it, the cell the piece steps to, the row of an
  * option, ▶ tapped for the strip's next arrow, an empty arrow of the strip tapped and then an
- * arrow of Pip's box to put it there, and a figure laid by taps on its piece and on a cell, and
+ * arrow of Pip's box to put it there, a cell of a square tapped and then a thing of Pip's box to
+ * put it there, and a figure laid by taps on its piece and on a cell, and
  * lifted by a tap on one of its cells, a side tapped to cut it, a line of paper tapped to fold its
  * narrower part over, ⟳ tapped once for each quarter the card turns and its mirror tapped to show it
- * as the mirror does. A count from an end and a piece
- * laid over another no gesture makes — a lesson's fork plays them by its option, the tutor by their
- * handles —, so each is its handle's call.
+ * as the mirror does. A count from an end, a piece laid over another and a cell's candidates no
+ * gesture makes — a lesson's fork plays them by its option, the tutor by their handles —, so each
+ * is its handle's call.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];
   const inner = move[op] as Record<string, unknown>;
-  if (op === "count_from" || op === "lay_on") return byHandle(page, op, inner);
+  if (op === "count_from" || op === "lay_on" || op === "candidates") {
+    return byHandle(page, op, inner);
+  }
   const at = await partsOf(page);
   // A tap on an option names it by its ID alone.
   if (op === OPTION) return click(page, at.get(optionPart(String(move[op]))));
@@ -207,6 +211,11 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     return drag(page, cell(k - 1, col), cell(k, col));
   }
   if (op === "paint" || op === "choose") return click(page, at.get(inner.cell as string));
+  if (op === "fill") {
+    // A thing put on a cell of a square: a tap on the cell, then on the thing of Pip's box.
+    await click(page, at.get(inner.at as string));
+    return click(page, at.get(boxThingPart(inner.thing as string)));
+  }
   if (op === "strip") {
     // An arrow put on an empty one: a tap on the arrow of the strip, then on the box's arrow.
     const fill = inner.fill as { at: number; arrow: Direction } | undefined;

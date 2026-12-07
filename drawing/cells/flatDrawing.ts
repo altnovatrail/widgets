@@ -1,11 +1,12 @@
 // The flat panel of cells as SVG in the widget's document: the sheet from straight above with its
-// things and its walls, under it the strip with ▶ and Pip's box and the rows of a task's options,
-// the pieces under them, and what the state lays over them — the arrows put, the walkers, the
-// figures laid, a count's numbers, the ring of the cell or of the option chosen —; what the tutor
-// and a lesson's step show — the highlights, the cells' names, the way and the answer of a goal of
-// things, the parts of the sheet tinted, the card as the goal lays it, faded beside the card, the
-// solver's marks, and its lines under the panel —; the
-// arrow of the strip or the piece chosen and the keys' cursor, marked over the panel; and the
+// things and its walls, under it the strip with ▶ and Pip's box, or Pip's box of things under a
+// square to fill with its frames of a sum, the rows of a task's options, the pieces under them,
+// and what the state lays over them — the arrows put, the things put, a cell's candidates, the
+// walkers, the figures laid, a count's numbers, the ring of the cell or of the option chosen —;
+// what the tutor and a lesson's step show — the highlights, the cells' names, the way and the
+// answer of a goal of things, the parts of the sheet tinted, the card as the goal lays it, faded
+// beside the card, the solver's marks, and its lines under the panel —; the arrow of the strip,
+// the cell of a square or the piece chosen and the keys' cursor, marked over the panel; and the
 // learner's taps and keys as moves.
 // What lies where is worked out in flat.ts and the modules it names, what a touch means in
 // flatGesture.ts, what is shown in flatShowing.ts; the document, its touch, keys and camera are the
@@ -30,6 +31,7 @@ import {
   lieIn,
 } from "./flatCard.js";
 import {
+  fills,
   flatMarks,
   markBox,
   piecesAt,
@@ -46,8 +48,15 @@ import { flatPanelSaid, flatTapSaid, flatWords } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
-/** The arrow of the strip chosen, by its place, or the piece chosen, by its slot. */
-type Chosen = { readonly arrow: number | null; readonly piece: number | null };
+/**
+ * The arrow of the strip chosen, by its place, the cell of a square chosen, by its name, or the
+ * piece chosen, by its slot.
+ */
+type Chosen = {
+  readonly arrow: number | null;
+  readonly blank: string | null;
+  readonly piece: number | null;
+};
 
 export class FlatDrawing
   extends ShowingPanelDrawing<Scene, State, Move, FlatLayout, Target, Chosen, FlatShowing>
@@ -132,20 +141,29 @@ export class FlatDrawing
     return { piece: this.chosen?.piece ?? null, ways: this.#ways };
   }
 
-  // A tap on a target: its move played, or the arrow or the piece it chooses, or the piece turned
+  // A tap on a target: its move played, or the arrow, the cell or the piece it chooses, or the piece turned
   // in its slot — the shell is owed the piece's part, its look and its box —, and what the panel
   // says of it.
   protected entered(view: Seen, l: FlatLayout, target: Target): void {
     const holding = { state: view.state, held: this.#held() };
-    const next = tapOn(target, this.chosen?.arrow ?? null, piecesAt(view.scene, l, holding));
+    const next = tapOn(
+      target,
+      this.chosen?.arrow ?? null,
+      piecesAt(view.scene, l, holding),
+      this.chosen?.blank ?? null,
+    );
     const slot = next.held === undefined ? holding.held.piece : next.held.piece;
+    const blank = next.blank ?? null;
     if (next.held !== undefined) this.#ways = next.held.ways;
     this.chosen =
-      next.arrow === null && slot === null ? undefined : { arrow: next.arrow, piece: slot };
+      next.arrow === null && slot === null && blank === null
+        ? undefined
+        : { arrow: next.arrow, blank, piece: slot };
     if (next.said === "turned" || next.said === "piece") this.owed = true;
     const taken = next.move === undefined ? undefined : this.surface.play(next.move);
     const refused = taken === undefined || taken.ok ? undefined : taken.reason;
-    const chosen = next.about ?? (next.arrow === null ? undefined : arrowPart(next.arrow));
+    const chosen =
+      next.about ?? next.blank ?? (next.arrow === null ? undefined : arrowPart(next.arrow));
     const part = this.shown(view, l).find((p) => p.id === chosen);
     const piece = l.pieces?.slots.find((slot) => slot.piece.part === next.about)?.piece;
     this.say(
@@ -166,7 +184,7 @@ export class FlatDrawing
     const held = this.#held();
     const over = flatShown(scene, state, l, held);
     const picked = held.piece === null ? undefined : l.pieces?.slots[held.piece];
-    const box = l.strip?.box ?? null;
+    const box = l.strip?.box ?? l.fillBox;
     const asked = {
       lesson: view.lesson,
       showing: this.showing(view),
@@ -196,7 +214,7 @@ export class FlatDrawing
         l.pieces?.slots.length ?? 0,
         this.lang,
       ),
-      keys: w.keys(writes(scene, l), l.pieces?.lays === true),
+      keys: w.keys(writes(scene, l), l.pieces?.lays === true, fills(scene, l)),
       figures: [
         card,
         // The tutor's tints of the parts lie on the cells' squares, under the walls and the things.
@@ -214,7 +232,11 @@ export class FlatDrawing
         ...shown.result.figures.map((drawn) => this.figure(drawn)),
         ...shown.result.stamps.map((stamp) => this.stamp(stamp)),
         ...this.marked(
-          flatMarks(this.chosen?.arrow ?? null, cursor, picked?.piece.part),
+          flatMarks(
+            this.chosen?.arrow ?? null,
+            cursor,
+            picked?.piece.part ?? this.chosen?.blank ?? undefined,
+          ),
           this.boxes(view, l),
           (mark, part) => markBox(mark, part, l),
         ),

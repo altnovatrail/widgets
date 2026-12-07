@@ -449,6 +449,43 @@ body {
   stroke: var(--chosen);
   stroke-width: 3px;
 }
+/* A square to fill: the "?" in the ink, large in its cell or small in its corner; a frame of a
+   sum dashed round its cells, its sum on a pill in its corner, as a count's number is; a cell's
+   candidates, the one thing left faded, its ring in the marks' violet. A touch passes through them
+   to the cell. */
+.flat-asked,
+.flat-frame,
+.flat-candidates,
+.sum-pill,
+.sum-number {
+  pointer-events: none;
+}
+.flat-asked .letter {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.flat-frame {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+}
+.sum-pill {
+  fill: var(--badge);
+}
+.sum-number {
+  fill: var(--badge-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.flat-candidate.one {
+  opacity: 0.4;
+}
+.flat-candidates {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2px;
+}
 /* A board of pieces: a tile, a cell the scene paints, in its colour between the hairlines of the
    grid; a piece in its slot and a figure laid on the board, each square on a hairline so that the
    squares are counted, the figure's edge over them; the letter under a slot and on a figure laid;

@@ -14,13 +14,15 @@
 // label are worked out here too; the strip's own in flatStrip.ts, the options' in flatOptions.ts,
 // the cuts' in flatCuts.ts, the card's in flatCard.ts, the pictures' in flatPictures.ts, the
 // paper's in flatPaper.ts, a walker's in flatFigure.ts, a wall's in flatWalls.ts, a count's in
-// flatCount.ts, a thing's in flatThings.ts, a piece's in flatPieces.ts.
+// flatCount.ts, a thing's in flatThings.ts, a piece's in flatPieces.ts, a square to fill's — Pip's box
+// of things, the frames, the "?", the things put and a cell's candidates — in flatSquare.ts.
 import type { Lie } from "../../kinds/cells/card.js";
 import { chosenOf } from "../../kinds/cells/choose.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { cellName, type State } from "../../kinds/cells/sheet.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
+import type { BoxLaid } from "../line/box.js";
 import { type Drawn, rect } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import {
@@ -90,6 +92,16 @@ import {
   shownOver,
   span,
 } from "./flatPieces.js";
+import {
+  boxStamps,
+  candidatesLook,
+  fillBoxLayout,
+  squareAt,
+  squareFigures,
+  squareLabel,
+  squareParts,
+  squareShown,
+} from "./flatSquare.js";
 import {
   type StripLaid,
   stripAt,
@@ -200,6 +212,8 @@ export interface FlatLayout {
   readonly cells: readonly Box[];
   /** The strip under the sheet, where the scene plays one. */
   readonly strip: StripLaid | null;
+  /** Pip's box of things under the sheet, where the scene fills its cells. */
+  readonly fillBox: BoxLaid | null;
   /** The rows of the options' strips under them, where every option of the scene sets a strip. */
   readonly options: OptionsLaid | null;
   /** The copies of the sheet under it, where every option of the scene sets a cut. */
@@ -217,15 +231,15 @@ export interface FlatLayout {
   readonly ground: number;
   /**
    * What the panel draws that no state changes, back to front: each cell's square but a hole's, a
-   * tile's over it, the walls' bands, the dots and bands of nodes and sides, the frames of the
-   * strip's arrows, the hairlines of Pip's box, the frames of the options' arrows, the pictures of
+   * tile's over it, the walls' bands, the dots and bands of nodes and sides, the frames of a sum
+   * with their sums, the frames of the strip's arrows, the hairlines of Pip's box, the frames of the options' arrows, the pictures of
    * the options, the mirror and ⟳, and the pieces' letters; none of the card's own squares, which
    * the state lays as the card lies.
    */
   readonly figures: readonly Drawn[];
   /**
-   * The things in their cells, the signs of nodes and sides, the arrows the scene gives, the
-   * options' letters and the signs and holes of their pictures, over them.
+   * The things in their cells, the things of Pip's box, the signs of nodes and sides, the arrows
+   * the scene gives, the options' letters and the signs and holes of their pictures, over them.
    */
   readonly stamps: readonly Stamp[];
 }
@@ -268,9 +282,11 @@ export function flatLayout(scene: Scene, width: number): FlatLayout {
   const strip =
     options === undefined ? null : stripLayout(options, width, under + s.gap, s.arrow, s.edge);
   const played = options === undefined || strip === null ? undefined : { options, strip };
+  // Pip's box of things lies under the sheet, where a strip's box would: the two never stand together.
+  const fillBox = strip === null ? fillBoxLayout(scene, width, under) : null;
   // The options' rows lie under the strip and its box, or under the sheet where there is none.
   const offered = optionStrips(scene);
-  const above = strip === null ? under : (strip.box?.bottom ?? strip.bottom);
+  const above = strip === null ? (fillBox?.bottom ?? under) : (strip.box?.bottom ?? strip.bottom);
   const told =
     offered === undefined
       ? undefined
@@ -294,7 +310,7 @@ export function flatLayout(scene: Scene, width: number): FlatLayout {
     card === undefined ? marksFigures(scene.sheet, cells) : { figures: [], stamps: [] };
   // Pip's box keeps its own room under it; the sheet, a strip with no box, the options' rows, the
   // copies and the pictures take the panel's.
-  const plain = strip?.box?.bottom ?? (strip?.bottom ?? under) + s.bottom;
+  const plain = strip?.box?.bottom ?? fillBox?.bottom ?? (strip?.bottom ?? under) + s.bottom;
   const below = told?.laid.bottom ?? copies?.bottom ?? pictures?.bottom;
   const rowed = below === undefined ? plain : below + s.bottom;
   const laid =
@@ -310,6 +326,7 @@ export function flatLayout(scene: Scene, width: number): FlatLayout {
     sheet,
     cells,
     strip,
+    fillBox,
     options: told?.laid ?? null,
     copies,
     pictures,
@@ -321,6 +338,7 @@ export function flatLayout(scene: Scene, width: number): FlatLayout {
       ...(card === undefined ? tileFigures(scene, cells) : []),
       ...wallFigures(scene.sheet, cells, sheet),
       ...marked.figures,
+      ...squareFigures(scene.sheet, cells, fillBox, s.number),
       ...(played === undefined ? [] : stripFigures(played.options, played.strip)),
       ...(told === undefined ? [] : optionsFigures(told.offered, told.laid)),
       ...(copies === null ? [] : copiesFigures(scene.sheet, copies)),
@@ -330,6 +348,7 @@ export function flatLayout(scene: Scene, width: number): FlatLayout {
     ],
     stamps: [
       ...thingStamps(scene.sheet, cells, thing),
+      ...boxStamps(scene.sheet, scene, fillBox),
       ...marked.stamps,
       ...(played === undefined ? [] : stripStamps(played.options, played.strip)),
       ...(told === undefined ? [] : optionsStamps(told.offered, told.laid)),
@@ -354,12 +373,15 @@ export interface FlatShown {
    * state lays: the drawing turns it as a whole while it moves. Empty where there is no card.
    */
   readonly card: SheetDrawn;
-  /** The arrows put on the strip, ▶, the walkers and the holes of the paper opened. */
+  /**
+   * The arrows put on the strip, ▶, the things put on a square, a cell's candidates and the "?",
+   * the walkers and the holes of the paper opened.
+   */
   readonly stamps: readonly Stamp[];
   /**
    * The paper as it is folded, the slits of the sides cut, the ring of the option chosen, the
-   * pieces in their slots and on the board, a part of the sheet laid over another, a count's
-   * numbers and the ring of the cell chosen.
+   * pieces in their slots and on the board, a part of the sheet laid over another, the ring of a
+   * cell's candidates, a count's numbers and the ring of the cell chosen.
    */
   readonly figures: readonly Drawn[];
 }
@@ -379,10 +401,12 @@ export function flatShown(
   const chosen = l.cells[chosenOf(sheet, state) ?? -1];
   const paper = paperShown(scene, state, l.cells);
   const pictures = (l.pictures?.copies ?? []).map(({ of, box }) => ({ id: of.id, box }));
+  const square = squareShown(scene, squareAt(scene, state), l.cells, l.thing, l.device);
   return {
     card: l.card === null ? { figures: [], stamps: [] } : cardShown(scene, state, l.cells),
     stamps: [
       ...(strip === undefined ? [] : stripShown(strip.at, strip.laid)),
+      ...square.stamps,
       ...walkerStamps(sheet, walkersOf(scene, state), l.cells, l.thing),
       ...paper.stamps,
     ],
@@ -394,6 +418,7 @@ export function flatShown(
       ...optionRing(scene, state, pictures),
       ...(l.pieces === null ? [] : piecesShown(scene, state, l.pieces, l.cells, held)),
       ...partOverFigures(scene, state, l.cells),
+      ...square.figures,
       ...countFigures(countedAt(sheet, state), l.cells, FLAT_SIZES[l.device].number),
       ...(chosen === undefined
         ? []
@@ -434,10 +459,13 @@ export function flatParts(
   const w = flatWords(lang);
   const counted = countedAt(sheet, state);
   const chosen = chosenOf(sheet, state);
+  const square = squareAt(scene, state);
   const holds = (cell: number): string => {
     if (sheet.holes.has(cell)) return text(lang).hole;
     const thing = sheet.things?.get(sheet.holds?.get(cell) ?? "");
     if (thing !== undefined) return flatThingName(thing, lang);
+    const asked = squareLabel(sheet, square, cell, lang);
+    if (asked !== undefined) return asked;
     const color = sheet.marks.get(cell)?.color;
     return color === undefined ? w.empty : w.tile(colorName(color, lang));
   };
@@ -450,11 +478,13 @@ export function flatParts(
       const under = covered.get(i);
       const faded = shown.get(i);
       const tint = told?.tints?.[i] ?? -1;
+      const left = candidatesLook(sheet, square, i, lang);
       return {
         id: cellName(sheet, i),
         label: holds(i),
         look: [
           ...(i === chosen ? [w.chosen] : []),
+          ...(left === undefined ? [] : [left]),
           ...(n === undefined ? [] : [String(n)]),
           ...(under === undefined ? [] : [w.under(under)]),
           ...(faded === undefined ? [] : [w.shownUnder(faded)]),
@@ -484,6 +514,7 @@ export function flatParts(
     ...things,
     ...linesParts(paper, l.cells, lang),
     ...sidesParts(scene, state, l.cells, lang),
+    ...squareParts(scene, l.cells, l.fillBox, lang),
     ...(strip === undefined ? [] : stripParts(strip.options, strip.at, strip.laid, lang)),
     ...(offered === undefined || l.options === null
       ? []

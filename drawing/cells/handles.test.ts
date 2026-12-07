@@ -135,13 +135,16 @@ fileOfHandles(
 );
 
 describe("the arguments of the handles of cells", () => {
-  test("names a cell, a line, a side and an option by the patterns of the kind's schema", () => {
+  test("names a cell, a line, a side, an option and a thing by the patterns of the kind's schema", () => {
     const defs = kindSchema.$defs as {
       cell: { pattern: string };
       side: { pattern: string };
       option: { properties: { id: { pattern: string } } };
+      "thing-id": { pattern: string };
     };
     const option = defs.option.properties.id.pattern;
+    // A thing's ID is kebab-case as an option's.
+    expect(defs["thing-id"].pattern).toBe(option);
     const line = JSON.stringify(kindSchema).match(/"pattern":"(\^\[vh\][^"]*)"/)?.[1];
     const patterns = new Set<string>();
     const walk = (node: unknown): void => {
@@ -215,6 +218,8 @@ describe("the handles of cells through the shell", () => {
       paper_fold: { line: "v2", lay: "left" },
       paper_punch: { cell: "A1" },
       choose: { cell: "A1" },
+      fill: { at: "A1", thing: "owl" },
+      candidates: { cell: "A1" },
       count_from: { end: "left" },
       lay_on: { piece: "a" },
       strip_fill: { at: 1, arrow: "up" },

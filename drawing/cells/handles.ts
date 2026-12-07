@@ -49,6 +49,8 @@ export const cellsHandles: readonly CellsHandle[] = [
   move("path", as("path")),
   move("cut", as("cut")),
   move("choose", as("choose")),
+  move("fill", as("fill")),
+  move("candidates", as("candidates")),
   move("count_from", as("count_from")),
   move("lay_on", as("lay_on")),
   move("rectangle", as("rectangle")),

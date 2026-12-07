@@ -1,5 +1,5 @@
 {
-  "description": "The task rows-and-columns-frame-of-five: 1, 2 and 3 once in each row and each column of a square of 3 by 3, a 3 on B1, the \"?\" on B2, and a frame round A2 and B2 whose two numbers add up to 5. The frame holds a 2 and a 3, and row B has its 3, so the \"?\" is 2, the task's key. A fill of the \"?\" with 3, the task's trap of the frame's other square, meets nothing; with 2 it meets the goal.",
+  "description": "The task rows-and-columns-frame-of-five: 1, 2 and 3 once in each row and each column of a square of 3 by 3, a 3 on B1, the \"?\" on B2, and a frame round A2 and B2 whose two numbers add up to 5. The frame holds a 2 and a 3, and row B has its 3, so the \"?\" is 2, the task's key. A fill of the \"?\" with 3, the task's trap of the frame's other square, meets nothing; with 2 it meets the goal. Seen flat, as the lesson lays a task of the topic, so that the flat panel's frame of a sum is played.",
   "scene": {
     "sheet": {
       "rows": 3,
@@ -27,6 +27,7 @@
         }
       ]
     },
+    "view": "flat",
     "operations": {
       "fill": {
         "box": ["one", "two", "three"]

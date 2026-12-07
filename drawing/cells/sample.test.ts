@@ -122,6 +122,12 @@ describe("what a vector draws", () => {
     expect(seen(strip(["up", null]))).toBe(true);
     // A count from an end is laid, and played by its handle.
     expect(seen({ sheet, operations: { count_from: {} } })).toBe(true);
+    // A square to fill is laid, but beside a step or a count, whose taps or numbers its cells share.
+    const square = { rows: 1, cols: 2, things: sheet.things, asked: "A2" };
+    const box = { box: ["a"] };
+    expect(seen({ sheet: square, operations: { fill: box, candidates: {} } })).toBe(true);
+    expect(seen({ sheet: square, operations: { fill: box, step: {} } })).toBe(false);
+    expect(seen({ sheet: square, operations: { fill: box, count_from: {} } })).toBe(false);
     // A frame, the piece that steps, walls and the doors of rooms are laid.
     expect(seen(strip(["up", { repeat: 2, arrows: ["left"] }]))).toBe(true);
     expect(seen({ sheet, operations: { step: {} } })).toBe(true);
