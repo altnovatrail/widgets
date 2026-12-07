@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R192.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R193.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4381,3 +4381,22 @@
 - a move of a thing by its part — a state holds counts, so one position is one JSON whichever duck swam.
 
 — *Consequence:* `kinds/bars/`; `docs/architecture.md`; `run/QUESTIONS.md`; `run/DEBT.md`.
+## The drawing of the month's page and the strip of dates of `cycle`
+
+**R192. What a month's page or a strip of dates of `cycle` lays on its panel is worked out with no DOM in `drawing/cycle/` — `page.ts`, `pageShowing.ts`, the words in `text.ts` — from the scene, the width and the state, at the brief's sizes, all of it smaller by one share where the panel does not hold seven columns; a strip in rows of seven on a phone and in one row on an iPad. A date's cell keeps the peg at the left of its top and a hop's number at the right, its number, picture, colour, blot or "?" lower down. The buttons are the wheel's, under the dates, their room kept where the scene plays `hop` or has a goal. The trail numbers each date from the peg's start to where it stands with the days it lies from the date the count starts on — the goal's `from` of `date-after`, else the peg's start —, either way, none on that date; no strip of the days counted is laid.**
+
+- **The peg** on a page is a disc 0.36 of the cell's height, 11.5 CSS px on a phone, not the wheel's 16: a cell of 32 holds the peg, a hop's number and the date's number only with the peg that small.
+- **A date's label** says what the date shows, its number hidden under a blot or a "?", and the peg's part says its date's label; a hidden heading is labelled by its column, "Column 5, ?".
+- **A strip on an iPad** lays its dates in one row, each as wide as the panel holds, 64 at most, its height four fifths of its width, as a page's cell.
+
+— *Why:* spec's brief of the lesson on the days of the week gives the page's sizes on a phone and an iPad and says a strip is laid as one row on an iPad and in rows of seven on a phone; it gives the peg no place on a date, the trail none, and the buttons none on a page. A cell of 40 by 32 cannot hold the wheel's peg of 16 beside a number and a hop's number of two digits, and a peg over the number would hide the date it stands on; the top of the cell holds the two small marks apart from the number, so the three never meet and a hop onto a marked or blotted date stays readable. The trail counts from the goal's date for the reason the wheel counts from today: the kite fair's peg stands on yesterday, and a count from the peg would number the answer 6 where the task asks 5 days; with no date counted from, the peg's start is what the child counts from. The dates themselves are the count, so a strip of the days counted under a page would say twice what the dates say. The buttons' room is kept by the same rule as the wheel's, so a lesson's steps of the pen on the scene with no `hop` lay every date where the step of taps does. A label that names a date under a blot, or a hidden name, would tell a screen reader and the log of calls the answer the picture hides. Fourteen dates of 64 do not fit the test host's 640, and two rows on an iPad would depart from the brief.
+
+— *Rejected:*
+- the wheel's peg of 16 on the date's number — the number hidden under the peg;
+- the trail numbered from the peg's start — the kite fair's answer numbered 6 where its task counts 5;
+- a strip of the days counted under the page, as under the wheel — the count said twice, and twenty cells under a page that is already long;
+- arcs between the dates for the hops — a week at once runs a row down, and seven arcs along a row and one down cross the dates they pass;
+- a hidden heading labelled by its day — the name the page hides told by its label;
+- a strip on an iPad in rows of seven — the brief lays it in one row.
+
+— *Consequence:* `drawing/cycle/page.ts`; `drawing/cycle/pageShowing.ts`; `drawing/cycle/text.ts`; `drawing/cycle/wheel.ts`; `drawing/line/text.ts`; `drawing/cycle/page.test.ts`; `drawing/cycle/pageShowing.test.ts`; `drawing/cycle/vectors.fixture.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.

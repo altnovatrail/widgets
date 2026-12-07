@@ -521,6 +521,9 @@ export function thingName(thing: Thing, lang: Language): string {
   return thing.name ?? pictureWords[thing.picture][lang === "ru" ? 1 : 0];
 }
 
+/** A colour named by itself, in Russian in the masculine, as a colour is named: «красный». */
+export const colourName = (color: Color, lang: Language): string => colourWords[lang][color][0];
+
 /** A gear's colour, in Russian agreeing with «шестерня». */
 export const gearColour = (color: Color, lang: Language): string => colourWords[lang][color][1];
 

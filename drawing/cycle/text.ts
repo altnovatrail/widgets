@@ -1,13 +1,15 @@
 // The words of the panel of cycle in the interface language: the parts' labels for a screen reader
 // and the log of calls — on a dial a clock by its label or its ID with the time it shows, an hour
 // of it, the gap from an hour to the next, its two hands and its two buttons; on a wheel a day, a
-// gap, a sheet, the peg, the buttons and a cell of the strip — and what a part shows of the state;
+// gap, a sheet, the peg, the buttons and a cell of the strip; on a page or a strip of dates a date,
+// a column's heading and a row of weeks — and what a part shows of the state;
 // the panel's name and its keys; and what it says of a tap the rules refuse.
 // A clock's label, a day's name and a sheet's tag are said as the scene gives them. A language it
 // lacks falls back to English.
 
 import { type Time, timeText } from "../../kinds/cycle/dial.js";
-import type { Language } from "../line/text.js";
+import type { Mark } from "../../kinds/cycle/page.js";
+import { colourName, type Language, thingName } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
 
@@ -166,6 +168,12 @@ export const wheelGapLabel = (from: string, to: string): string => `${from}–${
 export const wheelButtonLabel = (button: "back" | "on" | "week", lang: Language): string =>
   wheelWords[lang][button];
 
+/** How far a day lies from the one a count starts on: "Day 3 on", "Day 2 back". */
+export function countLook(count: number, on: boolean, lang: Language): string {
+  const w = wheelWords[lang];
+  return `${w.day} ${count} ${on ? w.forward : w.backward}`;
+}
+
 /** A cell of the strip: "Day 3 on, Monday", "Day 2 back, Friday, 9". */
 export function countLabel(
   count: number,
@@ -174,7 +182,49 @@ export function countLabel(
   date: number | null,
   lang: Language,
 ): string {
-  const w = wheelWords[lang];
-  const day = `${w.day} ${count} ${on ? w.forward : w.backward}`;
-  return [day, name, ...(date === null ? [] : [String(date)])].join(", ");
+  return [countLook(count, on, lang), name, ...(date === null ? [] : [String(date)])].join(", ");
 }
+
+// The words of a month's page and a strip of dates. A day's name is the scene's; a mark's picture
+// and colour are named in the interface's language, as the line names its things.
+const pageWords = {
+  en: {
+    blot: "blot",
+    column: "Column",
+    week: "Week",
+    panel: "A month's page.",
+    strip: "Dates.",
+  },
+  ru: {
+    blot: "клякса",
+    column: "Столбец",
+    week: "Неделя",
+    panel: "Страница месяца.",
+    strip: "Даты.",
+  },
+} as const;
+
+/** The panel's words of a page or a strip that are no part's label, in a language. */
+export const pageSaid = (lang: Language) => pageWords[lang];
+
+/** What a date shows: its number with its mark's name, "11, fish", or "blot", or "?". */
+export function dateLabel(
+  date: number,
+  shown: { readonly blot: boolean; readonly asked: boolean; readonly mark: Mark | null },
+  lang: Language,
+): string {
+  if (shown.blot) return pageWords[lang].blot;
+  if (shown.asked) return words[lang].asked;
+  const mark = shown.mark;
+  if (mark === null) return String(date);
+  const name = "picture" in mark ? thingName(mark, lang) : colourName(mark.color, lang);
+  return `${date}, ${name}`;
+}
+
+/** A column's heading: the day's name, or where it is hidden its column and "?": "Column 5, ?". */
+export const headLabel = (name: string | null, column: number, lang: Language): string =>
+  name ?? `${pageWords[lang].column} ${column}, ${words[lang].asked}`;
+
+/** A row of weeks of a page, from 1 at the top: "Week 3". */
+export const weekLabel = (week: number, lang: Language): string =>
+  `${pageWords[lang].week} ${week}`;

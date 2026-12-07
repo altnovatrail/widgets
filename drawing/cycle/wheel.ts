@@ -252,8 +252,13 @@ function extent(laid: ReturnType<typeof wheelAt>, centre: Point): Box {
   );
 }
 
+/** What the panel reads of a scene's hop to lay its buttons: whether it plays one, and a week at once. */
+export interface Hops {
+  readonly hop: { readonly week: boolean } | null;
+}
+
 /** The buttons the scene plays, centred in a line at a height; none where it plays no hop. */
-function buttonsAt(scene: WheelScene, width: number, y: number) {
+export function buttonsAt(scene: Hops, width: number, y: number) {
   if (scene.hop === null) return [];
   const which: WheelButton[] = scene.hop.week ? ["back", "on", "week"] : ["back", "on"];
   const room = (width - 2 * EDGE - (which.length - 1) * BUTTON.gap) / which.length;
@@ -284,12 +289,16 @@ function wheelFigures(scene: WheelScene, l: Omit<WheelLayout, "figures">): Drawn
         ? []
         : [words("sheet-date", box.x + box.width / 2, box.y + box.height * 0.62, date, `${day}`)]),
     ]),
-    ...l.buttons.flatMap(({ button, box }) => [
-      rect("button", box.x, box.y, box.width, box.height, 8),
-      words("button-face", box.x + box.width / 2, box.y + box.height / 2, 16, BUTTON_FACE[button]),
-    ]),
+    ...buttonFigures(l.buttons),
   ];
 }
+
+/** The buttons' figures, each a box with what it writes. */
+export const buttonFigures = (buttons: WheelLayout["buttons"]): Drawn[] =>
+  buttons.flatMap(({ button, box }) => [
+    rect("button", box.x, box.y, box.width, box.height, 8),
+    words("button-face", box.x + box.width / 2, box.y + box.height / 2, 16, BUTTON_FACE[button]),
+  ]);
 
 /**
  * The panel laid for a wheel's scene at a width: the wheel at the brief's size where the panel
@@ -401,8 +410,8 @@ export function wheelParts(scene: WheelScene, l: WheelLayout, lang: Language): P
   ];
 }
 
-/** The buttons, where the scene plays the hop. */
-export const wheelButtonParts = (l: WheelLayout, lang: Language): PanelPart[] =>
+/** The buttons, where the scene plays the hop: a wheel's, a page's or a strip's. */
+export const wheelButtonParts = (l: Pick<WheelLayout, "buttons">, lang: Language): PanelPart[] =>
   l.buttons.map(({ button, box }) => ({
     id: buttonPart[button],
     label: wheelButtonLabel(button, lang),
