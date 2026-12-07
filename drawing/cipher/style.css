@@ -1,29 +1,216 @@
 /* The panel of cipher: the signs of a code key — a shape of a colour and a digit's card in the
    shared look of a thing, an arrow, a dot and a dash in the ink, a sign rain smudged a grey blot
-   that stands out on the stage by at least 3 to 1 in either theme. The light theme and the dark
-   one are chosen by data-theme on the root, which init and settings set. */
+   that stands out on the stage by at least 3 to 1 in either theme —; a line's "=" of two
+   hairlines and its value in a white cell; the hairlines between the key, the note and the word,
+   and Pip's box; a slot a dashed outline, the value a fill writes there in violet; the word's
+   letters in the ink; Pip's words as pills and its strips in white cells, the thing chosen ringed;
+   a fork's supposition faded with its ring in red; the marks over them — the slot chosen in violet
+   on a tint, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; and
+   the skeleton the document shows before its first frame. The light theme and the dark one are
+   chosen by data-theme on the root, which init and settings set. No font is fetched: the
+   system's own faces serve. */
 @import "../things.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
   --ink: #1b2320;
+  --hair: #8a948e;
   --track: #8a948e;
   --violet: #6844d4;
+  --violet-band: rgba(104, 68, 212, 0.16);
+  --blue: #0071e3;
+  --red: #d23f2a;
+  --amber: #d9881a;
+  --green: #1d7a52;
   --smudge: #6f7c88;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
   --stage: #1c2420;
   --surface: #1a201d;
   --ink: #e7ece9;
+  --hair: #7d8882;
   --track: #7d8882;
   --violet: #a98cff;
+  --violet-band: rgba(169, 140, 255, 0.2);
+  --blue: #4f9bff;
+  --red: #ff7a5f;
+  --amber: #ffb04a;
+  --green: #3fae7a;
   --smudge: #8d99a5;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
 }
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* Before init the theme is unknown, so the host's page shows through. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms; the
+   keys' cursor is its own mark, so the panel shows no outline of focus, a click's either, which
+   Chromium draws round an SVG it focuses by the pointer. */
+.cipher {
+  display: block;
+}
+.cipher svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.cipher svg:focus {
+  outline: none;
+}
+/* A sign: an arrow, a dot and a dash in the ink, a smudged sign the grey blot. */
 .thing .sign {
   fill: var(--ink);
 }
 .thing .smudge {
   fill: var(--smudge);
+}
+/* A line's "=" and the hairlines between the sections. */
+.equals,
+.rule {
+  fill: var(--hair);
+}
+/* A line's value in its cell, a word's letter, and the value a fill writes under a code. */
+.value-cell {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.value,
+.letter {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.value.filled {
+  fill: var(--violet);
+}
+/* A slot, a dashed outline to fill. */
+.slot {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+}
+/* Pip's box: a word's pill and a strip's cell, and the thing chosen ringed. */
+.option,
+.strip {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.option-face {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.option-chosen {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3px;
+}
+/* A fork's supposition: its codes faded under the note, the code it does not fit ringed in red. */
+.thing.faded {
+  opacity: 0.45;
+}
+.supposed-ring {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3px;
+}
+/* The marks on a part: the slot chosen in violet on a tint; what points at the part — a lesson's
+   mark, its next tap, the tutor's highlight —, told apart by colour and dashes, the highlight's
+   shifted into the gaps of the lesson's; and the keys' cursor. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.mark.picked {
+  fill: var(--violet-band);
+  stroke: var(--violet);
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+  stroke-dashoffset: 5;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+/* What the panel says to a screen reader alone. */
+.status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* What the document shows before the first frame is laid: shapes that suit either theme. */
+.skeleton {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  row-gap: 12px;
+  padding: 12px;
+  height: 100vh;
+}
+.skeleton .bar-shape,
+.skeleton .sheet-shape {
+  background: var(--skeleton);
+  border-radius: 12px;
+}
+.skeleton .bar-shape {
+  width: 35%;
+}
+.skeleton .sheet-shape {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
 }

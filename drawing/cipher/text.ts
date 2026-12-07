@@ -4,9 +4,10 @@
 // label — the key, a line by its code and its value, the note, a code and a sign by their places,
 // a slot by what it stands under, the word and a letter, a thing of Pip's box as the line names
 // one, a strip by its codes —; and what a part shows of a state: a slot's value or code or empty, a
-// thing chosen, a code a supposition lays under the note and the one it rings. The scene's values,
-// letters and words are the lesson's and stand as they are. A language it lacks falls back to
-// English.
+// thing chosen, a code a supposition lays under the note and the one it rings; the panel's name,
+// what the keys do, and what the panel says of a slot chosen and of a line tapped with none. The
+// scene's values, letters and words are the lesson's and stand as they are. A language it lacks
+// falls back to English.
 
 import { SMUDGE } from "../../kinds/cipher/goals.js";
 import type { Arrow, Sign } from "../../kinds/cipher/signs.js";
@@ -40,6 +41,10 @@ const words = {
     chosen: "chosen",
     supposed: (code: string) => `${code}, supposed`,
     ringed: "ringed",
+    panel: "A code key.",
+    keys: "Arrows move among the key's lines, the slots and Pip's box; Enter or Space taps there, Escape lets a slot go.",
+    picked: "tap a line of the key to fill it.",
+    first: "tap a slot first, then a line of the key.",
   },
   ru: {
     arrows: {
@@ -65,6 +70,10 @@ const words = {
     chosen: "выбрано",
     supposed: (code: string) => `${code}, предположение`,
     ringed: "обведено",
+    panel: "Ключ шифра.",
+    keys: "Стрелки ведут по строкам ключа, местам и коробке Пипа; Enter или пробел касается там, Escape снимает выбор места.",
+    picked: "коснитесь строки ключа, чтобы заполнить его.",
+    first: "сначала коснитесь места, потом строки ключа.",
   },
 } as const;
 

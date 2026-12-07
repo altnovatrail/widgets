@@ -1,0 +1,78 @@
+{
+  "description": "The kind's cases the test host opens first: a key of three lines and Pip's box of two words, no note, no word and no goal, so that the first parts a tap acts on are the box's words — a word chosen, the other in its place and the one chosen let go by a second tap.",
+  "scene": {
+    "signs": {
+      "dot": {
+        "mark": "dot"
+      },
+      "dash": {
+        "mark": "dash"
+      }
+    },
+    "key": [
+      {
+        "value": "A",
+        "code": ["dot", "dash"]
+      },
+      {
+        "value": "N",
+        "code": ["dash", "dot"]
+      },
+      {
+        "value": "T",
+        "code": ["dash"]
+      }
+    ],
+    "box": [
+      {
+        "id": "ant",
+        "text": "ANT"
+      },
+      {
+        "id": "tan",
+        "text": "TAN"
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ant"
+        },
+        "state": {
+          "chosen": "ant"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "tan"
+        },
+        "state": {
+          "chosen": "tan"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "tan"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

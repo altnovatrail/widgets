@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R238.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R239.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5311,3 +5311,19 @@
 - the words in cells of line's box with its caption — the brief draws pills, and the caption takes a row a phone's panel has not to spare.
 
 — *Consequence:* `drawing/cipher/layout.ts`; `drawing/cipher/layout.test.ts`; `drawing/cipher/shown.ts`; `drawing/cipher/shown.test.ts`; `drawing/cipher/text.ts`; `drawing/cipher/vectors.fixture.ts`; `docs/architecture.md`.
+
+## The panel of `cipher`
+
+**R238. The panel of `cipher` is one panel's drawing, `drawing/cipher/cipherDrawing.ts`, on `PanelDrawing`, the slot chosen its part chosen; what a touch means and its marks are `drawing/cipher/gesture.ts`. A tap on a slot chooses it and on the slot chosen lets it go; a tap on a line of the key fills the slot chosen, `fill`, and with none plays nothing but says that a slot comes first; a tap on a word or a strip chooses it, `choose`, whether a slot is chosen or not. A fork's `suppose` is no tap: the panel lays it from the state, and until the kind's handles the engines play each sequence up to it. The marks are the shared panel's rectangles, a word's pill's round at its ends. The test host opens first a vector of the kind's own cases, a key and Pip's words alone. The bundle `cipher.html` comes in a release.**
+
+— *Why:* the brief's moves are "a tap on a slot chooses it, and a tap on a line of the key then fills it" and "a tap on a word or a strip of Pip's box with no slot chosen chooses it", the two taps of `sums`' place and card; a line is the key's, not a card to choose, so with no slot it has nothing to fill, and a child who taps it first is told what comes first rather than seeing nothing happen. A thing of the box is never a slot's value, so a tap on it with a slot chosen can only choose it, and the slot goes as at every move. The supposition is the lesson's, laid by `app`, and must be drawn wherever a lesson's view or a resumed widget lays it; its handle comes with the kind's handles. The test host's scenarios tap the first parts a widget reports, and a scene with slots reports the key's lines first, which play nothing alone: a vector whose first parts are the box's words makes them move, as `boxes`' and `line`'s cases do.
+
+— *Rejected:*
+- a line tapped with no slot filling the first empty slot — the child would not choose where the letter goes, and step 2 checks each slot against its own code;
+- a line with no slot taking no tap — a child taps the key first, and a panel that says nothing teaches nothing;
+- a tap on a thing with a slot chosen ignored, the slot kept — the box would seem dead while a slot is chosen;
+- the supposition laid only once its handle comes — a lesson's fork plays it by its view first, and the step would show the note bare;
+- a line chosen first and then a slot — against the brief's order and the notebook's: the child points at a code, then finds its line;
+- the test host's first scene one of the topic's — every scene with slots lays the key first, and no task of the topic opens on its box.
+
+— *Consequence:* `drawing/cipher/cipherDrawing.ts`; `drawing/cipher/gesture.ts`; `drawing/cipher/gesture.test.ts`; `drawing/cipher/text.ts`; `drawing/cipher/sample.ts`; `drawing/cipher/sample.test.ts`; `drawing/cipher/widget.ts`; `drawing/cipher/widget.test.ts`; `drawing/cipher/main.ts`; `drawing/cipher/style.css`; `drawing/cipher/play.engines.ts`; `drawing/cipher/engines.test.ts`; `drawing/cipher/vectors-1.engines.test.ts`; `drawing/cipher/vectors-2.engines.test.ts`; `kinds/cipher/vectors/cases.json`; `scripts/bundle.test.ts`; `scripts/release.test.ts`; `docs/architecture.md`.
