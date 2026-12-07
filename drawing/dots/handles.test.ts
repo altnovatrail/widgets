@@ -1,13 +1,14 @@
 // The handles of dots through the shell, in Node with a panel that lays nothing: the file keeps
 // the schema of handles and leads with the shell's own, its arguments the kind's schema's; the
-// five moves play every scene vector as the rules do; the two showings give the panel what they
-// read off the scene, or are refused; no handle shows a state's distance, a move's outcome or the
-// best path; a hint is a highlight of a part the panel lays; and on a task's scene in child mode
-// the shell's handles pass while the kind's, of the class solve, are refused.
+// seven moves play every scene vector as the rules do; the showings give the panel what they read
+// off the scene or the solver gives, or are refused; no handle shows a state's distance or a move's
+// outcome; a hint is a highlight of a part the panel lays; and on a task's scene in child mode the
+// shell's handles pass while the kind's, of the class solve, are refused.
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/dots/dots.handles.json" with { type: "json" };
 import schema from "../../kinds/dots/dots.schema.json" with { type: "json" };
+import { dots } from "../../kinds/dots/index.ts";
 import type { Move, Scene, State } from "../../kinds/dots/kind.ts";
 import { Handles } from "../../shell/handles.ts";
 import type { HandleSpec } from "../../shell/widget.ts";
@@ -22,7 +23,16 @@ import { dotsHandles, spec } from "./handles.ts";
 import { layout } from "./layout.ts";
 import { heldOf, shownParts, stateLaid } from "./showing.ts";
 import { answerShown, figuresShown, type Showing } from "./shown.ts";
-import { bandVectors, jsonOf, named, vectors } from "./vectors.fixture.ts";
+import { answerOf, sharedShown, squaresShown } from "./stickShown.ts";
+import {
+  bandVectors,
+  jsonOf,
+  named,
+  sticksNamed,
+  stickVectors,
+  textVectors,
+  vectors,
+} from "./vectors.fixture.ts";
 import { dotsWidget } from "./widget.ts";
 
 type Node = { readonly [keyword: string]: unknown };
@@ -40,7 +50,7 @@ const opened = (params: Record<string, unknown>) => openStand(dotsWidget, stand,
 const scene = (name: string): Json => jsonOf(name) as Json;
 
 // The handle that plays a move, its arguments the move's as the vector writes them, which may be
-// what no schema takes; a stick's move has no handle yet.
+// what no schema takes.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   // A move of two operations at once is no move a handle's arguments carry.
   if (Object.keys(move).length !== 1) return { name: "", args: {} };
@@ -48,6 +58,8 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("keep" in move) return { name: "keep", args: move.keep as Json };
   if ("drop" in move) return { name: "drop", args: { copy: move.drop as unknown as Json } };
   if ("check" in move) return { name: "check", args: { bands: move.check as unknown as Json } };
+  if ("lay" in move) return { name: "lay", args: { at: move.lay } };
+  if ("move" in move) return { name: "move", args: move.move as unknown as Json };
   if ("choose" in move) return { name: "choose", args: { thing: move.choose } };
   return { name: "", args: {} };
 }
@@ -59,7 +71,7 @@ describe("the arguments of the handles of dots", () => {
   const props = (name: string) =>
     specs.find((h) => h.name === name)?.inputSchema.properties as { [name: string]: Node };
   const handles = new Handles(widget());
-  const { piece, number, band, thing, copy } = schema.$defs;
+  const { piece, number, band, thing, copy, place, symbolPlace } = schema.$defs;
   const bounds = ({ minimum, maximum }: { minimum: number; maximum: number }) => ({
     minimum,
     maximum,
@@ -82,7 +94,21 @@ describe("the arguments of the handles of dots", () => {
         { type: "string", pattern: thing.pattern, maxLength: thing.maxLength },
       ],
     });
+    expect(props("lay").at).toMatchObject({
+      oneOf: [
+        { type: "string", pattern: place.pattern },
+        { type: "string", pattern: symbolPlace.pattern },
+      ],
+    });
+    for (const end of ["from", "to"]) {
+      expect(props("move")[end]).toMatchObject({ type: "string", pattern: symbolPlace.pattern });
+    }
     expect(props("show_figures").size).toMatchObject({ type: "integer", ...bounds(piece) });
+    expect(props("show_squares").square).toMatchObject({
+      type: "integer",
+      minimum: 1,
+      maximum: number.maximum,
+    });
   });
 
   test("take every piece, copy, band and thing of every scene vector, and nothing past the schema", () => {
@@ -101,6 +127,18 @@ describe("the arguments of the handles of dots", () => {
     for (const { file: name, scene: s } of bandVectors) {
       for (const b of s.bands) expect(handles.fits("check", { bands: [b.id] }), name).toBe(true);
     }
+    for (const { file: name, scene: s } of stickVectors) {
+      for (const at of [...(s.sticks?.lying ?? []), ...(s.sticks?.empty ?? [])]) {
+        expect(handles.fits("lay", { at }), name).toBe(true);
+      }
+    }
+    for (const { file: name, scene: s } of textVectors) {
+      const symbols = s.digits?.symbols ?? [];
+      for (const at of symbols.flatMap((m) => m.places.map((one) => `${m.id}:${one}`))) {
+        expect(handles.fits("lay", { at }), name).toBe(true);
+        expect(handles.fits("move", { from: at, to: at }), name).toBe(true);
+      }
+    }
     const past: [string, unknown][] = [
       ["pick", { piece: 0 }],
       ["pick", { piece: 25 }],
@@ -116,6 +154,15 @@ describe("the arguments of the handles of dots", () => {
       ["check", { bands: ["A"] }],
       ["check", { bands: [1] }],
       ["check", {}],
+      ["lay", { at: "0.0-0.1-0.2" }],
+      ["lay", { at: "13.0-13.1" }],
+      ["lay", { at: "s9:top" }],
+      ["lay", { at: 3 }],
+      ["lay", {}],
+      ["move", { from: "s1:top" }],
+      ["move", { from: "s1:top", to: "0.0-1.0" }],
+      ["move", { from: "s1:top", to: "s1:side" }],
+      ["move", { from: "s1:top", to: "s1:middle", by: 1 }],
       ["choose", { thing: 21 }],
       ["choose", { thing: -1 }],
       ["choose", { thing: "Sum" }],
@@ -123,6 +170,10 @@ describe("the arguments of the handles of dots", () => {
       ["choose", {}],
       ["show_figures", { size: 0 }],
       ["show_figures", { size: 2.5 }],
+      ["show_shared", { stick: "1.0-1.1" }],
+      ["show_squares", { square: 0 }],
+      ["show_squares", { square: 21 }],
+      ["show_move", { from: "s1:top" }],
       ["show_answer", { size: 1 }],
     ];
     for (const [handle, args] of past) {
@@ -130,18 +181,24 @@ describe("the arguments of the handles of dots", () => {
     }
   });
 
-  test("are five moves and two showings, all of the class solve, and none shows a distance, an outcome or the best path", () => {
+  test("are seven moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
     expect(dotsHandles.map((h) => [h.name, h.class])).toEqual([
       ["pick", "solve"],
       ["keep", "solve"],
       ["drop", "solve"],
       ["check", "solve"],
+      ["lay", "solve"],
+      ["move", "solve"],
       ["choose", "solve"],
       ["show_figures", "solve"],
+      ["show_shared", "solve"],
+      ["show_squares", "solve"],
+      ["show_move", "solve"],
       ["show_answer", "solve"],
     ]);
     // The solver keeps copies in the count's order alone: a distance would read a figure kept out
-    // of that order as farther from the goal.
+    // of that order as farther from the goal. The move of a text to reach lays each stick the
+    // solver moves, and no number of moves.
     for (const h of specs) {
       expect(h.name, h.name).not.toMatch(/distance|outcome|best|path|graph|layer/);
       expect(h.description, h.name).not.toMatch(/distance|outcome|best path|fewest/);
@@ -151,21 +208,10 @@ describe("the arguments of the handles of dots", () => {
 
 describe("the handles of dots through the shell", () => {
   test("play every scene vector as the rules do, in grown-up mode", async () => {
-    // A stick laid or moved has no handle yet: each sequence is played up to its first.
-    const sticks = (step: { move: Move }) => "lay" in step.move || "move" in step.move;
     const all = vectorsWithStart<Scene, State, Move>(
       new URL("../../kinds/dots/vectors/", import.meta.url),
-    ).map(({ name, vector }) => ({
-      name,
-      vector: {
-        ...vector,
-        sequences: vector.sequences.map((sequence) => {
-          const end = sequence.findIndex(sticks);
-          return end === -1 ? sequence : sequence.slice(0, end);
-        }),
-      },
-    }));
-    expect(await playEveryVector(all, widget, handleOf)).toBeGreaterThan(80);
+    );
+    expect(await playEveryVector(all, widget, handleOf)).toBeGreaterThan(100);
   });
 
   test("show the figures of a size and the answer, each at the version it is made at", async () => {
@@ -202,6 +248,81 @@ describe("the handles of dots through the shell", () => {
     });
   });
 
+  test("show the sticks shared, the squares and the answer off the scene, and the move the solver finds at the state now", async () => {
+    const riddle = await opened({ scene: scene("matchsticks-lesson-riddle") });
+    for (const [handle, args] of [
+      ["show_shared", {}],
+      ["show_squares", { square: 3 }],
+      ["show_answer", {}],
+    ] as const) {
+      expect(await riddle.call(handle, args, 0), handle).toMatchObject({
+        outcome: "done",
+        version: 0,
+      });
+    }
+    const read = sticksNamed("matchsticks-lesson-riddle");
+    const unasked = () => {
+      throw new Error("the solver is asked");
+    };
+    expect(riddle.stand().shown).toEqual([
+      { showing: sharedShown(read, dots.start(read)), version: 0 },
+      { showing: squaresShown(read, 3), version: 0 },
+      { showing: answerOf(read, dots.start(read), unasked), version: 0 },
+    ]);
+
+    // The fork's 2: the move to a 3, and none once the tutor lays the stick of the mistake, a state
+    // off every way to the 3.
+    const fork = await opened({ scene: scene("matchsticks-lesson-fork") });
+    expect(await fork.call("show_move", {}, 0)).toMatchObject({ outcome: "done", version: 0 });
+    expect(fork.stand().shown.at(-1)?.showing).toMatchObject({
+      put: ["s1:lower-right"],
+      left: ["s1:lower-left"],
+    });
+    expect(await fork.call("lay", { at: "s1:lower-right" }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: {
+        symbols: { s1: ["bottom", "lower-left", "lower-right", "middle", "top", "upper-right"] },
+        moves: 1,
+      },
+    });
+    for (const handle of ["show_move", "show_answer"]) {
+      expect(await fork.call(handle, {}, 1), handle).toMatchObject({
+        outcome: "refused",
+        reason: "no-graph",
+      });
+    }
+    expect(fork.stand().shown).toHaveLength(1);
+
+    // The 3 made a 5 by the tutor's move, as the brief's state; then no move is left to show.
+    const five = await opened({ scene: scene("matchsticks-lesson-fork-five") });
+    expect(await five.call("show_answer", {}, 0)).toMatchObject({ outcome: "done", version: 0 });
+    expect(
+      await five.call("move", { from: "s1:upper-right", to: "s1:upper-left" }, 0),
+    ).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: {
+        symbols: { s1: ["bottom", "lower-right", "middle", "top", "upper-left"] },
+        moves: 1,
+      },
+    });
+    expect(await five.call("show_move", {}, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "no-move",
+    });
+
+    // The key: the row continued, then square 3 laid by the tutor's handle.
+    const key = await opened({ scene: scene("matchsticks-lesson-key") });
+    expect(await key.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
+    expect(key.stand().shown.at(-1)?.showing).toMatchObject({ framed: 13 });
+    expect(await key.call("lay", { at: "2.0-3.0" }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { laid: ["2.0-3.0"] },
+    });
+  });
+
   test("refuse a showing with nothing to show, a move the rules refuse, and arguments past their schema", async () => {
     const refused = async (name: string, handle: string, reason: string, args: Json = {}) => {
       const w = await opened({ scene: scene(name) });
@@ -214,7 +335,28 @@ describe("the handles of dots through the shell", () => {
     await refused("dots-cases", "show_answer", "no-goal");
     await refused("dots-cases", "show_figures", "no-goal");
     await refused("dots-lesson-fork", "show_figures", "no-drawing");
-    await refused("matchsticks-lesson-riddle", "show_answer", "no-drawing");
+    await refused("matchsticks-lesson-riddle", "show_figures", "no-drawing");
+    await refused("matchsticks-lesson-fork", "show_shared", "no-sticks");
+    await refused("matchsticks-lesson-fork", "show_squares", "no-sticks");
+    await refused("matchsticks-lesson-key", "show_squares", "no-squares");
+    await refused("matchsticks-lesson-riddle", "show_squares", "no-square", { square: 4 });
+    await refused("matchsticks-lesson-riddle", "show_move", "no-text");
+    await refused("matchsticks-shirt-number", "show_move", "no-move");
+    await refused("dots-digits-unreachable", "show_answer", "no-move");
+    await refused("matchsticks-one-square-to-five", "show_shared", "no-shared");
+    await refused("matchsticks-lesson-key", "lay", "taken", { at: "1.0-1.1" });
+    await refused("matchsticks-lesson-key", "lay", "no-place", { at: "0.1-0.2" });
+    await refused("matchsticks-lesson-fork-five", "lay", "op-not-in-scene", {
+      at: "s1:upper-left",
+    });
+    await refused("matchsticks-lesson-fork-five", "move", "taken", {
+      from: "s1:top",
+      to: "s1:middle",
+    });
+    await refused("matchsticks-sum-answer-fix", "move", "other-number", {
+      from: "s1:middle",
+      to: "s3:upper-right",
+    });
     await refused("dots-lesson-key-copies", "show_figures", "no-figure", { size: 4 });
     await refused("dots-lesson-key-copies", "keep", "none-picked");
     await refused("dots-lesson-key-copies", "drop", "no-copy", { copy: [1] });
@@ -251,6 +393,21 @@ describe("the handles of dots through the shell", () => {
     expect(await riddle.call("highlight", { parts: ["piece-1"] }, 0)).toMatchObject({
       outcome: "done",
     });
+    // The lesson of matchstick shapes: the key's four steps, the fork and Шкатулка.
+    for (const [name, parts] of [
+      ["matchsticks-lesson-key", ["cell-0.0", "cell-1.0"]],
+      ["matchsticks-lesson-key", ["cell-2.0"]],
+      ["matchsticks-lesson-key", ["2.0-3.0", "2.1-3.1", "3.0-3.1"]],
+      ["matchsticks-lesson-key-notebook", ["cell-3.0"]],
+      ["matchsticks-lesson-fork", ["s1:lower-left"]],
+      ["matchsticks-lesson-riddle", ["1.0-1.1"]],
+    ] as const) {
+      const w = await opened({ scene: scene(name) });
+      expect(await w.call("highlight", { parts: [...parts] }, 0), name).toMatchObject({
+        outcome: "done",
+      });
+      expect(w.stand().highlighted.at(-1)).toEqual(parts);
+    }
   });
 
   test("on a task's scene in child mode, pass the shell's handles and refuse the kind's", async () => {
@@ -259,8 +416,11 @@ describe("the handles of dots through the shell", () => {
       pick: { piece: 1 },
       drop: { copy: [1] },
       check: { bands: ["a"] },
+      lay: { at: "0.0-1.0" },
+      move: { from: "s1:top", to: "s1:middle" },
       choose: { thing: 3 },
       show_figures: { size: 1 },
+      show_squares: { square: 1 },
     };
     for (const handle of dotsHandles) {
       expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({

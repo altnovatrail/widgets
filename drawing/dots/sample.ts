@@ -21,6 +21,7 @@ export const SAMPLE: readonly string[] = [
   "dots-loose-lines.json",
   "dots-paper-corners.json",
   "figure-counting-dot-paper-triangles.json",
+  "matchsticks-lesson-fork.json",
   "matchsticks-lesson-key-notebook.json",
   "matchsticks-sum-answer-fix.json",
 ];
@@ -30,27 +31,9 @@ export const PLAYED_AT = 640;
 
 /**
  * The moves the panel plays by a tap with no handle of the kind's own yet: until the kind's handles
- * file names one, a tutor makes it by no call — a stick laid, a stick of a text moved. The list is
- * empty once every move has its handle.
+ * file names one, a tutor makes it by no call. The list is empty once every move has its handle.
  */
-export const UNHANDLED: readonly string[] = ["lay", "move"];
-
-/**
- * Whether the engines play a vector by touch: every move it plays to a state is one the learner
- * makes by taps, or by a handle. A stick laid on a text is neither yet — the fork's option lays it,
- * and no tap does —, so a vector that lays one waits for the handle of lay.
- */
-export function isPlayed(vector: Pick<Sampled, "scene" | "sequences">): boolean {
-  const text = isObject(vector.scene) && vector.scene.text !== undefined;
-  return !(
-    text &&
-    vector.sequences.some((sequence) =>
-      sequence.some(
-        (step) => step.state !== undefined && isObject(step.move) && "lay" in step.move,
-      ),
-    )
-  );
-}
+export const UNHANDLED: readonly string[] = [];
 
 /**
  * What a vector draws and plays, each thing a few words: a drawing of lines, a sheet of squared
@@ -59,13 +42,12 @@ export function isPlayed(vector: Pick<Sampled, "scene" | "sequences">): boolean 
  * the line of copies, a text of digits, its signs and a box of sums; the goal by its shape; and
  * each move it plays to a state — a piece shaded and
  * one let go, a copy kept and one let go, a band checked by a tap, one let go and several checked
- * at once, a stick laid, a stick of a text moved, a choice, a choice in place of another and one
- * let go. A vector the kind does not take, with no start, or that the engines do not play draws
- * nothing.
+ * at once, a stick laid on a lattice and one on a text, a stick of a text moved, a choice, a choice in place of another and one
+ * let go. A vector the kind does not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined || !isPlayed(vector)) return found;
+  if (vector.start === undefined) return found;
   const read = dots.read(vector.scene);
   if (!read.ok) return found;
   const scene = read.scene;
@@ -94,7 +76,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if ("pick" in move) found.add(picked.includes(move.pick) ? "pick" : "a pick let go");
       if ("keep" in move) found.add("keep");
       if ("drop" in move) found.add("drop");
-      if ("lay" in move) found.add("lay");
+      if ("lay" in move) found.add(scene.digits === null ? "lay" : "a stick laid on a text");
       if ("move" in move) found.add("move");
       if (Array.isArray(move.check)) {
         const checked = Array.isArray(state.checked) ? state.checked : [];

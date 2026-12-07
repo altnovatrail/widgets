@@ -3,28 +3,55 @@
 // the count's order, and the answer — every figure, or on a lattice the bands that are the shape,
 // and the count in Pip's box. The figures are a line of copies of their own, in the solver's green,
 // laid under all the state lays, past a hairline, so that no copy of the learner's is covered and
-// no part above moves: the panel asks the line's height while the showing stands.
+// no part above moves: the panel asks the line's height while the showing stands. The showings of
+// sticks and of digits, read in stickShown.ts, are laid here too, within the drawing: the squares
+// shaded under the sticks, the sticks shared ringed, and a stick in green on each place one goes
+// to, with a ghost on each place one leaves.
 
 import { bandPart } from "../../kinds/dots/bands.js";
 import type { Copy } from "../../kinds/dots/copies.js";
 import type { Scene } from "../../kinds/dots/kind.js";
 import { boxPart } from "../../kinds/dots/scene.js";
-import type { Box } from "../frame.js";
+import type { Square } from "../../kinds/dots/sticks.js";
+import { type Box, boxAround } from "../frame.js";
 import { BOX_EDGE, BOX_GAP } from "../line/box.js";
 import { type Drawn, rect } from "../line/shapes.js";
 import type { Mark } from "../solver.js";
 import { bySize, placesLaid } from "./copies.js";
 import { copiesRoom, type Layout, SIZES } from "./layout.js";
+import { placeFigures, type Span } from "./sticks.js";
 
-/** What the tutor shows: figures by their pieces, the count framed in the box, bands ringed. */
+/**
+ * What the tutor shows: figures by their pieces, the thing of the box framed, bands ringed; on
+ * sticks and digits the sticks shared, the squares shaded and the sticks a move or a row lays.
+ */
 export interface Showing {
   /** The figures shown, each by its pieces, in the count's order. */
   readonly figures: readonly Copy[];
-  /** The number of Pip's box framed as the answer; null where none is. */
-  readonly count: number | null;
+  /** The thing of Pip's box framed as the answer, a number or a sum's ID; null where none is. */
+  readonly framed: number | string | null;
   /** The bands that are the shape asked, by their IDs in the scene's order. */
   readonly bands: readonly string[];
+  /** The sticks ringed as a side of two squares, by their places. */
+  readonly shared: readonly string[];
+  /** The squares shaded, each by its cells, small ones first. */
+  readonly squares: readonly Square[];
+  /** The places a stick goes to, laid in green: a row continued, a stick's new place, one laid. */
+  readonly put: readonly string[];
+  /** The places a stick leaves, laid as a ghost. */
+  readonly left: readonly string[];
 }
+
+/** A showing that lays nothing, which each showing fills in. */
+export const NOTHING: Showing = {
+  figures: [],
+  framed: null,
+  bands: [],
+  shared: [],
+  squares: [],
+  put: [],
+  left: [],
+};
 
 /** The part of the line of figures shown. */
 export const SHOWN_PART = "shown";
@@ -41,13 +68,14 @@ export function figuresShown(scene: Scene, size: unknown): Showing | string {
     .map((figure) => figure.pieces)
     .filter((pieces) => size === undefined || pieces.length === size);
   if (figures.length === 0) return "no-figure";
-  return { figures, count: null, bands: [] };
+  return { ...NOTHING, figures };
 }
 
 /**
- * The answer: every figure of the count and the count, or the bands that are the shape and their
- * count; the count framed only where the box holds it. Refused where the scene has no goal,
- * `no-goal`, and where its goal counts neither figures of a drawing nor bands, `no-drawing`.
+ * The answer on a drawing or on bands: every figure of the count and the count, or the bands that
+ * are the shape and their count; the count framed only where the box holds it. Refused where the
+ * scene has no goal, `no-goal`, and where its goal counts neither figures of a drawing nor bands,
+ * `no-drawing`.
  */
 export function answerShown(scene: Scene): Showing | string {
   if (scene.goal === null) return "no-goal";
@@ -56,19 +84,26 @@ export function answerShown(scene: Scene): Showing | string {
   const shown = figures?.map((figure) => figure.pieces) ?? [];
   const bands = counted ?? [];
   const count = figures === null ? bands.length : shown.length;
-  return { figures: shown, count: scene.box.includes(count) ? count : null, bands };
+  return { ...NOTHING, figures: shown, framed: scene.box.includes(count) ? count : null, bands };
 }
 
-/** Two showings of one version together: the figures of both, each once in the count's order. */
+/** The members of two lists, each once, the first's order kept. */
+const both = <T>(a: readonly T[], b: readonly T[], key: (one: T) => string = String): T[] => {
+  const seen = new Set(a.map(key));
+  return [...a, ...b.filter((one) => !seen.has(key(one)))];
+};
+
+/** Two showings of one version together: what both lay, each once, the figures in the count's order. */
 export function joined(before: Showing, showing: Showing): Showing {
-  const figures = [...before.figures];
-  for (const figure of showing.figures) {
-    if (!figures.some((one) => one.join() === figure.join())) figures.push(figure);
-  }
+  const byJoin = (one: readonly unknown[]) => one.join();
   return {
-    figures: figures.sort(bySize),
-    count: showing.count ?? before.count,
-    bands: [...new Set([...before.bands, ...showing.bands])],
+    figures: both(before.figures, showing.figures, byJoin).sort(bySize),
+    framed: showing.framed ?? before.framed,
+    bands: both(before.bands, showing.bands),
+    shared: both(before.shared, showing.shared),
+    squares: both(before.squares, showing.squares, byJoin).sort((a, b) => a.length - b.length),
+    put: both(before.put, showing.put),
+    left: both(before.left, showing.left),
   };
 }
 
@@ -76,31 +111,90 @@ export interface ShownLaid {
   readonly showing: Showing;
   /** The line of figures, its hairline first; none where no figure is shown. */
   readonly figures: readonly Drawn[];
+  /** The squares shaded, laid under the sticks. */
+  readonly under: readonly Drawn[];
+  /** The sticks a showing puts, in green, and the ghosts of those it moves, laid over the sticks. */
+  readonly over: readonly Drawn[];
   /** The box round the line of figures; null where none is shown. */
   readonly box: Box | null;
-  /** The marks of the answer: the count framed, each band ringed along its shape. */
+  /** The marks of the answer — the thing framed, each band ringed along its shape — and the sticks shared. */
   readonly marks: readonly Mark[];
   /** The panel's height with the line of figures under what the state lays. */
   readonly height: number;
 }
 
+/** The look a figure of a stick takes under a showing: the solver's green, or a ghost's dashes. */
+const restyled = (drawn: readonly Drawn[], look: string): Drawn[] =>
+  drawn.map((one) => ({ ...one, look: `${one.look} ${look}` }));
+
+/**
+ * What a showing of sticks or digits lays within the drawing: under the sticks each square shaded,
+ * inset by half a band so that its sides still show; over them a stick in green on each place one
+ * goes to and the dashed outline of one, in green, on each place one leaves. A place or a cell the
+ * panel does not lay lays nothing.
+ */
+function sticksShown(l: Layout, showing: Showing): { under: Drawn[]; over: Drawn[] } {
+  const s = l.sticks;
+  const cells = new Map((s?.cells ?? []).map((cell) => [cell.id, cell] as const));
+  const under = showing.squares.flatMap((square) => {
+    const corners = square.flatMap((id) => {
+      const cell = cells.get(id);
+      return cell === undefined ? [] : [cell.at];
+    });
+    if (s === null || corners.length === 0) return [];
+    const box = boxAround(corners, 0);
+    const [x, y] = [box.x + s.half, box.y + s.half];
+    return [
+      rect(
+        "square-shown",
+        x,
+        y,
+        box.width + s.pitch - 2 * s.half,
+        box.height + s.pitch - 2 * s.half,
+        4,
+      ),
+    ];
+  });
+  const spans = new Map<string, Span>([
+    ...(s?.places ?? []).map((place) => [place.name, place] as const),
+    ...(l.text?.spots ?? []).map((spot) => [spot.part, spot] as const),
+  ]);
+  const sizes = s ?? l.text;
+  const over = (names: readonly string[], lying: boolean, look: string): Drawn[] =>
+    names.flatMap((name) => {
+      const span = spans.get(name);
+      return sizes === null || span === undefined
+        ? []
+        : restyled(placeFigures(sizes, span, lying), look);
+    });
+  return {
+    under,
+    over: [...over(showing.left, false, "ghost"), ...over(showing.put, true, "shown")],
+  };
+}
+
 /**
  * What a showing lays on a panel whose state lays it to a height: under it a hairline and the line
- * of figures, which grows the panel, and the marks of the answer.
+ * of figures, which grows the panel; within the drawing the squares, the sticks put and their
+ * ghosts; and the marks of the answer and of the sticks shared.
  */
 export function shownLaid(l: Layout, height: number, showing: Showing): ShownLaid {
   const marks: Mark[] = [
-    ...(showing.count === null ? [] : [{ id: boxPart(showing.count), kind: "answer" }]),
+    ...(showing.framed === null ? [] : [{ id: boxPart(showing.framed), kind: "answer" }]),
     ...showing.bands.map((band) => ({ id: bandPart(band), kind: "answer" })),
+    ...showing.shared.map((place) => ({ id: place, kind: "shared" })),
   ];
+  const { under, over } = sticksShown(l, showing);
   const s = SIZES[l.device];
   const room = copiesRoom(s, l.width, height + BOX_GAP);
   const line = showing.figures.length === 0 ? null : placesLaid(l, room, showing.figures, "shown");
-  if (line === null) return { showing, figures: [], box: null, marks, height };
+  if (line === null) return { showing, figures: [], under, over, box: null, marks, height };
   const hair = rect("hair", BOX_EDGE + 7, height - 0.5, l.width - 2 * (BOX_EDGE + 7), 1);
   return {
     showing,
     figures: [hair, ...line.figures],
+    under,
+    over,
     box: line.box,
     marks,
     height: line.box.y + line.box.height + s.top,

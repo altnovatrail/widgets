@@ -213,14 +213,25 @@ export function tallyUnder(given: readonly string[], lying: readonly string[]): 
  * the scene's empty places, to the right of the row, to its left or on both sides. A row that runs
  * off the lattice has a place no scene holds.
  */
-export function growsTo({ lying, empty }: Sticks, squares: number): boolean {
+export const growsTo = (sticks: Sticks, squares: number): boolean =>
+  grownRow(sticks, squares) !== null;
+
+/**
+ * The empty places a row of so many squares that holds the row the scene gives still lacks, by
+ * their names in the order of their code units: of the first such row from the left whose every
+ * place lies or is empty. Null where none is: the sticks are no row, the row is as long already,
+ * or every such row has a place the scene leaves bare or that runs off the lattice.
+ */
+export function grownRow({ lying, empty }: Sticks, squares: number): string[] | null {
   const row = rowAt(lying);
-  if (row === null || row.squares >= squares) return false;
+  if (row === null || row.squares >= squares) return null;
   for (let x = row.x - (squares - row.squares); x <= row.x; x++) {
     const places = rowPlaces(x, row.y, squares);
-    if (places.every((name) => lying.includes(name) || empty.includes(name))) return true;
+    if (places.every((name) => lying.includes(name) || empty.includes(name))) {
+      return places.filter((name) => !lying.includes(name)).sort(byCodeUnits);
+    }
   }
-  return false;
+  return null;
 }
 
 /**

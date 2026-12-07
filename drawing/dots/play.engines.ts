@@ -1,8 +1,8 @@
 // What the engines' tests of dots share: the scene vectors with a start that the panel draws, a
 // move made by touch on the parts the widget reports, and the plays of the vectors, split into
-// shares, as every kind's are in `drawing/play.engines.ts`; a check of several bands, which a
-// fork's option plays and no tap makes, by its handle; a stick of a text moved by two taps. The panel has no motion, so each vector is
-// played once, at once.
+// shares, as every kind's are in `drawing/play.engines.ts`; a check of several bands and a stick
+// laid on a text, which a fork's option plays and no tap makes, by their handles; a stick of a text
+// moved by two taps. The panel has no motion, so each vector is played once, at once.
 
 import { bandPart } from "../../kinds/dots/bands.ts";
 import { copyPart, newCopyPart } from "../../kinds/dots/copies.ts";
@@ -17,7 +17,7 @@ import {
   stillPlays,
   type Tab,
 } from "../play.engines.ts";
-import { isPlayed, SAMPLE } from "./sample.ts";
+import { SAMPLE } from "./sample.ts";
 
 type Move =
   | { pick: number }
@@ -30,9 +30,7 @@ type Move =
 export type Vector = Played<unknown, Move>;
 
 /** The scene vectors of dots with a start that the engines play, by their files' names. */
-export const vectors = playable<Vector>(
-  new URL("../../kinds/dots/vectors/", import.meta.url),
-).filter(({ vector }) => isPlayed(vector));
+export const vectors = playable<Vector>(new URL("../../kinds/dots/vectors/", import.meta.url));
 
 /** The scene vector of a file. */
 export const named = namedIn(vectors);
@@ -52,12 +50,13 @@ export function partOf(move: Move): string {
 
 /**
  * A move as the learner makes it: one tap on the part it names, within its outline where it has
- * one; a check of several bands by its handle; a stick of a text moved by a tap that lifts it and
+ * one; a check of several bands, and a stick laid on a text, by its handle; a stick of a text moved by a tap that lifts it and
  * one on the empty place it goes to, which no part moves between.
  */
 export async function touch(page: Tab, _vector: Vector, move: Move): Promise<void> {
   if ("check" in move && move.check.length > 1)
     return byHandle(page, "check", { bands: move.check });
+  if ("lay" in move && move.lay.startsWith("s")) return byHandle(page, "lay", { at: move.lay });
   const parts = await partsOf(page);
   await click(page, parts.get(partOf(move)));
   if ("move" in move) await click(page, parts.get(move.move.to));

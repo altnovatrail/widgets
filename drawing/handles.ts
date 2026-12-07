@@ -3,7 +3,7 @@
 // now, and a showing the kind reads off its scene with no solver. A kind names each by its file of
 // handles and gives the move its arguments make, or what the showing lays.
 import type { Json } from "../cores/kind.js";
-import type { Answer, Answers, Arguments, Handle, HandleSpec } from "../shell/widget.js";
+import type { Answer, Answers, Arguments, Handle, HandleSpec, Solved } from "../shell/widget.js";
 import type { Shown } from "./solver.js";
 
 /**
@@ -43,8 +43,10 @@ export interface SceneShowings<Showing> {
 }
 
 /**
- * A handle that shows what the kind reads off the scene, with its arguments and the state now: the
- * showing the drawing lays, or the reason the handle is refused.
+ * A handle that shows what the kind reads off the scene, with its arguments and the state now, and
+ * where a showing needs it what the solver computes at that state, asked only then, since a handle
+ * of the class solve alone may ask it: the showing the drawing lays, or the reason the handle is
+ * refused.
  */
 export function sceneHandle<
   Scene,
@@ -54,12 +56,17 @@ export function sceneHandle<
   D extends SceneShowings<Showing>,
 >(
   spec: HandleSpec,
-  of: (scene: Scene, args: Arguments, state: State) => Showing | string,
+  of: (
+    scene: Scene,
+    args: Arguments,
+    state: State,
+    solver: () => Solved<State, Move>,
+  ) => Showing | string,
 ): Handle<Scene, State, Move, D> {
   return {
     ...spec,
     run(args, hand): Answer {
-      const shown = of(hand.scene, args, hand.state);
+      const shown = of(hand.scene, args, hand.state, () => hand.solver());
       if (typeof shown === "string") return { ok: false, reason: shown };
       hand.drawing.shows(shown, hand.version);
       return { ok: true };

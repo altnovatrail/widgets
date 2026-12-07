@@ -3,9 +3,10 @@
    check lays on them; sticks, empty places and the tally; a text's sticks, the one lifted on the
    marks' violet disc; the hairlines and caption of Pip's box, and its sums; the line of copies, each a small
    drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded as the drawing's
-   are; the figures the tutor shows, copies in the solver's green; the marks over them — the number
-   of Pip's box chosen, the answer framed or ringed in the solver's green, a lesson's parts and its
-   next tap, the tutor's highlights and the keys' cursor —; the line under the panel that says why
+   are; the figures the tutor shows, copies in the solver's green, and the squares, the sticks put
+   and the places left it shows of sticks; the marks over them — the number of Pip's box chosen,
+   the answer framed or ringed and a stick shared ringed in the solver's green, a lesson's parts
+   and its next tap, the tutor's highlights and the keys' cursor —; the line under the panel that says why
    a tap was refused; and the skeleton the document shows before its first frame. A number of
    the box is painted by the shared look of a thing, in the light theme and the dark one, which
    init and settings choose by data-theme on the root; the look of a thing reads the surface, the
@@ -221,6 +222,21 @@ body {
   fill: var(--green);
   fill-opacity: 0.35;
 }
+/* What the tutor shows of sticks: a square shaded in the solver's green under the sticks, a stick
+   put in green with its head, and the place a stick leaves outlined in green dashes. */
+.square-shown {
+  fill: var(--green);
+  fill-opacity: 0.22;
+}
+.stick.shown,
+.stick-head.shown {
+  fill: var(--green);
+  stroke: var(--green);
+}
+.empty-place.ghost {
+  stroke: var(--green);
+  stroke-width: 2px;
+}
 /* The marks on a part: the number of Pip's box chosen ringed in blue within its cell; what points
    at the part — a lesson's mark, its next tap, the tutor's highlight —, along a piece's shape, a
    stretch's band or round any other part, told apart by colour and dashes, the highlight's shifted
@@ -234,12 +250,15 @@ body {
   stroke: var(--blue);
   stroke-width: 3;
 }
-.mark.answer {
+.mark.answer,
+.mark.shared {
   stroke: var(--green);
   stroke-width: 3;
 }
-/* A band of the answer has a wide halo along it, which a band of the same green still shows. */
-path.mark.answer {
+/* A band of the answer, or a stick shared, has a wide halo along it, which a band of the same
+   green still shows. */
+path.mark.answer,
+path.mark.shared {
   stroke-width: 10;
   stroke-opacity: 0.4;
 }

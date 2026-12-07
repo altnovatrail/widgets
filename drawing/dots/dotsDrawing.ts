@@ -3,7 +3,8 @@
 // bands checked lay, or sticks on a lattice with its empty places and the tally, or a text of
 // digits and signs laid with sticks, the stick the learner lifted on its disc and the empty places
 // of its number dashed; Pip's box of numbers or of sums with its caption; the line of copies; the line of figures
-// the tutor shows under it, and the answer framed or ringed; the marks over them — the number
+// the tutor shows under it, the squares it shades under the sticks, the sticks it puts in green
+// and their ghosts, and the answer framed or ringed; the marks over them — the number
 // chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
 // learner's taps and keys as moves; and, under the panel, the line that says why the rules refused
 // a tap. The stick lifted is the part the learner chose for the next tap, which PanelDrawing keeps
@@ -149,7 +150,13 @@ export class DotsDrawing extends ShowingPanelDrawing<
       label: panelName(l, w),
       keys: w.keys,
       figures: [
-        ...[...laid.shaded, ...l.figures, ...laid.sticks].map((drawn) => this.figure(drawn)),
+        ...[
+          ...laid.shaded,
+          ...(told?.under ?? []),
+          ...l.figures,
+          ...laid.sticks,
+          ...(told?.over ?? []),
+        ].map((drawn) => this.figure(drawn)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
         ...(l.box === null ? [] : [this.caption("caption", l.box.caption, w.pip)]),
         ...l.sums.map((sum) => this.roomed(sum.words, sum.room)),

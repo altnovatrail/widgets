@@ -4,7 +4,8 @@
 // a lattice of sticks, a symbol of a text and a place of it, Pip's box and its things, the line of
 // copies, its empty copy and a copy by its pieces, the line of figures the tutor shows — and what a
 // part shows of the state, a band checked and its sides' steps among it, and of the tutor's showing,
-// the answer and the figures shown —; the panel's name and its keys; and what it says of a tap
+// the answer, the figures shown, a stick shared, a cell of a square shown and a stick's place a
+// move puts it on or takes it from —; the panel's name and its keys; and what it says of a tap
 // the rules refuse. A point's name is said as the scene gives it. A language it lacks falls back
 // to English.
 
@@ -44,6 +45,10 @@ const words = {
     across: "across",
     down: "down",
     answer: "answer",
+    shared: "shared",
+    inSquare: "in a square shown",
+    goes: "a stick goes here",
+    leaves: "the stick leaves",
     shown: "Figures shown",
     figures: "figures",
     stick: "Stick",
@@ -90,6 +95,10 @@ const words = {
     across: "вбок",
     down: "вниз",
     answer: "ответ",
+    shared: "общая",
+    inSquare: "в показанном квадрате",
+    goes: "сюда кладётся палочка",
+    leaves: "палочка уходит отсюда",
     shown: "Показанные фигуры",
     figures: "фигуры",
     stick: "Палочка",

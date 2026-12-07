@@ -6,7 +6,8 @@
 // lattice of sticks, a stick on each place laid, the others dashed, and the tally's numbers; on a
 // text, a stick on each place that holds one, the stick the learner lifted and the empty places of
 // its number dashed, and each symbol by what it reads as; and, while the tutor shows the solver's work,
-// what that showing tells of it: the figures shown, the answer framed or ringed.
+// what that showing tells of it: the figures shown, the answer framed or ringed, the sticks
+// shared, the squares shaded and the places a move puts a stick on or takes it from.
 
 import { bandPart, type Laid, sidePart } from "../../kinds/dots/bands.js";
 import { type Copy, copiesPart } from "../../kinds/dots/copies.js";
@@ -141,12 +142,28 @@ export function sized(l: Layout, scene: Scene, state: State, showing?: Showing):
 }
 
 /**
+ * What the tutor's showing says on the parts under it, each part once: the thing framed and the
+ * bands ringed "answer", a stick ringed "shared", each cell of a square shaded, and each place a
+ * stick goes to or leaves.
+ */
+function toldLooks(told: ShownLaid | undefined, w: ReturnType<typeof said>): Map<string, string> {
+  const says = new Map<string, string>();
+  if (told === undefined) return says;
+  for (const { id, kind } of told.marks) says.set(id, kind === "shared" ? w.shared : w.answer);
+  for (const cell of told.showing.squares.flat()) says.set(cell, w.inSquare);
+  for (const place of told.showing.left) says.set(place, w.leaves);
+  for (const place of told.showing.put) says.set(place, w.goes);
+  return says;
+}
+
+/**
  * Every part with what it shows of the state, in the panel's order: the layout's parts, a piece
  * "shaded", a band checked with its square corners and the corner ringed, each side of it by its
  * steps and the side ringed, and a number of the box "chosen"; then the line of copies, how many it
  * keeps, its empty copy and each copy kept, by its pieces. Where the tutor shows the solver's work,
- * the number and the bands of the answer say "answer" too, and the line of figures shown, last,
- * says each figure by its pieces.
+ * each part under it says so too — the answer, a stick shared, a cell of a square shown, a stick's
+ * place a move puts it on or takes it from —, and the line of figures shown, last, says each
+ * figure by its pieces.
  */
 export function shownParts(
   l: Layout,
@@ -188,9 +205,9 @@ export function shownParts(
       }),
     ]),
   ]);
-  for (const { id } of told?.marks ?? []) {
+  for (const [id, says] of toldLooks(told, w)) {
     const look = looks.get(id);
-    looks.set(id, look === undefined ? w.answer : `${look}; ${w.answer}`);
+    looks.set(id, look === undefined || look === "" ? says : `${look}; ${says}`);
   }
   const figures = told?.box ?? null;
   return [

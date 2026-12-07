@@ -8,6 +8,8 @@ import { laidPlaces, lyingAt, type Move, type Scene, type State, tallyAt } from 
 import {
   byCodeUnits,
   cellPart,
+  grownRow,
+  growsTo,
   inOrder,
   maxPlaces,
   maxRow,
@@ -261,6 +263,23 @@ describe("the count of sticks", () => {
       ]),
     ).toBeNull();
     expect(rowOf([...row(1), "2.0-3.0", "2.1-3.1", "3.0-3.1"])).toBeNull();
+  });
+
+  test("gives the places a row still lacks, of the first row from the left the empty places hold", () => {
+    const given = { across: 5, down: 2, lying: row(2), empty: without(row(4), ...row(2)) };
+    const four = ["2.0-3.0", "2.1-3.1", "3.0-3.1", "3.0-4.0", "3.1-4.1", "4.0-4.1"];
+    expect(grownRow(given, 4)).toEqual(four);
+    expect(grownRow(given, 3)).toEqual(["2.0-3.0", "2.1-3.1", "3.0-3.1"]);
+    expect(growsTo(given, 4)).toBe(true);
+    // A square at 1.0 with room on both sides: the row reaching farthest left comes first.
+    const middle = ["1.0-2.0", "1.1-2.1", "1.0-1.1", "2.0-2.1"];
+    const both = { across: 5, down: 2, lying: middle, empty: without(row(4), ...middle) };
+    expect(grownRow(both, 2)).toEqual(["0.0-0.1", "0.0-1.0", "0.1-1.1"]);
+    for (const squares of [2, 5]) {
+      expect(grownRow(given, squares), String(squares)).toBeNull();
+      expect(growsTo(given, squares), String(squares)).toBe(false);
+    }
+    expect(grownRow({ ...given, lying: [] }, 4)).toBeNull();
   });
 });
 

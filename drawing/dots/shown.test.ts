@@ -8,7 +8,7 @@ import { describe, expect, test } from "vitest";
 import type { State } from "../../kinds/dots/kind.ts";
 import { layout } from "./layout.ts";
 import { heldOf, shownParts, sized, stateLaid } from "./showing.ts";
-import { answerShown, figuresShown, joined, type Showing, shownLaid } from "./shown.ts";
+import { answerShown, figuresShown, joined, NOTHING, type Showing, shownLaid } from "./shown.ts";
 import { bandsNamed, named, PANEL, vectors, WIDTHS, within } from "./vectors.fixture.ts";
 
 const key = named("dots-lesson-key-copies");
@@ -20,28 +20,23 @@ const showing = (shown: Showing | string): Showing => {
 
 describe("what the showings read off the scene", () => {
   test("the figures of a size, or all in the count's order, and the answer with its count", () => {
-    expect(figuresShown(key, 1)).toEqual({ figures: SIX.slice(0, 3), count: null, bands: [] });
+    expect(figuresShown(key, 1)).toEqual({ ...NOTHING, figures: SIX.slice(0, 3) });
     expect(figuresShown(key, 2)).toEqual({
+      ...NOTHING,
       figures: [
         [1, 2],
         [2, 3],
       ],
-      count: null,
-      bands: [],
     });
-    expect(figuresShown(key, undefined)).toEqual({ figures: SIX, count: null, bands: [] });
-    expect(answerShown(key)).toEqual({ figures: SIX, count: 6, bands: [] });
+    expect(figuresShown(key, undefined)).toEqual({ ...NOTHING, figures: SIX });
+    expect(answerShown(key)).toEqual({ ...NOTHING, figures: SIX, framed: 6 });
     expect(showing(answerShown(named("dots-lesson-riddle"))).figures).toHaveLength(8);
   });
 
   test("on bands, the answer is the bands that are the shape, the count framed where a box holds it", () => {
-    expect(answerShown(bandsNamed("dots-lesson-fork"))).toEqual({
-      figures: [],
-      count: null,
-      bands: ["a", "c"],
-    });
+    expect(answerShown(bandsNamed("dots-lesson-fork"))).toEqual({ ...NOTHING, bands: ["a", "c"] });
     const leaning = showing(answerShown(bandsNamed("figure-counting-bands-leaning-squares")));
-    expect(leaning.count).toBe(leaning.bands.length);
+    expect(leaning.framed).toBe(leaning.bands.length);
     expect(figuresShown(bandsNamed("dots-lesson-fork"), undefined)).toBe("no-drawing");
   });
 
@@ -53,15 +48,15 @@ describe("what the showings read off the scene", () => {
     // A drawing that holds no figure of the shape shows no copy, and frames 0.
     const none = named("dots-copies-none");
     expect(figuresShown(none, undefined)).toBe("no-figure");
-    expect(answerShown(none)).toEqual({ figures: [], count: 0, bands: [] });
+    expect(answerShown(none)).toEqual({ ...NOTHING, framed: 0 });
   });
 
   test("two of one version lie together, each figure once in the count's order", () => {
     const two = showing(figuresShown(key, 2));
     const one = showing(figuresShown(key, 1));
     expect(joined(two, one).figures).toEqual(SIX.slice(0, 5));
-    expect(joined(two, showing(answerShown(key)))).toEqual({ figures: SIX, count: 6, bands: [] });
-    expect(joined(showing(answerShown(key)), one).count).toBe(6);
+    expect(joined(two, showing(answerShown(key)))).toEqual({ ...NOTHING, figures: SIX, framed: 6 });
+    expect(joined(showing(answerShown(key)), one).framed).toBe(6);
   });
 });
 
