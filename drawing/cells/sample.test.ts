@@ -139,6 +139,32 @@ describe("what a vector draws", () => {
     expect(offered([option("a"), { id: "b", operations: {} }])).toBe(false);
     expect(offered([option("a"), { id: "b", operations: { step: {} } }])).toBe(false);
     expect(offered([option("a"), option("b", { sheet: { rows: 1, cols: 1 } })])).toBe(false);
+    // A polyomino and its tiles are laid; a mark that writes a number is not.
+    const board = (marks: unknown, operations: unknown = { polyomino: { cells: 2 } }) =>
+      seen({ sheet: { rows: 2, cols: 2, marks }, operations });
+    expect(board({ A1: { color: "red" } })).toBe(true);
+    expect(board({ A1: { color: "red", number: 2 } })).toBe(false);
+    // A cell's tap is the choice or the step first, so beside either no piece is laid by a tap.
+    expect(board({}, { polyomino: { cells: 2 }, step: { from: "A1" } })).toBe(false);
+    expect(board({}, { polyomino: { cells: 2 }, strip: { from: "A1", arrows: ["right"] } })).toBe(
+      true,
+    );
+    // A piece laid over waits for its handle.
+    expect(board({}, { polyomino: { cells: 2 }, lay_on: {} })).toBe(false);
+    // Options are laid too where each gives the polyomino one shape and nothing else, beside a
+    // scene that allows nothing of its own.
+    const figure = (id: string, shapes: unknown = [["A1", "A2"]]) => ({
+      id,
+      operations: { polyomino: { shapes } },
+    });
+    const pieces = (options: unknown, operations: unknown = {}) =>
+      seen({ sheet: { rows: 2, cols: 2 }, operations, options });
+    expect(pieces([figure("a"), figure("b")])).toBe(true);
+    expect(pieces([figure("a"), figure("b", [["A1"], ["A1", "A2"]])])).toBe(false);
+    expect(pieces([figure("a"), figure("b", "A1")])).toBe(false);
+    expect(pieces([figure("a"), option("b")])).toBe(false);
+    expect(pieces([figure("a"), figure("b")], { polyomino: { cells: 2 } })).toBe(false);
+    expect(pieces([option("a"), option("b")], { polyomino: { cells: 2 } })).toBe(true);
     // The same sheet on the table shows none of its things, and the table lays no option.
     expect(isDrawn({ scene: strip(["up"]) })).toBe(false);
     expect(isDrawn({ scene: { sheet, operations: { count_from: {} } } })).toBe(false);

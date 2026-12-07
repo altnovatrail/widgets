@@ -291,6 +291,14 @@ describe("a move's parts on the flat panel", () => {
     expect(moveParts(key, { strip: { fill: { at: 2, arrow: "north" } } })).toEqual([]);
     expect(moveParts(key, { step: { to: "B2" } })).toEqual(["B2"]);
     expect(moveParts(fork, { count_from: { end: "top" } })).toEqual([]);
+    // A figure laid acts on its cells, a figure lifted on the cell named.
+    const floor = named("pieces-key");
+    expect(moveParts(floor, { polyomino: { lay: { cells: ["B2", "C2", "Z9"] } } })).toEqual([
+      "B2",
+      "C2",
+    ]);
+    expect(moveParts(floor, { polyomino: { lift: { cell: "C3" } } })).toEqual(["C3"]);
+    expect(moveParts(floor, { polyomino: { lift: { cell: 3 } } })).toEqual([]);
   });
 
   test("are the row of the option tapped", () => {

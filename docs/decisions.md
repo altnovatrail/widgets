@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R165.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R166.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -3774,3 +3774,35 @@
 - the dot a sign of the sheet's list, as the brief's part `sign-1` reads — a dot is round and no mirror changes it, and the tasks' dots are colours of nodes already.
 
 — *Consequence:* `kinds/cells/card.ts`; `kinds/cells/card.test.ts`; `kinds/cells/kind.test.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/vectors/mirror-and-turn-riddle.json`; `kinds/cells/vectors/mirror-and-turn-key.json`; `kinds/cells/vectors/mirror-and-turn-fork.json`; `kinds/cells/vectors/card-mirror-cases.json`; `kinds/cells/vectors/card-mirror-invalid.json`; `kinds/cells/vectors/card-as-mirror-elsewhere.json`; `docs/architecture.md`; `run/QUESTIONS.md`; `run/DEBT.md`.
+
+## The panel of pieces of `cells`
+
+**R165. On the flat panel of `cells` the pieces lie under the board, each in a square slot of its own with its letter under it, drawn at the board's cell; a tap chooses a piece, a tap on the piece chosen turns it in its slot, a tap on a cell lays it, and a tap on a figure or on the outline it left lifts it. The piece chosen and its turn are the panel's and never the state's. The pieces of a task's options on a sheet that holds nothing are shown with no board.**
+
+- **The pieces** are the figures of the polyomino's set, by their letters, part `figure-<id>`; with no set, each shape of the polyomino as the scene counts them, with no letter, part `shape-<n>`, laid as often as the rules let; or the scene's options where each sets a polyomino of one shape and nothing else, part `option-<id>`, which a tap only chooses, by the kind's tap on an option.
+- **The sizes.** A cell of a board with pieces is at most 32 CSS px on a phone and 48 on a wider panel, and a piece is drawn at the board's cell. A slot is a square as many cells across as its piece's longest side; slots lie 12 CSS px apart, in lines that fill the room and are centred, on one level, the set's room the panel less 9 CSS px at each side on a phone and 14 on a wider panel.
+- **The turn** is the next of the ways the piece may lie, in the layer's order: a quarter the way clock hands go where the scene only turns the piece, turned over after the quarters where it turns it over; after the last the first again. A new state lets the piece chosen go and keeps the turns; a new scene lays every piece as it draws it.
+- **A lay** puts the piece's first square in reading order on the cell tapped. A piece that would pass the board's sides is not played, and the panel says so; what the rules refuse is said in their words, and the refusal `tile` has words of its own, on the table's bar too.
+- **A figure laid** shows a set's letter in the cell nearest the middle of its cells, and its slot keeps an outline in dashes, as the figure lies on the board, and the letter, which a tap takes for the figure's lift. Its part keeps its box in the slot.
+- **A piece laid over**, the state's `laid_on`, is laid faded under a dashed edge on the squares the layer gives — in the slot of the piece it lies over, that piece drawn as the scene draws it, or on the board for the hole —, each square left over and each left bare ringed in red. The move itself has no gesture and no handle here: it stays out of the shares until it has them.
+- **No board** is laid where the pieces are options and the sheet has no hole, no paint, no thing and no wall, the scene allows nothing of its own but `lay_on`, and its goal is not `shape_fills`.
+- **Tiles** are the cells that carry a colour, painted over their squares; a mark's number is not written on the flat panel, so a scene that writes one is not taken for drawn.
+- **The schema** of the kind does not change, and no handle is added.
+
+— *Why:* the brief measures a slot of 96 for pieces of a cell of 32, three cells across, and says a piece turns in its slot: a slot is therefore the square its piece turns within, and a piece of two cells needs no slot of three. Slots of the pieces' own sizes keep the riddle's four pieces in two lines on a phone, where slots of one size would take as much room as the board twice over. The cell is the brief's 32 and 48, smaller than a flat sheet's, because a piece has to be read against the hole at one size, and four slots of 144 with their gaps are 612 of the 640 the test host gives, which leaves 14 at each side. The turn and the piece chosen stay out of the state because the brief's step compares one JSON, the tiles and the figure laid, whatever the child turned before; a state that held the turn would make every turn a version, an undo step and a node of the graph. A new state keeps the turns because a child who lifts a piece laid one square off wants it as it lay. The first square in reading order is the brief's rule, and it is the one square whose cell a child can name for any way a piece lies. A tap lifts because the brief's "undo lifts it" is the chord of a keyboard, which a phone has not, and the panel lays no button; the tap on a covered cell can mean nothing else, since no piece lies over another. The slot's outline shows which piece is on the board and where it returns, so the count of pieces left is read at a glance. No board is laid for the fork because its sheet is only where the shapes were written: the brief draws four pieces and a blank sheet of 3 by 3 above them would read as a hole to fill. The riddle keeps its mat by the same rule, since its tiles and its hole are what the pieces are tried against. `lay_on` is drawn now and played later because a lesson's step already lays it by its moves, which is how the fork's options are shown, while a learner's gesture for it is not in the brief and the tutor's handle comes with the showings.
+
+— *Rejected:*
+- slots of one size, the longest piece's — a line of three slots of 96 for pieces of two and three cells, the riddle pushed to two lines and the set taller than the board;
+- pieces drawn smaller than the board's cells so that all lie in one line on a phone — a piece that does not match the hole it is tried against;
+- the turn in the state, or a move of its own — a version, an undo step and a state for what the brief's JSON does not hold;
+- every turn forgotten at a new state — the piece a child just lifted turned back under the finger;
+- a drag of the piece to the board — the brief's taps, a finger over the hole it aims at, and the pen's own drags;
+- a lay by the cell under the piece's middle — a cell no child can name for an L turned on its side;
+- a lift only by the undo's chord — no way to lift on a phone, and only the last lay;
+- a button to lift or to turn — a control the brief does not draw, and a box more in the panel;
+- a laid piece gone from its slot with nothing left — a set that reflows, or a gap nobody can read;
+- the fork's pieces under a blank sheet — a board that reads as a hole to fill;
+- the faded piece in a slot of its own beside the two — a fifth box, and the squares that differ shown away from the piece they are compared with;
+- a gesture for `lay_on` now, a piece dragged over a piece — not in the brief, and one more meaning for a tap on a piece.
+
+— *Consequence:* `drawing/cells/flatPieces.ts`; `drawing/cells/flat.ts`; `drawing/cells/flatGesture.ts`; `drawing/cells/flatDrawing.ts`; `drawing/cells/flatShowing.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/sample.ts`; `drawing/cells/play.engines.ts`; `drawing/play.engines.ts`; their tests, `drawing/cells/pieces.engines.test.ts` and `drawing/cells/flat.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.

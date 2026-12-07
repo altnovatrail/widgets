@@ -422,6 +422,72 @@ body {
   stroke: var(--chosen);
   stroke-width: 3px;
 }
+/* A board of pieces: a tile, a cell the scene paints, in its colour between the hairlines of the
+   grid; a piece in its slot and a figure laid on the board, each square on a hairline so that the
+   squares are counted, the figure's edge over them; the letter under a slot and on a figure laid;
+   the outline a set's piece leaves in its slot while it lies on the board; a piece laid over
+   another or over the hole, faded, its edge dashed, and the ring of a square it leaves over or
+   leaves bare. */
+.flat-tile {
+  stroke: var(--flat-cell);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+.flat-tile.red {
+  fill: var(--red);
+}
+.flat-tile.blue {
+  fill: var(--blue);
+}
+.flat-tile.green {
+  fill: var(--green);
+}
+.flat-tile.yellow {
+  fill: var(--yellow);
+}
+.flat-piece,
+.flat-over {
+  fill: var(--figure);
+  stroke: var(--figure-edge);
+  stroke-width: 1px;
+  stroke-opacity: 0.45;
+  pointer-events: none;
+}
+.flat-over {
+  fill-opacity: 0.55;
+}
+.flat-piece-edge,
+.flat-over-edge,
+.flat-piece-gone {
+  fill: none;
+  stroke: var(--figure-edge);
+  stroke-width: 2px;
+  stroke-linecap: square;
+  pointer-events: none;
+}
+.flat-over-edge {
+  stroke-dasharray: 5 4;
+}
+.flat-piece-gone {
+  stroke: var(--track);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+.flat-piece-name,
+.flat-piece-letter {
+  fill: var(--ink);
+  font-weight: 700;
+  pointer-events: none;
+}
+.flat-piece-letter {
+  fill: var(--paper-ink);
+}
+.flat-left {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3px;
+  pointer-events: none;
+}
 :focus-visible {
   outline: 3px solid var(--violet);
   outline-offset: 2px;

@@ -170,6 +170,21 @@ export async function viewStep(tab: Tab, step: number): Promise<void> {
   await quiet(tab);
 }
 
+/** The undo's chord on the widget's document, in a layout whose letter there is not Latin. */
+export async function undoKeys(tab: Tab): Promise<void> {
+  await (await widgetFrame(tab))
+    .locator("body")
+    .dispatchEvent("keydown", { key: "я", code: "KeyZ", ctrlKey: true });
+}
+
+/** Lays the widget's iframe at a width of CSS, as a narrower panel has it, and gives the one it had. */
+export const frameWidth = (tab: Tab, to: string): Promise<string> =>
+  tab.locator("#widget iframe").evaluate((el: { style: { width: string } }, to: string) => {
+    const was = el.style.width;
+    el.style.width = to;
+    return was;
+  }, to);
+
 /**
  * Waits for the widget's state at a version and gives it; what was made before it names a failure.
  * A page with the clock polls by `POLL`.

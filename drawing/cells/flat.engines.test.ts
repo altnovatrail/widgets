@@ -24,7 +24,16 @@ import {
   widgetFrame,
 } from "../../template/harness.ts";
 import type { Page } from "../../template/host.ts";
-import { bundleInEngines, click, laysSettings, POLL, playedIn, type Tab } from "../play.engines.ts";
+import {
+  bundleInEngines,
+  click,
+  frameWidth,
+  laysSettings,
+  POLL,
+  playedIn,
+  type Tab,
+  undoKeys,
+} from "../play.engines.ts";
 import { PANEL } from "./flat.fixture.ts";
 import { flatLayout } from "./flat.ts";
 import { targets } from "./flatGesture.ts";
@@ -45,16 +54,8 @@ bundleInEngines("cells", (on) => {
   const { open, parts, stateAt, status, call } = on;
   const sent = async (method: string) => (await sentBy(tab)).filter((m) => m.method === method);
   const tapOn = async (id: string) => click(tab, (await parts()).get(id));
-  const undo = async () =>
-    (await widgetFrame(tab))
-      .locator("body")
-      .dispatchEvent("keydown", { key: "я", code: "KeyZ", ctrlKey: true });
-  const width = (to: string) =>
-    tab.locator("#widget iframe").evaluate((el: { style: { width: string } }, to: string) => {
-      const was = el.style.width;
-      el.style.width = to;
-      return was;
-    }, to);
+  const undo = () => undoKeys(tab);
+  const width = (to: string) => frameWidth(tab, to);
   const key = () => named("positions-key.json").scene;
   const riddle = () => named("positions-riddle.json").scene;
 

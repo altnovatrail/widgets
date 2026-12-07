@@ -27,6 +27,7 @@ const pieces: Record<Language, Record<string, string>> = {
 const reasons: Record<Language, Record<string, string>> = {
   en: {
     hole: "Nothing lies on a hole.",
+    tile: "It covers a tile. Turn it and try again.",
     "no-cell": "There is no such cell on the sheet.",
     painted: "That cell is painted already.",
     wall: "A wall is in the way.",
@@ -64,6 +65,7 @@ const reasons: Record<Language, Record<string, string>> = {
   },
   ru: {
     hole: "На дырку ничего не ложится.",
+    tile: "Она накрывает плитку. Поверни её и попробуй ещё раз.",
     "no-cell": "Такой клетки на листе нет.",
     painted: "Эта клетка уже закрашена.",
     wall: "Мешает стенка.",
@@ -353,10 +355,31 @@ export function rowLetter(row: number): string {
   return letters[row] as string;
 }
 
+/** The form of a Russian noun a count takes: one, two to four, and five or more. */
+const counted = (n: number, one: string, few: string, many: string): string => {
+  const [tens, units] = [n % 100, n % 10];
+  if (units === 1 && tens !== 11) return one;
+  return units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? few : many;
+};
+
 const flat = {
   en: {
     empty: "empty",
     chosen: "chosen",
+    tile: (color: string) => `${color} tile`,
+    under: (letter: string) => (letter === "" ? "under a piece" : `under the piece ${letter}`),
+    piece: (letter: string, squares: number) =>
+      `${letter === "" ? "piece" : letter}, ${squares} ${squares === 1 ? "square" : "squares"}`,
+    turned: ["", "turned a quarter", "turned half round", "turned three quarters"],
+    over: "turned over",
+    laid: "on the board",
+    laidOn: (letter: string) => (letter === "" ? "laid over the hole" : `laid over ${letter}`),
+    pieces: (n: number, board: boolean) =>
+      `${n} ${n === 1 ? "piece" : "pieces"}${board ? " under it" : ", each drawn apart"}.`,
+    pieceHow: (turns: boolean) =>
+      `${turns ? "tap it again to turn it, " : ""}tap a cell to lay it there.`,
+    pieceFirst: "Tap a piece first.",
+    off: "The piece does not fit on the board there.",
     arrows: { up: "up", left: "left", right: "right", down: "down" },
     arrow: (n: number) => `arrow ${n}`,
     framed: (n: number, frame: number) => `arrow ${n} of frame ${frame}`,
@@ -367,8 +390,8 @@ const flat = {
     idle: "no arrow to play",
     finger: "Pip's finger",
     panel: (rows: number, cols: number) => `A sheet of ${rows} by ${cols} cells, seen from above.`,
-    keys: (writes: boolean) =>
-      `The arrow keys move among the parts a tap acts on; Enter or Space taps there${writes ? ", Escape lets the arrow chosen go" : ""}.`,
+    keys: (writes: boolean, lays = false) =>
+      `The arrow keys move among the parts a tap acts on; Enter or Space taps there${writes || lays ? `, Escape lets the ${[...(writes ? ["arrow"] : []), ...(lays ? ["piece"] : [])].join(" or the ")} chosen go` : ""}.`,
     picked: "tap an arrow of Pip's box to put it there.",
     first: "Tap an empty arrow of the strip first.",
     refused: "That tap is not allowed.",
@@ -385,6 +408,20 @@ const flat = {
   ru: {
     empty: "пусто",
     chosen: "выбрано",
+    tile: (color: string) => `${color} плитка`,
+    under: (letter: string) => (letter === "" ? "под фигурой" : `под фигурой ${letter}`),
+    piece: (letter: string, squares: number) =>
+      `${letter === "" ? "фигура" : letter}, ${squares} ${counted(squares, "клетка", "клетки", "клеток")}`,
+    turned: ["", "повёрнута на четверть", "повёрнута на пол-оборота", "повёрнута на три четверти"],
+    over: "перевёрнута",
+    laid: "на доске",
+    laidOn: (letter: string) => (letter === "" ? "наложена на дыру" : `наложена на ${letter}`),
+    pieces: (n: number, board: boolean) =>
+      `${n} ${counted(n, "фигура", "фигуры", "фигур")}${board ? " под ним" : ", каждая отдельно"}.`,
+    pieceHow: (turns: boolean) =>
+      `${turns ? "коснитесь её ещё раз, чтобы повернуть, " : ""}коснитесь клетки, чтобы положить её туда.`,
+    pieceFirst: "Сначала коснитесь фигуры.",
+    off: "Там фигура не помещается на доске.",
     arrows: { up: "вверх", left: "влево", right: "вправо", down: "вниз" },
     arrow: (n: number) => `стрелка ${n}`,
     framed: (n: number, frame: number) => `стрелка ${n} рамки ${frame}`,
@@ -396,8 +433,8 @@ const flat = {
     idle: "нет стрелки",
     finger: "Палец Пипа",
     panel: (rows: number, cols: number) => `Лист клеток ${rows} на ${cols}, вид сверху.`,
-    keys: (writes: boolean) =>
-      `Стрелки ведут по частям, которых можно коснуться; Enter или пробел касается там${writes ? ", Escape снимает выбор стрелки" : ""}.`,
+    keys: (writes: boolean, lays = false) =>
+      `Стрелки ведут по частям, которых можно коснуться; Enter или пробел касается там${writes || lays ? `, Escape снимает выбор ${[...(writes ? ["стрелки"] : []), ...(lays ? ["фигуры"] : [])].join(" или ")}` : ""}.`,
     picked: "коснитесь стрелки в коробке Пипа, чтобы поставить её сюда.",
     first: "Сначала коснитесь пустой стрелки полосы.",
     refused: "Так коснуться нельзя.",
@@ -418,18 +455,44 @@ export function flatWords(lang: Language): (typeof flat)[Language] {
   return flat[lang];
 }
 
+/** A colour of the sheet in words, as a tile's label says it. */
+export const colorName = (color: string, lang: Language): string => colors[lang][color] ?? color;
+
+/**
+ * What the flat panel is, for a screen reader: its sheet by its rows and columns, where it lays
+ * one, and how many pieces lie under it or, with no sheet, apart.
+ */
+export function flatPanelSaid(
+  sheet: { readonly rows: number; readonly cols: number } | null,
+  pieces: number,
+  lang: Language,
+): string {
+  const said = flat[lang];
+  return [
+    ...(sheet === null ? [] : [said.panel(sheet.rows, sheet.cols)]),
+    ...(pieces === 0 ? [] : [said.pieces(pieces, sheet !== null)]),
+  ].join(" ");
+}
+
+/** What a tap on the flat panel says where it plays no move. */
+export type TapSaid = "picked" | "first" | "piece" | "turned" | "piece-first" | "off";
+
 /**
  * What the flat panel says to a screen reader after a tap: of an arrow of the strip chosen, its
  * label and how to fill it; of an arrow of the box tapped with none chosen, what to tap first; of a
- * move the rules refuse, why — of the strip's next arrow in the panel's own words, of any other
- * move, as a step of the piece, in the words the table says it in —; nothing of a move taken or of
- * an arrow let go.
+ * piece chosen, its label and how to lay it, of a piece turned, how it lies now, of a cell tapped
+ * with no piece chosen, what to tap first, and of a piece that would pass the board's sides, that
+ * it does; of a move the rules refuse, why — of the strip's next arrow in the panel's own words,
+ * of any other move, as a step of the piece or a figure laid, in the words the table says it in —;
+ * nothing of a move taken or of an arrow let go. The label is that of the part spoken of, with
+ * its look where it is a piece; a piece that lies one way alone is not said to turn.
  */
 export function flatTapSaid(
-  tap: { readonly said?: "picked" | "first"; readonly move?: { readonly [name: string]: unknown } },
+  tap: { readonly said?: TapSaid; readonly move?: { readonly [name: string]: unknown } },
   label: string,
   refused: string | undefined,
   lang: Language,
+  turns = true,
 ): string {
   const said = flat[lang];
   if (refused !== undefined) {
@@ -439,6 +502,10 @@ export function flatTapSaid(
     return Object.hasOwn(why, refused) ? (why[refused] ?? said.refused) : said.refused;
   }
   if (tap.said === "picked") return `${label}: ${said.picked}`;
+  if (tap.said === "piece") return `${label}: ${said.pieceHow(turns)}`;
+  if (tap.said === "turned") return label;
+  if (tap.said === "piece-first") return said.pieceFirst;
+  if (tap.said === "off") return said.off;
   return tap.said === "first" ? said.first : "";
 }
 

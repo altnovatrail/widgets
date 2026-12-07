@@ -50,7 +50,11 @@ export const SAMPLE: readonly string[] = [
   "paths-key-shown.json",
   "paths-robot-frame-three-times.json",
   "perimeter-grid-56-d2-1.json",
+  "pieces-corner-tiles-rug.json",
+  "pieces-four-squares-own-shape.json",
   "pieces-hole.json",
+  "pieces-key.json",
+  "pieces-riddle.json",
   "pieces-robot-pair.json",
   "polyomino-grid-56-d3-4.json",
   "polyomino-grid-56-d4-1.json",
@@ -109,20 +113,22 @@ export const FLAT_ALONE: Laid = {
 };
 
 /**
- * What both drawings lay: the piece that steps, and of a sheet its size, its holes, its walls and
- * the doors of its rooms.
+ * What both drawings lay: the piece that steps and the figures of a polyomino, and of a sheet its
+ * size, its holes, its walls, the doors of its rooms and its cells' marks — of which the flat panel
+ * lays the paint alone, a tile.
  */
 const BOTH: Laid = {
-  operations: ["step"],
-  members: ["rows", "cols", "holes", "walls", "doors"],
+  operations: ["step", "polyomino"],
+  members: ["rows", "cols", "holes", "walls", "doors", "marks"],
 };
 
 /**
- * The operations an option of a scene seen flat may set for the flat panel to lay it, a row under
- * the sheet: an option of another operation, or one that shows a sheet, no drawing lays yet, and
- * the table lays no option at all.
+ * The operations an option of a scene seen flat may set for the flat panel to lay it — a strip, a
+ * row under the sheet, or a polyomino of one shape, a piece in its slot —, every option of a scene
+ * the same one and nothing else: an option of another operation, or one that shows a sheet, no
+ * drawing lays yet, and the table lays no option at all.
  */
-export const FLAT_OPTIONS: readonly string[] = ["strip"];
+export const FLAT_OPTIONS: readonly string[] = ["strip", "polyomino"];
 
 /**
  * The moves the drawing plays by a tap that have no handle yet, by the member that names each: an
@@ -131,6 +137,9 @@ export const FLAT_OPTIONS: readonly string[] = ["strip"];
  * its handle.
  */
 export const UNHANDLED: readonly string[] = [];
+
+/** The operations whose move a tap on a cell of the flat panel makes before a piece's lay. */
+const CELL_TAPS: readonly string[] = ["choose", "step"];
 
 /** Whether a scene is seen flat, and so lies on the flat panel. */
 export const isFlat = (scene: unknown): boolean => members(scene).view === "flat";
@@ -156,17 +165,43 @@ const optionsOf = (
     ? undefined
     : (Array.isArray(scene.options) ? scene.options : []).map(members);
 
-/** Whether the flat panel lays every option: each sets operations it lays a row of, and no sheet. */
-const optionsLaid = (options: readonly Record<string, unknown>[]): boolean =>
-  options.length > 0 &&
-  options.every((option) => {
+/** The one operation every option sets and nothing else, with no sheet; none where they differ. */
+function optionsSet(options: readonly Record<string, unknown>[]): string | undefined {
+  const sets = options.map((option) => {
     const set = Object.keys(members(option.operations));
-    return (
-      option.sheet === undefined &&
-      set.length > 0 &&
-      set.every((name) => FLAT_OPTIONS.includes(name))
-    );
+    return option.sheet === undefined && set.length === 1 ? set[0] : undefined;
   });
+  return sets.every((name) => name === sets[0]) ? sets[0] : undefined;
+}
+
+/** Whether an option's polyomino gives one shape, a piece. */
+const onePiece = (option: Record<string, unknown>): boolean => {
+  const { shapes } = members(members(option.operations).polyomino);
+  return Array.isArray(shapes) && shapes.length === 1;
+};
+
+/**
+ * Whether the flat panel lays every option: each sets a strip, a row; or each gives the polyomino
+ * one shape, a piece, beside a scene that allows nothing of its own but a piece laid over, whose
+ * own pieces the panel would lay in their place.
+ */
+function optionsLaid(
+  options: readonly Record<string, unknown>[],
+  operations: readonly string[],
+): boolean {
+  const set = optionsSet(options);
+  if (set === undefined || !FLAT_OPTIONS.includes(set)) return false;
+  return (
+    set !== "polyomino" ||
+    (options.every(onePiece) && operations.every((name) => name === "lay_on"))
+  );
+}
+
+/** Whether every mark of a cell is paint alone, a tile: the flat panel writes no number in one. */
+const painted = (marks: unknown): boolean =>
+  Object.values(members(marks)).every((mark) =>
+    Object.keys(members(mark)).every((name) => name === "color"),
+  );
 
 /**
  * Whether every move the vector's scene takes has its handle: no operation it allows and no tap on
@@ -204,7 +239,10 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
     return (
       operations.every((name) => laid("operations", name)) &&
       named.every((name) => laid("members", name)) &&
-      (options === undefined || optionsLaid(options))
+      painted(sheet.marks) &&
+      // A cell's tap is one move: beside a choice or a step it lays no piece.
+      !(operations.includes("polyomino") && operations.some((name) => CELL_TAPS.includes(name))) &&
+      (options === undefined || optionsLaid(options, operations))
     );
   }
   return (

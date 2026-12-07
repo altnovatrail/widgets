@@ -162,8 +162,9 @@ export function joined(earlier: FlatShowing, showing: FlatShowing): FlatShowing 
 
 /**
  * The parts a move acts on, on the flat panel: the cell chosen or stepped to, ▶ for the strip's
- * next arrow, for an arrow put its place on the strip and the arrow of Pip's box, and the row of
- * the option tapped; a count from an end acts on no part.
+ * next arrow, for an arrow put its place on the strip and the arrow of Pip's box, the row of the
+ * option tapped, and the cells a figure is laid on or the cell it is lifted from; a count from an
+ * end acts on no part.
  */
 export function moveParts(scene: Scene, move: Move): readonly string[] {
   const [name] = Object.keys(move);
@@ -178,8 +179,12 @@ export function moveParts(scene: Scene, move: Move): readonly string[] {
       ? [arrowPart(fill.at), boxArrowPart(arrow)]
       : [];
   }
-  const cell = [inner.cell, inner.to].find((value): value is string => typeof value === "string");
-  return cell !== undefined && cellAt(scene.sheet, cell) !== undefined ? [cell] : [];
+  const onSheet = (cell: unknown): cell is string =>
+    typeof cell === "string" && cellAt(scene.sheet, cell) !== undefined;
+  const laid = (inner.lay as { readonly cells?: unknown } | undefined)?.cells;
+  if (Array.isArray(laid)) return laid.filter(onSheet);
+  const lifted = (inner.lift as { readonly cell?: unknown } | undefined)?.cell;
+  return [inner.cell, inner.to, lifted].filter(onSheet).slice(0, 1);
 }
 
 /**

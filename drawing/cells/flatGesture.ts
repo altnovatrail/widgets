@@ -3,31 +3,38 @@
 // chooses it, where the scene plays choose, and on the cell chosen lets it go, as the rules have
 // it. Where the scene steps a piece and plays no choose, a tap on a cell is the piece's step there,
 // and the rules say why where it cannot go. A tap on the row of an option chooses the option, and
-// on the one chosen lets it go. On a strip to fill, a tap on an arrow the learner writes chooses that arrow, and on the one
-// chosen lets it go; a tap on an arrow of Pip's box then puts that arrow there, the move fill, and
-// with no arrow chosen plays nothing and says what to tap first. A tap on ▶ does the next arrow,
-// and where it has none the rules say why. A cell no move acts on, an arrow the scene gives and a
-// frame take no tap: they are the pen's to mark. The arrows of the keyboard move a cursor along the
-// targets, in order, and Enter or Space taps there. The marks round the arrow chosen and the
-// cursor's part are worked out here too.
+// on the one chosen lets it go. On a strip to fill, a tap on an arrow the learner writes chooses
+// that arrow, and on the one chosen lets it go; a tap on an arrow of Pip's box then puts that arrow
+// there, the move fill, and with no arrow chosen plays nothing and says what to tap first. A tap on
+// ▶ does the next arrow, and where it has none the rules say why. On a board of pieces a tap on a
+// piece chooses it, on the one chosen turns it, and a tap on a cell lays it there or lifts the
+// figure that covers the cell, as flatPieces.ts reads them. A cell no move acts on, an arrow the
+// scene gives and a frame take no tap: they are the pen's to mark. The arrows of the keyboard move
+// a cursor along the targets, in order, and Enter or Space taps there. The marks round the arrow or
+// the piece chosen and the cursor's part are worked out here too.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import { OPTION, optionPart } from "../../kinds/cells/options.js";
 import type { Direction } from "../../kinds/cells/path.js";
-import { cellName } from "../../kinds/cells/sheet.js";
+import { cellName, type State } from "../../kinds/cells/sheet.js";
 import type { Box, Point } from "../frame.js";
 import type { Mark } from "../solver.js";
 import { type FlatLayout, RING } from "./flat.js";
 import { stepOf } from "./flatFigure.js";
+import { chosenRing, type Held, type PiecesAt, pieceTapped, placeTapped } from "./flatPieces.js";
 import { arrowPart, boxArrowPart, PLAY_PART, stripOf } from "./flatStrip.js";
+import type { TapSaid } from "./text.js";
 
 /**
  * What a tap lands on, by its part: a cell that holds a thing, a cell the piece may step to, an
- * arrow of the strip the learner writes, by its item's place from 1, ▶, an arrow of Pip's box, or
- * the row of an option, by the option's ID.
+ * arrow of the strip the learner writes, by its item's place from 1, ▶, an arrow of Pip's box, the
+ * row of an option, by the option's ID, a cell of a board that pieces are laid on, by its index, or
+ * a piece, by its place among the pieces.
  */
 export type Target = { readonly id: string; readonly box: Box } & (
   | { readonly cell: string }
   | { readonly step: string }
+  | { readonly place: number }
+  | { readonly piece: number }
   | { readonly option: string }
   | { readonly arrow: number }
   | { readonly play: true }
@@ -37,8 +44,9 @@ export type Target = { readonly id: string; readonly box: Box } & (
 /**
  * What a tap may land on, in the keys' order, which is the order they lie in: the cells that hold
  * a thing, in reading order, where the scene plays choose, or, where it steps a piece and plays no
- * choose, every cell but a hole; then, where it plays a strip, the arrows the learner writes, ▶,
- * and the arrows of Pip's box, ▶ never on a strip only shown; then the rows of the options.
+ * choose, every cell but a hole, as where pieces are laid on it; then, where it plays a strip, the
+ * arrows the learner writes, ▶, and the arrows of Pip's box, ▶ never on a strip only shown; then
+ * the rows of the options; then the pieces, each by its slot and its letter.
  */
 export function targets(scene: Scene, l: FlatLayout): readonly Target[] {
   const { sheet } = scene;
@@ -57,10 +65,23 @@ export function targets(scene: Scene, l: FlatLayout): readonly Target[] {
           const step = cellName(sheet, at);
           return sheet.holes.has(at) ? [] : [{ id: step, box, step }];
         });
-  const rows = (l.options?.rows ?? []).map(
-    (row): Target => ({ id: optionPart(row.id), box: row.box, option: row.id }),
-  );
-  const cells = [...chosen, ...stepped];
+  // A cell's tap on a board of pieces lays the piece chosen or lifts a figure, where no other move
+  // of the scene takes it.
+  const places =
+    l.pieces?.lays === true && chosen.length + stepped.length === 0
+      ? l.cells.flatMap((box, place): Target[] =>
+          sheet.holes.has(place) ? [] : [{ id: cellName(sheet, place), box, place }],
+        )
+      : [];
+  const rows = [
+    ...(l.options?.rows ?? []).map(
+      (row): Target => ({ id: optionPart(row.id), box: row.box, option: row.id }),
+    ),
+    ...(l.pieces?.slots ?? []).map(
+      ({ piece, box }, at): Target => ({ id: piece.part, box, piece: at }),
+    ),
+  ];
+  const cells = [...chosen, ...stepped, ...places];
   const options = stripOf(scene);
   const laid = l.strip;
   if (options === undefined || laid === null) return [...cells, ...rows];
@@ -89,20 +110,32 @@ export function hit(scene: Scene, l: FlatLayout, p: Point): Target | undefined {
 
 /**
  * What a tap does: the move it plays, if any, the arrow of the strip left chosen after it, by its
- * place, and, where the tap plays nothing, what the panel says — that an arrow is chosen, or that
- * one has to be chosen first.
+ * place, and, where the tap plays nothing, what the panel says — that an arrow or a piece is
+ * chosen, that one has to be chosen first, how a piece is turned, or that it passes the board —;
+ * of a tap of the pieces, what the panel holds of them after it, and the part it speaks of.
  */
 export interface Tap {
   readonly move?: Move;
   readonly arrow: number | null;
-  readonly said?: "picked" | "first";
+  readonly said?: TapSaid;
+  readonly held?: Held;
+  readonly about?: string;
 }
 
 /**
  * What a tap on a target does, with an arrow of the strip chosen, by its place, or none. A move
- * lets the arrow chosen go, a cell's as the strip's, as every new state does.
+ * lets the arrow chosen go, a cell's as the strip's, as every new state does. A tap on a piece or
+ * on a cell of its board is read by the scene, the state and what the panel holds of the pieces,
+ * and does nothing where they are not given.
  */
-export function tapOn(target: Target, arrow: number | null): Tap {
+export function tapOn(target: Target, arrow: number | null, at?: PiecesAt): Tap {
+  if ("piece" in target || "place" in target) {
+    if (at === undefined) return { arrow };
+    return {
+      ...("piece" in target ? pieceTapped(at, target.piece) : placeTapped(at, target.place)),
+      arrow,
+    };
+  }
   if ("cell" in target) return { move: { choose: { cell: target.cell } }, arrow: null };
   if ("step" in target) return { move: { step: { to: target.step } }, arrow: null };
   if ("option" in target) return { move: { [OPTION]: target.option }, arrow: null };
@@ -114,6 +147,20 @@ export function tapOn(target: Target, arrow: number | null): Tap {
   return { move: { strip: { fill: { at: arrow, arrow: target.boxed } } }, arrow: null };
 }
 
+/** What the panel holds while a tap is read: the state, and of the pieces what no state keeps. */
+export interface Holding {
+  readonly state: State;
+  readonly held: Held;
+}
+
+/** What a tap of the pieces is read by on a layout, where it lays pieces and the holding is given. */
+export const piecesAt = (
+  scene: Scene,
+  l: FlatLayout,
+  holding: Holding | undefined,
+): PiecesAt | undefined =>
+  l.pieces === null || holding === undefined ? undefined : { scene, laid: l.pieces, ...holding };
+
 /** The tap of a touch pressed at one point of the stage and lifted at another; none off a target. */
 export function tap(
   scene: Scene,
@@ -121,10 +168,11 @@ export function tap(
   from: Point,
   to: Point,
   arrow: number | null,
+  holding?: Holding,
 ): Tap | undefined {
   const target = hit(scene, l, to);
   return target !== undefined && hit(scene, l, from)?.id === target.id
-    ? tapOn(target, arrow)
+    ? tapOn(target, arrow, piecesAt(scene, l, holding))
     : undefined;
 }
 
@@ -133,11 +181,16 @@ export const MARK = { out: 2, r: 8 } as const;
 
 /**
  * The marks the panel lays over its parts, the last over the others: the arrow of the strip
- * chosen, and the part the keys' cursor stands on.
+ * chosen, the piece chosen, by its part, and the part the keys' cursor stands on.
  */
-export function flatMarks(arrow: number | null, cursor: string | undefined): readonly Mark[] {
+export function flatMarks(
+  arrow: number | null,
+  cursor: string | undefined,
+  piece?: string,
+): readonly Mark[] {
   return [
     ...(arrow === null ? [] : [{ id: arrowPart(arrow), kind: "picked" }]),
+    ...(piece === undefined ? [] : [{ id: piece, kind: "picked" }]),
     ...(cursor === undefined ? [] : [{ id: cursor, kind: "cursor" }]),
   ];
 }
@@ -146,9 +199,13 @@ export function flatMarks(arrow: number | null, cursor: string | undefined): rea
  * The box of a mark on a part of the panel. The arrow chosen is ringed inside its cell, as the cell
  * chosen is, so that the cursor round the same arrow stands clear of it; the cursor stands a step
  * out of the part's box, and never past the panel's sides, so that one on a part at the edge is not
- * cut.
+ * cut. A piece is marked round its slot and its letter, the tap's target, not round its squares,
+ * which a turn moves: the piece chosen is ringed as an option chosen is.
  */
-export function markBox(mark: Mark, box: Box, l: FlatLayout): Box & { readonly r: number } {
+export function markBox(mark: Mark, part: Box, l: FlatLayout): Box & { readonly r: number } {
+  const slot = l.pieces?.slots.find(({ piece }) => piece.part === mark.id)?.box;
+  if (mark.kind === "picked" && slot !== undefined) return chosenRing(slot);
+  const box = slot ?? part;
   if (mark.kind === "picked") {
     return {
       x: box.x + RING.inset,

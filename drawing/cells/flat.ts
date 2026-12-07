@@ -2,13 +2,14 @@
 // DOM from the scene and the width alone: the sheet from straight above at the panel's top, its
 // cells square on a hairline grid with no names of rows or columns, a thing in each cell that
 // holds one, a band on each side a wall stands on; under it the strip of arrows with ▶ and Pip's
-// box, where the scene plays a strip, and the strips of a task's options, one under another. A
-// cell's side follows the sheet and the width; no state moves a part but a walker, so a mark keeps
-// its place and the panel its height. What a state lays over it — the arrows put, the walkers, a
-// count's numbers, the ring of the cell or of the option chosen — and every part with its box and
-// label are worked out here too; the strip's own in flatStrip.ts, the options' in flatOptions.ts,
-// a walker's in flatFigure.ts, a wall's in flatWalls.ts, a count's in flatCount.ts, a thing's in
-// flatThings.ts.
+// box, where the scene plays a strip, and the strips of a task's options, one under another; a
+// cell the scene paints is a tile, and under a board of pieces the pieces lie apart, each in its
+// slot. A cell's side follows the sheet and the width; no state moves a part but a walker, so a
+// mark keeps its place and the panel its height. What a state lays over it — the arrows put, the
+// walkers, the figures laid, a count's numbers, the ring of the cell or of the option chosen — and
+// every part with its box and label are worked out here too; the strip's own in flatStrip.ts, the
+// options' in flatOptions.ts, a walker's in flatFigure.ts, a wall's in flatWalls.ts, a count's in
+// flatCount.ts, a thing's in flatThings.ts, a piece's in flatPieces.ts.
 import { chosenOf } from "../../kinds/cells/choose.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { cellName, type State } from "../../kinds/cells/sheet.js";
@@ -29,6 +30,21 @@ import {
   optionsStamps,
 } from "./flatOptions.js";
 import {
+  boardLaid,
+  coveredBy,
+  HELD_NONE,
+  type Held,
+  PIECE_SIZES,
+  type PiecesLaid,
+  piecesFigures,
+  piecesLayout,
+  piecesOf,
+  piecesParts,
+  piecesRoom,
+  piecesShown,
+  span,
+} from "./flatPieces.js";
+import {
   type StripLaid,
   stripAt,
   stripFigures,
@@ -40,7 +56,7 @@ import {
 } from "./flatStrip.js";
 import { laidThings, type Stamp, thingSide, thingStamps } from "./flatThings.js";
 import { wallFigures } from "./flatWalls.js";
-import { flatThingName, flatWords, type Language, text } from "./text.js";
+import { colorName, flatThingName, flatWords, type Language, text } from "./text.js";
 
 /** The sizes of the flat panel in CSS px, on one device. */
 export interface FlatSizes {
@@ -90,13 +106,30 @@ const toFill = (scene: Scene): boolean => scene.operations.some(({ op }) => op.n
 /**
  * The side of a cell of a scene's sheet on a panel of a width: as large as the columns leave
  * between the panel's edges, a multiple of the step, at most the device's — a square to fill its
- * larger one; on a sheet too wide for a cell of one step, whatever whole pixels are left.
+ * larger one, a board with pieces its smaller one, at which the pieces are drawn too, so that the
+ * slot of the longest of them fits the set's room —; on a sheet too wide for a cell of one step,
+ * whatever whole pixels are left.
  */
-export function cellSide(scene: Scene, width: number): number {
-  const s = FLAT_SIZES[device(width)];
-  const fits = (width - 2 * s.edge) / scene.sheet.cols;
-  const side = Math.min(toFill(scene) ? s.fill : s.cell, Math.floor(fits / STEP) * STEP);
+export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)): number {
+  const on = device(width);
+  const s = FLAT_SIZES[on];
+  const sheet = boardLaid(scene, pieces) ? (width - 2 * s.edge) / scene.sheet.cols : width;
+  const slots =
+    pieces === undefined ? width : piecesRoom(width, on) / Math.max(1, ...pieces.pieces.map(span));
+  const fits = Math.min(sheet, slots);
+  const most = toFill(scene) ? s.fill : pieces === undefined ? s.cell : PIECE_SIZES[on].cell;
+  const side = Math.min(most, Math.floor(fits / STEP) * STEP);
   return side >= STEP ? side : Math.max(1, Math.floor(fits));
+}
+
+/** The square of each cell the scene paints, a tile of its colour. */
+function tileFigures(scene: Scene, cells: readonly Box[]): readonly Drawn[] {
+  return [...scene.sheet.marks].flatMap(([cell, mark]) => {
+    const box = cells[cell];
+    return box === undefined || mark.color === undefined
+      ? []
+      : [rect(`flat-tile ${mark.color}`, box.x, box.y, box.width, box.height)];
+  });
 }
 
 export interface FlatLayout {
@@ -106,18 +139,20 @@ export interface FlatLayout {
   /** A cell's side, and the side a thing is drawn at in it. */
   readonly side: number;
   readonly thing: number;
-  /** The sheet, at the panel's top. */
+  /** The sheet, at the panel's top; of no size where the panel lays pieces with no board. */
   readonly sheet: Box;
-  /** Each cell's square, by the cell's index, a hole's too. */
+  /** Each cell's square, by the cell's index, a hole's too; none where the panel lays no board. */
   readonly cells: readonly Box[];
   /** The strip under the sheet, where the scene plays one. */
   readonly strip: StripLaid | null;
   /** The rows of the options' strips under them, where every option of the scene sets a strip. */
   readonly options: OptionsLaid | null;
+  /** The pieces under them all, where the scene has pieces. */
+  readonly pieces: PiecesLaid | null;
   /**
-   * What the panel draws that no state changes, back to front: each cell's square but a hole's, the
-   * walls' bands, the frames of the strip's arrows, the hairlines of Pip's box and the frames of
-   * the options' arrows.
+   * What the panel draws that no state changes, back to front: each cell's square but a hole's, a
+   * tile's over it, the walls' bands, the frames of the strip's arrows, the hairlines of Pip's box,
+   * the frames of the options' arrows and the pieces' letters.
    */
   readonly figures: readonly Drawn[];
   /** The things in their cells, the arrows the scene gives and the options' letters, over them. */
@@ -128,8 +163,12 @@ export interface FlatLayout {
 export function flatLayout(scene: Scene, width: number): FlatLayout {
   const on = device(width);
   const s = FLAT_SIZES[on];
-  const { rows, cols, holes } = scene.sheet;
-  const side = cellSide(scene, width);
+  const { holes } = scene.sheet;
+  const set = piecesOf(scene);
+  // Pieces with no board lie at the panel's top, where the sheet would.
+  const board = boardLaid(scene, set);
+  const [rows, cols] = board ? [scene.sheet.rows, scene.sheet.cols] : [0, 0];
+  const side = cellSide(scene, width, set);
   const thing = thingSide(side);
   const sheet: Box = {
     x: Math.floor((width - cols * side) / 2),
@@ -164,21 +203,29 @@ export function flatLayout(scene: Scene, width: number): FlatLayout {
   // Pip's box keeps its own room under it; the sheet, a strip with no box and the options' rows
   // take the panel's.
   const plain = strip?.box?.bottom ?? (strip?.bottom ?? under) + s.bottom;
+  const rowed = told === undefined ? plain : told.laid.bottom + s.bottom;
+  const laid =
+    set === undefined
+      ? null
+      : piecesLayout(set, width, board ? rowed - s.bottom + s.gap : s.top, side, on);
   return {
     device: on,
     width,
-    height: told === undefined ? plain : told.laid.bottom + s.bottom,
+    height: laid === null ? rowed : laid.bottom + s.bottom,
     side,
     thing,
     sheet,
     cells,
     strip,
     options: told?.laid ?? null,
+    pieces: laid,
     figures: [
       ...ground,
+      ...tileFigures(scene, cells),
       ...wallFigures(scene.sheet, cells, sheet),
       ...(played === undefined ? [] : stripFigures(played.options, played.strip)),
       ...(told === undefined ? [] : optionsFigures(told.offered, told.laid)),
+      ...(laid === null ? [] : piecesFigures(laid)),
     ],
     stamps: [
       ...thingStamps(scene.sheet, cells, thing),
@@ -200,12 +247,23 @@ function stripOn(scene: Scene, state: State, l: FlatLayout) {
 export interface FlatShown {
   /** The arrows put on the strip, ▶ and the walkers. */
   readonly stamps: readonly Stamp[];
-  /** The ring of the option chosen, a count's numbers and the ring of the cell chosen. */
+  /**
+   * The ring of the option chosen, the pieces in their slots and on the board, a count's numbers
+   * and the ring of the cell chosen.
+   */
   readonly figures: readonly Drawn[];
 }
 
-/** What a state of a scene lays over its panel. */
-export function flatShown(scene: Scene, state: State, l: FlatLayout): FlatShown {
+/**
+ * What a state of a scene lays over its panel, with what the panel holds of the pieces: the piece
+ * chosen and how each lies in its slot.
+ */
+export function flatShown(
+  scene: Scene,
+  state: State,
+  l: FlatLayout,
+  held: Held = HELD_NONE,
+): FlatShown {
   const { sheet } = scene;
   const strip = stripOn(scene, state, l);
   const chosen = l.cells[chosenOf(sheet, state) ?? -1];
@@ -216,6 +274,7 @@ export function flatShown(scene: Scene, state: State, l: FlatLayout): FlatShown 
     ],
     figures: [
       ...(l.options === null ? [] : optionsShown(chosenRow(scene, state), l.options)),
+      ...(l.pieces === null ? [] : piecesShown(scene, state, l.pieces, l.cells, held)),
       ...countFigures(countedAt(sheet, state), l.cells, FLAT_SIZES[l.device].number),
       ...(chosen === undefined
         ? []
@@ -235,15 +294,17 @@ export function flatShown(scene: Scene, state: State, l: FlatLayout): FlatShown 
 
 /**
  * Every part of the panel in its order, with its box, its label in the interface language and what
- * it shows of the state: each cell by its name, its label what it holds — a thing's name, "empty",
- * "hole" —, its look that it is chosen and its number in a count; each thing by the part a key
- * names, its box its cell's; then the strip's parts, the options' rows and the walkers.
+ * it shows of the state: each cell by its name, its label what it holds — a thing's name, a tile of
+ * its colour, "empty", "hole" —, its look that it is chosen, its number in a count and the piece
+ * that covers it; each thing by the part a key names, its box its cell's; then the strip's parts,
+ * the options' rows, the walkers and the pieces, as the panel holds them.
  */
 export function flatParts(
   scene: Scene,
   state: State,
   l: FlatLayout,
   lang: Language,
+  held: Held = HELD_NONE,
 ): readonly StagePart[] {
   const { sheet } = scene;
   const w = flatWords(lang);
@@ -252,16 +313,22 @@ export function flatParts(
   const holds = (cell: number): string => {
     if (sheet.holes.has(cell)) return text(lang).hole;
     const thing = sheet.things?.get(sheet.holds?.get(cell) ?? "");
-    return thing === undefined ? w.empty : flatThingName(thing, lang);
+    if (thing !== undefined) return flatThingName(thing, lang);
+    const color = sheet.marks.get(cell)?.color;
+    return color === undefined ? w.empty : w.tile(colorName(color, lang));
   };
+  const covered = coveredBy(scene, state, l.pieces);
   const cells = l.cells.map((box, i): StagePart => {
     const n = counted.get(i);
+    const under = covered.get(i);
     return {
       id: cellName(sheet, i),
       label: holds(i),
-      look: [...(i === chosen ? [w.chosen] : []), ...(n === undefined ? [] : [String(n)])].join(
-        ", ",
-      ),
+      look: [
+        ...(i === chosen ? [w.chosen] : []),
+        ...(n === undefined ? [] : [String(n)]),
+        ...(under === undefined ? [] : [w.under(under)]),
+      ].join(", "),
       box,
     };
   });
@@ -284,5 +351,6 @@ export function flatParts(
       ? []
       : optionsParts(offered, l.options, chosenRow(scene, state), lang)),
     ...walkerParts(sheet, walkersOf(scene, state), l.cells, l.thing, lang),
+    ...(l.pieces === null ? [] : piecesParts(scene, state, l.pieces, lang, held)),
   ];
 }

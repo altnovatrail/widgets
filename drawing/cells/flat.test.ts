@@ -68,6 +68,23 @@ describe("a cell's side", () => {
     expect(cellSide(bare(1, 12), PANEL)).toBe(16);
   });
 
+  test("is 32 on a phone's panel and 48 at the test host's width on a board of pieces", () => {
+    for (const [file, width, height] of [
+      ["pieces-key", 4, 3],
+      ["pieces-riddle", 3, 3],
+      ["pieces-garden-path-hole", 5, 3],
+    ] as const) {
+      const [phone, wide] = [flatLayout(flat(file), PANEL), flatLayout(flat(file), PAGE_WIDTH)];
+      expect([phone.side, phone.sheet.width, phone.sheet.height]).toEqual([
+        32,
+        32 * width,
+        32 * height,
+      ]);
+      expect(wide.side).toBe(48);
+      expect(cellSide(flat(file), PANEL)).toBe(32);
+    }
+  });
+
   test("is whatever whole pixels are left on a panel too narrow for a step", () => {
     expect(cellSide(bare(1, 26), 200)).toBe(7);
     expect(cellSide(bare(1, 26), 20)).toBe(1);
@@ -84,6 +101,39 @@ describe("the sheet", () => {
     const ground = l.figures.filter((f) => f.look === "flat-cell");
     expect(ground).toHaveLength(12);
     expect(ground[5]).toMatchObject({ el: "rect", x: 109, y: 46, width: 40, height: 40 });
+  });
+
+  test("paints a tile over the square of each cell the scene paints, and none on the hole", () => {
+    const l = flatLayout(flat("pieces-key"), PANEL);
+    const tiles = l.figures.filter((f) => f.look.startsWith("flat-tile"));
+    expect(tiles.map((f) => f.look)).toEqual(Array.from({ length: 8 }, () => "flat-tile yellow"));
+    // A1 to A4, B1, B3, B4 and C1: the hole B2, C2, C3 and C4 stays bare.
+    expect(tiles.map((f) => (f.el === "rect" ? [f.x, f.y] : []))).toEqual(
+      [0, 1, 2, 3, 4, 6, 7, 8].map((i) => [l.cells[i]?.x, l.cells[i]?.y]),
+    );
+    expect(l.figures.filter((f) => f.look === "flat-cell")).toHaveLength(12);
+    const riddle = flatLayout(flat("pieces-riddle"), PANEL);
+    expect(riddle.figures.filter((f) => f.look === "flat-tile blue")).toHaveLength(6);
+    // A mark that is a number alone paints nothing.
+    const numbered = read({
+      sheet: { rows: 1, cols: 2, marks: { A1: { number: 3 } } },
+      view: "flat",
+      operations: {},
+    });
+    expect(
+      flatLayout(numbered, PANEL).figures.filter((f) => f.look.startsWith("flat-tile")),
+    ).toEqual([]);
+  });
+
+  test("ends the panel under the pieces, whatever the state", () => {
+    const key = flat("pieces-key");
+    for (const width of [PANEL, PAGE_WIDTH]) {
+      const l = flatLayout(key, width);
+      expect(l.pieces?.slots).toHaveLength(4);
+      expect(l.height).toBe((l.pieces?.bottom ?? 0) + FLAT_SIZES[l.device].bottom);
+      expect(l.pieces?.slots[0]?.box.y).toBe(l.sheet.y + l.sheet.height + FLAT_SIZES[l.device].gap);
+    }
+    expect(flatLayout(flat("positions-key"), PANEL).pieces).toBeNull();
   });
 
   test("does not move when the strip appears under it", () => {
@@ -384,7 +434,8 @@ describe("every scene vector seen flat", () => {
           expect(within(stamp.box, panel), `${file} at ${width}`).toBe(true);
           expect(stamp.figures.length).toBeGreaterThan(0);
         }
-        expect(l.side, file).toBeGreaterThanOrEqual(40);
+        // A board of pieces has the smaller cells its brief measures.
+        expect(l.side, file).toBeGreaterThanOrEqual(l.pieces === null ? 40 : 32);
       }
     }
   });

@@ -3,6 +3,7 @@
 // other place, with Playwright's clock and without it; and the plays of the vectors, split into
 // shares, as every kind's are in `drawing/play.engines.ts`.
 import { expect } from "vitest";
+import { cells as kind } from "../../kinds/cells/index.ts";
 import { OPTION, optionPart } from "../../kinds/cells/options.ts";
 import type { Direction } from "../../kinds/cells/path.ts";
 import {
@@ -23,15 +24,18 @@ import {
   namedIn,
   open,
   type Played,
+  POLL,
   playable,
   playShare as playShareOf,
   sharesBeside,
   stood,
   type Tab,
 } from "../play.engines.ts";
+import { layTaps, piecesOf, turnSaid } from "./flatPieces.ts";
 import { arrowPart, boxArrowPart, PLAY_PART } from "./flatStrip.ts";
 import { isDrawn, isFlat, SAMPLE } from "./sample.ts";
 import { TAB, tabsShown, type Vec2 } from "./table.ts";
+import { flatWords } from "./text.ts";
 
 export type Part = { id: string; label: string; box: Box; changed: number };
 type Move = Record<string, Record<string, unknown>>;
@@ -88,6 +92,49 @@ function walk(cells: readonly string[]): string[] {
 
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+/** What the flat panel last said, the line a screen reader hears. */
+export const saidBy = async (page: Tab): Promise<string> =>
+  (await (await widgetFrame(page)).locator(".status").textContent()) ?? "";
+
+/**
+ * A figure laid on the flat panel as the learner lays it, from a state with no piece chosen: its
+ * piece tapped to choose it, tapped again until it lies in its slot the way the figure lies, as the
+ * panel says of it after each tap, and then the cell of the figure's first square in reading order.
+ */
+export async function layByTaps(
+  page: Tab,
+  scene: unknown,
+  cells: readonly string[],
+): Promise<void> {
+  const read = kind.read(scene);
+  const taps = read.ok ? layTaps(read.scene, cells) : undefined;
+  const piece =
+    read.ok && taps !== undefined ? piecesOf(read.scene)?.pieces[taps.piece] : undefined;
+  if (taps === undefined || piece === undefined) throw new Error(`no piece lies on ${cells}`);
+  const w = flatWords("en");
+  const chosen = [w.piece(piece.letter, cells.length), w.chosen].join(", ");
+  const wanted = [chosen, ...turnSaid(piece, taps.way, "en")].join(", ");
+  // What the panel says of the piece: its label and its look, before what to do with it.
+  const lies = async () => (await saidBy(page)).split(":")[0];
+  // A tap on the piece chooses it, and on the piece chosen turns it; the panel says how it lies.
+  const tapped = async (before: string | undefined): Promise<string | undefined> => {
+    await click(page, (await partsOf(page)).get(taps.part));
+    await expect
+      .poll(async () => {
+        const now = await lies();
+        return now?.startsWith(chosen) === true && now !== before;
+      }, POLL)
+      .toBe(true);
+    // The part's box follows the turn, and the next tap aims at it.
+    await settled(page);
+    return lies();
+  };
+  let now = await tapped(undefined);
+  for (let turn = 1; now !== wanted && turn < piece.ways.length; turn += 1) now = await tapped(now);
+  expect(now, `${taps.part} to lie on ${cells}`).toBe(wanted);
+  await click(page, (await partsOf(page)).get(taps.cell));
+}
+
 /**
  * The lines whose tabs the widget draws, by its own rule from the boxes of the lines' parts it
  * reports, which stand where each tab stands, drawn or left out: along each edge, the vertical
@@ -120,10 +167,10 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * laid by a drag through each of its cells, and lifted by a tap on one, or a rectangle dragged from
  * one corner to the other, a rectangle of one cell out to a cell beside and back; and on the flat
  * panel a cell that holds a thing tapped to choose it, the cell the piece steps to, the row of an
- * option, ▶ tapped for the strip's next arrow, and an empty arrow of the strip tapped and then an
- * arrow of Pip's box to put it there. A count from an
- * end no gesture makes — a lesson's fork plays it by its option, the tutor by its handle —, so it
- * is the handle's call.
+ * option, ▶ tapped for the strip's next arrow, an empty arrow of the strip tapped and then an
+ * arrow of Pip's box to put it there, and a figure laid by taps on its piece and on a cell, and
+ * lifted by a tap on one of its cells. A count from an end no gesture makes — a lesson's fork
+ * plays it by its option, the tutor by its handle —, so it is the handle's call.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];
@@ -172,6 +219,7 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     const lift = inner.lift as { cell: string } | undefined;
     if (lift !== undefined) return click(page, at.get(lift.cell));
     const { cells } = inner.lay as { cells: string[] };
+    if (isFlat(scene)) return layByTaps(page, scene, cells);
     return trace(
       page,
       walk(cells).map((name) => at.get(name)),
