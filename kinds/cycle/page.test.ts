@@ -153,6 +153,15 @@ describe("the reading", () => {
     expect(page).toMatchObject({ ask: 24, askDays: ["sat", "sun"] });
   });
 
+  test("reads the star and the envelope a task marks a date with, of the one set", () => {
+    expect(read(pageOf({ marks: { "5": "star" } })).page.marks).toEqual([
+      { date: 5, picture: "star" },
+    ]);
+    expect(read(stripOf({ marks: { "8": "envelope" } })).page.marks).toEqual([
+      { date: 8, picture: "envelope" },
+    ]);
+  });
+
   test("places each date in its column and its row of weeks, the 1st under its day", () => {
     const { page } = read(pageOf());
     expect(placeOf(page, 1)).toEqual({ column: 3, week: 1 });
@@ -677,7 +686,7 @@ describe("the schema", () => {
     ["a mark under no date", pageOf({ marks: { "0": "fish" } }), false, false],
     ["a mark under a date with a zero", pageOf({ marks: { "07": "fish" } }), false, false],
     ["a mark under the 32nd", pageOf({ marks: { "32": "fish" } }), false, false],
-    ["a mark of no picture of the set", pageOf({ marks: { "8": "envelope" } }), false, false],
+    ["a mark of no picture of the set", pageOf({ marks: { "8": "stamp" } }), false, false],
     ["a mark of no colour", pageOf({ marks: { "8": { color: "ink" } } }), false, false],
     ["a mark of a colour as a word", pageOf({ marks: { "8": "red" } }), false, false],
     [

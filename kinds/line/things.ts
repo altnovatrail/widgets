@@ -36,8 +36,9 @@ export type Shape = (typeof shapes)[number];
  * snail that the sheets of the lessons of positions and paths hold; and the berries, the food, the
  * stickers of the sky, the animals of the sea, the clothes, the things of a cupboard, the trees and
  * the landmarks of a map that the sheets of the topics of positions, paths and rows and columns
- * hold, with the cherry and the nut on the parts of a cake and a chocolate bar to share and the log
- * a frog hops by: the one set of every kind that draws a picture, as one drawing draws each.
+ * hold, with the cherry and the nut on the parts of a cake and a chocolate bar to share, the log
+ * a frog hops by, and the star and the envelope that mark a date of a month's page or a strip: the
+ * one set of every kind that draws a picture, as one drawing draws each.
  */
 export const pictures = [
   ...["balloon", "bell", "bicycle", "boat", "bus", "car", "drum", "flag", "gift"],
@@ -63,7 +64,7 @@ export const pictures = [
   ...["octopus", "whale", "gloves", "socks", "lion", "bucket", "candle"],
   ...["crown", "lantern", "lorry", "ladybird", "palm-tree", "puzzle-piece", "tree"],
   ...["snowman", "moon", "glasses", "shoe", "backpack", "ring", "button", "aeroplane"],
-  ...["cherry", "nut", "log"],
+  ...["cherry", "nut", "log", "star", "envelope"],
 ] as const;
 export type Picture = (typeof pictures)[number];
 

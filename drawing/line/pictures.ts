@@ -6,10 +6,10 @@
 // match, the vegetables, the bread, the plants, the penguin and the snail the sheets of the
 // lessons of positions and paths hold, and the berries, the food, the sky's stickers, the sea's
 // animals, the clothes, a cupboard's things, the trees and a map's landmarks of the sheets of
-// positions, paths and rows and columns, with the cherry and the nut of a cake and a bar to share
-// and the log of a walk — each flat, the repository's own figures in a square of 100 by 100,
-// painted by the paints of the style: no font, no file and nothing fetched. Nothing here names the
-// DOM.
+// positions, paths and rows and columns, with the cherry and the nut of a cake and a bar to share,
+// the log of a walk and the star and the envelope that mark a date — each flat, the repository's
+// own figures in a square of 100 by 100, painted by the paints of the style: no font, no file and
+// nothing fetched. Nothing here names the DOM.
 
 import type { Picture } from "../../kinds/line/things.js";
 import { bar as band, circle, type Drawn, ellipse, path, rect, ring } from "./shapes.js";
@@ -1793,5 +1793,21 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
     e("tan", 20, 52, 4.5, 7),
     b("tan", 42, 44, 60, 44, 2),
     b("tan", 54, 60, 78, 60, 2),
+  ],
+  // A star a page puts on a date: a gold star within an orange rim, as the shape of a star has its
+  // colour's mark and none.
+  star: [
+    d("orange", polygon(50, 54, starCorners(5, 47, 20))),
+    d("yellow", polygon(50, 54, starCorners(5, 38, 16))),
+    e("shine", 42, 40, 4, 6),
+  ],
+  // An envelope from its back, its flap closed by a red seal.
+  envelope: [
+    r("white", 6, 22, 88, 58, 5),
+    b("grey", 9, 77, 42, 54, 2.5),
+    b("grey", 91, 77, 58, 54, 2.5),
+    d("grey", "M6 24 L50 60 L94 24 L94 30 L50 66 L6 30 Z"),
+    c("red", 50, 62, 8),
+    c("shine", 47, 59, 2.5),
   ],
 };

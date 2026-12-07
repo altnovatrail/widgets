@@ -491,6 +491,8 @@ const pictureWords: Readonly<Record<Picture, readonly [en: string, ru: string]>>
   cherry: ["cherry", "вишня"],
   nut: ["nut", "орех"],
   log: ["log", "бревно"],
+  star: ["star", "звезда"],
+  envelope: ["envelope", "конверт"],
 };
 
 // The Russian noun for dots after a number: 1 точка, 2–4 точки, 5–20 точек, 21 точка.

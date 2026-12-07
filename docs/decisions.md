@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R172.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R173.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -3956,3 +3956,20 @@
 - the hit and the tap of `logic` copied — the second panel that needs them takes them from `drawing/panel.ts`.
 
 — *Consequence:* `drawing/dots/dotsDrawing.ts`; `drawing/dots/gesture.ts`; `drawing/dots/gesture.test.ts`; `drawing/dots/marks.ts`; `drawing/dots/marks.test.ts`; `drawing/dots/showing.ts`; `drawing/dots/showing.test.ts`; `drawing/dots/text.ts`; `drawing/dots/style.css`; `drawing/dots/main.ts`; `drawing/dots/widget.ts`; `drawing/dots/widget.test.ts`; `drawing/dots/sample.ts`; `drawing/dots/sample.test.ts`; `drawing/dots/play.engines.ts`; `drawing/dots/engines.test.ts`; `drawing/dots/vectors-1.engines.test.ts`; `drawing/dots/vectors-2.engines.test.ts`; `drawing/dots/vectors.fixture.ts`; `drawing/panel.ts`; `drawing/panel.test.ts`; `drawing/panelDrawing.ts`; `scripts/bundle.test.ts`; `scripts/release.test.ts`; `.claude/rules/drawing.md`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.
+
+## The star and the envelope that mark a date of `cycle`
+
+**R172. The star and the envelope that two tasks of the calendar mark a date with are pictures of the line's one set, `star` and `envelope`, drawn in `drawing/line/pictures.ts` and named in English and Russian, so that a mark of a month's page or a strip, a picture of the set by its name, lays them as it lays the fish. The two vectors of those tasks lay the star on the 5th and the envelope on the 8th. Each schema that takes the set rises by its next minor version: `line`, `balance`, `cells`, `expr`, `logic` and `cycle`.**
+
+- **The figures** keep to the paints the line's pictures have: the star, gold within an orange rim, five points, told from the shape of a star, which carries its colour's mark; the envelope from its back, its flap closed by a red seal, white with an edge as every white figure.
+- **The gallery.** The vector `things-pictures-marks` lays the star and the envelope beside the fish, the kite and the balloon, the other pictures the topic marks a date with, on a row only to look at, for the author's page and the screenshots.
+- **A mark refused.** The case of a mark of no picture of the set, which named the envelope, names a stamp now.
+
+— *Why:* a task's statement says "the day with the star" and "the envelope day", and a scene that lays no mark on that date shows a page the statement does not describe. A mark is a picture of the set or a colour, so the one set is where the two come from: no kind lists a picture of its own. A minor version says that a scene may give something new, and the two are new to every kind with the set.
+
+— *Rejected:*
+- a mark that may be a shape of a colour, the line's star — it widens the form of a mark and the schema of `cycle` for one task, and an envelope is no shape;
+- an envelope from its front, a stamp in its corner and lines of an address — at a date's size the lines read as a card or a page of a notebook; the flap's V is what a child draws;
+- a colour in place of the picture — the statement names the picture, and the tutor's words and the learner's would not meet.
+
+— *Consequence:* `drawing/line/pictures.ts`; `drawing/line/text.ts`; `kinds/line/things.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/vectors/things-pictures-marks.json`; `kinds/balance/schema.ts`; `kinds/balance/balance.schema.json`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/expr/schema.ts`; `kinds/expr/expr.schema.json`; `kinds/logic/schema.ts`; `kinds/logic/logic.schema.json`; `kinds/cycle/schema.ts`; `kinds/cycle/cycle.schema.json`; `kinds/cycle/vectors/calendar-bean-leaves-ten-days.json`; `kinds/cycle/vectors/calendar-letter-nine-days.json`; `kinds/cycle/vectors/cycle-page-invalid.json`; `kinds/cycle/page.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

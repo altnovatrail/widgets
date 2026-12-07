@@ -1,7 +1,13 @@
 {
-  "description": "The task calendar-letter-nine-days, on a strip of 14 dates, the 6th to the 19th, the 15th to the 18th under blots. Lina posts a letter on the 8th, the day the task marks with an envelope, and it arrives 9 days later: the key is the 17th. A week at once is the 15th, the trap that stops early, and two days more meet the goal. The envelope waits for its picture in the one set, so the scene lays no mark.",
+  "description": "The task calendar-letter-nine-days, on a strip of 14 dates, the 6th to the 19th, the 15th to the 18th under blots. Lina posts a letter on the 8th, the day the task marks with an envelope, and it arrives 9 days later: the key is the 17th. A week at once is the 15th, the trap that stops early, and two days more meet the goal.",
   "scene": {
-    "strip": { "first": 6, "last": 19, "blots": [15, 16, 17, 18], "start": 8 },
+    "strip": {
+      "first": 6,
+      "last": 19,
+      "marks": { "8": "envelope" },
+      "blots": [15, 16, 17, 18],
+      "start": 8
+    },
     "operations": { "hop": { "week": true } },
     "goal": { "date-after": { "from": 8, "days": 9 } }
   },

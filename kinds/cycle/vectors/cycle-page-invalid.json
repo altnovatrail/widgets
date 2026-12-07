@@ -12,7 +12,7 @@
       ],
       "first": 1,
       "length": 27,
-      "marks": { "8": "envelope", "9": { "color": "ink" }, "10": { "paint": "red" }, "07": "fish" },
+      "marks": { "8": "stamp", "9": { "color": "ink" }, "10": { "paint": "red" }, "07": "fish" },
       "blots": [0],
       "ask": "13",
       "askDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun", "mon"],

@@ -1,0 +1,39 @@
+{
+  "description": "The drawing's gallery of pictures, the star and the envelope beside the fish, the kite and the balloon: the pictures the tasks of the topic of the calendar mark a date with. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "star": {
+          "picture": "star"
+        },
+        "envelope": {
+          "picture": "envelope"
+        },
+        "fish": {
+          "picture": "fish"
+        },
+        "kite": {
+          "picture": "kite"
+        },
+        "balloon": {
+          "picture": "balloon"
+        }
+      },
+      "holds": ["star", "envelope", "fish", "kite", "balloon"]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
