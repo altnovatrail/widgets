@@ -5,6 +5,7 @@
 // the panel does not draw yet and the moves it plays with no handle of the kind's own.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { Handles } from "../../shell/handles.ts";
 import { sampleOfEngines } from "../sample.fixture.ts";
 import {
   isDrawn,
@@ -15,6 +16,7 @@ import {
   UNDRAWN_SCENE,
   UNHANDLED,
 } from "./sample.ts";
+import { cycleWidget } from "./widget.ts";
 
 const folder = new URL("../../kinds/cycle/vectors/", import.meta.url);
 const vectorOf = (file: string): Sampled =>
@@ -143,12 +145,12 @@ describe("what waits for its own task", () => {
     expect(isDrawn({ scene: "no scene" })).toBe(true);
   });
 
-  test("names the moves the panel plays with no handle of the kind's own, none of which its handles file has", () => {
-    const file = JSON.parse(
-      readFileSync(new URL("../../kinds/cycle/cycle.handles.json", import.meta.url), "utf8"),
-    ) as { handles: { name: string }[] };
-    const names = file.handles.map((handle) => handle.name);
-    expect(UNHANDLED).toEqual(["hop", "choose"]);
-    for (const move of UNHANDLED) expect(names, move).not.toContain(move);
+  test("names the wheel's moves, which the handles of a dial's hop and choice do not carry", () => {
+    const handles = new Handles(cycleWidget(() => ({}) as never));
+    expect(UNHANDLED).toEqual(["hop {by}", "choose {day}"]);
+    expect(handles.fits("hop", { by: 1 })).toBe(false);
+    expect(handles.fits("choose", { day: "sat" })).toBe(false);
+    expect(handles.fits("hop", { clock: "A", by: 1 })).toBe(true);
+    expect(handles.fits("choose", { clock: "y" })).toBe(true);
   });
 });

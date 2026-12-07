@@ -3,11 +3,11 @@
    the two buttons of a clock that turns; the hands, the short one thick and the long one thin, the
    start's faded, the hub over them; each hop's number out from the rim, in violet; the wheel of
    days with its sheets, Pip's peg and the strip; the ring round the clock or the day chosen; the
-   marks over them — a lesson's parts and its next tap, the tutor's highlights
-   and the keys' cursor —; the line under the panel that says why a tap was refused; and the
-   skeleton the document shows before its first frame. The light theme and the dark one are chosen
-   by data-theme on the root, which init and settings set. No font is fetched: the system's own
-   faces serve. */
+   solver's showings in green; the marks over them — a lesson's parts and its next tap, the tutor's
+   highlights and the keys' cursor —; the line under the panel that says why a tap was refused; and
+   the skeleton the document shows before its first frame. The light theme and the dark one are
+   chosen by data-theme on the root, which init and settings set. No font is fetched: the system's
+   own faces serve. */
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -197,6 +197,20 @@ body {
 .mark.cursor {
   stroke: var(--ink);
   stroke-width: 2;
+}
+/* The solver's showings, in its green: each hour of the way ringed and its hop's number out from
+   the rim beside it, a clock of the answer ringed, and the answer's hands faded over the clock. */
+.mark.way,
+.mark.answer {
+  stroke: var(--green);
+}
+.way-hop {
+  fill: var(--green);
+  font-weight: 700;
+}
+.answer-hand {
+  fill: var(--green);
+  opacity: 0.55;
 }
 /* Why the rules refused a tap, under the panel, in a line whose room stays while nothing is said. */
 .bar-said {

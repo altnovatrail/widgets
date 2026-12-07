@@ -408,24 +408,38 @@ export function handsAt(
 }
 
 /**
- * A clock's hands at a time, and hours on past it, and its hub over them, each look marked where it
- * is the start's.
+ * A clock's hands at a time, and hours on past it, and its hub over them; hands faded — the start's,
+ * or the answer the solver shows — each look marked so, with no hub.
  */
-export function handFigures(c: LaidClock, time: Time, start: boolean, turn = 0): Drawn[] {
+export function handFigures(
+  c: LaidClock,
+  time: Time,
+  faded: "start" | "answer-hand" | null,
+  turn = 0,
+): Drawn[] {
   const tips = handsAt(c, time, turn);
   const { centre, size } = c;
-  const faded = start ? " start" : "";
+  const look = faded === null ? "" : ` ${faded}`;
   const width = (hand: "short" | "long") => Math.max(LEAST[hand], SHARES[hand].width * size);
   return [
-    bar(`hand-short${faded}`, centre.x, centre.y, tips.short.x, tips.short.y, width("short")),
-    bar(`hand-long${faded}`, centre.x, centre.y, tips.long.x, tips.long.y, width("long")),
-    ...(start ? [] : [circle("hub", centre.x, centre.y, SHARES.hub * size)]),
+    bar(`hand-short${look}`, centre.x, centre.y, tips.short.x, tips.short.y, width("short")),
+    bar(`hand-long${look}`, centre.x, centre.y, tips.long.x, tips.long.y, width("long")),
+    ...(faded === null ? [circle("hub", centre.x, centre.y, SHARES.hub * size)] : []),
   ];
 }
 
 /** A hop's number as it is written, out from the rim beside the gap it crossed. */
 export const hopFigure = (c: LaidClock, gap: LaidGap, hop: number): Drawn =>
   words("hop", gap.hop.x, gap.hop.y, Math.max(LEAST.hop, SHARES.hop * c.size), String(hop));
+
+/**
+ * A number of the solver's way, out from the rim beside the hour the hand lands on: as far out as a
+ * hop's number, but at the hour's angle, half way between two gaps' numbers, so the two never meet.
+ */
+export function wayFigure(c: LaidClock, hour: number, hop: number): Drawn {
+  const at = atAngle(c.centre, hourAngle(hour), c.size / 2 + pastRim(c.size) / 2);
+  return words("way-hop", at.x, at.y, Math.max(LEAST.hop, SHARES.hop * c.size), String(hop));
+}
 
 /** A part as the panel reports it before a state: its ID, its label, its box and its outline. */
 export type PanelPart = Omit<StagePart, "look">;

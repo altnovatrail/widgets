@@ -41,10 +41,12 @@ export const PLAYED_AT = 640;
 export const UNDRAWN_SCENE: readonly string[] = ["page", "strip"];
 
 /**
- * The moves the panel plays by a tap with no handle of the kind's own yet: until the kind's handles
- * file names one, a tutor makes it by no call. The list is empty once every move has its handle.
+ * The moves the panel plays by a tap with no handle of the kind's own yet, by their names and
+ * arguments: a dial's hop and choice have theirs, a wheel's — the peg's hop by days alone and a day
+ * chosen — not yet, so a tutor makes them by no call. The list is empty once every move has its
+ * handle.
  */
-export const UNHANDLED: readonly string[] = ["hop", "choose"];
+export const UNHANDLED: readonly string[] = ["hop {by}", "choose {day}"];
 
 /** Whether the panel draws every member the vector's scene names. */
 export const isDrawn = (vector: { readonly scene: unknown }): boolean =>

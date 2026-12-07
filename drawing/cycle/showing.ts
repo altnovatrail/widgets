@@ -110,11 +110,11 @@ export function stateLaid(l: Layout, held: Held, turn?: ReadonlyMap<string, numb
       by === 0
         ? []
         : [
-            ...handFigures(c, start, true),
+            ...handFigures(c, start, "start"),
             ...crossed(c, start, by).map((gap, i) => hopFigure(c, gap, i + 1)),
           ];
     const on = turn?.get(c.clock.id) ?? 0;
-    return [...chosen, ...trail, ...handFigures(c, turned(start, by), false, on)];
+    return [...chosen, ...trail, ...handFigures(c, turned(start, by), null, on)];
   });
 }
 

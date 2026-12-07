@@ -76,6 +76,72 @@
         "unevaluatedProperties": false
       },
       "class": "rewind"
+    },
+    {
+      "name": "hop",
+      "description": "Turn a clock of the dial that turns by whole hours, as the learner does by «◀ 1» and «1 ▶» under it, an hour a tap, or a fork's option by several: the short hand steps a number for each hour, past 12 to 1 and back past 1 to 12, and the long hand runs a whole turn for each, so half past stays half past; the start's hands stay faded and each hop's number is written out from the rim beside the gap it crossed. Refused on a clock the dial does not have, on a clock that does not turn, past a whole turn from the clock's start either way, and on a scene that does not play hop. The learner can undo it.",
+      "inputSchema": {
+        "description": "The clock and the hours.",
+        "type": "object",
+        "properties": {
+          "clock": {
+            "description": "The clock, by its ID, which is its part, as \"A\".",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{1,12}$"
+          },
+          "by": {
+            "description": "The hours: on above 0, back below 0.",
+            "type": "integer",
+            "minimum": -12,
+            "maximum": 12,
+            "not": {
+              "description": "No hop.",
+              "const": 0
+            }
+          }
+        },
+        "required": ["clock", "by"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "choose",
+      "description": "Choose a clock of those the scene chooses among, as the learner does by a tap on it — the guess of a riddle, the answer of a task: another clock moves the choice, and the clock chosen, chosen again, is let go. Refused on a clock the dial does not have, on one the scene does not choose among, and on a scene that does not play choose. The learner can undo it.",
+      "inputSchema": {
+        "description": "The clock to choose.",
+        "type": "object",
+        "properties": {
+          "clock": {
+            "description": "The clock, by its ID, which is its part, as \"y\".",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{1,12}$"
+          }
+        },
+        "required": ["clock"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_best_path",
+      "description": "Show the way the scene's goal counts its hours, in green: on the clock it counts from — the goal's own, or the last clock that shows a time in a row closed by a \"?\" — each hour the short hand lands on, a hop an hour from the time the clock shows at its start, ringed and numbered 1, 2, 3 in turn out from the rim beside it, as a finger hops from number to number. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, where its goal counts no hours — it reads a clock, or asks which clock shows a time —, where it counts them from a clock to choose, and on a wheel of days, a month's page or a strip of dates.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer of the scene's goal, in green: the time asked as faded hands on the \"?\" that closes a row, or on the clock the goal counts from where that clock turns or no clock to choose answers; the clock to choose that shows the time ringed, or, with none, the clock a goal reads; of how long, the hands of the time counted to, faded on the clock counted from, and the hour its last hop lands on ringed with the count. It chooses and turns nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, and on a wheel of days, a month's page or a strip of dates.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
     }
   ]
 }

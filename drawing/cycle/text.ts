@@ -26,6 +26,8 @@ const words = {
     keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
     tooFar: "A whole turn from the start is as far as the clock goes.",
     refused: "That tap is not allowed.",
+    way: "hop shown",
+    answer: "answer",
   },
   ru: {
     clock: "Часы",
@@ -41,6 +43,8 @@ const words = {
     keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
     tooFar: "Дальше целого оборота от начала часы не идут.",
     refused: "Так коснуться нельзя.",
+    way: "показан прыжок",
+    answer: "ответ",
   },
 } as const;
 
@@ -95,6 +99,13 @@ export function refusal(reason: string, lang: Language, peg = false): string {
 /** What a clock that turns shows once turned from its start: "now 1:30". */
 export const nowLook = (time: Time, lang: Language): string =>
   `${words[lang].now} ${timeText(time)}`;
+
+/** What an hour the solver's way rings says: "hop shown 2". */
+export const wayLook = (hop: number, lang: Language): string => `${words[lang].way} ${hop}`;
+
+/** What a part the solver's answer lies on says: "answer", or with the time laid on it "answer 1:30". */
+export const answerLook = (time: Time | null, lang: Language): string =>
+  time === null ? words[lang].answer : `${words[lang].answer} ${timeText(time)}`;
 
 // The words of the wheel of days. A day's name and a sheet's tag are the scene's, in the lesson's
 // language; the rest is the interface's.
