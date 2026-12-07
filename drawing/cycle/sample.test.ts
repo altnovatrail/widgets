@@ -165,11 +165,12 @@ describe("a wheel", () => {
 });
 
 describe("what waits for its own task", () => {
-  test("names the wheel's and the page's moves, which the handles of a dial's hop and choice do not carry", () => {
+  test("is nothing: the handles carry every move a tap plays, a dial's, a wheel's and a page's", () => {
     const handles = new Handles(cycleWidget(() => ({}) as never));
-    expect(UNHANDLED).toEqual(["hop {by}", "choose {day}"]);
-    expect(handles.fits("hop", { by: 1 })).toBe(false);
-    expect(handles.fits("choose", { day: "sat" })).toBe(false);
+    expect(UNHANDLED).toEqual([]);
+    expect(handles.fits("hop", { by: 1 })).toBe(true);
+    expect(handles.fits("hop", { by: 7 })).toBe(true);
+    expect(handles.fits("choose", { day: "sat" })).toBe(true);
     expect(handles.fits("hop", { clock: "A", by: 1 })).toBe(true);
     expect(handles.fits("choose", { clock: "y" })).toBe(true);
   });

@@ -17,7 +17,7 @@ import {
   shownSaid,
   wayShown,
 } from "./shown.ts";
-import { dialOf, named, namedWheel, PANEL, vectors, WIDTHS, within } from "./vectors.fixture.ts";
+import { dialOf, named, PANEL, vectors, WIDTHS, within } from "./vectors.fixture.ts";
 
 const shownOf = (value: Showing | string): Showing => {
   if (typeof value === "string") throw new Error(`refused: ${value}`);
@@ -52,8 +52,7 @@ describe("the way", () => {
     });
   });
 
-  test("is refused with no dial, no goal, and a goal that counts no hours or counts them from a clock to choose", () => {
-    expect(wayShown(namedWheel("cycle-wheel-key"))).toBe("no-dial");
+  test("is refused with no goal, and a goal that counts no hours or counts them from a clock to choose", () => {
     expect(wayShown(named("cycle-cases"))).toBe("no-goal");
     expect(wayShown(named("clocks-read-eight"))).toBe("no-hops");
     expect(wayShown(named("cycle-swapped"))).toBe("no-hops");
@@ -76,7 +75,7 @@ describe("the way", () => {
 describe("the answer", () => {
   test("lays the time asked on a clock that turns and rings the clock to choose", () => {
     expect(answerShown(named("cycle-lesson-key"))).toEqual({
-      way: [],
+      ...NOTHING,
       hands: { clock: "A", time: [1, 30] },
       framed: ["y"],
     });
@@ -108,14 +107,14 @@ describe("the answer", () => {
       framed: ["y"],
     });
     expect(answerShown(named("clocks-band-plays-how-long"))).toEqual({
+      ...NOTHING,
       way: [{ clock: "A", hour: 2, hop: 4 }],
       hands: { clock: "A", time: [2, 30] },
       framed: [],
     });
   });
 
-  test("is refused with no dial and no goal", () => {
-    expect(answerShown(namedWheel("cycle-wheel-key"))).toBe("no-dial");
+  test("is refused with no goal", () => {
     expect(answerShown(named("cycle-cases"))).toBe("no-goal");
   });
 });
@@ -165,6 +164,7 @@ describe("what a showing lays", () => {
       way: [{ clock: "Q", hour: 3, hop: 1 }],
       hands: { clock: "Q", time: [3, 0] },
       framed: [],
+      landed: [],
     };
     expect(shownLaid(l, elsewhere).figures).toEqual([]);
   });

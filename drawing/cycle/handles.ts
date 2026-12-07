@@ -1,13 +1,14 @@
-// The handles of cycle beside the shell's, all of the class solve: the taps of a dial's panel — a
-// clock that turns hopped by whole hours, a clock chosen among those of the scene — as the learner
-// makes them, a hop of any count but 0 as a fork's option makes it; and the solver's showings, the
-// way the goal counts its hours and the answer, both read off the scene with no search. The kind has
-// no handle of the class show of its own: the shell's highlight shows a part. A wheel's and a
-// page's moves have no handle here yet, `UNHANDLED` of sample.ts.
+// The handles of cycle beside the shell's, all of the class solve: the taps of the panel — a clock
+// of a dial that turns hopped by whole hours, Pip's peg of a wheel, a page or a strip hopped by
+// whole days, a clock or a day chosen — as the learner makes them, a hop of any count but 0 as a
+// fork's option makes it; and the solver's showings, the way the goal counts and the answer, both
+// read off the scene with no search. One handle a move serves every mode, its forms by `oneOf`: a
+// clock named is a dial's form, a day or the days alone the others'. The kind has no handle of the
+// class show of its own: the shell's highlight shows a part.
 
 import file from "../../kinds/cycle/cycle.handles.json" with { type: "json" };
-import type { Move, Scene, State } from "../../kinds/cycle/kind.js";
-import type { Handle } from "../../shell/widget.js";
+import { type Move, onPage, onWheel, type Scene, type State } from "../../kinds/cycle/kind.js";
+import type { Arguments, Handle } from "../../shell/widget.js";
 import { moveHandle, type SceneShowings, sceneHandle, specIn } from "../handles.js";
 import { answerShown, type Showing, wayShown } from "./shown.js";
 
@@ -17,13 +18,34 @@ export type CycleHandle = Handle<Scene, State, Move, SceneShowings<Showing>>;
 /** The handle of a name, as the file of cycle's handles lists it. */
 export const spec = specIn("cycle", file);
 
+/**
+ * The handle of a move whose form must fit the scene's mode, refused `not-a-move` where it does
+ * not: a clock's ID alone tells a dial's choice from a wheel's, which a clock named `tue` would
+ * otherwise blur.
+ */
+function formHandle(name: string, made: (args: Arguments) => Move): CycleHandle {
+  const handle: CycleHandle = moveHandle(spec(name), made);
+  return {
+    ...handle,
+    run(args, hand) {
+      const dial = !onWheel(hand.scene) && !onPage(hand.scene);
+      if ((args.clock !== undefined) !== dial) return { ok: false, reason: "not-a-move" };
+      return handle.run(args, hand);
+    },
+  };
+}
+
 /** The handles of cycle beside the shell's, in the order of their file. */
 export const cycleHandles: readonly CycleHandle[] = [
-  // Their schemas hold each argument to its type: a clock by its ID, the hours a whole number.
-  moveHandle(spec("hop"), (args) => ({
-    hop: { clock: args.clock as string, by: args.by as number },
-  })),
-  moveHandle(spec("choose"), (args) => ({ choose: args.clock as string })),
+  // Their schemas hold each argument to its type and each form to its members: a clock or a day
+  // by its ID, the hours or the days a whole number.
+  formHandle("hop", (args): Move => {
+    const by = args.by as number;
+    return args.clock === undefined
+      ? { hop: { by } }
+      : { hop: { clock: args.clock as string, by } };
+  }),
+  formHandle("choose", (args) => ({ choose: (args.clock ?? args.day) as string })),
   sceneHandle(spec("show_best_path"), (scene: Scene) => wayShown(scene)),
   sceneHandle(spec("show_answer"), (scene: Scene) => answerShown(scene)),
 ];

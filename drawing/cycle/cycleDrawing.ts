@@ -6,12 +6,12 @@
 // faded, the hops numbered from today and the strip of the days counted. A month's page or a strip
 // of dates: the headings, the dates with their marks, blots and "?", and the buttons; the state
 // over them — Pip's peg on its date, its start faded and the trail of its hops numbered. Over each
-// the marks — a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; on
-// a dial the solver's showings the tutor asks, the way and the answer; the learner's taps and keys
+// the marks — a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
+// solver's showings the tutor asks, the way and the answer, in every mode; the learner's taps and keys
 // as moves; and, under the panel, the line that says why the rules refused a tap. A hop moves the
 // hands an hour at a time, or the peg a day, or a week once round a wheel or a row down a page.
 // What lies where, what a touch means, how a hop runs and what a showing lays are worked out in
-// layout.ts, showing.ts, shown.ts, wheel.ts, wheelShowing.ts, page.ts, pageShowing.ts, gesture.ts
+// layout.ts, showing.ts, shown.ts, daysShown.ts, wheel.ts, wheelShowing.ts, page.ts, pageShowing.ts, gesture.ts
 // and marks.ts; the document, its touch, keys, camera, frames and the showings kept by their
 // version are the panel's every kind shares, panelDrawing.ts; this module lays what is the kind's
 // own.
@@ -25,6 +25,7 @@ import type { Drawn } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import type { Mark } from "../solver.js";
+import { pageShownLaid, wheelShownLaid } from "./daysShown.js";
 import { pageTargets, type Target, tapSaid, targets, wheelTargets } from "./gesture.js";
 import { type Layout, layout, onDial, unlaid } from "./layout.js";
 import { markFigures, pageMarkFigures, panelMarks, wheelMarkFigures } from "./marks.js";
@@ -96,6 +97,13 @@ export class CycleDrawing extends ShowingPanelDrawing<
   }
 
   protected shown(view: Seen, l: PanelLayout): readonly StagePart[] {
+    const parts = this.#stateParts(view, l);
+    const showing = this.showing(view);
+    return showing === undefined ? parts : shownSaid(parts, showing, this.lang);
+  }
+
+  // The parts with what the state shows of each, in the scene's mode.
+  #stateParts(view: Seen, l: PanelLayout): readonly StagePart[] {
     const w = wheelIn(view, l);
     if (w !== undefined) {
       return wheelShownParts(w.scene, w.l, wheelHeldOf(w.scene, view.state), this.lang);
@@ -106,9 +114,7 @@ export class CycleDrawing extends ShowingPanelDrawing<
     }
     const held = heldIn(view);
     if (held === undefined || laysWheel(l) || laysPage(l)) return [];
-    const parts = shownParts(l, held, this.lang);
-    const showing = this.showing(view);
-    return showing === undefined ? parts : shownSaid(parts, showing, this.lang);
+    return shownParts(l, held, this.lang);
   }
 
   protected reach(view: Seen, l: PanelLayout): readonly Target[] {
@@ -192,13 +198,16 @@ export class CycleDrawing extends ShowingPanelDrawing<
     const marks = panelMarks(view.lesson, this.highlights, cursor, week);
     if (w !== undefined) {
       const { held, peg } = this.#wheelNow(w, wheelHeldOf(w.scene, view.state));
+      const showing = this.showing(view);
+      const shown = showing === undefined ? undefined : wheelShownLaid(w.scene, w.l, held, showing);
       return {
         label: wheelSaid(this.lang).panel,
         keys: said(this.lang).keys,
         figures: [
           ...w.l.figures,
           ...wheelLaid(w.scene, w.l, held, peg),
-          ...wheelMarkFigures(marks, this.#landed(view, l, peg), w.l),
+          ...(shown?.figures ?? []),
+          ...wheelMarkFigures([...(shown?.marks ?? []), ...marks], this.#landed(view, l, peg), w.l),
         ].map((drawn) => this.figure(drawn)),
       };
     }
@@ -225,6 +234,8 @@ export class CycleDrawing extends ShowingPanelDrawing<
   #page(view: Seen, p: OnPage, marks: readonly Mark[]): Laid {
     const { held, peg } = this.#pageNow(p, pageHeldOf(p.scene, view.state));
     const words = pageSaid(this.lang);
+    const showing = this.showing(view);
+    const shown = showing === undefined ? undefined : pageShownLaid(p.scene, p.l, held, showing);
     return {
       label: p.scene.mode === "strip" ? words.strip : words.panel,
       keys: said(this.lang).keys,
@@ -233,7 +244,12 @@ export class CycleDrawing extends ShowingPanelDrawing<
         ...p.l.stamps.map((stamp) => this.stamp(stamp)),
         ...[
           ...pageLaid(p.scene, p.l, held, peg),
-          ...pageMarkFigures(marks, this.#landed(view, p.l, peg), p.l),
+          ...(shown?.figures ?? []),
+          ...pageMarkFigures(
+            [...(shown?.marks ?? []), ...marks],
+            this.#landed(view, p.l, peg),
+            p.l,
+          ),
         ].map((drawn) => this.figure(drawn)),
       ],
     };

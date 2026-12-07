@@ -40,11 +40,10 @@ export const PLAYED_AT = 640;
 
 /**
  * The moves the panel plays by a tap with no handle of the kind's own yet, by their names and
- * arguments: a dial's hop and choice have theirs, a wheel's and a page's — the peg's hop by days
- * alone and a day chosen — not yet, so a tutor makes them by no call. The list is empty once every
- * move has its handle.
+ * arguments: until the kind's handles file takes one, a tutor makes it by no call. The list is
+ * empty once every move has its handle.
  */
-export const UNHANDLED: readonly string[] = ["hop {by}", "choose {day}"];
+export const UNHANDLED: readonly string[] = [];
 
 /** The mode a vector's taps are played on: a dial, a wheel, or a page or a strip. */
 type Mode = "dial" | "wheel" | "page";

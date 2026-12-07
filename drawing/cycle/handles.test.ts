@@ -1,14 +1,15 @@
 // The handles of cycle through the shell, in Node with a panel that lays nothing: the file keeps
-// the schema of handles and leads with the shell's own, its arguments the kind's schema's; the two
-// moves play every scene vector of a dial as the rules do; the way and the answer give the panel
-// what they read off the scene, or are refused; a hint is a highlight of a part the panel lays;
-// and on a task's scene in child mode the shell's handles pass while the kind's, of the class
-// solve, are refused.
+// the schema of handles and leads with the shell's own, its arguments the kind's schema's, a
+// dial's form and the peg's or a day's; the two moves play every scene vector of a dial, a wheel,
+// a page and a strip as the rules do; the way and the answer give the panel what they read off
+// the scene, or are refused; a hint is a highlight of a part the panel lays, the lessons of clock
+// times and of the days of the week alike; and on a task's scene in child mode the shell's handles
+// pass while the kind's, of the class solve, are refused.
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/cycle/cycle.handles.json" with { type: "json" };
 import schema from "../../kinds/cycle/cycle.schema.json" with { type: "json" };
-import type { Move, Scene, State } from "../../kinds/cycle/kind.ts";
+import { type Move, onPage, onWheel, type Scene, type State } from "../../kinds/cycle/kind.ts";
 import { Handles } from "../../shell/handles.ts";
 import type { HandleSpec } from "../../shell/widget.ts";
 import {
@@ -19,22 +20,31 @@ import {
   vectorsWithStart,
 } from "../handles.fixture.ts";
 import { cycleHandles, spec } from "./handles.ts";
-import { layout, onDial } from "./layout.ts";
+import { layout } from "./layout.ts";
+import { pageLayout } from "./page.ts";
+import { pageHeldOf, pageShownParts } from "./pageShowing.ts";
 import { heldOf, shownParts } from "./showing.ts";
-import { answerShown, type Showing, wayShown } from "./shown.ts";
-import { named, vectors } from "./vectors.fixture.ts";
+import { answerShown, NOTHING, type Showing, wayShown } from "./shown.ts";
+import { named, pages, vectors, wheels } from "./vectors.fixture.ts";
+import { wheelLayout } from "./wheel.ts";
+import { wheelHeldOf, wheelShownParts } from "./wheelShowing.ts";
 import { cycleWidget } from "./widget.ts";
 
 type Node = { readonly [keyword: string]: unknown };
 
-// A panel that lays nothing: its parts are those of a dial's state at the test host's width, none on
-// a wheel's or a page's.
+// A panel that lays nothing: its parts are those of the state at the test host's width, in the
+// scene's mode.
+const partsOf = (scene: Scene, state: State) => {
+  if (onWheel(scene)) {
+    return wheelShownParts(scene, wheelLayout(scene, 640), wheelHeldOf(scene, state), "en");
+  }
+  if (onPage(scene)) {
+    return pageShownParts(scene, pageLayout(scene, 640), pageHeldOf(scene, state), "en");
+  }
+  return shownParts(layout(scene, 640), heldOf(scene, state), "en");
+};
 const stand = () =>
-  new Stand<Scene, State, Move, Showing>((view) =>
-    onDial(view.scene)
-      ? shownParts(layout(view.scene, 640), heldOf(view.scene, view.state), "en")
-      : [],
-  );
+  new Stand<Scene, State, Move, Showing>((view) => partsOf(view.scene, view.state));
 const widget = () => cycleWidget(stand);
 const opened = (params: Record<string, unknown>) => openStand(cycleWidget, stand, params);
 const folder = new URL("../../kinds/cycle/vectors/", import.meta.url);
@@ -42,15 +52,18 @@ const scene = (name: string): Json =>
   (vectorsWithStart<Json, State, Move>(folder).find((v) => v.name === `${name}.json`)?.vector
     .scene ?? null) as Json;
 
-// The handle that plays a dial's move, its arguments the move's as the vector writes them, which
-// may be what no schema takes.
-function handleOf(move: Move): { readonly name: string; readonly args: Json } {
+// The handle that plays a move, its arguments the move's as the vector writes them, which may be
+// what no schema takes: a tap on a dial chooses a clock, elsewhere a day.
+function handleOf(move: Move, scene: Json): { readonly name: string; readonly args: Json } {
   // A move of two operations at once, or no object, is no move a handle's arguments carry.
   if (typeof move !== "object" || move === null || Object.keys(move).length !== 1) {
     return { name: "", args: {} };
   }
   if ("hop" in move) return { name: "hop", args: move.hop as unknown as Json };
-  if ("choose" in move) return { name: "choose", args: { clock: move.choose } };
+  if ("choose" in move) {
+    const day = typeof scene === "object" && scene !== null && !("dial" in scene);
+    return { name: "choose", args: day ? { day: move.choose } : { clock: move.choose } };
+  }
   return { name: "", args: {} };
 }
 
@@ -61,25 +74,38 @@ describe("the arguments of the handles of cycle", () => {
   const props = (name: string) =>
     specs.find((h) => h.name === name)?.inputSchema.properties as { [name: string]: Node };
   const handles = new Handles(widget());
-  const hop = (schema.$defs.move.oneOf[0] as { properties: { hop: { properties: unknown } } })
-    .properties.hop.properties as { by: { minimum: number; maximum: number } };
+  // The forms of a handle's arguments, a dial's first.
+  const forms = (name: string) =>
+    ((specs.find((h) => h.name === name)?.inputSchema.oneOf ?? []) as { properties: Node }[]).map(
+      (form) => form.properties as { [name: string]: Node },
+    );
+  const hopOf = (form: number) =>
+    (schema.$defs.move.oneOf[form] as { properties: { hop: { properties: unknown } } }).properties
+      .hop.properties as { by: { minimum: number; maximum: number } };
 
-  test("name a clock and the hours as the kind's schema does", () => {
-    for (const name of ["hop", "choose"]) {
-      expect(props(name).clock).toMatchObject({
-        type: "string",
-        pattern: schema.$defs.clock.pattern,
+  test("name a clock and the hours, or the peg's days, or a day, as the kind's schema does", () => {
+    const [dialHop, pegHop] = forms("hop");
+    const [clock, day] = forms("choose");
+    for (const named of [dialHop, clock]) {
+      expect(named?.clock).toMatchObject({ type: "string", pattern: schema.$defs.clock.pattern });
+    }
+    for (const [form, by] of [dialHop?.by, pegHop?.by].entries()) {
+      expect(by).toMatchObject({
+        type: "integer",
+        minimum: hopOf(form).by.minimum,
+        maximum: hopOf(form).by.maximum,
+        not: { const: 0 },
       });
     }
-    expect(props("hop").by).toMatchObject({
-      type: "integer",
-      minimum: hop.by.minimum,
-      maximum: hop.by.maximum,
-      not: { const: 0 },
+    expect(day?.day).toMatchObject({
+      type: "string",
+      pattern: schema.$defs.day.pattern,
+      not: { enum: schema.$defs.day.not.enum },
     });
+    expect(props("show_best_path")).toBeUndefined();
   });
 
-  test("take every clock that turns and every clock to choose of every dial's vector, and nothing past the schema", () => {
+  test("take every clock that turns and every clock to choose of every dial's vector, every day of every wheel, and nothing past the schema", () => {
     for (const { file: name, scene: s } of vectors) {
       for (const clock of s.turning ?? []) {
         expect(handles.fits("hop", { clock, by: 1 }), name).toBe(true);
@@ -89,17 +115,27 @@ describe("the arguments of the handles of cycle", () => {
         expect(handles.fits("choose", { clock }), name).toBe(true);
       }
     }
+    for (const { file: name, scene: s } of wheels) {
+      for (const day of s.wheel.days) {
+        expect(handles.fits("choose", { day: day.id }), name).toBe(true);
+      }
+    }
+    for (const by of [-20, -7, 1, 7, 20]) expect(handles.fits("hop", { by })).toBe(true);
     const past: [string, unknown][] = [
       ["hop", { clock: "A", by: 0 }],
       ["hop", { clock: "A", by: 13 }],
       ["hop", { clock: "A", by: 1.5 }],
       ["hop", { clock: "A" }],
-      ["hop", { by: 1 }],
       ["hop", { clock: "a-b", by: 1 }],
       ["hop", { clock: "A", by: 1, hours: 1 }],
       ["choose", { clock: "" }],
       ["choose", { clock: "abcdefghijklm" }],
-      ["choose", { day: "sat" }],
+      ["hop", { by: 0 }],
+      ["hop", { by: 21 }],
+      ["hop", { by: 1, day: "sat" }],
+      ["choose", { clock: "A", day: "sat" }],
+      ["choose", { day: "peg" }],
+      ["choose", { day: "1st" }],
       ["choose", {}],
       ["show_best_path", { clock: "A" }],
       ["show_answer", { clock: "A" }],
@@ -120,13 +156,14 @@ describe("the arguments of the handles of cycle", () => {
 });
 
 describe("the handles of cycle through the shell", () => {
-  test("play every scene vector of a dial as the rules do, in grown-up mode", async () => {
-    const dials = vectorsWithStart<Scene, State, Move>(folder).filter(({ name }) =>
-      vectors.some((v) => `${v.file}.json` === name || v.file === name),
-    );
-    expect(dials.length).toBe(vectors.length);
-    expect(await playEveryVector(dials, widget, handleOf)).toBeGreaterThan(100);
-  });
+  test("play every scene vector of a dial, a wheel, a page and a strip as the rules do, in grown-up mode", async () => {
+    const all = vectorsWithStart<Scene, State, Move>(folder);
+    const read = (list: readonly { readonly file: string }[]) =>
+      all.filter(({ name }) => list.some((v) => v.file === name || `${v.file}.json` === name));
+    expect(read(vectors).length).toBe(vectors.length);
+    expect(read(wheels).length + read(pages).length).toBe(wheels.length + pages.length);
+    expect(await playEveryVector(all, widget, handleOf)).toBeGreaterThan(300);
+  }, 60_000);
 
   test("show the way and the answer of the key, each at the version it is made at, and hop A to the lesson's state", async () => {
     const key = await opened({ scene: scene("cycle-lesson-key") });
@@ -146,7 +183,7 @@ describe("the handles of cycle through the shell", () => {
       ],
     });
     expect(answerShown(read)).toEqual({
-      way: [],
+      ...NOTHING,
       hands: { clock: "A", time: [1, 30] },
       framed: ["y"],
     });
@@ -162,6 +199,33 @@ describe("the handles of cycle through the shell", () => {
     });
   });
 
+  test("show the way and the answer of the wheel's key and of the fish's page, and hop the peg and choose a day to the lesson's states", async () => {
+    const key = await opened({ scene: scene("cycle-wheel-key") });
+    expect(await key.call("show_best_path", {}, 0)).toMatchObject({ outcome: "done", version: 0 });
+    expect(await key.call("show_answer", {}, 0)).toMatchObject({ outcome: "done", version: 0 });
+    expect(key.stand().shown.map(({ showing }) => [showing.landed.length, showing.framed])).toEqual(
+      [
+        [10, []],
+        [0, ["tue"]],
+      ],
+    );
+    expect(await key.call("hop", { by: 7 }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { hops: 7, chosen: null },
+    });
+    expect(await key.call("hop", { by: 3 }, 1)).toMatchObject({
+      state: { hops: 10, chosen: null },
+    });
+    expect(await key.call("choose", { day: "tue" }, 2)).toMatchObject({
+      state: { hops: 10, chosen: "tue" },
+    });
+    const fish = await opened({ scene: scene("calendar-fish-feed-one-row") });
+    expect(await fish.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
+    expect(fish.stand().shown.at(-1)?.showing.framed).toEqual(["18", "head-sun"]);
+    expect(await fish.call("hop", { by: 7 }, 0)).toMatchObject({ state: { hops: 7 } });
+  });
+
   test("refuse a showing with nothing to show, a move the rules refuse, and arguments past their schema", async () => {
     const refused = async (name: string, handle: string, reason: string, args: Json = {}) => {
       const w = await opened({ scene: scene(name) });
@@ -175,8 +239,15 @@ describe("the handles of cycle through the shell", () => {
     await refused("cases", "show_answer", "no-goal");
     await refused("clocks-read-eight", "show_best_path", "no-hops");
     await refused("cycle-swapped", "show_best_path", "no-hops");
-    await refused("cycle-wheel-key", "show_best_path", "no-dial");
-    await refused("cycle-wheel-key", "show_answer", "no-dial");
+    await refused("cycle-wheel-key", "hop", "not-a-move", { clock: "A", by: 1 });
+    await refused("cycle-wheel-key", "choose", "not-a-move", { clock: "mon" });
+    await refused("cycle-wheel-key", "choose", "no-day", { day: "fun" });
+    await refused("cycle-lesson-key", "choose", "not-a-move", { day: "y" });
+    await refused("calendar-fish-feed-one-row", "hop", "not-a-move", { clock: "A", by: 1 });
+    await refused("cycle-lesson-key", "hop", "not-a-move", { by: 1 });
+    await refused("calendar-fish-feed-one-row", "choose", "op-not-in-scene", { day: "thu" });
+    await refused("calendar-fish-feed-one-row", "hop", "off-page", { by: -11 });
+    await refused("cycle-wheel-riddle", "hop", "op-not-in-scene", { by: 1 });
     await refused("cycle-lesson-riddle", "hop", "op-not-in-scene", { clock: "R", by: 1 });
     await refused("cycle-lesson-key", "hop", "not-turning", { clock: "x", by: 1 });
     await refused("cycle-lesson-key", "hop", "no-clock", { clock: "Q", by: 1 });
@@ -199,6 +270,12 @@ describe("the handles of cycle through the shell", () => {
       ["cycle-lesson-key", ["A-on"]],
       ["cycle-lesson-fork", ["T-short"]],
       ["cycle-lesson-riddle", ["R-short"]],
+      ["cycle-wheel-key", ["sheet-sat"]],
+      ["cycle-wheel-key", ["sat-sun"]],
+      ["cycle-wheel-key", ["sun-mon"]],
+      ["cycle-wheel-key", ["week"]],
+      ["cycle-wheel-fork", ["sheet-mon"]],
+      ["cycle-wheel-riddle", ["sheet-fri"]],
     ] as const) {
       const w = await opened({ scene: scene(name) });
       expect(await w.call("highlight", { parts: [...parts] }, 0), name).toMatchObject({
@@ -214,25 +291,30 @@ describe("the handles of cycle through the shell", () => {
     });
   });
 
-  test("on a task's scene in child mode, pass the shell's handles and refuse the kind's", async () => {
-    const task = await opened({ scene: scene("clocks-seeds-water-later"), mode: "child" });
-    const args: { [handle: string]: Json } = {
-      hop: { clock: "A", by: 1 },
-      choose: { clock: "A" },
-    };
-    for (const handle of cycleHandles) {
-      expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({
-        outcome: "refused",
+  test.each([
+    ["clocks-seeds-water-later", { clock: "A", by: 1 }, { clock: "A" }, "A-short"],
+    ["calendar-play-twelve-days", { by: 7 }, { day: "tue" }, "sheet-thu"],
+  ] as const)(
+    "on a task's scene in child mode, %s, pass the shell's handles and refuse the kind's",
+    async (name, hop, choose, part) => {
+      const task = await opened({ scene: scene(name), mode: "child" });
+      const args: { [handle: string]: Json } = { hop, choose };
+      for (const handle of cycleHandles) {
+        expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject(
+          {
+            outcome: "refused",
+            version: 0,
+            reason: "not-allowed",
+          },
+        );
+      }
+      expect(await task.call("highlight", { parts: [part] }, 0)).toMatchObject({
+        outcome: "done",
         version: 0,
-        reason: "not-allowed",
       });
-    }
-    expect(await task.call("highlight", { parts: ["A-short"] }, 0)).toMatchObject({
-      outcome: "done",
-      version: 0,
-    });
-    expect(task.stand().shown).toEqual([]);
-  });
+      expect(task.stand().shown).toEqual([]);
+    },
+  );
 
   test("play, show and take back in a lesson's segment in child mode", async () => {
     const lesson = await opened({
