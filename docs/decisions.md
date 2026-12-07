@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R197.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R198.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4483,3 +4483,25 @@
 - `show_answer` on a page ringing the date alone — the brief rings its heading too.
 
 — *Consequence:* `kinds/cycle/cycle.handles.json`; `drawing/cycle/handles.ts`; `drawing/cycle/daysShown.ts`; `drawing/cycle/shown.ts`; `drawing/cycle/cycleDrawing.ts`; `drawing/cycle/sample.ts`; their tests, `drawing/cycle/daysShown.test.ts`, `drawing/cycle/shown.test.ts`, `drawing/cycle/handles.test.ts` and `drawing/cycle/sample.test.ts`; `template/cycle-calendar.engines.test.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## One group, the leaves joined and `grow-all` of `tree`
+
+**R197. `tree` takes one group in place of the levels, schema 1.1: `from`, 2 to 5 of the scene's things, every one of them, `pick`, 2 or 3 and at most as many, `ways`, `sets` or `lists`, and `order`, `any` where left out, or `after`, the three only beside `from`, `levels` and `from` never together; at most 24 leaves of the tree grown whole in the order `any`, refused past. The scene keeps the tree in each order; a node short of the pick grows the things its branch lacks, under `after` only those after its own. Under `sets`, a leaf of the tree in the order `any` whose things a leaf above holds is joined to it and counts as none. `{"grow-all": {"order"?}}`, only beside `from`, grows every node in the order named, the scene's where none, laying the tree anew whatever was grown and keeping the option chosen; refused `grown` where the tree stands whole in that order, `no-order` for an order of no name. The state has `grown` where the scene plays `grow` or `grow-all`, `order` where it plays `grow-all`; undo is the shell's, bringing back the state before. The count is read off the scene whatever the state's order, its witness the ways and, under `sets`, the joined leaves, `{"ways", "joined"}`; `grown` is the tree whole in the state's order, where the scene plays `grow` or `grow-all`.**
+
+- **`grow-all` over a tree grown.** A fork's option lays the whole tree in its order from wherever the child stands, so it replaces what was grown rather than adding to it, and the option chosen stays, as no tap on a node lets it go. A tree already whole in that order is refused as `grow`'s grown node is, so no move leaves the state as it was.
+- **Undo.** The state holds the order and every node grown, so the shell's undo, the state before, brings back a tree grown by taps in the other order exactly; the kind needs no fold.
+- **The count whatever the order.** `after` on `lists` misses the ways back, the gifts back of a fork's wrong option; the key stays the task's answer, so it is the ways of the tree in the order `any`, never the leaves a state lays.
+
+— *Why:* spec's brief of the lesson "How many ways" sets out one group, the joined leaves and `grow-all` and leaves open how the move stands over a tree grown and what undo does. The tree in the order `any` holds every list, so the 24 leaves the panel lays bound it, and the brief's bound, 6,562 states of four in lists of three, stays the levels' answer: within the limits from a tree grown far enough, undecided from the root. `order` changes only by `grow-all`, so it is in the state only where the scene plays it, as every member of the state is only for what the scene plays. A scene of levels has one tree, so `grow-all` beside it is a slip, refused as it reads; the brief's `no-order` for it is never reached, and names instead an order the kind lacks, as `no-option` an option. The witness's joined leaves are what the showings strike and the drawing fades, read once.
+
+— *Rejected:*
+- `grow-all` adding to the nodes grown — a tree of two orders at once, which the panel cannot lay;
+- `grow-all` letting the option chosen go — a fork's option is no answer;
+- a tree whole in that order taken again — a move that changes nothing, a loop of the graph;
+- `order` in every state with `from` — a member no move of a scene without `grow-all` changes;
+- `order: "after"` refused beside `lists` — the fork of gifts needs it to show the ways back missed;
+- the count of the leaves a state lays — it would change with a fork's option, and the key with it;
+- `no-order` for `grow-all` beside levels — the reading refuses the scene first;
+- the joined leaves as a list of pairs — a map from a leaf to the one it repeats reads in one step.
+
+— *Consequence:* `kinds/tree/`; `docs/architecture.md`; `run/QUESTIONS.md`.

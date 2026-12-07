@@ -1,5 +1,5 @@
 {
-  "description": "Moves the kind refuses as it reads: choose with no options, and grown asked of a scene that does not grow.",
+  "description": "Moves the kind refuses as it reads: choose with no options, and grown asked of a scene that plays neither grow nor grow-all.",
   "scene": {
     "things": {
       "bus": {
@@ -35,7 +35,7 @@
       },
       {
         "path": "/goal/ways",
-        "message": "grown only where the scene plays grow"
+        "message": "grown only where the scene plays grow or grow-all"
       }
     ]
   }

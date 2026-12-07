@@ -1,0 +1,34 @@
+{
+  "description": "One group the kind refuses: a thing of the scene the group lacks, and a pick past the things the group holds.",
+  "scene": {
+    "things": {
+      "kite": {
+        "picture": "kite"
+      },
+      "drum": {
+        "picture": "drum"
+      },
+      "bell": {
+        "picture": "bell"
+      }
+    },
+    "from": ["kite", "drum"],
+    "pick": 3,
+    "ways": "sets"
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/things/bell",
+        "message": "a thing the group holds"
+      },
+      {
+        "path": "/pick",
+        "message": "at most as many as the group holds"
+      }
+    ]
+  }
+}

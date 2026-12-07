@@ -1,0 +1,201 @@
+{
+  "description": "The moves on one group of three toys, all three on a shelf in their order, the tree starting in the order after: a node grown, one of the order any the tree lacks, a node with nothing after it, every node grown in the scene's order and in another, again in the same, in an order the kind lacks, and grow-all of no form; the goal the tree grown whole in the state's order, one move.",
+  "scene": {
+    "things": {
+      "kite": {
+        "picture": "kite"
+      },
+      "drum": {
+        "picture": "drum"
+      },
+      "bell": {
+        "picture": "bell"
+      }
+    },
+    "from": ["kite", "drum", "bell"],
+    "pick": 3,
+    "ways": "lists",
+    "order": "after",
+    "grown": [],
+    "moves": ["grow", "grow-all"],
+    "goal": {
+      "ways": {
+        "ask": "grown"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": [],
+      "order": "after"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "kite"
+        },
+        "refused": "no-node"
+      },
+      {
+        "move": {
+          "grow": "root"
+        },
+        "state": {
+          "grown": ["root"],
+          "order": "after"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "kite"
+        },
+        "state": {
+          "grown": ["kite", "root"],
+          "order": "after"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "drum.kite"
+        },
+        "refused": "no-node"
+      },
+      {
+        "move": {
+          "grow": "kite.drum"
+        },
+        "state": {
+          "grown": ["kite", "kite.drum", "root"],
+          "order": "after"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "bell"
+        },
+        "refused": "leaf"
+      },
+      {
+        "move": {
+          "grow-all": {
+            "order": "any"
+          }
+        },
+        "state": {
+          "grown": [
+            "bell",
+            "bell.drum",
+            "bell.kite",
+            "drum",
+            "drum.bell",
+            "drum.kite",
+            "kite",
+            "kite.bell",
+            "kite.drum",
+            "root"
+          ],
+          "order": "any"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "grow-all": {
+            "order": "any"
+          }
+        },
+        "refused": "grown"
+      },
+      {
+        "move": {
+          "grow-all": {}
+        },
+        "state": {
+          "grown": ["drum", "kite", "kite.drum", "root"],
+          "order": "after"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "grow-all": {
+            "order": "after"
+          }
+        },
+        "refused": "grown"
+      },
+      {
+        "move": {
+          "grow-all": {
+            "order": "sideways"
+          }
+        },
+        "refused": "no-order"
+      },
+      {
+        "move": {
+          "grow-all": {
+            "order": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "grow-all": "after"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "grow-all": {
+            "by": "after"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "grow-all": {
+            "order": "any"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "grown": [
+          "bell",
+          "bell.drum",
+          "bell.kite",
+          "drum",
+          "drum.bell",
+          "drum.kite",
+          "kite",
+          "kite.bell",
+          "kite.drum",
+          "root"
+        ],
+        "order": "any"
+      }
+    ]
+  }
+}

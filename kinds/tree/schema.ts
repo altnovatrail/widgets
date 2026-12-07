@@ -1,31 +1,38 @@
 // The JSON Schema 2020-12 of the kind tree: its root a scene, and under $defs a thing's ID and
 // look, a node's ID, a move, a state and the form of a scene's key. It follows the conventions of
 // the module format's schemas, so that a validator in Go reads it as one in JavaScript does; a
-// scene that the kind refuses for a reason a schema cannot say — a level's thing the scene does not
-// name, a thing two levels lay or none does, a tree of more leaves than the panel lays, a node grown at the
-// start that the tree lacks, that is a leaf or whose parent is not grown, two options of one ID, a
-// count none of whose options is the count — may still match it.
+// scene that the kind refuses for a reason a schema cannot say — a level's or the group's thing the
+// scene does not name, a thing two levels lay or none does, a pick past the group, a tree of more
+// leaves than the panel lays, a node grown at the start that the tree lacks, that is a leaf or
+// whose parent is not grown, two options of one ID, a count none of whose options is the count —
+// may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, lookForm, lookForms, maxIdLength, maxName, pictures } from "../line/things.js";
 import {
   askNames,
+  maxFrom,
   maxInLevel,
   maxLabel,
   maxLeaves,
   maxLevels,
   maxOptions,
+  maxPick,
   maxThings,
+  minFrom,
   minOptions,
+  minPick,
   moveNames,
   optionPattern,
+  orderNames,
   ROOT,
   reservedIds,
   reservedPrefixes,
+  wayNames,
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.0";
+export const version = "1.1";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -48,6 +55,27 @@ const label = (description: string): Schema => ({
 
 const thingIdSource = idPattern.source.slice(1, -1);
 
+const orderSchema = (description: string): Schema => ({ description, enum: [...orderNames] });
+
+/** A scene that names the members given, each by its name alone. */
+const naming = (description: string, names: readonly string[]): Schema => ({
+  description,
+  properties: Object.fromEntries(names.map((name) => [name, { description: `${name}.` }])),
+  required: [...names],
+});
+
+/** A scene whose moves hold one of the names given. */
+const playing = (description: string, names: readonly string[]): Schema => ({
+  description,
+  properties: {
+    moves: {
+      description: `With ${names.join(" or ")}.`,
+      contains: { description: `${names.join(" or ")}.`, enum: [...names] },
+    },
+  },
+  required: ["moves"],
+});
+
 /** The kind's scene schema, assembled from its parts. */
 export function treeSchema(): Schema {
   const looks = lookForms(pictures).filter((form) => {
@@ -59,11 +87,11 @@ export function treeSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind tree",
     description:
-      'Choices step by step, the mode of ways: the choices, each level a group of things, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node or choose an option; and at most one goal — how many ways there are, or the tree grown whole. The root is the part "root"; a node the part of its branch, its things\' IDs from the root joined by dots, "bus.kite"; an option "option-6". Under $defs, a thing\'s ID and look, a node\'s ID, a move and a state of the kind, and the form of a scene\'s key.',
+      'Choices step by step, the mode of ways: the choices, each level a group of things or one group a way takes two or three of, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the nodes grown at the start; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, or the tree grown whole. The root is the part "root"; a node the part of its branch, its things\' IDs from the root joined by dots, "bus.kite"; an option "option-6". Under $defs, a thing\'s ID and look, a node\'s ID, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       things: {
-        description: `The things of the choices, 1 to ${maxThings}, each by an ID of its own, with how it looks; each stands in one level.`,
+        description: `The things of the choices, 1 to ${maxThings}, each by an ID of its own, with how it looks; each stands in one level, or in the one group.`,
         type: "object",
         propertyNames: ref("A thing's ID.", "thing-id"),
         additionalProperties: {
@@ -99,8 +127,30 @@ export function treeSchema(): Schema {
         minItems: 1,
         maxItems: maxLevels,
       },
+      from: {
+        description: `In place of the levels, one group: its things, by their IDs, ${minFrom} to ${maxFrom}, in their order, every thing of the scene; a way takes pick of them, no thing twice on a branch, and the tree grown whole in the order any has ${maxLeaves} leaves at most.`,
+        type: "array",
+        items: ref("A thing of the scene.", "thing-id"),
+        minItems: minFrom,
+        maxItems: maxFrom,
+        uniqueItems: true,
+      },
+      pick: {
+        description: `With from, how many of its things a way takes, ${minPick} or ${maxPick}, at most as many as it holds.`,
+        type: "integer",
+        minimum: minPick,
+        maximum: maxPick,
+      },
+      ways: {
+        description:
+          "With from, what a way is: sets, its things whatever their order, so that a leaf whose things a leaf above it holds is the same way and counts as none; lists, its things in their order.",
+        enum: [...wayNames],
+      },
+      order: orderSchema(
+        "With from, the order the tree starts in: any, a node grows every thing its branch lacks; after, only those after its own in from's order. any where left out.",
+      ),
       grown: {
-        description: `The nodes grown at the start, each a node whose parent is grown too, none a leaf: ["${ROOT}"] where left out, [] for the root alone.`,
+        description: `The nodes grown at the start, each a node of the tree in the scene's order whose parent is grown too, none a leaf: ["${ROOT}"] where left out, [] for the root alone.`,
         type: "array",
         items: ref("A node.", "node-id"),
         uniqueItems: true,
@@ -134,7 +184,7 @@ export function treeSchema(): Schema {
       },
       moves: {
         description:
-          "What a tap plays: grow, a tap on a node laid lays its children; choose, a tap on an option; none where left out, a scene only to look at and mark with the pen.",
+          "What a tap plays: grow, a tap on a node laid lays its children; grow-all, only with from, every node grown in an order, as a fork's option lays the tree; choose, a tap on an option; none where left out, a scene only to look at and mark with the pen.",
         type: "array",
         items: { description: "A move.", enum: [...moveNames] },
         minItems: 1,
@@ -152,7 +202,7 @@ export function treeSchema(): Schema {
             properties: {
               ask: {
                 description:
-                  "count, how many ways, one thing of each level; grown, every node with children grown, only where the scene plays grow.",
+                  "count, how many ways, one thing of each level, or the sets or lists of one group; grown, every node with children grown in the state's order, only where the scene plays grow or grow-all.",
                 enum: [...askNames],
               },
             },
@@ -164,8 +214,20 @@ export function treeSchema(): Schema {
         unevaluatedProperties: false,
       },
     },
-    required: ["things", "levels"],
+    required: ["things"],
+    oneOf: [
+      naming("A scene of levels.", ["levels"]),
+      naming("A scene of one group.", ["from", "pick", "ways"]),
+    ],
+    not: { ...naming("The levels and one group together.", ["levels", "from"]) },
+    dependentRequired: { pick: ["from"], ways: ["from"], order: ["from"] },
     allOf: [
+      {
+        description: "grow-all only where the scene has one group.",
+        if: playing("A scene that plays grow-all.", ["grow-all"]),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: naming("One group.", ["from"]),
+      },
       {
         description: "choose only where the scene lays options.",
         if: {
@@ -186,7 +248,7 @@ export function treeSchema(): Schema {
         },
       },
       {
-        description: "grown asked only where the scene plays grow.",
+        description: "grown asked only where the scene plays grow or grow-all.",
         if: {
           description: "A goal of the tree grown whole.",
           properties: {
@@ -207,16 +269,7 @@ export function treeSchema(): Schema {
           required: ["goal"],
         },
         // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
-        then: {
-          description: "A scene that plays grow.",
-          properties: {
-            moves: {
-              description: "With grow.",
-              contains: { description: "grow.", const: "grow" },
-            },
-          },
-          required: ["moves"],
-        },
+        then: playing("A scene that plays grow or grow-all.", ["grow", "grow-all"]),
       },
     ],
     unevaluatedProperties: false,
@@ -268,13 +321,30 @@ export function treeSchema(): Schema {
         maxLength: maxLevels * (maxIdLength + 1) - 1,
       },
       move: {
-        description: "A tap on a node, which grows it, or on an option, which chooses it.",
+        description:
+          "A tap on a node, which grows it; every node of one group grown in an order; or a tap on an option, which chooses it.",
         oneOf: [
           {
             description: "A tap on a node laid and not grown: its children are laid.",
             type: "object",
             properties: { grow: ref("The node, by its ID.", "node-id") },
             required: ["grow"],
+          },
+          {
+            description:
+              "Every node grown, the tree laid anew in the order named, as a fork's option lays it.",
+            type: "object",
+            properties: {
+              "grow-all": {
+                description: "The order.",
+                type: "object",
+                properties: {
+                  order: orderSchema("The order the tree is laid in; the scene's where left out."),
+                },
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["grow-all"],
           },
           {
             description: "A tap on an option: it is chosen, and the one chosen let go.",
@@ -297,11 +367,12 @@ export function treeSchema(): Schema {
         properties: {
           grown: {
             description:
-              "On a scene that plays grow, the nodes grown, sorted by UTF-16 code units, so that two orders of taps give one JSON.",
+              "On a scene that plays grow or grow-all, the nodes grown, sorted by UTF-16 code units, so that two orders of taps give one JSON.",
             type: "array",
             items: ref("A node.", "node-id"),
             uniqueItems: true,
           },
+          order: orderSchema("On a scene that plays grow-all, the order the tree is laid in."),
           chosen: {
             description: "On a scene that plays choose, the option chosen, or null where none is.",
             anyOf: [

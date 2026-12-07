@@ -1,0 +1,129 @@
+{
+  "description": "The lesson's Развилка: each two of Ada, Bo, Cy and Di shake hands once, a handshake two of them whatever the order, the root grown; each fork's option grows the tree whole, every friend with every other, twelve leaves of which six repeat a handshake, or with the friends after them, six; the pen circles the count, 6, among the options, so no tap chooses.",
+  "scene": {
+    "things": {
+      "ada": {
+        "name": "Ada"
+      },
+      "bo": {
+        "name": "Bo"
+      },
+      "cy": {
+        "name": "Cy"
+      },
+      "di": {
+        "name": "Di"
+      }
+    },
+    "from": ["ada", "bo", "cy", "di"],
+    "pick": 2,
+    "ways": "sets",
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      }
+    ],
+    "moves": ["grow-all"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "order": "any"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow-all": {
+            "order": "any"
+          }
+        },
+        "state": {
+          "grown": ["ada", "bo", "cy", "di", "root"],
+          "order": "any"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow-all": {
+            "order": "any"
+          }
+        },
+        "refused": "grown"
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow-all": {
+            "order": "after"
+          }
+        },
+        "state": {
+          "grown": ["ada", "bo", "cy", "root"],
+          "order": "after"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow-all": {}
+        },
+        "state": {
+          "grown": ["ada", "bo", "cy", "di", "root"],
+          "order": "any"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "ada"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "ways": ["ada.bo", "ada.cy", "ada.di", "bo.cy", "bo.di", "cy.di"],
+      "joined": {
+        "bo.ada": "ada.bo",
+        "cy.ada": "ada.cy",
+        "cy.bo": "bo.cy",
+        "di.ada": "ada.di",
+        "di.bo": "bo.di",
+        "di.cy": "cy.di"
+      }
+    }
+  }
+}

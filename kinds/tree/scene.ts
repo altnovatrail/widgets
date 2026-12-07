@@ -1,10 +1,11 @@
-// A scene of the kind tree in its mode of ways: the choices, each level a group of things, and the
-// tree of them laid from its root, a branch for each choice, so that the tree read down its leaves
-// is the list of ways in order. A node is a branch from the root, named by its things' IDs joined
-// by dots, "bus.kite"; grow lays its children, the next level's things; the options are pills a tap
-// chooses among; and at most one goal — how many ways there are, read off the scene, or the tree
-// grown whole. The reading finds no answer: what a goal asks is the kind's.
-import { array, isObject, map, object, pointer, string } from "../../cores/json.js";
+// A scene of the kind tree in its mode of ways: the choices — each level a group of things, or one
+// group a way takes two or three of —, and the tree of them laid from its root, a branch for each
+// choice, so that the tree read down its leaves is the list of ways in order. A node is a branch
+// from the root, named by its things' IDs joined by dots, "bus.kite"; grow lays its children, the
+// next level's things or the group's things its branch lacks; the options are pills a tap chooses
+// among; and at most one goal — how many ways there are, read off the scene, or the tree grown
+// whole. The reading finds no answer: what a goal asks is the kind's.
+import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import {
   type Color,
@@ -30,6 +31,12 @@ export const maxInLevel = 4;
  */
 export const maxLeaves = 24;
 
+/** The fewest and the most things of one group, and how many of them a way takes. */
+export const minFrom = 2;
+export const maxFrom = 5;
+export const minPick = 2;
+export const maxPick = 3;
+
 /** The fewest and the most options a tap chooses among: a phone's line of pills. */
 export const minOptions = 2;
 export const maxOptions = 6;
@@ -50,13 +57,24 @@ export const reservedPrefixes = ["level-", "option-"] as const;
 /** An option's ID: kebab-case, from a letter or a digit, as a number in figures, "12", is. */
 export const optionPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** What a tap may play: grow a node, or choose an option. */
-export const moveNames = ["grow", "choose"] as const;
+/** What a tap may play: grow a node, grow every node in an order, or choose an option. */
+export const moveNames = ["grow", "grow-all", "choose"] as const;
 export type MoveName = (typeof moveNames)[number];
 
 /** What a goal of ways asks: how many ways there are, or the tree grown whole. */
 export const askNames = ["count", "grown"] as const;
 export type AskName = (typeof askNames)[number];
+
+/** What a way of one group is: its things whatever their order, or in their order. */
+export const wayNames = ["sets", "lists"] as const;
+export type WayName = (typeof wayNames)[number];
+
+/**
+ * The order a node of one group grows its children in: every thing its branch lacks, or only those
+ * after its own in the group's order, so that no set comes twice.
+ */
+export const orderNames = ["any", "after"] as const;
+export type Order = (typeof orderNames)[number];
 
 /**
  * How a thing looks: a picture of the line's set, with a name where it is a friend; a name tag
@@ -72,6 +90,13 @@ export type Thing =
 export interface Level {
   readonly label: string | null;
   readonly things: readonly string[];
+}
+
+/** One group: its things in their order, how many of them a way takes, and what a way is. */
+export interface Group {
+  readonly things: readonly string[];
+  readonly pick: number;
+  readonly ways: WayName;
 }
 
 /**
@@ -95,8 +120,16 @@ export type Goal = { readonly ways: AskName };
 
 export interface Scene {
   readonly things: ReadonlyMap<string, Thing>;
+  /** The levels, a way one thing of each; none where the scene has one group. */
   readonly levels: readonly Level[];
-  /** Every node of the tree grown whole, by its ID, top to bottom: each before its children. */
+  readonly group: Group | null;
+  /** How many things a way holds: one a level, or the group's pick. */
+  readonly depth: number;
+  /** The order the tree starts in; "any" where the scene has levels, whose two trees are one. */
+  readonly order: Order;
+  /** The tree grown whole in each order, every node by its ID, top to bottom, each before its children. */
+  readonly trees: Readonly<Record<Order, ReadonlyMap<string, Node>>>;
+  /** The tree in the scene's own order. */
   readonly nodes: ReadonlyMap<string, Node>;
   /** The nodes grown at the start, sorted by UTF-16 code units. */
   readonly grown: readonly string[];
@@ -104,6 +137,7 @@ export interface Scene {
   readonly ticks: boolean;
   readonly options: readonly Option[] | null;
   readonly grow: boolean;
+  readonly growAll: boolean;
   readonly choose: boolean;
   readonly goal: Goal | null;
 }
@@ -115,12 +149,41 @@ export const nodeId = (branch: readonly string[]): string =>
 /** An option's part. */
 export const optionPart = (id: string): string => `option-${id}`;
 
-/** The leaves of the tree grown whole, top to bottom. */
-export const leaves = (scene: Pick<Scene, "nodes">): Node[] =>
-  [...scene.nodes.values()].filter((node) => node.children.length === 0);
+/**
+ * The leaves of the tree grown whole, top to bottom, in the scene's order or of the tree given:
+ * under "after" a node of one group with no thing after its own is a leaf short of a way.
+ */
+export const leaves = (scene: Pick<Scene, "nodes">, nodes = scene.nodes): Node[] =>
+  [...nodes.values()].filter((node) => node.children.length === 0);
 
 /** Text sorted by UTF-16 code units, as a state names nodes, whatever the locale. */
 export const byUnits = (a: string, b: string): number => Number(a > b) - Number(a < b);
+
+/**
+ * The ways of the scene in the tree's order: every leaf, one thing of each level; of one group,
+ * each leaf of its tree in the order "any" — every list — but, where a way is a set, a leaf whose
+ * things a leaf above it holds already, joined to that leaf as the same way, which counts as none.
+ */
+export function waysOf(scene: Pick<Scene, "trees" | "group" | "depth">): {
+  readonly ways: readonly string[];
+  readonly joined: ReadonlyMap<string, string>;
+} {
+  const ways: string[] = [];
+  const joined = new Map<string, string>();
+  const held = new Map<string, string>();
+  for (const node of scene.trees.any.values()) {
+    if (node.depth !== scene.depth) continue;
+    const set = scene.group?.ways === "sets" ? [...node.branch].sort(byUnits).join(".") : node.id;
+    const first = held.get(set);
+    if (first === undefined) {
+      held.set(set, node.id);
+      ways.push(node.id);
+    } else {
+      joined.set(node.id, first);
+    }
+  }
+  return { ways, joined };
+}
 
 /** A text of 1 to maxLabel characters, as the schema's lengths count them. */
 function readLabel(value: unknown, path: string, errors: SceneError[]): string | undefined {
@@ -230,18 +293,84 @@ function readLevels(
   return errors.length > before ? undefined : levels;
 }
 
-/** Every node of the tree grown whole, top to bottom, each before its children. */
-export function treeOf(levels: readonly Level[]): Map<string, Node> {
+/** Every node of a tree grown whole, top to bottom, each before its children, by what a branch grows. */
+function layTree(next: (branch: readonly string[]) => readonly string[]): Map<string, Node> {
   const nodes = new Map<string, Node>();
   const lay = (branch: readonly string[], parent: string | null): void => {
     const id = nodeId(branch);
-    const next = levels[branch.length]?.things ?? [];
-    const children = next.map((thing) => nodeId([...branch, thing]));
+    const things = next(branch);
+    const children = things.map((thing) => nodeId([...branch, thing]));
     nodes.set(id, { id, branch, depth: branch.length, parent, children });
-    for (const thing of next) lay([...branch, thing], id);
+    for (const thing of things) lay([...branch, thing], id);
   };
   lay([], null);
   return nodes;
+}
+
+/** Every node of the tree of levels grown whole, top to bottom, each before its children. */
+export const treeOf = (levels: readonly Level[]): Map<string, Node> =>
+  layTree((branch) => levels[branch.length]?.things ?? []);
+
+/**
+ * Every node of the tree of one group grown whole in an order: a node short of the pick grows the
+ * group's things its branch lacks, under "after" only those after its own in the group's order.
+ */
+export const groupTreeOf = (group: Group, order: Order): Map<string, Node> =>
+  layTree((branch) => {
+    if (branch.length >= group.pick) return [];
+    const last = branch.at(-1);
+    const from = order === "after" && last !== undefined ? group.things.indexOf(last) + 1 : 0;
+    return group.things.slice(from).filter((thing) => !branch.includes(thing));
+  });
+
+/**
+ * The one group and the order it starts in: its things, each a thing of the scene named once and
+ * every thing of the scene among them, how many a way takes, at most as many as it holds, and what
+ * a way is; and a tree of at most maxLeaves leaves grown whole in the order "any".
+ */
+function readGroup(
+  root: { readonly [member: string]: unknown },
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+): { readonly group: Group; readonly order: Order } | undefined {
+  const before = errors.length;
+  const items = array(root.from, "/from", errors, minFrom, maxFrom);
+  const ids: string[] = [];
+  for (const [i, id] of (items ?? []).entries()) {
+    const at = pointer("/from", i);
+    if (typeof id !== "string" || (things !== undefined && !things.has(id))) {
+      errors.push({ path: at, message: "a thing of the scene" });
+    } else if (ids.includes(id)) {
+      errors.push({ path: at, message: "a thing named once" });
+    } else {
+      ids.push(id);
+    }
+  }
+  for (const id of things?.keys() ?? []) {
+    if (items !== undefined && errors.length === before && !ids.includes(id)) {
+      errors.push({ path: pointer("/things", id), message: "a thing the group holds" });
+    }
+  }
+  const pick = integer(root.pick, "/pick", errors, minPick, maxPick);
+  if (pick !== undefined && items !== undefined && pick > items.length) {
+    errors.push({ path: "/pick", message: "at most as many as the group holds" });
+  }
+  const ways = string(root.ways, "/ways", errors, wayNames, `one of ${wayNames.join(", ")}`);
+  const order =
+    root.order === undefined
+      ? "any"
+      : string(root.order, "/order", errors, orderNames, `one of ${orderNames.join(", ")}`);
+  if (errors.length > before || pick === undefined || ways === undefined || order === undefined) {
+    return undefined;
+  }
+  const group: Group = { things: ids, pick, ways: ways as WayName };
+  // In the order "any" every list of the pick is a leaf, so the tree is the widest there.
+  const lists = [...groupTreeOf(group, "any").values()].filter((node) => node.depth === pick);
+  if (lists.length > maxLeaves) {
+    errors.push({ path: "/from", message: `a tree of at most ${maxLeaves} leaves grown whole` });
+    return undefined;
+  }
+  return { group, order: order as Order };
 }
 
 /** The nodes grown at the start: each a node of the tree whose parent is grown too, none a leaf. */
@@ -341,22 +470,52 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
   return ask === undefined ? undefined : { ways: ask as AskName };
 }
 
+/** The choices: levels, or one group with what a way takes of it, never both. */
+function readChoices(
+  root: { readonly [member: string]: unknown },
+  errors: SceneError[],
+  things: ReadonlyMap<string, Thing> | undefined,
+): Pick<Scene, "levels" | "group" | "depth" | "order" | "trees" | "nodes"> | undefined {
+  const has = (name: string) => Object.hasOwn(root, name);
+  if (has("levels") === has("from")) {
+    errors.push({ path: "", message: "the levels or one group from, one of them" });
+    return undefined;
+  }
+  if (has("levels")) {
+    for (const name of ["pick", "ways", "order"].filter(has)) {
+      errors.push({ path: `/${name}`, message: "only beside one group from" });
+    }
+    const levels = readLevels(root.levels, errors, things);
+    if (levels === undefined) return undefined;
+    const nodes = treeOf(levels);
+    const trees = { any: nodes, after: nodes };
+    return { levels, group: null, depth: levels.length, order: "any", trees, nodes };
+  }
+  const read = readGroup(root, errors, things);
+  if (read === undefined) return undefined;
+  const { group, order } = read;
+  const trees = { any: groupTreeOf(group, "any"), after: groupTreeOf(group, "after") };
+  return { levels: [], group, depth: group.pick, order, trees, nodes: trees[order] };
+}
+
 /**
  * A scene of tree as its schema has it, or every error it names. Beyond the schema it refuses a
- * level's thing the scene does not name, a thing two levels lay or none does, a tree of more than
- * maxLeaves leaves grown whole, a node grown at the start that the tree lacks, that is a leaf, whose
- * parent is not grown, or that is named twice, two options of one ID, choose on a scene with no
- * options, and grown asked of a scene that does not play grow.
+ * level's thing the scene does not name, a thing two levels lay or none does, a group's thing the
+ * scene does not name or the group names twice, a thing the group lacks, a pick past the group, a
+ * tree of more than maxLeaves leaves grown whole, a node grown at the start that the tree in the
+ * scene's order lacks, that is a leaf, whose parent is not grown, or that is named twice, two
+ * options of one ID, choose on a scene with no options, grow-all on a scene with no group, and
+ * grown asked of a scene that plays neither grow nor grow-all.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
-  const optional = ["grown", "ticks", "options", "moves", "goal"];
-  const root = object(input, "", errors, ["things", "levels"], optional);
+  const optional = ["levels", "from", "pick", "ways", "order"];
+  optional.push("grown", "ticks", "options", "moves", "goal");
+  const root = object(input, "", errors, ["things"], optional);
   if (root === undefined) return { ok: false, errors };
   const things = readThings(root.things, errors);
-  const levels = readLevels(root.levels, errors, things);
-  const nodes = levels === undefined ? undefined : treeOf(levels);
-  const grown = readGrown(root.grown, errors, nodes);
+  const choices = readChoices(root, errors, things);
+  const grown = readGrown(root.grown, errors, choices?.nodes);
   let ticks = false;
   if (typeof root.ticks === "boolean") ticks = root.ticks;
   else if (root.ticks !== undefined) errors.push({ path: "/ticks", message: "true or false" });
@@ -366,13 +525,23 @@ export function readScene(input: unknown): Read<Scene> {
   if (moves?.has("choose") === true && root.options === undefined) {
     errors.push({ path: "/moves", message: "choose only where the scene lays options" });
   }
-  if (goal?.ways === "grown" && moves !== undefined && !moves.has("grow")) {
-    errors.push({ path: "/goal/ways", message: "grown only where the scene plays grow" });
+  if (moves?.has("grow-all") === true && !Object.hasOwn(root, "from")) {
+    errors.push({ path: "/moves", message: "grow-all only where the scene has one group" });
+  }
+  if (
+    goal?.ways === "grown" &&
+    moves !== undefined &&
+    !moves.has("grow") &&
+    !moves.has("grow-all")
+  ) {
+    errors.push({
+      path: "/goal/ways",
+      message: "grown only where the scene plays grow or grow-all",
+    });
   }
   if (
     things === undefined ||
-    levels === undefined ||
-    nodes === undefined ||
+    choices === undefined ||
     grown === undefined ||
     options === undefined ||
     moves === undefined ||
@@ -385,12 +554,12 @@ export function readScene(input: unknown): Read<Scene> {
     ok: true,
     scene: {
       things,
-      levels,
-      nodes,
+      ...choices,
       grown,
       ticks,
       options,
       grow: moves.has("grow"),
+      growAll: moves.has("grow-all"),
       choose: moves.has("choose"),
       goal,
     },

@@ -1,12 +1,23 @@
 // The kind tree, in its mode of ways: choices step by step, a branch for each. A learner taps a
-// node laid and not grown, grow, and its children are laid, the next level's things; or taps an
-// option of those the scene lays, choose, the guess of a riddle or the answer of a task, another
-// tap moving the choice and a tap on the option chosen letting it go. Nothing folds a node: undo is
-// the shell's. A goal asks how many ways there are, read off the scene whatever a move reaches, met
-// where the option chosen is that number; or the tree grown whole, the fewest taps that grow it.
+// node laid and not grown, grow, and its children are laid, the next level's things or the group's
+// things its branch lacks; or taps an option of those the scene lays, choose, the guess of a riddle
+// or the answer of a task, another tap moving the choice and a tap on the option chosen letting it
+// go. A fork's option grows every node of one group at once in an order it names, grow-all, laying
+// the tree anew in that order. Nothing folds a node: undo is the shell's, and the state holds the
+// order and every node grown, so undo brings back the tree as it stood. A goal asks how many ways
+// there are, read off the scene whatever a move reaches, met where the option chosen is that
+// number; or the tree grown whole, the fewest taps that grow it.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
-import { byUnits, leaves, readScene, type Scene as SceneRead } from "./scene.js";
+import {
+  byUnits,
+  type Node,
+  type Order,
+  orderNames,
+  readScene,
+  type Scene as SceneRead,
+  waysOf,
+} from "./scene.js";
 
 /**
  * A scene of tree as the kind reads it, with the count of ways its goal asks and the witness that
@@ -20,37 +31,68 @@ export type Scene = SceneRead & {
 };
 
 /**
- * The nodes grown, sorted by UTF-16 code units, where the scene plays grow; the option chosen, by
- * its ID, or null, where it plays choose.
+ * The nodes grown, sorted by UTF-16 code units, where the scene plays grow or grow-all; the order
+ * the tree is laid in, where it plays grow-all; the option chosen, by its ID, or null, where it
+ * plays choose.
  */
 export type State = {
   readonly grown?: readonly string[];
+  readonly order?: Order;
   readonly chosen?: string | null;
 };
 
-/** A tap on a node, by its ID, or on an option, by its ID. */
-export type Move = { readonly grow: string } | { readonly choose: string };
+/**
+ * A tap on a node, by its ID; every node of one group grown in an order, the scene's where it
+ * names none; or a tap on an option, by its ID.
+ */
+export type Move =
+  | { readonly grow: string }
+  | { readonly "grow-all": { readonly order?: Order } }
+  | { readonly choose: string };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 
-/**
- * The nodes a state holds grown; from outside, a list no taps reach — no list of text, or a node
- * the tree lacks, a leaf, or one whose parent is not grown — counts as the scene's.
- */
-export function grownOf(scene: SceneRead, state: State): ReadonlySet<string> {
-  const value: unknown = isObject(state) ? state.grown : undefined;
-  if (!Array.isArray(value)) return new Set(scene.grown);
+/** The tree in an order. */
+const treeIn = (scene: SceneRead, order: Order): ReadonlyMap<string, Node> => scene.trees[order];
+
+/** Whether a list of nodes is one the taps reach in the tree: each a node with children, its parent grown. */
+const reached = (nodes: ReadonlyMap<string, Node>, value: readonly unknown[]): boolean => {
   const grown = new Set<unknown>(value);
-  const reached = value.every((id) => {
-    const node = typeof id === "string" ? scene.nodes.get(id) : undefined;
+  return value.every((id) => {
+    const node = typeof id === "string" ? nodes.get(id) : undefined;
     return (
       node !== undefined &&
       node.children.length > 0 &&
       (node.parent === null || grown.has(node.parent))
     );
   });
-  return new Set(reached ? (value as string[]) : scene.grown);
+};
+
+/**
+ * The order and the nodes a state holds grown; from outside, an order the scene does not play
+ * grow-all for, or none of the orders, counts as the scene's, and a list no taps reach in that
+ * order — no list of text, or a node the tree lacks, a leaf, or one whose parent is not grown —
+ * as the scene's start, its order with it.
+ */
+function positionOf(
+  scene: SceneRead,
+  state: State,
+): { readonly order: Order; readonly grown: ReadonlySet<string> } {
+  const at: unknown = isObject(state) ? state.order : undefined;
+  const order =
+    scene.growAll && (orderNames as readonly unknown[]).includes(at) ? (at as Order) : scene.order;
+  const value: unknown = isObject(state) ? state.grown : undefined;
+  return Array.isArray(value) && reached(treeIn(scene, order), value)
+    ? { order, grown: new Set(value as string[]) }
+    : { order: scene.order, grown: new Set(scene.grown) };
 }
+
+/** The nodes a state holds grown, as positionOf reads them. */
+export const grownOf = (scene: SceneRead, state: State): ReadonlySet<string> =>
+  positionOf(scene, state).grown;
+
+/** The order a state lays the tree in, as positionOf reads it. */
+export const orderOf = (scene: SceneRead, state: State): Order => positionOf(scene, state).order;
 
 /** The option a state holds chosen; one the scene does not lay counts as none. */
 export function chosenOf(scene: SceneRead, state: State): string | null {
@@ -61,54 +103,83 @@ export function chosenOf(scene: SceneRead, state: State): string | null {
 }
 
 /** A state of the scene: a member for what it plays, so that one position is one JSON. */
-const stateOf = (scene: SceneRead, grown: ReadonlySet<string>, chosen: string | null): State => ({
-  ...(scene.grow ? { grown: [...grown].sort(byUnits) } : {}),
+const stateOf = (
+  scene: SceneRead,
+  order: Order,
+  grown: ReadonlySet<string>,
+  chosen: string | null,
+): State => ({
+  ...(scene.grow || scene.growAll ? { grown: [...grown].sort(byUnits) } : {}),
+  ...(scene.growAll ? { order } : {}),
   ...(scene.choose ? { chosen } : {}),
 });
 
-/** Whether a node is laid: the root, or a child of a node grown. */
-const laid = (scene: SceneRead, grown: ReadonlySet<string>, id: string): boolean => {
-  const node = scene.nodes.get(id);
-  return node !== undefined && (node.parent === null || grown.has(node.parent));
-};
+/** Every node with children of the tree in an order: the tree grown whole. */
+const wholeIn = (scene: SceneRead, order: Order): string[] =>
+  [...treeIn(scene, order).values()].filter((node) => node.children.length > 0).map((n) => n.id);
+
+/** Whether every node with children is grown: the tree grown whole in its order. */
+const whole = (scene: SceneRead, order: Order, grown: ReadonlySet<string>): boolean =>
+  wholeIn(scene, order).every((id) => grown.has(id));
 
 function grow(scene: SceneRead, state: State, id: unknown): Played<State> {
   if (!scene.grow) return refuse("op-not-in-scene");
   if (typeof id !== "string") return refuse("not-a-move");
-  const grown = grownOf(scene, state);
-  if (!laid(scene, grown, id)) return refuse("no-node");
+  const { order, grown } = positionOf(scene, state);
+  const node = treeIn(scene, order).get(id);
+  if (node === undefined || (node.parent !== null && !grown.has(node.parent))) {
+    return refuse("no-node");
+  }
   if (grown.has(id)) return refuse("grown");
-  if (scene.nodes.get(id)?.children.length === 0) return refuse("leaf");
+  if (node.children.length === 0) return refuse("leaf");
   return {
     ok: true,
-    state: stateOf(scene, new Set([...grown, id]), chosenOf(scene, state)),
+    state: stateOf(scene, order, new Set([...grown, id]), chosenOf(scene, state)),
   };
+}
+
+/**
+ * Every node grown in the order named, the scene's where none is: the tree laid anew in it,
+ * whatever was grown before. Refused where the tree stands so already, grown, and an order the kind
+ * lacks, no-order.
+ */
+function growAll(scene: SceneRead, state: State, value: unknown): Played<State> {
+  if (!scene.growAll) return refuse("op-not-in-scene");
+  if (!isObject(value) || Object.keys(value).some((name) => name !== "order")) {
+    return refuse("not-a-move");
+  }
+  if (value.order !== undefined && typeof value.order !== "string") return refuse("not-a-move");
+  const order = value.order ?? scene.order;
+  if (!(orderNames as readonly string[]).includes(order)) return refuse("no-order");
+  const at = positionOf(scene, state);
+  const all = wholeIn(scene, order as Order);
+  if (at.order === order && whole(scene, at.order, at.grown)) return refuse("grown");
+  return { ok: true, state: stateOf(scene, order as Order, new Set(all), chosenOf(scene, state)) };
 }
 
 function play(scene: SceneRead, state: State, played: Move): Played<State> {
   const m: unknown = played;
   if (!isObject(m) || Object.keys(m).length !== 1) return refuse("not-a-move");
   if (Object.hasOwn(m, "grow")) return grow(scene, state, m.grow);
+  if (Object.hasOwn(m, "grow-all")) return growAll(scene, state, m["grow-all"]);
   if (!Object.hasOwn(m, "choose")) return refuse("not-a-move");
   if (!scene.choose) return refuse("op-not-in-scene");
   if (typeof m.choose !== "string") return refuse("not-a-move");
   if (scene.options?.some((option) => option.id === m.choose) !== true) {
     return refuse("no-option");
   }
+  const { order, grown } = positionOf(scene, state);
   const chosen = chosenOf(scene, state) === m.choose ? null : m.choose;
-  return { ok: true, state: stateOf(scene, grownOf(scene, state), chosen) };
+  return { ok: true, state: stateOf(scene, order, grown, chosen) };
 }
-
-/** Whether every node with children is grown: the tree grown whole. */
-const whole = (scene: SceneRead, grown: ReadonlySet<string>): boolean =>
-  [...scene.nodes.values()].every((node) => node.children.length === 0 || grown.has(node.id));
 
 /**
  * The kind tree with its limits of states and of work. It refuses what is no move, not-a-move; a
- * move the scene does not play, op-not-in-scene; a node the tree lacks or has not laid, no-node; one
- * grown already, grown; a leaf, with nothing to grow, leaf; a tap on an option the scene does not
- * lay, no-option. As it reads, beyond the scene's own refusals, it refuses a count with options
- * none of which is the count.
+ * move the scene does not play, op-not-in-scene; a node the tree in the state's order lacks or has
+ * not laid, no-node; one grown already, grown; a leaf, with nothing to grow, leaf; every node grown
+ * where the tree in that order stands grown already, grown; an order the kind lacks, no-order; a
+ * tap on an option the scene does not lay, no-option. As it reads, beyond the scene's own refusals,
+ * it refuses a count with options none of which is the count.
  */
 export function treeKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -122,8 +193,7 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
       if (scene.goal?.ways !== "count") {
         return { ok: true, scene: { ...scene, count: null, witness: null, answering: null } };
       }
-      // Every leaf is one thing of each level, so every leaf is a way.
-      const ways = leaves(scene).map((leaf) => leaf.id);
+      const { ways, joined } = waysOf(scene);
       const count = ways.length;
       const answering = scene.options?.find((option) => option.id === String(count)) ?? null;
       if (scene.options !== null && answering === null) {
@@ -132,28 +202,34 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
           errors: [{ path: "/options", message: "an option whose ID is the count, in figures" }],
         };
       }
-      return {
-        ok: true,
-        scene: { ...scene, count, witness: { ways }, answering: answering?.id ?? null },
-      };
+      const witness: { readonly [member: string]: Json } =
+        scene.group?.ways === "sets" ? { ways, joined: Object.fromEntries(joined) } : { ways };
+      return { ok: true, scene: { ...scene, count, witness, answering: answering?.id ?? null } };
     },
 
-    start: (scene: Scene): State => stateOf(scene, new Set(scene.grown), null),
+    start: (scene: Scene): State => stateOf(scene, scene.order, new Set(scene.grown), null),
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play,
 
-    // Each node laid and not grown, with children to grow, top to bottom; then each option.
+    // Each node laid and not grown, with children to grow, top to bottom; then every node grown in
+    // each order that changes the tree; then each option.
     moves(scene: Scene, state: State): readonly Move[] {
-      const grown = grownOf(scene, state);
+      const { order, grown } = positionOf(scene, state);
       const nodes = scene.grow
-        ? [...scene.nodes.values()].filter(
+        ? [...treeIn(scene, order).values()].filter(
             (node) =>
-              node.children.length > 0 && !grown.has(node.id) && laid(scene, grown, node.id),
+              node.children.length > 0 &&
+              !grown.has(node.id) &&
+              (node.parent === null || grown.has(node.parent)),
           )
+        : [];
+      const orders = scene.growAll
+        ? orderNames.filter((name) => name !== order || !whole(scene, order, grown))
         : [];
       return [
         ...nodes.map((node): Move => ({ grow: node.id })),
+        ...orders.map((name): Move => ({ "grow-all": { order: name } })),
         ...(scene.choose ? (scene.options ?? []) : []).map(
           (option): Move => ({ choose: option.id }),
         ),
@@ -163,7 +239,10 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
     hasGoal: (scene: Scene) => scene.goal !== null,
 
     meets(scene: Scene, state: State): boolean {
-      if (scene.goal?.ways === "grown") return whole(scene, grownOf(scene, state));
+      if (scene.goal?.ways === "grown") {
+        const { order, grown } = positionOf(scene, state);
+        return whole(scene, order, grown);
+      }
       return scene.answering !== null && chosenOf(scene, state) === scene.answering;
     },
 

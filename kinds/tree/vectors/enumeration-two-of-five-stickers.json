@@ -1,0 +1,177 @@
+{
+  "description": "The task enumeration-two-of-five-stickers, Сам's of the lesson: two of five stickers, a star, a heart, a moon, a sun and a cloud, whatever the order, 10 cards, the heart a shape; a tick cell beside each leaf; the options the key and its traps.",
+  "scene": {
+    "things": {
+      "star": {
+        "picture": "star"
+      },
+      "heart": {
+        "shape": "heart",
+        "color": "red"
+      },
+      "moon": {
+        "picture": "moon"
+      },
+      "sun": {
+        "picture": "sun"
+      },
+      "cloud": {
+        "picture": "cloud"
+      }
+    },
+    "from": ["star", "heart", "moon", "sun", "cloud"],
+    "pick": 2,
+    "ways": "sets",
+    "ticks": true,
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      },
+      {
+        "id": "10",
+        "label": "10"
+      },
+      {
+        "id": "20",
+        "label": "20"
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "star"
+        },
+        "state": {
+          "grown": ["root", "star"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "grown": ["root", "star"],
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "heart"
+        },
+        "state": {
+          "grown": ["heart", "root", "star"],
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "moon"
+        },
+        "state": {
+          "grown": ["heart", "moon", "root", "star"],
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "sun"
+        },
+        "state": {
+          "grown": ["heart", "moon", "root", "star", "sun"],
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "cloud"
+        },
+        "state": {
+          "grown": ["cloud", "heart", "moon", "root", "star", "sun"],
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "grown": ["cloud", "heart", "moon", "root", "star", "sun"],
+          "chosen": "20"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "grown": ["cloud", "heart", "moon", "root", "star", "sun"],
+          "chosen": "10"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "star.heart",
+        "star.moon",
+        "star.sun",
+        "star.cloud",
+        "heart.moon",
+        "heart.sun",
+        "heart.cloud",
+        "moon.sun",
+        "moon.cloud",
+        "sun.cloud"
+      ],
+      "joined": {
+        "heart.star": "star.heart",
+        "moon.star": "star.moon",
+        "moon.heart": "heart.moon",
+        "sun.star": "star.sun",
+        "sun.heart": "heart.sun",
+        "sun.moon": "moon.sun",
+        "cloud.star": "star.cloud",
+        "cloud.heart": "heart.cloud",
+        "cloud.moon": "moon.cloud",
+        "cloud.sun": "sun.cloud"
+      }
+    }
+  }
+}

@@ -6,8 +6,10 @@ import { treeKind } from "./kind.js";
  * The most states a scene's whole state graph may hold, at a build and on a device alike: the
  * value of line's. A tree that grows has a state for each set of its nodes grown that a learner's
  * taps reach, the options to choose one for each chosen and one for none: the topic's widest tree,
- * four pets each given three things to wear, is 16 sets times 6, 96. A tree whose sets pass it, as
- * three levels of four, three and two grown from the root, 6 561, does not decide.
+ * four pets each given three things to wear, is 16 sets times 6, 96. A scene of one group that
+ * plays grow-all has at most the sets of each order's tree: two of five stickers, 32 and 16. A tree whose
+ * sets pass it, as three levels of four, three and two grown from the root, 6 561, or four in lists
+ * of three, does not decide.
  */
 export const limit = 5_000;
 

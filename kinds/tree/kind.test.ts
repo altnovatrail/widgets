@@ -4,8 +4,18 @@ import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
 import { limit, tree, workLimit } from "./index.ts";
-import { chosenOf, grownOf, type Move, type Scene, type State } from "./kind.ts";
-import { leaves, maxLeaves, maxThings, nodeId, optionPart, ROOT, treeOf } from "./scene.ts";
+import { chosenOf, grownOf, type Move, orderOf, type Scene, type State } from "./kind.ts";
+import {
+  groupTreeOf,
+  leaves,
+  maxLeaves,
+  maxThings,
+  nodeId,
+  optionPart,
+  ROOT,
+  treeOf,
+  waysOf,
+} from "./scene.ts";
 import { schemaId, treeSchema, version } from "./schema.ts";
 import handles from "./tree.handles.json" with { type: "json" };
 
@@ -53,6 +63,22 @@ const trip = {
 
 const without = (o: object, ...names: string[]) =>
   Object.fromEntries(Object.entries(o).filter(([name]) => !names.includes(name)));
+
+// The lesson's fork: four friends, each two shake hands once, a handshake two of them whatever the
+// order; the root grown, a fork's option growing the tree whole in an order.
+const friends = ["ada", "bo", "cy", "di"];
+const handshakes = {
+  things: Object.fromEntries(
+    friends.map((id) => [id, { name: id[0]?.toUpperCase() + id.slice(1) }]),
+  ),
+  from: friends,
+  pick: 2,
+  ways: "sets",
+  options: opts(3, 4, 6, 12),
+  moves: ["grow", "grow-all", "choose"],
+  goal: { ways: { ask: "count" } },
+};
+const after = ["ada.bo", "ada.cy", "ada.di", "bo.cy", "bo.di", "cy.di"];
 
 describe("the tree", () => {
   test("lays every node top to bottom, each before its children, a node named by its branch", () => {
@@ -295,7 +321,7 @@ describe("the reading", () => {
       { path: "/moves/1", message: "a move named once" },
     ]);
     expect(errorsOf({ ...trip, moves: [] })).toEqual([
-      { path: "/moves", message: "an array of 1 to 2 items" },
+      { path: "/moves", message: "an array of 1 to 3 items" },
     ]);
     expect(errorsOf({ ...trip, ticks: 1 })).toEqual([{ path: "/ticks", message: "true or false" }]);
     expect(read({ ...trip, ticks: true }).ticks).toBe(true);
@@ -306,6 +332,159 @@ describe("the reading", () => {
       { path: "/goal/ways", message: 'the member "ask" is missing' },
     ]);
     expect(errorsOf([])).toEqual([{ path: "", message: "an object" }]);
+  });
+});
+
+describe("one group", () => {
+  test("lays in the order any every thing a branch lacks, the sets joined to the leaf above", () => {
+    const scene = read(handshakes);
+    expect(scene.depth).toBe(2);
+    expect(scene.levels).toEqual([]);
+    expect(scene.nodes.get("bo")?.children).toEqual(["bo.ada", "bo.cy", "bo.di"]);
+    expect(leaves(scene)).toHaveLength(12);
+    const { ways, joined } = waysOf(scene);
+    expect(ways).toEqual(after);
+    expect(Object.fromEntries(joined)).toEqual({
+      "bo.ada": "ada.bo",
+      "cy.ada": "ada.cy",
+      "cy.bo": "bo.cy",
+      "di.ada": "ada.di",
+      "di.bo": "bo.di",
+      "di.cy": "cy.di",
+    });
+    expect(scene.count).toBe(6);
+    expect(proofJson(prove(tree, handshakes, "0"))).toEqual({
+      key: 6,
+      asks: "value",
+      witness: { ways: after, joined: Object.fromEntries(joined) },
+    });
+  });
+
+  test("lays in the order after only the things after a node's own, the last a leaf short of a way", () => {
+    const scene = read({ ...handshakes, order: "after" });
+    expect(scene.order).toBe("after");
+    expect(leaves(scene).map((leaf) => leaf.id)).toEqual([...after, "di"]);
+    expect(scene.count).toBe(6);
+    expect(tree.start(scene)).toEqual({ grown: [ROOT], order: "after", chosen: null });
+  });
+
+  test("counts lists in their order, none joined, and three of a group", () => {
+    const gifts = { ...handshakes, things: beads("ada", "bo", "cy"), from: ["ada", "bo", "cy"] };
+    const lists = read({ ...gifts, ways: "lists" });
+    expect(lists.count).toBe(6);
+    expect(lists.witness).toEqual({
+      ways: ["ada.bo", "ada.cy", "bo.ada", "bo.cy", "cy.ada", "cy.bo"],
+    });
+    const three = read({ ...gifts, pick: 3, ways: "sets", options: opts(1, 3, 6) });
+    expect(three.count).toBe(1);
+    expect(waysOf(three).joined.size).toBe(5);
+    const shelf = { ...gifts, pick: 3, ways: "lists", options: opts(1, 3, 6) };
+    expect(read(shelf).count).toBe(6);
+    expect([
+      ...groupTreeOf({ things: ["a", "b", "c"], pick: 3, ways: "lists" }, "after").keys(),
+    ]).toEqual([ROOT, "a", "a.b", "a.b.c", "a.c", "b", "b.c", "c"]);
+  });
+
+  test("grow-all lays the tree anew in the order named, whatever was grown, the scene's where none", () => {
+    const scene = read(handshakes);
+    const start = tree.start(scene);
+    expect(start).toEqual({ grown: [ROOT], order: "any", chosen: null });
+    const ada = play(scene, start, { grow: "ada" }, { choose: "6" });
+    const laid = play(scene, ada, { "grow-all": { order: "after" } });
+    expect(laid).toEqual({ grown: ["ada", "bo", "cy", ROOT], order: "after", chosen: "6" });
+    expect(play(scene, start, { "grow-all": { order: "after" } })).toEqual({
+      ...laid,
+      chosen: null,
+    });
+    const whole = play(scene, laid, { "grow-all": {} });
+    expect(whole).toEqual({ grown: ["ada", "bo", "cy", "di", ROOT], order: "any", chosen: "6" });
+    expect(refusal(scene, whole, { "grow-all": { order: "any" } })).toBe("grown");
+    expect(refusal(scene, laid, { "grow-all": { order: "after" } })).toBe("grown");
+    expect(refusal(scene, start, { "grow-all": { order: "sideways" } })).toBe("no-order");
+    expect(refusal(scene, start, { "grow-all": { order: 1 } })).toBe("not-a-move");
+    expect(refusal(scene, start, { "grow-all": { by: "after" } })).toBe("not-a-move");
+    expect(refusal(scene, start, { "grow-all": "after" })).toBe("not-a-move");
+    expect(refusal(read(trip), tree.start(read(trip)), { "grow-all": {} })).toBe("op-not-in-scene");
+  });
+
+  test("grow lays a node of the tree in the state's order, and the moves list each order that changes it", () => {
+    const scene = read(handshakes);
+    const laid = play(scene, tree.start(scene), { grow: "di" });
+    expect(laid.grown).toEqual(["di", ROOT]);
+    const ordered = read({ ...handshakes, order: "after" });
+    const start = tree.start(ordered);
+    expect(refusal(ordered, start, { grow: "bo.ada" })).toBe("no-node");
+    expect(refusal(ordered, start, { grow: "di" })).toBe("leaf");
+    expect(tree.moves(ordered, start)).toEqual([
+      ...["ada", "bo", "cy"].map((id) => ({ grow: id })),
+      { "grow-all": { order: "any" } },
+      { "grow-all": { order: "after" } },
+      ...["3", "4", "6", "12"].map((id) => ({ choose: id })),
+    ]);
+    const whole = play(ordered, start, { "grow-all": {} });
+    expect(tree.moves(ordered, whole).slice(0, 1)).toEqual([{ "grow-all": { order: "any" } }]);
+  });
+
+  test("reads a state from outside: an order of no name as the scene's, a list no taps reach as its start", () => {
+    const scene = read(handshakes);
+    expect(orderOf(scene, { grown: [ROOT], order: "sideways" as "any" })).toBe("any");
+    expect(orderOf(scene, { grown: ["ada", ROOT], order: "after" })).toBe("after");
+    expect([...grownOf(scene, { grown: ["di", ROOT], order: "after" })]).toEqual([ROOT]);
+    expect(orderOf(scene, { grown: ["di", ROOT], order: "after" })).toBe("any");
+    const fixed = read(without(handshakes, "moves"));
+    expect(orderOf(fixed, { grown: [ROOT], order: "after" })).toBe("any");
+    expect(tree.start(fixed)).toEqual({});
+  });
+
+  test("grown is the fewest moves, one where grow-all plays, by the state's order", () => {
+    const grown = { ...handshakes, goal: { ways: { ask: "grown" } } };
+    expect(proofJson(prove(tree, grown, "0"))).toMatchObject({ key: 1 });
+    expect(proofJson(prove(tree, { ...grown, moves: ["grow"] }, "0"))).toMatchObject({ key: 4 });
+    const scene = read(grown);
+    const laid = play(scene, tree.start(scene), { "grow-all": { order: "after" } });
+    expect(tree.meets(scene, laid)).toBe(true);
+  });
+
+  test("refuses what the group and its members do not allow", () => {
+    expect(errorsOf({ ...handshakes, levels: [{ things: friends }] })).toEqual([
+      { path: "", message: "the levels or one group from, one of them" },
+    ]);
+    expect(errorsOf(without(handshakes, "from", "moves"))).toEqual([
+      { path: "", message: "the levels or one group from, one of them" },
+    ]);
+    expect(errorsOf({ ...trip, pick: 2, order: "after" })).toEqual([
+      { path: "/pick", message: "only beside one group from" },
+      { path: "/order", message: "only beside one group from" },
+    ]);
+    expect(errorsOf({ ...handshakes, from: ["ada", "bo", "cy", "ed", "ada"] })).toEqual([
+      { path: "/from/3", message: "a thing of the scene" },
+      { path: "/from/4", message: "a thing named once" },
+    ]);
+    expect(errorsOf({ ...handshakes, from: ["ada", "bo", "cy"] })).toEqual([
+      { path: "/things/di", message: "a thing the group holds" },
+    ]);
+    expect(errorsOf({ ...handshakes, from: ["ada"] })).toEqual([
+      { path: "/from", message: "an array of 2 to 5 items" },
+    ]);
+    const two = { ...handshakes, things: beads("ada", "bo"), from: ["ada", "bo"] };
+    expect(errorsOf({ ...two, pick: 3 })).toEqual([
+      { path: "/pick", message: "at most as many as the group holds" },
+    ]);
+    expect(errorsOf({ ...handshakes, pick: 4, ways: "bags", order: "before" })).toEqual([
+      { path: "/pick", message: "a whole number from 2 to 3" },
+      { path: "/ways", message: "one of sets, lists" },
+      { path: "/order", message: "one of any, after" },
+    ]);
+    const five = ["a", "b", "c", "d", "e"];
+    expect(errorsOf({ things: beads(...five), from: five, pick: 3, ways: "sets" })).toEqual([
+      { path: "/from", message: `a tree of at most ${maxLeaves} leaves grown whole` },
+    ]);
+    expect(errorsOf({ ...trip, moves: ["grow-all"] })).toEqual([
+      { path: "/moves", message: "grow-all only where the scene has one group" },
+    ]);
+    expect(errorsOf({ ...handshakes, grown: [ROOT, "di"], order: "after" })).toEqual([
+      { path: "/grown/1", message: "a node with children to grow, no leaf" },
+    ]);
   });
 });
 
@@ -336,6 +515,32 @@ describe("the limits", () => {
     };
     expect(9 ** 4).toBeGreaterThan(limit);
     expect(proofJson(prove(tree, scene, "0"))).toEqual({ undecided: "limit" });
+  });
+
+  test("hold the stickers' tree, five of one group, with grow-all and options; leave three of four in lists undecided", () => {
+    const stickers = ["star", "heart", "moon", "sun", "cloud"];
+    const cards = {
+      things: beads(...stickers),
+      from: stickers,
+      pick: 2,
+      ways: "sets",
+      options: opts(4, 5, 9, 10, 20),
+      moves: ["grow", "grow-all", "choose"],
+      goal: { ways: { ask: "count" } },
+    };
+    const graph = stateGraph(tree, cards, "0");
+    if (!graph.ok) throw new Error(JSON.stringify(graph));
+    expect(graph.graph.nodes.length).toBeLessThan(limit / 10);
+    const shelf = {
+      things: beads(...friends),
+      from: friends,
+      pick: 3,
+      ways: "lists",
+      moves: ["grow"],
+      goal: { ways: { ask: "grown" } },
+    };
+    expect(leaves(read(shelf))).toHaveLength(maxLeaves);
+    expect(proofJson(prove(tree, shelf, "0"))).toEqual({ undecided: "limit" });
   });
 });
 
@@ -414,6 +619,32 @@ describe("the schema", () => {
       false,
     ],
     ["a count no option is", { ...trip, options: opts(3, 5) }, true, false],
+    ["one group", handshakes, true, true],
+    ["one group after", { ...handshakes, order: "after" }, true, true],
+    ["one group in lists", { ...handshakes, ways: "lists", options: opts(6, 12) }, true, true],
+    [
+      "grown by grow-all alone",
+      { ...handshakes, moves: ["grow-all"], goal: { ways: { ask: "grown" } } },
+      true,
+      true,
+    ],
+    ["levels and one group", { ...handshakes, levels: trip.levels }, false, false],
+    ["levels and a group alone", { ...trip, from: ["bus", "car"] }, false, false],
+    ["one group with no pick", without(handshakes, "pick"), false, false],
+    ["one group with no ways", without(handshakes, "ways"), false, false],
+    ["a pick beside levels", { ...trip, pick: 2 }, false, false],
+    ["an order beside levels", { ...trip, order: "any" }, false, false],
+    ["grow-all beside levels", { ...trip, moves: ["grow-all"] }, false, false],
+    ["a pick of four", { ...handshakes, pick: 4 }, false, false],
+    ["an order of no name", { ...handshakes, order: "before" }, false, false],
+    ["one thing in the group", { ...handshakes, from: ["ada"] }, false, false],
+    [
+      "a pick past the group",
+      { ...handshakes, things: beads("ada", "bo"), from: ["ada", "bo"], pick: 3 },
+      true,
+      false,
+    ],
+    ["a thing the group lacks", { ...handshakes, from: ["ada", "bo", "cy"] }, true, false],
     ["a leaf grown", { ...trip, grown: ["root", "bus", "bus.kite"] }, true, false],
     [
       "too many leaves",
@@ -445,6 +676,14 @@ describe("the schema", () => {
     expect(stateValid({ grown: ["a.b.c"], chosen: null })).toBe(true);
     for (const move of tree.moves(scene, state)) expect(moveValid(move)).toBe(true);
     expect(moveValid({ grow: "bus.kite" })).toBe(true);
+    const group = read(handshakes);
+    const laid = play(group, tree.start(group), { "grow-all": { order: "after" } });
+    expect(stateValid(laid)).toBe(true);
+    expect(stateValid({ ...laid, order: "before" })).toBe(false);
+    for (const move of tree.moves(group, tree.start(group))) expect(moveValid(move)).toBe(true);
+    expect(moveValid({ "grow-all": {} })).toBe(true);
+    expect(moveValid({ "grow-all": { order: "before" } })).toBe(false);
+    expect(moveValid({ "grow-all": { by: "after" } })).toBe(false);
     expect(moveValid({ grow: "bus", choose: "6" })).toBe(false);
     expect(moveValid({ fly: "bus" })).toBe(false);
     expect(keyValid(6)).toBe(true);
