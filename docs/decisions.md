@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R188.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R189.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4296,3 +4296,22 @@
 - the heads counted as the plain kind by the goals that read things — a key that rests on a kind the scene does not tell.
 
 — *Consequence:* `kinds/bars/`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The handles, the showings and the lesson of rows and columns of `cells`
+
+**R188. The tutor's showings of a square to fill are the kind's own, of the class `solve`, read off the goal's derivation and the state with no search: `show_lines` shades the row and the column of the "?"; `show_candidates` lays small in each cell the sheet and the state leave empty what its lines leave it, the learner's fills counted; `show_answer` rings the "?" and its thing in Pip's box and lays faded in each bare cell the thing the derivation fixes there. A cell the learner filled keeps its thing; a showing's things take the place of the state's candidates in a cell, and the filling that of the candidates shown at one version. The lesson of rows and columns plays on the test host.**
+
+- **The refusals**: `not-seen-flat`, `no-goal`, `no-square` where the goal is no square to fill, and `nothing-to-show` for the candidates with no cell left bare.
+- **The module.** What they lay is worked out in `drawing/cells/flatSquareShown.ts`, which reads the goal's reading, so only `drawing/cells/handles.ts` imports it: a show module reaches no solver.
+
+— *Why:* spec's brief names the three: "`show_lines` shades the row and the column of the "?" in the solver's green tint, as the topic's solution picture; `show_candidates` lays in every empty cell what its row and column leave it, small; `show_answer` lays the filling faded in every empty cell, the "?" framed in green, and frames its thing in the box." The search walks the fills of the "?" alone, so a state with another cell filled is no node of the graph, and a showing by the graph would be refused after the learner's first fill; the goal's reading holds the derivation already, and `leftAt` is what the fork's move lays, so both are read with no work on the device. A variable's last step leaves the values every filling still holds there: one value is a cell all fillings agree on, so the fork's square, which has several, is filled where it is told and nowhere it would guess. A candidate laid small even when it is the only one keeps "what may go here" apart from "what goes here", the answer's faded thing at a thing's side. A cell the learner filled, rightly or not, keeps its thing: two things in a cell read as neither, and the rings on the "?" and in the box say the answer.
+
+— *Rejected:*
+- the solver's best path or outcomes for the showings — no node of the graph after a fill of another cell;
+- the filling by the core's `solve` or `shared` at the call — the same cells as the derivation, the core run again on the device;
+- the candidates by the derivation's steps — the steps run through the whole square in the core's order, and the brief asks what the cell's own row and column leave;
+- the filling laid over a cell the learner filled wrong — two things in one cell;
+- the one candidate left faded at a thing's side, as the fork's move lays it — it reads as the answer;
+- `show_answer` on a square by the way and the answer of a goal of things — the "?" alone, with no filling and no box.
+
+— *Consequence:* `kinds/cells/cells.handles.json`; `drawing/cells/handles.ts`; `drawing/cells/flatSquareShown.ts`; `drawing/cells/flatSquare.ts`; `drawing/cells/flatShowing.ts`; `drawing/cells/flat.ts`; `drawing/cells/flatDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; their tests, `drawing/cells/flatSquareShown.test.ts` and `drawing/cells/handles.test.ts`; `template/cells-rows-and-columns.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.

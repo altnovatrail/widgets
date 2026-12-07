@@ -434,6 +434,8 @@ const flat = {
     filled: (thing: string) => `${thing}, filled`,
     candidates: (things: readonly string[]) =>
       things.length === 0 ? "nothing can go here" : `can take: ${things.join(", ")}`,
+    shownThing: (thing: string) => `${thing} shown`,
+    inLines: "in the row or the column of ?",
     frame: (sum: number) => `frame, sum ${sum}`,
     fillPicked: "tap a thing of Pip's box to put it here.",
     fillFirst: "Tap a cell to fill first.",
@@ -520,6 +522,8 @@ const flat = {
     filled: (thing: string) => `заполнено: ${thing}`,
     candidates: (things: readonly string[]) =>
       things.length === 0 ? "сюда ничего не подходит" : `подходит: ${things.join(", ")}`,
+    shownThing: (thing: string) => `показано: ${thing}`,
+    inLines: "в ряду или столбце ?",
     frame: (sum: number) => `рамка, сумма ${sum}`,
     fillPicked: "коснитесь вещи в коробке Пипа, чтобы поставить её сюда.",
     fillFirst: "Сначала коснитесь клетки, которую заполнить.",

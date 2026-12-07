@@ -617,7 +617,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal that asks where a strip's figure lands, in the cell it lands on; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, its slot and its letter; on a task's options of cuts, round the copy of the option whose cut the goal asks; on a task's options of pictures of the card, round the picture of the option the goal asks, its card and its letter. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
+      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal that asks where a strip's figure lands, in the cell it lands on; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, slot and letter; on a task's options of cuts or of pictures of the card, round the copy or the picture of the option the goal asks; on a square of each thing once in every line, in the \"?\" and round its thing in Pip's box, the filling faded in each empty cell the lines fix. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -664,6 +664,26 @@
     {
       "name": "show_result",
       "description": "Show beside the card, faded in a dashed green frame, the card as the turn or the mirror the goal asks leaves it, every colour, dot and sign where it goes, so that the learner compares the pictures with it; the card itself does not move. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no turn or mirror of the card, and on a sheet that lies on the table.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_lines",
+      "description": "Shade in green the row and the column of the \"?\" of a square where each thing stands once in every row and every column, as the solution's picture does: the two lines whose things the \"?\" cannot take. It changes no state, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal is no such square, and on a sheet that lies on the table.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_candidates",
+      "description": "Lay small in every empty cell of a square where each thing stands once in every row and every column the things of Pip's box its row and its column leave it, as they stand now, the things the learner put counted and a frame's sum not; a cell the learner filled keeps its thing. It changes no state, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal is no such square, where no cell is left empty, and on a sheet that lies on the table.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

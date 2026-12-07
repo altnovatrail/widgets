@@ -6,8 +6,8 @@
 // a task's option is chosen by its handle and its strip tried by the way's; a piece, or a part of
 // the sheet, is laid over another, the parts of the sheet are tinted and the copy of the answer's
 // cut is ringed; the card is turned and mirrored, the picture of the answer ringed and the card
-// laid as the goal asks; and on a task's scene in child mode every handle of the class solve is
-// refused.
+// laid as the goal asks; a square is filled, its candidates laid, and its lines, candidates and
+// answer shown; and on a task's scene in child mode every handle of the class solve is refused.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { canonicalKey } from "../../cores/key.ts";
@@ -588,6 +588,36 @@ describe("the handles of cells through the shell", () => {
     expect(await things.call("show_result", {}, 0)).toMatchObject({ reason: "no-card" });
     const table = await opened({ scene: written("mirror-and-turn-four-part-card-mirror") as Json });
     expect(await table.call("show_result", {}, 0)).toMatchObject({ reason: "not-seen-flat" });
+  });
+
+  test("fill a square and lay its candidates by their handles, and show its lines, its candidates and its answer at the state now", async () => {
+    const key = await opened({
+      scene: vector("rows-and-columns-key.json").scene as unknown as Json,
+    });
+    expect(await key.call("fill", { at: "A3", thing: "rabbit" }, 0)).toMatchObject({
+      outcome: "done",
+      state: { filled: { A3: "rabbit" } },
+    });
+    expect(await key.call("candidates", { cell: "C2" }, 1)).toMatchObject({
+      state: { candidates_at: "C2" },
+    });
+    for (const handle of ["show_lines", "show_candidates", "show_answer"]) {
+      expect(await key.call(handle, {}, 2), handle).toMatchObject({ outcome: "done" });
+    }
+    const [lines, left, answer] = key.stand().shown.map((s) => s.showing);
+    expect(lines).toEqual({ lines: [1, 3, 4, 5, 7] });
+    // A3 filled: the four cells left bare.
+    expect(left?.left?.map(([cell]) => cell)).toEqual([3, 4, 7, 8]);
+    expect(answer).toMatchObject({ answer: [4], boxed: "rabbit" });
+    expect(answer?.filling).toHaveLength(4);
+    // A goal of no square, and a square on the table, show none.
+    const positions = await opened({
+      scene: vector("positions-key.json").scene as unknown as Json,
+    });
+    expect(await positions.call("show_lines", {}, 0)).toMatchObject({ reason: "no-square" });
+    const { view: _, ...onTable } = written("rows-and-columns-key");
+    const table = await opened({ scene: onTable as Json });
+    expect(await table.call("show_answer", {}, 0)).toMatchObject({ reason: "not-seen-flat" });
   });
 
   test("show the solver's answers at a state that shows a count, as at the state without it", async () => {

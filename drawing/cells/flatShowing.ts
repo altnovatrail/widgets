@@ -28,6 +28,7 @@ import { type CutsTold, optionCuts, tintFigures } from "./flatCuts.js";
 import { optionStrips, ROW_PAD } from "./flatOptions.js";
 import { optionPictures, type SheetDrawn } from "./flatPictures.js";
 import { type PiecesTold, piecesOf } from "./flatPieces.js";
+import { boxThingPart, type SquareTold } from "./flatSquare.js";
 import { arrowPart, BOX_PART, boxArrowPart, PLAY_PART } from "./flatStrip.js";
 import { type Language, text } from "./text.js";
 
@@ -49,10 +50,11 @@ export interface Tried {
  * numbered in turn from 1, and, where the way is that of an option's strip, the option tried; the
  * cells of the goal's answer, or the option that is the answer; the pieces of the answer, by their
  * parts, and the pieces laid faded over the hole; the parts of the sheet, tinted; the card as the
- * goal asks it to lie, laid faded beside it; and the solver's answers with the showings asked of
+ * goal asks it to lie, laid faded beside it; what the tutor shows of a square, the cell of its
+ * answer among the cells of the goal's answer; and the solver's answers with the showings asked of
  * them.
  */
-export interface FlatShowing extends PiecesTold, CutsTold {
+export interface FlatShowing extends PiecesTold, CutsTold, SquareTold {
   readonly way?: readonly number[];
   readonly tried?: Tried;
   readonly answer?: readonly number[];
@@ -330,8 +332,9 @@ function cellsOf(scene: Scene, id: string): readonly number[] {
 
 /**
  * What the panel lays for the tutor and a lesson's step, in three layers, each back to front. The
- * parts of the sheet the tutor tints, each cell's square in its part's tone, over the squares and
- * under all else the panel draws, the walls and the things among it. Under
+ * parts of the sheet the tutor tints, each cell's square in its part's tone, and the row and the
+ * column of a square's "?" shaded, over the squares and under all else the panel draws, the walls
+ * and the things among it. Under
  * what the state lays — Pip's finger, a count's number, the ring of the cell chosen, none of which
  * a mark may hide —, all that lies on the sheet: each cell's name in its bottom left corner, where
  * the names are asked; a lesson's parts, dashed, and the tutor's highlights, a cell an outline on
@@ -344,7 +347,8 @@ function cellsOf(scene: Scene, id: string): readonly number[] {
  * on the strip's parts, ▶, Pip's box, the options' rows and the pieces, whose own figures would hide them: an outline on the
  * part's box, Pip's box a little out, a piece's on its slot and its letter, the solver's rings, the
  * row of the option tried and of the option that is the answer, ringed as the way and the answer
- * are, and a piece of the answer, ringed round its slot and its letter. Apart from them, the card
+ * are, a piece of the answer, ringed round its slot and its letter, and the thing of Pip's box that
+ * goes on a square's "?", ringed inside its cell. Apart from them, the card
  * as the goal asks it to lie, faded beside the card, where nothing else lies.
  */
 export function shownFigures(
@@ -452,13 +456,24 @@ export function shownFigures(
     const row = id === undefined ? undefined : boxes.get(optionPart(id));
     if (row !== undefined) over.push(outline(look, inside(row, SHOWN.row), SHOWN.r));
   }
+  // The thing of Pip's box that goes on the "?", ringed as the answer's cells are.
+  const boxed = asked.showing?.boxed;
+  const inBox = boxed === undefined ? undefined : boxes.get(boxThingPart(boxed));
+  if (inBox !== undefined) {
+    over.push(outline("mark answer", inside(inBox, SHOWN.inset), SHOWN.r));
+  }
   for (const part of asked.showing?.pieces ?? []) {
     const slot = slotBox(l, part);
     if (slot !== undefined) over.push(outline("mark answer", inside(slot, SHOWN.row), SHOWN.r));
   }
   // A piece laid faded over the hole lies over the figures the learner laid there.
   const cover = coverFigures(asked.showing?.cover ?? [], l);
-  const tints = tintFigures(asked.showing?.tints ?? [], l.cells);
+  // The row and the column of a square's "?" are shaded in the solver's green, as the tints lie.
+  const shaded = (asked.showing?.lines ?? []).flatMap((at) => {
+    const box = cell(at);
+    return box === undefined ? [] : [rect("flat-tint lines", box.x, box.y, box.width, box.height)];
+  });
+  const tints = [...tintFigures(asked.showing?.tints ?? [], l.cells), ...shaded];
   const lie = asked.showing?.result;
   const beside = lie === undefined ? undefined : resultAt(scene, l);
   const result =

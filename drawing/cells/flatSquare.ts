@@ -4,7 +4,10 @@
 // cell, large while nothing lies there and small in its top right corner once a thing or the
 // candidates do, and the candidates of one cell, ringed: the one thing left faded at a thing's side,
 // or the things left small, up to three in a line, more in a square of rows. A thing put on a cell
-// hides the candidates laid there, which its ring still marks. Nothing here moves a box.
+// hides the candidates laid there, which its ring still marks; and what the tutor's showings lay in
+// the cells the state leaves bare — the things a cell's lines leave it, small, and the filling the
+// goal's derivation fixes, faded —, which hide the state's candidates in a cell as a thing put does.
+// Nothing here moves a box.
 import {
   candidatesOf,
   FILL,
@@ -129,15 +132,19 @@ export function boxStamps(sheet: Sheet, scene: Scene, box: BoxLaid | null): read
   });
 }
 
-/** Where a cell's candidates lie in it: a box for each thing left, in the box's order. */
+/**
+ * Where a cell's candidates lie in it: a box for each thing left, in the box's order. The one thing
+ * left lies at a thing's side, unless it is asked small, as the tutor's showing lays every cell's.
+ */
 export function candidateBoxes(
   cell: Box,
   count: number,
   thing: number,
   on: Device,
+  small = false,
 ): readonly Box[] {
   if (count === 0) return [];
-  if (count === 1) return [inMiddle(cell, thing)];
+  if (count === 1 && !small) return [inMiddle(cell, thing)];
   const columns = count <= 3 ? count : Math.ceil(Math.sqrt(count));
   const rows = Math.ceil(count / columns);
   const asked = count <= 3 ? CANDIDATE_SIZES[on].few : CANDIDATE_SIZES[on].many;
@@ -160,6 +167,19 @@ export function candidateBoxes(
     width: side,
     height: side,
   }));
+}
+
+/**
+ * What the tutor's showings of a square lay, by the cells' indices: the cells of the row and the
+ * column of the "?", shaded; each cell the state leaves bare with the things its lines leave it,
+ * laid small; each cell the state leaves bare that the goal's derivation fixes, with its thing laid
+ * faded; and the thing of Pip's box that goes on the "?", ringed.
+ */
+export interface SquareTold {
+  readonly lines?: readonly number[];
+  readonly left?: readonly (readonly [number, readonly string[]])[];
+  readonly filling?: readonly (readonly [number, string])[];
+  readonly boxed?: string;
 }
 
 /** What a state of a square shows: the cell whose candidates it lays, and those things. */
@@ -193,9 +213,13 @@ export function squareShown(
   cells: readonly Box[],
   thing: number,
   on: Device,
+  told: SquareTold = {},
 ): { readonly stamps: readonly Stamp[]; readonly figures: readonly Drawn[] } {
   const { sheet } = scene;
   if (at === undefined) return { stamps: [], figures: [] };
+  const laidIn = toldIn(at.filled, told);
+  const shown = toldStamps(sheet, cells, thing, on, laidIn);
+  const covered = new Set([...laidIn.left.keys(), ...laidIn.filling.keys()]);
   const put = [...at.filled].flatMap(([cell, id]) => {
     const look = sheet.things?.get(id);
     const box = cells[cell];
@@ -203,7 +227,8 @@ export function squareShown(
   });
   const laid = at.candidates;
   const ringed = laid === undefined ? undefined : cells[laid.cell];
-  const shownAt = laid === undefined || at.filled.has(laid.cell) ? undefined : ringed;
+  const shownAt =
+    laid === undefined || at.filled.has(laid.cell) || covered.has(laid.cell) ? undefined : ringed;
   const candidates =
     laid === undefined || shownAt === undefined
       ? []
@@ -214,7 +239,10 @@ export function squareShown(
         });
   const asked = sheet.asked === undefined ? undefined : cells[sheet.asked];
   const bare =
-    sheet.asked !== undefined && !at.filled.has(sheet.asked) && laid?.cell !== sheet.asked;
+    sheet.asked !== undefined &&
+    !at.filled.has(sheet.asked) &&
+    laid?.cell !== sheet.asked &&
+    !covered.has(sheet.asked);
   const small = asked === undefined ? 0 : Math.round(asked.width * ASKED_SMALL);
   const mark =
     asked === undefined
@@ -241,7 +269,56 @@ export function squareShown(
             CANDIDATES_RING.r,
           ),
         ];
-  return { stamps: [...put, ...candidates, ...mark], figures: ring };
+  return { stamps: [...put, ...candidates, ...shown, ...mark], figures: ring };
+}
+
+/**
+ * What the tutor's showings lay in the cells the state leaves bare: each cell's candidates small,
+ * the one left too, so that they never read as the answer, and each thing of the filling faded at a
+ * thing's side, in place of the candidates where both are shown. A cell the state fills keeps its
+ * own thing.
+ */
+function toldStamps(
+  sheet: Sheet,
+  cells: readonly Box[],
+  thing: number,
+  on: Device,
+  laidIn: ToldIn,
+): readonly Stamp[] {
+  const left = [...laidIn.left].flatMap(([cell, ids]) => {
+    const box = cells[cell];
+    if (box === undefined) return [];
+    return candidateBoxes(box, ids.length, thing, on, true).flatMap((small, i) => {
+      const look = sheet.things?.get(ids[i] ?? "");
+      return look === undefined ? [] : [thingStamp(look, small, "thing flat-candidate")];
+    });
+  });
+  const filling = [...laidIn.filling].flatMap(([cell, id]) => {
+    const [box, look] = [cells[cell], sheet.things?.get(id)];
+    return box === undefined || look === undefined
+      ? []
+      : [thingStamp(look, inMiddle(box, thing), "thing flat-filling")];
+  });
+  return [...left, ...filling];
+}
+
+/** What the tutor's showings lay in each cell, by its index: the things left, or the filling's thing. */
+export interface ToldIn {
+  readonly left: ReadonlyMap<number, readonly string[]>;
+  readonly filling: ReadonlyMap<number, string>;
+}
+
+/**
+ * Where the tutor's showings lay their things: in the cells the state leaves bare alone, the filling
+ * in place of the candidates where both are shown. A cell that nothing can take is laid in too, with
+ * no thing, so that the state's candidates there go as its words say.
+ */
+export function toldIn(filled: ReadonlyMap<number, string>, told: SquareTold): ToldIn {
+  const filling = new Map((told.filling ?? []).filter(([cell]) => !filled.has(cell)));
+  const left = new Map(
+    (told.left ?? []).filter(([cell]) => !filled.has(cell) && !filling.has(cell)),
+  );
+  return { left, filling };
 }
 
 /**
@@ -282,12 +359,16 @@ export function candidatesLook(
   return flatWords(lang).candidates(names);
 }
 
-/** The parts of a square in their order: each frame, Pip's box and each of its things. */
+/**
+ * The parts of a square in their order: each frame, Pip's box and each of its things, the one the
+ * tutor rings as the answer saying so.
+ */
 export function squareParts(
   scene: Scene,
   cells: readonly Box[],
   box: BoxLaid | null,
   lang: Language,
+  boxed?: string,
 ): readonly StagePart[] {
   const { sheet } = scene;
   const w = flatWords(lang);
@@ -303,7 +384,14 @@ export function squareParts(
     const cell = box.cells[i];
     return look === undefined || cell === undefined
       ? []
-      : [{ id: boxThingPart(id), label: flatThingName(look, lang), look: "", box: cell }];
+      : [
+          {
+            id: boxThingPart(id),
+            label: flatThingName(look, lang),
+            look: id === boxed ? w.answer : "",
+            box: cell,
+          },
+        ];
   });
   return [...frames, { id: BOX_PART, label: w.box, look: "", box: box.box }, ...things];
 }

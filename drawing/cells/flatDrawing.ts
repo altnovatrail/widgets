@@ -182,12 +182,13 @@ export class FlatDrawing
     const w = flatWords(this.lang);
     const { scene, state } = view;
     const held = this.#held();
-    const over = flatShown(scene, state, l, held);
+    const showing = this.showing(view);
+    const over = flatShown(scene, state, l, held, showing);
     const picked = held.piece === null ? undefined : l.pieces?.slots[held.piece];
     const box = l.strip?.box ?? l.fillBox;
     const asked = {
       lesson: view.lesson,
-      showing: this.showing(view),
+      showing,
       highlights: this.highlights,
       names: this.#names,
     };

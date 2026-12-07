@@ -4,7 +4,8 @@
 // answer of a goal read off the scene with no search, on a sheet seen flat, the way of an option's
 // strip tried among them, and of a scene of pieces the pieces of the answer and a piece laid faded
 // over the hole, the parts of the sheet tinted apart, as it is cut or as an option would cut it,
-// and the card as the goal turns or mirrors it, laid faded beside it; all of the class solve. And
+// and the card as the goal turns or mirrors it, laid faded beside it; and of a square to fill the
+// lines of the "?", what each bare cell may take and the filling; all of the class solve. And
 // the switches of the drawing and the eye's turn, of the class show, from the module of show
 // handles. A new operation of the registry comes with its handle here and in the file of handles,
 // once the drawing plays it: until then it stands in `UNDRAWN` of sample.ts, or, where the flat
@@ -19,6 +20,7 @@ import { resultShown } from "./flatCard.js";
 import { pieceShown } from "./flatCover.js";
 import { partsShown } from "./flatCuts.js";
 import { type Placed, placeShown } from "./flatShowing.js";
+import { asksSquare, type SquareShowing, squareTold } from "./flatSquareShown.js";
 import { type CellsHandle, showNames, spec, turnCamera } from "./show.js";
 import type { Shown } from "./showing.js";
 
@@ -28,11 +30,16 @@ const showing = (name: string, shown: Shown): CellsHandle => solverHandle(spec(n
 // A showing of the scene's goal, which reaches no solver: the goal's own reading holds it. The way
 // takes the option whose strip to try, on a task's options.
 const placed = (name: string, shown: Placed): CellsHandle =>
-  sceneHandle(spec(name), (scene, args) => {
+  sceneHandle(spec(name), (scene, args, state) => {
+    // The answer of a square to fill is its filling, read off the goal's derivation and the state.
+    if (shown === "answer" && asksSquare(scene)) return squareTold(scene, state, "answer");
     // The answer of a scene of pieces is its pieces, which no cell holds, where its key names one.
     const pieces = shown === "answer" ? pieceShown(scene, "answer") : "no-position";
     return typeof pieces === "string" ? placeShown(scene, shown, args.option) : pieces;
   });
+// A showing of a square to fill, at the state now.
+const square = (name: string, shown: SquareShowing): CellsHandle =>
+  sceneHandle(spec(name), (scene, _args, state) => squareTold(scene, state, shown));
 
 // A move of an operation whose move is its arguments as they are.
 const as = (operation: string) => (args: Arguments) => ({ [operation]: args }) as Move;
@@ -80,6 +87,8 @@ export const cellsHandles: readonly CellsHandle[] = [
   sceneHandle(spec("show_cover"), (scene, args) => pieceShown(scene, "cover", args.piece)),
   sceneHandle(spec("show_parts"), (scene, args, state) => partsShown(scene, state, args.option)),
   sceneHandle(spec("show_result"), (scene) => resultShown(scene)),
+  square("show_lines", "lines"),
+  square("show_candidates", "candidates"),
   showNames,
   turnCamera,
 ];

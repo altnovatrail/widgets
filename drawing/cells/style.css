@@ -481,6 +481,16 @@ body {
 .flat-candidate.one {
   opacity: 0.4;
 }
+/* What the tutor shows of a square: the filling faded in the cells left bare, and the row and the
+   column of the "?" shaded in the solver's green, under the things. */
+.flat-filling {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.flat-tint.lines {
+  fill: var(--green);
+  fill-opacity: 0.16;
+}
 .flat-candidates {
   fill: none;
   stroke: var(--violet);

@@ -96,11 +96,13 @@ import {
   boxStamps,
   candidatesLook,
   fillBoxLayout,
+  type SquareTold,
   squareAt,
   squareFigures,
   squareLabel,
   squareParts,
   squareShown,
+  toldIn,
 } from "./flatSquare.js";
 import {
   type StripLaid,
@@ -387,21 +389,22 @@ export interface FlatShown {
 }
 
 /**
- * What a state of a scene lays over its panel, with what the panel holds of the pieces: the piece
- * chosen and how each lies in its slot.
+ * What a state of a scene lays over its panel, with what the panel holds of the pieces — the piece
+ * chosen and how each lies in its slot — and what the tutor's showings of a square lay in its cells.
  */
 export function flatShown(
   scene: Scene,
   state: State,
   l: FlatLayout,
   held: Held = HELD_NONE,
+  told: SquareTold = {},
 ): FlatShown {
   const { sheet } = scene;
   const strip = stripOn(scene, state, l);
   const chosen = l.cells[chosenOf(sheet, state) ?? -1];
   const paper = paperShown(scene, state, l.cells);
   const pictures = (l.pictures?.copies ?? []).map(({ of, box }) => ({ id: of.id, box }));
-  const square = squareShown(scene, squareAt(scene, state), l.cells, l.thing, l.device);
+  const square = squareShown(scene, squareAt(scene, state), l.cells, l.thing, l.device, told);
   return {
     card: l.card === null ? { figures: [], stamps: [] } : cardShown(scene, state, l.cells),
     stamps: [
@@ -440,7 +443,8 @@ export function flatShown(
  * Every part of the panel in its order, with its box, its label in the interface language and what
  * it shows of the state: each cell by its name, its label what it holds — a thing's name, a tile of
  * its colour, "empty", "hole" —, its look that it is chosen, its number in a count and the piece
- * that covers it or that the tutor shows over it, and the part the tutor tints it in; each thing by
+ * that covers it or that the tutor shows over it, the part the tutor tints it in, and what the
+ * tutor shows of a square in it — the lines of the "?", the things left, the filling —; each thing by
  * the part a key names, its box its cell's, its look what its part is laid over; each side a tap
  * cuts, by its name, its look that it is cut; then the strip's parts, the options' rows or copies —
  * a copy's look that the tutor shows it the answer —, the card the tutor shows faded as the goal
@@ -453,13 +457,30 @@ export function flatParts(
   l: FlatLayout,
   lang: Language,
   held: Held = HELD_NONE,
-  told?: PiecesTold & CutsTold & { readonly key?: string; readonly result?: Lie },
+  told?: PiecesTold & CutsTold & SquareTold & { readonly key?: string; readonly result?: Lie },
 ): readonly StagePart[] {
   const { sheet } = scene;
   const w = flatWords(lang);
+  const named = (id: string): string => {
+    const look = sheet.things?.get(id);
+    return look === undefined ? id : flatThingName(look, lang);
+  };
   const counted = countedAt(sheet, state);
   const chosen = chosenOf(sheet, state);
   const square = squareAt(scene, state);
+  // What the tutor's showings of a square lay in a cell, in its words, in place of what the state's
+  // candidates there say, as they lie in place of them.
+  const laidIn = toldIn(square?.filled ?? new Map(), told ?? {});
+  const squareTold = new Map<number, string[]>();
+  const tell = (cell: number, said: string) =>
+    squareTold.set(cell, [...(squareTold.get(cell) ?? []), said]);
+  for (const cell of told?.lines ?? []) tell(cell, w.inLines);
+  for (const [cell, ids] of laidIn.left) tell(cell, w.candidates(ids.map(named)));
+  for (const [cell, id] of laidIn.filling) tell(cell, w.shownThing(named(id)));
+  const ownCandidates = (cell: number): string | undefined =>
+    laidIn.left.has(cell) || laidIn.filling.has(cell)
+      ? undefined
+      : candidatesLook(sheet, square, cell, lang);
   const holds = (cell: number): string => {
     if (sheet.holes.has(cell)) return text(lang).hole;
     const thing = sheet.things?.get(sheet.holds?.get(cell) ?? "");
@@ -478,7 +499,7 @@ export function flatParts(
       const under = covered.get(i);
       const faded = shown.get(i);
       const tint = told?.tints?.[i] ?? -1;
-      const left = candidatesLook(sheet, square, i, lang);
+      const left = ownCandidates(i);
       return {
         id: cellName(sheet, i),
         label: holds(i),
@@ -489,6 +510,7 @@ export function flatParts(
           ...(under === undefined ? [] : [w.under(under)]),
           ...(faded === undefined ? [] : [w.shownUnder(faded)]),
           ...(tint < 0 ? [] : [w.inPart(tint)]),
+          ...(squareTold.get(i) ?? []),
           ...paperLook(paper, i, lang),
         ].join(", "),
         box,
@@ -514,7 +536,7 @@ export function flatParts(
     ...things,
     ...linesParts(paper, l.cells, lang),
     ...sidesParts(scene, state, l.cells, lang),
-    ...squareParts(scene, l.cells, l.fillBox, lang),
+    ...squareParts(scene, l.cells, l.fillBox, lang, told?.boxed),
     ...(strip === undefined ? [] : stripParts(strip.options, strip.at, strip.laid, lang)),
     ...(offered === undefined || l.options === null
       ? []
