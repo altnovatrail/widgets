@@ -7,4 +7,4 @@ Table 2 of [RUN.md](../RUN.md).
 
 ## Table 2. Epics for later
 
-None: E6, in table 1, took every kind left — the lessons of grade 1 in the order of E38 of spec.
+None: E6, now archived, took every kind left — the lessons of grade 1 in the order of E38 of spec; the next epic the author picks.
