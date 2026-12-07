@@ -21,8 +21,28 @@ export function turnedPoint(
   return p;
 }
 
-// A number of a path's command, as the figures of this module and of a line's shapes write them.
-const PAIR = /(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g;
+/**
+ * Every point of a path turned, the path written as the figures of this module and of a line's
+ * shapes write it: words apart by single spaces, a command's letter on the point's first number.
+ */
+function turnedPath(d: string, turn: number, mirrored: boolean): string {
+  const words = d.split(" ");
+  const out: string[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i] as string;
+    const letter = /^[A-Z]?/.exec(word)?.[0] ?? "";
+    const x = word.slice(letter.length);
+    const y = words[i + 1];
+    if (x === "" || y === undefined) {
+      out.push(word);
+      continue;
+    }
+    const [tx, ty] = turnedPoint([Number(x), Number(y)], turn, mirrored);
+    out.push(`${letter}${tx}`, String(ty));
+    i++;
+  }
+  return out.join(" ");
+}
 
 /**
  * A figure of the square mirrored and turned: a circle's centre, and every point of a path, which
@@ -35,10 +55,7 @@ export function turnedFigure(drawn: Drawn, turn: number, mirrored: boolean): Dra
     return { ...drawn, cx, cy };
   }
   if (drawn.el !== "path") return drawn;
-  const d = drawn.d.replace(PAIR, (_, x: string, y: string) =>
-    turnedPoint([Number(x), Number(y)], turn, mirrored).join(" "),
-  );
-  return { ...drawn, d };
+  return { ...drawn, d: turnedPath(drawn.d, turn, mirrored) };
 }
 
 /**
