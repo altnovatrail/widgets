@@ -432,6 +432,18 @@ export abstract class PanelDrawing<
   }
 
   /**
+   * Stands the keys' cursor on a target by its ID, where the targets now hold it: a kind whose
+   * targets change with the part chosen keeps the cursor on the part the learner acted on.
+   */
+  protected refocus(id: string): void {
+    const view = this.view;
+    const l = this.layout;
+    if (view === undefined || l === undefined) return;
+    const at = this.reach(view, l).findIndex((target) => target.id === id);
+    if (at >= 0) this.#focus = at;
+  }
+
+  /**
    * Lets the part chosen go, and the words that named it, the shell owed the parts' looks; says
    * whether one was chosen.
    */

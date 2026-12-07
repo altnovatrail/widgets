@@ -260,27 +260,6 @@ export const WHOLE_PART = "whole";
 /** Whether a scene lays the mode of parts, which this module lays: no rows; rows.ts lays rows. */
 export const inParts = (scene: Scene): boolean => scene.rows === null;
 
-/**
- * The bare panel the panel lays for a scene of rows until it plays them: no group, bar or option
- * and no target, at the height of a line of things.
- */
-export function bareLayout(width: number): Layout {
-  const on = device(width);
-  const s = SIZES[on];
-  return {
-    device: on,
-    width,
-    height: 2 * s.top + s.thing,
-    groups: [],
-    things: [],
-    left: [],
-    bar: null,
-    options: [],
-    targets: [],
-    figures: [],
-  };
-}
-
 /** A button's room under a group, and whether the scene plays it there or only keeps its room. */
 interface Kept {
   readonly move: ButtonMove;

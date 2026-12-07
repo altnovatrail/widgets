@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R207.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R208.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4700,3 +4700,24 @@
 - every holder counted for a difference and change — the witness of the holders the question compares or pays from is the one the child writes.
 
 — *Consequence:* `kinds/tree/`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+**R207. The panel of `bars` lays a scene of rows in the widget's document, `drawing/bars/barsDrawing.ts` on the layout of `drawing/bars/rows.ts`, and plays `move` by two taps, worked out with no DOM in `drawing/bars/gesture.ts`: a tap on a thing of a row a way of `move` leaves chooses it — no move, the thing on the violet disc, its part's look "chosen" —; a tap on another thing of its row chooses that one, on itself or Escape lets it go; while it is chosen, each row a way leads to from its own is one target, its whole box, and a tap there plays `{"move": {"from": "a", "to": "b", "count": 1, "thing": "bird"}}`, the kind always named. Every new state lets the thing chosen go. `add` and `choose` are a tap each, as in the mode of parts.**
+
+- **The keys' order**: the things and the rows top down, then the buttons, then the options; as a thing is chosen or let go, by a tap, Enter or Escape, the cursor stays on it, by `refocus` of the panel every kind shares.
+- **What it says**: the thing as it stands, "bird, chosen" or "bird"; after a move, what both rows hold, "A, things: 4. B, things: 6."; the panel's name "Rows of things.".
+- **A lesson's next tap** of a move marks both rows.
+- **No motion**: a move lays the new state at once, the tints and the rings showing what came and what left.
+- **A holder's small figure in a row's column** keeps its own shape — a flat plate, an oval pond, a jar under its lid, a basket, a round crown on its trunk —, since the holders drawn as a box round things read as squares at 18 to 24 CSS px; `drawing/holders.ts`, which `cards` shares, is left as it is.
+- **Until the handle `move` comes**, `UNHANDLED` of `drawing/bars/sample.ts` names it; the sample adds five vectors of rows.
+
+— *Why:* the brief has a tap on a thing choose it and a tap on another row move it, as the digits of `dots` move a stick. The kind takes the things that leave from the end of a row, so the thing tapped names only its kind — which a row of two kinds needs, apples or pears —, and a state of counts keeps any order of taps one state. A whole row as the target is a finger's size on a phone wherever it is tapped, and the destination's own things, which a way back makes choosable, cannot be read as a new choice while one is chosen. Saying both rows after a move tells the learner the move's two halves, which the topic's trap of the moved things counted once is about. Rows lie above the buttons, so the cursor walks them first; a thing chosen in a lower row turns the row above into one target, so the cursor is found again by the thing's ID, not kept by its place in the list.
+
+— *Rejected:*
+- a drag from a thing to a row — the brief asks two taps, and every other move of the panel is a tap;
+- the thing tapped moved as it is, from the middle of its row — the state holds counts alone, and the rows would no longer pair from the left;
+- the kind left out of the move where its row holds one kind — two forms of one tap, and a row of two kinds would move another kind than chosen;
+- a tap on a thing of the destination as the target — the way back makes it a choice of its own, and one thing is a smaller target than its row;
+- the things flying from row to row over the move's time — the brief asks none, and the tints already show what came;
+- the buttons first in the keys' order, as in the mode of parts — the rows lie above them.
+
+— *Consequence:* `drawing/bars/barsDrawing.ts`; `drawing/panelDrawing.ts`; `drawing/bars/gesture.ts`; `drawing/bars/rows.ts`; `drawing/bars/shown.ts`; `drawing/bars/text.ts`; `drawing/bars/layout.ts`; `drawing/bars/sample.ts`; `drawing/bars/play.engines.ts`; `drawing/bars/gesture.test.ts`; `drawing/bars/sample.test.ts`; `drawing/bars/engines.test.ts`; `docs/architecture.md`.

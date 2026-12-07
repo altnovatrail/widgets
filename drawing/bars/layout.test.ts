@@ -11,7 +11,6 @@ import type { Scene } from "../../kinds/bars/kind.ts";
 import type { Box } from "../frame.ts";
 import { jsonIn } from "../vectors.fixture.ts";
 import {
-  bareLayout,
   barGrid,
   type Figure,
   HEADS_FENCE,
@@ -309,15 +308,6 @@ describe("strips side by side", () => {
         }
       }
     }
-  });
-});
-
-describe("a scene of rows", () => {
-  test("lays a bare panel until its own layout comes: nothing to tap", () => {
-    const l = bareLayout(PANEL);
-    expect(l).toMatchObject({ device: "phone", width: PANEL, groups: [], targets: [], bar: null });
-    expect(l.height).toBe(2 * SIZES.phone.top + SIZES.phone.thing);
-    expect(bareLayout(640).device).toBe("ipad");
   });
 });
 

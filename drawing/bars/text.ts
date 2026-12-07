@@ -19,6 +19,7 @@ type Noun = readonly [one: string, few: string];
 const words = {
   en: {
     panel: "Things and their parts.",
+    rows: "Rows of things.",
     keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
     refused: "That tap is not allowed.",
     "too-many": "Twenty things are as many as the panel holds.",
@@ -64,6 +65,7 @@ const words = {
   },
   ru: {
     panel: "Вещи и их части.",
+    rows: "Ряды вещей.",
     keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
     refused: "Так коснуться нельзя.",
     "too-many": "Больше двадцати вещей не поместится.",

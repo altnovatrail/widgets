@@ -20,7 +20,7 @@ import {
   vectorsWithStart,
 } from "../handles.fixture.ts";
 import { barsHandles, spec } from "./handles.ts";
-import { inParts, layout } from "./layout.ts";
+import { panelLayout } from "./rows.ts";
 import { answerShown, type Showing, stepsShown } from "./showings.ts";
 import { partsOf as shownParts } from "./shown.ts";
 import { named, vectors } from "./vectors.fixture.ts";
@@ -30,9 +30,7 @@ type Node = { readonly [keyword: string]: unknown };
 
 // A panel that lays nothing: its parts are those of the state at the test host's width.
 const partsOf = (scene: Scene, state: State) =>
-  inParts(scene)
-    ? shownParts(layout(scene, 640, countsOf(scene, state)), scene, chosenOf(scene, state), "en")
-    : [];
+  shownParts(panelLayout(scene, 640, countsOf(scene, state)), scene, chosenOf(scene, state), "en");
 const stand = () =>
   new Stand<Scene, State, Move, Showing>((view) => partsOf(view.scene, view.state));
 const widget = () => barsWidget(stand);

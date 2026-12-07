@@ -4,9 +4,10 @@
 // the lesson's key by taps to the brief's state, the bar filled in the groups' tints with its counts
 // in steps and nothing of the key's moved, a duck too many past the end; a refusal said under the
 // panel; an option chosen and let go; the presses the panel takes, the keys, the tutor's camera and
-// highlights, the settings, the brief's sizes on a phone's panel, a scene of rows laid bare, and the
-// bar filling a cell at a time by Playwright's clock. The scene vectors themselves are played by the
-// files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every
+// highlights, the settings, the brief's sizes on a phone's panel; in rows, step 4 of the key of
+// compare-groups by taps, the fork's tries by taps and keys — a thing chosen, let go and moved —,
+// and the brief's sizes on a phone; and the bar filling a cell at a time by Playwright's clock. The
+// scene vectors themselves are played by the files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every
 // message the widget sends is held to the protocol by the test host. The engines are those the
 // environment's ENGINES names, all three without it.
 
@@ -38,11 +39,10 @@ import {
   type Tab,
   undoKeys,
 } from "../play.engines.ts";
-import { jsonIn } from "../vectors.fixture.ts";
 import { targets } from "./gesture.ts";
-import { inParts, layout } from "./layout.ts";
 import { CELL_MS } from "./motion.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
+import { panelLayout } from "./rows.ts";
 import { SAMPLE } from "./sample.ts";
 
 test("splits the plays of the scene vectors into shares, each file numbered in turn", () => {
@@ -61,6 +61,9 @@ const everyVector = { timeout: 180_000 };
 const key = () => named("bars-lesson-key.json").scene;
 const notebook = () => named("bars-lesson-notebook.json").scene;
 const fork = () => named("bars-lesson-fork.json").scene;
+const rowsKey = () => named("bars-compare-key.json").scene;
+const rowsNotebook = () => named("bars-compare-notebook.json").scene;
+const rowsFork = () => named("bars-compare-fork.json").scene;
 
 /** The boxes of the parts whose IDs pass, as the widget reports them. */
 const boxesOf = (at: Map<string, Box>, ids: (id: string) => boolean) =>
@@ -79,20 +82,35 @@ bundleInEngines("bars", (on) => {
   const tapOn = async (id: string) => click(tab, (await parts()).get(id));
   const frame = () => widgetFrame(tab);
   const said = async () => (await frame()).locator("p.bar-said").textContent();
+  /** A part as the widget last reported it, with its label and its look. */
+  const told = async (id: string) => {
+    const last = [...(await sentBy(tab))]
+      .reverse()
+      .find((m) => Array.isArray(m.params?.parts) || Array.isArray(m.result?.parts));
+    const list = (last?.params?.parts ?? last?.result?.parts ?? []) as {
+      id: string;
+      label: string;
+      look: string;
+    }[];
+    return list.find((part) => part.id === id);
+  };
 
   pressing(on, { panel: "bars", scene: key(), part: "option-5", mark: null });
 
   test(
-    "gives every button and option 24 by 24, on every scene vector the engine plays",
+    "gives every target 24 by 24, on every scene vector the engine plays",
     everyVector,
     async () => {
       for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
         const ready = await open(vector.scene, { seed: vector.seed });
         expect(ready.result, file).toMatchObject({ kind: "bars" });
         const read = bars.read(vector.scene);
-        if (!read.ok || !inParts(read.scene)) throw new Error(`${file} is no scene of parts`);
+        if (!read.ok) throw new Error(`${file} is no scene of the kind`);
         const start = (vector.start as { state?: unknown }).state;
-        const reach = targets(layout(read.scene, 640, countsOf(read.scene, start)));
+        const reach = targets(
+          panelLayout(read.scene, 640, countsOf(read.scene, start)),
+          read.scene,
+        );
         const at = await parts();
         for (const t of reach) {
           expect(at.get(t.id)?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
@@ -269,13 +287,142 @@ bundleInEngines("bars", (on) => {
     expect(dark).not.toBe(light);
   });
 
-  test("lays a scene of rows bare, with nothing to tap", slow, async () => {
-    const ready = await open(
-      jsonIn(new URL("../../kinds/bars/vectors/", import.meta.url), "bars-compare-key"),
-    );
-    expect(ready.result).toMatchObject({ kind: "bars" });
-    expect((await parts()).size).toBe(0);
-  });
+  test(
+    "plays step 4 of the rows' key by taps: three cupcakes added under the guests that waited, nothing of the key's moved",
+    slow,
+    async () => {
+      await open(rowsKey());
+      const laid = (id: string) =>
+        /^(guests|cupcakes|guests-[0-9]+|cupcakes-[1-4]|option-.*)$/.test(id);
+      const before = boxesOf(await parts(), laid);
+      await open(rowsNotebook());
+      expect(boxesOf(await parts(), laid)).toEqual(before);
+      for (let i = 1; i <= 3; i++) await tapOn("add-cupcakes-cupcake");
+      expect(await stateAt(3)).toEqual({
+        counts: { guests: { rabbit: 7 }, cupcakes: { cupcake: 7 } },
+        chosen: null,
+      });
+      await settled(tab);
+      expect(await status()).toBe("Plate, things: 7.");
+      expect(await (await frame()).locator("rect.came.added").count()).toBe(3);
+      const at = await parts();
+      expect((await told("cupcakes-7"))?.label).toBe("cupcake, added");
+      // Each cupcake added stands under the guest that waited for it.
+      for (const n of [5, 6, 7]) {
+        expect(at.get(`cupcakes-${n}`)?.x).toBeCloseTo(at.get(`guests-${n}`)?.x ?? 0);
+      }
+      expect(boxesOf(at, laid)).toEqual(before);
+    },
+  );
+
+  test(
+    "plays the fork's tries by taps: a bird chosen, let go, and moved to the other tree, its place left",
+    slow,
+    async () => {
+      await open(rowsFork());
+      const f = await frame();
+      await tapOn("a-6");
+      await f.locator(".picked").first().waitFor();
+      expect(await status()).toBe("bird, chosen");
+      await tapOn("a-6");
+      await f.locator(".picked").first().waitFor({ state: "detached" });
+      expect(await status()).toBe("bird");
+      expect(await states()).toHaveLength(0);
+      // A tap on the row while nothing is chosen moves nothing.
+      await tapOn("b");
+      await quiet(tab);
+      expect(await states()).toHaveLength(0);
+      for (const v of [1, 2]) {
+        await tapOn("a-1");
+        await tapOn("b");
+        await stateAt(v);
+      }
+      expect(await stateAt(2)).toEqual({ counts: { a: { bird: 4 }, b: { bird: 6 } } });
+      await settled(tab);
+      expect(await status()).toBe("A, things: 4. B, things: 6.");
+      expect(await f.locator(".picked").count()).toBe(0);
+      expect(await f.locator("circle.place-left").count()).toBe(2);
+      expect(await f.locator("rect.came.moved").count()).toBe(2);
+      expect((await told("b-6"))?.label).toBe("bird, moved");
+      // The undo's chord takes a move back; the other way, B to A, by two taps.
+      await undoKeys(tab);
+      expect(await stateAt(3)).toEqual({ counts: { a: { bird: 5 }, b: { bird: 5 } } });
+      await tapOn("b-5");
+      await tapOn("a");
+      expect(await stateAt(4)).toEqual({ counts: { a: { bird: 6 }, b: { bird: 4 } } });
+      // Two birds added at B's end.
+      for (const v of [5, 6]) {
+        await tapOn("add-b-bird");
+        await stateAt(v);
+      }
+      expect(await stateAt(6)).toEqual({ counts: { a: { bird: 6 }, b: { bird: 6 } } });
+      expect(await f.locator("rect.came.added").count()).toBe(2);
+    },
+  );
+
+  test(
+    "moves a bird by keys: the arrows walk the birds, Enter chooses one, Escape lets it go, Enter on the row moves it",
+    slow,
+    async () => {
+      await open(rowsFork());
+      const f = await frame();
+      await f.locator("main.bars > svg").focus();
+      await tab.keyboard.press("Home");
+      expect(await status()).toBe("bird");
+      await tab.keyboard.press("Enter");
+      expect(await status()).toBe("bird, chosen");
+      await tab.keyboard.press("Escape");
+      await f.locator(".picked").first().waitFor({ state: "detached" });
+      await tab.keyboard.press("Enter");
+      // The row the bird may go to stands past the birds of its own row.
+      for (let i = 0; i < 6; i++) await tab.keyboard.press("ArrowRight");
+      expect(await status()).toBe("B");
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(1)).toEqual({ counts: { a: { bird: 5 }, b: { bird: 5 } } });
+      // A bird of the lower row chosen: the row above becomes one target, and the cursor stays on
+      // the bird, so Enter again lets it go and Escape leaves it where it stood.
+      await tab.keyboard.press("End");
+      for (let i = 0; i < 2; i++) await tab.keyboard.press("ArrowLeft");
+      expect(await status()).toBe("bird");
+      await tab.keyboard.press("Enter");
+      expect(await status()).toBe("bird, chosen");
+      await tab.keyboard.press("Enter");
+      await f.locator(".picked").first().waitFor({ state: "detached" });
+      expect(await status()).toBe("bird");
+      await tab.keyboard.press("Enter");
+      await tab.keyboard.press("Escape");
+      await f.locator(".picked").first().waitFor({ state: "detached" });
+      await tab.keyboard.press("Enter");
+      expect(await status()).toBe("bird, chosen");
+      // The bird chosen is still of the lower row: the row above leads the targets.
+      await tab.keyboard.press("Home");
+      expect(await status()).toBe("A");
+    },
+  );
+
+  test(
+    "lays the rows at the brief's sizes on a phone's panel of 298: things 24, rows 40 apart, buttons and options 44 by 36",
+    slow,
+    async () => {
+      await open(rowsNotebook());
+      const wide = await frameWidth(tab, "298px");
+      try {
+        await quiet(tab);
+        const at = await parts();
+        const guest = at.get("guests-1") as Box;
+        expect(guest.width).toBeCloseTo(24, 0);
+        expect(guest.height).toBeCloseTo(24, 0);
+        expect((at.get("cupcakes-1") as Box).y - guest.y).toBeCloseTo(40, 0);
+        for (const id of ["add-cupcakes-cupcake", "option-3"]) {
+          expect((at.get(id) as Box).width, id).toBeGreaterThanOrEqual(43.5);
+          expect((at.get(id) as Box).height, id).toBeCloseTo(36, 0);
+        }
+      } finally {
+        await frameWidth(tab, wide);
+        await settled(tab);
+      }
+    },
+  );
 
   // The bar filled by Playwright's clock, in a browser of its own, since the clock once installed
   // stays for the page's life.

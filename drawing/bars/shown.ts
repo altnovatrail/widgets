@@ -3,7 +3,7 @@
 // group by group as the things stand, past the bar's end where they make more; under the last cell
 // of each thing a group holds past what the scene gives it, the count in steps of their parts — 2,
 // 4, 6, … —, as the child counts on, a finger for each thing added; the option chosen ringed; and
-// every part with its label and what it shows.
+// every part with its label and what it shows, the thing a tap chose to move among them.
 
 import type { Scene, Thing } from "../../kinds/bars/scene.js";
 import { rect, words } from "../line/shapes.js";
@@ -137,14 +137,16 @@ function countedPart(scene: Scene) {
 }
 
 /**
- * Every part the panel reports at a state, in the keys' order: the groups, their things, the bar and
- * its cells, those past its end, the gaps, the buttons and the options.
+ * Every part the panel reports at a state, in the keys' order: the groups, their things — the one
+ * a tap chose to move "chosen" —, the bar and its cells, those past its end, the gaps, the buttons
+ * and the options.
  */
 export function partsOf(
   l: Layout,
   scene: Scene,
   chosen: string | null,
   lang: Language,
+  picked: string | null = null,
 ): StagePart[] {
   const filled = filling(l, scene);
   const part = countedPart(scene);
@@ -164,7 +166,7 @@ export function partsOf(
     ...l.things.map((t) => ({
       id: t.standing.part,
       label: thingLabel(t.thing, t.standing, lang, t.came),
-      look: "",
+      look: t.standing.part === picked ? said(lang).chosen : "",
       box: t.box,
     })),
     ...(bar === null

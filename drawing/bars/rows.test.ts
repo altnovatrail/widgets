@@ -254,6 +254,41 @@ describe("a row's column", () => {
   });
 });
 
+describe("a holder's small figure", () => {
+  /** The left and right of a figure of a column's holder. */
+  const across = (f: Figure): [number, number] => {
+    if (f.el === "rect") return [f.x, f.x + f.width];
+    if (f.el === "circle") return [f.cx - f.r, f.cx + f.r];
+    if (f.el === "ellipse") return [f.cx - f.rx, f.cx + f.rx];
+    if (f.el === "path") {
+      const xs = [...f.d.matchAll(/[ML](-?[0-9.]+) /g)].map((m) => Number(m[1]));
+      return [Math.min(...xs), Math.max(...xs)];
+    }
+    return [0, 0];
+  };
+
+  test.each([
+    ["bars-compare-key", "plate", ["ellipse", "ellipse"]],
+    ["bars-move-cases", "pond", ["ellipse"]],
+    ["compare-groups-fewest-shells", "jar", ["rect", "rect"]],
+    ["compare-groups-ines-gives-fruit", "basket", ["path", "rect"]],
+    ["bars-compare-fork", "tree", ["rect", "circle"]],
+    ["compare-groups-fewest-toys", "box", ["rect", "rect"]],
+  ] as const)("of %s, a %s, keeps its own shape within the column", (file, holder, els) => {
+    for (const width of WIDTHS) {
+      const l = laid(namedRows(file), width);
+      const left = l.groups[0]?.box.x ?? 0;
+      const own = l.figures.filter((f) => f.el !== "stamp" && f.look.startsWith(`h-${holder}`));
+      expect(own.map((f) => f.el).slice(0, els.length)).toEqual(els);
+      for (const f of own) {
+        const [from, to] = across(f);
+        expect(from, `${holder} at ${width}`).toBeGreaterThanOrEqual(left);
+        expect(to, `${holder} at ${width}`).toBeLessThanOrEqual(left + ROW_SIZES.phone.column);
+      }
+    }
+  });
+});
+
 describe("things that came and places left", () => {
   const fork = namedRows("bars-compare-fork");
   const tries = {

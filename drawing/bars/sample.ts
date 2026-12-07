@@ -20,10 +20,15 @@ export interface Sampled {
 /** The vectors of the sample, by their files in `kinds/bars/vectors/`. */
 export const SAMPLE: readonly string[] = [
   "bars-cases.json",
+  "bars-compare-fork.json",
+  "bars-compare-riddle.json",
   "bars-lesson-fork.json",
   "bars-lesson-key.json",
   "bars-lesson-notebook.json",
   "bars-no-goal.json",
+  "bars-rows-kinds.json",
+  "compare-groups-fewest-toys.json",
+  "compare-groups-lollipop-jars.json",
   "legs-and-ears-bikes-at-gate.json",
   "legs-and-ears-farm-four-friends.json",
   "legs-and-ears-rabbit-ears.json",
@@ -33,23 +38,10 @@ export const SAMPLE: readonly string[] = [
 export const PLAYED_AT = 640;
 
 /**
- * The members of the scene's `bars` the panel does not draw yet: until it does, the engines and
- * the sample leave out every vector whose scene names one — the mode of rows, which lays a bare
- * panel. The list is empty once the panel draws them.
- */
-export const UNDRAWN_SCENE: readonly string[] = ["rows"];
-
-/**
  * The moves the panel plays by a tap with no handle of the kind's own yet: until the kind's handles
  * file names one, a tutor makes it by no call. The list is empty once every move has its handle.
  */
-export const UNHANDLED: readonly string[] = [];
-
-/** Whether the panel draws every member the vector's scene names. */
-export function isDrawn(vector: { readonly scene: unknown }): boolean {
-  const scene = isObject(vector.scene) ? vector.scene.bars : undefined;
-  return Object.keys(isObject(scene) ? scene : {}).every((name) => !UNDRAWN_SCENE.includes(name));
-}
+export const UNHANDLED: readonly string[] = ["move"];
 
 /** What a tap plays to a state, read off the move and the state before it. */
 function played(move: Record<string, unknown>, before: Record<string, unknown>, state: unknown) {
@@ -57,6 +49,7 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
   for (const [name, one, several] of [
     ["add", "a thing added", "things added at once"],
     ["grow", "a head grown", "heads grown at once"],
+    ["move", "a thing moved", "things moved at once"],
   ] as const) {
     const made = move[name];
     if (isObject(made)) return made.count === 1 ? one : several;
@@ -65,8 +58,14 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
   return (before.chosen ?? null) === null ? "choose" : "choose in place of another";
 }
 
-/** What a scene lays, each thing a few words: its holders, the fence's way, the parts, the bar. */
+/**
+ * What a scene lays, each thing a few words: its rows, aligned or spread, by kind, their things a
+ * tap chooses to move; its holders, the fence's way, the parts, the bar.
+ */
 function laid(scene: Scene, found: Set<string>): void {
+  if (scene.rows !== null) found.add(`rows ${scene.rows}`);
+  if (scene.by === "kind") found.add("rows by kind");
+  if (scene.ways.length > 0) found.add("things a tap chooses to move");
   for (const group of scene.groups) {
     found.add(`holder ${group.holder ?? "none"}`);
     if (group.label !== null) found.add("a label");
@@ -89,13 +88,12 @@ function laid(scene: Scene, found: Set<string>): void {
  * What a vector draws and plays, each thing a few words: each holder, a label, a fence closed,
  * open or over heads, each part and a thing with none, the bar plain or filling, the buttons, the
  * options and the goal by what it asks; and each tap it plays to a state — a thing added or a head
- * grown, one or several at once, a choice, one in place of another and one let go — and a thing
- * past the bar's end. A vector the kind does not take, with no start, or whose scene the panel does
- * not draw draws nothing.
+ * grown or moved, one or several at once, a choice, one in place of another and one let go — and a
+ * thing past the bar's end. A vector the kind does not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
-  if (vector.start === undefined || !isDrawn(vector)) return found;
+  if (vector.start === undefined) return found;
   const read = bars.read(vector.scene);
   if (!read.ok) return found;
   const scene = read.scene;

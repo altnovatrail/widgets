@@ -13,7 +13,7 @@ import type { Group, Scene, Thing } from "../../kinds/bars/scene.js";
 import { type Device, device, reckon } from "../cards/picture.js";
 import { type Box, boxAround } from "../frame.js";
 import { type Holder, holderFigures } from "../holders.js";
-import { circle, type Drawn, rect, words } from "../line/shapes.js";
+import { circle, type Drawn, ellipse, path, rect, words } from "../line/shapes.js";
 import {
   addPart,
   buttonFigures,
@@ -23,9 +23,11 @@ import {
   type LaidGroup,
   type LaidThing,
   type Layout,
+  layout,
   optionsUnder,
   pictureFigure,
   SIZES,
+  type Spare,
   targetsOf,
 } from "./layout.js";
 
@@ -246,6 +248,60 @@ function gridOf(width: number): Grid {
   };
 }
 
+/** A number to two places, for a path's data. */
+const r2 = (n: number): number => Math.round(n * 100) / 100;
+
+/**
+ * A holder's small figure in a row's column, in its square and as wide as the column lets it: a
+ * holder drawn as a box round things reads as one more square at a thing's size, so the ones of
+ * the rows lay their own shape — a flat plate with its well, an oval pond, a jar under its lid, a
+ * basket wider at its rim, a round crown on its trunk; any other holder as it lies behind things.
+ */
+function smallHolder(holder: Holder, box: Box, room: number): Drawn[] {
+  const { x, y, width: s } = box;
+  const cx = x + s / 2;
+  const wide = Math.min(1.5 * s, room);
+  switch (holder) {
+    case "plate": {
+      const ry = 0.21 * s;
+      const cy = y + s - ry;
+      return [
+        ellipse("h-plate", cx, cy, wide / 2, ry),
+        ellipse("h-plate-edge", cx, cy, wide / 3, ry / 2),
+      ];
+    }
+    case "pond":
+      return [ellipse("h-pond", cx, y + 0.75 * s, wide / 2, 0.25 * s)];
+    case "jar":
+      return [
+        rect("h-jar", x + 0.2 * s, y + 0.15 * s, 0.6 * s, 0.85 * s, 0.12 * s),
+        rect("h-jar-edge", x + 0.15 * s, y, 0.7 * s, 0.2 * s, 1),
+      ];
+    case "basket": {
+      const w = Math.min(1.3 * s, room);
+      const top = y + 0.4 * s;
+      const inset = 0.2 * w;
+      const left = cx - w / 2;
+      return [
+        path(
+          "h-basket",
+          `M${r2(left)} ${r2(top)} L${r2(left + w)} ${r2(top)} L${r2(left + w - inset)} ${r2(y + s)} L${r2(left + inset)} ${r2(y + s)} Z`,
+        ),
+        rect("h-basket-edge", left, top, w, Math.max(1.5, 0.12 * s), 1),
+      ];
+    }
+    case "tree": {
+      const stem = Math.max(2, 0.16 * s);
+      return [
+        rect("h-tree-edge", cx - stem / 2, y + 0.55 * s, stem, 0.45 * s, 1),
+        circle("h-tree", cx, y + 0.38 * s, 0.38 * s),
+      ];
+    }
+    default:
+      return [...holderFigures(holder, box, { edge: 2, trunk: Math.round(s / 5) })];
+  }
+}
+
 /** The figures of a row's column: its holder's figure, smaller where its label is written under it. */
 function columnOf(
   row: Row,
@@ -258,10 +314,7 @@ function columnOf(
   const side = row.label === null ? g.thing : s.holder;
   const y = row.label === null ? top : top - s.pad / 2;
   const box: Box = { x: cx - side / 2, y, width: side, height: side };
-  const figures =
-    row.holder === null
-      ? []
-      : [...holderFigures(row.holder, box, { edge: 2, trunk: Math.round(side / 5) })];
+  const figures = row.holder === null ? [] : smallHolder(row.holder, box, s.column - 2);
   if (row.label === null) return { figures, label: null };
   const labelY = row.holder === null ? top + g.thing / 2 : y + side + 0.6 * size;
   return { figures, label: { x: cx, y: labelY, size } };
@@ -466,6 +519,18 @@ export function rowsLayout(scene: Scene, width: number, counts: Counts): Layout 
     figures: [...back, ...pictures, ...front, ...buttonFigs, ...options.figures],
   };
 }
+
+/**
+ * The panel laid for a scene at a width and the counts of a state, in its mode: rows, or parts with
+ * the slots a group keeps for the solver's faded things.
+ */
+export const panelLayout = (
+  scene: Scene,
+  width: number,
+  counts: Counts,
+  spare: Spare | null = null,
+): Layout =>
+  inRows(scene) ? rowsLayout(scene, width, counts) : layout(scene, width, counts, spare);
 
 /**
  * A thing a tap has chosen to move, on a disc of the marks' violet under its picture, laid again

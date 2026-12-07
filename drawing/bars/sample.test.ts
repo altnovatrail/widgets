@@ -1,12 +1,12 @@
 // The sample of scene vectors played in WebKit and Firefox, and with its motion in every engine:
 // between them its vectors draw each thing that any vector of the kind draws, and each draws a
 // thing that no other of the sample does, so a new member of the scene or a tap with no vector of
-// the sample fails here, and so does a sample that grows past what it needs. Beside it, the scenes
-// the panel lays bare and the moves it plays with no handle of the kind's own.
+// the sample fails here, and so does a sample that grows past what it needs. Beside it, the moves
+// the panel plays with no handle of the kind's own.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
-import { isDrawn, PLAYED_AT, SAMPLE, type Sampled, things, UNHANDLED } from "./sample.ts";
+import { PLAYED_AT, SAMPLE, type Sampled, things, UNHANDLED } from "./sample.ts";
 
 const folder = new URL("../../kinds/bars/vectors/", import.meta.url);
 const vectorOf = (file: string): Sampled =>
@@ -79,27 +79,43 @@ describe("what a vector draws", () => {
     expect([...grown]).toEqual(expect.arrayContaining(["a head grown", "heads grown at once"]));
   });
 
-  test("is nothing for a vector the kind does not take, with no start, or of rows", () => {
+  test("reads the rows, aligned, spread or by kind, and a thing moved, one or several at once", () => {
+    expect([...things(vectorOf("bars-compare-fork"))]).toEqual(
+      expect.arrayContaining([
+        "rows aligned",
+        "things a tap chooses to move",
+        "holder tree",
+        "a thing with no parts",
+        "a button «+»",
+        "goal difference",
+        "things added at once",
+        "things moved at once",
+      ]),
+    );
+    expect([...things(vectorOf("bars-rows-spread"))]).toContain("rows spread");
+    expect([...things(vectorOf("bars-rows-kinds"))]).toContain("rows by kind");
+    const moved = things({
+      ...vectorOf("bars-compare-fork"),
+      sequences: [[{ move: { move: { from: "a", to: "b", count: 1 } }, state: {} }]],
+    });
+    expect([...moved]).toContain("a thing moved");
+  });
+
+  test("is nothing for a vector the kind does not take, or with no start", () => {
     const key = vectorOf("bars-lesson-key");
     expect(things({ scene: key.scene, sequences: [] }).size).toBe(0);
     expect(things({ scene: {}, start: {}, sequences: [] }).size).toBe(0);
-    expect(things(vectorOf("bars-compare-key")).size).toBe(0);
   });
 });
 
 describe("what waits for its own task", () => {
-  test("is a scene of rows, which the panel lays bare", () => {
-    expect(isDrawn(vectorOf("bars-compare-key"))).toBe(false);
-    expect(isDrawn(vectorOf("bars-lesson-key"))).toBe(true);
-    expect(isDrawn({ scene: null })).toBe(true);
-  });
-
-  test("is no move a tap plays: the kind's handles file names every one", () => {
+  test("is the move between rows, which a tap plays and no handle makes yet", () => {
     const file = JSON.parse(
       readFileSync(new URL("../../kinds/bars/bars.handles.json", import.meta.url), "utf8"),
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
-    expect(UNHANDLED).toEqual([]);
+    expect(UNHANDLED).toEqual(["move"]);
     for (const move of ["add", "grow", "choose"]) expect(names, move).toContain(move);
+    for (const move of UNHANDLED) expect(names, move).not.toContain(move);
   });
 });
