@@ -774,3 +774,28 @@ The first run, at 200,000,000, gave every other row the same end and work, at ti
 - The slowest graph within the limits is twelve pieces shaded with no box, 4,096 states and 4.4 million of work, 0.46 s on the stand-in under this load; a graph of `dots` passes the limit of states long before the limit of work, about a thousand of work a state. The largest row of `line` within the same limits took 0.81 s under a lighter load (measurements 6.2), so the kind's scenes take less than `line`'s rows and keep its limits.
 - The rows of sticks take less than the drawings: a row that grows by twelve empty places, 4,096 states, 0.22 s; the lesson's key, 64 states, 3 ms. Past the limit of states, a scene stops within 0.34 s.
 - A first run of the same scenes, but for the strip shaded with no box, at a load of 16.5 to 12.6 gave the same within a tenth: 0.26 s for the nine pieces beside their box and 0.15 s for the read of twelve.
+
+### 12.2. A text of digits on a phone's panel and on an iPad's
+
+**The measurement.** On 2026-12-07, in the devcontainer, `layout` of `drawing/dots/layout.ts` laid by Node, through Vitest, a text of each length the kind reads, as a scene that plays `move`, at a phone's panel of 298 CSS px, at a phone's whole width of 390 and at the test host's 640, an iPad's: the step of a digit, the text's width with its bands, a stick's length and whether every place's band holds a finger's 24 CSS px, so that a stick is a target. The texts are the lesson's and the topic's longest, a sum of five symbols, and those of six to eight, numbers and sums alike. The engines' tests of `drawing/dots/engines.test.ts` read the reported boxes of the one digit and of the sum of five at 298 as the same.
+
+| Text | Symbols: digits + signs | 298 and 390: step, width, stick | Taps | 640: step, width, stick | Taps |
+|---|---|---|---|---|---|
+| `2`, the fork | 1 + 0 | 88, 112, 80 | yes | 144, 168, 136 | yes |
+| `19`, a task | 2 + 0 | 88, 233, 80 | yes | 144, 350, 136 | yes |
+| `4+5=6`, a task | 3 + 2 | 40, 272, 32 | yes | 84, 492, 76 | yes |
+| `1+2+3` | 3 + 2 | 40, 272, 32 | yes | 84, 492, 76 | yes |
+| `1234` | 4 + 0 | 40, 268, 32 | yes | 92, 492, 84 | yes |
+| `12+8` | 3 + 1 | 48, 269, 40 | yes | 104, 498, 96 | yes |
+| `12345` | 5 + 0 | 32, 269, 25.6 | no | 68, 487, 60 | yes |
+| `12+34` | 4 + 1 | 36, 274, 28.8 | no | 76, 491, 68 | yes |
+| `1+2+34` | 4 + 2 | 32, 272, 25.6 | no | 64, 486, 56 | yes |
+| `12+8=20` | 5 + 2 | 24, 245, 19.2 | no | 52, 494, 44 | yes |
+| `1234567` | 7 + 0 | 24, 283, 19.2 | no | 44, 502, 36 | yes |
+| `12+18=30` | 6 + 2 | 20, 238, 16 | no | 40, 476, 32 | yes |
+| `12345678` | 8 + 0 | 20, 270, 16 | no | 36, 486, 28.8 | no |
+
+- At 390 a phone's panel lays a text as at 298: the room for a drawing, 260 wide and a band's half at each side, is the narrower bound at both.
+- On a phone a text keeps its taps up to four digits, or three digits beside two signs: no text of six symbols does, and a sum of five does only with three digits. Every scene of the lesson and of the topic — at most five symbols, three of them digits — keeps them, the sum of five at a step of 40, its bands exactly 24.
+- On an iPad every text the kind reads keeps its taps but a number of eight digits; a sum of eight symbols does at a step of 40.
+- A text that does not keep its taps is laid whole within the panel, at a step down to 20 on a phone, its sticks 16 long, and marked with the pen alone.

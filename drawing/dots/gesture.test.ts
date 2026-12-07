@@ -184,7 +184,10 @@ describe("a touch", () => {
     expect(movedParts({ move: { drop: [1, 2] } })).toEqual(["copy:1.2"]);
     expect(movedParts({ move: { check: ["a", "c"] } })).toEqual(["band-a", "band-c"]);
     expect(movedParts({ move: { lay: "2.0-3.0" } })).toEqual(["2.0-3.0"]);
-    expect(movedParts({ move: { move: { from: "s1:top", to: "s1:middle" } } })).toEqual([]);
+    expect(movedParts({ move: { move: { from: "s1:top", to: "s1:middle" } } })).toEqual([
+      "s1:top",
+      "s1:middle",
+    ]);
   });
 });
 

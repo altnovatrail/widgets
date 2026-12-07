@@ -7,7 +7,9 @@
 // figures and answer the tutor shows and what lets them go, the settings, and the brief's sizes at a phone's width with a second line of copies on the brief's panel; the
 // fork's options by their view, a band checked and let go by taps and the keys, and the fork's pegs
 // on the brief's panel; the key of sticks laid by taps with its tally, a place laid refused, the
-// empty places walked by the keys, and the brief's sticks on its panel. The scene vectors themselves are played
+// empty places walked by the keys, and the brief's sticks on its panel; the fork's 3 made a 5 by a
+// stick lifted and put down, a stick put back with no move and one let go by Escape, the fork's
+// first part by taps, and the brief's digits and sum on its panel. The scene vectors themselves are played
 // by the files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them.
 // Every message the widget sends is held to the protocol by the test host. The engines are those
 // the environment's ENGINES names, all three without it.
@@ -38,6 +40,7 @@ import { layout } from "./layout.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
 import { SAMPLE } from "./sample.ts";
 import { heldOf, stateLaid } from "./showing.ts";
+import { jsonOf } from "./vectors.fixture.ts";
 
 test("splits the plays of the scene vectors into shares, each file numbered in turn", () => {
   const files = shares();
@@ -92,9 +95,11 @@ bundleInEngines("dots", (on) => {
         if (!read.ok) throw new Error(`${file} is no scene`);
         const scene = read.scene;
         const l = layout(scene, 640);
-        const copies = stateLaid(l, heldOf(scene, dots.start(scene) as State)).copies;
+        const held = heldOf(scene, dots.start(scene) as State);
+        const copies = stateLaid(l, held).copies;
+        const lying = held.text.map((symbol) => symbol.held);
         const at = await parts();
-        for (const t of targets(scene, l, copies)) {
+        for (const t of targets(scene, l, copies, lying)) {
           const box = at.get(t.id);
           // A piece is tapped in the square it holds, which the panel lays at the scale of its layout.
           const size = t.shape === undefined ? box : t.box;
@@ -115,6 +120,11 @@ bundleInEngines("dots", (on) => {
         }
         for (const p of l.sticks?.places ?? []) {
           expect(at.get(p.name)?.outline?.[0], `${file}: place ${p.name}`).toHaveLength(8);
+        }
+        for (const p of l.text?.spots ?? []) {
+          expect(at.get(p.part)?.outline, `${file}: place ${p.part}`).toHaveLength(
+            p.outline.length,
+          );
         }
       }
     },
@@ -519,6 +529,97 @@ bundleInEngines("dots", (on) => {
       const riddle = await narrow("matchsticks-lesson-riddle.json");
       expect((riddle.get("cell-0.0") as Box).width).toBeCloseTo(72, 0);
       expect((riddle.get("0.0-1.0") as Box).width).toBeCloseTo(80, 0);
+    },
+  );
+
+  test(
+    "makes the fork's 3 a 5: a stick lifted on its disc, its number's empty places dashed, one put back with no move, one let go by Escape, one put down to the brief's state, nothing moved",
+    slow,
+    async () => {
+      await open(named("matchsticks-lesson-fork-five.json").scene);
+      const frame = await widgetFrame(tab);
+      await settled(tab);
+      const before = await parts();
+      expect(await frame.locator("rect.stick").count()).toBe(5);
+      expect(await frame.locator("rect.empty-place").count()).toBe(0);
+      await tapOn("s1:upper-right");
+      await frame.locator("circle.lifted").waitFor();
+      expect(await frame.locator("rect.empty-place").count()).toBe(2);
+      expect(await status()).toBe("Stick s1:upper-right, lifted");
+      // A tap on the stick lifted puts it back: no move, no state.
+      await tapOn("s1:upper-right");
+      await frame.locator("circle.lifted").waitFor({ state: "detached" });
+      expect(await status()).toBe("Stick s1:upper-right");
+      // Escape lets a stick lifted go.
+      await tapOn("s1:lower-right");
+      await frame.locator("circle.lifted").waitFor();
+      await tab.keyboard.press("Escape");
+      await frame.locator("circle.lifted").waitFor({ state: "detached" });
+      expect(await states()).toHaveLength(0);
+      await tapOn("s1:upper-right");
+      await tapOn("s1:upper-left");
+      expect(await stateAt(1)).toEqual({
+        symbols: { s1: ["bottom", "lower-right", "middle", "top", "upper-left"] },
+        moves: 1,
+      });
+      expect(await status()).toBe("Digit 1, reads 5");
+      expect(await frame.locator("rect.empty-place").count()).toBe(0);
+      await settled(tab);
+      const after = await parts();
+      for (const [id, box] of before) expect(after.get(id), id).toEqual(box);
+    },
+  );
+
+  test(
+    "plays the fork's first part by taps: the 2's lower left stick to the lower right reads 3, its middle there no digit",
+    slow,
+    async () => {
+      await open(jsonOf("matchsticks-lesson-fork"));
+      await tapOn("s1:lower-left");
+      await tapOn("s1:lower-right");
+      expect(await stateAt(1)).toEqual({
+        symbols: { s1: ["bottom", "lower-right", "middle", "top", "upper-right"] },
+        moves: 1,
+      });
+      expect(await status()).toBe("Digit 1, reads 3");
+      await (await widgetFrame(tab))
+        .locator("body")
+        .dispatchEvent("keydown", { key: "z", code: "KeyZ", ctrlKey: true });
+      expect(await stateAt(2)).toEqual({
+        symbols: { s1: ["bottom", "lower-left", "middle", "top", "upper-right"] },
+        moves: 0,
+      });
+      await tapOn("s1:middle");
+      await tapOn("s1:lower-right");
+      await stateAt(3);
+      expect(await status()).toBe("Digit 1, no digit");
+    },
+  );
+
+  test(
+    "lays the brief's digits on its panel of 298: one digit 112 by 200, a sum of five every band 24 across",
+    slow,
+    async () => {
+      const narrow = async (file: string) => {
+        await open(named(file).scene);
+        const wide = await frameWidth(tab, "298px");
+        try {
+          await quiet(tab);
+          return await parts();
+        } finally {
+          await frameWidth(tab, wide);
+          await settled(tab);
+        }
+      };
+      const one = await narrow("matchsticks-lesson-fork-five.json");
+      expect((one.get("s1") as Box).width).toBeCloseTo(112, 0);
+      expect((one.get("s1") as Box).height).toBeCloseTo(200, 0);
+      const sum = await narrow("matchsticks-two-plus-five-fix.json");
+      const upright = sum.get("s1:upper-right") as Box;
+      expect(upright.width).toBeCloseTo(24, 0);
+      expect(upright.height).toBeCloseTo(24, 0);
+      expect((sum.get("s2") as Box).width).toBeCloseTo(32, 0);
+      expect((sum.get("box-s1") as Box).width).toBeGreaterThanOrEqual(24);
     },
   );
 

@@ -1,6 +1,7 @@
 /* The panel of dots: the lines of a drawing, 2 CSS px in the ink, with no frame, no dot and no
    letter; a piece shaded on a tint under them; the pegs or dots of a lattice, its bands and what a
-   check lays on them; sticks, empty places and the tally; the hairlines and caption of Pip's box; the line of copies, each a small
+   check lays on them; sticks, empty places and the tally; a text's sticks, the one lifted on the
+   marks' violet disc; the hairlines and caption of Pip's box, and its sums; the line of copies, each a small
    drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded as the drawing's
    are; the figures the tutor shows, copies in the solver's green; the marks over them — the number
    of Pip's box chosen, the answer framed or ringed in the solver's green, a lesson's parts and its
@@ -20,6 +21,7 @@
   --frame: #8a948e;
   --shade: rgba(0, 113, 227, 0.22);
   --violet: #6844d4;
+  --violet-tint: rgba(104, 68, 212, 0.14);
   --blue: #0071e3;
   --red: #d23f2a;
   --amber: #d9881a;
@@ -41,6 +43,7 @@
   --frame: #7d8882;
   --shade: rgba(79, 155, 255, 0.3);
   --violet: #a98cff;
+  --violet-tint: rgba(169, 140, 255, 0.2);
   --blue: #4f9bff;
   --red: #ff7a5f;
   --amber: #ffb04a;
@@ -172,6 +175,17 @@ body {
 }
 .tally {
   fill: var(--muted);
+  font-weight: 600;
+}
+/* A stick of a text the learner lifted for the next tap, on the marks' violet disc. */
+.lifted {
+  fill: var(--violet-tint);
+  stroke: var(--violet);
+  stroke-width: 2.5px;
+}
+/* A sum of Pip's box, in the ink. */
+.sum {
+  fill: var(--ink);
   font-weight: 600;
 }
 .hair {

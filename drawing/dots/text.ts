@@ -1,7 +1,7 @@
 // The words of the panel of dots in the interface language: the parts' labels for a screen reader
 // and the log of calls — a piece by its number, a point by its name, a stretch of a line by its two
 // points, a band by its colour and its side by its number, a stick, an empty place and a cell of
-// a lattice of sticks, Pip's box and its numbers, the line of
+// a lattice of sticks, a symbol of a text and a place of it, Pip's box and its things, the line of
 // copies, its empty copy and a copy by its pieces, the line of figures the tutor shows — and what a
 // part shows of the state, a band checked and its sides' steps among it, and of the tutor's showing,
 // the answer and the figures shown —; the panel's name and its keys; and what it says of a tap
@@ -53,6 +53,13 @@ const words = {
     laid: "stick laid",
     sticksPanel: "Sticks laid on a table.",
     taken: "A stick lies there already.",
+    digit: "Digit",
+    sign: "Sign",
+    reads: "reads",
+    noDigit: "no digit",
+    noSign: "no sign",
+    lifted: "lifted",
+    digitsPanel: "Digits laid with sticks.",
   },
   ru: {
     piece: "Кусок",
@@ -92,6 +99,13 @@ const words = {
     laid: "палочка положена",
     sticksPanel: "Палочки на столе.",
     taken: "Здесь уже лежит палочка.",
+    digit: "Цифра",
+    sign: "Знак",
+    reads: "читается как",
+    noDigit: "не цифра",
+    noSign: "не знак",
+    lifted: "поднята",
+    digitsPanel: "Цифры из палочек.",
   },
 } as const;
 
@@ -135,9 +149,38 @@ export const cellLabel = (id: string, lang: Language): string =>
 export const placeLook = (laid: boolean, lang: Language): string =>
   laid ? words[lang].laid : words[lang].vacant;
 
-/** A number of Pip's box: "Pip's box: 6". */
-export const itemLabel = (number: number, lang: Language): string =>
-  `${words[lang].pip}: ${number}`;
+/** A thing of Pip's box, a number or a sum as its cell writes it: "Pip's box: 6". */
+export const itemLabel = (thing: number | string, lang: Language): string =>
+  `${words[lang].pip}: ${thing}`;
+
+/** A symbol of a text, by its place there from 1: "Digit 1", "Sign 2". */
+export const symbolLabel = (id: string, digit: boolean, lang: Language): string =>
+  `${digit ? words[lang].digit : words[lang].sign} ${id.slice(1)}`;
+
+/**
+ * A place of a symbol by its part as the scene names it: "Stick s1:top" where the text lays a
+ * stick there, "Place s1:middle" where it leaves the place empty, whatever lies there since.
+ */
+export const spotLabel = (part: string, given: boolean, lang: Language): string =>
+  placeLabel(part, given, lang);
+
+/** What a symbol shows: the digit or the sign its sticks read as, "reads 3", or "no digit". */
+export function symbolLook(reads: string | null, digit: boolean, lang: Language): string {
+  const w = words[lang];
+  if (reads === null) return digit ? w.noDigit : w.noSign;
+  return `${w.reads} ${reads}`;
+}
+
+/**
+ * What a place of a symbol shows: "lifted" where its stick is the one lifted; "empty" where no
+ * stick lies; "stick laid" where one lies that the text left out; nothing where it lies as given.
+ */
+export function spotLook(lies: boolean, given: boolean, lifted: boolean, lang: Language): string {
+  const w = words[lang];
+  if (lifted) return w.lifted;
+  if (!lies) return w.vacant;
+  return given ? "" : w.laid;
+}
 
 /**
  * A copy kept, by its pieces: "Copy: piece 2", "Copy: pieces 1, 2". The pieces follow a colon, so

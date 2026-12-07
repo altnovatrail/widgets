@@ -3,8 +3,9 @@
 // the height the panel then asks, and the layout grown to it; what the bands checked lay; and
 // every part with what it shows — a piece shaded, the number of Pip's box chosen, how many copies
 // are kept, a band checked and its sides' steps, an empty place and the stick laid there —; on a
-// lattice of sticks, a stick on each place laid, the others dashed, and the tally's numbers;
-// and, while the tutor shows the solver's work,
+// lattice of sticks, a stick on each place laid, the others dashed, and the tally's numbers; on a
+// text, a stick on each place that holds one, the stick the learner lifted and the empty places of
+// its number dashed, and each symbol by what it reads as; and, while the tutor shows the solver's work,
 // what that showing tells of it: the figures shown, the answer framed or ringed.
 
 import { bandPart, type Laid, sidePart } from "../../kinds/dots/bands.js";
@@ -17,6 +18,7 @@ import {
   pickedOf,
   type Scene,
   type State,
+  symbolsAt,
   tallyAt,
 } from "../../kinds/dots/kind.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
@@ -28,6 +30,7 @@ import { type CopiesLaid, copiesLaid } from "./copies.js";
 import { type Layout, panelParts, pathOf, SIZES } from "./layout.js";
 import { SHOWN_PART, type Showing, type ShownLaid, shownLaid } from "./shown.js";
 import { placeFigures, tallyWords } from "./sticks.js";
+import { textFigures } from "./symbols.js";
 import {
   checkedLook,
   copyLabel,
@@ -37,6 +40,8 @@ import {
   said,
   shownLook,
   sideLook,
+  spotLook,
+  symbolLook,
 } from "./text.js";
 
 /**
@@ -50,6 +55,8 @@ export interface Held {
   readonly checked: readonly Laid[];
   readonly laid: readonly string[];
   readonly tally: readonly Tallied[];
+  /** Each symbol of a text: the places that hold a stick, and what they read as. */
+  readonly text: readonly { readonly held: readonly string[]; readonly reads: string | null }[];
   readonly chosen: number | string | null;
 }
 
@@ -59,14 +66,20 @@ export const heldOf = (scene: Scene, state: State): Held => ({
   checked: checks(scene, state),
   laid: laidPlaces(scene, state),
   tally: tallyAt(scene, state),
+  text: symbolsAt(scene, state),
   chosen: chosenOf(scene, state),
 });
 
 export interface StateLaid {
   /** The pieces shaded, each its shape, which the drawing lays under the lines. */
   readonly shaded: readonly Drawn[];
-  /** Each empty place, a stick where one is laid and dashed where none is, and the tally's numbers. */
+  /**
+   * Each empty place, a stick where one is laid and dashed where none is, and the tally's numbers;
+   * or a text's sticks, the one lifted on its disc and its number's empty places dashed.
+   */
   readonly sticks: readonly Drawn[];
+  /** The place of a text whose stick the learner lifted for the next tap; none while undefined. */
+  readonly lifted: string | undefined;
   /** The line of copies; null where the scene keeps none. */
   readonly copies: CopiesLaid | null;
   /** What the bands checked lay. */
@@ -79,23 +92,37 @@ export interface StateLaid {
   readonly height: number;
 }
 
-/** What a state lays over the layout. */
-export function stateLaid(l: Layout, held: Held): StateLaid {
-  const copies = copiesLaid(l, held.kept);
+/**
+ * The sticks a state lays: on a lattice, a stick on each empty place laid, the others dashed, and
+ * the tally's numbers; on a text, its sticks, the one lifted and its number's empty places.
+ */
+function sticksLaid(l: Layout, held: Held, lifted: string | undefined): Drawn[] {
   const s = l.sticks;
+  if (s !== null) {
+    return [
+      ...s.places
+        .filter((place) => !place.given)
+        .flatMap((place) => placeFigures(s, place, held.laid.includes(place.name))),
+      ...tallyWords(s, held.tally),
+    ];
+  }
+  const lying = held.text.map((symbol) => symbol.held);
+  return l.text === null ? [] : textFigures(l.text, lying, lifted);
+}
+
+/**
+ * What a state lays over the layout, with the stick of a text the learner lifted: none where no tap
+ * moves a stick at this width, so a panel narrowed under a lifted stick shows none it cannot put.
+ */
+export function stateLaid(l: Layout, held: Held, chosen?: string): StateLaid {
+  const copies = copiesLaid(l, held.kept);
+  const lifted = l.moves ? chosen : undefined;
   return {
     shaded: l.pieces
       .filter((piece) => held.picked.includes(piece.number))
       .map((piece) => path("shaded", pathOf(piece.shape, true))),
-    sticks:
-      s === null
-        ? []
-        : [
-            ...s.places
-              .filter((place) => !place.given)
-              .flatMap((place) => placeFigures(s, place, held.laid.includes(place.name))),
-            ...tallyWords(s, held.tally),
-          ],
+    sticks: sticksLaid(l, held, lifted),
+    lifted,
     copies,
     checks: checksLaid(l, held.checked),
     height: copies === null ? l.base : copies.box.y + copies.box.height + SIZES[l.device].top,
@@ -137,6 +164,21 @@ export function shownParts(
         place.name,
         placeLook(held.laid.includes(place.name), lang),
       ]),
+    ...(l.text?.symbols ?? []).flatMap((symbol, i): [string, string][] => {
+      const at = held.text[i];
+      return [
+        [symbol.id, symbolLook(at?.reads ?? null, symbol.number !== null, lang)],
+        ...symbol.spots.map((spot): [string, string] => [
+          spot.part,
+          spotLook(
+            at?.held.includes(spot.place) ?? false,
+            spot.given,
+            spot.part === laid.lifted,
+            lang,
+          ),
+        ]),
+      ];
+    }),
     ...(held.chosen === null ? [] : [[boxPart(held.chosen), w.chosen] as [string, string]]),
     ...held.checked.flatMap((laid): [string, string][] => [
       [bandPart(laid.band), checkedLook(laid, lang)],

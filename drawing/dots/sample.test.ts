@@ -6,15 +6,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { sampleOfEngines } from "../sample.fixture.ts";
-import {
-  isDrawn,
-  PLAYED_AT,
-  SAMPLE,
-  type Sampled,
-  things,
-  UNDRAWN_SCENE,
-  UNHANDLED,
-} from "./sample.ts";
+import { isPlayed, PLAYED_AT, SAMPLE, type Sampled, things, UNHANDLED } from "./sample.ts";
 import { jsonOf } from "./vectors.fixture.ts";
 
 sampleOfEngines<Sampled>(
@@ -141,23 +133,49 @@ describe("what a vector draws", () => {
     ).toEqual(["a lattice of sticks", "Pip's box", "goal count of sticks"]);
   });
 
-  test("is nothing for a vector the kind does not take, with no start, or not drawn", () => {
+  test("reads a text of digits, its signs, a box of sums and a stick moved", () => {
+    const fix = jsonOf("matchsticks-sum-answer-fix");
+    expect(
+      drawn(
+        fix,
+        [
+          [
+            {
+              move: { move: { from: "s5:lower-left", to: "s5:upper-right" } },
+              state: { symbols: {}, moves: 1, chosen: null },
+            },
+            { move: { move: { from: "s2:upright", to: "s1:top" } } },
+          ],
+        ],
+        { symbols: {}, moves: 0, chosen: null },
+      ),
+    ).toEqual(["a text of digits", "a sign", "a box of sums", "Pip's box", "move"]);
+    expect(drawn(jsonOf("matchsticks-shirt-number"))).toEqual([
+      "a text of digits",
+      "Pip's box",
+      "goal count of sticks",
+    ]);
+  });
+
+  test("is nothing for a vector the kind does not take, with no start, or the engines do not play", () => {
     const key = jsonOf("dots-lesson-key");
     expect(things({ scene: key, sequences: [] }).size).toBe(0);
     expect(things({ scene: {}, start: {}, sequences: [] }).size).toBe(0);
-    const vector = { scene: jsonOf("dots-digits-cases"), start: {}, sequences: [] };
-    expect(isDrawn(vector)).toBe(false);
+    const lays = [[{ move: { lay: "s1:lower-right" }, state: { symbols: {}, moves: 1 } }]];
+    const vector = { scene: jsonOf("matchsticks-lesson-fork"), start: {}, sequences: lays };
+    expect(isPlayed(vector)).toBe(false);
     expect(things(vector).size).toBe(0);
   });
 });
 
 describe("what waits for its own task", () => {
-  test("leaves undrawn each member of a scene of digits", () => {
-    expect(UNDRAWN_SCENE).toEqual(["text"]);
-    expect(isDrawn({ scene: jsonOf("dots-paper-corners") })).toBe(true);
-    expect(isDrawn({ scene: jsonOf("dots-lesson-fork") })).toBe(true);
-    expect(isDrawn({ scene: jsonOf("dots-sticks-cases") })).toBe(true);
-    expect(isDrawn({ scene: "no scene" })).toBe(true);
+  test("leaves out of the engines a vector that lays a stick on a text, and no other", () => {
+    const lays = [[{ move: { lay: "2.0-3.0" }, state: { laid: ["2.0-3.0"] } }]];
+    expect(isPlayed({ scene: jsonOf("matchsticks-lesson-key"), sequences: lays })).toBe(true);
+    // A lay the rules refuse reaches no state, so no tap need make it.
+    const refused = [[{ move: { lay: "s1:top" } }]];
+    expect(isPlayed({ scene: jsonOf("dots-digits-lay"), sequences: refused })).toBe(true);
+    expect(isPlayed({ scene: "no scene", sequences: [] })).toBe(true);
   });
 
   test("names every move the panel plays with no handle of the kind's own, and its handles file has the others", () => {
@@ -165,7 +183,7 @@ describe("what waits for its own task", () => {
       readFileSync(new URL("../../kinds/dots/dots.handles.json", import.meta.url), "utf8"),
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
-    expect(UNHANDLED).toEqual(["lay"]);
+    expect(UNHANDLED).toEqual(["lay", "move"]);
     for (const move of UNHANDLED) expect(names, move).not.toContain(move);
     for (const move of ["pick", "keep", "drop", "check", "choose"]) {
       expect(names, move).toContain(move);

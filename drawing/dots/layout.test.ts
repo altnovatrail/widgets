@@ -95,7 +95,7 @@ describe("the key of the lesson", () => {
     const l = layout(scene, PANEL);
     expect(l.box?.rule.y).toBe(217);
     expect(l.box?.caption.anchor).toBe("end");
-    expect(l.items.map((item) => item.number)).toEqual([3, 5, 6, 7]);
+    expect(l.items.map((item) => item.thing)).toEqual([3, 5, 6, 7]);
     for (const item of l.items) {
       expect([item.box.y, item.box.width, item.box.height]).toEqual([225, CELL, 40]);
     }
@@ -177,7 +177,7 @@ describe("the other drawings", () => {
     expect(l.drawn).toEqual({ x: 39, y: 6, width: 220, height: 220 });
     expect(l.pieces.map((piece) => piece.number)).toEqual([1, 2, 3, 4]);
     expect(l.picks).toBe(false);
-    expect(l.items.map((item) => item.number)).toEqual([4, 6, 8]);
+    expect(l.items.map((item) => item.thing)).toEqual([4, 6, 8]);
   });
 
   test("a sheet of squared paper is the same drawing: its cells the pieces, each a square", () => {
@@ -391,7 +391,7 @@ describe("every scene vector of lines and of squared paper", () => {
           scene.plays.has("pick") && l.pieces.every((piece) => piece.square.width >= TARGET),
         );
         // Pip's box under the drawing, its numbers targets of a finger, apart from one another.
-        expect(l.items.map((item) => item.number)).toEqual(scene.box);
+        expect(l.items.map((item) => item.thing)).toEqual(scene.box);
         l.items.forEach((item, i) => {
           expect(item.box.y, at).toBeGreaterThan(drawn.y + drawn.height);
           expect(item.box.width, at).toBeGreaterThanOrEqual(LEAST_CELL);

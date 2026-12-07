@@ -114,6 +114,7 @@ describe("the lesson's key with its copies", () => {
       checked: [],
       laid: [],
       tally: [],
+      text: [],
       chosen: null,
     });
   });

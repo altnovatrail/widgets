@@ -39,10 +39,13 @@ export const STICK_SIZES: Readonly<Record<Device, StickSizes>> = {
  * its point and a stick's end from its point. A shorter step shrinks each in proportion, so bands
  * that meet at a point still meet only at their cut corners.
  */
-const HALF = 12;
-const BAND_END = 8;
-const STICK_END = 4;
+export const HALF = 12;
+export const BAND_END = 8;
+export const STICK_END = 4;
 const FULL = 40;
+
+/** The share of the sizes at a step of 40 that a step keeps: all of them at 40 and more. */
+export const shareOf = (step: number): number => Math.min(1, step / FULL);
 
 /** The least length of a band a finger taps: every band is a target, or none is. */
 export const PLACE_TARGET = 24;
@@ -96,7 +99,8 @@ export interface SticksRoom {
 }
 
 /** A step of the lattice: whole fours where it is four or more, so the brief's 64 and 96 come out exact. */
-const stepOf = (raw: number): number => Math.max(1, raw >= 4 ? Math.floor(raw / 4) * 4 : raw);
+export const stepOf = (raw: number): number =>
+  Math.max(1, raw >= 4 ? Math.floor(raw / 4) * 4 : raw);
 
 /** A point given by its offsets along a place and across it, from its first point. */
 const along = (from: Point, across: boolean, a: number, n: number): Point =>
@@ -107,7 +111,13 @@ const along = (from: Point, across: boolean, a: number, n: number): Point =>
  * side, its four corners cut along the diagonals through the points, where a band across it would
  * reach in, so that of two bands that meet at a point each holds what is nearer its own stick.
  */
-function bandOf(from: Point, across: boolean, length: number, half: number, end: number): Point[] {
+export function bandOf(
+  from: Point,
+  across: boolean,
+  length: number,
+  half: number,
+  end: number,
+): Point[] {
   const corners: [number, number][] = [
     [end, -end],
     [half, -half],
@@ -145,7 +155,7 @@ export function laySticks(
   const [across, down] = [sticks.across - 1, sticks.down - 1];
   const wide = Math.min(room.width, width - 2 * edge - 2 * HALF);
   const pitch = stepOf(Math.min(sizes.most, wide / across, room.height / down));
-  const share = Math.min(1, pitch / FULL);
+  const share = shareOf(pitch);
   const half = HALF * share;
   const bandEnd = BAND_END * share;
   const end = STICK_END * share;
@@ -201,21 +211,32 @@ export function laySticks(
   };
 }
 
+/** Whether the bands of a step hold a finger's length: the step makes them all alike. */
+export const tapsAt = (step: number): boolean =>
+  step - 2 * BAND_END * shareOf(step) >= PLACE_TARGET;
+
 /** Whether a tap lays a stick: every band holds a finger's length, as the step makes them all alike. */
-export const laysOn = (s: LaidSticks): boolean =>
-  s.pitch - 2 * BAND_END * Math.min(1, s.pitch / FULL) >= PLACE_TARGET;
+export const laysOn = (s: LaidSticks): boolean => tapsAt(s.pitch);
+
+/** Where a stick lies: its two points, and whether it lies across. */
+export type Span = Pick<LaidPlace, "from" | "to" | "across">;
 
 /**
- * The figures of a place at a state: where a stick lies, a stick from a gap past its first point
- * to one before its second, its ends round, with its head, a round a little thicker than the
- * stick, at its right end or, standing, at its top; where none lies, the dashed outline of one.
+ * The figures of a place at a state, of a lattice or of a symbol of a text: where a stick lies, a
+ * stick from a gap past its first point to one before its second, its ends round, with its head, a
+ * round a little thicker than the stick, at its right end or, standing, at its top; where none
+ * lies, the dashed outline of one.
  */
-export function placeFigures(s: LaidSticks, place: LaidPlace, lying: boolean): Drawn[] {
+export function placeFigures(
+  s: Pick<LaidSticks, "thick" | "end">,
+  place: Span,
+  lying: boolean,
+): Drawn[] {
   const { from, to, across } = place;
   const t = s.thick;
   const x = across ? from.x + s.end : from.x - t / 2;
   const y = across ? from.y - t / 2 : from.y + s.end;
-  const long = s.pitch - 2 * s.end;
+  const long = (across ? to.x - from.x : to.y - from.y) - 2 * s.end;
   const body = rect(
     lying ? "stick" : "empty-place",
     x,

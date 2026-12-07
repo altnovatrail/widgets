@@ -1,8 +1,9 @@
 // Where the panel of dots lays a drawing of lines, in CSS pixels, from the scene and the width
 // alone, top to bottom: the drawing, its points and lines scaled alike into the room the device
 // gives it and centred, a sheet of squared paper the same drawing, a lattice of bands lattice.ts's
-// lattice, a lattice of sticks sticks.ts's; past a hairline, Pip's box of
-// numbers, laid as line's box is; and under it the room of the line of copies, where the scene
+// lattice, a lattice of sticks sticks.ts's, a text of digits and signs symbols.ts's; past a
+// hairline, Pip's box of numbers, laid as line's box is, or of sums, each in a cell as wide as its
+// words; and under it the room of the line of copies, where the scene
 // keeps them. Each piece the lines cut is laid with its shape, a polygon, the largest upright
 // square it holds, where a finger taps it, and its outline as the widget protocol takes one; each
 // stretch of a line with the band a mark is read against; each point with a square about it. The
@@ -16,12 +17,22 @@ import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
 import { type Box, boxAround, type Point } from "../frame.js";
-import { BOX_EDGE, BOX_GAP, type BoxLaid, boxHairs, boxLayout, thingCentre } from "../line/box.js";
-import { circle, type Drawn, path, rect } from "../line/shapes.js";
+import {
+  BOX_EDGE,
+  BOX_GAP,
+  type BoxLaid,
+  boxHairs,
+  boxLayout,
+  cellCentre,
+  thingCentre,
+} from "../line/box.js";
+import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import { thingFigures } from "../line/thing.js";
+import { wordsWidth } from "../line/words.js";
 import { band, innerSquare, withinCorners } from "./geometry.js";
 import { CHECK_SIZES, type LaidLattice, layLattice } from "./lattice.js";
 import { type LaidSticks, laySticks, laysOn, placeFigures, STICK_SIZES } from "./sticks.js";
+import { type LaidText, layText, movesOn, TEXT_MOST } from "./symbols.js";
 import {
   bandLabel,
   cellLabel,
@@ -32,7 +43,9 @@ import {
   pointLabel,
   said,
   sideLabel,
+  spotLabel,
   stretchLabel,
+  symbolLabel,
 } from "./text.js";
 
 /** The parts of the panel beside a piece, a number of the box and the copies, which the kind names. */
@@ -111,11 +124,20 @@ export interface LaidStretch {
   readonly outline: readonly (readonly Point[])[];
 }
 
-/** A number of Pip's box in its cell. */
+/** A thing of Pip's box in its cell: a number, or a sum by its ID. */
 export interface LaidItem {
-  readonly number: number;
+  readonly thing: number | string;
   readonly box: Box;
 }
+
+/** A sum of Pip's box: its words, and the room its cell gives them, which they are squeezed into. */
+export interface LaidSum {
+  readonly words: Drawn;
+  readonly room: number;
+}
+
+/** The type of a sum of Pip's box, and the room each side of its words in its cell. */
+export const SUM = { size: 16, pad: 8 } as const;
 
 /**
  * The room of the line of copies: where its first place stands, a place's size, how far apart two
@@ -166,12 +188,21 @@ export interface Layout {
    * length at this width. Where one does not, none is a target, as pieces are not.
    */
   readonly lays: boolean;
+  /** The text of a scene of digits, its symbols and their places; null on any other scene. */
+  readonly text: LaidText | null;
   /**
-   * Pip's box of numbers laid as line's is, and its numbers; null where the scene has none, and
-   * where its box holds sums, which stand beside digits laid with sticks and are not laid here.
+   * Whether a tap lifts and moves a stick of the text: the scene plays move, and every place's
+   * band holds a finger's length at this width. Where one does not, none is a target.
+   */
+  readonly moves: boolean;
+  /**
+   * Pip's box laid as line's is, and its things: numbers, or sums each in a cell as wide as its
+   * words; null where the scene has none.
    */
   readonly box: BoxLaid | null;
   readonly items: readonly LaidItem[];
+  /** The words of each sum of the box. */
+  readonly sums: readonly LaidSum[];
   /** The room of the line of copies; null where the scene keeps none. */
   readonly copies: CopiesRoom | null;
   /**
@@ -299,13 +330,46 @@ export function layout(scene: Scene, width: number): Layout {
       ...sticks.places.filter((p) => p.given).flatMap((p) => placeFigures(sticks, p, true)),
     );
   }
-  let bottom = lattice?.bottom ?? sticks?.bottom ?? (drawn === null ? 0 : drawn.y + drawn.height);
+  const text = layText(
+    scene,
+    { room: s.room, edge: EDGE, most: TEXT_MOST[on], thick: STICK_SIZES[on].thick },
+    width,
+    s.top,
+  );
+  let bottom =
+    lattice?.bottom ??
+    sticks?.bottom ??
+    text?.bottom ??
+    (drawn === null ? 0 : drawn.y + drawn.height);
   // The room between the drawing and what lies under it, and under the last section: the box
   // keeps its own.
-  const under = drawn === null && lattice === null && sticks === null ? 0 : s.gap;
+  const under = drawn === null && lattice === null && sticks === null && text === null ? 0 : s.gap;
   let after = s.top;
   let box: BoxLaid | null = null;
   let items: LaidItem[] = [];
+  let sums: LaidSum[] = [];
+  if (scene.sums.length > 0) {
+    const cells = scene.sums.map(({ sum }) => shownSum(sum));
+    box = boxLayout(
+      cells.length,
+      width,
+      bottom + under,
+      cells.map((shown, index) => ({
+        index,
+        width: Math.ceil(wordsWidth(shown, SUM.size) + 2 * SUM.pad),
+      })),
+    );
+    figures.push(...boxHairs(box, "hair"));
+    const laid = box;
+    sums = cells.map((shown, i) => {
+      const cell = laid.cells[i] as Box;
+      const at = cellCentre(cell);
+      return { words: words("sum", at.x, at.y, SUM.size, shown), room: cell.width - 2 * SUM.pad };
+    });
+    items = scene.sums.map((sum, i) => ({ thing: sum.id, box: laid.cells[i] as Box }));
+    bottom = box.bottom;
+    after = 0;
+  }
   if (scene.box.length > 0) {
     box = boxLayout(scene.box.length, width, bottom + under);
     figures.push(...boxHairs(box, "hair"));
@@ -317,7 +381,7 @@ export function layout(scene: Scene, width: number): Layout {
         box: boxAround([middle], laid.size / 2),
         figures: thingFigures({ card: number, dots: false }),
       });
-      return { number, box: laid.cells[i] as Box };
+      return { thing: number, box: laid.cells[i] as Box };
     });
     bottom = box.bottom;
     after = 0;
@@ -350,13 +414,26 @@ export function layout(scene: Scene, width: number): Layout {
       lattice.bands.every((b) => b.square.width >= TARGET),
     sticks,
     lays: sticks !== null && scene.plays.has("lay") && laysOn(sticks),
+    text,
+    moves: movesOn(scene, text),
     box,
     items,
+    sums,
     copies,
     figures,
     stamps,
   };
 }
+
+/** How a thing of the box is said: a number as it is, a sum as its cell writes it. */
+function itemShown(l: Layout, thing: number | string): number | string {
+  const i = l.items.findIndex((item) => item.thing === thing);
+  const sum = typeof thing === "string" ? l.sums[i] : undefined;
+  return sum?.words.el === "text" ? sum.words.text : thing;
+}
+
+/** A sum as its cell writes it: its minus the sign of arithmetic, not the hyphen the text holds. */
+export const shownSum = (sum: string): string => sum.replaceAll("-", "−");
 
 /** A part as the panel reports it before a state: its ID, its label, its box and its outline. */
 export interface PanelPart {
@@ -370,8 +447,9 @@ export interface PanelPart {
  * Every part no state adds, in its order, with its label in the interface language: the pieces,
  * each with its outline; the points; the stretches of the lines, each with its band; each band
  * with its shape as its outline, and its sides, each with its band; each stick and empty place by
- * its name, with its band as its outline, and each cell of the lattice; Pip's box and its numbers. The
- * line of copies and its places are copies.ts's.
+ * its name, with its band as its outline, and each cell of the lattice; each symbol of a text, and
+ * each of its places with its band; Pip's box and its things. The line of copies and its places are
+ * copies.ts's.
  */
 export function panelParts(l: Layout, lang: Language): PanelPart[] {
   const look = l.lattice?.look ?? "pegs";
@@ -416,10 +494,23 @@ export function panelParts(l: Layout, lang: Language): PanelPart[] {
       label: cellLabel(cell.id, lang),
       box: cell.box,
     })),
+    ...(l.text?.symbols ?? []).flatMap((symbol) => [
+      {
+        id: symbol.id,
+        label: symbolLabel(symbol.id, symbol.number !== null, lang),
+        box: symbol.box,
+      },
+      ...symbol.spots.map((spot) => ({
+        id: spot.part,
+        label: spotLabel(spot.part, spot.given, lang),
+        box: spot.box,
+        outline: spot.outline,
+      })),
+    ]),
     ...(l.box === null ? [] : [{ id: BOX_PART, label: said(lang).pip, box: l.box.box }]),
     ...l.items.map((item) => ({
-      id: boxPart(item.number),
-      label: itemLabel(item.number, lang),
+      id: boxPart(item.thing),
+      label: itemLabel(itemShown(l, item.thing), lang),
       box: item.box,
     })),
   ];
