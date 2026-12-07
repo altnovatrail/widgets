@@ -1,0 +1,107 @@
+{
+  "description": "The task compare-groups-fewest-toys: three boxes of teddy bears and robots, 5, 4 and 7 toys: box B holds the fewest, by its group's part, though it has the most teddy bears. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "teddy": {
+          "picture": "teddy-bear"
+        },
+        "robot": {
+          "picture": "robot"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "box",
+          "label": "A",
+          "items": {
+            "teddy": 1,
+            "robot": 4
+          }
+        },
+        {
+          "id": "b",
+          "holder": "box",
+          "label": "B",
+          "items": {
+            "teddy": 3,
+            "robot": 1
+          }
+        },
+        {
+          "id": "c",
+          "holder": "box",
+          "label": "C",
+          "items": {
+            "teddy": 2,
+            "robot": 5
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "a",
+          "label": "A"
+        },
+        {
+          "id": "b",
+          "label": "B"
+        },
+        {
+          "id": "c",
+          "label": "C"
+        },
+        {
+          "id": "a-and-b",
+          "label": "A and B"
+        },
+        {
+          "id": "same",
+          "label": "They all hold the same"
+        }
+      ]
+    },
+    "goal": {
+      "fewest": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "chosen": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "chosen": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["b"],
+    "asks": "parts",
+    "witness": {
+      "groups": ["a", "b", "c"],
+      "counts": [5, 4, 7]
+    }
+  }
+}

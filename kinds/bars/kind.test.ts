@@ -77,12 +77,22 @@ describe("the reading", () => {
         ],
         room: 3,
         heads: null,
+        span: null,
       },
-      { id: "pen", holder: "pen", label: null, items: [["hen", 3]], room: 3, heads: null },
+      {
+        id: "pen",
+        holder: "pen",
+        label: null,
+        items: [["hen", 3]],
+        room: 3,
+        heads: null,
+        span: null,
+      },
     ]);
     expect(scene.whole).toBeNull();
     expect(scene.fill).toBe(false);
     expect(scene.adds).toEqual([]);
+    expect(scene.rows).toBeNull();
     expect(scene.options).toEqual(opts("3", "6", "10"));
     expect(scene.goal).toEqual({ asks: "parts", selection: { of: "hen", in: "pen" } });
     expect(scene.answer).toBe(6);
@@ -209,7 +219,10 @@ describe("the reading", () => {
     ]);
     expect(errorsOf({ ...farm, goal: "parts" })).toEqual([{ path: "/goal", message: "an object" }]);
     expect(errorsOf({ ...farm, goal: {} })).toEqual([
-      { path: "/goal", message: "one goal, of parts, most-parts, reach, heads" },
+      {
+        path: "/goal",
+        message: "one goal, of parts, most-parts, reach, heads, difference, most, fewest",
+      },
     ]);
     expect(errorsOf({ ...farm, goal: { parts: { at: "pen" } } })).toEqual([
       { path: "/goal/parts/at", message: "no member of this name is allowed here" },
@@ -227,7 +240,10 @@ describe("the reading", () => {
     ]);
     expect(errorsOf({ ...farm, goal: { count: {} } })).toEqual([
       { path: "/goal/count", message: "no member of this name is allowed here" },
-      { path: "/goal", message: "one goal, of parts, most-parts, reach, heads" },
+      {
+        path: "/goal",
+        message: "one goal, of parts, most-parts, reach, heads, difference, most, fewest",
+      },
     ]);
   });
 });
@@ -957,6 +973,20 @@ describe("the tasks of the topic", () => {
     "legs-and-ears-ducks-and-cows-heads": "5",
     "legs-and-ears-ducks-horses-heads": "8",
     "legs-and-ears-rabbits-ducks-four-animals": "1",
+    "compare-groups-carrots-for-rabbits": "5",
+    "compare-groups-balloons-left-over": "3",
+    "compare-groups-basket-most-flowers": "B",
+    "compare-groups-bees-on-flowers": "3",
+    "compare-groups-ducks-and-swans": "2",
+    "compare-groups-fewer-buses": "4",
+    "compare-groups-fewest-shells": "B",
+    "compare-groups-fewest-toys": "B",
+    "compare-groups-green-and-red-apples": "3",
+    "compare-groups-lemons-and-peaches": "2",
+    "compare-groups-most-chestnuts": "Ben",
+    "compare-groups-most-cupcakes": "B",
+    "compare-groups-strawberry-pickers": "5",
+    "compare-groups-tree-fewest-fruits": "D",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -976,7 +1006,7 @@ describe("the tasks of the topic", () => {
 
   test("every vector named by a task is of this table", () => {
     const files = readdirSync(new URL("./vectors/", import.meta.url))
-      .filter((file) => file.startsWith("legs-and-ears-"))
+      .filter((file) => file.startsWith("legs-and-ears-") || file.startsWith("compare-groups-"))
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });
@@ -1031,6 +1061,27 @@ describe("the schema", () => {
     bars: { ...farm.bars, groups: [{ ...farm.bars.groups[0], ...members }, farm.bars.groups[1]] },
   });
   const options = (value: unknown) => ({ ...farm, bars: { ...farm.bars, options: value } });
+  // Pond A of two ducks and a swan, pond B of two ducks, as rows.
+  const rows = (members: object = {}, goal?: unknown) => ({
+    bars: {
+      things: { duck: { picture: "duck" }, swan: { picture: "swan" } },
+      groups: [
+        { id: "a", holder: "pond", items: { duck: 2, swan: 1 } },
+        { id: "b", holder: "pond", items: { duck: 2 } },
+      ],
+      rows: "aligned",
+      ...members,
+    },
+    ...(goal === undefined ? {} : { goal }),
+  });
+  const spread = (span: unknown, how = "spread") =>
+    rows({
+      rows: how,
+      groups: [
+        { id: "a", items: { duck: 2 }, span },
+        { id: "b", items: { swan: 2 } },
+      ],
+    });
 
   // A scene, whether the schema takes it, and whether the kind reads it. The kind refuses some
   // that the schema takes — a group of a thing the scene lacks, a tie —, never the reverse.
@@ -1155,6 +1206,67 @@ describe("the schema", () => {
       true,
       false,
     ],
+    ["rows aligned", rows(), true, true],
+    ["rows of kinds", rows({ by: "kind" }), true, true],
+    ["rows spread, a span given", spread("1/2"), true, true],
+    ["rows spread, a span of the whole", spread("1"), true, true],
+    ["rows of another word", rows({ rows: "across" }), false, false],
+    ["rows of kinds spread", rows({ rows: "spread", by: "kind" }), false, false],
+    ["a row of another word", rows({ by: "colour" }), false, false],
+    ["rows of kinds with no rows", { bars: { ...farm.bars, by: "kind" } }, false, false],
+    ["a span of no fraction", spread("0.5"), false, false],
+    ["a span of a number", spread(0.5), false, false],
+    ["a span past its bounds", spread("1/4"), true, false],
+    ["a span with rows aligned", spread("1", "aligned"), false, false],
+    ["a span with no rows", group({ span: "1" }), false, false],
+    ["a bar beside rows", rows({ whole: 8 }), false, false],
+    [
+      "a thing with parts in a row",
+      { ...farm, bars: { ...farm.bars, rows: "aligned" } },
+      false,
+      false,
+    ],
+    [
+      "a jar and a box",
+      rows({
+        groups: [
+          { id: "a", holder: "jar", items: { duck: 1 } },
+          { id: "b", holder: "box", items: {} },
+        ],
+      }),
+      true,
+      true,
+    ],
+    ["difference", rows({}, { difference: { a: { in: "a" }, b: { in: "b" } } }), true, true],
+    [
+      "difference of kinds",
+      rows({}, { difference: { a: { of: "duck" }, b: { of: "swan" } } }),
+      true,
+      true,
+    ],
+    ["difference with no b", rows({}, { difference: { a: { in: "b" } } }), false, false],
+    [
+      "difference of a member more",
+      rows({}, { difference: { a: {}, b: {}, after: [] } }),
+      false,
+      false,
+    ],
+    [
+      "difference of a selection's member more",
+      rows({}, { difference: { a: { at: "b" }, b: {} } }),
+      false,
+      false,
+    ],
+    [
+      "difference where b outnumbers a",
+      rows({}, { difference: { a: { in: "b" }, b: { in: "a" } } }),
+      true,
+      false,
+    ],
+    ["most", rows({}, { most: {} }), true, true],
+    ["fewest of a kind", rows({}, { fewest: { of: "swan" } }), true, true],
+    ["most of a group", rows({}, { most: { in: "a" } }), false, false],
+    ["fewest with a tie", rows({}, { fewest: { of: "duck" } }), true, false],
     ["no bars", {}, false, false],
     ["a member more", { ...farm, more: 1 }, false, false],
     ["no things", { bars: without(farm.bars, "things") }, false, false],

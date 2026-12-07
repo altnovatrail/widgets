@@ -7,11 +7,14 @@
 // group's kinds or into a group of heads, heads of what the scene lacks or of kinds whose parts do
 // not grow, heads in two groups, grow with no heads, a goal that reads a thing or a group the
 // scene lacks, a selection that takes no thing or one with no parts, a tie of the most parts, a
-// whole no count of the thing or of the heads makes, options none of which is the answer — may
-// still match it.
+// whole no count of the thing or of the heads makes, two selections of a difference that share a
+// thing or where a does not outnumber b, a tie of the most or the fewest things, rows of more than
+// four kinds, a span past its bounds, options none of which is the answer — may still match it.
+import { fractionSchema } from "../../cores/arith.js";
 import type { Json } from "../../cores/kind.js";
 import { idPattern, maxIdLength, pictures } from "../line/things.js";
 import {
+  byNames,
   groupPattern,
   holders,
   maxAdds,
@@ -28,10 +31,11 @@ import {
   optionPattern,
   partNames,
   reservedGroups,
+  rowsNames,
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.2";
+export const version = "1.3";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -59,7 +63,7 @@ export function barsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind bars",
     description:
-      'Strips of parts: things, each a picture with the strip of its legs, wheels or ears under it, in groups side by side, each in its holder; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group, or the heads over a fence it lets grow; and at most one goal — the parts of the things a selection takes, the group whose things have the most, how many of a thing a group takes to make the whole, or how many heads are of a kind once the parts make it. A group is the part of its ID, "yard"; a thing of it by its place from 1, its kinds in the order of their IDs, heads grown first, "yard-1"; an option "option-5". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene\'s key.',
+      'Strips of parts and rows of things: things, each a picture, in groups, each in its holder — side by side, each thing with the strip of its legs, wheels or ears under it, or, in the mode of rows, a row for each group or each kind, so that things pair one to one; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group, or the heads over a fence it lets grow; and at most one goal — the parts of the things a selection takes, the group whose things have the most parts, how many of a thing a group takes to make the whole, how many heads are of a kind once the parts make it, by how many one selection outnumbers another, or the group that holds the most or the fewest things. A group is the part of its ID, "yard"; a thing of it by its place from 1, its kinds in the order of their IDs, heads grown first, "yard-1"; an option "option-5". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene\'s key.',
     type: "object",
     properties: {
       bars: {
@@ -103,7 +107,7 @@ export function barsSchema(): Schema {
                 id: ref("The group's ID, which is its part.", "group"),
                 holder: {
                   description:
-                    "What the group stands in: a yard, a pen, a fence that hides what is behind it, a tree, a plate, a basket or a pond; nothing where left out.",
+                    "What the group stands in: a yard, a pen, a fence that hides what is behind it, a tree, a plate, a basket, a pond, a jar or a box; nothing where left out.",
                   enum: [...holders],
                 },
                 label: label(
@@ -153,6 +157,11 @@ export function barsSchema(): Schema {
                   required: ["count", "kinds"],
                   unevaluatedProperties: false,
                 },
+                span: {
+                  ...fractionSchema,
+                  description:
+                    'The part of the width a spread row of the group\'s things takes, from "3/10" to "1", as an integer or a fraction in lowest terms; the whole where left out. Only where the rows are spread.',
+                },
               },
               required: ["id", "items"],
               if: {
@@ -186,6 +195,16 @@ export function barsSchema(): Schema {
               "Whether the bar fills from its left by the things, group by group, as they stand; false, kept plain for the pen, where left out.",
             type: "boolean",
           },
+          rows: {
+            description:
+              "The mode of rows: every row's things in the same columns from the left, aligned, or each group's spread evenly over its span, spread. Its things have no parts and no bar lies under it; the mode of parts where left out.",
+            enum: [...rowsNames],
+          },
+          by: {
+            description:
+              "What a row is: a group's things, or a kind's whatever group holds them, four kinds at most, aligned; a group's where left out. Only beside rows.",
+            enum: [...byNames],
+          },
           options: {
             description:
               "The options a tap chooses among, pills under the panel, in the order the solver tries them. With a goal, one of them has the answer for its ID: the number in figures, or the group's ID.",
@@ -210,7 +229,76 @@ export function barsSchema(): Schema {
           },
         },
         required: ["things", "groups"],
-        dependentRequired: { fill: ["whole"] },
+        dependentRequired: { fill: ["whole"], by: ["rows"] },
+        allOf: [
+          {
+            description: "In the mode of rows, no bar and no thing with parts.",
+            if: {
+              description: "A scene of rows.",
+              properties: { rows: { description: "The rows." } },
+              required: ["rows"],
+            },
+            // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+            then: {
+              description: "No bar, and things with no parts.",
+              properties: {
+                things: {
+                  description: "Things with no parts.",
+                  additionalProperties: {
+                    description: "A thing with no parts.",
+                    not: {
+                      description: "Parts.",
+                      properties: { parts: { description: "The parts." } },
+                      required: ["parts"],
+                    },
+                  },
+                },
+              },
+              not: {
+                description: "A bar.",
+                properties: { whole: { description: "The bar." } },
+                required: ["whole"],
+              },
+            },
+          },
+          {
+            description: "Rows of kinds lie aligned.",
+            if: {
+              description: "Rows of kinds.",
+              properties: { by: { description: "Of kinds.", const: "kind" } },
+              required: ["by"],
+            },
+            // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+            then: {
+              description: "Aligned.",
+              properties: { rows: { description: "Aligned.", const: "aligned" } },
+            },
+          },
+          {
+            description: "A group's span only where the rows are spread.",
+            if: {
+              description: "Spread rows.",
+              properties: { rows: { description: "Spread.", const: "spread" } },
+              required: ["rows"],
+            },
+            else: {
+              description: "No group's span.",
+              properties: {
+                groups: {
+                  description: "Groups with no span.",
+                  items: {
+                    description: "A group with no span.",
+                    not: {
+                      description: "A span.",
+                      properties: { span: { description: "The span." } },
+                      required: ["span"],
+                    },
+                  },
+                },
+              },
+            },
+          },
+        ],
         unevaluatedProperties: false,
       },
       operations: {
@@ -291,6 +379,34 @@ export function barsSchema(): Schema {
               of: ref("One of the heads' two kinds.", "thing"),
             },
             required: ["in"],
+            unevaluatedProperties: false,
+          },
+          difference: {
+            description:
+              "By how many the things selection a takes outnumber those b takes, one or more: each of b paired one to one with one of a, the two sharing no thing and taking no head.",
+            type: "object",
+            properties: {
+              a: {
+                ...ref("The things that outnumber.", "selection"),
+                unevaluatedProperties: false,
+              },
+              b: { ...ref("The things outnumbered.", "selection"), unevaluatedProperties: false },
+            },
+            required: ["a", "b"],
+            unevaluatedProperties: false,
+          },
+          most: {
+            description:
+              "The group that holds the most things, of the kind where it names one, of two groups or more, and no tie.",
+            type: "object",
+            properties: { of: ref("The kind of thing counted.", "thing") },
+            unevaluatedProperties: false,
+          },
+          fewest: {
+            description:
+              "The group that holds the fewest things, of the kind where it names one, of two groups or more, and no tie.",
+            type: "object",
+            properties: { of: ref("The kind of thing counted.", "thing") },
             unevaluatedProperties: false,
           },
         },
@@ -425,10 +541,10 @@ export function barsSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: how many parts the things a selection takes have, how many of a thing a group takes to make the whole, how many heads are of a kind, or the group whose things have the most, by its part.",
+          "The key of a scene, the form of the kind solver's proof: how many parts the things a selection takes have, how many of a thing a group takes to make the whole, how many heads are of a kind, by how many one selection outnumbers another, or the group whose things have the most parts, or that holds the most or the fewest things, by its part.",
         oneOf: [
           {
-            description: "How many parts.",
+            description: "How many parts or things.",
             type: "integer",
             minimum: 1,
             maximum: maxItems * maxParts,

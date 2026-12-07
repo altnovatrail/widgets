@@ -79,7 +79,7 @@
       },
       {
         "path": "/bars/groups/0/holder",
-        "message": "one of yard, pen, fence, tree, plate, basket, pond"
+        "message": "one of yard, pen, fence, tree, plate, basket, pond, jar, box"
       },
       {
         "path": "/bars/groups/0/label",
@@ -99,7 +99,7 @@
       },
       {
         "path": "/goal",
-        "message": "one goal, of parts, most-parts, reach, heads"
+        "message": "one goal, of parts, most-parts, reach, heads, difference, most, fewest"
       }
     ]
   }

@@ -1,0 +1,49 @@
+{
+  "description": "The goal most of the ducks where the two ponds tie, three each. Refused at the goal.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck"
+        },
+        "swan": {
+          "picture": "swan"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "pond",
+          "items": {
+            "duck": 3,
+            "swan": 1
+          }
+        },
+        {
+          "id": "b",
+          "holder": "pond",
+          "items": {
+            "duck": 3
+          }
+        }
+      ],
+      "rows": "aligned"
+    },
+    "goal": {
+      "most": {
+        "of": "duck"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/most",
+        "message": "one group with the most things, and no tie"
+      }
+    ]
+  }
+}

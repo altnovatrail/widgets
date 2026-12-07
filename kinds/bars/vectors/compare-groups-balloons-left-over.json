@@ -1,0 +1,112 @@
+{
+  "description": "The task compare-groups-balloons-left-over: five children, three girls and two boys, and eight balloons, the rows aligned; each child takes a balloon, and the balloons outnumber the children by 3, those left. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "girl": {
+          "picture": "girl"
+        },
+        "boy": {
+          "picture": "boy"
+        },
+        "balloon": {
+          "picture": "balloon"
+        }
+      },
+      "groups": [
+        {
+          "id": "children",
+          "items": {
+            "girl": 3,
+            "boy": 2
+          }
+        },
+        {
+          "id": "balloons",
+          "items": {
+            "balloon": 8
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "13",
+          "label": "13"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "balloons"
+        },
+        "b": {
+          "in": "children"
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "chosen": "5"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "a": [
+        "balloons-1",
+        "balloons-2",
+        "balloons-3",
+        "balloons-4",
+        "balloons-5",
+        "balloons-6",
+        "balloons-7",
+        "balloons-8"
+      ],
+      "b": ["children-1", "children-2", "children-3", "children-4", "children-5"]
+    }
+  }
+}

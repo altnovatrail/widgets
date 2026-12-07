@@ -1,0 +1,104 @@
+{
+  "description": "The task compare-groups-green-and-red-apples: two trees of red and green apples, two pictures of the line's set, a row for each kind across both trees: 10 green and 7 red, the green outnumbering the red by 3. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "red-apple": {
+          "picture": "apple"
+        },
+        "green-apple": {
+          "picture": "green-apple"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "tree",
+          "items": {
+            "red-apple": 6,
+            "green-apple": 2
+          }
+        },
+        {
+          "id": "b",
+          "holder": "tree",
+          "items": {
+            "red-apple": 1,
+            "green-apple": 8
+          }
+        }
+      ],
+      "rows": "aligned",
+      "by": "kind",
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "10",
+          "label": "10"
+        },
+        {
+          "id": "17",
+          "label": "17"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "of": "green-apple"
+        },
+        "b": {
+          "of": "red-apple"
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "chosen": "7"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "a": ["a-1", "a-2", "b-1", "b-2", "b-3", "b-4", "b-5", "b-6", "b-7", "b-8"],
+      "b": ["a-3", "a-4", "a-5", "a-6", "a-7", "a-8", "b-9"]
+    }
+  }
+}

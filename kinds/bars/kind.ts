@@ -1,13 +1,15 @@
-// The kind bars, in its mode of parts: things with the strips of their parts in groups. A learner
-// taps an option of those the scene lays, choose, the guess of a riddle or the answer of a task;
-// another tap moves the choice, and a tap on the option chosen lets it go. Where the scene lets a
-// kind of thing join a group, add puts more of them there; where it shows heads over a fence and
-// lets them grow, grow gives plain heads the grown kind's parts. A goal's answer is read off the
-// scene, whatever a move reaches: how many parts the things a selection takes have, the group
-// whose things have the most, how many of a thing a group takes to make the whole of the bar, or
-// how many heads are of a kind once the parts make it. A state meets the goal where the option
-// chosen is the answer — its ID the number in figures, or the group's ID —, or, for the whole,
-// where no other option is chosen and the things added or the heads grown make it.
+// The kind bars: things in groups, with the strips of their parts in its mode of parts, or in rows
+// that pair them one to one in its mode of rows. A learner taps an option of those the scene lays,
+// choose, the guess of a riddle or the answer of a task; another tap moves the choice, and a tap
+// on the option chosen lets it go. Where the scene lets a kind of thing join a group, add puts
+// more of them there; where it shows heads over a fence and lets them grow, grow gives plain heads
+// the grown kind's parts. A goal's answer is read off the scene, whatever a move reaches: how many
+// parts the things a selection takes have, the group whose things have the most parts, how many
+// of a thing a group takes to make the whole of the bar, how many heads are of a kind once the
+// parts make it, by how many one selection's things outnumber another's, or the group that holds
+// the most or the fewest things. A state meets the goal where the option chosen is the answer —
+// its ID the number in figures, or the group's ID —, or, for the whole, where no other option is
+// chosen and the things added or the heads grown make it.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import {
@@ -275,12 +277,59 @@ function headsOf(scene: SceneRead, inGroup: string, of: string | null): Answered
   };
 }
 
+/**
+ * By how many the things selection a takes outnumber those b takes, as the scene gives them: each
+ * of b paired one to one with one of a, in the order they stand, the things of a left over the
+ * answer. The witness gives the things each takes, in that order, so that the pairs and the things
+ * left over are read off it.
+ */
+function differenceOf(scene: SceneRead, a: Selection, b: Selection): Answered {
+  const path = "/goal/difference";
+  const one = taken(scene, a);
+  const other = taken(scene, b);
+  for (const [name, side] of [
+    ["a", one],
+    ["b", other],
+  ] as const) {
+    const at = `${path}/${name}`;
+    if (side.things.length === 0) return refused(at, "a selection that takes a thing");
+    if (side.heads) return refused(at, "a selection that takes no head, whose kind is unknown");
+  }
+  if (one.things.some((thing) => other.things.includes(thing))) {
+    return refused(path, "two selections that share no thing");
+  }
+  const answer = one.things.length - other.things.length;
+  if (answer < 1) return refused(path, "a selection a that outnumbers b");
+  return { ok: true, answer, witness: { a: one.things, b: other.things } };
+}
+
+/**
+ * The group that holds the most things, or the fewest, of the kind where the goal names one, as
+ * the scene gives them; the witness gives each group with its count.
+ */
+function mostOf(scene: SceneRead, asks: "most" | "fewest", of: string | null): Answered {
+  const path = `/goal/${asks}`;
+  if (scene.groups.length < 2) return refused(path, "two groups or more");
+  if (headsGroup(scene.groups) !== undefined) {
+    return refused(path, "groups that show no heads, whose kinds are unknown");
+  }
+  const groups = scene.groups.map((group) => group.id);
+  const counts = groups.map((id) => taken(scene, { of, in: id }).things.length);
+  const best = asks === "most" ? Math.max(...counts) : Math.min(...counts);
+  if (counts.filter((count) => count === best).length !== 1) {
+    return refused(path, `one group with the ${asks} things, and no tie`);
+  }
+  return { ok: true, answer: groups[counts.indexOf(best)] as string, witness: { groups, counts } };
+}
+
 /** The answer a goal asks, with its witness, or the reason the scene gives none. */
 function answerOf(scene: SceneRead): Answered | null {
   const { goal } = scene;
   if (goal === null) return null;
   if (goal.asks === "reach") return reachOf(scene, goal.thing, goal.to);
   if (goal.asks === "heads") return headsOf(scene, goal.in, goal.of);
+  if (goal.asks === "difference") return differenceOf(scene, goal.a, goal.b);
+  if (goal.asks === "most" || goal.asks === "fewest") return mostOf(scene, goal.asks, goal.of);
   if (goal.asks === "parts") {
     const path = "/goal/parts";
     const { things, each, bare, heads } = taken(scene, goal.selection);
@@ -332,8 +381,10 @@ function asks(scene: Scene): Ask<State> {
  * makes, one or more, within maxItems things in all, on a scene that shows heads, or into a group
  * that would hold a kind too many; parts of a selection that takes a head, and most-parts over a
  * scene that shows heads; heads of a group that shows none, of a kind not its heads', with no bar,
- * or of a whole that heads of both kinds do not make; and, with a goal, options none of which is
- * the answer.
+ * or of a whole that heads of both kinds do not make; difference where a selection takes no thing
+ * or a head, where the two share a thing, or where a does not outnumber b; most and fewest over
+ * fewer than two groups, over a scene that shows heads, or with a tie; and, with a goal, options
+ * none of which is the answer.
  */
 export function barsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {

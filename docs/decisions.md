@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R189.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R190.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4315,3 +4315,26 @@
 - `show_answer` on a square by the way and the answer of a goal of things — the "?" alone, with no filling and no box.
 
 — *Consequence:* `kinds/cells/cells.handles.json`; `drawing/cells/handles.ts`; `drawing/cells/flatSquareShown.ts`; `drawing/cells/flatSquare.ts`; `drawing/cells/flatShowing.ts`; `drawing/cells/flat.ts`; `drawing/cells/flatDrawing.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; their tests, `drawing/cells/flatSquareShown.test.ts` and `drawing/cells/handles.test.ts`; `template/cells-rows-and-columns.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`; `run/QUESTIONS.md`.
+
+## Rows, `difference`, `most` and `fewest` of `bars`
+
+**R189. `bars` lays groups as rows, schema 1.3: the scene's `rows`, `aligned` or `spread`, makes the mode of rows, its things with no `parts` and no bar beside it; `by`, `group` where left out or `kind`, only beside `rows`, rows of kinds aligned and four at most; a group's `span`, only in spread rows, a part of the width from "3/10" to "1" in the core's notation of fractions, the whole where left out; the holders gain `jar` and `box`. The goal `difference {a, b}`, two selections of the form the goal `parts` takes, is by how many the things `a` takes outnumber those `b` takes, read off the scene by the key `value`, its witness the things each takes in the order they stand, refused where a selection takes no thing or a head, where the two share a thing or where `a` does not outnumber `b`; `most {of?}` and `fewest {of?}` are the group that holds the most or the fewest things, of the kind where `of` names one, by the key `parts`, refused over fewer than two groups, on a scene that shows heads, or on a tie. The red and the green apple are two pictures of the set, and the task of carrots for rabbits asks `difference`.**
+
+- **Pictures the set lacks.** A task's thing the line's set has no picture of takes the nearest it has under the task's own ID — `chestnut` a nut, `flower` a tulip — until its picture is drawn and the vector takes it.
+
+— *Why:* spec's brief of the lesson on comparing groups, `draft/lesson-compare-groups/`, sets out `rows` `aligned` or `spread` with a group's `span`, "0.3 to 1 of the width", `by` `group` or `kind`, "a thing with no `parts` is one cell of its row", and the goals `difference {a, b}`, "a selection a group, a kind or a kind in a group", `most {of?}` and `fewest {of?}`, "a tie refused". A member that is there or not is the mode, so a scene of parts reads as it did. Every number of a scene that is not whole is the core's text, so that a validator in Go and the kind read one value; "3/10" is the brief's 0.3. A row lays one cell for each thing and the brief lays no bar under rows: refusing both keeps the drawing of rows to what the brief draws, and a minor version can let them in. Rows of kinds have no group's span, so they lie aligned, and four at most, as the groups are, for the panel's height. The topic's tasks of jars and boxes need two more holders. The goals take the selection `parts` takes, so a kind against a kind — ducks and swans, green and red apples — and a group against a group read alike; a difference pairs things one to one, so two selections that share a thing, or a head whose kind is unknown, pair nothing, and no task asks by how many the smaller side outnumbers. The witness of a difference is the two lists the pairs and the ones left over are read from, for the solver's showing of the pairs. The set draws the green apple as a picture of its own beside the apple, and the topic's task names them as two kinds. The task of carrots asks "how many more carrots do we need?" of the rows as they stand: its key is the rabbits with no carrot, read off the scene as on the sheet, and its options answer it.
+
+— *Rejected:*
+- a member `mode` beside `rows` — two words for one choice;
+- `span` as a decimal number — a value a program in another language may read with another rounding;
+- `span` as a whole number of tenths or hundredths — a second notation of a part of a whole beside the core's;
+- things with parts and the bar in rows — nothing the brief draws, a drawing for no task;
+- rows of kinds spread — no group's span to take;
+- `difference` of two IDs, a group's or a kind's — an ID that names both would read two ways, which the selection already tells apart;
+- a difference of 0 or less answered — a task asks by how many the larger side outnumbers, and a scene where it is the other way is an author's slip;
+- `most` and `fewest` that count parts — the topic asks things, and `most-parts` counts parts;
+- the red and the green apple as one picture coloured — the set gives a picture no colour, and two kinds of one look could not be told apart;
+- carrots for rabbits as `same` with `add` — a key of the fewest moves for a question the rows answer as they stand, the lesson's step 4's goal, which the task need not prove its number by;
+- a stand-in picture under its own ID, `nut` — the vector's parts would change when the task's picture comes.
+
+— *Consequence:* `kinds/bars/`; `docs/architecture.md`; `run/QUESTIONS.md`; `run/DEBT.md`.

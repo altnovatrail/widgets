@@ -1,0 +1,105 @@
+{
+  "description": "The task compare-groups-lemons-and-peaches: basket A of 7 lemons and a peach and basket B of 2 lemons and 8 peaches, the rows aligned: B's 10 fruits outnumber A's 8 by 2. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "lemon": {
+          "picture": "lemon"
+        },
+        "peach": {
+          "picture": "peach"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "basket",
+          "label": "A",
+          "items": {
+            "lemon": 7,
+            "peach": 1
+          }
+        },
+        {
+          "id": "b",
+          "holder": "basket",
+          "label": "B",
+          "items": {
+            "lemon": 2,
+            "peach": 8
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "10",
+          "label": "10"
+        },
+        {
+          "id": "18",
+          "label": "18"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "b"
+        },
+        "b": {
+          "in": "a"
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "chosen": "10"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "a": ["b-1", "b-2", "b-3", "b-4", "b-5", "b-6", "b-7", "b-8", "b-9", "b-10"],
+      "b": ["a-1", "a-2", "a-3", "a-4", "a-5", "a-6", "a-7", "a-8"]
+    }
+  }
+}

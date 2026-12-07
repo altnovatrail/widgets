@@ -1,0 +1,107 @@
+{
+  "description": "The task compare-groups-bees-on-flowers: four bees and seven flowers, the rows aligned, a tulip of the line's set for each flower; the flowers outnumber the bees by 3, those with no bee. The options are the task's key and its four trap values, as a task of Сам asks them; a trap chosen meets no goal, the key does.",
+  "scene": {
+    "bars": {
+      "things": {
+        "bee": {
+          "picture": "bee"
+        },
+        "flower": {
+          "picture": "tulip"
+        }
+      },
+      "groups": [
+        {
+          "id": "bees",
+          "items": {
+            "bee": 4
+          }
+        },
+        {
+          "id": "flowers",
+          "items": {
+            "flower": 7
+          }
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "0",
+          "label": "0"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "11",
+          "label": "11"
+        }
+      ]
+    },
+    "goal": {
+      "difference": {
+        "a": {
+          "in": "flowers"
+        },
+        "b": {
+          "in": "bees"
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "a": [
+        "flowers-1",
+        "flowers-2",
+        "flowers-3",
+        "flowers-4",
+        "flowers-5",
+        "flowers-6",
+        "flowers-7"
+      ],
+      "b": ["bees-1", "bees-2", "bees-3", "bees-4"]
+    }
+  }
+}

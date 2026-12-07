@@ -1,0 +1,37 @@
+{
+  "description": "A span where the rows are aligned, and rows by kind with no rows at all: refused at their places.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "items": {
+            "duck": 2
+          },
+          "span": "1"
+        }
+      ],
+      "by": "kind"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bars/by",
+        "message": "rows to lay"
+      },
+      {
+        "path": "/bars/groups/0/span",
+        "message": "a span of a spread row"
+      }
+    ]
+  }
+}
