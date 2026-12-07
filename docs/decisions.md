@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R212.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R213.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -4803,3 +4803,22 @@
 - a limit of states of the kind's own, 6,000 — measured work for a corner no task reaches.
 
 — *Consequence:* `kinds/boxes/`; `kinds/vectors.test.ts`; `package.json`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `shell/shell.test.ts`; `docs/architecture.md`; `run/QUESTIONS.md`.
+
+## The pictures, the holders of coins, the coins and the name tag of `tree`
+
+**R212. Of the things and the goods the briefs of `tree` name, the line's one set lacked the daisy alone: it is drawn in `drawing/line/pictures.ts` and named in English and Russian, and the task of the rose, the tulip and the daisy takes it in place of the set's flower; each schema that takes the set rises by its next minor version: `line`, `balance`, `cells`, `expr`, `logic`, `cycle`, `bars` and `tree`. A holder of coins — an open hand, a purse, a piggy bank — is a figure in its box, as a group's holder is, in the shared `drawing/holders.ts` and `drawing/holders.css`; a holder with no frame lays none. A coin is figures in a square of 100, as a thing is, in `drawing/tree/coins.ts`, painted by the look of a thing, `drawing/things.css`: a disc of brass with its rim and its number, larger for 10 and 20; a hidden coin the asked thing's "?" in its dashed violet ring; a coin taken the empty ring of its size. A friend with no picture is a name tag, `drawing/tree/things.ts`: a white tag under a red band, the name as large as fits, on two lines where it is long and has a space.**
+
+- **The daisy**: twelve narrow white petals about a small yellow middle on a stem with a leaf, told from the flower's five round pink petals and the sunflower's yellow ring about a brown middle. The line's gallery `things-pictures-groups` lays it beside the flower.
+- **The holders' figures**: the hand a light palm, four fingers a shade darker along its top, together and a little longer than wide right of its middle however wide the hand, and the thumb out at the left; the purse a body with soft corners, its clasp of brass along its top and two knobs over its middle; the piggy bank a round body, two ears on its back, two legs, a darker snout at the right and a dark slot on its back. A hand's fingers, a purse's clasp and a piggy bank's ears take a band along the top of the box, and its legs one along the bottom, so its coins lie between.
+- **The coins**: a disc of radius 40 in the square, 48 for 10 and 20, a hairline rim inside it, the number bold and dark on the brass in either theme, and no currency's name or sign; the "?" and the empty ring are the looks of an asked thing and an empty place, so the marks' violet and the track mean what they mean on every kind.
+
+— *Why:* the task says a daisy, and the tutor's words and the picture's name meet only where the picture is one; the set is where every kind's pictures come from, so the daisy joins it as the chestnut did. A holder of coins is drawn across the width its coins take, a line of six in a hand and of seven in a purse, so it is a figure of its box, not a square picture, and the one module of holders keeps one test of each holder within its box and painted in either theme. A coin is as small as a thing and stands where a thing stands, so it is a thing's square in a thing's look, its hidden form the asked thing the child already knows. A name with no picture is what the brief gives for a friend, and a tag reads as a person, not as a number's card.
+
+— *Rejected:*
+- the daisy left as the set's flower — the statement's word and the picture's name would part, and the flower is pink with five petals;
+- the holders of coins in `drawing/tree/` — a second module and look of holders, and the tests of the shared one copied;
+- a coin's look of its own in a kind's style — the asked thing's ring and the empty place already have their looks in the thing's, and a coin is drawn in a thing's square;
+- a coin with a currency's sign, or of a metal by its value — the topic's coins are numbers, and a colour by value would be a sign the child must learn;
+- a name tag as the line's card with a name in it — it would read as a card of a number.
+
+— *Consequence:* `kinds/line/things.ts`; `drawing/line/pictures.ts`; `drawing/line/text.ts`; `kinds/line/vectors/things-pictures-groups.json`; `kinds/tree/vectors/enumeration-flower-row-left-of.json`; `kinds/line/registry.ts`; `kinds/balance/schema.ts`; `kinds/cells/registry.ts`; `kinds/expr/schema.ts`; `kinds/logic/schema.ts`; `kinds/cycle/schema.ts`; `kinds/bars/schema.ts`; `kinds/tree/schema.ts`; each kind's `*.schema.json` of these; `drawing/holders.ts`; `drawing/holders.css`; `drawing/holders.test.ts`; `drawing/things.css`; `drawing/tree/coins.ts`; `drawing/tree/coins.test.ts`; `drawing/tree/things.ts`; `drawing/tree/things.test.ts`; `docs/architecture.md`.

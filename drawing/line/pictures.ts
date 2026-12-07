@@ -8,9 +8,9 @@
 // animals, the clothes, a cupboard's things, the trees and a map's landmarks of the sheets of
 // positions, paths and rows and columns, with the cherry and the nut of a cake and a bar to share,
 // the log of a walk, the star and the envelope that mark a date, and the chestnut, the flower and
-// the saucer of the rows of the topic of comparing groups — each flat, the repository's own
-// figures in a square of 100 by 100, painted by the paints of the style: no font, no file and
-// nothing fetched. Nothing here names the DOM.
+// the saucer of the rows of the topic of comparing groups, and the daisy of the topic of ways —
+// each flat, the repository's own figures in a square of 100 by 100, painted by the paints of the
+// style: no font, no file and nothing fetched. Nothing here names the DOM.
 
 import type { Picture } from "../../kinds/line/things.js";
 import { bar as band, circle, type Drawn, ellipse, path, rect, ring } from "./shapes.js";
@@ -1837,5 +1837,19 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
     e("white", 50, 58, 42, 16),
     e("grey", 50, 58, 20, 7),
     e("white", 50, 59, 17, 5.5),
+  ],
+  // A daisy: a ring of twelve narrow white petals about a small yellow middle on a stem with a leaf,
+  // as the flower has five round pink petals and the sunflower yellow ones about a brown middle.
+  daisy: [
+    b("green", 50, 50, 50, 96, 5),
+    d("green", "M50 82 Q34 62 14 70 Q26 90 50 86 Z"),
+    ...[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) => {
+      const [x0, y0] = at(50, 34, 7, a);
+      const [x1, y1] = at(50, 34, 31, a);
+      const [lx, ly] = at(50, 34, 20, a - 22);
+      const [rx, ry] = at(50, 34, 20, a + 22);
+      return d("white", `M${x0} ${y0} Q${lx} ${ly} ${x1} ${y1} Q${rx} ${ry} ${x0} ${y0} Z`);
+    }),
+    c("yellow", 50, 34, 9),
   ],
 };

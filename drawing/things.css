@@ -1,5 +1,5 @@
 /* The look of a thing of the line's set, shared by every kind that lays one — a bead, a shape, a
-   card or a picture — and each colour's mark in a paint that stands out on it, in the light theme
+   card, a picture or a coin — and each colour's mark in a paint that stands out on it, in the light theme
    and the dark one. A kind's look imports it from `../things.css` on a line of its own, and its
    bundle lays it in that place; the kind's look gives the tokens of its stage the paints read
    beside their own: --surface, --ink, --track and --violet. */
@@ -28,6 +28,9 @@
   --thing-skin: #f6cfa8;
   --thing-glass: #a9d8f2;
   --thing-shine: rgba(255, 255, 255, 0.55);
+  --thing-coin: #f3cf63;
+  --thing-coin-edge: #b3861f;
+  --thing-coin-value: #3d2c00;
 }
 :root[data-theme="dark"] {
   --thing-red: #e8584d;
@@ -54,6 +57,9 @@
   --thing-skin: #e6c19c;
   --thing-glass: #8fc3e0;
   --thing-shine: rgba(255, 255, 255, 0.4);
+  --thing-coin: #dbb64e;
+  --thing-coin-edge: #f3d98a;
+  --thing-coin-value: #2b1f00;
 }
 /* A thing on a place, drawn in a square of 100 scaled to its size: its strokes keep 1 CSS px at any
    size, and a touch passes through it to the stage. A ring is a path of two circles, so the paths
@@ -167,4 +173,23 @@
   stroke-width: 1px;
   stroke-dasharray: 3 2;
   vector-effect: non-scaling-stroke;
+}
+/* A coin of tree: a disc of brass with its edge, a rim inside it and its number, dark on the brass
+   in either theme. */
+.thing .coin {
+  fill: var(--thing-coin);
+  stroke: var(--thing-coin-edge);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.thing .coin-rim {
+  fill: none;
+  stroke: var(--thing-coin-edge);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.thing .coin-value {
+  fill: var(--thing-coin-value);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }

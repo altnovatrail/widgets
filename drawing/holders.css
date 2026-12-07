@@ -1,7 +1,9 @@
 /* The look of a holder, shared by every kind that lays one, `drawing/holders.ts`: a light backdrop
    behind its things — a basket, a box, a bush, a jar, a plate, a pond, a tree, a yard and a pen —,
    each with its darker rim, lid, trunk, ground or rails, and a fence of wood that hides what stands
-   behind it, with its "?", in the light theme and the dark one. A kind's look imports it from
+   behind it, with its "?", and the holders of coins — an open hand, its fingers a shade darker, a
+   purse with its clasp of brass and a piggy bank with its snout and its slot —, in the light theme
+   and the dark one. A kind's look imports it from
    `../holders.css` on a line of its own, and its bundle lays it in that place. */
 :root {
   --h-basket: #f3e6cc;
@@ -23,6 +25,13 @@
   --h-fence: #d9b27c;
   --h-fence-edge: #a97c45;
   --h-fence-ask: #5a3a14;
+  --h-hand: #f7dcc1;
+  --h-hand-edge: #ebc39c;
+  --h-purse: #f3d6d0;
+  --h-purse-edge: #c49a3a;
+  --h-piggy: #f9d4e1;
+  --h-piggy-edge: #eaa2bc;
+  --h-piggy-slot: #6b3a4c;
 }
 :root[data-theme="dark"] {
   --h-basket: #3b3326;
@@ -44,6 +53,13 @@
   --h-fence: #8a6638;
   --h-fence-edge: #634825;
   --h-fence-ask: #f6e7cf;
+  --h-hand: #47392d;
+  --h-hand-edge: #5e4a39;
+  --h-purse: #432f2d;
+  --h-purse-edge: #a5843c;
+  --h-piggy: #4a2f3b;
+  --h-piggy-edge: #73475a;
+  --h-piggy-slot: #160d11;
 }
 .holder .h-basket {
   fill: var(--h-basket);
@@ -105,4 +121,25 @@
 .holder .h-fence-ask {
   fill: var(--h-fence-ask);
   font-weight: 700;
+}
+.holder .h-hand {
+  fill: var(--h-hand);
+}
+.holder .h-hand-edge {
+  fill: var(--h-hand-edge);
+}
+.holder .h-purse {
+  fill: var(--h-purse);
+}
+.holder .h-purse-edge {
+  fill: var(--h-purse-edge);
+}
+.holder .h-piggy {
+  fill: var(--h-piggy);
+}
+.holder .h-piggy-edge {
+  fill: var(--h-piggy-edge);
+}
+.holder .h-piggy-slot {
+  fill: var(--h-piggy-slot);
 }

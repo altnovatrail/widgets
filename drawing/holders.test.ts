@@ -5,10 +5,16 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { holders as barsHolders } from "../kinds/bars/scene.ts";
 import { holders as cardsHolders } from "../kinds/cards/scene.ts";
+import { holderLooks } from "../kinds/tree/coins.ts";
 import { type Holder, holderFigures } from "./holders.ts";
 import { bounds } from "./line/shapes.ts";
 
-const every: readonly Holder[] = [...new Set<Holder>([...cardsHolders, ...barsHolders])];
+const coinHolders = holderLooks.filter(
+  (look): look is Exclude<typeof look, "none"> => look !== "none",
+);
+const every: readonly Holder[] = [
+  ...new Set<Holder>([...cardsHolders, ...barsHolders, ...coinHolders]),
+];
 const box = { x: 10, y: 20, width: 120, height: 70 };
 const sizes = { edge: 5, trunk: 10 };
 
@@ -76,5 +82,27 @@ describe("a holder", () => {
     expect(ask?.el === "text" && [ask.text, ask.x]).toEqual(["?", box.x + box.width / 2]);
     const narrow = holderFigures("fence", { x: 0, y: 0, width: 8, height: 40 }, sizes)[0];
     expect(narrow?.el === "path" && narrow.d.split("M").length - 1).toBe(2);
+  });
+
+  test("of coins keeps the box's middle for its coins, its frame's details along top and bottom", () => {
+    const coins = { x: 10, y: 20, width: 216, height: 80 };
+    const middle = (look: string, figures: ReturnType<typeof holderFigures>) =>
+      figures.filter((f) => f.look === look).map(bounds);
+    const hand = holderFigures("hand", coins, sizes);
+    const fingers = middle("h-hand-edge", hand).filter((b) => b.y0 === coins.y);
+    expect(fingers).toHaveLength(4);
+    const [palm] = middle("h-hand", hand);
+    expect(palm?.y1).toBe(coins.y + coins.height);
+    expect(palm && palm.y0 - coins.y).toBeLessThanOrEqual(coins.height / 4);
+    const purse = holderFigures("purse", coins, sizes);
+    const knobs = purse.filter((f) => f.el === "circle");
+    expect(knobs.map((k) => k.el === "circle" && k.cx - (coins.x + coins.width / 2))).toEqual([
+      -6, 6,
+    ]);
+    const piggy = holderFigures("piggy", coins, sizes);
+    const [snout] = middle("h-piggy-edge", piggy);
+    expect(snout?.x1).toBe(coins.x + coins.width);
+    expect(middle("h-piggy-slot", piggy)).toHaveLength(1);
+    expect(piggy.filter((f) => f.el === "path")).toHaveLength(2);
   });
 });

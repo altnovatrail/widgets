@@ -1,5 +1,5 @@
 {
-  "description": "The task enumeration-flower-row-left-of, Сам's of the lesson: a rose, a tulip and a daisy in a row, the rose somewhere left of the daisy; 3 ways, the three with the daisy first taken away; tick cells for the pen's crosses; the daisy the set's flower, as the task's pictures draw it; the options the key and its traps.",
+  "description": "The task enumeration-flower-row-left-of, Сам's of the lesson: a rose, a tulip and a daisy in a row, the rose somewhere left of the daisy; 3 ways, the three with the daisy first taken away; tick cells for the pen's crosses; the daisy the set's own, as the task names it; the options the key and its traps.",
   "scene": {
     "things": {
       "rose": {
@@ -9,7 +9,7 @@
         "picture": "tulip"
       },
       "daisy": {
-        "picture": "flower"
+        "picture": "daisy"
       }
     },
     "from": ["rose", "tulip", "daisy"],
