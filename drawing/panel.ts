@@ -146,6 +146,17 @@ export function inPanel<M extends Box>(
   return { ...m, x, y, width: right - x, height: bottom - y };
 }
 
+/** A corner of a mark drawn as a polygon, kept within the panel as a rectangle's mark is. */
+export function pointInPanel(
+  p: Point,
+  panel: { readonly width: number; readonly height: number },
+): Point {
+  return {
+    x: Math.min(Math.max(p.x, HALF_STROKE), panel.width - HALF_STROKE),
+    y: Math.min(Math.max(p.y, HALF_STROKE), panel.height - HALF_STROKE),
+  };
+}
+
 /** How far out of a part's box a mark is drawn: the keys' cursor on its edge, any other 2 round it. */
 const markOut = (kind: string): number => (kind === "cursor" ? 0 : 2);
 

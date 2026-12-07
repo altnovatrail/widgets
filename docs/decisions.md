@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R232.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R233.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5204,3 +5204,21 @@
 - the Russian button and six options as vectors of their own — the test host's cases already need a scene that plays every tap, and a vector more lengthens the shares for nothing new.
 
 — *Consequence:* `drawing/boxes/boxesDrawing.ts`; `drawing/boxes/gesture.ts`; `drawing/boxes/gesture.test.ts`; `drawing/boxes/widget.ts`; `drawing/boxes/widget.test.ts`; `drawing/boxes/main.ts`; `drawing/boxes/style.css`; `drawing/boxes/sample.ts`; `drawing/boxes/sample.test.ts`; `drawing/boxes/play.engines.ts`; `drawing/boxes/engines.test.ts`; `drawing/boxes/vectors-1.engines.test.ts`; `drawing/boxes/vectors-2.engines.test.ts`; `kinds/boxes/vectors/cases.json`; `scripts/bundle.test.ts`; `scripts/release.test.ts`; `.claude/rules/drawing.md`; `docs/architecture.md`.
+
+## The panel of `sums`
+
+**R232. The panel of `sums` that lays a wall or a magic figure is one panel's drawing, `drawing/sums/sumsDrawing.ts`, on `PanelDrawing`, the place to fill chosen its part chosen; what a touch means is `drawing/sums/gesture.ts`, its marks `drawing/sums/marks.ts`. A tap on a place to fill chooses it and on the place chosen lets it go; a tap on a card puts its number into the place chosen, `fill`, or with none chooses the card, `choose`. In a pool a spent card stays a target: its fill moves the card, its choice is refused `used`, said on the line under the panel that a scene with a pool keeps. A fork's `suppose` is no tap: a lesson's fork plays it by its view, and the panel lays it from the state — the numbers faded, the break ringed —, the engines' shares playing each sequence up to it until its handle. A target lays its room alone, with no part, until its own layout. A mark is drawn in its part's shape: a line's band widened, a circle round, a tag a pill, a brick or a card a rectangle closer in. The bundle `sums.html` comes in a release.**
+
+- **The words**: after a place chosen, its label and that a card goes there; after a fill, the place as it stands; after a choice, the card chosen — of a pool, the first of its number left —, or the card let go.
+- **The test host** opens first the topic's wall, whose first parts after a given brick are the "?" and the cards, so its taps make moves; no vector of cases of the kind's own is needed.
+
+— *Why:* the brief's moves are "a tap on an empty brick or circle, or the '?', chooses it, and a tap on a card of Pip's box then puts the card's number there" and "a tap on a card with no place chosen chooses the card", the two taps `expr` already plays on its chain, so the panel holds the place as its part chosen, as `expr` does, and the shared panel lets it go at a new state or a step. A spent card of a pool is what a child moves from one circle to another, so it stays a target; a choice of it with no place is the one tap the rules may refuse, and a child sees why only on the line under the panel. The fork's supposition is the lesson's, laid by `app`, and its state must be drawn wherever a lesson's view or a resumed widget lays it; the kind already works out what it lays with no DOM. A ring round a slanting side's box would hold the corners' circles of the other sides, so a line's mark is its band. A target's panel waits for its own layout, and a panel that looks right but lies wrong would pass the engines unseen.
+
+— *Rejected:*
+- a spent card that takes no tap — the brief's pool moves a card by a fill, and the child would have no way to move one;
+- a spent card's choice played as a choice of nothing, saying nothing — the child taps and nothing happens;
+- the supposition laid only once its handle comes — a lesson's fork plays it by its view first, and the step would show the "?" bare;
+- `markBox` of the shared panel for every mark — round a slanting line its rectangle would cover the triangle, and round a circle a square;
+- a vector of cases of the kind's own for the test host — the topic's first wall already plays a fill and choices by the first parts.
+
+— *Consequence:* `drawing/sums/sumsDrawing.ts`; `drawing/sums/gesture.ts`; `drawing/sums/marks.ts`; `drawing/sums/layout.ts`; `drawing/sums/shown.ts`; `drawing/sums/text.ts`; `drawing/sums/sample.ts`; `drawing/sums/widget.ts`; `drawing/sums/main.ts`; `drawing/sums/style.css`; `drawing/sums/play.engines.ts`; `drawing/sums/engines.test.ts`; `drawing/sums/vectors-1.engines.test.ts`; `drawing/sums/vectors-2.engines.test.ts`; `scripts/bundle.test.ts`; `scripts/release.test.ts`; `docs/architecture.md`.

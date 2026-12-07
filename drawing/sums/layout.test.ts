@@ -1,7 +1,16 @@
 import { describe, expect, test } from "vitest";
 import type { Box, Point } from "../frame.ts";
 import { bounds } from "../line/shapes.ts";
-import { BAND, boxLayout, inFigure, type Layout, layout, SIZES, TARGET } from "./layout.ts";
+import {
+  BAND,
+  boxLayout,
+  inFigure,
+  type Layout,
+  layout,
+  panelLayout,
+  SIZES,
+  TARGET,
+} from "./layout.ts";
 import { targetsOf } from "./shown.ts";
 import { named, overlap, PANEL, sceneOf, vectors, WIDTHS, within } from "./vectors.fixture.ts";
 
@@ -269,5 +278,19 @@ describe("every vector of a wall or a magic figure", () => {
         for (const u of targets.slice(i + 1)) expect(overlap(t.box, u.box), at).toBe(false);
       }
     }
+  });
+});
+
+describe("a scene this layout does not lay", () => {
+  test("a target lays its room alone, with no part, at the device's sizes", () => {
+    const darts = sceneOf({ targets: [{ id: "a", rings: [3, 1], hits: [1] }] });
+    expect(inFigure(darts)).toBe(false);
+    for (const width of WIDTHS) {
+      const l = panelLayout(darts, width);
+      expect(l).toMatchObject({ form: "none", width, places: [], cards: [], box: null });
+      expect(l.figures).toEqual([]);
+      expect(l.height).toBe(2 * SIZES[l.device].top);
+    }
+    expect(panelLayout(named("sums-key"), PANEL)).toEqual(layout(named("sums-key"), PANEL));
   });
 });

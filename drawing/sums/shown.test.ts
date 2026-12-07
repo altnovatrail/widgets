@@ -3,7 +3,7 @@ import type { State } from "../../kinds/sums/kind.ts";
 import { parts } from "../../kinds/sums/parts.ts";
 import type { Drawn } from "../line/shapes.ts";
 import { layout } from "./layout.ts";
-import { partsOf, shownFigures, spentCards, targetsOf } from "./shown.ts";
+import { partsOf, shownFigures, spentCards, supposedNumbers, targetsOf } from "./shown.ts";
 import { language } from "./text.ts";
 import { named, PANEL, sceneOf, vectors, WIDTHS, within } from "./vectors.fixture.ts";
 
@@ -186,5 +186,55 @@ describe("every vector at every state", () => {
         expect(figures.filter((f) => f.look === "chosen").length, at).toBeLessThanOrEqual(1);
       }
     }
+  });
+});
+
+describe("a fork's supposition", () => {
+  const fork = named("sums-fork");
+  const l = layout(fork, PANEL);
+  const at = (number: number): State => ({
+    filled: {},
+    chosen: null,
+    supposed: { at: "slot-2", number },
+  });
+
+  test("lays the number supposed and what the rules force faded, in place of the '?'", () => {
+    const shown = texts(shownFigures(l, fork, at(4)).figures);
+    expect(shown.filter(([look]) => look === "number supposed")).toEqual([
+      ["number supposed", "4"],
+      ["number supposed", "3"],
+      ["number supposed", "6"],
+    ]);
+    expect(shown.some(([look]) => look === "asked-sign")).toBe(false);
+    expect(supposedNumbers(null).size).toBe(0);
+  });
+
+  test("says each place's number supposed, in both languages", () => {
+    const looks = (lang: "en" | "ru") =>
+      new Map(partsOf(l, fork, at(4), lang).map((p) => [p.id, p.look]));
+    expect(looks("en").get("slot-2")).toBe("4, supposed");
+    expect(looks("en").get("slot-3")).toBe("3, supposed");
+    expect(looks("ru").get("slot-5")).toBe("6, предположение");
+    expect(looks("en").get("slot-1")).toBe("");
+  });
+
+  test("says a given number as the panel draws it, though a supposition names its place", () => {
+    const laid = {
+      at: "slot-2",
+      number: 4,
+      forced: [{ at: "slot-1", number: 9, by: "line-1" }],
+      ring: null,
+    };
+    const looks = new Map(partsOf(l, fork, at(4), "en", laid).map((p) => [p.id, p.look]));
+    expect(looks.get("slot-1")).toBe("");
+    expect(looks.get("slot-2")).toBe("4, supposed");
+    expect(texts(shownFigures(l, fork, at(4), laid).figures)).toContainEqual(["number", "5"]);
+  });
+
+  test("lays the number supposed over one put there before", () => {
+    const state = { filled: { "slot-2": 3 }, chosen: null, supposed: { at: "slot-2", number: 6 } };
+    const shown = texts(shownFigures(l, fork, state).figures);
+    expect(shown).toContainEqual(["number supposed", "6"]);
+    expect(shown).not.toContainEqual(["number asked", "3"]);
   });
 });

@@ -17,6 +17,7 @@ import {
   lessonStep,
   markBox,
   pillsUnder,
+  pointInPanel,
   tapIn,
   tappedOn,
 } from "./panel.ts";
@@ -128,6 +129,12 @@ describe("the showings kept", () => {
 
 describe("a mark at the panel's edge", () => {
   const panel = { width: 298, height: 120 };
+
+  test("keeps a polygon's corner within the panel, half its stroke inside each edge", () => {
+    expect(pointInPanel({ x: -3, y: 130 }, panel)).toEqual({ x: 1.5, y: 118.5 });
+    expect(pointInPanel({ x: 300, y: -1 }, panel)).toEqual({ x: 296.5, y: 1.5 });
+    expect(pointInPanel({ x: 40, y: 60 }, panel)).toEqual({ x: 40, y: 60 });
+  });
 
   test("is kept within the panel, half its stroke inside each edge, its corners as they were", () => {
     expect(inPanel({ x: -9, y: -4, width: 60, height: 50, r: 20 }, panel)).toEqual({

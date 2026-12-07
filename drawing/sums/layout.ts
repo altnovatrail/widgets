@@ -127,8 +127,8 @@ export interface Layout {
   readonly device: Device;
   readonly width: number;
   readonly height: number;
-  /** The figure's form, and the box round all it lays. */
-  readonly form: "wall" | "triangle" | "cross";
+  /** The figure's form, none for a scene this layout does not lay, and the box round all it lays. */
+  readonly form: "wall" | "triangle" | "cross" | "none";
   readonly figure: Box;
   /** The bricks or the circles, in the order of the scene's places. */
   readonly places: readonly LaidPlace[];
@@ -398,6 +398,31 @@ export function layout(scene: Scene, width: number): Layout {
     card: box?.size ?? 0,
     type: s.type,
     figures,
+  };
+}
+
+/**
+ * The panel laid for any scene at a width: a wall or a magic figure as `layout` lays it; a target,
+ * which a layout of its own lays, as its room alone, with no part.
+ */
+export function panelLayout(scene: Scene, width: number): Layout {
+  if (inFigure(scene)) return layout(scene, width);
+  const on = device(width);
+  const top = SIZES[on].top;
+  return {
+    device: on,
+    width,
+    height: 2 * top,
+    form: "none",
+    figure: { x: width / 2, y: top, width: 0, height: 0 },
+    places: [],
+    lines: [],
+    tags: [],
+    box: null,
+    cards: [],
+    card: 0,
+    type: SIZES[on].type,
+    figures: [],
   };
 }
 

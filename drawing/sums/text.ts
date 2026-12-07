@@ -1,9 +1,10 @@
 // The words of the panel of sums in the interface language: the parts' labels for a screen reader
 // and the log of calls — a brick by its row from the bottom and its place, a circle by its place,
 // each with what the scene gives it, its number, the "?" or empty; a line by its name and its
-// circles; a sum's tag by its line and its sum; a card by its number — and what a part shows of a
-// state: a card chosen, or spent in a pool. Pip's box is named as line names it. A language it
-// lacks falls back to English.
+// circles; a sum's tag by its line and its sum; a card by its number —, what a part shows of a
+// state — a card chosen, spent in a pool, a number supposed —, the panel's name by its figure, what
+// the keys do, and what the panel says of a place chosen and of a tap the rules refused. Pip's box
+// is named as line names it. A language it lacks falls back to English.
 
 import { type Language, text } from "../line/text.js";
 
@@ -26,6 +27,17 @@ const words = {
     empty: "empty",
     chosen: "chosen",
     spent: "used",
+    supposed: (n: number) => `${n}, supposed`,
+    panel: {
+      wall: "A wall of number bricks.",
+      triangle: "A magic triangle.",
+      cross: "A magic cross.",
+      none: "Number targets.",
+    } as Readonly<Record<string, string>>,
+    keys: "Arrows move among the places to fill and the cards; Enter or Space taps there, Escape lets a place go.",
+    picked: "tap a card of Pip's box to put it there.",
+    used: "That card is in a place already: choose a place first to move it there.",
+    refused: "That tap is not allowed.",
   },
   ru: {
     brick: (row: number, place: number) => `Ряд ${row}, кирпич ${place}`,
@@ -43,6 +55,17 @@ const words = {
     empty: "пусто",
     chosen: "выбрана",
     spent: "использована",
+    supposed: (n: number) => `${n}, предположение`,
+    panel: {
+      wall: "Стена из числовых кирпичей.",
+      triangle: "Магический треугольник.",
+      cross: "Магический крест.",
+      none: "Числовые мишени.",
+    } as Readonly<Record<string, string>>,
+    keys: "Стрелки ведут по местам и карточкам; Enter или пробел касается там, Escape снимает выбор места.",
+    picked: "коснитесь карточки в коробке Пипа, чтобы поставить её сюда.",
+    used: "Эта карточка уже стоит на месте: сначала выберите место, куда её переставить.",
+    refused: "Так коснуться нельзя.",
   },
 } as const;
 

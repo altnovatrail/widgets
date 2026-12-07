@@ -1,0 +1,54 @@
+// What the engines' tests of sums share: the scene vectors with a start, those the engines play —
+// their scene drawn, each sequence up to a move no tap makes yet —, a move made by touch on the parts
+// the widget reports — a card chosen by a tap on it, a number put into a place by a tap on the
+// place and then on a card of the number —, and the plays of the vectors, split into shares, as
+// every kind's are in `drawing/play.engines.ts`. The panel has no motion, so each vector is played
+// once, at once.
+
+import type { Move } from "../../kinds/sums/kind.ts";
+import { parts as partsOf } from "../../template/harness.ts";
+import { click, namedIn, type Played, playable, stillPlays, type Tab } from "../play.engines.ts";
+import { movedParts } from "./gesture.ts";
+import { isPlayed, SAMPLE, tapped } from "./sample.ts";
+
+export type Vector = Played<unknown, Move>;
+
+const all = playable<Vector>(new URL("../../kinds/sums/vectors/", import.meta.url));
+
+/** The scene vectors of sums the engines play, by their files' names. */
+export const vectors = all
+  .filter(({ vector }) => isPlayed(vector))
+  .map(({ file, vector }) => ({
+    file,
+    vector: { ...vector, sequences: tapped(vector.sequences) },
+  }));
+
+/** The scene vector of a file with a start, played or not. */
+export const named = namedIn(all);
+
+/**
+ * A move as the learner makes it: a tap on each part it acts on in turn — the place a fill fills,
+ * then the first card of its number; the card a choice chooses.
+ */
+export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
+  const ids = movedParts({ move });
+  if (ids.length === 0) throw new Error(`no tap makes ${JSON.stringify(move)}`);
+  for (const id of ids) {
+    const part = (await partsOf(page)).get(id);
+    if (part === undefined)
+      throw new Error(`${JSON.stringify(vector.scene).slice(0, 80)}: no part ${id}`);
+    await click(page, part);
+  }
+}
+
+/**
+ * The plays of the panel: how long a vector's plays take, as a count; the files of the shares,
+ * `vectors-<n>.engines.test.ts` beside this module, in order; and the plays of a share of the scene
+ * vectors, in Chromium every vector the engines play, in WebKit and Firefox the sample `SAMPLE`.
+ */
+export const { weight, shares, playShare } = stillPlays(import.meta.url, {
+  kind: "sums",
+  vectors,
+  sample: SAMPLE,
+  touch,
+});
